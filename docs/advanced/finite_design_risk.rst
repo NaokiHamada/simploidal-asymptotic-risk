@@ -3202,6 +3202,10 @@ the assumptions of any one solver.
    interval, or terminate, before solving any private problem
    above the total cap.
 
+   If only one binding profile uses the designated face, its
+   whole support is an independent block and the direct capped
+   budget inverse applies.
+
    The convex joint lower bound from
    :prf:ref:`prop-finite-design-robust-shared-face` can first reject
    a total cap that is too small for the private blocks together.

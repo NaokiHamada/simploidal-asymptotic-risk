@@ -180,16 +180,21 @@ def minimum_capped_shared_face_robust_counts(
         return None
 
     lower = base[shared]
+    shared_is_coupled = sum(bool(profile[shared]) for profile, _ in binding) > 1
     claimed: set[int] = set()
     blocks: list[_SharedBlock] = []
     for profile, target in binding:
-        indices = [i for i, cost in enumerate(profile) if cost and i != shared]
+        indices = [
+            i
+            for i, cost in enumerate(profile)
+            if cost and (i != shared or not shared_is_coupled)
+        ]
         if not claimed.isdisjoint(indices):
             raise ValueError("binding profiles may overlap only at the shared face")
         claimed.update(indices)
         costs = tuple(profile[i] for i in indices)
         local_floors = tuple(base[i] for i in indices)
-        common = profile[shared]
+        common = profile[shared] if shared_is_coupled else Fraction(0)
         if common:
             lower = max(lower, common // target + 1)
             blocks.append((indices, costs, local_floors, common, target))
@@ -211,6 +216,8 @@ def minimum_capped_shared_face_robust_counts(
             ):
                 base[i] = rows
 
+    if not blocks:
+        return tuple(base)
     other_floors = sum(base) - base[shared]
     bits = max(32, maximum_total.bit_length() + 8)
     aggregate = len(blocks) >= 32

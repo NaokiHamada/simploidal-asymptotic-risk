@@ -249,3 +249,29 @@ def test_three_singleton_blocks_can_rule_out_all_shared_count_residues(monkeypat
         )
         is None
     )
+
+
+def test_one_binding_profile_uses_the_direct_capped_budget_inverse(monkeypatch):
+    from tools.risk_research import robust_capped_shared
+
+    s = 10**35
+    cap = 2 * s + 2
+    profile = (Fraction(s**2), Fraction(s**2), Fraction(9, 4))
+    target = (2 * s + Fraction(3, 2)) ** 2 / (cap - Fraction(1, 32))
+
+    def unexpected_plateau(*args, **kwargs):
+        raise AssertionError("A single binding profile has no shared coupling.")
+
+    monkeypatch.setattr(
+        robust_capped_shared, "_capped_shared_plateau", unexpected_plateau
+    )
+    assert (
+        minimum_capped_shared_face_robust_counts(
+            (profile,), (1, 1, 1), (target,), 0, cap
+        )
+        is None
+    )
+    counts = minimum_capped_shared_face_robust_counts(
+        (profile,), (1, 1, 1), (target,), 0, cap + 1
+    )
+    assert counts is not None and sum(counts) == cap + 1
