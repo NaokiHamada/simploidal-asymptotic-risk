@@ -1,0 +1,77 @@
+"""Check fixed and unrestricted probability weights on overlapping charts."""
+
+from fractions import Fraction
+
+import pytest
+
+from tools.risk_research.overlapping_chart_budgets import (
+    minimum_shared_chart_box_counts,
+)
+
+
+def test_overlapping_chart_weights_reduce_to_one_or_several_targets():
+    n = 10**35
+    half = Fraction(1, 2)
+    costs = ((1, half, 0), (1, 0, half))
+    target = Fraction(1, n)
+    solve = minimum_shared_chart_box_counts
+    assert solve(costs, (1, 1, 1), (0, 0), (1, 1), target, 4 * n - 3, shared=0) == (
+        2 * n,
+        n,
+        n,
+    )
+    assert solve(costs, (1, 1, 1), (0, 0), (1, 1), target, 4 * n - 4, shared=0) is None
+    fixed = solve(costs, (1, 1, 1), (1, 0), (1, 0), target, 4 * n - 3, shared=0)
+    assert fixed is not None and sum(fixed) < 4 * n
+    assert Fraction(1, fixed[0]) + half / fixed[1] <= target
+    assert fixed[2] == 1
+
+
+def test_inactive_chart_and_other_probability_boxes():
+    costs = ((1, 1, 0), (1, 0, 1), (0, 20, 20))
+    solve = minimum_shared_chart_box_counts
+    assert solve(costs, (1, 1, 1), (0, 0, 0), (1, 1, 0), 1, 3, shared=0) == (2, 2, 2)
+    with pytest.raises(ValueError, match="two active charts"):
+        solve(
+            costs,
+            (1, 1, 1),
+            (0, 0, 0),
+            (Fraction(3, 4), Fraction(3, 4), Fraction(1, 4)),
+            1,
+            3,
+            shared=0,
+        )
+
+
+def test_two_overlapping_charts_use_the_weight_interval_endpoints():
+    from itertools import product
+
+    floors = (1, 1, 1)
+    costs = ((1, 1, 0), (2, 1, 1))
+    target = Fraction(1)
+    cap = 12
+    endpoints = (Fraction(1, 4), Fraction(2, 3))
+
+    def risk(rows):
+        a, b = (
+            sum(Fraction(cost, count) for cost, count in zip(chart, rows, strict=True))
+            for chart in costs
+        )
+        return max(w * a + (1 - w) * b for w in endpoints)
+
+    feasible = [
+        sum(rows)
+        for rows in product(range(1, cap + 2), repeat=3)
+        if sum(rows) <= sum(floors) + cap and risk(rows) <= target
+    ]
+    counts = minimum_shared_chart_box_counts(
+        costs,
+        floors,
+        (0, Fraction(1, 3)),
+        (Fraction(3, 4), Fraction(3, 4)),
+        target,
+        cap,
+        shared=0,
+    )
+    assert counts is not None and sum(counts) == min(feasible)
+    assert risk(counts) <= target

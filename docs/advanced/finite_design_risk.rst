@@ -3777,6 +3777,35 @@ the assumptions of any one solver.
    this certificate.
 
 
+.. prf:corollary:: Probability-weight reductions on overlapping chart supports
+   :label: cor-finite-design-overlapping-chart-weight-reductions
+
+   Let chart :math:`j` have risk
+   :math:`g_j(n)=\sum_i c_{ji}/n_i` on a common set of fitted faces.
+   The coefficients are nonnegative and the counts have positive
+   integer floors. If the intervals fix the weights to :math:`w`,
+   use the combined coefficients :math:`\sum_j w_j c_{ji}` in
+   the single-profile budget inverse.
+
+   If the intervals allow every distribution on a set of charts,
+   the robust target is equivalent to requiring that every allowed
+   chart meet the target. The maximum over the probability simplex
+   is the largest of the chart risks because each point mass is
+   admissible. With binding profiles that share only one fitted
+   face, :prf:ref:`cor-finite-design-robust-shared-face-total-cap`
+   gives the exact solution within a row cap, including unary
+   constraints and disjoint fitting supports.
+
+   If exactly two charts have positive upper weight, test the two
+   endpoints of the first chart's admissible weight interval. Each
+   endpoint defines a fixed weighted sum of the chart coefficients.
+   Since risk at any fixed design is affine in the weight, both
+   resulting profile targets are equivalent to the entire box
+   constraint, even when the fitting supports overlap. The capped
+   profile search can solve these two targets on the original
+   fitting faces and original row floors.
+
+
 Interior interpolation and replication
 --------------------------------------
 
