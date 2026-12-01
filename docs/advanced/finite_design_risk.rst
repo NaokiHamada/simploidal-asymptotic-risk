@@ -580,7 +580,7 @@ integer optimum with at most two distinct values.
 .. prf:proposition:: Exact search for two finite row counts
    :label: prop-finite-design-two-count-pooling
 
-   Let :math:`d` faces have positive coefficients :math:`c_s`
+   Let :math:`d` faces have nonnegative coefficients :math:`c_s`
    and positive integer lower counts :math:`p_s`. At integer
    budget :math:`N`, a feasible allocation minimizing
    :math:`\sum_s c_s/n_s` with at most two distinct row counts
@@ -613,7 +613,9 @@ integer optimum with at most two distinct values.
       x_* = \frac{N}{l+\sqrt{lhB/A}}.
 
    It decreases up to its stationary point :math:`x_*` and
-   increases thereafter. Clip the interval by the feasibility
+   increases thereafter when both sums are positive. If
+   :math:`A=0`, use the least feasible count. If only :math:`B=0`,
+   use the largest. Clip the interval by the feasibility
    bounds above. Its upper endpoint may be included since
    the previously eligible faces are still eligible there.
    In the continuous case use the stationary point clipped
@@ -645,6 +647,10 @@ integer optimum with at most two distinct values.
    is already rational. To obtain its floor, replace
    :math:`\sqrt R` by its floor for addition and its ceiling for
    subtraction before dividing by :math:`V`.
+
+The research function
+``tools.risk_research.finite_two_counts.minimum_two_count_allocation``
+implements the integer search with rational coefficients.
 
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
