@@ -66,3 +66,64 @@ def minimum_disjoint_robust_counts(
         for i, count in zip(indices, minimum_marginal_allocation(local_costs, local_floors, budget), strict=True):
             counts[i] = count
     return tuple(counts)
+
+
+def _risk_at_counts(costs: Sequence[Fraction], counts: Sequence[int]) -> Fraction:
+    return sum((cost / count for cost, count in zip(costs, counts, strict=True)), Fraction(0))
+
+
+def minimum_shared_face_robust_counts(
+    profiles: Sequence[Sequence[Fraction]],
+    floors: Sequence[int],
+    targets: Sequence[Fraction],
+    shared: int,
+) -> tuple[int, ...]:
+    """Minimize the total when binding profiles overlap only at a given face."""
+    _validate_profiles(profiles, floors, targets)
+    if type(shared) is not int or not 0 <= shared < len(floors):
+        raise ValueError("shared must index a face")
+    lower = floors[shared]
+    claimed: set[int] = set()
+    blocks = []
+    for profile, target in zip(profiles, targets, strict=True):
+        if _risk_at_counts(profile, floors) <= target:
+            continue
+        indices = [i for i, cost in enumerate(profile) if cost and i != shared]
+        common = profile[shared]
+        if not indices:
+            lower = max(lower, ceil(common / target))
+            continue
+        if not claimed.isdisjoint(indices):
+            raise ValueError("binding profiles may overlap only at the shared face")
+        claimed.update(indices)
+        # A positive private risk makes this lower constraint strict.
+        lower = max(lower, common // target + 1)
+        blocks.append((indices, tuple(profile[i] for i in indices), tuple(floors[i] for i in indices), common, target))
+
+    private_floor_total = sum(floors) - floors[shared]
+    shared_count = lower
+    best = tuple(floors)
+    best_total: int | None = None
+    while best_total is None or shared_count + private_floor_total < best_total:
+        counts = list(floors)
+        counts[shared] = shared_count
+        next_count: int | None = None
+        for indices, costs, local_floors, common, target in blocks:
+            budget = minimum_target_risk_budget(costs, local_floors, target - common / shared_count)
+            local_counts = minimum_marginal_allocation(costs, local_floors, budget)
+            for i, count in zip(indices, local_counts, strict=True):
+                counts[i] = count
+            if budget > sum(local_floors) and common:
+                one_less = minimum_marginal_allocation(costs, local_floors, budget - 1)
+                room = target - _risk_at_counts(costs, one_less)
+                if room > 0:
+                    change = ceil(common / room)
+                    if next_count is None or change < next_count:
+                        next_count = change
+        total = sum(counts)
+        if best_total is None or total < best_total:
+            best, best_total = tuple(counts), total
+        if next_count is None:
+            break
+        shared_count = next_count
+    return best

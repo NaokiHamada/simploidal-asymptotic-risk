@@ -6,6 +6,7 @@ from random import Random
 
 from tools.risk_research.robust_dual_budget import (
     minimum_disjoint_robust_counts,
+    minimum_shared_face_robust_counts,
     robust_budget_dual_lower_bound,
 )
 
@@ -37,3 +38,37 @@ def test_exact_disjoint_counts_and_dual_bound_against_direct_search():
         assert sum(result) == expected
         multipliers = [Fraction(rng.randrange(20), 4) for _ in profiles]
         assert robust_budget_dual_lower_bound(profiles, floors, targets, multipliers) <= expected
+
+
+def test_shared_face_counts_match_exhaustive_search():
+    rng = Random(365)
+    for _ in range(120):
+        floors = tuple(rng.randrange(1, 4) for _ in range(4))
+        profiles = (
+            (Fraction(rng.randrange(1, 6), 4), Fraction(rng.randrange(1, 5), 4), Fraction(1, 4), Fraction(0)),
+            (Fraction(rng.randrange(6), 4), Fraction(0), Fraction(0), Fraction(rng.randrange(1, 5), 4)),
+            (Fraction(1), Fraction(0), Fraction(0), Fraction(0)),
+        )
+        targets = tuple(Fraction(rng.randrange(3, 7), 4) for _ in profiles)
+        counts = minimum_shared_face_robust_counts(profiles, floors, targets, 0)
+
+        def feasible(candidate):
+            return all(
+                sum(cost / n for cost, n in zip(profile, candidate, strict=True)) <= target
+                for profile, target in zip(profiles, targets, strict=True)
+            )
+
+        assert feasible(counts)
+        slack = sum(counts) - sum(floors)
+        assert not any(
+            feasible(candidate)
+            for candidate in product(*(range(floor, floor + slack) for floor in floors))
+            if sum(candidate) < sum(counts)
+        )
+
+
+def test_shared_face_budget_uses_exact_large_integer_bound():
+    scale = 10**60
+    profiles = ((Fraction(1), Fraction(1, scale**2), Fraction(0)), (Fraction(1), Fraction(0), Fraction(1, scale**2)))
+    targets = (Fraction(1, scale),) * 2
+    assert minimum_shared_face_robust_counts(profiles, (1, 1, 1), targets, 0) == (scale + 2, 1, 1)

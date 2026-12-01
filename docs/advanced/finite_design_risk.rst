@@ -2451,6 +2451,43 @@ The exact reference
 ``tools.risk_research.robust_dual_budget.minimum_disjoint_robust_counts``
 returns this concatenated count vector.
 
+.. prf:proposition:: Exact inverse budgets for profiles sharing one face
+   :label: prop-finite-design-robust-shared-face
+
+   Discard every profile that meets its target at the floors. Suppose
+   the remaining positive supports are disjoint after removing one
+   shared face. Let :math:`x` be the shared count. A profile with
+   shared weight :math:`a_j`, target :math:`\tau_j`, and a nonempty
+   private support has private target :math:`\tau_j-a_j/x`.
+   The least total budget for this :math:`x` is the sum of
+   :math:`x`, the individual least private budgets, and the floors
+   outside all supports. To minimize this sum, it suffices to
+   visit the smallest feasible :math:`x` and successive decreases
+   of any private budget.
+
+.. prf:proof::
+
+   With the shared count fixed, the private counts can be
+   optimized independently. The first feasible shared count is
+   the least integer meeting its floor, every unary bound
+   :math:`x\ge a_j/\tau_j`, and every strict bound
+   :math:`x>a_j/\tau_j` for a profile with positive private weights.
+   Private budgets are nonincreasing once the shared count is feasible.
+   On an integer interval where they are constant, the total is
+   strictly increasing.
+
+   Let :math:`b_j` be a current private budget above the sum of its
+   floors, and write :math:`R_j(b_j-1)` for the minimum risk with
+   one fewer private row. A decrease first occurs at
+   :math:`\lceil a_j/(\tau_j-R_j(b_j-1))\rceil` when
+   :math:`a_j>0` and the denominator is positive. All smaller
+   values of :math:`x` fail even at :math:`b_j-1`, which is at
+   least as good as every smaller private budget. Otherwise the
+   private budget cannot decrease. The minimum of these next
+   values gives the first point at which the total can improve.
+   If :math:`x` plus all nonshared floors has reached the best
+   total already found, every later point also fails to improve.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
