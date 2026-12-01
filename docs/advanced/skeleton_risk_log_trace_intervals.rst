@@ -132,7 +132,10 @@ weighted by :math:`P(g)`.
    distinct traces, write :math:`g=\min(G,d)` and :math:`e=d-g`.
    For :math:`1<g<d`, the partition can be found in
    :math:`O(g(e+1)\log(e+1))` arithmetic operations and
-   linear storage in :math:`d` after sorting.
+   linear storage in :math:`d`, given the sorted trace values
+   and their multiplicities. If the input lists :math:`n`
+   individual faces in trace order, a separate linear pass in
+   :math:`n` supplies these multiplicities.
 
 .. prf:proof::
 
@@ -140,6 +143,8 @@ weighted by :math:`P(g)`.
    minimizes its cost pointwise and gives intervals. Ties
    can be settled consistently for equal traces, so each
    trace value acts as one point with its multiplicity.
+   Consecutive equal entries in a sorted face list can be
+   counted in one pass.
    Starting from an optimal partition and then reoptimizing
    the reassigned centers proves interval optimality.
    Splitting between distinct traces can only decrease the
