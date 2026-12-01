@@ -170,6 +170,65 @@ def _uniform_complement_count_bound(
     )
 
 
+def _symmetric_floor_counts(floors: Sequence[int], total: int) -> tuple[int, ...]:
+    low, high = min(floors), total // len(floors) + 1
+    while high - low > 1:
+        middle = (low + high) // 2
+        if sum(max(floor, middle) for floor in floors) <= total:
+            low = middle
+        else:
+            high = middle
+    counts = [max(floor, low) for floor in floors]
+    extra = total - sum(counts)
+    for i, floor in enumerate(floors):
+        if extra and floor <= low:
+            counts[i] += 1
+            extra -= 1
+    return tuple(counts)
+
+
+def _minimum_symmetric_floor_counts(
+    floors: Sequence[int],
+    cost: Fraction,
+    lo: Fraction,
+    hi: Fraction,
+    goal: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    direct = _symmetric_counts(len(floors), cost, lo, hi, goal)
+    ordered = sorted(range(len(floors)), key=floors.__getitem__)
+    ordered_counts = sorted(direct)
+    if all(
+        floors[i] <= count for i, count in zip(ordered, ordered_counts, strict=True)
+    ):
+        if sum(direct) - sum(floors) > allowance:
+            return None
+        result = list(floors)
+        for i, count in zip(ordered, ordered_counts, strict=True):
+            result[i] = count
+        return tuple(result)
+
+    def meets(total: int) -> bool:
+        scores = [cost / count for count in _symmetric_floor_counts(floors, total)]
+        risk = _box_risk(
+            scores, (lo,) * len(floors), (hi - lo,) * len(floors), 1 - lo * len(floors)
+        )
+        return risk <= goal
+
+    lower = sum(floors)
+    equal = ceil(cost / goal)
+    upper = min(lower + allowance, sum(max(floor, equal) for floor in floors))
+    if not meets(upper):
+        return None
+    while lower < upper:
+        middle = (lower + upper) // 2
+        if meets(middle):
+            upper = middle
+        else:
+            lower = middle + 1
+    return _symmetric_floor_counts(floors, lower)
+
+
 def minimum_box_weight_counts(
     coefficients: Sequence[Fraction | int],
     floors: Sequence[int],
@@ -319,11 +378,11 @@ def minimum_box_weight_counts(
         costs.count(costs[0])
         == minimum.count(minimum[0])
         == maximum.count(maximum[0])
-        == floors.count(floors[0])
         == size
     ):
-        direct = _symmetric_counts(size, costs[0], minimum[0], maximum[0], goal)
-        return direct if sum(direct) - sum(floors) <= allowance else None
+        return _minimum_symmetric_floor_counts(
+            floors, costs[0], minimum[0], maximum[0], goal, allowance
+        )
     if size == 2:
         endpoints = [
             (costs[0] * weight, costs[1] * (1 - weight))

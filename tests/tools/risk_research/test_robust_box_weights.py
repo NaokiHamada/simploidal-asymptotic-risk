@@ -297,3 +297,22 @@ def test_box_combines_all_pair_bounds_when_the_uniform_total_is_too_small():
         )
         is None
     )
+
+
+def test_identical_intervals_keep_the_closed_form_when_floors_differ():
+    scale = 10**60
+    caps = (Fraction(2, 5),) * 3
+    goal = Fraction(1, scale + 1) + Fraction(3, 4 * scale * (scale + 1))
+    plan = minimum_box_weight_counts(
+        [1] * 3, [scale, 1, 1], [0] * 3, caps, goal, 2 * scale
+    )
+    assert plan is not None and plan[0] >= scale
+    assert sorted(plan) == [scale, scale + 1, scale + 1]
+    assert minimum_box_weight_counts(
+        [1] * 3,
+        [2 * scale, 1, 1],
+        [0] * 3,
+        (Fraction(1, 2),) * 3,
+        Fraction(1, scale),
+        2 * scale - 2,
+    ) == (2 * scale, scale, scale)

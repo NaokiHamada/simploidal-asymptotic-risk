@@ -2330,14 +2330,14 @@ Robust targets across evaluation profiles
 
    These mandatory floors can be combined with a lower bound on a
    subset of points. If an admissible distribution assigns the
-   same weight :math:`\rho` to all points in a subset :math:`S`
+   same weight :math:`\rho` to all points in a nonempty subset :math:`S`
    with common coefficient :math:`a`, its contribution on that
    subset is at least :math:`a\rho |S|^2/\sum_{i\in S}n_i`
    by Cauchy--Schwarz. Thus the subset requires
    :math:`\lceil a\rho |S|^2/\tau\rceil` rows. Add the mandatory
    floors of the complementary points to obtain a bound on the
    total.
-   The bounds on all one-point complements can also be added.
+   When :math:`d\geq2`, all one-point complement bounds can also be added.
    Each point's count then occurs :math:`d-1` times, so dividing
    the sum of the complement bounds by :math:`d-1` and rounding up
    gives a further total lower bound.
@@ -2460,6 +2460,24 @@ case, the integer budget lower bound increases by one.
    :math:`v_r\leq\gamma`. At least one of the two upper bounds defining :math:`v_r` must
    be at most :math:`\gamma`. Solving for the first integer
    :math:`r` gives the formula.
+
+The symmetry argument also applies to unequal floors. At a fixed
+total, first find the largest integer :math:`m` for which
+:math:`\sum_i\max(p_i,m)` is within that total. Give the remaining
+rows to distinct points with :math:`p_i\leq m`. Call the resulting
+vector :math:`b`. To reach it from any other feasible vector, transfer
+a row from a coordinate above its entry of :math:`b` to one below its
+entry. A recipient must be in the group with :math:`p_i\leq m`; its
+current count is at most :math:`m`. A donor count is at least
+:math:`m+1` and the transfer respects its floor. A difference of one
+swaps the two counts, and a larger difference is a convex combination
+with their transposition. Thus the risk never increases. The distance
+to :math:`b` decreases at each transfer, so this gives an optimal
+vector for the fixed total. Its risk is nonincreasing in the total,
+and bisection finds the first total meeting the target. If the
+floor-free closed-form counts already fit the floors after a
+permutation, that total is optimal directly.
+
 
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
