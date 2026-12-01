@@ -10,6 +10,8 @@ from typing import Any
 
 import pytest
 
+from tests.tools.risk_research.symlinks import make_symlink
+
 from tools.risk_research import leading_constant_mzv as mzv
 from tools.risk_research.vertex_general import _phi_rows
 
@@ -272,7 +274,7 @@ def test_cli_roundtrip_and_failed_generation_preserve_existing_output(tmp_path: 
 def test_output_cannot_replace_a_proof_source_or_symlink_alias(tmp_path: Path) -> None:
     source = Path(mzv.__file__).resolve()
     alias = tmp_path / "source-alias.py"
-    alias.symlink_to(source)
+    make_symlink(alias, source)
     before = source.read_bytes()
     for output in (source, alias):
         with pytest.raises(SystemExit):
@@ -285,7 +287,7 @@ def test_writer_uses_fixed_canonical_parent_after_alias_change(tmp_path: Path, m
     original.mkdir()
     other.mkdir()
     alias = tmp_path / "alias"
-    alias.symlink_to(original, target_is_directory=True)
+    make_symlink(alias, original, target_is_directory=True)
     protect = mzv._protect_output
     calls: list[Path] = []
 

@@ -13,6 +13,8 @@ from typing import Any
 
 import pytest
 
+from tests.tools.risk_research.symlinks import make_symlink
+
 from tools.risk_research import vertex_composite_asymptotic as composite
 from tools.risk_research.checkout_harness import checkout_state, run_python
 from tools.risk_research.vertex_joint_growth_refined import maximum_vertices as old_ceiling
@@ -319,7 +321,7 @@ def test_cli_duplicate_key_and_invalid_generation_preserve_output(tmp_path: Path
 def test_output_cannot_alias_source_before_calculation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     source = Path(composite.__file__)
     alias = tmp_path / "source-link.json"
-    alias.symlink_to(source)
+    make_symlink(alias, source)
     called = False
 
     def forbidden(*args: Any, **kwargs: Any) -> dict[str, Any]:
@@ -336,7 +338,7 @@ def test_output_cannot_alias_source_before_calculation(tmp_path: Path, monkeypat
 def test_unrelated_leaf_symlink_is_replaced_without_changing_target(tmp_path: Path) -> None:
     target, output = tmp_path / "target.txt", tmp_path / "record.json"
     target.write_text("target stays")
-    output.symlink_to(target)
+    make_symlink(output, target)
     with redirect_stdout(io.StringIO()):
         composite.main(["--vertices", "5", "--degree-floor-exponent", "384", "--bits", "47", "--output", str(output)])
     assert target.read_text() == "target stays" and not output.is_symlink()
@@ -347,7 +349,7 @@ def test_parent_alias_is_pinned_before_calculation(tmp_path: Path, monkeypatch: 
     first, second, alias = tmp_path / "first", tmp_path / "second", tmp_path / "alias"
     first.mkdir()
     second.mkdir()
-    alias.symlink_to(first, target_is_directory=True)
+    make_symlink(alias, first, target_is_directory=True)
     original = composite.build_record
 
     def calculate(*args: Any, **kwargs: Any) -> dict[str, Any]:

@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.tools.risk_research.symlinks import make_symlink
+
 from tests.sampling import _exact_coefficients, _scalar_risk_sum
 from tools.risk_research import nonvertex_general_error as error
 from tools.risk_research.vertex_general import transformed_diagonals
@@ -389,7 +391,7 @@ def test_output_parent_is_pinned_before_atomic_writer(tmp_path, monkeypatch):
     safe = tmp_path / "safe"
     safe.mkdir()
     alias = tmp_path / "alias"
-    alias.symlink_to(safe, target_is_directory=True)
+    make_symlink(alias, safe, target_is_directory=True)
     protected = ROOT / error.PROOF
     old = protected.read_bytes()
     destination = safe / protected.name

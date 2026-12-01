@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.tools.risk_research.symlinks import make_symlink
+
 from tests.sampling import _scalar_risk_sum
 from tools.risk_research import vertex_joint_growth as old
 from tools.risk_research import vertex_joint_growth_refined as joint
@@ -210,7 +212,7 @@ def test_output_leaf_symlink_is_replaced_without_mutating_its_target(tmp_path):
     target = tmp_path / "target.json"
     target.write_bytes(b"preserve target")
     output = tmp_path / "output.json"
-    output.symlink_to(target)
+    make_symlink(output, target)
     assert joint.main(["--vertices", "8", "--degree-floor-exponent", "1024", "--output", str(output)]) == 0
     assert not output.is_symlink() and target.read_bytes() == b"preserve target"
     joint.verify_certificate(json.loads(output.read_bytes()))
@@ -221,7 +223,7 @@ def test_original_parent_alias_retarget_at_writer_entry_does_not_redirect_output
     safe.mkdir()
     other.mkdir()
     alias = tmp_path / "alias"
-    alias.symlink_to(safe, target_is_directory=True)
+    make_symlink(alias, safe, target_is_directory=True)
     writer = joint.atomic_json
 
     def retarget(path, record):
