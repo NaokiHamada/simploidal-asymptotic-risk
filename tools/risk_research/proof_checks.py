@@ -9,6 +9,7 @@ from fractions import Fraction
 from itertools import zip_longest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import cast
 
 from .__main__ import integer_list
 from .exact import Case, atomic_json, fraction_record, provenance, record_fraction, run_case, source_fingerprint
@@ -44,8 +45,10 @@ def simplex_rows(
         if failures:
             row.update(status="unavailable", failures=failures)
         else:
-            observed = record_fraction(scalar["value"])
-            matches = observed == record_fraction(gram["value"]) and (expected is None or observed == expected)
+            # run_case emits a validated fraction record for each exact result.
+            observed = record_fraction(cast("dict[str, str]", scalar["value"]))
+            gram_value = record_fraction(cast("dict[str, str]", gram["value"]))
+            matches = observed == gram_value and (expected is None or observed == expected)
             row["status"] = "agrees" if matches else "mismatch"
         rows.append(row)
     return rows
@@ -63,7 +66,7 @@ def graph_rows(document: object) -> list[dict[str, object]]:
     """Compare the graph theorem against Bernstein Gram elimination."""
     graph = read_graph(document)
     formula, reference = closed_form(graph), gram_reference(graph)
-    rows = []
+    rows: list[dict[str, object]] = []
     for cell in dict.fromkeys((*formula, *reference)):
         claimed, computed = formula.get(cell), reference.get(cell)
         rows.append({
