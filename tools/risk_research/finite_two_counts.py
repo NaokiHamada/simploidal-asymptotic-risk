@@ -1,8 +1,9 @@
 """Exact finite allocations with at most two different per-face counts."""
 
-from bisect import insort
 from collections.abc import Sequence
 from fractions import Fraction
+from heapq import merge
+from itertools import groupby
 from math import gcd, isqrt, lcm
 
 
@@ -56,16 +57,13 @@ def minimum_two_count_allocation(
             inverse = pow(small_faces // divisor, -1, period)
             progressions.append((period, (budget // divisor * inverse) % period))
 
-    floors = sorted(set(minima))
-    uncovered = iter(sorted(range(size), key=minima.__getitem__))
-    face = next(uncovered, None)
+    ordered = sorted(range(size), key=minima.__getitem__)
+    by_floor = {minimum: list(faces) for minimum, faces in groupby(ordered, key=minima.__getitem__) if minimum <= equal}
+    floors = list(by_floor)
     eligible: list[tuple[Fraction, int]] = []
     for threshold, following in zip(floors, [*floors[1:], equal], strict=True):
-        if threshold > equal:
-            break
-        while face is not None and minima[face] == threshold:
-            insort(eligible, (coefficients[face], face))
-            face = next(uncovered, None)
+        incoming = sorted((coefficients[face], face) for face in by_floor[threshold])
+        eligible = list(merge(eligible, incoming)) if eligible else incoming
         small_cost = Fraction(0)
         for small_faces, ((coefficient, _), progression) in enumerate(zip(eligible, progressions), start=1):
             small_cost += coefficient
