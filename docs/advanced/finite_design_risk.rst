@@ -436,7 +436,72 @@ Integer allocation and interior interpolation
    proves optimality, including ties and zero coefficients.
 
 The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
-The next construction shows that it is attainable on every active
+The following continuous comparison describes what happens if a
+bound on the number of distinct sampling shares is imposed as well.
+A sample budget of :math:`N` induces the lower share
+:math:`\ell_s=p_s/N`. The continuous comparison bounds the integer
+population objective, which is :math:`N^{-1}\sum_s c_s/q_s` at
+:math:`q_s=n_s/N`.
+
+.. prf:proposition:: Pooling with minimum per-face shares
+   :label: prop-finite-design-pooling-floor
+
+   Let each face :math:`s` have :math:`c_s>0` and a required
+   sampling share :math:`\ell_s>0`, with :math:`\sum_s\ell_s\leq1`.
+   Minimize :math:`\sum_s c_s/q_s` subject to
+   :math:`\sum_s q_s=1`, :math:`q_s\geq\ell_s` and at most
+   :math:`K` distinct shares. Assume this set is nonempty.
+   If the floors are nondecreasing in an ordering of the faces
+   by nondecreasing :math:`c_s`, there is an optimum whose equal
+   shares form intervals in that ordering.
+
+   For a fixed partition, let :math:`m_G=|G|`,
+   :math:`\overline c_G=m_G^{-1}\sum_{s\in G}c_s` and
+   :math:`\ell_G=\max_{s\in G}\ell_s`. Its optimal per-face shares,
+   whenever :math:`\sum_Gm_G\ell_G\leq1`, are
+
+   .. math::
+
+      q_G=\max\!\left\{\ell_G,\sqrt{\overline c_G/\lambda}\right\},
+      \qquad \sum_Gm_Gq_G=1,
+
+   for some :math:`\lambda>0`.
+
+.. prf:proof::
+
+   The constraint on the number of shares is a finite union of
+   closed conditions from the possible partitions. Positive
+   floors and the total share make the feasible set compact, so
+   an optimum exists. Order the faces as in the statement. If
+   two successive faces :math:`s,t` have :math:`q_s>q_t`, then
+   :math:`q_t\geq\ell_t\geq\ell_s` and the shares can be swapped.
+   The risk before the swap minus the risk after is
+   :math:`(c_t-c_s)(1/q_t-1/q_s)\geq0`. The swap preserves the
+   total and the number of distinct shares. Sorting by successive
+   swaps therefore yields an optimum with ordered shares.
+
+   For the fixed partition, minimize each term
+   :math:`m_G(\overline c_G/q_G+\lambda q_G)` over
+   :math:`q_G\geq\ell_G`. Differentiation gives the stated
+   maximum of the floor and the unconstrained stationary point.
+   The sum of shares, with multiplicities, varies continuously
+   from infinity down to :math:`\sum_G m_G\ell_G` as
+   :math:`\lambda` increases, reaching that value at finite
+   :math:`\lambda` since all floors are positive. At a multiplier
+   with sum one the added linear term is constant across feasible
+   allocations, proving optimality.
+
+Arbitrary floors can force a noninterval optimum. For traces
+:math:`(1,2,100)` and floors :math:`(2/5,1/100,1/100)`, take
+:math:`K=2`. One share for all faces is infeasible. If the
+last two faces share a weight in an interval partition, their
+common share is at most :math:`3/10` and their contribution
+alone is at least :math:`340`. If the first two share a weight,
+the last share is at most :math:`1/5` and contributes at least
+:math:`500`. The noninterval shares :math:`(9/20,1/10,9/20)`
+are feasible with risk :math:`2200/9<340`.
+
+The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
 .. prf:proposition:: Interior lattice for the proper controls
