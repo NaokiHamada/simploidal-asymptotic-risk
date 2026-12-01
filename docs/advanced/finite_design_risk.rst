@@ -2872,6 +2872,35 @@ is chosen in each component.
    selected admissible rational profile exactly.
 
 
+.. prf:corollary:: Row splits between two classes of interchangeable charts
+   :label: cor-finite-design-two-chart-classes
+
+   Suppose the charts can be partitioned into two classes of sizes
+   :math:`d_1,d_2`, with a common risk sequence and common weight interval
+   within each class. Fix the total allowance :math:`K`. Within each class,
+   the pairwise transfers in
+   :prf:ref:`cor-finite-design-symmetric-disjoint-chart-budgets` apply
+   with every other chart held fixed. Thus at any split :math:`x,K-x`
+   of the allowance, balancing each class is optimal for that split.
+
+   Put :math:`L=\operatorname{lcm}(d_1,d_2)`. On each residue
+   :math:`x\bmod L`, the numbers of charts receiving the extra row
+   above their class quotient stay constant. Their balanced counts
+   are affine in the number of steps of size :math:`L`, with
+   steps :math:`L/d_1` and :math:`-L/d_2` in the respective classes.
+   Subsampling a discretely convex sequence at a fixed integer stride
+   preserves discrete convexity. For each admissible weight vector the
+   resulting weighted risk is therefore discretely convex on the
+   residue, as is the maximum over the box. Search each residue by
+   bisection and retain the best split. The optimal risk decreases
+   weakly with :math:`K`, so the minimum feasible allowance can be
+   found by searching up from an admissible fixed-profile lower bound.
+
+   This search is used when the two class sizes have a small least
+   common multiple. The case of two individual charts has :math:`L=1`
+   and agrees with :prf:ref:`cor-finite-design-two-chart-convex-splits`.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 

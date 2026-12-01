@@ -2,11 +2,13 @@
 
 from collections.abc import Sequence
 from fractions import Fraction
+from functools import cache
 from heapq import heapify, heapreplace
 from itertools import accumulate, pairwise
-from math import ceil, isqrt
+from math import ceil, isqrt, lcm
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
+from tools.risk_research.robust_box_continuous import continuous_box_saddle_weights
 from tools.risk_research.robust_box_weights import (
     _allowance_limits,
     _box_risk,
@@ -16,7 +18,6 @@ from tools.risk_research.robust_box_weights import (
     _tighten_box_weights,
     minimum_box_weight_counts,
 )
-from tools.risk_research.robust_box_continuous import continuous_box_saddle_weights
 from tools.risk_research.target_risk_budget import _first_true
 
 
@@ -161,38 +162,96 @@ def _minimum_symmetric_chart_increments(
     return (base + 1,) * raised + (base,) * (size - raised)
 
 
-def _minimum_two_chart_increments(
+def _two_chart_classes(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+) -> tuple[list[int], list[int]] | None:
+    classes: dict[
+        tuple[Fraction, Fraction, tuple[tuple[Fraction, int], ...]], list[int]
+    ] = {}
+    for i, (costs, minima, lo, hi) in enumerate(
+        zip(groups, floors, lower, upper, strict=True)
+    ):
+        key = (lo, hi, tuple(sorted(zip(costs, minima, strict=True))))
+        classes.setdefault(key, []).append(i)
+        if len(classes) > 2:
+            return None
+    if len(classes) != 2:
+        return None
+    first, second = classes.values()
+    return (first, second) if lcm(len(first), len(second)) <= 64 else None
+
+
+def _minimum_two_class_increments(
     groups: Sequence[Sequence[Fraction]],
     floors: Sequence[Sequence[int]],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
     goal: Fraction,
     allowance: int,
-) -> tuple[int, int] | None:
-    minimum_weight = max(lower[0], 1 - upper[1])
-    maximum_weight = min(upper[0], 1 - lower[1])
+    minimum_total: int,
+    classes: tuple[list[int], list[int]],
+) -> tuple[int, ...] | None:
+    first, second = classes
+    stride = lcm(len(first), len(second))
+    capacities = [b - a for a, b in zip(lower, upper, strict=True)]
+    remaining = 1 - sum(lower, Fraction(0))
     totals = [sum(group) for group in floors]
 
+    @cache
     def score(chart: int, extra: int) -> Fraction:
         rows = minimum_marginal_allocation(
             groups[chart], floors[chart], totals[chart] + extra
         )
         return _chart_risk(groups[chart], rows)
 
+    def split_counts(total: int, split: int) -> tuple[int, ...]:
+        counts = [0] * len(groups)
+        for indices, extra in ((first, split), (second, total - split)):
+            each, raised = divmod(extra, len(indices))
+            for position, chart in enumerate(indices):
+                counts[chart] = each + (position < raised)
+        return tuple(counts)
+
+    @cache
     def best_split(total: int) -> tuple[Fraction, int]:
-        def risk(first: int) -> Fraction:
-            a, b = score(0, first), score(1, total - first)
-            weight = maximum_weight if a >= b else minimum_weight
-            return weight * a + (1 - weight) * b
+        def risk(split: int) -> Fraction:
+            increments = split_counts(total, split)
+            ordered = [Fraction(0)] * len(groups)
+            for indices in classes:
+                for chart in indices:
+                    ordered[chart] = score(indices[0], increments[chart])
+            return _box_risk(ordered, lower, capacities, remaining)
 
-        split = _first_true(0, total, lambda i: risk(i + 1) >= risk(i))
-        return risk(split), split
+        # Fixing residues keeps the number of raised charts constant in each
+        # class. Every admissible weighted sum is then discretely convex in
+        # the split, and so is its maximum over the weight box.
+        best = None
+        for residue in range(min(stride, total + 1)):
+            last = (total - residue) // stride
 
-    if best_split(allowance)[0] > goal:
-        return None
-    total = _first_true(0, allowance, lambda k: best_split(k)[0] <= goal)
-    split = best_split(total)[1]
-    return split, total - split
+            def increasing(i: int, residue: int = residue) -> bool:
+                return risk(residue + (i + 1) * stride) >= risk(residue + i * stride)
+
+            index = _first_true(0, last, increasing)
+            split = residue + index * stride
+            value = (risk(split), split)
+            if best is None or value < best:
+                best = value
+        assert best is not None
+        return best
+
+    first_total = last_total = minimum_total
+    step = 1
+    while best_split(last_total)[0] > goal:
+        if last_total == allowance:
+            return None
+        first_total, last_total = last_total + 1, min(allowance, last_total + step)
+        step *= 2
+    total = _first_true(first_total, last_total, lambda k: best_split(k)[0] <= goal)
+    return split_counts(total, best_split(total)[1])
 
 
 def minimum_box_chart_counts(
@@ -335,6 +394,7 @@ def minimum_box_chart_counts(
     allowance -= sum(map(sum, mandatory)) - sum(map(sum, floors))
     if not allowance:
         return None
+    classes = _two_chart_classes(groups, floors, lo, hi)
     floors = mandatory
     uniform = Fraction(1, len(groups))
     fill = remaining / sum(capacities)
@@ -346,19 +406,25 @@ def minimum_box_chart_counts(
     scaled_weights = continuous_box_saddle_weights(
         [_effective_chart_scale(group) for group in groups], lo, hi
     )
+    minimum_total = 0
     for weights in dict.fromkeys((scaled_weights, witness_weights)):
         witness = _minimum_fixed_chart_counts(groups, floors, weights, goal, allowance)
         if witness is None:
             return None
+        minimum_total = max(
+            minimum_total, sum(map(sum, witness)) - sum(map(sum, floors))
+        )
         witness_risks = [
             _chart_risk(group, local)
             for group, local in zip(groups, witness, strict=True)
         ]
         if _box_risk(witness_risks, lo, capacities, remaining) <= goal:
             return witness
-    if len(groups) == 2:
-        two = _minimum_two_chart_increments(groups, floors, lo, hi, goal, allowance)
-        return realize(two) if two is not None else None
+    if classes is not None:
+        split = _minimum_two_class_increments(
+            groups, floors, lo, hi, goal, allowance, minimum_total, classes
+        )
+        return realize(split) if split is not None else None
     for limit in _allowance_limits(allowance):
         scores = [
             _chart_risk_prefix(group, minima, limit)
@@ -371,8 +437,14 @@ def minimum_box_chart_counts(
             if capacity
             for value in row
         )
+
+        def score(
+            j: int, extra: int, scores: list[list[Fraction]] = scores
+        ) -> Fraction:
+            return scores[j][extra]
+
         increments = _minimum_score_budget(
-            lambda j, extra: scores[j][extra],
+            score,
             (0,) * len(floors),
             sorted(thresholds),
             lo,

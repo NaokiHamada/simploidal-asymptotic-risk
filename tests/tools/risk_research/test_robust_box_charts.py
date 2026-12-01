@@ -282,3 +282,35 @@ def test_coefficient_proportional_weights_certify_heterogeneous_chart_budgets(
         (4 * n, 4 * n),
         (4 * n, 4 * n),
     )
+
+
+def test_two_chart_classes_keep_the_fixed_profile_budget_bound(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError("Two balanced classes need no chart-score tables.")
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    coefficients, floors = ((1,), (1,), (1, 9)), ((1,), (1,), (1, 1))
+    lower, upper = (0,) * 3, (Fraction(1, 2),) * 3
+    target = Fraction(1, 10**9)
+    optimum = 14_656_854_250
+    for allowance in (optimum - 4, 10**11):
+        result = minimum_box_chart_counts(
+            coefficients, floors, lower, upper, target, allowance
+        )
+        assert result is not None
+        assert sum(map(sum, result)) == optimum
+        scores = sorted(
+            sum(
+                Fraction(cost, count) for cost, count in zip(costs, counts, strict=True)
+            )
+            for costs, counts in zip(coefficients, result, strict=True)
+        )
+        assert (scores[-1] + scores[-2]) / 2 <= target
+    assert (
+        minimum_box_chart_counts(
+            coefficients, floors, lower, upper, target, optimum - 5
+        )
+        is None
+    )
