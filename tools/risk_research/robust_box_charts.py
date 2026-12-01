@@ -137,6 +137,40 @@ def _minimum_symmetric_chart_increments(
     return (base + 1,) * raised + (base,) * (size - raised)
 
 
+def _minimum_two_chart_increments(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    goal: Fraction,
+    allowance: int,
+) -> tuple[int, int] | None:
+    minimum_weight = max(lower[0], 1 - upper[1])
+    maximum_weight = min(upper[0], 1 - lower[1])
+    totals = [sum(group) for group in floors]
+
+    def score(chart: int, extra: int) -> Fraction:
+        rows = minimum_marginal_allocation(
+            groups[chart], floors[chart], totals[chart] + extra
+        )
+        return _chart_risk(groups[chart], rows)
+
+    def best_split(total: int) -> tuple[Fraction, int]:
+        def risk(first: int) -> Fraction:
+            a, b = score(0, first), score(1, total - first)
+            weight = maximum_weight if a >= b else minimum_weight
+            return weight * a + (1 - weight) * b
+
+        split = _first_true(0, total, lambda i: risk(i + 1) >= risk(i))
+        return risk(split), split
+
+    if best_split(allowance)[0] > goal:
+        return None
+    total = _first_true(0, allowance, lambda k: best_split(k)[0] <= goal)
+    split = best_split(total)[1]
+    return split, total - split
+
+
 def minimum_box_chart_counts(
     coefficients: Sequence[Sequence[Fraction | int]],
     floors: Sequence[Sequence[int]],
@@ -278,6 +312,26 @@ def minimum_box_chart_counts(
     if not allowance:
         return None
     floors = mandatory
+    uniform = Fraction(1, len(groups))
+    fill = remaining / sum(capacities)
+    witness_weights = (
+        (uniform,) * len(groups)
+        if all(a <= uniform <= b for a, b in zip(lo, hi, strict=True))
+        else tuple(a + fill * cap for a, cap in zip(lo, capacities, strict=True))
+    )
+    witness = _minimum_fixed_chart_counts(
+        groups, floors, witness_weights, goal, allowance
+    )
+    if witness is None:
+        return None
+    witness_risks = [
+        _chart_risk(group, local) for group, local in zip(groups, witness, strict=True)
+    ]
+    if _box_risk(witness_risks, lo, capacities, remaining) <= goal:
+        return witness
+    if len(groups) == 2:
+        two = _minimum_two_chart_increments(groups, floors, lo, hi, goal, allowance)
+        return realize(two) if two is not None else None
     for limit in _allowance_limits(allowance):
         scores = [
             _chart_risk_prefix(group, minima, limit)

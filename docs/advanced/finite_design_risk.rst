@@ -2836,6 +2836,36 @@ is chosen in each component.
    lower bound, which gives the displayed formula.
 
 
+.. prf:corollary:: Discrete-convex row splits for two disjoint charts
+   :label: cor-finite-design-two-chart-convex-splits
+
+   In :prf:ref:`cor-finite-design-robust-box-disjoint-charts`,
+   suppose there are exactly two charts. The first weight ranges over
+   :math:`[a,b]=[\max(\ell_1,1-u_2),\min(u_1,1-\ell_2)]`.
+   At total extra rows :math:`K`, fix the first chart's extra
+   count :math:`x`. The worst risk is the larger of the two
+   endpoint values
+
+   .. math::
+
+      wq_1(x)+(1-w)q_2(K-x),\qquad w\in\{a,b\}.
+
+   Both sequences are discretely convex as nonnegative sums of
+   discretely convex local scores, including after reflecting the
+   second chart's count. Their maximum is also discretely convex
+   by the midpoint inequalities. Its first nonnegative successive
+   difference gives a minimizing split by bisection, including
+   a boundary minimum. Increasing :math:`K` cannot increase
+   the best risk, since an extra row can be given to either
+   chart. A second bisection therefore finds the minimum
+   feasible total within the allowance.
+
+   A fixed admissible distribution also supplies an integer lower
+   bound from its single-profile budget. If a minimizing allocation
+   for that distribution passes the worst-case box test, its total
+   is optimal for the entire box.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 

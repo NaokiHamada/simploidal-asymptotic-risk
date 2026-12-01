@@ -242,3 +242,20 @@ def test_chart_symmetry_uses_tightened_probability_bounds(monkeypatch):
     assert minimum_box_chart_counts(
         costs, floors, lower, upper, Fraction(3, n), 6 * n - 6
     ) == ((n, 2 * n), (n, 2 * n))
+
+
+def test_two_disjoint_chart_totals_can_be_inverted_by_convex_bisection(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError("The two endpoint risks give a convex split problem.")
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    eighth = Fraction(1, 8)
+    costs = ((eighth, eighth, 1), (1,))
+    floors = ((1, 1, 1), (1,))
+    lower, upper = (0, 0), (Fraction(3, 4),) * 2
+    target = Fraction(1, 300)
+    result = minimum_box_chart_counts(costs, floors, lower, upper, target, 1500)
+    assert result is not None and sum(map(sum, result)) == 1175
+    assert minimum_box_chart_counts(costs, floors, lower, upper, target, 1170) is None
