@@ -22,6 +22,11 @@ def _minimum_endpoint_counts(
     target: Fraction,
     allowance: int,
 ) -> tuple[int, ...] | None:
+    before, after = profiles
+    if all(a <= b for a, b in zip(before, after, strict=True)):
+        profiles = (after,)
+    elif all(b <= a for a, b in zip(before, after, strict=True)):
+        profiles = (before,)
     support = [i for i in range(len(floors)) if any(row[i] for row in profiles)]
     if len(support) == 2:
         first, second = support

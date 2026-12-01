@@ -97,3 +97,13 @@ def test_overlap_zero_target_depends_only_on_possibly_positive_weights():
     costs = ((0, 0), (1, 0))
     assert solve(costs, (2, 3), (1, 0), (1, 1), 0, 100, shared=0) == (2, 3)
     assert solve(costs, (2, 3), (0, 0), (1, 1), 0, 100, shared=0) is None
+
+
+@pytest.mark.parametrize("rows", [((1, 1, 1), (5, 5, 5)), ((5, 5, 5), (1, 1, 1))])
+def test_dominated_endpoint_uses_the_single_profile_budget(rows):
+    n = 10**35
+    low, high = (Fraction(1, 4),) * 2, (Fraction(3, 4),) * 2
+    args = (rows, (1, 1, 1), low, high, Fraction(1, n))
+    solve = minimum_shared_chart_box_counts
+    assert solve(*args, 36 * n - 3, shared=0) == (12 * n, 12 * n, 12 * n)
+    assert solve(*args, 36 * n - 4, shared=0) is None

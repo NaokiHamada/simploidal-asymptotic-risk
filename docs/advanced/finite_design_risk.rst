@@ -3808,6 +3808,9 @@ the assumptions of any one solver.
    profile search can solve these two targets on the original
    fitting faces and original row floors. When both targets together
    use two fitting faces, the two-face inverse applies directly.
+   An endpoint dominated coefficientwise by the other adds no
+   constraint, so its budget can be computed from the dominating
+   profile alone.
 
 
 Interior interpolation and replication
