@@ -4,7 +4,7 @@ from collections import deque
 from collections.abc import Sequence
 from fractions import Fraction
 
-from .comparison import _root_bounds, radical_sums_equal
+from .comparison import _rational_root, _root_bounds, radical_sums_equal
 
 TraceClass = tuple[int, Fraction]
 Interval = tuple[int, int]
@@ -16,11 +16,14 @@ def _compare_enclosures(
     floor, remainder = divmod(penalty.numerator << bits, penalty.denominator)
     low = new[0] - old[1] + floor
     high = new[1] - old[0] + floor + bool(remainder)
-    if high < 0:
+    if low == high == 0:
+        return tie_wins
+    # Every nonzero-width ingredient has strict outward endpoints.
+    if high <= 0:
         return True
-    if low > 0:
+    if low >= 0:
         return False
-    return tie_wins if low == high == 0 else None
+    return None
 
 
 def _sum_bounds(terms: Sequence[Fraction], bits: int) -> tuple[int, int]:
@@ -46,9 +49,19 @@ class _PenalizedCosts:
         self.predecessor = [0] * len(self.counts)
         self.groups = [0] * len(self.counts)
         self.bounds = {0: (0, 0)}
+        self.rational_prefix: list[Fraction | None] = [Fraction(0)] + [None] * len(traces)
 
     def radicand(self, left: int, right: int) -> Fraction:
         return (self.counts[right] - self.counts[left]) * (self.traces[right] - self.traces[left])
+
+    def finalize(self, column: int, row: int) -> None:
+        self.predecessor[column] = row
+        self.groups[column] = self.groups[row] + 1
+        prefix = self.rational_prefix[row]
+        if prefix is not None:
+            root = _rational_root(self.radicand(row, column))
+            if root is not None:
+                self.rational_prefix[column] = prefix + root
 
     def difference_terms(self, new: int, old: int, column: int) -> tuple[list[Fraction], list[Fraction]]:
         """Collect roots until the two finalized predecessor paths meet."""
@@ -95,6 +108,14 @@ class _PenalizedCosts:
         )
         if decision is not None:
             return decision
+
+        new_prefix, old_prefix = self.rational_prefix[new], self.rational_prefix[old]
+        if new_prefix is not None and old_prefix is not None:
+            new_root = _rational_root(self.radicand(new, column))
+            old_root = _rational_root(self.radicand(old, column))
+            if new_root is not None and old_root is not None:
+                difference = new_prefix + new_root - old_prefix - old_root + exact_difference
+                return difference < 0 or (difference == 0 and tie_wins)
 
         # Refine only the suffixes that survive cancellation of common costs.
         new_terms, old_terms = self.difference_terms(new, old, column)
@@ -163,8 +184,7 @@ def penalized_trace_partition(
         while len(envelope) > 1 and envelope[1][1] <= column:
             envelope.popleft()
         row, _ = envelope[0]
-        costs.predecessor[column] = row
-        costs.groups[column] = costs.groups[row] + 1
+        costs.finalize(column, row)
         if column < len(traces):
             _insert_row(envelope, column, len(traces), costs, prefer_more)
 

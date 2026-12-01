@@ -30,7 +30,7 @@ def test_penalty_can_support_three_group_counts():
 
 
 def test_repeated_ties_compare_only_unshared_prefix_terms(monkeypatch):
-    traces = [
+    traces = [(10_000, Fraction(1, 50_000_000))] + [
         (1, Fraction(m * m + sign * 2 * m - 1, 6) ** 2)
         for m in range(6, 1920, 12)
         for sign in (-1, 1)
@@ -43,16 +43,36 @@ def test_repeated_ties_compare_only_unshared_prefix_terms(monkeypatch):
 
     monkeypatch.setattr("tools.risk_research.penalized_pooling.radical_sums_equal", record)
     partition = penalized_trace_partition(traces, Fraction(2, 3), max_bits=32)
-    assert partition == tuple((i, i + 2) for i in range(0, len(traces), 2))
+    assert partition == ((0, 1),) + tuple((i, i + 2) for i in range(1, len(traces), 2))
     assert terms and sum(terms) < 20 * len(traces)
 
 
+def test_rational_prefix_totals_resolve_long_ties(monkeypatch):
+    traces = [(1, Fraction(2 * m * m - 1, 6) ** 2) for m in range(2, 322)]
+
+    def exact_fallback(left, right):
+        assert len(left) + len(right) < 12
+        return radical_sums_equal(left, right)
+
+    monkeypatch.setattr("tools.risk_research.penalized_pooling.radical_sums_equal", exact_fallback)
+    partition = penalized_trace_partition(traces, Fraction(1, 3))
+    assert partition == tuple((i, i + 2) for i in range(0, len(traces), 2))
+    assert penalized_trace_partition(traces, Fraction(1, 3), prefer_more=True) == tuple(
+        (i, i + 1) for i in range(len(traces))
+    )
+
+
 def test_close_unequal_penalties_require_sufficient_precision():
-    traces = [(1, Fraction(1)), (1, Fraction(49))]
-    penalty = Fraction(2) - Fraction(1, 2**80)
-    with pytest.raises(ArithmeticError, match="overlap at 32 bits"):
-        penalized_trace_partition(traces, penalty, max_bits=32)
+    traces = [(1, Fraction(1)), (1, Fraction(2))]
+    penalty = Fraction(1, 32)
+    with pytest.raises(ArithmeticError, match="overlap at 1 bits"):
+        penalized_trace_partition(traces, penalty, max_bits=1)
     assert penalized_trace_partition(traces, penalty, max_bits=128) == ((0, 1), (1, 2))
+
+
+def test_strict_enclosures_can_touch_zero():
+    traces = [(1, Fraction(1)), (1, Fraction(2))]
+    assert penalized_trace_partition(traces, Fraction(1, 2), max_bits=1) == ((0, 2),)
 
 
 def test_cancel_shared_irrational_prefix_before_strict_comparison():
