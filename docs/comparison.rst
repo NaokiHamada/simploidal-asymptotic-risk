@@ -10,7 +10,16 @@ the last loss on the large-vertex side. The explicit tail results apply
 at finite degrees or vertex counts.
 The repeated-product comparison quantifies the effect of pooling faces
 by total dimension as the factor count grows. Several additive statistics
-can retain more information about face shape.
+can retain more information about face shape. These results take the
+sample-size limit for each fixed product before increasing the number
+of factors. Unequal growth rates can give different fluctuation scales
+for different label coordinates and a residue correction from fixed
+factor counts.
+
+Prime exponents characterize exact integer pooling. Quantization
+bounds the excess risk from rounding half-log traces to integer labels.
+For nonconstant traces, log-trace intervals attain the minimum order of
+growth of the group count at a fixed relative tolerance.
 
 .. toctree::
 
@@ -33,6 +42,7 @@ can retain more information about face shape.
    advanced/skeleton_risk_log_trace_intervals
    advanced/skeleton_risk_rare_type_lattice
    advanced/skeleton_risk_two_scale_pooling
+   advanced/skeleton_risk_multiscale_pooling
    advanced/skeleton_risk_uniform_dimension_tail
    advanced/skeleton_risk_fixed_vertex_tail
    advanced/skeleton_risk_quadratic_degree_tail
