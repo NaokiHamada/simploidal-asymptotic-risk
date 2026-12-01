@@ -94,3 +94,9 @@ def test_shared_face_budget_certifies_dense_breakpoints_with_a_convex_bound():
     assert minimum_shared_face_robust_counts(profiles, (1, 1, 1), (Fraction(1, scale),) * 2, 0) == (
         2 * scale, scale, scale
     )
+    zero, tiny, half = Fraction(0), Fraction(1, scale**3), Fraction(1, 2)
+    floor_profiles = ((Fraction(1), tiny, half, zero, zero), (Fraction(1), zero, zero, tiny, half))
+    target = Fraction(1, scale) + tiny / scale
+    assert minimum_shared_face_robust_counts(floor_profiles, (1, scale, 1, scale, 1), (target,) * 2, 0) == (
+        2 * scale, scale, scale, scale, scale
+    )

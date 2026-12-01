@@ -2,7 +2,8 @@
 
 from collections.abc import Sequence
 from fractions import Fraction
-from math import ceil
+from itertools import accumulate
+from math import ceil, isqrt
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.minimum_count_budget import _validate_budget_floors
@@ -108,12 +109,37 @@ def _shared_counts_at(
     return tuple(counts), min(changes, default=None)
 
 
-def _squared_roots_lower(costs: Sequence[Fraction], bits: int) -> Fraction:
-    if len(costs) == 1:
-        return costs[0]
-    largest = max(costs)
-    lower, _ = _sum_bounds([cost / largest for cost in costs], bits)
-    return largest * Fraction(lower**2, 1 << (2 * bits))
+class _PrivateBudgetLowerBound:
+    def __init__(self, costs: Sequence[Fraction], floors: Sequence[int], bits: int) -> None:
+        self.scale = max(costs)
+        roots_and_floors = []
+        for cost, floor in zip(costs, floors, strict=True):
+            relative = cost / self.scale
+            numerator, denominator = isqrt(relative.numerator), isqrt(relative.denominator)
+            if numerator**2 == relative.numerator and denominator**2 == relative.denominator:
+                root = Fraction(numerator, denominator)
+            else:
+                root = Fraction(isqrt((relative.numerator << (2 * bits)) // relative.denominator), 1 << bits)
+            if root:
+                roots_and_floors.append((root, floor))
+        self.active = sorted(roots_and_floors, key=lambda item: item[1] / item[0])
+        self.roots = list(accumulate((root for root, _ in self.active), initial=Fraction(0)))
+        self.floors = list(accumulate((floor for _, floor in self.active), initial=0))
+        self.suffix_risks = list(
+            reversed(list(accumulate((root**2 / floor for root, floor in reversed(self.active)), initial=Fraction(0))))
+        )
+
+    def extra(self, target: Fraction) -> Fraction:
+        normalized = target / self.scale
+        if normalized >= self.suffix_risks[0]:
+            return Fraction(0)
+
+        def next_inactive(index: int) -> bool:
+            root, floor = self.active[index]
+            return self.roots[index] * root <= (normalized - self.suffix_risks[index]) * floor
+
+        end = _first_true(1, len(self.active), next_inactive)
+        return self.roots[end] ** 2 / (normalized - self.suffix_risks[end]) - self.floors[end]
 
 
 def minimum_shared_face_robust_counts(
@@ -157,11 +183,13 @@ def minimum_shared_face_robust_counts(
     others = sum(base) - base[shared]
     upper = best_total - others
     bits = max(32, best_total.bit_length() + 8)
-    bounds = [(_squared_roots_lower(costs, bits), sum(minima), common, target) for _, costs, minima, common, target in blocks]
+    bounds = [
+        (_PrivateBudgetLowerBound(costs, minima, bits), common, target) for _, costs, minima, common, target in blocks
+    ]
 
     def relaxed(count: int) -> Fraction:
         return Fraction(count + others) + sum(
-            (max(Fraction(0), energy / (target - common / count) - minima) for energy, minima, common, target in bounds),
+            (bound.extra(target - common / count) for bound, common, target in bounds),
             Fraction(0),
         )
 

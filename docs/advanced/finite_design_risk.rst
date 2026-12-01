@@ -2527,6 +2527,21 @@ the assumptions of any one solver.
    the lower bound and allow these comparisons to use
    rational arithmetic.
 
+   A tighter bound replaces each private coefficient by the
+   square of a rational lower enclosure for its root and
+   then minimizes the continuous private budget with all
+   floors imposed. For the new coefficients, the active
+   counts are proportional to their rational roots. Sorting
+   the activation thresholds :math:`p_i/\sqrt{c_i'}` gives
+   the budget by rational arithmetic at any rational
+   :math:`x`. The resulting budget function is convex in
+   :math:`x`, since its epigraph is the projection of the
+   convex constraints
+   :math:`a_j/x+\sum_i c_i'/n_i\le\tau_j`,
+   :math:`n_i\ge p_i` and the linear row budget. Thus the
+   same bisection and sublevel argument applies to this
+   floor-aware bound.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
