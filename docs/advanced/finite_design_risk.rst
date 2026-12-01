@@ -491,6 +491,59 @@ population objective, which is :math:`N^{-1}\sum_s c_s/q_s` at
    with sum one the added linear term is constant across feasible
    allocations, proving optimality.
 
+.. prf:corollary:: Monge costs with ordered minimum shares
+   :label: cor-finite-design-pooling-floor-monge
+
+   Under the ordering assumption of
+   :prf:ref:`prop-finite-design-pooling-floor`, fix
+   :math:`\lambda>0` and give every interval :math:`I` the cost
+
+   .. math::
+
+      W_\lambda(I)=\min_{q\geq\max_{i\in I}\ell_i}
+                     \sum_{i\in I}(c_i/q+\lambda q).
+
+   For consecutive nonempty intervals :math:`A,B,C`,
+
+   .. math::
+
+      W_\lambda(AB)+W_\lambda(BC)
+      \leq W_\lambda(ABC)+W_\lambda(B).
+
+   The minimum sum of interval costs with at most :math:`K`
+   intervals, minus :math:`\lambda`, is a lower bound on the
+   optimal continuous risk with at most :math:`K` shares and
+   total share one. The bound is attained if a minimizing
+   partition has interval minimizers whose shares sum to one,
+   counting each face.
+
+.. prf:proof::
+
+   Let :math:`u` and :math:`v` minimize the costs of :math:`B`
+   and :math:`ABC`, respectively. Write :math:`f_i(q)=c_i/q+\lambda q`.
+   For :math:`u\leq v`, use :math:`u` on :math:`AB` and
+   :math:`v` on :math:`BC`. Both choices are feasible by the
+   floor ordering. Relative to the costs on the right, the
+   only changes are :math:`f_i(u)-f_i(v)` on :math:`A`, equal
+   to :math:`(1/u-1/v)(c_i-\lambda uv)`. These are nonpositive
+   because :math:`\lambda uv\geq\lambda u^2\geq\overline c_B`.
+
+   For :math:`u>v`, use :math:`v` on :math:`AB` and
+   :math:`u` on :math:`BC`. Since :math:`v` is feasible on
+   :math:`ABC`, the larger :math:`u` is feasible on :math:`BC`.
+   The changes are now on :math:`C`, where :math:`c_i\geq\overline c_B`.
+   The optimizer :math:`u` is above the floor of :math:`B`, since
+   :math:`v` already satisfies that floor. Thus
+   :math:`\lambda uv<\lambda u^2=\overline c_B`, so the changes
+   are again nonpositive.
+
+   A feasible optimum at total share one has an interval
+   representative. Its cost plus :math:`\lambda` is at least
+   the sum of the interval minima of that representative. Taking
+   the minimum of these sums over interval partitions gives
+   the lower bound. An attaining choice at total share one is
+   feasible for the original objective.
+
 Arbitrary floors can force a noninterval optimum. For traces
 :math:`(1,2,100)` and floors :math:`(2/5,1/100,1/100)`, take
 :math:`K=2`. One share for all faces is infeasible. If the
