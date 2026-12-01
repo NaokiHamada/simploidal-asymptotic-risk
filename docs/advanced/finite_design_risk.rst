@@ -268,6 +268,62 @@ optimal risk coefficient on this fixed lattice is
 :math:`4871/16800`, compared with :math:`2557/8400` for the face-based
 allocation above.
 
+
+Integer weights and symmetry
+----------------------------
+
+.. prf:corollary:: Common integer scale for lattice replication
+   :label: cor-finite-design-integer-cardinal-weights
+
+   Fix the vertex count :math:`M` and degree :math:`D` of a simplex under
+   uniform evaluation. Define the integer polynomial
+   :math:`P_a(z)=\prod_{\ell=0}^{a-1}(Dz-\ell)^2`, with :math:`P_0=1`, and
+   write :math:`v_{a,j}=[z^j]P_a(z)`. For each lattice node
+   :math:`\alpha/D`, the weight
+   :math:`W_\alpha=(D!)^2(M)_{2D}\gamma_\alpha` is the positive integer
+
+   .. math::
+
+      W_\alpha=\binom{D}{\alpha}^{\!2}
+      \sum_{\boldsymbol j}
+         (M+|\boldsymbol j|)_{2D-|\boldsymbol j|}
+         \prod_i v_{\alpha_i,j_i}\, j_i!.
+
+   Here each :math:`j_i` ranges from 0 to :math:`2\alpha_i`. The
+   weight depends only on the unordered list of positive entries of
+   :math:`\alpha`. On a product of simplices under product uniform
+   evaluation, multiply the weights and the scales of the factors.
+   These integer weights give the same optimal repeat allocations as
+   the integrated squared cardinal polynomials.
+
+.. prf:proof::
+
+   In :prf:ref:`prop-finite-design-cardinal-weights`,
+   :math:`u_{a,j}=v_{a,j}/(a!)^2`. Multiplication by the common scale
+   replaces the factor factorials by the squared multinomial
+   coefficient. It also replaces each Dirichlet denominator by
+   :math:`(M+|\boldsymbol j|)_{2D-|\boldsymbol j|}`, since
+   :math:`|\boldsymbol j|\leq 2D`. Thus the sum is integral.
+   The cardinal polynomial is nonzero and its squared integral
+   under uniform evaluation is positive. Symmetry and the product
+   formula give the dependence on the pattern and the factor scaling.
+   The scale is common to every node and positive, so all comparisons
+   of marginal reductions are preserved.
+
+To evaluate the sum for a pattern, convolve the polynomials with
+coefficients :math:`v_{a,j}\,j!` for the nonzero parts :math:`a`.
+The coefficient of
+:math:`z^q` collects the summands with total :math:`q`, and the final
+contraction uses :math:`(M+q)_{2D-q}`. Thus one evaluation per
+partition of :math:`D` into at most :math:`M` parts suffices for
+the factor's node weights.
+
+For instance, the tenfold product of degree-one segments has
+:math:`2^{10}` nodes, each with replication weight :math:`3^{-10}`.
+With 1031 rows the optimal design doubles seven nodes and assigns one
+row to each remaining node. Its normalized conditional risk is
+:math:`2041/118098`.
+
 Local shape risk from point clouds
 ----------------------------------
 

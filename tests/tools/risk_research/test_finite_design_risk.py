@@ -105,6 +105,46 @@ def test_cubic_cardinal_weights_against_exact_interpolation(vertices: int) -> No
         assert sum(value / count for value, count in zip(energies, counts, strict=True)) == Fraction(4871, 16800)
 
 
+def _integer_cardinal_weight(alpha: tuple[int, ...]) -> int:
+    """Evaluate the common-scale weight without a rational interpolation solve."""
+    degree, vertices = sum(alpha), len(alpha)
+
+    def multiply(left: list[int], right: list[int]) -> list[int]:
+        result = [0] * (len(left) + len(right) - 1)
+        for i, a in enumerate(left):
+            for j, b in enumerate(right):
+                result[i + j] += a * b
+        return result
+
+    combined = [1]
+    for a in alpha:
+        power = [1]
+        for k in range(a):
+            power = multiply(power, [k * k, -2 * degree * k, degree * degree])
+        combined = multiply(combined, [b * math.factorial(j) for j, b in enumerate(power)])
+    multinomial = math.factorial(degree) // math.prod(math.factorial(a) for a in alpha)
+    return multinomial**2 * sum(
+        coefficient * math.prod(range(vertices + j, vertices + 2 * degree))
+        for j, coefficient in enumerate(combined)
+    )
+
+
+@pytest.mark.parametrize("vertices, degree", [(1, 3), (2, 1), (2, 5), (3, 4), (5, 3)])
+def test_integer_cardinal_weights_against_exact_interpolation(vertices: int, degree: int) -> None:
+    alphas = _simplex_indices(vertices, degree)
+    scale = math.factorial(degree) ** 2 * math.prod(range(vertices, vertices + 2 * degree))
+    weights = [_integer_cardinal_weight(alpha) for alpha in alphas]
+    assert [Fraction(weight, scale) for weight in weights] == _lattice_node_energies(alphas)
+    assert all(weight > 0 for weight in weights)
+
+
+def test_tenfold_product_has_the_stated_optimal_risk() -> None:
+    factor_weights = [_integer_cardinal_weight(alpha) for alpha in _simplex_indices(2, 1)]
+    assert factor_weights == [2, 2]
+    weight = Fraction(factor_weights[0] ** 10, 6**10)
+    assert weight * (2**10 - 7 + Fraction(7, 2)) == Fraction(2041, 118098)
+
+
 def test_planar_quadratic_shape_risk_by_projected_observation_impulses() -> None:
     proper: list[list[Fraction]] = []
     residuals: list[list[Fraction]] = []
