@@ -62,6 +62,12 @@ graph, so retain the original input file if its raw-byte digest matters.
 
 ## Choose a proved quantity and its evaluator
 
+For finite products with additive face grouping, use
+`grouped_product.product_group_coefficients` for the exact rational
+coefficients and benchmark, or `grouped_product.compare_grouped_product`
+for a strict comparison. Read the
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+
 For nonvertex faces, `s` is the number of source-face vertices, `q` is
 outside codimension, and `M=s+q`. The constant index is `j=q+1`.
 These quantities are coefficients of sample-size-asymptotic risk under

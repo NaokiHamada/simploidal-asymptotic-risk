@@ -10,6 +10,7 @@ import hashlib
 import math
 from fractions import Fraction
 from pathlib import Path
+from typing import TypedDict
 
 from .__main__ import integer_list
 from .exact import atomic_json, fraction_record
@@ -133,12 +134,36 @@ def _root_bounds(value: Fraction, bits: int) -> tuple[int, int]:
     return lower, upper
 
 
+class RadicalComparison(TypedDict):
+    """Integer enclosure data for a strict radical comparison."""
+
+    decision: str
+    bits: int
+    sqrt_sum_lower_numerator: int
+    sqrt_sum_upper_numerator: int
+    target: int
+    strict_margin_numerator: int
+
+
 def radical_comparison(values: tuple[Fraction, ...], target: int, *, max_bits: int = 4096) -> dict[str, object]:
     """Certify the strict sign of (sum sqrt(values))^2-target using integers.
 
     A possible equality or insufficient precision raises ArithmeticError;
     an overlapping enclosure is never reported as a proved comparison.
     """
+    result = _radical_comparison_bounds(values, target, max_bits=max_bits)
+    return {
+        "decision": result["decision"],
+        "bits": result["bits"],
+        "sqrt_sum_lower_numerator": str(result["sqrt_sum_lower_numerator"]),
+        "sqrt_sum_upper_numerator": str(result["sqrt_sum_upper_numerator"]),
+        "target": str(result["target"]),
+        "strict_margin_numerator": str(result["strict_margin_numerator"]),
+    }
+
+
+def _radical_comparison_bounds(values: tuple[Fraction, ...], target: int, *, max_bits: int) -> RadicalComparison:
+    """Find the outward bounds before encoding integers for a report."""
     _integer(target, 1, "target")
     _integer(max_bits, 1, "max_bits")
     if not values or any(not isinstance(value, Fraction) or value < 0 for value in values):
@@ -160,10 +185,10 @@ def radical_comparison(values: tuple[Fraction, ...], target: int, *, max_bits: i
         return {
             "decision": decision,
             "bits": bits,
-            "sqrt_sum_lower_numerator": str(lower),
-            "sqrt_sum_upper_numerator": str(upper),
-            "target": str(target),
-            "strict_margin_numerator": str(margin),
+            "sqrt_sum_lower_numerator": lower,
+            "sqrt_sum_upper_numerator": upper,
+            "target": target,
+            "strict_margin_numerator": margin,
         }
 
 
