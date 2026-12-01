@@ -284,3 +284,6 @@ In particular :math:`I(0,j)=I(B,0)=0`.
    loss at :math:`M=\lfloor AD\rfloor` for sufficiently
    large degrees. Letting :math:`A\uparrow A_*` gives the
    matching lower limit.
+
+:prf:ref:`thm-risk-proportional-crossover-enclosure` encloses
+:math:`A_*` between 12 and 12.125 using certified rate signs.

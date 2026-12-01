@@ -16,6 +16,7 @@ at finite degrees or vertex counts.
    advanced/skeleton_risk_logarithmic_transition
    advanced/skeleton_risk_logarithmic_allocation
    advanced/skeleton_risk_proportional_growth
+   advanced/skeleton_risk_proportional_crossover_enclosure
    advanced/skeleton_risk_uniform_dimension_tail
    advanced/skeleton_risk_fixed_vertex_tail
    advanced/skeleton_risk_quadratic_degree_tail
