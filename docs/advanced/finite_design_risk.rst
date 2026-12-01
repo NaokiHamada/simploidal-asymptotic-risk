@@ -2577,6 +2577,102 @@ locates a segment where the sum attains one and obtains a rational
 give the same weight vector for every :math:`\lambda` on that portion.
 
 
+.. prf:proposition:: A continuous saddle with binding row floors
+   :label: prop-finite-design-box-weight-continuous-floors
+
+   Let :math:`a_i,p_i>0`, and let :math:`W` be a nonempty
+   probability box. At a prescribed real total
+   :math:`N>\sum_i p_i`, choose :math:`\nu>0` and maximize
+   :math:`\sum_i\phi_i(w_i;\nu)` over :math:`W`, where
+
+   .. math::
+
+      \phi_i(w_i;\nu)=
+      \min_{n_i\geq p_i}\bigl(a_iw_i/n_i+\nu n_i\bigr)
+      =\begin{cases}
+          a_iw_i/p_i+\nu p_i,& a_iw_i\leq \nu p_i^2,\\[2pt]
+          2\sqrt{\nu a_iw_i},&a_iw_i\geq \nu p_i^2.
+        \end{cases}
+
+   If :math:`w(\nu)` is any maximizer, set
+
+   .. math::
+
+      n_i(\nu)=\max\left(p_i,\sqrt{a_iw_i(\nu)/\nu}\right).
+
+   The vector :math:`n(\nu)` is independent of the chosen
+   maximizer. Some :math:`\nu>0` satisfies
+   :math:`\sum_i n_i(\nu)=N`. At any such :math:`\nu`,
+   :math:`(n(\nu),w(\nu))` is a saddle for the continuous robust
+   allocation problem with floors.
+
+   The displayed minimizer in :math:`n_i` follows by
+   differentiation. Each :math:`\phi_i` is concave in :math:`w_i`,
+   with an affine part up to :math:`\nu p_i^2/a_i` and a strictly
+   concave part thereafter. The sum attains a maximum because
+   :math:`W` is compact. If two maximizers differ in coordinate
+   :math:`i` and either coordinate lies above that breakpoint, their
+   midpoint strictly increases the objective. Hence coordinates
+   that vary across maximizers always give the floor :math:`p_i`,
+   so :math:`n(\nu)` is well defined.
+
+   The vector :math:`n(\nu)` is continuous for :math:`\nu>0`.
+   For any sequence of positive parameters approaching :math:`\nu`,
+   a subsequence of their maximizing weights converges in :math:`W`.
+   Its limit is maximizing at :math:`\nu` by continuity of
+   :math:`\phi_i`. All such subsequences give the same induced counts,
+   so the counts converge. For large :math:`\nu` all counts are at
+   their floors. As :math:`\nu` decreases to zero some coordinate has
+   weight at least :math:`1/d`, so the total counts tend to infinity.
+   The intermediate value theorem gives a parameter attaining the
+   required total.
+
+   The derivative of :math:`\phi_i` with respect to weight equals
+   :math:`a_i/n_i(\nu)` at the maximizing weight, including at
+   the join of the two pieces. The first-order condition on the
+   convex set :math:`W` gives
+
+   .. math::
+
+      \sum_i\frac{a_i}{n_i(\nu)}
+         \bigl(w_i-w_i(\nu)\bigr)\leq0
+      \qquad(w\in W).
+
+   Thus :math:`w(\nu)` is a worst distribution for these counts.
+   In the other direction, :math:`n(\nu)` minimizes the displayed
+   sum of risk plus :math:`\nu\sum_i n_i`. The latter term
+   is constant at total :math:`N`, so :math:`n(\nu)` minimizes
+   the risk for :math:`w(\nu)`. This proves the saddle property.
+
+At fixed :math:`\nu`, the weights can be determined with a common
+mass multiplier :math:`\eta>0`. Maximize
+:math:`\phi_i(w_i;\nu)-\eta w_i` over each interval and choose
+:math:`\eta` so that the chosen weights sum to one.
+If :math:`\eta>a_i/p_i`, choose :math:`\ell_i`. If
+:math:`\eta<a_i/p_i`, clip :math:`\nu a_i/\eta^2` to the
+interval. At equality the allowable coordinates form
+:math:`[\ell_i,\max(\ell_i,\min(u_i,\nu p_i^2/a_i))]`.
+The intervals in the equality case absorb any remaining mass.
+This rule follows from the nonincreasing derivative of
+:math:`\phi_i`. As :math:`\eta` grows, the sum of coordinate
+maximizers decreases from the sum of the upper bounds to the sum of
+the lower bounds. The equality intervals fill the jumps, yielding
+a sum of one.
+
+If all :math:`a_i` and all :math:`p_i` agree, the weights are
+particularly simple. The clipped uniform vector
+:math:`\widehat w_i=\min(u_i,\max(\ell_i,\lambda))` with total
+one maximizes the fixed-:math:`\nu` objective for every
+:math:`\nu>0`. All coordinates have the same nonincreasing
+derivative function. Coordinates clipped to their lower bounds
+have derivative at most the derivative at :math:`\lambda`;
+coordinates clipped to upper bounds have derivative at least as
+large. The first-order inequality follows by subtracting this
+common derivative from every coordinate and using the fixed total
+weight. The same worst distribution can therefore be used at
+every real row budget with common coefficients and floors.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 
