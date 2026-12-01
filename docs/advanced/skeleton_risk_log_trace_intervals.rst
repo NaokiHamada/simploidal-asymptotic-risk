@@ -789,6 +789,71 @@ enclose :math:`S` places the relative risk excess of the
 560-group optimum between :math:`5.0484\cdot10^{-30}` and
 :math:`5.0485\cdot10^{-30}`.
 
+.. prf:proposition:: Exact risk for a small number of group reductions
+   :label: prop-risk-few-pooling-reductions
+
+   For :math:`d` ordered distinct positive trace classes, let
+   :math:`W(i,j)` be the root cost of pooling classes :math:`i+1`
+   through :math:`j`, and set
+
+   .. math::
+
+      D(i,j)=W(i,j)-\sum_{a=i}^{j-1}W(a,a+1).
+
+   Let :math:`F(t,h)` be the minimum additional root cost for
+   grouping the first :math:`t` classes into exactly :math:`t-h`
+   intervals. Take :math:`F(0,0)=0` and set infeasible entries to
+   :math:`+\infty`. For :math:`0\leq h<t`,
+
+   .. math::
+
+      F(t,h)=\min_{0\leq b\leq h}
+      \{ F(t-b-1,h-b)+D(t-b-1,t)\}.
+
+   If :math:`S=\sum_{a=0}^{d-1}W(a,a+1)`, the optimum relative
+   risk excess at :math:`d-h` groups is
+   :math:`2F(d,h)/S+(F(d,h)/S)^2`. All values for reductions
+   :math:`h\leq r<d` can be computed together in
+   :math:`O(d(r+1)^2)` arithmetic operations and comparisons,
+   with :math:`O((r+1)^2)` stored values in addition to the input.
+
+.. prf:proof::
+
+   Each interval of length :math:`b+1` accounts for :math:`b`
+   reductions relative to singletons. Subtracting the singleton
+   costs makes the objective additive in :math:`D`. For the last
+   interval of a feasible partition of the prefix, the remaining
+   prefix has length :math:`t-b-1` and needs :math:`h-b`
+   reductions. Conversely, every feasible predecessor extends
+   by that interval. The optimal interval theorem and positivity
+   of the improvement from splitting cover the original problem
+   with at most :math:`d-h` groups.
+
+   On visiting each endpoint :math:`t`, compute the :math:`r+1`
+   candidate costs using count, trace and singleton-cost sums for
+   the last :math:`r+1` classes. Only the preceding :math:`r+1`
+   rows of :math:`F` are needed. These bounds count arithmetic
+   operations and comparisons, with the cost of certifying a
+   radical comparison depending on the input.
+
+For :math:`d\geq3` and two reductions, the candidates are one
+interval of length three or two disjoint adjacent pairs. For a
+pair starting at class :math:`j+1`, the best compatible pair to
+its left costs :math:`\min_{0\leq i\leq j-2}D(i,i+2)`. Updating
+this running minimum and scanning the triples gives the optimum
+with linear work and constant stored values beyond the input.
+
+The best single reduction need not belong to a best double
+reduction. With four classes of count one and traces
+:math:`100,169,225,324`, the middle pair costs less than
+:math:`1/10` while each outer pair costs more than :math:`1/10`.
+The two outer pairs together cost less than :math:`1/3` since
+their losses are less than :math:`39/200` and :math:`137/1000`,
+respectively. Each triple costs more than :math:`2/5`. These
+strict bounds follow by squaring the corresponding rational
+bounds on the pair and triple roots. Thus the second optimum
+keeps the boundary removed by the first optimum.
+
 For the 32 cubic triangles of :doc:`skeleton_risk_quantized_pooling`,
 24 intervals suffice to keep the excess below five percent.
 Sort the 561 histograms by increasing rational per-face trace.
