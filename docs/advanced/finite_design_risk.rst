@@ -2325,6 +2325,52 @@ profile in this example, even when :math:`M` is very large.
 
 
 
+.. prf:proposition:: Robust interval budgets from one extra row per profile
+   :label: prop-finite-design-robust-interval-cover
+
+   For each evaluation profile :math:`j`, let :math:`g_j`
+   be its risk at the integer floors :math:`p_i\ge1` minus
+   the positive common target. Suppose the faces have a fixed
+   order. For every profile with :math:`g_j>0`, assume its
+   positive coefficient support is an interval in that order
+   and each member :math:`i` satisfies
+
+   .. math::
+
+      \frac{c_{ji}}{p_i(p_i+1)}\ge g_j.
+
+   The minimum budget is the floor total plus the minimum
+   number of faces hitting all these intervals. Choosing the
+   right endpoint of the earliest-ending uncovered interval
+   at each step gives an exact minimum.
+
+.. prf:proof::
+
+   A binding profile requires some extra row on its support,
+   since rows elsewhere leave its baseline risk unchanged.
+   Conversely, the assumed marginal reduction makes one
+   extra row on any supporting face sufficient. The set of
+   faces given extra rows must therefore hit every support.
+   Assign one extra row to each face in any hitting set to
+   obtain a corresponding feasible allocation of the same
+   extra-row budget.
+
+   Let an earliest-ending interval have right endpoint
+   :math:`r`. An optimum hitting set contains some point
+   :math:`x\le r` in that interval. Every remaining interval
+   containing :math:`x` has left endpoint at most
+   :math:`x\le r` and right endpoint at least :math:`r`.
+   Replacing :math:`x` by :math:`r` retains coverage and
+   gives an optimum containing the greedy choice. Remove
+   the covered intervals and repeat.
+
+For example, take unit floors on seven isolated faces and
+two uniform profiles with supports :math:`\{1,2,3,4\}`
+and :math:`\{4,5,6,7\}`. At target :math:`7/8`, just
+one extra row is needed, on face four. The reference
+``tools.risk_research.robust_interval_cover.minimum_interval_robust_counts``
+checks the marginal condition in rational arithmetic.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
