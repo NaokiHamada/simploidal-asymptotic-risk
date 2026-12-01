@@ -1138,6 +1138,98 @@ implements the sweep. With a single allowed count and multiple
 faces, it returns ``None`` because the feasible totals are multiples
 of the face count.
 
+.. prf:proposition:: Residue-dependent leading risk with a count limit
+   :label: prop-finite-design-residue-leading-risk
+
+   Fix :math:`d` positive coefficients :math:`c_i`, positive
+   integer floors, and a limit :math:`K` on the distinct counts.
+   For a partition :math:`P` of the faces into at most :math:`K`
+   groups, let :math:`m_G=|G|`, :math:`C_G=\sum_{i\in G}c_i`,
+   and :math:`g_P=\gcd_{G\in P}m_G`. Define
+
+   .. math::
+
+      S_r=\min_{P:\,g_P\mid r}
+           \left(\sum_{G\in P}\sqrt{m_G C_G}\right)^2,
+      \qquad r=0,\ldots,d-1,
+
+   taking an empty minimum to be infinite. Along budgets
+   :math:`N\equiv r\pmod d` with finite :math:`S_r`, the
+   minimum finite-design objective is
+   :math:`S_r/N+O(N^{-3})`. For an infinite entry every
+   budget in the residue is infeasible. An optimal partition
+   for :math:`S_r` can be chosen to have consecutive groups
+   in sorted order of the coefficients.
+
+.. prf:proof::
+
+   A common count :math:`n_G` on each group gives objective
+   :math:`\sum_G C_G/n_G` and budget :math:`\sum_G m_Gn_G=N`.
+   Thus :math:`g_P\mid N` is necessary. Since :math:`g_P\mid d`,
+   the condition is equivalent to :math:`g_P\mid r`.
+   Cauchy–Schwarz gives the lower bound :math:`Z_P^2/N`, where
+   :math:`Z_P=\sum_G\sqrt{m_G C_G}`, and equality holds over
+   positive real counts at
+   :math:`x_G=N\sqrt{C_G/m_G}/Z_P`.
+
+   For a partition with :math:`g_P\mid N`, start at
+   :math:`\lfloor x_G\rfloor`. The remainder
+   :math:`R=N-\sum_Gm_G\lfloor x_G\rfloor` lies in
+   :math:`[0,d)` and is divisible by :math:`g_P`.
+   Fix a Bézout vector :math:`z_G` with
+   :math:`\sum_Gm_Gz_G=g_P` and add :math:`z_G R/g_P`
+   to each rounded count. The new counts are integers with
+   the required total, and their deviations :math:`e_G=n_G-x_G`
+   are bounded independently of :math:`N`. The counts meet all
+   floors for sufficiently large :math:`N` because each
+   :math:`x_G/N` is positive. Coincident group counts are
+   permitted when the constraint is an upper bound on their number.
+
+   Expanding each reciprocal by an exact identity gives
+
+   .. math::
+
+      \sum_G\frac{C_G}{n_G}
+      =\frac{Z_P^2}{N}
+        -\frac{Z_P^2}{N^2}\sum_G m_G e_G
+        +\sum_G\frac{C_G e_G^2}{x_G^2 n_G}.
+
+   The middle term is zero by the budget constraint. The last
+   term is :math:`O(N^{-3})`, since both counts in its
+   denominator grow linearly. Using a minimizing partition
+   establishes the asserted estimate together with the lower bound.
+
+   Finally order the relaxed group counts :math:`x_G`.
+   At these counts, exchanging a larger coefficient on a smaller
+   count with a smaller coefficient on a larger count cannot
+   increase the risk. Sort all coefficients in this way while
+   keeping each group size. Reoptimizing their relaxed counts
+   can only lower the risk, and the size gcd is preserved.
+   Therefore a minimizing partition exists in interval form.
+
+The interval characterization gives a dynamic program on the
+prefix length, the group count, and the gcd of the lengths so far.
+Appending an interval of length :math:`m` replaces the preceding
+gcd :math:`g` by :math:`\gcd(g,m)` and adds the interval's
+root cost. The gcd at a nonempty prefix of length :math:`t`
+must divide :math:`t`. Since
+:math:`\sum_{t=1}^d\sum_{a\mid t}1
+=\sum_{a=1}^d\lfloor d/a\rfloor=O(d\log d)`, this takes
+:math:`O(Kd^2\log d)` candidate comparisons of sums of at
+most :math:`K` roots. The research function
+``tools.risk_research.residue_risk.residue_leading_risk_terms``
+compares these sums using rational enclosures and returns the
+radicands of a minimizing sum.
+
+For example, with coefficients :math:`(1,1,100,100)` and two
+counts, even budgets have :math:`S_0=S_2=484` by putting equal
+coefficients together. At odd budgets the sizes must be one and
+three. The minimum is attained by isolating a coefficient of one,
+which gives :math:`S_1=S_3=604+2\sqrt{603}`. Thus the scaled
+minimum objective :math:`N\sum_i c_i/n_i` has distinct limits
+for the two parities even though every sufficiently large budget is
+feasible.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
