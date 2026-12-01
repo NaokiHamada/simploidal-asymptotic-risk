@@ -2230,6 +2230,49 @@ uses this tighter interval. At target :math:`3/5` a star with
 seven leaves is optimally sampled with five rows at its center
 and one at each leaf.
 
+.. prf:corollary:: Weighted bipartite target constraints with individual floors
+   :label: cor-finite-design-robust-weighted-bipartite-cut
+
+   Let the floors be arbitrary positive integers and the
+   coefficients nonnegative rationals. Each evaluation profile
+   has at most two positive coefficients. Join the two faces
+   of each profile with two positive coefficients, and suppose
+   the support graph is bipartite. For a positive common target
+   :math:`\tau`, the threshold cut of
+   :prf:ref:`prop-finite-design-robust-bipartite-cut`
+   still returns a least-budget design. Multiple weighted
+   profiles may have the same two faces as their support.
+
+.. prf:proof::
+
+   A profile with one positive coefficient :math:`a` only
+   raises that face's floor to at least :math:`\lceil a/\tau\rceil`.
+   For a pair profile with coefficients :math:`(a,b)`, both
+   positive, the first face needs more than :math:`a/\tau`
+   rows since the other contribution is positive. The same
+   argument gives a strict lower bound on the second face.
+   Take the maximum of all these bounds and the given floor
+   at each face. A feasible upper total is obtained by giving
+   every face at least its new floor and at least
+   :math:`\lceil(a+b)/\tau\rceil` for each incident pair
+   profile.
+
+   In the threshold implications for this profile, replace
+   the required count by
+
+   .. math::
+
+      r_{a,b}(k)=\left\lceil\frac{b}{\tau-a/k}\right\rceil.
+
+   Its denominator is positive at every permitted count and
+   it is nonincreasing in :math:`k`. The same implication
+   proof therefore applies to each profile. Using all its arcs
+   imposes all constraints, including parallel profiles on the
+   same two faces. The unit arcs and decoding of the minimum
+   cut depend only on the floors and caps, so their objective
+   is still the total number of rows.
+
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
