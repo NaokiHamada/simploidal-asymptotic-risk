@@ -1,7 +1,7 @@
 """Exact robust row budgets for disjoint charts with interval weight bounds."""
 
 from bisect import bisect_left, bisect_right
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import cache, lru_cache
 from heapq import heapify, heapreplace, merge
@@ -390,6 +390,52 @@ def _minimum_chart_threshold_by_prefixes(
         return tuple(higher)
 
 
+def _search_chart_thresholds(
+    score: Callable[[int, int], Fraction],
+    widths: Sequence[int],
+    thresholds: Iterable[Fraction],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    target: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    smallest = [score(i, width) for i, width in enumerate(widths)]
+    first = _optimistic_threshold_floor(smallest, capacities, remaining)
+    last = target / remaining
+    admissible = (
+        threshold
+        for threshold in thresholds
+        if first <= threshold <= last
+        and _optimistic_threshold_risk(
+            smallest, lower, capacities, remaining, threshold
+        )
+        <= target
+    )
+    if allowance < 128:
+        return _minimum_score_budget(
+            score,
+            (0,) * len(widths),
+            admissible,
+            lower,
+            capacities,
+            remaining,
+            target,
+            allowance,
+        )
+    best = None
+    for threshold in admissible:
+        counts = _minimum_chart_threshold_by_prefixes(
+            score, widths, lower, capacities, remaining, threshold, target, allowance
+        )
+        if counts is not None:
+            best = counts
+            allowance = sum(counts) - 1
+            if allowance < 0:
+                break
+    return best
+
+
 def _minimum_streamed_chart_thresholds(
     groups: Sequence[Sequence[Fraction]],
     floors: Sequence[Sequence[int]],
@@ -432,23 +478,10 @@ def _minimum_streamed_chart_thresholds(
         return (local_score(chart, k) for k in range(last_count, first_count - 1, -1))
 
     merged = merge(*(chart_thresholds(j) for j, cap in enumerate(capacities) if cap))
-    thresholds = (
-        value
-        for value, _ in groupby(merged)
-        if _optimistic_threshold_risk(smallest, lower, capacities, remaining, value)
-        <= target
+    thresholds = (value for value, _ in groupby(merged))
+    return _search_chart_thresholds(
+        score, widths, thresholds, lower, capacities, remaining, target, allowance
     )
-    best = None
-    for threshold in thresholds:
-        counts = _minimum_chart_threshold_by_prefixes(
-            score, widths, lower, capacities, remaining, threshold, target, allowance
-        )
-        if counts is not None:
-            best = counts
-            allowance = sum(counts) - 1
-            if allowance < 0:
-                break
-    return best
 
 
 def _minimum_at_chart_thresholds(
@@ -486,9 +519,9 @@ def _minimum_at_chart_thresholds(
         # A frozen tail adds no risk improvement once the last admissible count is reached.
         return rows[j][min(extra, len(rows[j]) - 1)]
 
-    return _minimum_score_budget(
+    return _search_chart_thresholds(
         score,
-        (0,) * len(floors),
+        widths,
         sorted(thresholds),
         lower,
         capacities,

@@ -644,3 +644,32 @@ def test_batched_threshold_solver_uses_rank_search_for_billions_of_rows():
     args = (score, widths, low, caps, Fraction(1), Fraction(0), Fraction(3, n + 1))
     assert _minimum_chart_threshold_by_prefixes(*args, 3 * n) == (n, n, n)
     assert _minimum_chart_threshold_by_prefixes(*args, 3 * n - 1) is None
+
+
+def test_cached_scores_use_the_batched_chart_budget_solver(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_heap(*args, **kwargs):
+        raise AssertionError(
+            "A large allowance uses batched marginals even for a cached score table."
+        )
+
+    def unexpected_stream(*args, **kwargs):
+        raise AssertionError("This score table fits in the cache.")
+
+    monkeypatch.setattr(robust_box_charts, "_minimum_score_budget", unexpected_heap)
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_streamed_chart_thresholds", unexpected_stream
+    )
+    args = (
+        ((Fraction(1),),) * 3,
+        ((1,),) * 3,
+        (400,) * 3,
+        (Fraction(0),) * 3,
+        (Fraction(1, 2),) * 3,
+        Fraction(1),
+        Fraction(1, 101),
+    )
+    solve = robust_box_charts._minimum_at_chart_thresholds
+    assert solve(*args, 400) == (100, 100, 100)
+    assert solve(*args, 299) is None
