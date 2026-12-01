@@ -577,6 +577,74 @@ least four rows per face and leave a row for the remaining
 endpoint. Thus the counts :math:`(4,2,4)` give the unique
 integer optimum with at most two distinct values.
 
+.. prf:proposition:: Exact search for two finite row counts
+   :label: prop-finite-design-two-count-pooling
+
+   Let :math:`d` faces have positive coefficients :math:`c_s`
+   and positive integer lower counts :math:`p_s`. At integer
+   budget :math:`N`, a feasible allocation minimizing
+   :math:`\sum_s c_s/n_s` with at most two distinct row counts
+   can be found with :math:`O(d^2)` arithmetic operations and
+   comparisons after sorting the floors. The search also
+   detects infeasibility. The corresponding continuous
+   problem with real row counts has the same bound.
+
+.. prf:proof::
+
+   Check the single-count allocation directly. For two counts,
+   write :math:`x\leq y` for the smaller and larger values,
+   and :math:`l` and :math:`h=d-l` for their positive face counts.
+   The budget imposes :math:`y=(N-lx)/h`. Feasibility requires
+   :math:`x\leq N/d`, :math:`y\geq \max_s p_s`, and at least
+   :math:`l` floors no greater than :math:`x`. Among faces with
+   :math:`p_s\leq x`, give the smaller count to the :math:`l`
+   smallest coefficients. This minimizes the contribution
+   proportional to :math:`1/x-1/y\geq0` and leaves all other
+   faces feasible at :math:`y`.
+
+   Between successive floor values, the eligible set is fixed.
+   If the selected coefficient sum is :math:`A` and the
+   remaining sum is :math:`B`, the objective on this interval is
+
+   .. math::
+
+      \frac{A}{x}+\frac{hB}{N-lx},\qquad
+      x_* = \frac{N}{l+\sqrt{lhB/A}}.
+
+   It decreases up to its stationary point :math:`x_*` and
+   increases thereafter. Clip the interval by the feasibility
+   bounds above. Its upper endpoint may be included since
+   the previously eligible faces are still eligible there.
+   In the continuous case use the stationary point clipped
+   to this interval. In the integer case, feasible values of
+   :math:`x` satisfy :math:`lx\equiv N\pmod h`. There are none
+   if :math:`\gcd(l,h)` does not divide :math:`N`. Otherwise
+   there is one residue class modulo :math:`h/\gcd(l,h)`.
+   Compare the nearest feasible elements of that progression
+   on either side of :math:`x_*`, keeping the boundary element
+   if the entire feasible progression lies on one side.
+
+   Sweep the floors in increasing order and maintain the
+   eligible faces sorted by coefficient. Inserting all faces
+   into a list costs :math:`O(d^2)` operations. A prefix sum of
+   coefficients gives :math:`A` for every possible :math:`l`
+   at each floor threshold in linear work. Each pair of a
+   threshold and a count :math:`l` then takes constant work in
+   the real problem and a bounded number of arithmetic steps
+   using a congruence in the integer problem. For the stated
+   arithmetic bound, precompute the reduced moduli and their
+   inverses for the :math:`d-1` values of :math:`l` in
+   :math:`O(d\log d)` steps by the Euclidean algorithm. The
+   operation count treats square roots and integer rounding
+   as arithmetic operations. For rational coefficients the
+   required rounding is exact with integer square roots.
+   Rationalize :math:`x_*` to write it as
+   :math:`(U\pm\sqrt{R})/V` with integers :math:`U,V`,
+   :math:`V>0`, and rational :math:`R\geq0`, unless :math:`x_*`
+   is already rational. To obtain its floor, replace
+   :math:`\sqrt R` by its floor for addition and its ceiling for
+   subtraction before dividing by :math:`V`.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
