@@ -45,6 +45,10 @@ def test_two_counts_find_the_noninterval_bezier_example():
     assert minimum_two_count_allocation(coefficients, (4, 1, 1), 10) == (4, 2, 4)
 
 
+def test_optimal_smaller_count_can_exceed_every_floor():
+    assert minimum_two_count_allocation((Fraction(1), Fraction(4)), (1, 2), 9) == (3, 6)
+
+
 def test_single_face_zero_risk_and_infeasible_budgets():
     assert minimum_two_count_allocation((Fraction(0),), (2,), 12) == (12,)
     assert minimum_two_count_allocation((Fraction(1),) * 3, (1, 2, 3), 6) is None
