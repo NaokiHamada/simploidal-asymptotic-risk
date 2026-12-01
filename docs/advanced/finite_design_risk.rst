@@ -2771,6 +2771,42 @@ is chosen in each component.
    those integer intervals gives all count values the exact
    search needs, with overlapping ranges listed only once.
 
+.. prf:corollary:: Balanced extras for identical disjoint charts
+   :label: cor-finite-design-symmetric-disjoint-chart-budgets
+
+   In :prf:ref:`cor-finite-design-robust-box-disjoint-charts`,
+   suppose the :math:`d` chart risk sequences coincide, with common
+   function :math:`q(k)`. This holds when the coefficients and floors
+   coincide up to permutation. Suppose the weight intervals are all
+   :math:`[\ell,u]`. At total allowance :math:`K=dm+r` with
+   :math:`0\leq r<d`, the smallest worst-case risk is
+
+   .. math::
+
+      q(m+1)+[q(m)-q(m+1)]\min((d-r)u,\,1-r\ell).
+
+   Allocate :math:`m+1` extra rows to :math:`r` charts and
+   :math:`m` to the others. Since this risk is nonincreasing in
+   :math:`K`, bisection gives the first feasible extra-row total
+   within any given allowance. Each trial evaluates at most two local
+   marginal allocations.
+
+   If two charts have extra counts :math:`s<t-1`, replace them
+   by :math:`s+1,t-1`. At the new counts, a worst-case admissible
+   distribution can place at least as much weight on the first
+   chart as the second. Its score is at least as large, and the
+   equal intervals permit swapping their weights. The score
+   reduction on the first chart is at least the increase on the
+   second by discrete convexity. For this maximizing distribution
+   the transfer therefore cannot increase risk relative to the
+   old counts, and the old worst-case risk is at least its risk
+   under this same distribution. Repeating these transfers yields
+   the balanced counts. The maximum total weight on the
+   :math:`d-r` charts of score :math:`q(m)` is the minimum of
+   their summed upper bound and the mass left by the others'
+   lower bound, which gives the displayed formula.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 

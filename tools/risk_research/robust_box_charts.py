@@ -14,6 +14,7 @@ from tools.risk_research.robust_box_weights import (
     _minimum_score_budget,
     _rational,
 )
+from tools.risk_research.target_risk_budget import _first_true
 
 
 def _chart_risk_prefix(
@@ -77,6 +78,39 @@ def _minimum_fixed_chart_counts(
     return tuple(result[i:j] for i, j in pairwise(ends))
 
 
+def _minimum_symmetric_chart_increments(
+    costs: Sequence[Fraction],
+    floors: Sequence[int],
+    size: int,
+    lower: Fraction,
+    upper: Fraction,
+    goal: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    floor_total = sum(floors)
+
+    def score(extra: int) -> Fraction:
+        counts = minimum_marginal_allocation(costs, floors, floor_total + extra)
+        return sum(
+            (cost / count for cost, count in zip(costs, counts, strict=True)),
+            Fraction(0),
+        )
+
+    def meets(extra: int) -> bool:
+        base, raised = divmod(extra, size)
+        high = score(base)
+        if not raised:
+            return high <= goal
+        low = score(base + 1)
+        mass = min((size - raised) * upper, 1 - raised * lower)
+        return low + mass * (high - low) <= goal
+
+    if not meets(allowance):
+        return None
+    base, raised = divmod(_first_true(0, allowance, meets), size)
+    return (base + 1,) * raised + (base,) * (size - raised)
+
+
 def minimum_box_chart_counts(
     coefficients: Sequence[Sequence[Fraction | int]],
     floors: Sequence[Sequence[int]],
@@ -136,6 +170,25 @@ def minimum_box_chart_counts(
         allowance,
         sum(max(0, uniform_count - floor) for group in floors for floor in group),
     )
+
+    def realize(increments: Sequence[int]) -> tuple[tuple[int, ...], ...]:
+        return tuple(
+            minimum_marginal_allocation(group, minima, sum(minima) + extra)
+            for group, minima, extra in zip(groups, floors, increments, strict=True)
+        )
+
+    if lo.count(lo[0]) == hi.count(hi[0]) == len(groups):
+        template = sorted(zip(groups[0], floors[0], strict=True))
+        if all(
+            sorted(zip(costs, minima, strict=True)) == template
+            for costs, minima in zip(groups, floors, strict=True)
+        ):
+            increments = _minimum_symmetric_chart_increments(
+                groups[0], floors[0], len(groups), lo[0], hi[0], goal, allowance
+            )
+            if increments is None:
+                return None
+            return realize(increments)
     for limit in _allowance_limits(allowance):
         scores = [
             _chart_risk_prefix(group, minima, limit)
@@ -159,8 +212,5 @@ def minimum_box_chart_counts(
             limit,
         )
         if increments is not None:
-            return tuple(
-                minimum_marginal_allocation(group, minima, sum(minima) + extra)
-                for group, minima, extra in zip(groups, floors, increments, strict=True)
-            )
+            return realize(increments)
     return None

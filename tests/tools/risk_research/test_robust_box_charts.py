@@ -109,3 +109,25 @@ def test_implicit_fixed_chart_weights_need_no_threshold_search(monkeypatch):
         )
         is None
     )
+
+
+def test_permuted_identical_charts_can_invert_huge_balanced_budgets(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError("Balanced chart totals bypass score enumeration.")
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**55
+    costs = ((1, 4), (4, 1), (1, 4))
+    floors = ((1, 2), (2, 1), (1, 2))
+    lower, upper = (0,) * 3, (Fraction(1, 2),) * 3
+    goal = Fraction(3, n)
+    assert (
+        minimum_box_chart_counts(costs, floors, lower, upper, goal, 9 * n - 10) is None
+    )
+    assert minimum_box_chart_counts(costs, floors, lower, upper, goal, 9 * n - 9) == (
+        (n, 2 * n),
+        (2 * n, n),
+        (n, 2 * n),
+    )
