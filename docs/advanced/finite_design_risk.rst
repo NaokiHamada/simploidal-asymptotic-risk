@@ -1964,6 +1964,73 @@ right midpoint are
 :math:`(1/30,2/15,1/10,2/15,2/5)`. With seven observations the
 optimal fixed-lattice risk is :math:`8/15`.
 
+Cardinal weights when chart nodes coincide
+------------------------------------------
+
+.. prf:theorem:: Cardinal energies from identified chart nodes
+   :label: thm-finite-design-identified-cardinal-weights
+
+   Suppose the charts are glued by ordinary simplex-product face
+   inclusions with compatible degrees, and allow distinct
+   boundary nodes within a chart to represent the same global
+   node. Every point of a chart lattice corresponds to a global
+   lattice node under these inclusions, and the distinct global
+   nodes are sampled on their owning faces as in
+   :prf:ref:`cor-finite-design-lattice-replication`.
+
+   For each chart :math:`s`, let :math:`F_s(j)` be the set of
+   local lattice indices whose global node is :math:`j`, and let
+   :math:`\ell_{s,\alpha}` be the ordinary local cardinal
+   polynomial. With normalized uniform chart measures
+   :math:`\mu_s` and chart masses :math:`w_s`, the energy
+   of node :math:`j` is
+
+   .. math::
+
+      e_j=\sum_s w_s
+         \sum_{\alpha,\beta\in F_s(j)}
+         \int\ell_{s,\alpha}\ell_{s,\beta}\,d\mu_s.
+
+.. prf:proof::
+
+   Assign one value to each global node. On each chart use the
+   local cardinal interpolant with every local node set to the
+   value of its global node. Two restrictions that are glued
+   therefore agree on their shared lattice. Ordinary face maps
+   preserve that lattice, and its unisolvence gives agreement
+   on the whole face. This argument also applies when the two
+   restrictions belong to the same chart. The local interpolants
+   then form the assembled lattice interpolant. Its cardinal
+   function for node :math:`j` on chart :math:`s` is the sum
+   of the local cardinals over :math:`F_s(j)`. Squaring and
+   integrating this sum gives the formula.
+
+Each double-sum term factors over the simplex factors of a
+chart. For a simplex use the product of the falling-factorial
+polynomials in :prf:ref:`prop-finite-design-cardinal-weights`
+and the uniform simplex monomial moments. The same common
+integer scale as for squared cardinals also clears denominators
+for these cross moments.
+
+For the two ends of a degree-:math:`D` interval, the cross
+moment is nonzero with sign :math:`(-1)^{D-1}`. In coordinates
+:math:`t,1-t`, the pointwise product of their cardinal
+polynomials is
+
+.. math::
+
+   \frac{(-1)^{D-1}D^2 t(1-t)}{(D!)^2}
+   \prod_{k=1}^{D-1}(Dt-k)^2.
+
+A loop contributes both separate endpoint energies and twice
+this cross moment to its one vertex weight. At degree two,
+each individual endpoint energy is :math:`2/15` and the
+cross moment is :math:`-1/30`, giving the vertex energy
+:math:`1/5` found by rational assembly. At degree three,
+each individual endpoint energy is :math:`8/105`, and the
+cross moment is :math:`19/1680`, giving a vertex energy
+of :math:`7/40`.
+
 Lattice risk with identified controls
 ---------------------------------------------
 
