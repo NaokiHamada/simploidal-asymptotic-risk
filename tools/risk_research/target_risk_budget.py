@@ -122,7 +122,7 @@ def minimum_target_risk_budget(
         lower_active, upper_active = _active_budget_bounds(
             terms, remaining_target, max_bits
         )
-        lower = inactive_rows + lower_active
+        lower = max(sum(floors) + 1, inactive_rows + lower_active)
         upper = inactive_rows + upper_active + active - 1
     except ArithmeticError:
         equal = ceil(sum(coefficients, Fraction(0)) / target)

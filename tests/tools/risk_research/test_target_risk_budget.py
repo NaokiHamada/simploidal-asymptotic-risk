@@ -86,3 +86,8 @@ def test_precision_limited_inverse_keeps_a_certified_bracket(monkeypatch):
     assert _risk(costs, allocations(costs, (1, 1, 1), budget)) <= target
     assert _risk(costs, allocations(costs, (1, 1, 1), budget - 1)) > target
     assert 1 <= len(calls) < 20
+
+
+def test_coarse_budget_enclosure_still_respects_the_floors():
+    costs = tuple(map(Fraction, (1, 2, 8)))
+    assert minimum_target_risk_budget(costs, (3, 4, 8), Fraction(44, 27), max_bits=1) == 17
