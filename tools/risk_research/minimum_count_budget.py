@@ -21,12 +21,34 @@ def _value(line: _Line, count: int) -> int:
     return slope * count + cost
 
 
-def minimum_count_budget(minima: Sequence[int], max_distinct_counts: int) -> int:
-    """Return the minimum total over allocations that meet the given floors and count limit."""
+class _LowerEnvelope:
+    """Minimum of lines with decreasing slopes at nondecreasing queries."""
+
+    def __init__(self) -> None:
+        self.lines: deque[_Line] = deque()
+
+    def add(self, slope: int, cost: int) -> None:
+        line = (slope, cost)
+        while len(self.lines) > 1 and _redundant(self.lines[-2], self.lines[-1], line):
+            self.lines.pop()
+        self.lines.append(line)
+
+    def minimum(self, count: int) -> int | None:
+        while len(self.lines) > 1 and _value(self.lines[1], count) <= _value(self.lines[0], count):
+            self.lines.popleft()
+        return _value(self.lines[0], count) if self.lines else None
+
+
+def _validate_budget_floors(minima: Sequence[int], max_distinct_counts: int) -> None:
     if not minima or any(type(count) is not int or count < 1 for count in minima):
         raise ValueError("minima must be a nonempty sequence of positive integers")
     if type(max_distinct_counts) is not int or max_distinct_counts < 1:
         raise ValueError("max_distinct_counts must be a positive integer")
+
+
+def minimum_count_budget(minima: Sequence[int], max_distinct_counts: int) -> int:
+    """Return the minimum total over allocations that meet the given floors and count limit."""
+    _validate_budget_floors(minima, max_distinct_counts)
     groups = Counter(minima)
     size = len(groups)
     if max_distinct_counts >= size:
@@ -38,19 +60,69 @@ def minimum_count_budget(minima: Sequence[int], max_distinct_counts: int) -> int
     previous: list[int | None] = [0] + [None] * size
     for _ in range(max_distinct_counts):
         row: list[int | None] = [None] * (size + 1)
-        envelope: deque[_Line] = deque()
+        envelope = _LowerEnvelope()
         for j, floor in enumerate(floors, start=1):
             cost = previous[j - 1]
             if cost is not None:
-                line = (-sums[j - 1], cost)
-                while len(envelope) > 1 and _redundant(envelope[-2], envelope[-1], line):
-                    envelope.pop()
-                envelope.append(line)
-            while len(envelope) > 1 and _value(envelope[1], floor) <= _value(envelope[0], floor):
-                envelope.popleft()
-            if envelope:
-                row[j] = sums[j] * floor + _value(envelope[0], floor)
+                envelope.add(-sums[j - 1], cost)
+            best = envelope.minimum(floor)
+            if best is not None:
+                row[j] = sums[j] * floor + best
         previous = row
     total = previous[-1]
     assert total is not None
     return total
+
+
+def guaranteed_count_budget(minima: Sequence[int], max_distinct_counts: int) -> int | None:
+    """Find the least budget from which one designated face can take any extra rows.
+
+    Other faces may use at most one fewer count than the given limit. Return
+    None when a single allowed count must serve multiple faces, since then
+    feasible budgets are separated by gaps.
+    """
+    _validate_budget_floors(minima, max_distinct_counts)
+    groups = Counter(minima)
+    size = len(groups)
+    if len(minima) == 1 or max_distinct_counts > size:
+        return sum(minima)
+    if max_distinct_counts == 1:
+        return None
+    floors = sorted(groups)
+    multiplicities = [groups[floor] for floor in floors]
+    sums = list(accumulate(multiplicities, initial=0))
+    ordinary_before: list[int | None] = [0] + [None] * size
+    reserved_before: list[int | None] = [None] * (size + 1)
+    if multiplicities[0] == 1:
+        reserved_before[1] = floors[0]
+    for _ in range(max_distinct_counts - 1):
+        ordinary: list[int | None] = [None] * (size + 1)
+        reserved: list[int | None] = [None] * (size + 1)
+        ordinary_starts = _LowerEnvelope()
+        reserved_starts = _LowerEnvelope()
+        reserved_inside = _LowerEnvelope()
+        for t, floor in enumerate(floors, start=1):
+            prefix_size = sums[t]
+            if (cost := ordinary_before[t - 1]) is not None:
+                ordinary_starts.add(-sums[t - 1], cost)
+            if (cost := reserved_before[t - 1]) is not None:
+                reserved_starts.add(-sums[t - 1], cost)
+            if t >= 2 and (cost := ordinary_before[t - 2]) is not None:
+                reserved_inside.add(-sums[t - 2], cost + floors[t - 2])
+
+            if (cost := ordinary_starts.minimum(floor)) is not None:
+                ordinary[t] = prefix_size * floor + cost
+            choices = []
+            multiplicity = multiplicities[t - 1]
+            last_prefix = ordinary if multiplicity == 1 else ordinary_before
+            if (cost := last_prefix[t - 1]) is not None:
+                choices.append(cost + multiplicity * floor)
+            if (cost := reserved_starts.minimum(floor)) is not None:
+                choices.append(prefix_size * floor + cost)
+            if (cost := reserved_inside.minimum(floor)) is not None:
+                choices.append((prefix_size - 1) * floor + cost)
+            reserved[t] = min(choices, default=None)
+        ordinary_before, reserved_before = ordinary, reserved
+    result = reserved_before[-1]
+    assert result is not None
+    return result
