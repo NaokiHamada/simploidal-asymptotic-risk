@@ -685,6 +685,43 @@ The research function
 ``tools.risk_research.finite_two_counts.minimum_two_count_allocation``
 implements the integer search with rational coefficients.
 
+.. prf:proposition:: Assign faces to prescribed finite count levels
+   :label: prop-finite-design-assigned-count-levels
+
+   Given increasing counts :math:`x_1<\cdots<x_K` with
+   positive multiplicities :math:`m_j` summing to the number
+   of faces, there is a feasible assignment if and only if
+
+   .. math::
+
+      \#\{s:p_s\leq x_j\}\geq\sum_{i=1}^j m_i
+      \qquad (1\leq j\leq K).
+
+   A risk-minimizing assignment repeatedly gives the current
+   count to the :math:`m_j` lowest-coefficient unassigned faces
+   among those whose minima are at most :math:`x_j`.
+
+.. prf:proof::
+
+   The first :math:`j` counts can serve only the faces on the
+   left side of the inequality. Conversely, all earlier
+   assignments at step :math:`j` use faces already counted on
+   that side, so the inequality leaves at least :math:`m_j`
+   eligible faces unassigned. This proves feasibility of the
+   sweep. Within an optimum consistent with the earlier
+   assignments, a chosen face with a smaller coefficient can
+   swap its later count with any larger-coefficient face at
+   :math:`x_j`. The smaller-coefficient face satisfies the
+   current minimum constraint and the other face receives a
+   larger count. The swap cannot increase risk. Induction
+   gives an optimum consistent with all choices in the sweep.
+
+Sorting by minimum and maintaining the eligible faces in a
+heap keyed by risk coefficient evaluates this assignment in
+:math:`O(d\log d)` operations for :math:`d` faces. The prescribed
+counts use budget :math:`\sum_j m_jx_j` regardless of the
+assignment.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
