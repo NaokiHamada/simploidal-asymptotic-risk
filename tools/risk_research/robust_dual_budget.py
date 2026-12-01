@@ -87,7 +87,7 @@ def minimum_shared_face_robust_counts(
         for profile, target in zip(profiles, targets, strict=True)
         if _risk_at_counts(profile, floors) > target
     ]
-    if len(binding) <= 1:
+    if sum(bool(profile[shared]) for profile, _ in binding) <= 1:
         return minimum_disjoint_robust_counts(profiles, floors, targets)
     lower = floors[shared]
     claimed: set[int] = set()
