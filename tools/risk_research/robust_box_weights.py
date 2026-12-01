@@ -113,6 +113,12 @@ def _minimum_fixed_box_counts(
     allowance: int,
 ) -> tuple[int, ...] | None:
     effective = [cost * weight for cost, weight in zip(costs, weights, strict=True)]
+    return _minimum_fixed_cost_counts(effective, floors, goal, allowance)
+
+
+def _minimum_fixed_cost_counts(
+    effective: Sequence[Fraction], floors: Sequence[int], goal: Fraction, allowance: int
+) -> tuple[int, ...] | None:
     active = [i for i, cost in enumerate(effective) if cost]
     if len(active) == 1:
         i = active[0]

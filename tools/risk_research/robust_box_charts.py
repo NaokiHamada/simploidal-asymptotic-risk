@@ -3,14 +3,14 @@
 from collections.abc import Sequence
 from fractions import Fraction
 from heapq import heapify, heapreplace
-from itertools import accumulate
+from itertools import accumulate, pairwise
 from math import ceil
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_box_weights import (
     _allowance_limits,
     _box_risk,
-    _minimum_fixed_box_counts,
+    _minimum_fixed_cost_counts,
     _minimum_score_budget,
     _rational,
 )
@@ -65,17 +65,16 @@ def _minimum_fixed_chart_counts(
     costs = [
         weight * c for weight, group in zip(weights, groups, strict=True) for c in group
     ]
-    result = _minimum_fixed_box_counts(
+    result = _minimum_fixed_cost_counts(
         costs,
         [floor for group in floors for floor in group],
-        (Fraction(1),) * len(costs),
         target,
         allowance,
     )
     if result is None:
         return None
     ends = list(accumulate(map(len, floors), initial=0))
-    return tuple(result[i:j] for i, j in zip(ends[:-1], ends[1:], strict=True))
+    return tuple(result[i:j] for i, j in pairwise(ends))
 
 
 def minimum_box_chart_counts(
