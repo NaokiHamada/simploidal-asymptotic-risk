@@ -29,6 +29,7 @@ can retain more information about face shape.
    advanced/skeleton_risk_varying_product_composition
    advanced/skeleton_risk_vector_pooling
    advanced/skeleton_risk_minimal_integer_pooling
+   advanced/skeleton_risk_quantized_pooling
    advanced/skeleton_risk_rare_type_lattice
    advanced/skeleton_risk_two_scale_pooling
    advanced/skeleton_risk_uniform_dimension_tail
