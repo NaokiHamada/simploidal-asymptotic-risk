@@ -1199,6 +1199,42 @@ The research function
 ``tools.risk_research.minimum_count_budget.minimum_count_budget``
 evaluates the least budget with integer comparisons throughout.
 
+.. prf:corollary:: Least risk at the first feasible grouped budget
+   :label: cor-finite-design-first-grouped-budget-risk
+
+   At the least feasible budget in
+   :prf:ref:`prop-finite-design-minimum-count-budget`, every allocation
+   uses consecutive intervals of distinct floor values and assigns
+   to each interval its largest floor. For arbitrary nonnegative
+   risk coefficients, minimizing risk at that budget therefore
+   requires :math:`O(U^2\min(K,U))` arithmetic operations
+   after forming the class counts and coefficient sums.
+
+.. prf:proof::
+
+   Fix the set of counts used by an allocation at the first
+   feasible budget. If a face uses a larger count than the
+   least member of this set meeting its floor, reducing that
+   count alone preserves feasibility and contradicts minimality.
+   All faces with a common floor therefore receive the same count,
+   and the allocation is monotone in the floor. Each occupied
+   count is the largest minimum in its group, since reducing
+   the entire group to that minimum otherwise gives a smaller
+   feasible budget. There are exactly :math:`\min(K,U)` groups,
+   since splitting a group containing distinct floors strictly
+   reduces the budget when an additional group is allowed.
+
+   With :math:`A_j` as above, write :math:`C_j` for the sum of
+   coefficients through floor class :math:`j`. A final interval
+   of classes :math:`i+1,\ldots,j` contributes the pair
+   :math:`((A_j-A_i)p_j,(C_j-C_i)/p_j)` of rows and risk.
+   Apply the prefix recurrence with pair addition and take the
+   lexicographic minimum over preceding splits. Lexicographic
+   order is preserved by adding the same pair to both labels.
+   The recurrence thus minimizes total budget first and risk
+   second. There are :math:`O(U\min(K,U))` states and at most
+   :math:`U` preceding splits per state.
+
 .. prf:proposition:: A budget above which every total is feasible
    :label: prop-finite-design-guaranteed-count-budget
 
