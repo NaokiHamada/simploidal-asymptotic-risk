@@ -289,13 +289,14 @@ def penalized_trace_partition(
 
 def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits: int) -> int:
     """Compare two sums of nonnegative radicals by cancelling identical terms."""
+    if len(left) == len(right) == 1:
+        return (left[0] > right[0]) - (left[0] < right[0])
     difference = Counter(left)
     difference.subtract(right)
     positive = [term * count**2 for term, count in difference.items() if count > 0]
     negative = [term * count**2 for term, count in difference.items() if count < 0]
     if not positive or not negative:
         return int(bool(positive)) - int(bool(negative))
-
     bits = min(32, max_bits)
     checked_tie = False
     while True:
@@ -307,6 +308,13 @@ def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits
             if radical_sums_equal(positive, negative):
                 return 0
         if bits == max_bits:
+            scale = max(max(positive), max(negative))
+            if scale < 1:
+                scaled_left = _sum_bounds([term / scale for term in positive], bits)
+                scaled_right = _sum_bounds([term / scale for term in negative], bits)
+                decision = _compare_enclosures(scaled_left, scaled_right, Fraction(0), bits)
+                if decision is not None:
+                    return decision
             raise ArithmeticError(f"interval cost or tolerance bounds overlap at {max_bits} bits")
         bits = min(2 * bits, max_bits)
 
