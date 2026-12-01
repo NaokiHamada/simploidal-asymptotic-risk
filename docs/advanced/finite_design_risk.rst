@@ -1809,6 +1809,44 @@ vertices with profiles indexed by a five-cycle, the robust minimum
 budget is eight at target :math:`3/4`.
 
 
+.. prf:corollary:: An exact polynomial algorithm for bipartite evaluation profiles
+   :label: cor-finite-design-robust-bipartite-evaluation
+
+   For the normalized edge profiles and target range of
+   :prf:ref:`prop-finite-design-robust-budget-vertex-cover`,
+   suppose the support graph is bipartite. A maximum matching
+   and its alternating reachability sets give a minimum-budget
+   design with counts one and two. Breadth-first augmenting
+   paths give :math:`O(|V|(|V|+|E|))` graph operations.
+
+.. prf:proof::
+
+   A cover must contain at least one endpoint of each edge
+   in a matching. Starting with an empty matching, search for
+   paths from unmatched left vertices by following unmatched
+   edges to the right and matched edges to the left. A reached
+   unmatched right vertex terminates an augmenting path.
+   Flipping its edges increases the matching size by one.
+
+   When there is no such path, let :math:`Z_L,Z_R` be the sets
+   reached on the left and right. The set
+   :math:`(L\setminus Z_L)\cup Z_R` covers every edge.
+   Indeed, when its left endpoint is reached, its right endpoint
+   is also reached, either by an unmatched edge in the search
+   or because the matched edge led to that left endpoint.
+   Every reached right vertex is matched. Both endpoints of
+   a matched edge are either reached together or unreached
+   together, so the displayed cover contains exactly one endpoint
+   of each matched edge. It also contains no unmatched vertices.
+   Its size therefore equals the matching size, certifying
+   that the cover is minimum. Give its vertices two rows each
+   and give the remaining vertices one row each.
+
+The reference
+``tools.risk_research.robust_bipartite_evaluation.minimum_bipartite_evaluation_counts``
+returns the minimum-budget counts from the graph of evaluation
+profiles.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
