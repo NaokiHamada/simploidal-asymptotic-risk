@@ -262,7 +262,12 @@ def minimum_box_weight_counts(
             _uniform_complement_count_bound(minimum, maximum, costs[0], floors, goal),
         )
         if all(lo <= uniform <= hi for lo, hi in zip(minimum, maximum, strict=True)):
-            lower_total = max(lower_total, ceil(size * costs[0] / goal))
+            uniform_counts = _minimum_fixed_box_counts(
+                costs, floors, (uniform,) * size, goal, allowance
+            )
+            if uniform_counts is None:
+                return None
+            lower_total = max(lower_total, sum(uniform_counts))
         if lower_total > sum(floors) + allowance:
             return None
         balanced = _floor_respecting_balanced_counts(

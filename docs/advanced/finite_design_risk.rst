@@ -2388,7 +2388,9 @@ weight vector is admissible and the common coefficient is :math:`a`,
 Cauchy--Schwarz implies a total of at least
 :math:`\lceil da/\tau\rceil` for target :math:`\tau>0`. A balanced
 witness at that total certifies optimality when it meets the target
-and obeys the floors.
+and obeys the floors. The exact integer budget inverse for the
+uniform profile can strengthen this lower bound when equality in
+Cauchy--Schwarz would require a noninteger common count.
 
 .. prf:corollary:: A closed form for identical point-weight intervals
    :label: cor-finite-design-robust-identical-weight-intervals

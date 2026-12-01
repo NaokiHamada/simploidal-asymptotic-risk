@@ -97,9 +97,10 @@ def test_point_mass_intervals_ignore_large_costs_on_zero_weight_cells():
 
 def test_box_weight_budget_finds_shallow_optimum_with_a_generous_allowance():
     scale = 10**12
+    caps = (Fraction(1), Fraction(1, 4 * scale), Fraction(1, 4 * scale))
     assert minimum_box_weight_counts(
-        [2, scale], [1, 1], [0, 0], [1, Fraction(1, 4 * scale)], Fraction(5, 4), scale
-    ) == (2, 1)
+        [2, scale, scale], [1, 1, 1], [0, 0, 0], caps, Fraction(5, 4), scale
+    ) == (3, 1, 1)
 
 
 def test_fixed_box_weights_invert_the_single_effective_risk_profile():
@@ -231,6 +232,22 @@ def test_mandatory_point_floor_combines_with_a_uniform_complement_bound():
     assert (
         minimum_box_weight_counts(
             [1, 1, 1], [1, 1, 1], [0, 0, 0], caps, target, 3 * scale - 2
+        )
+        is None
+    )
+
+
+def test_box_uniform_lower_bound_inverts_the_integer_risk():
+    size = 3
+    scale = 10**50
+    caps = (Fraction(3, 8), Fraction(3, 8), Fraction(1, 2))
+    target = Fraction(size, size * scale + 1)
+    assert minimum_box_weight_counts(
+        [1] * size, [1] * size, [0] * size, caps, target, size * scale - 1
+    ) == (scale, scale + 1, scale + 1)
+    assert (
+        minimum_box_weight_counts(
+            [1] * size, [1] * size, [0] * size, caps, target, size * scale - 2
         )
         is None
     )
