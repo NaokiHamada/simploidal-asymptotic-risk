@@ -1,0 +1,69 @@
+"""Independent enumeration checks for box-constrained robust budgets."""
+
+from fractions import Fraction
+from itertools import product
+from random import Random
+
+from tools.risk_research.robust_box_weights import minimum_box_weight_counts
+
+
+def test_box_weight_counts_matches_exhaustive_grid() -> None:
+    rng = Random(2140)
+    denominator = 4
+    for _ in range(200):
+        size = rng.randrange(1, 5)
+        cuts = [0, *sorted(rng.choices(range(denominator + 1), k=size - 1)), denominator]
+        nominal = [end - start for start, end in zip(cuts[:-1], cuts[1:], strict=True)]
+        lower_grid = [rng.randrange(mass + 1) for mass in nominal]
+        upper_grid = [rng.randrange(mass, denominator + 1) for mass in nominal]
+        # Every vertex has at most one coordinate off its interval bounds.
+        # That coordinate is also on this grid, because the other coordinates
+        # and the total mass are multiples of 1 / denominator.
+        weights = [
+            tuple(Fraction(mass, denominator) for mass in masses)
+            for masses in product(
+                *(
+                    range(lo, hi + 1)
+                    for lo, hi in zip(lower_grid, upper_grid, strict=True)
+                )
+            )
+            if sum(masses) == denominator
+        ]
+        lower = [Fraction(mass, denominator) for mass in lower_grid]
+        upper = [Fraction(mass, denominator) for mass in upper_grid]
+        coefficients = [
+            Fraction(rng.randrange(7), rng.randrange(1, 5)) for _ in range(size)
+        ]
+        floors = [rng.randrange(1, 4) for _ in range(size)]
+        allowance = rng.randrange(5)
+        target = Fraction(rng.randrange(9), 8)
+
+        def risk(counts: tuple[int, ...]) -> Fraction:
+            return max(
+                sum(
+                    (
+                        weight * coefficient / count
+                        for weight, coefficient, count in zip(
+                            row, coefficients, counts, strict=True
+                        )
+                    ),
+                    Fraction(),
+                )
+                for row in weights
+            )
+
+        feasible = [
+            counts
+            for counts in product(
+                *(range(floor, floor + allowance + 1) for floor in floors)
+            )
+            if sum(counts) <= sum(floors) + allowance and risk(counts) <= target
+        ]
+        result = minimum_box_weight_counts(
+            coefficients, floors, lower, upper, target, allowance
+        )
+        if feasible:
+            assert result is not None and risk(result) <= target
+            assert sum(result) == min(map(sum, feasible))
+        else:
+            assert result is None

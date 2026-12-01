@@ -2258,6 +2258,72 @@ Every penalty bound is at most 83 in this scaled problem.
 Robust targets across evaluation profiles
 -----------------------------------------
 
+.. prf:proposition:: Exact budgets with interval-constrained point weights
+   :label: prop-finite-design-robust-box-weights
+
+   Let :math:`d\geq1` be the number of disjoint evaluated point cells, with
+   scores :math:`r_i(n_i)=a_i/n_i`, coefficients :math:`a_i\geq0`,
+   and integer floors :math:`p_i\geq1`. Suppose that the evaluation
+   distribution satisfies :math:`\ell_i\leq w_i\leq u_i`,
+   :math:`\sum_iw_i=1`, where :math:`0\leq\ell_i\leq u_i\leq1`
+   and :math:`\sum_i\ell_i\leq1\leq\sum_i u_i`.
+   Set :math:`C_i=u_i-\ell_i` and :math:`R=1-\sum_i\ell_i`.
+   For each count vector its worst-case risk is
+
+   .. math::
+
+      \max_w \sum_i w_i r_i(n_i)
+      =\min_{t\geq0}
+       \left\{Rt+\sum_i\left[
+       \ell_i r_i(n_i)+C_i(r_i(n_i)-t)_+\right]\right\}.
+
+   Given a target :math:`\tau\geq0` and an allowance of :math:`K\geq0`
+   integer rows above the floors, a minimum-total design, or
+   infeasibility within the allowance, can be determined by testing
+
+   .. math::
+
+      \mathcal T_K=\{0\}\cup\left\{
+      a_i/j \;:\; C_i>0,\quad p_i\leq j\leq p_i+K,\quad j\in\mathbb Z
+      \right\}.
+
+   For each :math:`t\in\mathcal T_K` take successive largest marginal
+   decreases of the expression inside braces, starting from the floors.
+   Stop at the first total meeting the target, or when the allowance
+   is exhausted. Among the feasible results take the smallest total.
+
+   Write :math:`w_i=\ell_i+x_i`, so :math:`0\leq x_i\leq C_i`
+   and :math:`\sum_i x_i=R`. For any :math:`t\geq0`,
+   :math:`x_i(r_i-t)\leq C_i(r_i-t)_+` gives the upper bound.
+   To attain it when :math:`R>0`, fill the capacities in descending score
+   order and take :math:`t` to be the score of the last filled or partially
+   filled coordinate. All scores strictly greater than :math:`t` then
+   use their full capacities and all scores strictly below :math:`t`
+   use zero. If :math:`R=0`, take the maximum score among coordinates of
+   positive capacity, or zero if there are none. In every case an
+   attaining threshold belongs to :math:`\mathcal T_K` for a design
+   within the allowance.
+
+   For fixed :math:`t`, each function
+   :math:`x\mapsto\ell_i a_i/x+C_i\max(a_i/x-t,0)` on :math:`x>0`
+   is convex and nonincreasing. Its successive decreases at integer
+   counts are thus nonnegative and nonincreasing. The largest available
+   decrease at each step selects one of the largest remaining decreases
+   across all coordinates, since each list is ordered. With any tie order
+   the resulting prefix minimizes the expression at each total. Every
+   candidate meeting the threshold expression also meets the robust
+   target. Conversely, any minimum-total robust design within the
+   allowance attains its worst-case expression at a tested threshold, so
+   the search there reaches the target at a total no larger.
+
+For equal caps :math:`u_i=1/k` and zero lower bounds, the worst case
+is the mean of the :math:`k` largest point scores. The threshold
+representation then has the form of the
+`positive-part formula for expected shortfall <https://doi.org/10.21314/JOR.2000.038>`__.
+The finite candidate set gives an exact integer-budget calculation
+without listing the possible subsets of points.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 
