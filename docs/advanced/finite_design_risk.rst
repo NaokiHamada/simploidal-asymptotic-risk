@@ -1355,7 +1355,8 @@ feasible.
    and :math:`Z_P^2>0`, so the first two coefficients can
    be minimized lexicographically.
 
-   For the interval assertion, put the zero groups first,
+   For the interval assertion, start with a lexicographic
+   minimizer and put the zero groups first,
    in increasing order of their chosen finite counts, and
    the positive groups next, in increasing order of their
    relaxed counts. Reassign the zero faces that have the
@@ -1364,13 +1365,19 @@ feasible.
    the corresponding ordered floor of the original zero
    faces. They can therefore meet the same counts at the
    same total. The remaining coefficients can then be sorted
-   among the positive groups by the exchange from
+   among the positive groups at their old relaxed counts by
+   the exchange from
    :prf:ref:`prop-finite-design-residue-leading-risk`.
-   This preserves all block sizes and the positive-group gcd
-   and does not raise the leading coefficient. The original
-   zero total remains feasible, so the smallest zero total
-   cannot increase. Floors in the positive groups are met
-   eventually because their counts grow linearly.
+   This preserves block sizes and cannot raise the relaxed
+   risk. If a previously positive group became all zero,
+   its strictly positive relaxed share could be transferred
+   to the remaining positive groups, strictly reducing the
+   leading cost. The size gcd over all groups would still
+   divide the budget, so this contradicts leading optimality.
+   The set of positive groups therefore keeps its size gcd,
+   and the original zero total remains feasible. Hence the
+   smallest zero total cannot increase. Floors in the positive
+   groups are met eventually because their counts grow linearly.
 
 The reference search uses two interval recurrences. Positive
 groups are appended from the right, keeping the number of
