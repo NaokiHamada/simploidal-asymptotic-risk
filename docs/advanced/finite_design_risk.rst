@@ -1,0 +1,299 @@
+Risk at a finite design
+=======================
+
+The population coefficients in :prf:ref:`thm-skeleton-assembled-risk`
+describe the large-budget limit. For a realized design, the conditional
+risk uses its empirical proper blocks and boundary transfers. This
+distinction matters even when every face is fitted with full column rank.
+
+Finite-design prediction risk
+-----------------------------
+
+Use the assembled notation :math:`T_s,B_s,G_\mu` from
+:eq:`assembled-risk-grams`--:eq:`assembled-risk-traces`. Bare simplices
+and simploids fit the same notation by treating each active face as its
+own cell. Fix the parameter rows and write :math:`Z_{s,T}` and
+:math:`Z_{s,B}` for the proper and boundary design blocks. Identified
+occurrences of a boundary control use one global column, with their basis
+values added in that column.
+
+.. prf:theorem:: Conditional skeleton risk
+   :label: thm-finite-design-skeleton-risk
+
+   Assume the model is correctly specified, every :math:`Z_{s,T}` has full
+   column rank, and observation errors conditional on the design are
+   independent with mean zero and common output covariance :math:`\Sigma`.
+   Define :math:`\widehat C[T_s,B_s]=Z_{s,T}^+Z_{s,B}` and let other entries
+   be zero. Put :math:`\widehat P=(I+\widehat C)^{-1}` and write
+   :math:`\widehat E_s=\widehat P[:,T_s]`. Conditional on the design
+   :math:`\mathcal X`, the integrated squared prediction error is
+
+   .. math::
+      :label: finite-design-skeleton-risk
+
+      R(\mathcal X)
+      =\operatorname{tr}(\Sigma)\sum_s
+          \operatorname{tr}\!\left[
+           (Z_{s,T}^{\top}Z_{s,T})^{-1}
+           \widehat E_s^{\top}G_\mu\widehat E_s\right].
+
+.. prf:proof::
+
+   The control error on :math:`T_s` is
+   :math:`Z_{s,T}^+\varepsilon_s-\widehat C[T_s,B_s]e_{B_s}`.
+   The block triangular solve expresses the full error matrix as
+   :math:`e=\sum_s\widehat E_s Z_{s,T}^+\varepsilon_s`. Different terms
+   have zero cross covariance. If :math:`D` is a symmetric matrix on the
+   rows of :math:`\varepsilon_s`, then
+   :math:`E[\operatorname{tr}(\varepsilon_s^\top D\varepsilon_s)\mid
+   \mathcal X]=\operatorname{tr}(\Sigma)\operatorname{tr}(D)`.
+   Apply this identity to each term of
+   :math:`E[\operatorname{tr}(e^\top G_\mu e)\mid\mathcal X]` and use
+   :math:`Z_{s,T}^+(Z_{s,T}^+)^\top=(Z_{s,T}^\top Z_{s,T})^{-1}`.
+
+For independent uniform sampling on each active face with
+:math:`n_s/N\to q_s>0`, the strong law gives
+:math:`N R(\mathcal X)/\operatorname{tr}(\Sigma)\to\sum_s c_s/q_s`
+almost surely when :math:`\operatorname{tr}(\Sigma)>0`. The inverse moments
+in :prf:ref:`lem-skeleton-inverse-moments` also justify the corresponding
+limit of expectations for large budgets. At small budgets, almost-sure
+full rank by itself gives no integrability bound.
+
+.. prf:proposition:: Sharp interior count for a quadratic curve
+   :label: prop-finite-design-quadratic-tail
+
+   Fit the endpoints with fixed positive row counts and the middle
+   control of a quadratic Bézier curve with :math:`k\geq 1` independent
+   uniform interior coordinates on :math:`(0,1)`. Use uniform evaluation
+   and positive total noise variance. The conditional risk is finite
+   almost surely and its design average is finite exactly when
+   :math:`k\geq 3`.
+
+.. prf:proof::
+
+   Let :math:`a_i=2t_i(1-t_i)`, :math:`S=\sum_{i=1}^k a_i^2`, and write
+   :math:`b_0(t)=(1-t)^2`, :math:`b_2(t)=t^2` for the end bases. The
+   middle-control innovation contributes :math:`(2/15)S^{-1}` to the
+   normalized risk, because :math:`\int_0^1[2t(1-t)]^2\,dt=2/15`.
+   Every other innovation contributes a nonnegative term.
+   On a neighborhood of the origin in the positive orthant,
+   :math:`S\leq 4\sum_i t_i^2`. The integral of the reciprocal of this
+   upper bound includes a constant times
+   :math:`\int_0^\delta r^{k-3}\,dr`, which diverges for :math:`k\leq2`.
+
+   For finiteness, :math:`a_i\geq\min(t_i,1-t_i)`. Fold the cube in each
+   coordinate at :math:`1/2` and bound the integral of :math:`S^{-1}` by
+   the integral of :math:`\lVert t\rVert^{-2}` on that smaller cube,
+   multiplied by :math:`2^k`. This is finite for :math:`k\geq3`. By
+   Cauchy--Schwarz each squared endpoint transfer
+   :math:`(\sum_i a_i b_j(t_i)/S)^2` is at most :math:`k/S`.
+   Thus the endpoint terms are bounded by a constant times
+   :math:`1+S^{-1}`.
+
+When all interior rows are fixed at :math:`1/2`, the endpoint error
+shapes are :math:`b_j(t)-t(1-t)`, for :math:`j=0,2`. They each have
+squared integral :math:`2/15`. The normalized risk is
+:math:`(2/15)(1/n_0+4/n_1+1/n_2)` for positive left, middle and right
+counts. At total budget 12, :math:`(3,6,3)` attains the minimum
+:math:`8/45`. The continuous lower bound follows from
+Cauchy--Schwarz and equality requires counts proportional to
+:math:`(1,2,1)`.
+
+Integer allocation and interior interpolation
+---------------------------------------------
+
+.. prf:theorem:: Minimum-count allocation for the population objective
+   :label: thm-finite-design-integer-allocation
+
+   Let :math:`p_s\geq1` be the proper-control counts, :math:`c_s\geq0` the
+   population coefficients, and :math:`N\geq\sum_s p_s` an integer. Among
+   integer allocations with :math:`n_s\geq p_s` and :math:`\sum_s n_s=N`,
+   the population objective :math:`\sum_s c_s/n_s` is minimized by starting
+   at :math:`n_s=p_s` and repeatedly assigning an extra row to a face with
+   largest marginal decrease :math:`c_s/[n_s(n_s+1)]`.
+
+.. prf:proof::
+
+   For each face, the decrease after successive additions is a
+   nonincreasing sequence. A feasible allocation takes a prefix of that
+   sequence from each face. Once the first unused term on each face is
+   known, every other remaining term on that face is at most its first
+   unused term. Selecting the largest such first term at each step
+   therefore takes the globally largest remaining decrease while
+   respecting the prefix constraint. Summing the chosen decreases
+   proves optimality, including ties and zero coefficients.
+
+The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
+The next construction shows that it is attainable on every active
+simplex or product face with a deterministic interior design.
+
+.. prf:proposition:: Interior lattice for the proper controls
+   :label: prop-finite-design-interior-lattice
+
+   Suppose a simplex face has :math:`k` vertices and degree :math:`D\geq k`.
+   Set :math:`r=D-k`. Take the
+   :math:`\binom{D-1}{k-1}` points
+   :math:`t=(\beta+\mathbf 1)/D`, with :math:`\beta` ranging over the
+   nonnegative integer :math:`k`-tuples of sum :math:`r`. The square
+   evaluation matrix of the proper Bernstein basis on these points is
+   nonsingular. On a product face, take all products of these factor
+   points to obtain a nonsingular design of size :math:`p_s`.
+
+.. prf:proof::
+
+   Each proper basis element has all exponents at least one. Dividing
+   by :math:`\prod_i t_i`, which is positive at these points, leaves the
+   degree-:math:`r` Bernstein basis up to nonzero column scalars.
+   For :math:`r=0` this is a constant and the design is one point.
+   Otherwise the map :math:`v\mapsto(rv+\mathbf 1)/D` is an invertible
+   affine map on the barycentric hyperplane, preserving the polynomial
+   space of degree at most :math:`r`. On the ordinary lattice
+   :math:`v=\gamma/r`, the polynomials
+   :math:`\prod_i\binom{r v_i}{\beta_i}` are cardinal functions. At
+   :math:`\gamma=\beta` the value is one, and for distinct tuples of the
+   same sum at least one :math:`\gamma_i<\beta_i`, giving zero. The number
+   of functions is the polynomial-space dimension, so interpolation is
+   unique. On product faces the matrix is a Kronecker product of the
+   nonsingular factor matrices.
+
+.. prf:corollary:: Exact risk for repeated lattice nodes
+   :label: cor-finite-design-lattice-replication
+
+   Give every node of each active face's interior lattice at least one
+   independent observation under the noise assumptions of
+   :prf:ref:`thm-finite-design-skeleton-risk`. Let :math:`A` be the global
+   evaluation matrix with one row per distinct lattice node, ordered
+   by active face and using the assembled basis. Write :math:`r_j` for
+   the repeat count of node :math:`j`. Then the normalized risk is
+
+   .. math::
+      R/\operatorname{tr}(\Sigma)
+      =\sum_j \frac{(A^{-\top} G_\mu A^{-1})_{jj}}{r_j},
+
+   when :math:`\operatorname{tr}(\Sigma)>0`.
+
+.. prf:proof::
+
+   The matrix :math:`A` is block lower triangular in fitting order
+   with the nonsingular proper lattices on its diagonal. At each
+   face, the least-squares fit can match the mean response at every
+   distinct node, because the proper block is square and invertible.
+   Repetition changes the variance of these independent means to
+   :math:`\Sigma/r_j`. The final control error is :math:`A^{-1}` applied
+   to their errors. Integrating gives the displayed formula.
+
+For these fixed node locations, :prf:ref:`thm-finite-design-integer-allocation`
+also minimizes the exact conditional risk, with minimum one per node and
+coefficient :math:`(A^{-\top}G_\mu A^{-1})_{jj}`. This allocates the repeats
+over nodes. To illustrate the formula, take the degree-three simplex on
+five vertices. Use one observation at every vertex and both nodes of
+each edge, and observe nine triangle barycenters four times and the
+remaining one three times. The budget is 64 and the uniform-evaluation
+risk coefficient is :math:`2557/8400`, verified by rational inversion
+of its 35-node evaluation matrix.
+
+Local shape risk from point clouds
+----------------------------------
+
+Fix the face memberships and strictly interior reference coordinates
+:math:`u_{si}`. The observed vectors are
+:math:`F_s(u_{si})+\tau\varepsilon_{si}`, with bounded, mutually independent
+errors of mean zero and covariance :math:`I_L`. Write
+:math:`J_{si}=D F_s(u_{si})` in local affine coordinates. Let
+:math:`Q_{si}` have orthonormal columns spanning the orthogonal complement
+of the range of :math:`J_{si}`. At a vertex the tangent space is the zero
+space. Vectorize controls with output coordinates adjacent within each
+control. The projected proper and boundary designs
+:math:`\mathcal A_s,\mathcal B_s` have row blocks
+:math:`Q_{si}^{\top}(b_{si,T}^{\top}\otimes I_L)` and
+:math:`Q_{si}^{\top}(b_{si,B}^{\top}\otimes I_L)`, where :math:`b`
+denotes the corresponding basis values.
+
+.. prf:theorem:: Local small-noise risk of inductive point-cloud fits
+   :label: thm-finite-design-point-cloud-risk
+
+   Suppose the reference map is immersive at all reference and evaluation
+   points. Assume each :math:`\mathcal A_s` has full column rank. Follow
+   the local least-squares solution branch through the reference fit
+   on each face, holding already estimated boundary controls fixed during
+   that face's optimization. Define :math:`\mathcal P=(I+\mathcal C)^{-1}`,
+   where :math:`\mathcal C[T_s,B_s]=\mathcal A_s^+\mathcal B_s` in control
+   blocks and all other entries are zero. Let :math:`\mathcal E_s` select the
+   proper-control columns of :math:`\mathcal P`. For :math:`m` fixed,
+   strictly interior evaluation points on the full domain, let
+   :math:`V` stack their normal-projected basis blocks. The expected mean
+   squared distance of the reference images to the nearby fitted branches
+   is
+
+   .. math::
+      :label: finite-design-point-cloud-risk
+
+      \frac{\tau^2}{m}\sum_s
+         \operatorname{tr}\!\left[
+          (\mathcal A_s^\top\mathcal A_s)^{-1}
+          \mathcal E_s^\top V^\top V\mathcal E_s\right]
+      +o(\tau^2).
+
+.. prf:proof::
+
+   The joint residual Jacobian on a face maps a proper-control increment
+   and the coordinate increments to their sum in the observation rows.
+   Projecting row by row into the normal spaces eliminates the coordinate
+   increments and leaves :math:`\mathcal A_s`. Its full column rank, followed
+   by the full column rank of each :math:`J_{si}`, shows that the joint
+   residual Jacobian is injective. At the correctly specified reference
+   fit, the residual is zero. The least-squares Hessian in the fitted
+   variables is therefore positive definite, giving a smooth local
+   minimizer branch by the implicit function theorem. Induction composes
+   these branches with the smooth fitted boundary controls.
+
+   The first derivative of each stage solves the linear least-squares
+   problem from the residual Jacobian. If
+   :math:`z_s=(Q_{si}^{\top}\varepsilon_{si})_i`, eliminating the local
+   coordinates gives
+   :math:`\delta c_s=\mathcal A_s^+z_s-
+   \mathcal A_s^+\mathcal B_s\delta c_{\partial s}`. Thus the full
+   control derivative is :math:`\sum_s\mathcal E_s\mathcal A_s^+z_s`.
+   The :math:`z_s` have identity covariance and are independent across
+   faces. At an evaluation point, differentiating the local nearest-point
+   equation removes the tangential displacement, so its squared first
+   derivative is the squared norm of the corresponding block of
+   :math:`V\delta c`. The immersion assumption gives a positive definite
+   Hessian for this nearest-point equation at the reference image.
+   Bounded errors and the finite collection of smooth branches make
+   the Taylor remainder uniform as :math:`\tau\to0`. Taking expectations
+   gives :eq:`finite-design-point-cloud-risk`.
+
+In the linearized all-at-once problem, write :math:`\mathcal A` for the
+normal design and :math:`V` for the evaluation design. The evaluated
+displacement is identified by the linearized observations precisely when
+:math:`\ker\mathcal A\subseteq\ker V`. Its variance coefficient is then
+:math:`\lVert V\mathcal A^+\rVert_F^2/m`, including the case of directions
+of reparameterization that vanish under both designs. This statement
+concerns the linearized problem; identifying a nonlinear local branch in
+such a case requires a regular quotient or additional constraints.
+
+The tangent spaces lie in the affine directions of the reference controls.
+If a subspace of dimension :math:`r` contains those directions, then the
+projected system splits into that subspace and :math:`L-r` copies of the
+same scalar variance calculation in its orthogonal complement. Those
+output directions use the ordinary, unprojected scalar designs. The
+formulas above concern fixed assignments and independent observations.
+Shared observations across faces and data-dependent membership introduce
+additional covariance and selection terms.
+
+For example, take the planar quadratic with controls
+:math:`(-1,0),(0,3),(1,0)`, one observation at each endpoint, and two
+edge observations at :math:`1/4,3/4`. Evaluate at the midpoint. The
+edge innovations contribute :math:`26/9` and the two endpoint
+innovations together contribute :math:`5/9`, giving coefficient
+:math:`31/9`. In the exact check, each coordinate of each observation
+is perturbed in the linearized system, and the eight squared responses
+are summed. The rational verification also checks the quadratic
+midpoint allocation and several shifted lattices.
+
+The corresponding library changes are
+`conditional risk <https://github.com/opthub-org/pytorch-bsf/pull/747>`__,
+`all-at-once point-cloud risk <https://github.com/opthub-org/pytorch-bsf/pull/748>`__,
+`inductive point-cloud risk <https://github.com/opthub-org/pytorch-bsf/pull/751>`__,
+and `integer budgets <https://github.com/opthub-org/pytorch-bsf/pull/752>`__.
