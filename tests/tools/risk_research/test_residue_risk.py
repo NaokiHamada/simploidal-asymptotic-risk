@@ -124,6 +124,12 @@ def test_zero_budget_search_avoids_combination_enumeration():
     assert nonnegative_residue_risk_terms(costs, (1,) * 30, 29, 60) == (expected, 1)
 
 
+def test_zero_prefix_with_one_group_uses_the_budget_congruence():
+    costs = (Fraction(0),) * 99 + (Fraction(1),)
+    floors = (*range(1, 100), 1)
+    assert nonnegative_residue_risk_terms(costs, floors, 2, 10**9 + 13) == ((Fraction(1),), 99**2)
+
+
 def test_scaled_enclosures_preserve_certifiable_dyadic_comparisons():
     a = Fraction(1, 8) ** 2
     b = (Fraction(1, 8) + Fraction(1, 2**4096)) ** 2

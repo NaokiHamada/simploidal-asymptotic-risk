@@ -101,8 +101,11 @@ def _zero_prefix_budgets(
     for groups in range(1, min(size, limit) + 1):
         row: list[list[int | None]] = [[None] * divisor for _ in range(size + 1)]
         best_layer = best[-1].copy()
+        reachable = [start for start, costs in enumerate(previous) if any(cost is not None for cost in costs)]
         for end in range(groups, size + 1):
-            for start in range(groups - 1, end):
+            for start in reachable:
+                if start >= end:
+                    break
                 _append_zero_block(previous[start], row[end], end - start, floors[end - 1])
             candidate = row[end][residue]
             incumbent = best_layer[end]
@@ -147,6 +150,15 @@ def _mixed_risk_terms(
             return None if budget % divisor else 0
         if available == 0:
             return None
+        if available == 1 or start == 1:
+            base = start * floors[start - 1]
+            common = gcd(start, divisor)
+            remainder = (budget - base) % divisor
+            if remainder % common:
+                return None
+            period = divisor // common
+            offset = (remainder // common) * pow(start // common, -1, period) % period
+            return base + start * offset
         if divisor not in cached_budgets:
             cached_budgets[divisor] = _zero_prefix_budgets(floors, divisor, limit - 1, budget)
         layers = cached_budgets[divisor]
