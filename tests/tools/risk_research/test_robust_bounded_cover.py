@@ -29,3 +29,10 @@ def test_bounded_robust_counts_on_odd_cycle_and_complete_graph():
     assert sum(minimum_bounded_evaluation_counts(6, combinations(range(6), 2))) == 11
     with pytest.raises(ValueError, match="distinct"):
         minimum_bounded_evaluation_counts(1, ((0, 0),))
+
+
+def test_robust_cover_combines_disconnected_odd_components():
+    edges = [(3 * i + u, 3 * i + v) for i in range(16) for u, v in ((0, 1), (0, 2), (1, 2))]
+    counts = minimum_bounded_evaluation_counts(48, edges)
+    assert sum(counts) == 80
+    assert all(counts[u] + counts[v] >= 3 for u, v in edges)

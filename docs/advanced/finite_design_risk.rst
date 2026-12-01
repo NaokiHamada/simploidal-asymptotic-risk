@@ -1879,7 +1879,9 @@ profiles.
 
 A maximal matching provides two initial bounds. Its size is a
 lower bound, and its endpoints form a feasible cover. Search
-these integer allowances to find the minimum. The reference
+these integer allowances to find the minimum. Disconnected
+components can be solved independently because no edge crosses
+between their vertex sets and their row costs add. The reference
 ``tools.risk_research.robust_bounded_cover.minimum_bounded_evaluation_counts``
 returns the counts, including for nonbipartite graphs.
 
