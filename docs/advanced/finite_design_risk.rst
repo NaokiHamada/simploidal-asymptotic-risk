@@ -411,8 +411,10 @@ For example, :math:`\operatorname{Beta}(2,2)` sampling on a cubic interval
 needs four interior rows for a finite mean conditional risk and six for
 a finite second moment. The uniform counts are five and nine.
 
-Integer allocation and interior interpolation
----------------------------------------------
+.. _integer-allocation-and-interior-interpolation:
+
+Unrestricted population-risk allocation
+---------------------------------------
 
 .. prf:theorem:: Minimum-count allocation for the population objective
    :label: thm-finite-design-integer-allocation
@@ -696,6 +698,9 @@ least risk is :math:`8/15`; at five it is :math:`4/9`.
 Thus five rows are necessary and sufficient for a conditional
 normalized risk target of :math:`1/2` on that lattice.
 
+Pooling continuous sampling shares
+----------------------------------
+
 The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
 The following continuous comparison describes what happens if a
 bound on the number of distinct sampling shares is imposed as well.
@@ -870,6 +875,9 @@ In the integer problem, the noninterval pair must take at
 least four rows per face and leave a row for the remaining
 endpoint. Thus the counts :math:`(4,2,4)` give the unique
 integer optimum with at most two distinct values.
+
+Fixed budgets with a count limit
+--------------------------------
 
 .. prf:proposition:: Exact search for two finite row counts
    :label: prop-finite-design-two-count-pooling
@@ -1126,6 +1134,9 @@ implements the recurrence and reconstructs an exact optimal allocation.
 The research function
 ``tools.risk_research.arbitrary_finite_counts.minimum_arbitrary_count_allocation``
 uses this recurrence with rational costs and reconstructs an optimal allocation.
+
+Feasibility under a count limit
+-------------------------------
 
 .. prf:proposition:: Minimum budget that permits a count limit
    :label: prop-finite-design-minimum-count-budget
@@ -1399,6 +1410,9 @@ implements the sweep. With a single allowed count and multiple
 faces, it returns ``None`` because the feasible totals are multiples
 of the face count.
 
+Large-budget risk with a count limit
+------------------------------------
+
 .. prf:proposition:: Residue-dependent leading risk with a count limit
    :label: prop-finite-design-residue-leading-risk
 
@@ -1606,6 +1620,9 @@ budgets. The leading constant is 4, and the second
 coefficient is 4 for odd budgets and 8 for even budgets.
 The number of faces is three, so a residue modulo the face
 count alone cannot determine the second term.
+
+Risk targets with a count limit
+-------------------------------
 
 .. prf:proposition:: Two candidate budgets per residue at small target risk
    :label: prop-finite-design-capped-target-budget
@@ -1945,6 +1962,9 @@ risks by twelve. At target :math:`15/16`, the least integer
 budget is then 84, achieved by counts :math:`(16,16,16,36)`.
 Every penalty bound is at most 83 in this scaled problem.
 
+
+Robust targets across evaluation profiles
+-----------------------------------------
 
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
@@ -2543,6 +2563,9 @@ the assumptions of any one solver.
    :math:`n_i\ge p_i` and the linear row budget. Thus the
    same bisection and sublevel argument applies to this
    floor-aware bound.
+
+Interior interpolation and replication
+--------------------------------------
 
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
