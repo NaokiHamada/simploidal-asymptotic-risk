@@ -29,30 +29,59 @@ def test_quadratic_midpoint_allocation_by_exact_gram() -> None:
     assert candidates[(3, 6, 3)] == Fraction(8, 45)
 
 
+def test_beta_three_three_quadratic_expected_risk_by_exact_gram() -> None:
+    alphas = _simplex_indices(2, 2)
+    gram = [[_bernstein_moment(a, b, frozenset(range(2)), 2) for b in alphas] for a in alphas]
+    # A Beta(3,3) interior row at t gives boundary transfer ratios
+    # (1-t)/(2t) and t/(2(1-t)). Integrate their first two moments.
+    def integral(left: int, right: int) -> Fraction:
+        return Fraction(math.factorial(left) * math.factorial(right), math.factorial(left + right + 1))
+
+    normalizer = integral(2, 2)
+    first = integral(1, 3) / (2 * normalizer)
+    second = integral(0, 4) / (4 * normalizer)
+    interior = gram[1][1] * integral(0, 0) / (4 * normalizer)
+    boundary = [gram[j][j] - 2 * first * gram[j][1] + second * gram[1][1] for j in (0, 2)]
+    assert interior == 1
+    assert boundary == [Fraction(1, 4)] * 2
+    assert interior + sum(boundary) == Fraction(3, 2)
+
+
 @pytest.mark.parametrize(
-    ("proper", "rows", "beta"),
+    ("proper", "rows", "beta", "left", "right"),
     [
-        (3, 3, Fraction(2, 3)),
-        (2, 4, Fraction(3, 2)),
-        (2, 5, Fraction(2)),
-        (2, 7, Fraction(3)),
-        (3, 7, Fraction(2)),
+        (3, 3, Fraction(2, 3), Fraction(1), Fraction(1)),
+        (2, 4, Fraction(3, 2), Fraction(1), Fraction(1)),
+        (2, 5, Fraction(2), Fraction(1), Fraction(1)),
+        (2, 7, Fraction(3), Fraction(1), Fraction(1)),
+        (3, 7, Fraction(2), Fraction(1), Fraction(1)),
+        (2, 4, Fraction(2), Fraction(3, 2), Fraction(2)),
+        (2, 6, Fraction(4), Fraction(2), Fraction(3)),
+        (3, 6, Fraction(2), Fraction(5, 2), Fraction(3, 2)),
     ],
 )
-def test_uniform_interval_spacing_sectors_admit_an_integrable_subdesign(
-    proper: int, rows: int, beta: Fraction
+def test_interval_spacing_sectors_admit_an_integrable_subdesign(
+    proper: int, rows: int, beta: Fraction, left: Fraction, right: Fraction
 ) -> None:
     # Check every choice of sorted spacing order directly by the individual
     # interpolation denominators, independently of the component-cap proof.
     selections = list(combinations(range(1, rows + 1), proper))
-    exponent_scale = beta.numerator
-    integrable_prefix = [rank * beta.denominator for rank in range(1, rows + 1)]
+    scale = math.lcm(beta.denominator, left.denominator, right.denominator)
+    exponent_scale = int(beta * scale)
+    edge_weights = [int((shape - 1) * scale) for shape in (left, right)]
     for ranks in permutations(range(1, rows + 2)):
         max_gap = [
             [max(ranks[i:j], default=0) for j in range(rows + 2)]
             for i in range(rows + 1)
         ]
         endpoints = [(max_gap[0][i], max_gap[i][-1]) for i in range(rows + 1)]
+        density_powers = [0] * (rows + 2)
+        for endpoint_ranks in endpoints[1:]:
+            for rank, weight in zip(endpoint_ranks, edge_weights, strict=True):
+                density_powers[rank] += weight
+        integrable_prefix = [
+            rank * scale + sum(density_powers[: rank + 1]) for rank in range(1, rows + 1)
+        ]
         for indices in selections:
             admissible = True
             for i in indices:
