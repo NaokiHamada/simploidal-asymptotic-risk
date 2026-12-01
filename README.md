@@ -30,11 +30,13 @@ files, so it can be compiled directly with either command.
 
 ## Reproduce and test the calculations
 
-Run from the repository root using Python 3.11 or later.
+Run from the repository root using Python 3.11 or later. See the
+[development setup](CONTRIBUTING.md#set-up-a-development-environment)
+for a virtual environment with tests, mypy, documentation and Arb support.
 
 ```sh
 python -m pip install -r requirements-test.txt
-python -m pytest tests/tools/risk_research
+python -m pytest
 ```
 
 For Arb checks install `requirements-arb.txt`. For symbolic recurrence certificates
