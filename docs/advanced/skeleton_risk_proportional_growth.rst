@@ -287,3 +287,5 @@ In particular :math:`I(0,j)=I(B,0)=0`.
 
 :prf:ref:`thm-risk-proportional-crossover-enclosure` encloses
 :math:`A_*` between 12 and 12.125 using certified rate signs.
+:prf:ref:`thm-risk-proportional-sign` gives the sign for every
+positive ratio and connects the rate to the high-degree regime.
