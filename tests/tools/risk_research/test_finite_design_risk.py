@@ -125,6 +125,31 @@ def test_interval_spacing_sectors_admit_an_integrable_subdesign(
             pytest.fail(f"no integrable selection for spacing ranks {ranks}")
 
 
+def test_glued_quadratic_lattice_weights_from_global_interpolation() -> None:
+    # Node and coefficient ordering: two exterior endpoints flanking the
+    # shared endpoint, followed by the two midpoints.
+    design = [[Fraction(i == j) for j in range(5)] for i in range(5)]
+    for midpoint, endpoints in ((3, (0, 1)), (4, (1, 2))):
+        design[midpoint][midpoint] = Fraction(1, 2)
+        for vertex in endpoints:
+            design[midpoint][vertex] = Fraction(1, 4)
+    inverse = _exact_solve(design, [[Fraction(i == j) for j in range(5)] for i in range(5)])
+    alphas = _simplex_indices(2, 2)
+    local = [[_bernstein_moment(a, b, frozenset(range(2)), 2) for b in alphas] for a in alphas]
+    gram = [[Fraction(0) for _ in range(5)] for _ in range(5)]
+    for columns, mass in (((0, 3, 1), Fraction(1, 4)), ((1, 4, 2), Fraction(3, 4))):
+        for i, j in product(range(3), repeat=2):
+            gram[columns[i]][columns[j]] += mass * local[i][j]
+    weights = [
+        sum((inverse[i][k] * gram[i][j] * inverse[j][k] for i, j in product(range(5), repeat=2)), Fraction(0))
+        for k in range(5)
+    ]
+    assert weights == [Fraction(1, 30), Fraction(2, 15), Fraction(1, 10), Fraction(2, 15), Fraction(2, 5)]
+    counts = (1, 2, 1, 1, 2)
+    assert sum(weight / count for weight, count in zip(weights, counts, strict=True)) == Fraction(8, 15)
+
+
+
 def _lattice_matrix(
     alphas: list[tuple[int, ...]], degree: int
 ) -> list[list[Fraction]]:
