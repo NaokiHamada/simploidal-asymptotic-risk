@@ -1,6 +1,6 @@
 """Exact robust row budgets for box-constrained evaluation weights."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from fractions import Fraction
 from heapq import heapify, heapreplace
 from math import ceil
@@ -11,7 +11,7 @@ from tools.risk_research.robust_two_face_target import minimum_two_face_robust_c
 
 
 def _threshold_counts(
-    coefficients: Sequence[Fraction],
+    score: Callable[[int, int], Fraction],
     floors: Sequence[int],
     lower: Sequence[Fraction],
     capacities: Sequence[Fraction],
@@ -21,24 +21,61 @@ def _threshold_counts(
     allowance: int,
 ) -> tuple[int, ...] | None:
     def cost(i: int, count: int) -> Fraction:
-        score = coefficients[i] / count
-        return lower[i] * score + capacities[i] * max(Fraction(0), score - threshold)
+        value = score(i, count)
+        return lower[i] * value + capacities[i] * max(Fraction(0), value - threshold)
 
     counts = list(floors)
     costs = [cost(i, floor) for i, floor in enumerate(floors)]
     risk = remaining * threshold + sum(costs)
+    if risk <= target:
+        return tuple(counts)
+    if not allowance:
+        return None
     gains = [(cost(i, floor + 1) - costs[i], i) for i, floor in enumerate(floors)]
     heapify(gains)
-    for extra in range(allowance + 1):
-        if risk <= target:
-            return tuple(counts)
+    for extra in range(1, allowance + 1):
         gain, i = gains[0]
-        if extra == allowance or gain == 0:
-            return None
+        if not gain:
+            break
         risk += gain
         counts[i] += 1
-        heapreplace(gains, (cost(i, counts[i] + 1) - cost(i, counts[i]), i))
-    raise AssertionError("The final allowance iteration must return.")
+        if risk <= target:
+            return tuple(counts)
+        if extra < allowance:
+            heapreplace(gains, (cost(i, counts[i] + 1) - cost(i, counts[i]), i))
+    return None
+
+
+def _allowance_limits(allowance: int) -> Iterator[int]:
+    limit = min(1, allowance)
+    yield limit
+    while limit < allowance:
+        limit = min(2 * limit, allowance)
+        yield limit
+
+
+def _minimum_score_budget(
+    score: Callable[[int, int], Fraction],
+    floors: Sequence[int],
+    thresholds: Iterable[Fraction],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    target: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    best = None
+    floor_total = sum(floors)
+    for threshold in thresholds:
+        counts = _threshold_counts(
+            score, floors, lower, capacities, remaining, threshold, target, allowance
+        )
+        if counts is not None:
+            best = counts
+            allowance = sum(counts) - floor_total - 1
+            if allowance < 0:
+                break
+    return best
 
 
 def _box_risk(
@@ -460,8 +497,11 @@ def minimum_box_weight_counts(
         return direct if sum(direct) - sum(floors) <= allowance else None
     uniform_count = ceil(max(costs) / goal)
     allowance = min(allowance, sum(max(0, uniform_count - floor) for floor in floors))
-    limit = 1
-    while True:
+
+    def score(i: int, count: int) -> Fraction:
+        return costs[i] / count
+
+    for limit in _allowance_limits(allowance):
         thresholds = {Fraction(0)}
         thresholds.update(
             coefficient / count
@@ -471,40 +511,16 @@ def minimum_box_weight_counts(
             if coefficient and capacity
             for count in range(floor, floor + limit + 1)
         )
-        best = _minimum_threshold_budget(
-            costs, floors, thresholds, minimum, capacities, remaining, goal, limit
-        )
-        if best is not None or limit == allowance:
-            return best
-        limit = min(2 * limit, allowance)
-
-
-def _minimum_threshold_budget(
-    costs: Sequence[Fraction],
-    floors: Sequence[int],
-    thresholds: set[Fraction],
-    minimum: Sequence[Fraction],
-    capacities: Sequence[Fraction],
-    remaining: Fraction,
-    goal: Fraction,
-    allowance: int,
-) -> tuple[int, ...] | None:
-    best = None
-    floor_total = sum(floors)
-    for threshold in sorted(thresholds):
-        counts = _threshold_counts(
-            costs,
+        best = _minimum_score_budget(
+            score,
             floors,
+            sorted(thresholds),
             minimum,
             capacities,
             remaining,
-            threshold,
             goal,
-            allowance,
+            limit,
         )
-        if counts is not None:
-            best = counts
-            allowance = sum(counts) - floor_total - 1
-            if allowance < 0:
-                break
-    return best
+        if best is not None:
+            return best
+    return None

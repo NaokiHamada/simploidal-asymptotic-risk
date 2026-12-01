@@ -2673,6 +2673,68 @@ weight. The same worst distribution can therefore be used at
 every real row budget with common coefficients and floors.
 
 
+.. prf:corollary:: Interval-constrained weights for disjoint chart supports
+   :label: cor-finite-design-robust-box-disjoint-charts
+
+   Let the fitted faces of an evaluated chart :math:`j` form a
+   block :math:`S_j` with risk
+   :math:`g_j(n)=\sum_{i\in S_j}c_{ji}/n_i`, where the coefficients are
+   nonnegative and the sets :math:`S_j` are nonempty and pairwise disjoint.
+   Use integer floors :math:`p_i\geq1`, and put
+   :math:`P_j=\sum_{i\in S_j}p_i`. For :math:`k\geq0`, define
+
+   .. math::
+
+      q_j(k)=\min_{\substack{n_i\geq p_i,\,n_i\in\mathbb Z\\
+                            \sum_{i\in S_j}n_i=P_j+k}}
+                 \sum_{i\in S_j}\frac{c_{ji}}{n_i}.
+
+   Let the evaluation probabilities range over
+   :math:`\ell_j\leq w_j\leq u_j` and :math:`\sum_jw_j=1`,
+   under the feasibility assumptions of
+   :prf:ref:`prop-finite-design-robust-box-weights`. Set
+   :math:`C_j=u_j-\ell_j` and :math:`R=1-\sum_j\ell_j`. The
+   least total meeting a robust target within :math:`K` extra rows
+   is found by testing thresholds in
+
+   .. math::
+
+      \{0\}\cup\{q_j(k):C_j>0,\ 0\leq k\leq K,\ k\in\mathbb Z\}.
+
+   At a fixed threshold :math:`t`, start each block at :math:`k_j=0`
+   and repeatedly select the largest available decrease in
+   :math:`\ell_j q_j(k_j)+C_j(q_j(k_j)-t)_+`. Meet the target when
+   the sum of these terms plus :math:`Rt` is at most :math:`\tau`.
+   Use the feasible threshold requiring the fewest rows and
+   realize each block by its minimizing allocation. Faces outside
+   the blocks stay at their floors.
+
+   Fix the block totals. Because all admissible weights are nonnegative
+   and the blocks are disjoint, minimizing each chart's risk
+   simultaneously minimizes the entire vector of chart risks in
+   coordinate order. The proof of
+   :prf:ref:`prop-finite-design-robust-box-weights` applies to the new
+   scores :math:`q_j(k_j)`. It gives the threshold formula and
+   shows that an attaining threshold is in the displayed set.
+
+   Inside a block the unrestricted marginal optimizer takes a prefix
+   of nonincreasing gains, so :math:`q_j(k)` is nonincreasing with
+   nonnegative, nonincreasing successive decreases. For fixed
+   :math:`t`, the rescaling :math:`x\mapsto\ell_jx+C_j(x-t)_+` is
+   convex and nondecreasing. The midpoint inequality for :math:`q_j`
+   and these two properties give the midpoint inequality for the
+   transformed sequence. Its successive decreases are therefore
+   nonincreasing, and greedy allocation across blocks is exact at
+   every total. Every allocation it certifies obeys the robust target.
+   Conversely, a minimum feasible allocation supplies an attaining
+   threshold, where greedy allocation can use no more rows.
+
+The stated support condition concerns the fitting faces contributing
+to each chart's risk. For example, distinct components of an assembled
+space with disjoint control sets satisfy it if one evaluation chart
+is chosen in each component.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 

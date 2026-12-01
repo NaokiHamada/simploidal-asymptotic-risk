@@ -1,0 +1,122 @@
+"""Exact robust row budgets for disjoint charts with interval weight bounds."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+from heapq import heapify, heapreplace
+from math import ceil
+
+from tools.risk_research.finite_marginals import minimum_marginal_allocation
+from tools.risk_research.robust_box_weights import (
+    _allowance_limits,
+    _box_risk,
+    _minimum_score_budget,
+    _rational,
+)
+
+
+def _chart_risk_prefix(
+    costs: Sequence[Fraction], floors: Sequence[int], allowance: int
+) -> list[Fraction]:
+    counts = list(floors)
+    risk = sum(
+        (cost / floor for cost, floor in zip(costs, floors, strict=True)), Fraction(0)
+    )
+    scores = [risk]
+    gains = [
+        (-cost / (floor * (floor + 1)), i)
+        for i, (cost, floor) in enumerate(zip(costs, floors, strict=True))
+    ]
+    heapify(gains)
+    for _ in range(allowance):
+        decrease, i = gains[0]
+        risk += decrease
+        scores.append(risk)
+        counts[i] += 1
+        heapreplace(gains, (-costs[i] / (counts[i] * (counts[i] + 1)), i))
+    return scores
+
+
+def minimum_box_chart_counts(
+    coefficients: Sequence[Sequence[Fraction | int]],
+    floors: Sequence[Sequence[int]],
+    lower: Sequence[Fraction | int],
+    upper: Sequence[Fraction | int],
+    target: Fraction | int,
+    allowance: int,
+) -> tuple[tuple[int, ...], ...] | None:
+    """Minimize total rows for disjoint fitting supports with interval chart weights."""
+    if not floors or not (len(floors) == len(coefficients) == len(lower) == len(upper)):
+        raise ValueError(
+            "Provide one floor, coefficient, and bound sequence per chart."
+        )
+    if type(allowance) is not int or allowance < 0:
+        raise ValueError("The allowance must be a nonnegative integer.")
+    if any(
+        not group or any(type(floor) is not int or floor < 1 for floor in group)
+        for group in floors
+    ):
+        raise ValueError("Each chart must have positive integer floors.")
+    groups = [tuple(map(_rational, values)) for values in coefficients]
+    if any(
+        len(values) != len(group) or any(cost < 0 for cost in values)
+        for values, group in zip(groups, floors, strict=True)
+    ):
+        raise ValueError(
+            "Each chart must have nonnegative coefficients matching its floors."
+        )
+    lo, hi = tuple(map(_rational, lower)), tuple(map(_rational, upper))
+    if any(not 0 <= a <= b <= 1 for a, b in zip(lo, hi, strict=True)) or not sum(
+        lo
+    ) <= 1 <= sum(hi):
+        raise ValueError("Weight bounds must admit a probability vector.")
+    goal = _rational(target)
+    if goal < 0:
+        raise ValueError("The target must be nonnegative.")
+
+    capacities = [b - a for a, b in zip(lo, hi, strict=True)]
+    remaining = 1 - sum(lo, Fraction(0))
+    floor_risks = [
+        sum(
+            (cost / count for cost, count in zip(group, minima, strict=True)),
+            Fraction(0),
+        )
+        for group, minima in zip(groups, floors, strict=True)
+    ]
+    if _box_risk(floor_risks, lo, capacities, remaining) <= goal:
+        return tuple(map(tuple, floors))
+    if not goal or not allowance:
+        return None
+    # A common count at least max_j sum_i c_ji / target attains the target.
+    uniform_count = ceil(max(map(sum, groups)) / goal)
+    allowance = min(
+        allowance,
+        sum(max(0, uniform_count - floor) for group in floors for floor in group),
+    )
+    for limit in _allowance_limits(allowance):
+        scores = [
+            _chart_risk_prefix(group, minima, limit)
+            for group, minima in zip(groups, floors, strict=True)
+        ]
+        thresholds = {Fraction(0)}
+        thresholds.update(
+            value
+            for row, capacity in zip(scores, capacities, strict=True)
+            if capacity
+            for value in row
+        )
+        increments = _minimum_score_budget(
+            lambda j, extra: scores[j][extra],
+            (0,) * len(floors),
+            sorted(thresholds),
+            lo,
+            capacities,
+            remaining,
+            goal,
+            limit,
+        )
+        if increments is not None:
+            return tuple(
+                minimum_marginal_allocation(group, minima, sum(minima) + extra)
+                for group, minima, extra in zip(groups, floors, increments, strict=True)
+            )
+    return None

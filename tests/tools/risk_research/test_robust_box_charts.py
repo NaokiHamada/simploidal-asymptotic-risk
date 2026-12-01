@@ -1,0 +1,79 @@
+"""Check interval-constrained chart budgets against exact enumeration."""
+
+from collections import Counter
+from fractions import Fraction
+from itertools import combinations_with_replacement, product
+from random import Random
+
+from tools.risk_research.robust_box_charts import minimum_box_chart_counts
+
+
+def test_box_chart_counts_match_independent_weight_grid_and_count_enumeration() -> None:
+    rng = Random(7751)
+    for _ in range(120):
+        size = rng.randrange(1, 4)
+        minima = tuple(
+            tuple(rng.randrange(1, 4) for _ in range(rng.randrange(1, 4)))
+            for _ in range(size)
+        )
+        costs = tuple(
+            tuple(Fraction(rng.randrange(9), 4) for _ in group) for group in minima
+        )
+        caps = [0, *sorted(rng.choices(range(5), k=size - 1)), 4]
+        nominal = [b - a for a, b in zip(caps[:-1], caps[1:], strict=True)]
+        limits = [(rng.randrange(mass + 1), rng.randrange(mass, 5)) for mass in nominal]
+        weight_grid = [
+            weights
+            for weights in product(*(range(a, b + 1) for a, b in limits))
+            if sum(weights) == 4
+        ]
+        lower = tuple(Fraction(a, 4) for a, _ in limits)
+        upper = tuple(Fraction(b, 4) for _, b in limits)
+        allowance = rng.randrange(5)
+        target = Fraction(rng.randrange(13), 8)
+
+        def robust_risk(counts: tuple[tuple[int, ...], ...]) -> Fraction:
+            chart_risks = [
+                sum((c / n for c, n in zip(block, rows, strict=True)), Fraction())
+                for block, rows in zip(costs, counts, strict=True)
+            ]
+            return max(
+                sum(
+                    (
+                        Fraction(mass, 4) * risk
+                        for mass, risk in zip(weights, chart_risks, strict=True)
+                    ),
+                    Fraction(),
+                )
+                for weights in weight_grid
+            )
+
+        locations = [
+            (j, i) for j, floors in enumerate(minima) for i in range(len(floors))
+        ]
+        optimum = None
+        for extra in range(allowance + 1):
+            for increments in combinations_with_replacement(locations, extra):
+                added = Counter(increments)
+                counts = tuple(
+                    tuple(floor + added[j, i] for i, floor in enumerate(floors))
+                    for j, floors in enumerate(minima)
+                )
+                if robust_risk(counts) <= target:
+                    optimum = extra
+                    break
+            if optimum is not None:
+                break
+        result = minimum_box_chart_counts(
+            costs, minima, lower, upper, target, allowance
+        )
+        if optimum is None:
+            assert result is None
+        else:
+            assert result is not None and robust_risk(result) <= target
+            assert sum(map(sum, result)) == sum(map(sum, minima)) + optimum
+            assert all(
+                n >= p
+                for out, floors in zip(result, minima, strict=True)
+                for n, p in zip(out, floors, strict=True)
+            )
