@@ -30,7 +30,7 @@ def minimum_two_face_robust_counts(
     floors: tuple[int, int],
     target: Fraction,
 ) -> tuple[int, int]:
-    """Return counts of smallest total meeting every rational risk constraint."""
+    """Return minimum-total counts for a nonempty sequence of risk profiles."""
     if len(floors) != 2 or any(type(p) is not int or p < 1 for p in floors):
         raise ValueError("provide two positive integer floors")
     if not isinstance(target, Fraction) or target <= 0:

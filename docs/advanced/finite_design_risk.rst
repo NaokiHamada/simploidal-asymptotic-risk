@@ -1713,7 +1713,7 @@ the candidate totals in increasing order once the window is certified.
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 
-   Let each of finitely many evaluation profiles specify
+   Let each profile in a finite nonempty collection specify
    nonnegative rational coefficients :math:`(a_j,b_j)` for
    the same two faces. Fix positive integer floors
    :math:`p_1,p_2` and a positive rational target :math:`\tau`.
