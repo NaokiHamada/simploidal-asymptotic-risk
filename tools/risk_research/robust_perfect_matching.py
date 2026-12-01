@@ -5,8 +5,8 @@ from fractions import Fraction
 from math import ceil
 
 from tools.risk_research.robust_bipartite_evaluation import (
-    _augment_or_cover,
     _left_vertices,
+    _matching_cover,
 )
 
 
@@ -25,8 +25,7 @@ def minimum_matched_evaluation_counts(size: int, edges: Iterable[tuple[int, int]
     neighbors = [sorted(group) for group in adjacency]
     left = [vertex for vertex in _left_vertices(neighbors) if neighbors[vertex]]
     mate = [-1] * size
-    while _augment_or_cover(left, neighbors, mate) is None:
-        pass
+    _matching_cover(left, neighbors, mate)
     if any(neighbors[v] and mate[v] < 0 for v in range(size)):
         raise ValueError("the nonisolated vertices must have a perfect matching")
 

@@ -7,6 +7,7 @@ from random import Random
 import pytest
 
 from tools.risk_research.robust_bipartite_evaluation import (
+    _matching_cover,
     minimum_bipartite_evaluation_counts,
 )
 
@@ -33,3 +34,14 @@ def test_bipartite_robust_counts_handle_even_cycles_duplicates_and_isolates():
         minimum_bipartite_evaluation_counts(3, ((0, 1), (1, 2), (2, 0)))
     with pytest.raises(ValueError, match="distinct"):
         minimum_bipartite_evaluation_counts(3, ((0, 0),))
+
+
+def test_batched_matching_repairs_a_long_alternating_path():
+    width = 2000
+    left = list(range(width))
+    neighbors = [[v + width, v + width + 1] if v + 1 < width else [width] for v in left]
+    neighbors += [[] for _ in left]
+    mate = [-1] * (2 * width)
+    cover = _matching_cover(left, neighbors, mate)
+    assert cover == set(left)
+    assert all(right >= 0 and mate[right] == left for left, right in enumerate(mate))

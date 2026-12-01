@@ -2081,7 +2081,10 @@ budget is eight at target :math:`3/4`.
 The reference
 ``tools.risk_research.robust_bipartite_evaluation.minimum_bipartite_evaluation_counts``
 returns the minimum-budget counts from the graph of evaluation
-profiles.
+profiles. It augments vertex-disjoint shortest paths in each
+matching phase, giving :math:`O((|V|+|E|)\sqrt{|V|})` graph
+operations by the
+`Hopcroft–Karp bound <https://doi.org/10.1137/0202019>`__.
 
 .. prf:corollary:: A bounded exact algorithm for additional robust rows
    :label: cor-finite-design-robust-bounded-cover
