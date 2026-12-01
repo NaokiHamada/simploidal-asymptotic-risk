@@ -4,13 +4,19 @@ from collections.abc import Iterator, Sequence
 from fractions import Fraction
 from math import ceil
 
-from tools.risk_research.robust_dual_budget import _fold_unary_profiles, _validate_profiles, minimum_disjoint_robust_counts
+from tools.risk_research.finite_marginals import minimum_marginal_allocation
+from tools.risk_research.robust_dual_budget import (
+    _fold_unary_profiles,
+    _validate_profiles,
+)
 
 _Profile = tuple[tuple[tuple[int, Fraction], ...], Fraction]
 _State = tuple[int, tuple[int, ...]]
 
 
-def _branch_faces(counts: tuple[int, ...], profiles: Sequence[_Profile], remaining: int) -> tuple[int, ...] | None:
+def _branch_faces(
+    counts: tuple[int, ...], profiles: Sequence[_Profile], remaining: int
+) -> tuple[int, ...] | None:
     selected: tuple[tuple[int, Fraction], ...] = ()
     for support, target in profiles:
         gap = sum(cost / counts[i] for i, cost in support) - target
@@ -21,17 +27,24 @@ def _branch_faces(counts: tuple[int, ...], profiles: Sequence[_Profile], remaini
             return None
         if not selected or len(support) < len(selected):
             selected = support
-    ordered = sorted(selected, key=lambda item: -item[1] / (counts[item[0]] * (counts[item[0]] + 1)))
+    ordered = sorted(
+        selected, key=lambda item: -item[1] / (counts[item[0]] * (counts[item[0]] + 1))
+    )
     return tuple(i for i, _ in ordered)
 
 
-def _children(counts: tuple[int, ...], used: int, branch: tuple[int, ...]) -> Iterator[_State]:
+def _children(
+    counts: tuple[int, ...], used: int, branch: tuple[int, ...]
+) -> Iterator[_State]:
     for i in branch:
         yield used + 1, (*counts[:i], counts[i] + 1, *counts[i + 1 :])
 
 
 def minimum_bounded_robust_counts(
-    profiles: Sequence[Sequence[Fraction]], floors: Sequence[int], targets: Sequence[Fraction], extra_rows: int
+    profiles: Sequence[Sequence[Fraction]],
+    floors: Sequence[int],
+    targets: Sequence[Fraction],
+    extra_rows: int,
 ) -> tuple[int, ...] | None:
     """Minimize total rows within the given allowance above the original floors."""
     _validate_profiles(profiles, floors, targets)
@@ -43,10 +56,30 @@ def minimum_bounded_robust_counts(
         return None
     if len(binding) == 1:
         profile, target = binding[0]
-        optimum = minimum_disjoint_robust_counts((profile,), raised, (target,))
-        return optimum if sum(optimum) <= sum(floors) + extra_rows else None
+        lower = sum(raised)
+        upper = lower + extra_rows - used
+
+        def counts_at(budget: int) -> tuple[int, ...]:
+            return minimum_marginal_allocation(profile, raised, budget)
+
+        def meets(counts: tuple[int, ...]) -> bool:
+            return (
+                sum(cost / count for cost, count in zip(profile, counts, strict=True))
+                <= target
+            )
+
+        if not meets(counts_at(upper)):
+            return None
+        while lower < upper:
+            middle = (lower + upper) // 2
+            if meets(counts_at(middle)):
+                upper = middle
+            else:
+                lower = middle + 1
+        return counts_at(lower)
     constraints = [
-        (tuple((i, cost) for i, cost in enumerate(profile) if cost), target) for profile, target in binding
+        (tuple((i, cost) for i, cost in enumerate(profile) if cost), target)
+        for profile, target in binding
     ]
     pending: list[Iterator[_State]] = [iter(((used, tuple(raised)),))]
     visited: set[tuple[int, ...]] = set()

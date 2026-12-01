@@ -16,7 +16,8 @@ def test_bounded_profile_search_matches_exact_enumeration():
         size = rng.randrange(2, 6)
         floors = tuple(rng.randrange(1, 4) for _ in range(size))
         profiles = tuple(
-            tuple(Fraction(rng.randrange(6), 4) for _ in range(size)) for _ in range(rng.randrange(1, 5))
+            tuple(Fraction(rng.randrange(6), 4) for _ in range(size))
+            for _ in range(rng.randrange(1, 5))
         )
         targets = tuple(Fraction(rng.randrange(2, 9), 4) for _ in profiles)
         allowance = rng.randrange(6)
@@ -24,7 +25,8 @@ def test_bounded_profile_search_matches_exact_enumeration():
 
         def feasible(counts):
             return all(
-                sum(cost / count for cost, count in zip(profile, counts, strict=True)) <= target
+                sum(cost / count for cost, count in zip(profile, counts, strict=True))
+                <= target
                 for profile, target in zip(profiles, targets, strict=True)
             )
 
@@ -56,3 +58,25 @@ def test_bounded_profile_search_deducts_unary_floors_before_branching():
     assert minimum_bounded_robust_counts(costs, floors, targets, 1) == (scale // 2, 1)
     with pytest.raises(ValueError, match="nonnegative integer"):
         minimum_bounded_robust_counts(costs, floors, targets, -1)
+
+
+def test_single_binding_profile_search_respects_the_budget_limit(monkeypatch):
+    from tools.risk_research import robust_bounded_profiles
+
+    original = robust_bounded_profiles.minimum_marginal_allocation
+
+    def within_allowance(profile, floors, total):
+        assert total <= sum(floors) + 1
+        return original(profile, floors, total)
+
+    monkeypatch.setattr(
+        robust_bounded_profiles, "minimum_marginal_allocation", within_allowance
+    )
+    profile = (Fraction(1), Fraction(2), Fraction(3))
+    assert (
+        minimum_bounded_robust_counts((profile,), (1, 1, 1), (Fraction(1, 2**8192),), 1)
+        is None
+    )
+    assert minimum_bounded_robust_counts(
+        (profile,), (1, 1, 1), (Fraction(9, 2),), 1
+    ) == (1, 1, 2)
