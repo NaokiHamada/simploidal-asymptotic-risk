@@ -269,6 +269,17 @@ def test_planar_quadratic_shape_risk_by_projected_observation_impulses() -> None
     assert sum(value**2 for value in exterior) == Fraction(17, 18)
     assert sum(x**2 + (3 * y)**2 for x, y in zip(in_plane, exterior, strict=True)) == Fraction(133, 9)
 
+    def shared_risk(groups: tuple[tuple[int, ...], ...]) -> Fraction:
+        total = Fraction(0)
+        for group in groups:
+            in_response = sum(in_plane[i] for i in group)
+            out_response = 3 * sum(exterior[i] for i in group)
+            total += in_response * in_response + out_response * out_response
+        return total
+
+    assert shared_risk(((0, 2), (1,), (3,))) == Fraction(116, 9)
+    assert shared_risk(((0, 1, 2, 3),)) == 13
+
 
 @pytest.mark.parametrize(
     ("vertices", "expected"),

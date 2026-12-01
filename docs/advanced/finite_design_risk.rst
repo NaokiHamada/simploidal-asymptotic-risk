@@ -789,6 +789,50 @@ and two interior observations are
 :math:`(-1/6,-1/6,2/3,2/3)`. The complement adds :math:`9\cdot17/18`,
 giving coefficient :math:`133/9`.
 
+.. prf:theorem:: Shared observation noise in a fixed point-cloud skeleton
+   :label: thm-finite-design-point-cloud-shared-noise
+
+   Keep the fixed face assignments, reference coordinates, and regular
+   local fits of :prf:ref:`thm-finite-design-point-cloud-risk`. Assign
+   each observation occurrence :math:`(s,i)` a fixed group
+   :math:`g(s,i)`. Let its error be :math:`H\xi_{g(s,i)}` for a common
+   real factor :math:`H`. The group variables :math:`\xi_g` are
+   independent, bounded, mean zero, and have identity covariance.
+   For group :math:`g` let :math:`B_{sg}` be the matrix with row
+   blocks :math:`Q_{si}^{\top} H\,\mathbf 1_{\{g(s,i)=g\}}`.
+   The coefficient of :math:`\tau^2` in the mean squared normal
+   displacement is
+
+   .. math::
+      :label: finite-design-shared-point-cloud-risk
+
+      \frac{1}{m}\sum_g\left\|
+        V\sum_s\mathcal E_s\mathcal A_s^+ B_{sg}
+      \right\|_F^2.
+
+.. prf:proof::
+
+   The local derivative is deterministic in the vector of errors.
+   Its derivation and uniform remainder in
+   :prf:ref:`thm-finite-design-point-cloud-risk` hold with bounded
+   dependent errors. Since
+   :math:`z_s=\sum_g B_{sg}\xi_g`, collect the evaluation derivative
+   by independent group. The derivative for each group uses the
+   sum of its response matrices, whose squared Frobenius norm is
+   its contribution by identity covariance. Independence eliminates
+   the cross terms between distinct groups.
+
+If the same measured row occurs on multiple faces, the common-error
+model for its occurrences applies when their noiseless reference
+values agree and the fixed assignments meet the theorem's regularity
+conditions. The formula also covers distinct rows sharing a common
+measurement error. When a group is shared by every observation,
+its error translates the whole local fit. The coefficient is then the
+average squared norm of the covariance factor projected into the
+evaluation normal spaces. In the rank-one quadratic example above
+this gives :math:`13`. Sharing only the left endpoint's error with
+the first interior observation gives :math:`116/9`.
+
 The corresponding library changes are
 `conditional risk <https://github.com/opthub-org/pytorch-bsf/pull/747>`__,
 `all-at-once point-cloud risk <https://github.com/opthub-org/pytorch-bsf/pull/748>`__,
