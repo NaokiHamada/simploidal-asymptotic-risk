@@ -226,6 +226,26 @@ def test_minimum_budget_reuses_secant_bounds(monkeypatch):
     assert len(calls) < len(traces)
 
 
+def test_irrational_secant_ties_reuse_square_class_coefficients(monkeypatch):
+    size = 320
+    roots = [Fraction(2 * m * m - 1, 6) for m in range(2, size + 2)]
+    tolerance = (1 + Fraction(size, 12) / sum(roots)) ** 2 - 1
+    expansions = []
+    original = _SecantPenalty.add_difference
+
+    def record(self, left, right, difference):
+        before = len(left) + len(right)
+        original(self, left, right, difference)
+        expansions.append(len(left) + len(right) - before)
+
+    monkeypatch.setattr(_SecantPenalty, "add_difference", record)
+    result = minimum_trace_partition([(1, 2 * root**2) for root in roots], tolerance)
+    # Each pair increases the unscaled root cost by one third.
+    assert len(result) == 3 * size // 4
+    assert all(right - left <= 2 for left, right in result)
+    assert sum(expansions) < 8 * size
+
+
 def test_minimum_group_budget_matches_exhaustive_partitions():
     generator = Random(781)
     with localcontext() as context:

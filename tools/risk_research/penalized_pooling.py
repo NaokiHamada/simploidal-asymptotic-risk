@@ -4,8 +4,9 @@ from collections import Counter, deque
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
+from functools import cached_property
 
-from .comparison import _rational_root, _root_bounds, radical_sums_equal
+from .comparison import _radical_difference_classes, _rational_root, _root_bounds, radical_sums_equal
 
 TraceClass = tuple[int, Fraction]
 Interval = tuple[int, int]
@@ -92,7 +93,9 @@ class _PenalizedCosts:
             else:
                 self.tails[column] = (start, rational, reference, coefficient + ratio)
 
-    def exact_suffix_sign(self, new: int, old: int, column: int, penalty: Fraction) -> int | None:
+    def exact_suffix_sign(
+        self, new: int, old: int, column: int, penalty: Fraction, extra: Sequence[tuple[Fraction, Fraction]] = ()
+    ) -> int | None:
         """Compare cached suffixes sharing a prefix and at most one irrational class."""
         new_start, new_rational, new_reference, new_coefficient = self.tails[new]
         old_start, old_rational, old_reference, old_coefficient = self.tails[old]
@@ -105,6 +108,7 @@ class _PenalizedCosts:
             (-old_coefficient, old_reference),
             (Fraction(1), self.radicand(new, column)),
             (Fraction(-1), self.radicand(old, column)),
+            *extra,
         )
         for multiplier, value in terms:
             if not multiplier:
@@ -331,15 +335,19 @@ class _SecantPenalty:
             low, high = high, low
         return low * count_difference // self.width, -((-high * count_difference) // self.width)
 
+    @cached_property
+    def exact_terms(self) -> tuple[tuple[Fraction, Fraction], ...]:
+        """Cancel square classes once across repeated ambiguous comparisons."""
+        totals = _radical_difference_classes(self.left_cost, self.right_cost)
+        return tuple((coefficient / self.width, term) for term, coefficient in totals.items())
+
     def add_difference(self, left: list[Fraction], right: list[Fraction], count_difference: int) -> None:
         """Add the penalized group-count difference to the comparison."""
         if not count_difference:
             return
-        scale = Fraction(count_difference, self.width) ** 2
-        if count_difference < 0:
-            left, right = right, left
-        left.extend(term * scale for term in self.left_cost)
-        right.extend(term * scale for term in self.right_cost)
+        for coefficient, term in self.exact_terms:
+            scaled = coefficient * count_difference
+            (left if scaled > 0 else right).append(term * scaled**2)
 
 
 class _SecantCosts(_PenalizedCosts):
@@ -353,6 +361,7 @@ class _SecantCosts(_PenalizedCosts):
             return super().wins(new, old, column, prefer_more)
         preferred = count_difference > 0 if prefer_more else count_difference < 0
         bits = self.initial_bits
+        tried_exact = False
         while True:
             new_low, new_high = self.candidate_bounds(new, column, bits)
             old_low, old_high = self.candidate_bounds(old, column, bits)
@@ -360,6 +369,14 @@ class _SecantCosts(_PenalizedCosts):
             decision = _enclosure_sign(new_low - old_high + low, new_high - old_low + high)
             if decision is not None:
                 return decision < 0 or (decision == 0 and preferred)
+            if not tried_exact and (bits >= 2 * self.initial_bits or bits == self.max_bits):
+                tried_exact = True
+                extra = self.secant.exact_terms
+                if len(extra) == 1:
+                    coefficient, term = extra[0]
+                    decision = self.exact_suffix_sign(new, old, column, Fraction(0), ((coefficient * count_difference, term),))
+                    if decision is not None:
+                        return decision < 0 or (decision == 0 and preferred)
             if bits == self.max_bits:
                 break
             bits = min(2 * bits, self.max_bits)
