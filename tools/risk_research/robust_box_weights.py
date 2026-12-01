@@ -383,6 +383,23 @@ def minimum_box_weight_counts(
         return _minimum_symmetric_floor_counts(
             floors, costs[0], minimum[0], maximum[0], goal, allowance
         )
+    if costs.count(costs[0]) != size:
+        mass = sum(costs, Fraction(0))
+        proportional = tuple(cost / mass for cost in costs)
+        if all(
+            lo <= weight <= hi
+            for lo, weight, hi in zip(minimum, proportional, maximum, strict=True)
+        ):
+            if mass > goal * (sum(floors) + allowance):
+                return None
+            witness = _minimum_fixed_box_counts(
+                costs, floors, proportional, goal, allowance
+            )
+            if witness is None:
+                return None
+            scores = [cost / count for cost, count in zip(costs, witness, strict=True)]
+            if _box_risk(scores, minimum, capacities, remaining) <= goal:
+                return witness
     if size == 2:
         endpoints = [
             (costs[0] * weight, costs[1] * (1 - weight))

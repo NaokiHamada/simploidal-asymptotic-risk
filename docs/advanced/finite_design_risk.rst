@@ -2397,6 +2397,15 @@ and obeys the floors. The exact integer budget inverse for the
 uniform profile can strengthen this lower bound when equality in
 Cauchy--Schwarz would require a noninteger common count.
 
+For unequal positive coefficients :math:`a_i`, let
+:math:`A=\sum_i a_i`. When the box admits the proportional weights
+:math:`w_i=a_i/A`, Cauchy--Schwarz gives
+:math:`\sum_i a_i^2/(A n_i)\geq A/\sum_i n_i`.
+The exact integer budget inverse for this profile accounts for the floors.
+If its witness also meets the worst-case box risk target, it attains the
+minimum robust budget. In particular, proportional counts :math:`n_i=a_i/\tau`
+provide such a witness whenever they are integers and respect the floors.
+
 Suppose the common coefficient is positive and the uniform distribution
 is admissible. If the target equals the minimum uniform-weight integer
 risk at the given total with only the unit floors, every feasible robust

@@ -316,3 +316,31 @@ def test_identical_intervals_keep_the_closed_form_when_floors_differ():
         Fraction(1, scale),
         2 * scale - 2,
     ) == (2 * scale, scale, scale)
+
+
+def test_proportional_weights_certify_unequal_point_costs_without_enumeration(
+    monkeypatch,
+):
+    from tools.risk_research import robust_box_weights
+
+    scale = 10**40
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError("The proportional profile gives the exact total.")
+
+    monkeypatch.setattr(
+        robust_box_weights, "_minimum_threshold_budget", unexpected_thresholds
+    )
+    args = (
+        [1, 2, 3],
+        [1, 1, 1],
+        [0, 0, 0],
+        (Fraction(1, 2), Fraction(1, 2), Fraction(3, 4)),
+        Fraction(1, scale),
+    )
+    assert minimum_box_weight_counts(*args, 6 * scale - 4) is None
+    assert minimum_box_weight_counts(*args, 6 * scale - 3) == (
+        scale,
+        2 * scale,
+        3 * scale,
+    )
