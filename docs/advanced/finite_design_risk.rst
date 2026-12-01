@@ -99,6 +99,99 @@ counts. At total budget 12, :math:`(3,6,3)` attains the minimum
 Cauchy--Schwarz and equality requires counts proportional to
 :math:`(1,2,1)`.
 
+Risk tails with one proper control
+----------------------------------
+
+.. prf:theorem:: Uniform design tails on a face with one proper control
+   :label: thm-finite-design-one-proper-control-tail
+
+   Let a face be a product of one or more positive-dimensional simplices.
+   Factor :math:`j` has :math:`k_j\geq2` vertices and degree :math:`k_j`,
+   so there is one proper control. Put :math:`r=\sum_j(k_j-1)`.
+   Use :math:`n\geq1` independent uniform interior observations and
+   uniform evaluation. Keep the boundary controls at their exact values
+   and assume correct specification with independent mean-zero errors
+   of common positive total variance conditional on the design.
+   Let :math:`R` be the conditional risk divided by that variance,
+   and put
+
+   .. math::
+
+      \gamma=\prod_j
+      \frac{(k_j!)^2 (k_j-1)!\,2^{k_j}}{(3k_j-1)!}.
+
+   Then, as :math:`x\to\infty`,
+
+   .. math::
+      :label: finite-design-one-proper-control-tail
+
+      \Pr(R>x)\sim
+      \gamma^{n/2}\frac{\Gamma(3/2)^n}{\Gamma(1+n/2)}
+      \left(\frac{1}{2^{r-1}(r-1)!}\right)^{n}
+      x^{-n/2}(\log x)^{n(r-1)}.
+
+   In particular, :math:`\mathbb E[R^q]<\infty` exactly when
+   :math:`n>2q` for :math:`q>0`.
+
+.. prf:proof::
+
+   The one proper basis function is
+   :math:`b(t)=\prod_j(k_j!\prod_{\ell=1}^{k_j}t_{j\ell})`.
+   Uniform simplex moments give :math:`\int b^2=\gamma`.
+   The proper least-squares variance gives :math:`R=\gamma/\sum_i b(t_i)^2`.
+
+   To find the small-value distribution of :math:`b`, partition the
+   product domain according to which coordinate is largest in each
+   factor, and omit those coordinates from the simplex charts.
+   The remaining :math:`r` coordinates lie in :math:`[0,1]^r`
+   with constant joint density :math:`\prod_j(k_j-1)!` in each
+   chart. The omitted coordinates are bounded below by :math:`1/k_j`.
+   For small fixed :math:`\delta>0`, the cube :math:`[0,\delta]^r`
+   lies in every such chart. On it the product of omitted coordinates
+   lies between :math:`1-r\delta` and :math:`1`.
+
+   For independent uniform unit-interval variables, the distribution
+   function of the product of :math:`r` variables at :math:`u\leq1`
+   is :math:`u\sum_{h=0}^{r-1}(\log(1/u))^h/h!`, by integrating
+   the sum of :math:`r` independent exponential variables. Rescaling
+   gives volume asymptotic :math:`u(\log(1/u))^{r-1}/(r-1)!`
+   for the product at most :math:`u` inside any fixed cube
+   :math:`[0,\delta]^r`. In the rest of a chart some independent
+   coordinate exceeds :math:`\delta`. Since the omitted coordinates
+   are bounded below, the other :math:`r-1` independent coordinates
+   then have product at most a constant times :math:`u`. For
+   :math:`r\geq2` this part has volume
+   :math:`O(u(\log(1/u))^{r-2})`, and for :math:`r=1` it is empty
+   at sufficiently small :math:`u`.
+
+   There are :math:`\prod_j k_j` charts. Their number times the
+   constant density equals :math:`\prod_j k_j!`, the multiplier in
+   :math:`b`. Comparing on the small cubes and then sending
+   :math:`\delta\downarrow0` yields
+
+   .. math::
+
+      \Pr(b(t)\leq u)\sim \frac{u(\log(1/u))^{r-1}}{(r-1)!}.
+
+   Write :math:`Y=b(t)^2`. Its distribution function at :math:`v`
+   is asymptotic to :math:`v^{1/2}(\log(1/v))^{r-1}/[2^{r-1}(r-1)!]`.
+   Given all :math:`n` copies satisfy :math:`Y_i\leq v`, the scaled
+   copies :math:`Y_i/v` are independent and converge in distribution
+   to independent variables on :math:`[0,1]` with distribution
+   function :math:`y^{1/2}`. The event that their sum is at most one
+   has a boundary of probability zero in this limit. Its limiting
+   probability is the Dirichlet integral
+   :math:`\Gamma(3/2)^n/\Gamma(1+n/2)`. Multiplying by
+   :math:`\Pr(Y\leq v)^n` and setting :math:`v=\gamma/x` proves
+   the tail formula. Tail integration gives the moment criterion,
+   including divergence at :math:`n=2q`.
+
+For a cubic triangle, :math:`\gamma=1/70` and :math:`r=2`.
+With two interior rows the tail is
+:math:`\Pr(R>x)\sim(\pi/1120)x^{-1}(\log x)^2`.
+The conclusion also describes the conditional contribution of the
+proper innovation alone when the boundary controls are estimated.
+
 Inverse moments for uniform interval designs
 --------------------------------------------
 
