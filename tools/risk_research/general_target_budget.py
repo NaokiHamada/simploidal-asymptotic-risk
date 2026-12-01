@@ -6,12 +6,10 @@ from fractions import Fraction
 from itertools import combinations, pairwise
 from math import ceil
 
-from tools.risk_research.capped_target_budget import (
-    _first_sufficient_index,
-    _relaxed_budget,
-)
+from tools.risk_research.capped_target_budget import _first_sufficient_index
 from tools.risk_research.minimum_count_budget import _validate_budget_floors
-from tools.risk_research.penalized_pooling import _radical_order, _sum_bounds
+from tools.risk_research.penalized_pooling import _radical_order
+from tools.risk_research.target_risk_budget import _active_budget_bounds
 
 
 def _partitions(size: int, limit: int, aligned: bool) -> Iterator[tuple[tuple[int, ...], ...]]:
@@ -27,41 +25,33 @@ def _partitions(size: int, limit: int, aligned: bool) -> Iterator[tuple[tuple[in
                 yield tuple(tuple(range(left, right)) for left, right in pairwise((0, *cuts, size)))
         return
 
-    blocks: list[list[int]] = []
+    # Restricted growth strings encode partitions in first-appearance order.
+    labels = [0] * size
+    prefix_max = [0] * size
+    while True:
+        blocks: list[list[int]] = [[] for _ in range(prefix_max[-1] + 1)]
+        for face, label in enumerate(labels):
+            blocks[label].append(face)
+        yield tuple(tuple(block) for block in blocks)
 
-    def extend(face: int) -> Iterator[tuple[tuple[int, ...], ...]]:
-        if face == size:
-            yield tuple(tuple(block) for block in blocks)
+        for position in range(size - 1, 0, -1):
+            if labels[position] < min(prefix_max[position - 1] + 1, limit - 1):
+                labels[position] += 1
+                maximum = max(prefix_max[position - 1], labels[position])
+                prefix_max[position:] = [maximum] * (size - position)
+                labels[position + 1 :] = [0] * (size - position - 1)
+                break
+        else:
             return
-        for block in blocks:
-            block.append(face)
-            yield from extend(face + 1)
-            block.pop()
-        if len(blocks) < limit:
-            blocks.append([face])
-            yield from extend(face + 1)
-            blocks.pop()
-
-    yield from extend(0)
 
 
 def _active_budget_ceiling(terms: tuple[Fraction, ...], target: Fraction, max_bits: int) -> int:
-    if len(terms) == 1:
-        return ceil(terms[0] / target)
-    if len(terms) == 2:
-        return _relaxed_budget(*terms, target)
-    largest = max(terms)
-    ratios = tuple(term / largest for term in terms)
-    target /= largest
-    maximum = ceil(len(ratios) * sum(ratios, Fraction(0)) / target)
-    bits = min(max_bits, max(32, maximum.bit_length() + 8))
-    low, high = _sum_bounds(ratios, bits)
-    scale = (1 << (2 * bits)) * target
+    lower, upper = _active_budget_bounds(terms, target, max_bits)
 
     def sufficient(rows: int) -> bool:
-        return _radical_order(ratios, (rows * target,), max_bits) <= 0
+        return _radical_order(terms, (rows * target,), max_bits) <= 0
 
-    return _first_sufficient_index(ceil(low**2 / scale), min(maximum, ceil(high**2 / scale)), sufficient)
+    return _first_sufficient_index(lower, upper, sufficient)
 
 
 def _partition_window(groups: Sequence[tuple[int, Fraction, int]], target: Fraction, max_bits: int) -> tuple[int, int]:
@@ -98,7 +88,10 @@ def capped_target_budget_window(
     *,
     max_bits: int = 4096,
 ) -> tuple[int, int]:
-    """Return inclusive bounds containing the least count-limited target budget."""
+    """Return inclusive bounds containing the least count-limited target budget.
+
+    Raise ArithmeticError if a comparison cannot be certified at max_bits.
+    """
     _validate_budget_floors(floors, max_distinct_counts)
     if len(coefficients) != len(floors) or any(not isinstance(cost, Fraction) or cost < 0 for cost in coefficients):
         raise ValueError("coefficients must supply one nonnegative fraction per floor")
@@ -111,6 +104,11 @@ def capped_target_budget_window(
     minima, costs = zip(*ordered, strict=True)
     aligned = all(left <= right for left, right in pairwise(costs))
     size, reserved = len(floors), sum(floors)
+    if (
+        len(set(floors)) <= max_distinct_counts
+        and sum(cost / floor for cost, floor in zip(costs, minima, strict=True)) <= target
+    ):
+        return reserved, reserved
     lower = upper = size * max(max(floors), ceil(sum(costs, Fraction(0)) / target))
     for partition in _partitions(size, min(max_distinct_counts, size), aligned):
         groups = [

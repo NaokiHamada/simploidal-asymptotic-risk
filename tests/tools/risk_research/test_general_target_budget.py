@@ -37,3 +37,20 @@ def test_grouped_window_remains_bounded_at_large_rational_budgets():
     costs = tuple(map(Fraction, (1, 1, 100, 100)))
     assert capped_target_budget_window(costs, (1, 1, 1, 1), Fraction(484, 22 * k), 2) == (22 * k, 22 * k + 3)
     assert capped_target_budget_window((Fraction(1),) * 4, (2, 2, 2, 2), Fraction(2), 3) == (8, 8)
+
+
+def test_unordered_partition_enumeration_has_no_stack_depth_limit():
+    from tools.risk_research.general_target_budget import _partitions
+
+    partitions = _partitions(1000, 2, False)
+    assert next(partitions) == (tuple(range(1000)),)
+    assert next(partitions) == (tuple(range(999)), (999,))
+
+    costs = (Fraction(1),) * 999 + (Fraction(0),)
+    floors = (1,) * 999 + (2,)
+    assert capped_target_budget_window(costs, floors, Fraction(999), 2) == (1001, 1001)
+
+
+def test_single_radical_activation_is_exact_at_a_near_tie():
+    costs = (Fraction(4), Fraction(9))
+    assert capped_target_budget_window(costs, (1, 2), Fraction(15, 2) + Fraction(1, 2**4200), 2) == (4, 4)

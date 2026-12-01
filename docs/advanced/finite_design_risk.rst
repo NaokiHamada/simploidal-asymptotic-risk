@@ -1704,8 +1704,9 @@ of the target and floor magnitudes. Computing its lower endpoint
 still requires the grouped relaxation. The reference implementation
 ``tools.risk_research.general_target_budget.capped_target_budget_window``
 enumerates consecutive partitions in a common order and general
-partitions otherwise. An exact fixed-budget allocator can then
-check the candidate totals in increasing order.
+partitions otherwise. Its radical comparisons can exhaust the
+requested precision. An exact fixed-budget allocator can check
+the candidate totals in increasing order once the window is certified.
 
 
 
