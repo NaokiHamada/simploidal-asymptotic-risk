@@ -2328,6 +2328,16 @@ Robust targets across evaluation profiles
    attain their weights. Their increases can be debited from the
    additional-row allowance before the threshold search.
 
+   These mandatory floors can be combined with a lower bound on a
+   subset of points. If an admissible distribution assigns the
+   same weight :math:`\rho` to all points in a subset :math:`S`
+   with common coefficient :math:`a`, its contribution on that
+   subset is at least :math:`a\rho |S|^2/\sum_{i\in S}n_i`
+   by Cauchy--Schwarz. Thus the subset requires
+   :math:`\lceil a\rho |S|^2/\tau\rceil` rows. Add the mandatory
+   floors of the complementary points to obtain a bound on the
+   total.
+
    A zero-cost point can stay at its floor, as can a point with
    upper weight zero. Let :math:`P` be the remaining points.
    Their largest feasible total weight is

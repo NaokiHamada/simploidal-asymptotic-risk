@@ -107,6 +107,52 @@ def _symmetric_counts(
     return (base + 1,) * raised + (base,) * (size - raised)
 
 
+def _floor_respecting_balanced_counts(
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    cost: Fraction,
+    floors: Sequence[int],
+    total: int,
+) -> tuple[tuple[int, ...], Fraction] | None:
+    size = len(floors)
+    base, raised = divmod(total, size)
+    forced = {i for i, floor in enumerate(floors) if floor > base}
+    if len(forced) > raised or max(floors) > base + 1:
+        return None
+    eligible = [i for i in range(size) if i not in forced]
+    small_caps = set(sorted(eligible, key=upper.__getitem__)[: size - raised])
+    free_raised = raised - len(forced)
+    large_lowers = forced | set(
+        sorted(eligible, key=lower.__getitem__, reverse=True)[:free_raised]
+    )
+    cap_mass = sum((upper[i] for i in small_caps), Fraction(0))
+    residual_mass = 1 - sum((lower[i] for i in large_lowers), Fraction(0))
+    if cap_mass <= residual_mass:
+        counts = tuple(base if i in small_caps else base + 1 for i in range(size))
+        mass = cap_mass
+    else:
+        counts = tuple(base + 1 if i in large_lowers else base for i in range(size))
+        mass = residual_mass
+    risk = cost * (Fraction(1, base + 1) + mass / (base * (base + 1)))
+    return counts, risk
+
+
+def _uniform_complement_count_bound(
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    cost: Fraction,
+    floors: Sequence[int],
+    target: Fraction,
+) -> int:
+    excluded = max(range(len(floors)), key=floors.__getitem__)
+    rest = [i for i in range(len(floors)) if i != excluded]
+    size = len(rest)
+    level = min((1 - lower[excluded]) / size, min(upper[i] for i in rest))
+    if level < max(lower[i] for i in rest) or 1 - size * level > upper[excluded]:
+        return 0
+    return floors[excluded] + ceil(cost * size**2 * level / target)
+
+
 def minimum_box_weight_counts(
     coefficients: Sequence[Fraction | int],
     floors: Sequence[int],
@@ -209,17 +255,21 @@ def minimum_box_weight_counts(
         )
         return direct if sum(direct) - sum(floors) <= allowance else None
     size = len(floors)
-    uniform = Fraction(1, size)
-    if costs.count(costs[0]) == size and all(
-        lo <= uniform <= hi for lo, hi in zip(minimum, maximum, strict=True)
-    ):
-        lower_total = max(sum(floors), ceil(size * costs[0] / goal))
+    if costs.count(costs[0]) == size:
+        uniform = Fraction(1, size)
+        lower_total = max(
+            sum(floors),
+            _uniform_complement_count_bound(minimum, maximum, costs[0], floors, goal),
+        )
+        if all(lo <= uniform <= hi for lo, hi in zip(minimum, maximum, strict=True)):
+            lower_total = max(lower_total, ceil(size * costs[0] / goal))
         if lower_total > sum(floors) + allowance:
             return None
-        count = ceil(costs[0] / goal)
-        equal = tuple(max(floor, count) for floor in floors)
-        if sum(equal) == lower_total:
-            return equal
+        balanced = _floor_respecting_balanced_counts(
+            minimum, maximum, costs[0], floors, lower_total
+        )
+        if balanced is not None and balanced[1] <= goal:
+            return balanced[0]
     if (
         costs.count(costs[0])
         == minimum.count(minimum[0])

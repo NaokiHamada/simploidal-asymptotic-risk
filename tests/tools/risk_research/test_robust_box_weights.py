@@ -204,3 +204,33 @@ def test_uniform_admissible_weights_certify_equal_counts_without_enumeration():
         )
         is None
     )
+
+
+def test_heterogeneous_boxes_can_use_a_floor_respecting_balanced_certificate():
+    scale = 10**12
+    bounds = (Fraction(1, 3), Fraction(1, 3), Fraction(3, 4))
+    target = (2 * Fraction(1, scale) + Fraction(1, scale + 1)) / 3
+    result = minimum_box_weight_counts(
+        [1, 1, 1], [1, 1, 1], [0, 0, 0], bounds, target, 3 * scale - 2
+    )
+    assert result == (scale, scale, scale + 1)
+
+    caps = (Fraction(1, 3), Fraction(5, 12), Fraction(5, 12))
+    assert minimum_box_weight_counts(
+        [1, 1, 1], [2, 1, 1], [0, 0, 0], caps, Fraction(11, 12), 1
+    ) == (2, 1, 1)
+
+
+def test_mandatory_point_floor_combines_with_a_uniform_complement_bound():
+    scale = 10**30
+    caps = (Fraction(1, 2), Fraction(3, 4), Fraction(1))
+    target = Fraction(1, scale) - Fraction(1, 4 * scale * (scale + 1))
+    assert minimum_box_weight_counts(
+        [1, 1, 1], [1, 1, 1], [0, 0, 0], caps, target, 3 * scale - 1
+    ) == (scale, scale + 1, scale + 1)
+    assert (
+        minimum_box_weight_counts(
+            [1, 1, 1], [1, 1, 1], [0, 0, 0], caps, target, 3 * scale - 2
+        )
+        is None
+    )
