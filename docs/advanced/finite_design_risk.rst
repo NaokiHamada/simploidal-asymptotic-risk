@@ -1847,6 +1847,44 @@ The reference
 returns the minimum-budget counts from the graph of evaluation
 profiles.
 
+.. prf:corollary:: A bounded exact algorithm for additional robust rows
+   :label: cor-finite-design-robust-bounded-cover
+
+   In the graph construction of
+   :prf:ref:`prop-finite-design-robust-budget-vertex-cover`,
+   feasibility with at most :math:`k` rows beyond the unit
+   floors can be decided in :math:`O(2^k\operatorname{poly}(|V|+|E|))`
+   time. A solution uses counts only one and two.
+
+.. prf:proof::
+
+   Keep a cover of the edges already removed and consider the
+   remaining graph and remaining allowance :math:`k'`. A vertex
+   with degree greater than :math:`k'` must be selected. Otherwise
+   all its neighbors would be required. If a leaf is present, some
+   optimum cover contains its neighbor. Replacing a selected leaf
+   with that neighbor covers the only edge of the leaf and keeps
+   the cover size. In each case, select the required vertex and
+   delete its incident edges.
+
+   Any matching gives a lower bound on the remaining cover size.
+   If the allowance is smaller, the branch is infeasible. For an
+   endpoint of a remaining edge, a cover selects that vertex or selects all
+   its neighbors. Branch on the two possibilities, reducing the
+   allowance in either branch by at least one. Stop successfully
+   when no edges remain and fail when no rows remain with an edge
+   still uncovered. Each node does polynomial work and the search
+   depth is at most :math:`k` after forced selections are included.
+   This proves the bound.
+
+A maximal matching provides two initial bounds. Its size is a
+lower bound, and its endpoints form a feasible cover. Search
+these integer allowances to find the minimum. Disconnected
+components can be solved independently because no edge crosses
+between their vertex sets and their row costs add. The reference
+``tools.risk_research.robust_bounded_cover.minimum_bounded_evaluation_counts``
+returns the counts, including for nonbipartite graphs.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
