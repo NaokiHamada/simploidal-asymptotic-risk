@@ -2740,6 +2740,16 @@ zero upper weight always stay at their floors. If each retained chart
 has a single fitting face, this is the point-budget problem from
 :prf:ref:`prop-finite-design-robust-box-weights`.
 
+A chart with zero risk at every count also stays at its floors.
+Its admissible mass still matters. Apply the same weight projection
+as for zero-risk points in the proposition, with each active
+chart's entire coefficient vector scaled by the maximum mass
+that can lie on the active charts. Before testing thresholds,
+one may evaluate each chart's risk with the whole allowance.
+Every feasible design gives each chart at most that many rows.
+The resulting scores give a componentwise lower bound, and
+their worst-case risk can rule out the allowance.
+
 The stated support condition concerns the fitting faces contributing
 to each chart's risk. For example, distinct components of an assembled
 space with disjoint control sets satisfy it if one evaluation chart

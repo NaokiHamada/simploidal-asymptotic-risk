@@ -178,3 +178,25 @@ def test_chart_shortcuts_ignore_excluded_support_and_reuse_point_solver(monkeypa
         Fraction(3, n),
         9 * n - 9,
     ) == ((n, 2 * n), (7,), (2 * n, n), (n, 2 * n))
+
+
+def test_evaluate_optimistic_chart_totals_and_remove_zero_risk_charts(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError(
+            "The full-allowance bounds or zero-risk projection settle the budget."
+        )
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**55
+    upper = (Fraction(3, 4),) * 2
+    assert (
+        minimum_box_chart_counts(
+            ((1, 4), (1, 9)), ((1, 1), (1, 1)), (0, 0), upper, Fraction(1, n), n
+        )
+        is None
+    )
+    assert minimum_box_chart_counts(
+        ((1, 4), (0,)), ((1, 2), (1,)), (0, 0), upper, Fraction(9, 4 * n), 3 * n - 3
+    ) == ((n, 2 * n), (1,))

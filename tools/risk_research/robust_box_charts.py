@@ -182,13 +182,14 @@ def minimum_box_chart_counts(
         return tuple(map(tuple, floors))
     if not goal or not allowance:
         return None
-    active = [i for i, cap in enumerate(hi) if cap]
+    active = [i for i, cap in enumerate(hi) if cap and any(groups[i])]
     if len(active) != len(groups):
+        mass = min(sum(hi[i] for i in active), remaining + sum(lo[i] for i in active))
         kept = minimum_box_chart_counts(
-            [groups[i] for i in active],
+            [tuple(cost * mass for cost in groups[i]) for i in active],
             [floors[i] for i in active],
-            [lo[i] for i in active],
-            [hi[i] for i in active],
+            [lo[i] / mass for i in active],
+            [min(Fraction(1), hi[i] / mass) for i in active],
             goal,
             allowance,
         )
@@ -242,6 +243,19 @@ def minimum_box_chart_counts(
             if increments is None:
                 return None
             return realize(increments)
+    optimistic = []
+    for group, minima in zip(groups, floors, strict=True):
+        local_counts = minimum_marginal_allocation(
+            group, minima, sum(minima) + allowance
+        )
+        optimistic.append(
+            sum(
+                (cost / count for cost, count in zip(group, local_counts, strict=True)),
+                Fraction(0),
+            )
+        )
+    if _box_risk(optimistic, lo, capacities, remaining) > goal:
+        return None
     for limit in _allowance_limits(allowance):
         scores = [
             _chart_risk_prefix(group, minima, limit)
