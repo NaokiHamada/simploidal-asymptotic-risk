@@ -1199,6 +1199,42 @@ The research function
 ``tools.risk_research.minimum_count_budget.minimum_count_budget``
 evaluates the least budget with integer comparisons throughout.
 
+.. prf:corollary:: Least risk at the first feasible grouped budget
+   :label: cor-finite-design-first-grouped-budget-risk
+
+   At the least feasible budget in
+   :prf:ref:`prop-finite-design-minimum-count-budget`, every allocation
+   uses consecutive intervals of distinct floor values and assigns
+   to each interval its largest floor. For arbitrary nonnegative
+   risk coefficients, minimizing risk at that budget therefore
+   requires :math:`O(U^2\min(K,U))` arithmetic operations
+   after forming the class counts and coefficient sums.
+
+.. prf:proof::
+
+   Fix the set of counts used by an allocation at the first
+   feasible budget. If a face uses a larger count than the
+   least member of this set meeting its floor, reducing that
+   count alone preserves feasibility and contradicts minimality.
+   All faces with a common floor therefore receive the same count,
+   and the allocation is monotone in the floor. Each occupied
+   count is the largest minimum in its group, since reducing
+   the entire group to that minimum otherwise gives a smaller
+   feasible budget. There are exactly :math:`\min(K,U)` groups,
+   since splitting a group containing distinct floors strictly
+   reduces the budget when an additional group is allowed.
+
+   With :math:`A_j` as above, write :math:`C_j` for the sum of
+   coefficients through floor class :math:`j`. A final interval
+   of classes :math:`i+1,\ldots,j` contributes the pair
+   :math:`((A_j-A_i)p_j,(C_j-C_i)/p_j)` of rows and risk.
+   Apply the prefix recurrence with pair addition and take the
+   lexicographic minimum over preceding splits. Lexicographic
+   order is preserved by adding the same pair to both labels.
+   The recurrence thus minimizes total budget first and risk
+   second. There are :math:`O(U\min(K,U))` states and at most
+   :math:`U` preceding splits per state.
+
 .. prf:proposition:: A budget above which every total is feasible
    :label: prop-finite-design-guaranteed-count-budget
 
@@ -2923,6 +2959,65 @@ simplex or product face with a deterministic interior design.
    of functions is the polynomial-space dimension, so interpolation is
    unique. On product faces the matrix is a Kronecker product of the
    nonsingular factor matrices.
+
+.. prf:corollary:: Proper lattice conditioning after replication
+   :label: cor-finite-design-repeated-lattice-rank
+
+   For a simplex factor as in
+   :prf:ref:`prop-finite-design-interior-lattice`, let
+   :math:`u_\beta=\prod_i(\beta_i+1)` and let :math:`E` evaluate
+   degree-:math:`r` Bernstein functions at the interior
+   lattice points :math:`(\gamma+\mathbf 1)/D`.
+   The proper design matrix is
+
+   .. math::
+
+      A=\frac{D!}{r!D^k}
+        \operatorname{diag}(u)E\operatorname{diag}(u)^{-1}.
+
+   On a product face let :math:`Q` be the Kronecker product
+   of the factor designs. Let node :math:`j` be repeated
+   :math:`n_j\geq1` times. Write :math:`m=\min_j n_j`,
+   :math:`M=\max_j n_j` and :math:`q_j` for row :math:`j` of
+   :math:`Q`. The replicated design has the same singular
+   values as the square matrix
+   :math:`B=\operatorname{diag}(\sqrt{n_j})Q`. Its relative
+   smallest singular value satisfies both bounds
+
+   .. math::
+
+      \frac{\sigma_{\min}(B)}{\sigma_{\max}(B)}
+      \geq \frac{\sigma_{\min}(Q)}{\sigma_{\max}(Q)}
+             \sqrt{\frac{m}{M}},
+      \qquad
+      \frac{\sigma_{\min}(B)}{\sigma_{\max}(B)}
+      \geq \frac{\sigma_{\min}(Q)}{\sigma_{\max}(Q)}
+       \left(1+\frac{\sum_j(n_j-m)\|q_j\|_2^2}
+                        {m\sigma_{\max}(Q)^2}\right)^{-1/2}.
+
+.. prf:proof::
+
+   The degree-:math:`D` Bernstein function with index
+   :math:`\beta+\mathbf1` is its degree-:math:`r`
+   counterpart times
+   :math:`(D!/r!)\prod_i t_i/u_\beta`. Evaluating
+   :math:`\prod_i t_i=u_\gamma/D^k` gives the factor design.
+   Its Kronecker product has extreme singular values equal to
+   the corresponding products of factor singular values.
+
+   The Gram of the replicated design is
+   :math:`Q^\top\operatorname{diag}(n_j)Q=B^\top B`.
+   It lies between :math:`mQ^\top Q` and :math:`MQ^\top Q`
+   in positive-semidefinite order, giving the first bound.
+   The Gram also equals :math:`mQ^\top Q` plus the
+   positive-semidefinite matrix
+   :math:`\sum_j(n_j-m)q_j^\top q_j`. Its largest
+   eigenvalue is at most its trace. Adding that trace
+   to :math:`m\sigma_{\max}(Q)^2` bounds
+   :math:`\sigma_{\max}(B)^2` from above and yields the
+   second bound. Each :math:`\|q_j\|_2^2` is a product of
+   factor row norms squared, so the second bound can be
+   evaluated using the factor matrices and the repeat counts.
 
 .. prf:corollary:: Exact risk for repeated lattice nodes
    :label: cor-finite-design-lattice-replication
