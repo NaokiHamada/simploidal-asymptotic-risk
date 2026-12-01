@@ -77,3 +77,35 @@ def test_box_chart_counts_match_independent_weight_grid_and_count_enumeration() 
                 for out, floors in zip(result, minima, strict=True)
                 for n, p in zip(out, floors, strict=True)
             )
+
+
+def test_implicit_fixed_chart_weights_need_no_threshold_search(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError("Fixed chart weights give a single target profile.")
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**55
+    assert minimum_box_chart_counts(
+        ((1,),), ((1,),), (0,), (1,), Fraction(1, n), n - 1
+    ) == ((n,),)
+    assert minimum_box_chart_counts(
+        ((1,), (1,)),
+        ((1,), (2,)),
+        (Fraction(1, 2), 0),
+        (Fraction(1, 2), 1),
+        Fraction(1, n),
+        2 * n - 3,
+    ) == ((n,), (n,))
+    assert (
+        minimum_box_chart_counts(
+            ((1,), (1,)),
+            ((1,), (2,)),
+            (0, 0),
+            (Fraction(1, 2), Fraction(1, 2)),
+            Fraction(1, n),
+            2 * n - 4,
+        )
+        is None
+    )

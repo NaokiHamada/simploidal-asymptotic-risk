@@ -3,12 +3,14 @@
 from collections.abc import Sequence
 from fractions import Fraction
 from heapq import heapify, heapreplace
+from itertools import accumulate
 from math import ceil
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_box_weights import (
     _allowance_limits,
     _box_risk,
+    _minimum_fixed_box_counts,
     _minimum_score_budget,
     _rational,
 )
@@ -34,6 +36,46 @@ def _chart_risk_prefix(
         counts[i] += 1
         heapreplace(gains, (-costs[i] / (counts[i] * (counts[i] + 1)), i))
     return scores
+
+
+def _fixed_chart_weights(
+    lower: tuple[Fraction, ...],
+    upper: tuple[Fraction, ...],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+) -> tuple[Fraction, ...] | None:
+    if not remaining:
+        return lower
+    if sum(capacities) == remaining:
+        return upper
+    variable = [i for i, capacity in enumerate(capacities) if capacity]
+    if len(variable) != 1:
+        return None
+    i = variable[0]
+    return (*lower[:i], lower[i] + remaining, *lower[i + 1 :])
+
+
+def _minimum_fixed_chart_counts(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    weights: Sequence[Fraction],
+    target: Fraction,
+    allowance: int,
+) -> tuple[tuple[int, ...], ...] | None:
+    costs = [
+        weight * c for weight, group in zip(weights, groups, strict=True) for c in group
+    ]
+    result = _minimum_fixed_box_counts(
+        costs,
+        [floor for group in floors for floor in group],
+        (Fraction(1),) * len(costs),
+        target,
+        allowance,
+    )
+    if result is None:
+        return None
+    ends = list(accumulate(map(len, floors), initial=0))
+    return tuple(result[i:j] for i, j in zip(ends[:-1], ends[1:], strict=True))
 
 
 def minimum_box_chart_counts(
@@ -86,6 +128,9 @@ def minimum_box_chart_counts(
         return tuple(map(tuple, floors))
     if not goal or not allowance:
         return None
+    weights = _fixed_chart_weights(lo, hi, capacities, remaining)
+    if weights is not None:
+        return _minimum_fixed_chart_counts(groups, floors, weights, goal, allowance)
     # A common count at least max_j sum_i c_ji / target attains the target.
     uniform_count = ceil(max(map(sum, groups)) / goal)
     allowance = min(

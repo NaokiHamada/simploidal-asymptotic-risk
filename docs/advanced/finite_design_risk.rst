@@ -2729,6 +2729,10 @@ every real row budget with common coefficients and floors.
    Conversely, a minimum feasible allocation supplies an attaining
    threshold, where greedy allocation can use no more rows.
 
+If the bounds determine a single weight vector, multiply each
+chart's coefficients by its fixed weight and solve one ordinary
+target budget problem across the disjoint faces.
+
 The stated support condition concerns the fitting faces contributing
 to each chart's risk. For example, distinct components of an assembled
 space with disjoint control sets satisfy it if one evaluation chart
