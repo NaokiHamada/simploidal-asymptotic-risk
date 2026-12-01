@@ -1009,7 +1009,8 @@ every total is feasible.
 
 The research function
 ``tools.risk_research.minimum_count_budget.guaranteed_count_budget``
-computes this threshold using the same lower-envelope implementation.
+returns the least sufficient budget for the distinguished-face
+construction in :prf:ref:`prop-finite-design-guaranteed-count-budget`.
 
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
