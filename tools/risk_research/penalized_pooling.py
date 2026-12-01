@@ -116,11 +116,15 @@ class _PenalizedCosts:
                 coefficient += multiplier * ratio
         return _two_term_sign(rational, coefficient, reference)
 
-    def difference_terms(self, new: int, old: int, column: int) -> tuple[list[Fraction], list[Fraction]]:
+    def difference_terms(
+        self, new: int, old: int, column: int, *, limit: int | None = None
+    ) -> tuple[list[Fraction], list[Fraction]] | None:
         """Collect roots until the two finalized predecessor paths meet."""
         new_terms = [self.radicand(new, column)]
         old_terms = [self.radicand(old, column)]
         while new != old:
+            if limit is not None and len(new_terms) + len(old_terms) == limit:
+                return None
             if self.groups[new] >= self.groups[old]:
                 start = self.predecessor[new]
                 new_terms.append(self.radicand(start, new))
@@ -170,16 +174,19 @@ class _PenalizedCosts:
         if sign is not None:
             return sign < 0 or (sign == 0 and tie_wins)
 
-        # Refine long prefix enclosures collectively before inspecting their terms.
-        if self.groups[new] + self.groups[old] > 16:
+        # Cancel short differences before refining the whole prefix, especially on ties.
+        terms = self.difference_terms(new, old, column, limit=16)
+        if terms is None:
             while bits < self.max_bits:
                 bits = min(2 * bits, self.max_bits)
                 decision = prefix_decision(bits)
                 if decision is not None:
                     return decision
+            terms = self.difference_terms(new, old, column)
+            assert terms is not None
 
         # Refine only the suffixes that survive cancellation of common costs.
-        new_terms, old_terms = self.difference_terms(new, old, column)
+        new_terms, old_terms = terms
         checked_tie = False
         while True:
             decision = _compare_enclosures(

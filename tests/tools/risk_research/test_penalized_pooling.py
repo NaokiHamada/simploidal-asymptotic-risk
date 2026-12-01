@@ -78,10 +78,11 @@ def test_prefix_comparisons_handle_tiny_or_irrational_roots(monkeypatch, scale, 
     lengths = []
     original = _PenalizedCosts.difference_terms
 
-    def record(self, new, old, column):
-        left, right = original(self, new, old, column)
-        lengths.append(len(left) + len(right))
-        return left, right
+    def record(self, new, old, column, *, limit=None):
+        terms = original(self, new, old, column, limit=limit)
+        if terms is not None:
+            lengths.append(sum(map(len, terms)))
+        return terms
 
     monkeypatch.setattr(_PenalizedCosts, "difference_terms", record)
     result = penalized_trace_partition(traces, penalty)
@@ -100,15 +101,36 @@ def test_large_close_prefixes_refine_cached_bounds_before_rebuilding_paths(monke
     lengths = []
     original = _PenalizedCosts.difference_terms
 
-    def record(self, new, old, column):
-        left, right = original(self, new, old, column)
-        lengths.append(len(left) + len(right))
-        return left, right
+    def record(self, new, old, column, *, limit=None):
+        terms = original(self, new, old, column, limit=limit)
+        if terms is not None:
+            lengths.append(sum(map(len, terms)))
+        return terms
 
     monkeypatch.setattr(_PenalizedCosts, "difference_terms", record)
     result = penalized_trace_partition(traces, Fraction(1, 3) + Fraction(1, 2**16))
     assert result == tuple((i, i + 2) for i in range(0, len(traces), 2))
     assert sum(lengths) < 20 * len(traces)
+
+
+def test_short_tie_after_a_long_prefix_avoids_refining_the_prefix(monkeypatch):
+    size = 1000
+    count = 1024 * size**2
+    traces = [(count, Fraction(i, 16 * size) ** 2) for i in range(1, size + 1)]
+    traces.extend([(count, Fraction(1, 32)), (4, Fraction(1)), (1, Fraction(4)), (1, Fraction(16))])
+    largest_refined_prefix = []
+    original = _PenalizedCosts.candidate_bounds
+
+    def record(self, row, column, bits):
+        bounds = original(self, row, column, bits)
+        if bits > self.initial_bits:
+            largest_refined_prefix.append(len(self.bounds[bits]))
+        return bounds
+
+    monkeypatch.setattr(_PenalizedCosts, "candidate_bounds", record)
+    result = penalized_trace_partition(traces, Fraction(1))
+    assert result == tuple((i, i + 1) for i in range(size + 2)) + ((size + 2, size + 4),)
+    assert max(largest_refined_prefix, default=0) < size
 
 
 def test_close_unequal_penalties_require_sufficient_precision():
