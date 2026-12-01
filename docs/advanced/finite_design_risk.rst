@@ -1496,6 +1496,131 @@ coefficient is 4 for odd budgets and 8 for even budgets.
 The number of faces is three, so a residue modulo the face
 count alone cannot determine the second term.
 
+.. prf:proposition:: Two candidate budgets per residue at small target risk
+   :label: prop-finite-design-capped-target-budget
+
+   Suppose at least one coefficient is positive and a fixed limit
+   applies to the number of distinct counts. In a feasible residue
+   class :math:`r\pmod L` of
+   :prf:ref:`prop-finite-design-zero-residue-risk`, take the
+   leading constant :math:`S_r` and minimum zero-group budget
+   :math:`B_r`. For target risk :math:`\tau>0`, let
+   :math:`A_r(\tau)` be the first integer in the residue at
+   least :math:`B_r+S_r/\tau`. For all sufficiently small
+   :math:`\tau`, the least feasible budget in this residue
+   meeting the target is either :math:`A_r(\tau)` or
+   :math:`A_r(\tau)+L`. Globally, only the residues with
+   the smallest leading constant can minimize the budget
+   for sufficiently small :math:`\tau`.
+
+.. prf:proof::
+
+   Fix a feasible residue. For all sufficiently large budgets,
+   partitions with a strictly larger leading constant, or with
+   the same leading constant and larger minimum zero budget,
+   cannot minimize the risk. Their gap is of order
+   :math:`N^{-1}` or :math:`N^{-2}`, respectively, and
+   finitely many partitions are involved. For the remaining
+   partitions, the Cauchy–Schwarz lower bound and the bounded
+   rounding construction give, with some constant :math:`C`,
+
+   .. math::
+
+      \frac{S_r}{N-B_r}\leq F(N)
+      \leq\frac{S_r}{N-B_r}+\frac{C}{(N-B_r)^3}.
+
+   The finitely many smaller budgets can be excluded by making
+   the target smaller, since every finite risk is positive.
+   The lower bound now requires :math:`N\geq A_r(\tau)`.
+   Write :math:`M=A_r(\tau)-B_r` and use
+   :math:`S_r/M\leq\tau`. At the next budget the slack in
+   the target is at least
+
+   .. math::
+
+      \tau-\frac{S_r}{M+L}
+      \geq \frac{S_rL}{M(M+L)}.
+
+   This dominates :math:`C/(M+L)^3` as the target goes to
+   zero. Thus :math:`A_r(\tau)+L` always suffices in that
+   regime. Across residues the least budget is
+   :math:`S_r/\tau+O(1)`, so a strictly larger leading
+   constant eventually loses to any minimal one.
+
+For two counts and coefficients :math:`(1,1,100,100)`, use
+unit floors and :math:`L=4`. The minimum leading constant is
+484 on both even residues. At target :math:`484/(22k+2)`
+the first candidate even budget is :math:`22k+2`. This
+budget cannot attain the Cauchy–Schwarz bound because that
+would require an integral low count of :math:`(22k+2)/22`.
+At :math:`22k+4`, the reduction in the leading term
+outweighs rounding for sufficiently large :math:`k`. The
+least global total is therefore the next even budget after
+the first candidate.
+
+.. prf:proposition:: An exact inverse for a two-count limit
+   :label: prop-finite-design-two-count-target-budget
+
+   For nonnegative rational coefficients, positive integer floors
+   and any positive rational target, the least budget meeting the
+   target with at most two counts can be found by searching
+   separately in each residue modulo the number of faces.
+
+.. prf:proof::
+
+   If an allocation is feasible at :math:`N`, increasing
+   every count by one gives a feasible allocation at
+   :math:`N+d` with no increase in risk. The target predicate
+   is therefore nondecreasing within each residue. An upper
+   bound for the global optimum is :math:`da`, where
+   :math:`a=\max(\max_i p_i,\lceil\sum_i c_i/\tau\rceil)`.
+   The uniform count :math:`a` is feasible and meets the
+   target. The minimum floor-compatible total provides a
+   lower bound for every residue.
+
+   For group sizes :math:`m,d-m`, let :math:`x` be the
+   sum of the coefficients in the first group and
+   :math:`C=\sum_i c_i`. Their relaxed root cost is
+   :math:`\sqrt{mx}+\sqrt{(d-m)(C-x)}`. Its concavity in
+   :math:`x` gives a minimum at one of the two extreme
+   coefficient sums attainable with :math:`m` faces.
+   Checking every prefix of the sorted coefficients covers
+   both extremes, since a largest-coefficient group is
+   the complement of a smallest-coefficient group.
+
+   At a budget :math:`N`, retain only splits whose size
+   gcd divides :math:`N`. Write :math:`u,v` for their
+   two radicands. A split's relaxed lower bound is at most
+   the target if and only if
+
+   .. math::
+
+      N\tau-u-v\geq0,\qquad
+      (N\tau-u-v)^2\geq4uv.
+
+   These are rational comparisons. To find the first integer
+   passing the test for this split, add the ceilings of
+   :math:`(u+v)/\tau` and :math:`2\sqrt{uv}/\tau`,
+   using an integer square root for the latter. This upper
+   bound is at most one above the desired value, so a single
+   rational test determines whether to subtract one. The
+   one-count partition has a single radicand :math:`dC`,
+   and is available at residue zero.
+
+   For each residue, align the least compatible lower bound
+   to the budget progression and use the exact two-count
+   allocator to invert the actual risk on the remaining
+   interval. Checking the first two candidates directly
+   can avoid a longer integer search. Visiting the residues
+   in order of their first candidate lets any successful
+   allocation discard all later candidates whose lower
+   bound is already as large. The least answer over the
+   residues is the exact global minimum.
+
+The research function
+``tools.risk_research.capped_target_budget.minimum_two_count_risk_budget``
+implements this search using the exact two-count allocator.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
