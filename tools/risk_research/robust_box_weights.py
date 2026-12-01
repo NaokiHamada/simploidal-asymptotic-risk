@@ -114,13 +114,35 @@ def minimum_box_weight_counts(
     active = [i for i, cap in enumerate(maximum) if cap]
     uniform_count = ceil(max(costs[i] for i in active) / goal)
     allowance = min(allowance, sum(max(0, uniform_count - floors[i]) for i in active))
-    thresholds = {Fraction(0)}
-    thresholds.update(
-        coefficient / count
-        for coefficient, floor, capacity in zip(costs, floors, capacities, strict=True)
-        if coefficient and capacity
-        for count in range(floor, floor + allowance + 1)
-    )
+    limit = 1
+    while True:
+        thresholds = {Fraction(0)}
+        thresholds.update(
+            coefficient / count
+            for coefficient, floor, capacity in zip(
+                costs, floors, capacities, strict=True
+            )
+            if coefficient and capacity
+            for count in range(floor, floor + limit + 1)
+        )
+        best = _minimum_threshold_budget(
+            costs, floors, thresholds, minimum, capacities, remaining, goal, limit
+        )
+        if best is not None or limit == allowance:
+            return best
+        limit = min(2 * limit, allowance)
+
+
+def _minimum_threshold_budget(
+    costs: Sequence[Fraction],
+    floors: Sequence[int],
+    thresholds: set[Fraction],
+    minimum: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    goal: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
     best = None
     floor_total = sum(floors)
     for threshold in sorted(thresholds):

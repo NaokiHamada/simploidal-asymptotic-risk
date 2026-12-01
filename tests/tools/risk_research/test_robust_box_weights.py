@@ -93,3 +93,10 @@ def test_point_mass_intervals_ignore_large_costs_on_zero_weight_cells():
         minimum_box_weight_counts([3, 10**12, 5], [1, 1, 2], [0, 0, 0], [1, 0, 1], 1, 4)
         is None
     )
+
+
+def test_box_weight_budget_finds_shallow_optimum_with_a_generous_allowance():
+    scale = 10**12
+    assert minimum_box_weight_counts(
+        [2, scale], [1, 1], [0, 0], [1, Fraction(1, 4 * scale)], Fraction(5, 4), scale
+    ) == (2, 1)
