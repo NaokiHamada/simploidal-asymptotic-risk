@@ -41,6 +41,32 @@ inside it. From the original checkout, run `git worktree list` and
 `git worktree remove ../risk-42` once the work is saved. If removal refuses,
 inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
 
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
 ## Validate the change
 
 Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
@@ -55,8 +81,8 @@ changing dependencies, edit the corresponding `.in` file and rerun the
 Arb and type-check files after updating the test requirements they share.
 
 For a quick local check of the simplex and graph oracles, recurrence discovery,
-and symbolic certificate verification, run the same subset as the Windows
-smoke job after installing the test requirements.
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
 
 ```sh
 python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools/risk_research/test_certificates.py
@@ -72,10 +98,11 @@ python -m mypy
 ```
 
 For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
 
 ```sh
 python -m pip install -r requirements-test.txt -r requirements-docs.txt
-python -m pytest tests/tools/risk_research -q
+python -m pytest -q
 python -m sphinx -E -W --keep-going -b latex docs build/latex
 chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
 ```
