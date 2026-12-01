@@ -791,6 +791,81 @@ The research function
 ``tools.risk_research.ordered_finite_counts.minimum_ordered_count_allocation``
 implements the recurrence and reconstructs an exact optimal allocation.
 
+.. prf:proposition:: Finite count pooling for arbitrary floor order
+   :label: prop-finite-design-arbitrary-count-dp
+
+   Let :math:`p_i` be positive integer minima and :math:`c_i`
+   nonnegative risk coefficients with arbitrary relative order.
+   At budget :math:`N`, put :math:`B=N-\sum_i p_i\geq0`. With
+   a limit of :math:`K` distinct integer counts, the minimum
+   risk or infeasibility can be determined in
+   :math:`O(d(K+1)(B+1)^2 e^{2\sqrt B})` arithmetic, comparison
+   and dictionary operations after sorting :math:`d` faces
+   by their minima. The resulting bound is subexponential
+   in the rows above the minima.
+
+.. prf:proof::
+
+   Process the faces in nondecreasing order of :math:`p_i`.
+   Before face :math:`i`, store the rows :math:`b` already
+   allocated above the floors, the number :math:`g` of used
+   counts strictly below :math:`p_i`, and the set of all
+   other used counts. A count already below :math:`p_i`
+   cannot be used by this or a later face. All other used
+   counts lie in :math:`[p_i,p_i+B]`, since earlier floors
+   are at most :math:`p_i` and their excesses at most :math:`B`.
+   Represent those counts by bits in an integer :math:`M`,
+   with bit :math:`j` corresponding to count :math:`p_i+j`.
+
+   For each state, try an excess :math:`e` between zero and
+   :math:`B-b`. Charge :math:`c_i/(p_i+e)` and set bit
+   :math:`e` in :math:`M`. Discard any resulting state with
+   :math:`g+\operatorname{popcount}(M)>K`. On advancing to
+   the next floor, let :math:`\delta=p_{i+1}-p_i`. Shift
+   :math:`M` right by :math:`\min(\delta,B+1)` positions and
+   add the number of dropped set bits to :math:`g`. This
+   preserves the number of used counts and records exactly
+   the values still available for reuse. If there is no
+   next face, the final count check needs no shift.
+
+   Start with zero excess, zero retired counts and an empty
+   mask. Every feasible allocation gives a path in the
+   recurrence. Conversely, every surviving path with
+   :math:`b=B` is a feasible allocation. Future choices
+   depend only on the state because the identities of the
+   retired counts cannot affect reuse. Keeping the lowest
+   risk at each state therefore yields the minimum.
+
+   At spent excess :math:`b`, the sum of all positive
+   offsets represented by :math:`M` is at most :math:`b`.
+   Choose one earlier face for each distinct count still in
+   the mask. Its excess is at least the corresponding offset
+   because its floor is at most :math:`p_i`. The selected
+   faces are distinct. Thus the positive offsets form a set
+   of distinct positive integers with sum at most :math:`b`.
+
+   For :math:`b>0`, put :math:`t=1/\sqrt b`. The number of
+   such sets is at most
+
+   .. math::
+
+      e^{tb}\prod_{j\geq1}(1+e^{-tj})
+      \leq \exp\!\left(tb+\frac1{e^t-1}\right)
+      \leq e^{2\sqrt b}.
+
+   The product counts sets weighted by the exponential of
+   their sum. Bit zero adds at most a factor of two, and
+   the same bound holds at :math:`b=0` with only bit zero
+   permitted. Summing over :math:`b` and :math:`g` gives
+   :math:`O((K+1)(B+1)e^{2\sqrt B})` states per face, each
+   with at most :math:`B+1` choices. Two consecutive layers
+   suffice for the costs, and winning transitions recover
+   an allocation.
+
+The research function
+``tools.risk_research.arbitrary_finite_counts.minimum_arbitrary_count_allocation``
+uses this recurrence with rational costs and reconstructs an optimal allocation.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
