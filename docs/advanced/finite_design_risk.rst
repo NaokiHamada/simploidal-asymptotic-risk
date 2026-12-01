@@ -1710,6 +1710,105 @@ the candidate totals in increasing order once the window is certified.
 
 
 
+.. prf:proposition:: A robust target budget for two faces
+   :label: prop-finite-design-robust-two-face-target
+
+   Let each of finitely many evaluation profiles specify
+   nonnegative rational coefficients :math:`(a_j,b_j)` for
+   the same two faces. Fix positive integer floors
+   :math:`p_1,p_2` and a positive rational target :math:`\tau`.
+   For total :math:`N\ge p_1+p_2`, the first count
+   :math:`x` is admissible precisely when it belongs to the
+   intersection of :math:`[p_1,N-p_2]` and one integer interval
+   for each profile. The least admissible total can be found by
+   binary search. Each step takes one integer square root per
+   profile.
+
+.. prf:proof::
+
+   For :math:`0<x<N`, multiply the constraint
+   :math:`a_j/x+b_j/(N-x)\le\tau` by :math:`x(N-x)`.
+   After clearing denominators the result is
+
+   .. math::
+
+      A_jx^2+B_jx+C_j\le0,
+
+   with positive integer :math:`A_j` and integer
+   :math:`B_j,C_j`. If the discriminant
+   :math:`\Delta_j=B_j^2-4A_jC_j` is negative, the interval
+   is empty. Otherwise for integral :math:`x` the inequality
+   is equivalent to
+
+   .. math::
+
+      -\lfloor\sqrt{\Delta_j}\rfloor
+      \le 2A_jx+B_j
+      \le \lfloor\sqrt{\Delta_j}\rfloor.
+
+   Division and integer rounding give the endpoints, including
+   equality at the target. The floors keep both denominators
+   positive. Increasing either count decreases the risk of
+   every profile, so an admissible total makes every larger
+   total admissible. A finite upper bound is obtained by giving
+   each face at least
+   :math:`\max_j\lceil(a_j+b_j)/\tau\rceil`
+   rows in addition to meeting its floor.
+
+It is possible for every mixture of evaluation profiles to meet
+the target at a budget that fails the robust constraint. Take
+unit floors and profiles :math:`(1,0),(0,1)` at total three.
+Every allocation has worst-profile risk one. For a mixture with
+first-profile mass :math:`w`, the best risk is
+:math:`\min((1+w)/2,1-w/2)\le3/4`. Thus a target of
+:math:`3/4` meets every mixed-profile optimum at total three,
+while a common allocation meeting both targets requires four
+rows.
+
+The reference
+``tools.risk_research.robust_two_face_target.minimum_two_face_robust_counts``
+returns an exact minimum-budget witness.
+
+.. prf:proposition:: Robust budgets encode minimum vertex cover
+   :label: prop-finite-design-robust-budget-vertex-cover
+
+   Let :math:`G=(V,E)` be a finite simple graph with at least one
+   edge. Use one isolated vertex chart for each :math:`v\in V`.
+   For each edge :math:`\{u,v\}\in E`, prescribe an evaluation
+   profile with mass :math:`1/2` on each endpoint and zero
+   elsewhere. For any common target :math:`\tau\in[3/4,1)`, the
+   least robust budget is
+
+   .. math::
+
+      |V|+\operatorname{vc}(G),
+
+   where :math:`\operatorname{vc}(G)` is the minimum size of a
+   vertex cover. This remains true when counts are limited to
+   :math:`\{1,2\}`.
+
+.. prf:proof::
+
+   At an isolated vertex chart the risk is its evaluation mass
+   divided by its repeat count, and every vertex needs one
+   observation. For an edge profile the risk is
+   :math:`1/(2n_u)+1/(2n_v)`. If both counts are one, its value
+   is one and the constraint fails. If at least one count is
+   two or more, its value is at most :math:`3/4`.
+   Thus the set of vertices with counts exceeding one must be
+   a vertex cover. Every such vertex costs at least one extra
+   observation. Conversely, give two observations to each member
+   of a minimum cover and one to every other vertex. This meets
+   every profile at the claimed budget.
+
+The construction uses normalized chart measures and unit floors.
+The exact robust inverse for unrestricted numbers of faces and
+profiles is NP-hard by the vertex-cover reduction
+:cite:p:`karp1972reducibility`. For example, on five isolated
+vertices with profiles indexed by a five-cycle, the robust minimum
+budget is eight at target :math:`3/4`.
+
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
