@@ -9,7 +9,8 @@ The proportional-growth comparison gives the rate and the location of
 the last loss on the large-vertex side. The explicit tail results apply
 at finite degrees or vertex counts.
 The repeated-product comparison quantifies the effect of pooling faces
-by total dimension as the factor count grows.
+by total dimension as the factor count grows. Several additive statistics
+can retain more information about face shape.
 
 .. toctree::
 
@@ -26,6 +27,7 @@ by total dimension as the factor count grows.
    advanced/skeleton_risk_proportional_crossover_constants
    advanced/skeleton_risk_repeated_products
    advanced/skeleton_risk_varying_product_composition
+   advanced/skeleton_risk_vector_pooling
    advanced/skeleton_risk_uniform_dimension_tail
    advanced/skeleton_risk_fixed_vertex_tail
    advanced/skeleton_risk_quadratic_degree_tail
