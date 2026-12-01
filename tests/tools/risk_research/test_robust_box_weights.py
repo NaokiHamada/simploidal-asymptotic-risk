@@ -148,3 +148,30 @@ def test_box_budget_projects_away_faces_with_zero_risk_or_zero_weight():
     assert minimum_box_weight_counts(
         [1, 0, 1], [1, 1, 1], [0, 1, 0], [1, 1, 1], 0, 0
     ) == (1, 1, 1)
+
+
+def test_sum_to_one_tightens_an_implicitly_fixed_interval():
+    scale = 10**80
+    original = minimum_box_weight_counts(
+        [2 * scale, 2 * scale],
+        [1, 1],
+        [0, Fraction(1, 2)],
+        [1, Fraction(1, 2)],
+        1,
+        4 * scale - 2,
+    )
+    assert original == (2 * scale, 2 * scale)
+
+
+def test_two_point_box_uses_the_extreme_probability_constraints():
+    scale = 10**40
+    bounds = (Fraction(1, 2), Fraction(3, 4))
+    assert minimum_box_weight_counts(
+        [1, 1], [1, 1], [0, 0], bounds, Fraction(1, scale), 2 * scale - 2
+    ) == (scale, scale)
+    assert (
+        minimum_box_weight_counts(
+            [1, 1], [1, 1], [0, 0], bounds, Fraction(1, scale), 2 * scale - 3
+        )
+        is None
+    )

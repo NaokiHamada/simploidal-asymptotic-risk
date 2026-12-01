@@ -7,6 +7,7 @@ from math import ceil
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_dual_budget import minimum_disjoint_robust_counts
+from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
 
 
 def _threshold_counts(
@@ -140,12 +141,25 @@ def minimum_box_weight_counts(
     ) or not sum(minimum) <= 1 <= sum(maximum):
         raise ValueError("Weight bounds must admit a probability vector.")
 
+    lo_total, hi_total = sum(minimum, Fraction(0)), sum(maximum, Fraction(0))
+    tightened_minimum = tuple(
+        max(lo, 1 - hi_total + hi) for lo, hi in zip(minimum, maximum, strict=True)
+    )
+    maximum = tuple(
+        min(hi, 1 - lo_total + lo) for lo, hi in zip(minimum, maximum, strict=True)
+    )
+    minimum = tightened_minimum
     capacities = [hi - lo for lo, hi in zip(minimum, maximum, strict=True)]
     remaining = 1 - sum(minimum, Fraction())
     floor_scores = [cost / floor for cost, floor in zip(costs, floors, strict=True)]
     if _box_risk(floor_scores, minimum, capacities, remaining) <= goal:
         return tuple(floors)
     if not goal or not allowance:
+        return None
+    optimistic_scores = [
+        cost / (floor + allowance) for cost, floor in zip(costs, floors, strict=True)
+    ]
+    if _box_risk(optimistic_scores, minimum, capacities, remaining) > goal:
         return None
     active = [
         i
@@ -188,6 +202,13 @@ def minimum_box_weight_counts(
         == size
     ):
         direct = _symmetric_counts(size, costs[0], minimum[0], maximum[0], goal)
+        return direct if sum(direct) - sum(floors) <= allowance else None
+    if size == 2:
+        endpoints = [
+            (costs[0] * weight, costs[1] * (1 - weight))
+            for weight in (minimum[0], maximum[0])
+        ]
+        direct = minimum_two_face_robust_counts(endpoints, (floors[0], floors[1]), goal)
         return direct if sum(direct) - sum(floors) <= allowance else None
     uniform_count = ceil(max(costs) / goal)
     allowance = min(allowance, sum(max(0, uniform_count - floor) for floor in floors))
