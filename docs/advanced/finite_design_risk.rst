@@ -2735,6 +2735,38 @@ space with disjoint control sets satisfy it if one evaluation chart
 is chosen in each component.
 
 
+.. prf:corollary:: Limiting candidate thresholds by residual weight capacity
+   :label: cor-finite-design-robust-box-threshold-capacity
+
+   In the box-constrained chart problem, suppose
+   :math:`R=1-\sum_j\ell_j>0` and write
+   :math:`C_j=u_j-\ell_j`. Let :math:`h` be the smallest positive
+   integer for which the :math:`h` largest capacities sum to more
+   than :math:`\sum_j C_j-R`. For a design with at most :math:`K`
+   extra rows, write :math:`k_j` for the number of extra rows in a
+   chart. At most :math:`h-1` charts can have
+   :math:`k_j>\lfloor K/h\rfloor`. The other charts carry capacity
+   at least :math:`R`. Since the chart scores are nonincreasing in
+   their extra rows, a maximizing probability vector can use a
+   threshold at least
+
+   .. math::
+
+      \min_{j:C_j>0}q_j\bigl(\lfloor K/h\rfloor\bigr).
+
+   There are enough capacity units with risk at or above this
+   lower bound to distribute all residual weight. Filling those
+   units in descending risk order yields an attaining threshold
+   at the score of the last filled or partially filled chart.
+
+   For equal-coefficient point scores :math:`a/n_i` and floors
+   :math:`p_i`, this argument bounds the attaining threshold
+   count by :math:`\max_{i:C_i>0}p_i+\lfloor K/h\rfloor`.
+   Intersect this count bound with each interval
+   :math:`[p_i,p_i+K]` of a positive-capacity point. The union of
+   those integer intervals gives all count values the exact
+   search needs, with overlapping ranges listed only once.
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 
