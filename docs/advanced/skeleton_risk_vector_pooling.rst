@@ -196,3 +196,7 @@ at every block count in the mixed example.
    :math:`m+1` dimensions is attained, giving the stated
    count. For repeated cubic triangles, only the total
    dimension and the sum of squared dimensions are needed.
+
+:doc:`skeleton_risk_minimal_integer_pooling` determines the
+fewest integer coordinates needed for exact shape allocation
+when the block's per-face traces are rational.
