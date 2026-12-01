@@ -636,6 +636,59 @@ With 1031 rows the optimal design doubles seven nodes and assigns one
 row to each remaining node. Its normalized conditional risk is
 :math:`2041/118098`.
 
+Lattice risk on regular glued spaces
+------------------------------------
+
+.. prf:theorem:: Cardinal weights by chart incidence
+   :label: thm-finite-design-regular-lattice-risk
+
+   Let an assembled space have ordinary simplex-product face inclusions
+   with compatible degrees, and no identified pair of local control
+   positions within a chart. Use the full barycentric lattice on each
+   chart, with shared face nodes identified by the inclusions. Sample
+   each global node :math:`j` on the relative interior of its owning
+   face with :math:`r_j\geq1` repeated observations. Use independent
+   centered noise with common positive total variance and a mixture
+   of normalized uniform chart measures with masses :math:`w_s`.
+   The normalized conditional risk of the inductive fit is
+
+   .. math::
+      R=\sum_j \frac{1}{r_j}\left(\sum_{s\ni j}w_s\gamma_{s,j}\right),
+
+   where :math:`\gamma_{s,j}` is the integrated square of the local
+   lattice cardinal function for node :math:`j` in chart :math:`s`.
+
+.. prf:proof::
+
+   The barycentric lattice is preserved by face inclusions, which
+   insert zero coordinates and singleton factors. Compatible
+   degrees give the same restricted nodes on each shared face.
+   In a chart use its cardinal interpolant for the global node
+   values. The two restrictions meeting at a shared face have the
+   same degree and agree at every node of its unisolvent lattice.
+   They therefore agree on the whole face, so the local interpolants
+   define an assembled polynomial. The fixed lattice fit with repeats
+   is this interpolant with the node means, by the same proper-control
+   argument as for a single chart.
+
+   On chart :math:`s` the global cardinal function for :math:`j`
+   restricts to its local cardinal function if the chart contains
+   the node and to zero otherwise. There is at most one occurrence
+   in each chart by the no-identification hypothesis. The independent
+   node means have variances proportional to :math:`1/r_j`.
+   Integrating their contributions over each chart and summing with
+   masses :math:`w_s` gives the formula.
+
+The local weights can use the common integer scales from
+:prf:ref:`cor-finite-design-integer-cardinal-weights`. When several
+charts contribute to a node, divide by each chart's scale before
+adding its weighted energy. For two quadratic intervals meeting
+at a vertex with evaluation masses :math:`1/4,3/4`, the weights in
+the order left end, common vertex, right end, left midpoint,
+right midpoint are
+:math:`(1/30,2/15,1/10,2/15,2/5)`. With seven observations the
+optimal fixed-lattice risk is :math:`8/15`.
+
 Local shape risk from point clouds
 ----------------------------------
 
