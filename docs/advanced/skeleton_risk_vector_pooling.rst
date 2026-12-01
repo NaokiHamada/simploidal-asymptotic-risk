@@ -282,3 +282,50 @@ denominator of each reduced ratio by integer square roots.
 For a rational all-at-once benchmark, an irrational optimum
 guarantees that sufficient outward precision will separate
 the two risks. A rational optimum can be compared exactly.
+
+.. prf:proposition:: Equality of two pooled risks
+   :label: prop-risk-equality-two-groupings
+
+   For two lists of nonnegative rational coefficients,
+   discard zeros and partition the remaining coefficients
+   from both lists into classes under
+   :math:`A\sim B \iff A/B\in(\mathbb Q^\times)^2`.
+   Within each class choose a representative :math:`b`.
+   The two optimal risks are equal exactly when the two
+   rational totals of :math:`\sqrt{A/b}` agree in every
+   class, counting repetitions.
+
+.. prf:proof::
+
+   Both sums of square roots are nonnegative, so equality
+   of their squares is equivalent to equality of the sums.
+   In their difference, each class contributes
+   :math:`d_b\sqrt b` for a rational difference :math:`d_b`.
+   In the common splitting field, each :math:`\sqrt b`
+   transforms under a sign character of the Galois group.
+   Two characters agree only if their ratio of roots is
+   fixed by the group and hence rational. Thus distinct
+   classes have distinct characters. Applying the projection
+   that averages the automorphisms weighted by the character
+   of :math:`\sqrt b` gives just :math:`d_b\sqrt b`.
+   Indeed, the product of two distinct sign characters has
+   average zero. Therefore the difference vanishes exactly
+   when every :math:`d_b` vanishes.
+
+The helper ``tools.risk_research.comparison.radical_sums_equal``
+first cancels identical coefficients with their multiplicities.
+It then finds the remaining square classes by testing ratios
+to representatives. For :math:`u` distinct uncancelled positive
+radicands and :math:`s` square classes, this uses at most
+:math:`us` rational square tests and requires no integer
+factorization. The grouped-product coefficients can be passed
+to the helper as the two lists. A negative equality test
+means that outward interval bounds will eventually separate
+the risks as their precision increases.
+
+For two quadratic segments, retaining both factor dimensions
+as separate labels gives coefficients
+:math:`(1/4,1/2,1/2,1)`. Retaining only their sum gives
+:math:`(1/4,2,1)`. The mixed categories combine with
+:math:`2\sqrt{1/2}=\sqrt 2`, so both groupings have
+optimal risk :math:`(3/2+\sqrt 2)^2`.

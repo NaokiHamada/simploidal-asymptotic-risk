@@ -8,6 +8,7 @@ These optional research tools use no numerical or computer-algebra dependency.
 import argparse
 import hashlib
 import math
+from collections import Counter
 from collections.abc import Iterable
 from fractions import Fraction
 from pathlib import Path
@@ -135,6 +136,15 @@ def _root_bounds(value: Fraction, bits: int) -> tuple[int, int]:
     return lower, upper
 
 
+def _rational_root(value: Fraction) -> Fraction | None:
+    """Return the nonnegative square root when it belongs to the rationals."""
+    numerator = math.isqrt(value.numerator)
+    denominator = math.isqrt(value.denominator)
+    if numerator**2 == value.numerator and denominator**2 == value.denominator:
+        return Fraction(numerator, denominator)
+    return None
+
+
 def rational_radical_square(values: Iterable[Fraction]) -> Fraction | None:
     """Return the exact square of a radical sum when it is rational."""
     terms = tuple(values)
@@ -146,13 +156,33 @@ def rational_radical_square(values: Iterable[Fraction]) -> Fraction | None:
     reference = positive[0]
     total = Fraction(0)
     for value in positive:
-        ratio = value / reference
-        numerator = math.isqrt(ratio.numerator)
-        denominator = math.isqrt(ratio.denominator)
-        if numerator**2 != ratio.numerator or denominator**2 != ratio.denominator:
+        ratio_root = _rational_root(value / reference)
+        if ratio_root is None:
             return None
-        total += Fraction(numerator, denominator)
+        total += ratio_root
     return reference * total**2
+
+
+def radical_sums_equal(left: Iterable[Fraction], right: Iterable[Fraction]) -> bool:
+    """Test equality of two nonnegative radical sums without integer factorization."""
+    left_terms = tuple(left)
+    right_terms = tuple(right)
+    if any(not isinstance(value, Fraction) or value < 0 for terms in (left_terms, right_terms) for value in terms):
+        raise ValueError("radicands must be nonnegative Fractions")
+    difference = Counter(left_terms)
+    difference.subtract(right_terms)
+    totals: dict[Fraction, Fraction] = {}
+    for value, multiplicity in difference.items():
+        if not value or not multiplicity:
+            continue
+        for representative in totals:
+            ratio_root = _rational_root(value / representative)
+            if ratio_root is not None:
+                totals[representative] += multiplicity * ratio_root
+                break
+        else:
+            totals[value] = Fraction(multiplicity)
+    return not any(totals.values())
 
 
 class RadicalComparison(TypedDict):
