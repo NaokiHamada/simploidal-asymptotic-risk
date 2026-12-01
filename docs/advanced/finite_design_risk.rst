@@ -2272,6 +2272,58 @@ and one at each leaf.
    cut depend only on the floors and caps, so their objective
    is still the total number of rows.
 
+.. prf:corollary:: Removing redundant count thresholds from the robust cut
+   :label: cor-finite-design-robust-cut-breakpoints
+
+   In the weighted bipartite cut, each face needs only its floor
+   and the first integer counts where an incident required-count
+   function changes on its neighbor's feasible count interval.
+   Replacing the intervening thresholds by arcs with their
+   exact count increments preserves the minimum budget.
+
+.. prf:proof::
+
+   Clip each required count to the interval from the neighbor's
+   floor through one above its cap. All requirements below the
+   floor are equivalent, and all requirements above the cap are
+   infeasible for that neighbor. For a face, collect its floor
+   and every drop of any clipped incident requirement. Lower
+   its current count to the most recent retained count. Each
+   incident constraint is unchanged for every neighboring count
+   in its interval. Repeat this operation at each face to obtain
+   an allocation using the retained counts with no increase
+   in budget or risk beyond the target. Since the retained
+   allocations are a subset of the original ones, both minima
+   agree.
+
+   Given a clipped requirement :math:`r` above the neighbor's
+   floor, its next drop occurs at the first later integer count
+   :math:`k` with :math:`b/(\tau-a/k)\le r-1`. When
+   :math:`\tau-b/(r-1)>0`, solve this inequality as
+   :math:`k\ge\lceil a/(\tau-b/(r-1))\rceil`. Otherwise
+   no later drop exists. This enumerates breakpoints without
+   visiting intervening integer counts.
+
+   The threshold implications are enforced at each retained
+   left count. A required right count is mapped to the first
+   retained right count at or above it. Replace each unit
+   objective arc by an arc whose cost is the difference
+   between adjacent retained counts. The objectives telescope
+   to the total rows above the floors. As before, choose the
+   capacity of an implication arc larger than the total of
+   all finite objective costs.
+
+The improvement depends on the number of changes in the clipped
+requirements. For example, let :math:`M\ge2` and a star have at
+least two leaves. Give each edge profile center weight
+:math:`1-M^{-3}`, leaf weight :math:`M^{-3}`, and target
+:math:`1/M`. The center needs at least :math:`M` rows. With
+exactly :math:`M` center rows every leaf needs :math:`M` rows.
+With :math:`M+1` center rows one per leaf suffices. The compressed
+cut retains only the first two effective counts per incident
+profile in this example, even when :math:`M` is very large.
+
+
 
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.

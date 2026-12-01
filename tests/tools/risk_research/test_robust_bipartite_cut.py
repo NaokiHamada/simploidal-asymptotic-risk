@@ -70,3 +70,10 @@ def test_weighted_cut_matches_exact_small_bipartite_allocations():
         result = minimum_weighted_bipartite_target_counts(profiles, minima, target)
         assert sum(result) == expected
         assert feasible(result)
+
+
+def test_breakpoints_skip_arbitrarily_wide_constant_requirements():
+    scale = 10**60
+    epsilon = Fraction(1, scale**3)
+    profiles = [{0: 1 - epsilon, leaf: epsilon} for leaf in (1, 2, 3)]
+    assert minimum_weighted_bipartite_target_counts(profiles, [1] * 4, Fraction(1, scale)) == (scale + 1, 1, 1, 1)
