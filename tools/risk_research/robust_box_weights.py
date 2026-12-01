@@ -156,6 +156,21 @@ def minimum_box_weight_counts(
         return tuple(floors)
     if not goal or not allowance:
         return None
+    required = tuple(
+        max(floor, ceil(cost * cap / goal))
+        for cost, floor, cap in zip(costs, floors, maximum, strict=True)
+    )
+    forced = sum(required) - sum(floors)
+    if forced > allowance:
+        return None
+    if forced:
+        floors = required
+        allowance -= forced
+        floor_scores = [cost / floor for cost, floor in zip(costs, floors, strict=True)]
+        if _box_risk(floor_scores, minimum, capacities, remaining) <= goal:
+            return tuple(floors)
+        if not allowance:
+            return None
     optimistic_scores = [
         cost / (floor + allowance) for cost, floor in zip(costs, floors, strict=True)
     ]

@@ -2316,6 +2316,18 @@ Robust targets across evaluation profiles
    allowance attains its worst-case expression at a tested threshold, so
    the search there reaches the target at a total no larger.
 
+   For a positive target :math:`\tau`, a necessary integer
+   floor on point :math:`i` is
+   :math:`\max(p_i,\lceil a_iU_i/\tau\rceil)`, where
+   :math:`U_i=\min(u_i,1-\sum_{j\ne i}\ell_j)` is the largest
+   feasible weight of that point. A distribution attaining
+   :math:`U_i` gives the lower bound
+   :math:`a_iU_i/n_i` on the worst risk, since all other
+   contributions are nonnegative. All the resulting floors
+   are necessary simultaneously, even if different distributions
+   attain their weights. Their increases can be debited from the
+   additional-row allowance before the threshold search.
+
    A zero-cost point can stay at its floor, as can a point with
    upper weight zero. Let :math:`P` be the remaining points.
    Their largest feasible total weight is
@@ -2346,6 +2358,22 @@ For a positive target, the optimal count on an allowed cell is
 :math:`\max(p_i,\lceil a_i/\tau\rceil)`, and all other cells stay
 at their floors. Compare this total directly with the allowance.
 
+
+For equal point coefficients and heterogeneous weight intervals, a
+balanced count vector at a fixed total has :math:`r` larger counts
+:math:`m+1` and :math:`d-r` smaller counts :math:`m`. Let
+:math:`A` be the set of smaller counts. The largest mass on
+:math:`A` is :math:`\min(\sum_{i\in A}u_i,1-\sum_{i\notin A}\ell_i)`.
+Minimizing this expression over the choice of :math:`A` reduces
+to two sums. Minimize the first by putting the :math:`d-r` smallest
+upper bounds in :math:`A`. Minimize the second by leaving the
+:math:`r` largest lower bounds outside :math:`A`. The smaller of
+these two minima gives the best balanced witness. If the uniform
+weight vector is admissible and the common coefficient is :math:`a`,
+Cauchy--Schwarz implies a total of at least
+:math:`\lceil da/\tau\rceil` for target :math:`\tau>0`. A balanced
+witness at that total certifies optimality when it meets the target
+and obeys the floors.
 
 .. prf:corollary:: A closed form for identical point-weight intervals
    :label: cor-finite-design-robust-identical-weight-intervals

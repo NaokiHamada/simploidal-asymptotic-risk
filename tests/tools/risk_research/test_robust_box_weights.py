@@ -175,3 +175,14 @@ def test_two_point_box_uses_the_extreme_probability_constraints():
         )
         is None
     )
+
+
+def test_box_sum_of_mandatory_counts_can_exceed_the_allowance():
+    scale = 10**60
+    caps = (Fraction(1), Fraction(1), Fraction(1, 2))
+    assert (
+        minimum_box_weight_counts(
+            [1, 1, 1], [1, 1, 1], [0, 0, 0], caps, Fraction(1, scale), 2 * scale - 3
+        )
+        is None
+    )
