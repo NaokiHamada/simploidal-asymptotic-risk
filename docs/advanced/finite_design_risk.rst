@@ -2951,7 +2951,7 @@ is chosen in each component.
 
    To obtain a feasible upper budget, let :math:`Q` be the worst risk of
    a tentative design with positive chart risks :math:`s_j`. When
-   :math:`Q>\tau`, independently attain chart risks at most
+   :math:`0<\tau<Q`, independently attain chart risks at most
    :math:`s_j\tau/Q`. The resulting design is feasible by monotonicity
    and homogeneity of the maximum over weights. If it fits the row cap,
    search for an improvement below its budget. Local score tables need
@@ -2959,7 +2959,13 @@ is chosen in each component.
    leave a wide search when the fixed evaluation profile is weak.
    In that case merge the sorted local threshold sequences while
    evaluating scores on demand. This keeps one threshold cursor per
-   chart and a bounded score cache.
+   chart and a bounded score cache. Using the smallest local risks
+   across the remaining intervals gives a lower bound on each hinge
+   objective. Above the smallest minimizer of that convex bound,
+   the bound is nondecreasing. Stop the sorted threshold search when
+   the bound exceeds the target. At target zero, finite counts are
+   feasible exactly when all charts that can receive positive
+   probability have zero risk.
    At any threshold the separable hinge risks have decreasing
    one-row gains. Binary searches in these sequences give the
    number of gains above a pivot and the score of the entire

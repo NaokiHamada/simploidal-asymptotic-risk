@@ -405,15 +405,18 @@ def _search_chart_thresholds(
     smallest = [score(i, width) for i, width in enumerate(widths)]
     first = _optimistic_threshold_floor(smallest, capacities, remaining)
     last = target / remaining
-    admissible = (
-        threshold
-        for threshold in thresholds
-        if first <= threshold <= last
-        and _optimistic_threshold_risk(
-            smallest, lower, capacities, remaining, threshold
-        )
-        <= target
-    )
+    def attainable_thresholds() -> Iterator[Fraction]:
+        for threshold in thresholds:
+            if threshold < first:
+                continue
+            # The optimistic hinge risk is nondecreasing from its smallest minimizer.
+            if threshold > last or _optimistic_threshold_risk(
+                smallest, lower, capacities, remaining, threshold
+            ) > target:
+                break
+            yield threshold
+
+    admissible = attainable_thresholds()
     if allowance < 128 and not minimum_total:
         return _minimum_score_budget(
             score,
@@ -465,6 +468,10 @@ def _minimum_streamed_chart_thresholds(
     smallest = [local_score(j, n) for j, n in enumerate(widths)]
     first_threshold = _optimistic_threshold_floor(smallest, capacities, remaining)
     last_threshold = target / remaining
+    if _optimistic_threshold_risk(
+        smallest, lower, capacities, remaining, first_threshold
+    ) > target:
+        return None
 
     def chart_thresholds(chart: int) -> Iterator[Fraction]:
         width = widths[chart]

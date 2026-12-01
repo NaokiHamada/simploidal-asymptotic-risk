@@ -687,3 +687,50 @@ def test_cached_scores_use_the_batched_chart_budget_solver(monkeypatch):
     assert solve(*args, 400, minimum_total=300) == (100, 100, 100)
     assert matched
     assert solve(*args, 299, minimum_total=300) is None
+
+
+def test_streamed_thresholds_reject_an_infeasible_optimistic_minimum(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    allocate = robust_box_charts.minimum_marginal_allocation
+    calls = 0
+
+    def count_calls(*args):
+        nonlocal calls
+        calls += 1
+        assert calls <= 2
+        return allocate(*args)
+
+    monkeypatch.setattr(robust_box_charts, "minimum_marginal_allocation", count_calls)
+    n = 10**10
+    assert robust_box_charts._minimum_streamed_chart_thresholds(
+        ((Fraction(1),),) * 2,
+        ((1,),) * 2,
+        (n, n),
+        (Fraction(1, 4),) * 2,
+        (Fraction(1, 2),) * 2,
+        Fraction(1, 2),
+        Fraction(3, 4 * (n + 1)),
+        n,
+    ) is None
+    assert calls == 2
+
+
+def test_sorted_chart_thresholds_stop_when_the_optimistic_risk_exceeds_target():
+    from tools.risk_research import robust_box_charts
+
+    def thresholds():
+        yield Fraction(1, 10)
+        yield Fraction(1, 5)
+        raise AssertionError("Subsequent thresholds cannot meet the target.")
+
+    assert robust_box_charts._search_chart_thresholds(
+        lambda chart, extra: Fraction(1, extra + 1),
+        (9, 9),
+        thresholds(),
+        (Fraction(1, 4),) * 2,
+        (Fraction(1, 2),) * 2,
+        Fraction(1, 2),
+        Fraction(11, 100),
+        9,
+    ) is None
