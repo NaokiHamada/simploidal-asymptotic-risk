@@ -269,7 +269,8 @@ These limits concern the high-degree side of the comparison. The
 fixed-degree classifications through degree thirty are collected in
 :doc:`skeleton_risk_comparisons`. The complementary simultaneous
 winning region on the large-vertex side is given in
-:doc:`skeleton_risk_uniform_dimension_tail`. The finer scale of the
-transition near :math:`C_*` is given in
+:doc:`skeleton_risk_uniform_dimension_tail`, and its asymptotic
+crossover is located in :doc:`skeleton_risk_proportional_growth`.
+The finer scale of the transition near :math:`C_*` is given in
 :doc:`skeleton_risk_logarithmic_transition`. The full winning set
 remains open.

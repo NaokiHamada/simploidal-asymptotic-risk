@@ -29,6 +29,10 @@ claim about the exact crossover or the shape of the intervening loss set.
    asymptotic risk throughout this region. The constant 9720 is
    conservative and is not asserted to be optimal.
 
+As :math:`D\to\infty`, :prf:ref:`thm-risk-proportional-growth`
+locates the last losing vertex count and characterizes its leading
+constant by a variational rate.
+
 .. prf:proof::
 
    **A positive kernel majorant.** The coefficients of the outside
