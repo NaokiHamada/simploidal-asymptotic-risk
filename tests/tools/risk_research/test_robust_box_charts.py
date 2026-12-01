@@ -259,3 +259,26 @@ def test_two_disjoint_chart_totals_can_be_inverted_by_convex_bisection(monkeypat
     result = minimum_box_chart_counts(costs, floors, lower, upper, target, 1500)
     assert result is not None and sum(map(sum, result)) == 1175
     assert minimum_box_chart_counts(costs, floors, lower, upper, target, 1170) is None
+
+
+def test_coefficient_proportional_weights_certify_heterogeneous_chart_budgets(
+    monkeypatch,
+):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError(
+            "The proportional chart profile certifies the integer optimum."
+        )
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**55
+    costs, floors = ((1, 1), (4, 4), (4, 4)), ((1, 1),) * 3
+    lo, hi = (0,) * 3, (Fraction(1, 2),) * 3
+    target = Fraction(2, n)
+    assert minimum_box_chart_counts(costs, floors, lo, hi, target, 18 * n - 7) is None
+    assert minimum_box_chart_counts(costs, floors, lo, hi, target, 18 * n - 6) == (
+        (n, n),
+        (4 * n, 4 * n),
+        (4 * n, 4 * n),
+    )

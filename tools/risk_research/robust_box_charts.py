@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from heapq import heapify, heapreplace
 from itertools import accumulate, pairwise
-from math import ceil
+from math import ceil, isqrt
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_box_weights import (
@@ -16,7 +16,31 @@ from tools.risk_research.robust_box_weights import (
     _tighten_box_weights,
     minimum_box_weight_counts,
 )
+from tools.risk_research.robust_box_continuous import continuous_box_saddle_weights
 from tools.risk_research.target_risk_budget import _first_true
+
+
+def _effective_chart_scale(costs: Sequence[Fraction]) -> Fraction:
+    reference = max(costs)
+    roots = []
+    unit = 1 << 64
+    for cost in costs:
+        normalized = cost / reference
+        numerator, denominator = (
+            isqrt(normalized.numerator),
+            isqrt(normalized.denominator),
+        )
+        if (
+            numerator**2 == normalized.numerator
+            and denominator**2 == normalized.denominator
+        ):
+            root = Fraction(numerator, denominator)
+        else:
+            root = Fraction(
+                isqrt(normalized.numerator * unit**2 // normalized.denominator), unit
+            )
+        roots.append(root)
+    return reference * sum(roots, Fraction(0)) ** 2
 
 
 def _chart_risk(costs: Sequence[Fraction], counts: Sequence[int]) -> Fraction:
@@ -319,16 +343,19 @@ def minimum_box_chart_counts(
         if all(a <= uniform <= b for a, b in zip(lo, hi, strict=True))
         else tuple(a + fill * cap for a, cap in zip(lo, capacities, strict=True))
     )
-    witness = _minimum_fixed_chart_counts(
-        groups, floors, witness_weights, goal, allowance
+    scaled_weights = continuous_box_saddle_weights(
+        [_effective_chart_scale(group) for group in groups], lo, hi
     )
-    if witness is None:
-        return None
-    witness_risks = [
-        _chart_risk(group, local) for group, local in zip(groups, witness, strict=True)
-    ]
-    if _box_risk(witness_risks, lo, capacities, remaining) <= goal:
-        return witness
+    for weights in dict.fromkeys((scaled_weights, witness_weights)):
+        witness = _minimum_fixed_chart_counts(groups, floors, weights, goal, allowance)
+        if witness is None:
+            return None
+        witness_risks = [
+            _chart_risk(group, local)
+            for group, local in zip(groups, witness, strict=True)
+        ]
+        if _box_risk(witness_risks, lo, capacities, remaining) <= goal:
+            return witness
     if len(groups) == 2:
         two = _minimum_two_chart_increments(groups, floors, lo, hi, goal, allowance)
         return realize(two) if two is not None else None

@@ -2863,7 +2863,13 @@ is chosen in each component.
    A fixed admissible distribution also supplies an integer lower
    bound from its single-profile budget. If a minimizing allocation
    for that distribution passes the worst-case box test, its total
-   is optimal for the entire box.
+   is optimal for the entire box. The same certificate works for any
+   number of disjoint charts. One choice is to clip weights in
+   proportion to the continuous chart coefficients
+   :math:`(\sum_i\sqrt{c_{ji}})^2`. A positive rational
+   approximation of these coefficients can select the weights,
+   since the budget inverse and the final risk check use the
+   selected admissible rational profile exactly.
 
 
 .. prf:proposition:: A robust target budget for two faces
