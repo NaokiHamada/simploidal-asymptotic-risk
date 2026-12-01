@@ -866,6 +866,67 @@ The research function
 ``tools.risk_research.arbitrary_finite_counts.minimum_arbitrary_count_allocation``
 uses this recurrence with rational costs and reconstructs an optimal allocation.
 
+.. prf:proposition:: Minimum budget that permits a count limit
+   :label: prop-finite-design-minimum-count-budget
+
+   Let :math:`p_1<\cdots<p_U` be the distinct positive
+   minimum row counts and let :math:`a_i` be the number of
+   faces with minimum :math:`p_i`. For a positive limit
+   :math:`K` on distinct integer counts, the least feasible
+   total number of rows can be found in
+   :math:`O(U\min(K,U))` arithmetic operations after forming
+   the sorted floor classes. The risk coefficients do not
+   enter this budget.
+
+.. prf:proof::
+
+   Sort faces by their minima. An inversion of two row counts
+   can be swapped without changing their total or violating
+   either minimum, so consider nondecreasing counts. Faces
+   with equal minima can all take the smallest count used by
+   any of those faces. This preserves feasibility and cannot
+   increase either the total or the number of counts. Thus an
+   optimum uses intervals of distinct minimum values. Each
+   interval can take its largest minimum as its common count.
+   Splitting such an interval can only reduce the row budget,
+   so it is enough to use exactly :math:`\min(K,U)` intervals.
+
+   Write :math:`A_j=\sum_{i=1}^j a_i` and let
+   :math:`F_k(j)` be the least total for the first :math:`j`
+   floor classes in exactly :math:`k` intervals. With
+   :math:`F_0(0)=0` and infeasible entries infinite,
+
+   .. math::
+
+      F_k(j)=A_jp_j+\min_{0\leq i<j}\{F_{k-1}(i)-A_i p_j\}.
+
+   At fixed :math:`k`, visit :math:`j` in increasing order.
+   Each finite preceding value defines a line with intercept
+   :math:`F_{k-1}(i)` and slope :math:`-A_i`. The lines enter
+   in decreasing slope order, and the queries :math:`p_j`
+   increase. Keep the lines on a lower envelope in a deque.
+   Before adding a line, discard a middle line if its
+   intersection with the preceding line is at least its
+   intersection with the new line. Such a line cannot be
+   strictly below both neighbors. For each query, discard the first line
+   while the second line is no larger at the query. The
+   discarded line has larger slope and cannot win later.
+   Intersections compare by integer cross products. Each line
+   is added and removed at most once, giving linear work in
+   each row of the recurrence.
+
+The least budget is feasible. A larger specified integer budget
+can still be infeasible. For two single faces with minima 1
+and 2 and a single allowed count, the least budget is 4, and
+only even budgets are feasible. If one minimizing partition
+has an interval with a single face, any larger budget is
+feasible by putting its extra rows on that face. This changes
+one of the used counts and maintains the count limit.
+
+The research function
+``tools.risk_research.minimum_count_budget.minimum_count_budget``
+evaluates the least budget with integer comparisons throughout.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
