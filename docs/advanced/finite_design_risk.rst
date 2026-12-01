@@ -436,7 +436,217 @@ Integer allocation and interior interpolation
    proves optimality, including ties and zero coefficients.
 
 The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
-The next construction shows that it is attainable on every active
+The following continuous comparison describes what happens if a
+bound on the number of distinct sampling shares is imposed as well.
+A sample budget of :math:`N` induces the lower share
+:math:`\ell_s=p_s/N`. The continuous comparison bounds the integer
+population objective, which is :math:`N^{-1}\sum_s c_s/q_s` at
+:math:`q_s=n_s/N`.
+
+.. prf:proposition:: Pooling with minimum per-face shares
+   :label: prop-finite-design-pooling-floor
+
+   Let each face :math:`s` have :math:`c_s>0` and a required
+   sampling share :math:`\ell_s>0`, with :math:`\sum_s\ell_s\leq1`.
+   Minimize :math:`\sum_s c_s/q_s` subject to
+   :math:`\sum_s q_s=1`, :math:`q_s\geq\ell_s` and at most
+   :math:`K` distinct shares. Assume this set is nonempty.
+   If the floors are nondecreasing in an ordering of the faces
+   by nondecreasing :math:`c_s`, there is an optimum whose equal
+   shares form intervals in that ordering.
+
+   For a fixed partition, let :math:`m_G=|G|`,
+   :math:`\overline c_G=m_G^{-1}\sum_{s\in G}c_s` and
+   :math:`\ell_G=\max_{s\in G}\ell_s`. Its optimal per-face shares,
+   whenever :math:`\sum_Gm_G\ell_G\leq1`, are
+
+   .. math::
+
+      q_G=\max\!\left\{\ell_G,\sqrt{\overline c_G/\lambda}\right\},
+      \qquad \sum_Gm_Gq_G=1,
+
+   for some :math:`\lambda>0`.
+
+.. prf:proof::
+
+   The constraint on the number of shares is a finite union of
+   closed conditions from the possible partitions. Positive
+   floors and the total share make the feasible set compact, so
+   an optimum exists. Order the faces as in the statement. If
+   two successive faces :math:`s,t` have :math:`q_s>q_t`, then
+   :math:`q_t\geq\ell_t\geq\ell_s` and the shares can be swapped.
+   The risk before the swap minus the risk after is
+   :math:`(c_t-c_s)(1/q_t-1/q_s)\geq0`. The swap preserves the
+   total and the number of distinct shares. Sorting by successive
+   swaps therefore yields an optimum with ordered shares. The
+   swaps also preserve integer counts at a fixed budget.
+
+   For the fixed partition, minimize each term
+   :math:`m_G(\overline c_G/q_G+\lambda q_G)` over
+   :math:`q_G\geq\ell_G`. Differentiation gives the stated
+   maximum of the floor and the unconstrained stationary point.
+   The sum of shares, with multiplicities, varies continuously
+   from infinity down to :math:`\sum_G m_G\ell_G` as
+   :math:`\lambda` increases, reaching that value at finite
+   :math:`\lambda` since all floors are positive. At a multiplier
+   with sum one the added linear term is constant across feasible
+   allocations, proving optimality.
+
+.. prf:corollary:: Monge costs with ordered minimum shares
+   :label: cor-finite-design-pooling-floor-monge
+
+   Under the ordering assumption of
+   :prf:ref:`prop-finite-design-pooling-floor`, fix
+   :math:`\lambda>0` and give every interval :math:`I` the cost
+
+   .. math::
+
+      W_\lambda(I)=\min_{q\geq\max_{i\in I}\ell_i}
+                     \sum_{i\in I}(c_i/q+\lambda q).
+
+   For consecutive nonempty intervals :math:`A,B,C`,
+
+   .. math::
+
+      W_\lambda(AB)+W_\lambda(BC)
+      \leq W_\lambda(ABC)+W_\lambda(B).
+
+   The minimum sum of interval costs with at most :math:`K`
+   intervals, minus :math:`\lambda`, is a lower bound on the
+   optimal continuous risk with at most :math:`K` shares and
+   total share one. The bound is attained if a minimizing
+   partition has interval minimizers whose shares sum to one,
+   counting each face.
+
+.. prf:proof::
+
+   Let :math:`u` and :math:`v` minimize the costs of :math:`B`
+   and :math:`ABC`, respectively. Write :math:`f_i(q)=c_i/q+\lambda q`.
+   For :math:`u\leq v`, use :math:`u` on :math:`AB` and
+   :math:`v` on :math:`BC`. Both choices are feasible by the
+   floor ordering. Relative to the costs on the right, the
+   only changes are :math:`f_i(u)-f_i(v)` on :math:`A`, equal
+   to :math:`(1/u-1/v)(c_i-\lambda uv)`. These are nonpositive
+   because :math:`\lambda uv\geq\lambda u^2\geq\overline c_B`.
+
+   For :math:`u>v`, use :math:`v` on :math:`AB` and
+   :math:`u` on :math:`BC`. Since :math:`v` is feasible on
+   :math:`ABC`, the larger :math:`u` is feasible on :math:`BC`.
+   The changes are now on :math:`C`, where :math:`c_i\geq\overline c_B`.
+   The optimizer :math:`u` is above the floor of :math:`B`, since
+   :math:`v` already satisfies that floor. Thus
+   :math:`\lambda uv<\lambda u^2=\overline c_B`, so the changes
+   are again nonpositive.
+
+   A feasible optimum at total share one has an interval
+   representative. Its cost plus :math:`\lambda` is at least
+   the sum of the interval minima of that representative. Taking
+   the minimum of these sums over interval partitions gives
+   the lower bound. An attaining choice at total share one is
+   feasible for the original objective.
+
+Arbitrary floors can force a noninterval optimum. For traces
+:math:`(1,2,100)` and floors :math:`(2/5,1/100,1/100)`, take
+:math:`K=2`. One share for all faces is infeasible. If the
+last two faces share a weight in an interval partition, their
+common share is at most :math:`3/10` and their contribution
+alone is at least :math:`340`. If the first two share a weight,
+the last share is at most :math:`1/5` and contributes at least
+:math:`500`. The noninterval shares :math:`(9/20,1/10,9/20)`
+are feasible with risk :math:`2200/9<340`.
+
+The same obstruction occurs on a single degree-five Bézier
+edge with a mixed evaluation measure. Give the uniform edge
+mass :math:`1/1000` and its endpoints masses :math:`1/20` and
+:math:`949/1000`. By :prf:ref:`thm-skeleton-curves`, in increasing
+trace order the coefficients are
+
+.. math::
+
+   \left(\frac1{250},\,\frac{1751}{35000},\,\frac{4152}{4375}\right).
+
+The order is the edge, the first endpoint and the second
+endpoint. At budget :math:`N=10` the floors are
+:math:`(2/5,1/10,1/10)` because the edge has four proper controls.
+Pooling the edge and the second endpoint with shares
+:math:`(2/5,1/5,2/5)` gives objective :math:`18429/7000<3`,
+while the two possible interval partitions have lower bounds
+:math:`34967/10500>3` and :math:`4152/875>3`, respectively.
+In the integer problem, the noninterval pair must take at
+least four rows per face and leave a row for the remaining
+endpoint. Thus the counts :math:`(4,2,4)` give the unique
+integer optimum with at most two distinct values.
+
+.. prf:proposition:: Exact search for two finite row counts
+   :label: prop-finite-design-two-count-pooling
+
+   Let :math:`d` faces have positive coefficients :math:`c_s`
+   and positive integer lower counts :math:`p_s`. At integer
+   budget :math:`N`, a feasible allocation minimizing
+   :math:`\sum_s c_s/n_s` with at most two distinct row counts
+   can be found with :math:`O(d^2)` arithmetic operations and
+   comparisons after sorting the floors. The search also
+   detects infeasibility. The corresponding continuous
+   problem with real row counts has the same bound.
+
+.. prf:proof::
+
+   Check the single-count allocation directly. For two counts,
+   write :math:`x\leq y` for the smaller and larger values,
+   and :math:`l` and :math:`h=d-l` for their positive face counts.
+   The budget imposes :math:`y=(N-lx)/h`. Feasibility requires
+   :math:`x\leq N/d`, :math:`y\geq \max_s p_s`, and at least
+   :math:`l` floors no greater than :math:`x`. Among faces with
+   :math:`p_s\leq x`, give the smaller count to the :math:`l`
+   smallest coefficients. This minimizes the contribution
+   proportional to :math:`1/x-1/y\geq0` and leaves all other
+   faces feasible at :math:`y`.
+
+   Between successive floor values, and from the largest floor
+   onward, the eligible set is fixed.
+   If the selected coefficient sum is :math:`A` and the
+   remaining sum is :math:`B`, the objective on this interval is
+
+   .. math::
+
+      \frac{A}{x}+\frac{hB}{N-lx},\qquad
+      x_* = \frac{N}{l+\sqrt{lhB/A}}.
+
+   It decreases up to its stationary point :math:`x_*` and
+   increases thereafter. Clip the interval by the feasibility
+   bounds above. Its upper endpoint may be included since
+   the previously eligible faces are still eligible there.
+   In the continuous case use the stationary point clipped
+   to this interval. In the integer case, feasible values of
+   :math:`x` satisfy :math:`lx\equiv N\pmod h`. There are none
+   if :math:`\gcd(l,h)` does not divide :math:`N`. Otherwise
+   there is one residue class modulo :math:`h/\gcd(l,h)`.
+   Compare the nearest feasible elements of that progression
+   on either side of :math:`x_*`, keeping the boundary element
+   if the entire feasible progression lies on one side.
+
+   Sweep the floors in increasing order and maintain the
+   eligible faces sorted by coefficient. Inserting all faces
+   into a list costs :math:`O(d^2)` operations. A prefix sum of
+   coefficients gives :math:`A` for every possible :math:`l`
+   at each floor threshold in linear work. Each pair of a
+   threshold and a count :math:`l` then takes constant work in
+   the real problem and a bounded number of arithmetic steps
+   using a congruence in the integer problem. For the stated
+   arithmetic bound, precompute the reduced moduli and their
+   inverses for the :math:`d-1` values of :math:`l` in
+   :math:`O(d\log d)` steps by the Euclidean algorithm. The
+   operation count treats square roots and integer rounding
+   as arithmetic operations. For rational coefficients the
+   required rounding is exact with integer square roots.
+   Rationalize :math:`x_*` to write it as
+   :math:`(U\pm\sqrt{R})/V` with integers :math:`U,V`,
+   :math:`V>0`, and rational :math:`R\geq0`, unless :math:`x_*`
+   is already rational. To obtain its floor, replace
+   :math:`\sqrt R` by its floor for addition and its ceiling for
+   subtraction before dividing by :math:`V`.
+
+The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
 .. prf:proposition:: Interior lattice for the proper controls
