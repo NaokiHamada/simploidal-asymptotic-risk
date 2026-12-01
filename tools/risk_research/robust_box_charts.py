@@ -394,6 +394,7 @@ def minimum_box_chart_counts(
     allowance -= sum(map(sum, mandatory)) - sum(map(sum, floors))
     if not allowance:
         return None
+    original_classes = _two_chart_classes(groups, floors, lo, hi)
     floors = mandatory
     uniform = Fraction(1, len(groups))
     fill = remaining / sum(capacities)
@@ -419,7 +420,8 @@ def minimum_box_chart_counts(
         ]
         if _box_risk(witness_risks, lo, capacities, remaining) <= goal:
             return witness
-    classes = _two_chart_classes(groups, floors, lo, hi)
+    # Tied last marginals can change the face counts without changing later scores.
+    classes = original_classes or _two_chart_classes(groups, floors, lo, hi)
     if classes is not None:
         split = _minimum_two_class_increments(
             groups, floors, lo, hi, goal, allowance, minimum_total, classes

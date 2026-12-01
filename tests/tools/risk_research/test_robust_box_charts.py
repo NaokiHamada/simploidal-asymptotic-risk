@@ -318,3 +318,27 @@ def test_two_chart_classes_keep_the_fixed_profile_budget_bound(monkeypatch, floo
         )
         is None
     )
+
+
+def test_mandatory_ties_preserve_classes_of_permuted_charts(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError("Different tie choices preserve the local score sequence.")
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**9
+    ratio = Fraction(n + 2, n)
+    costs = ((1, ratio), (ratio, 1), (1, 4))
+    floors = ((n, n + 1), (n + 1, n), (1, 1))
+    lower, upper = (0,) * 3, (Fraction(1, 2),) * 3
+    target = Fraction(1, n)
+    optimum = 16_985_281_383
+    result = minimum_box_chart_counts(costs, floors, lower, upper, target, 10**11)
+    assert result is not None and sum(map(sum, result)) == optimum
+    assert (
+        minimum_box_chart_counts(
+            costs, floors, lower, upper, target, optimum - sum(map(sum, floors)) - 1
+        )
+        is None
+    )
