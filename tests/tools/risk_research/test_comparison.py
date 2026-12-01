@@ -19,7 +19,13 @@ from tests.sampling import (
     _triangle_vertex_risk,
 )
 from tools.risk_research import comparison
-from tools.risk_research.comparison import certify_degree, coefficient_values, dimension_polynomials, radical_comparison
+from tools.risk_research.comparison import (
+    certify_degree,
+    coefficient_values,
+    dimension_polynomials,
+    radical_comparison,
+    rational_radical_square,
+)
 from tools.risk_research.exact import record_fraction
 from tools.risk_research.triangle_faces import triangle_face_coefficients
 from tools.risk_research.vertex_five import five_vertex_coefficient
@@ -125,6 +131,19 @@ def test_low_degrees_are_also_strictly_classified():
     assert certify_degree(1)["all_at_once_wins_vertices"] == []
     assert certify_degree(2)["all_at_once_wins_vertices"] == []
     assert certify_degree(3)["all_at_once_wins_vertices"] == list(range(3, 11))
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ((Fraction(2), Fraction(8)), Fraction(18)),
+        ((Fraction(1, 8), Fraction(9, 8), Fraction(0)), Fraction(2)),
+        ((Fraction(2), Fraction(3)), None),
+        ((Fraction(0),), Fraction(0)),
+    ],
+)
+def test_rational_radical_square(values, expected):
+    assert rational_radical_square(values) == expected
 
 
 def test_radicals_require_increased_precision_for_a_close_strict_sign():

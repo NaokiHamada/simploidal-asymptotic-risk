@@ -4,6 +4,7 @@ from fractions import Fraction
 
 import pytest
 
+from tools.risk_research.comparison import rational_radical_square
 from tools.risk_research.grouped_product import compare_grouped_product, product_group_coefficients
 
 
@@ -29,6 +30,7 @@ def test_strict_comparison_does_not_claim_a_winner_in_a_tie():
     labels = (((), ()), ((), ()), ((),))
     grouped, benchmark = product_group_coefficients(factors, labels=labels)
     assert grouped == {(): Fraction(benchmark)}
+    assert rational_radical_square(grouped.values()) == benchmark
     with pytest.raises(ArithmeticError, match="equality is possible"):
         compare_grouped_product(factors, labels=labels, max_bits=32)
 
