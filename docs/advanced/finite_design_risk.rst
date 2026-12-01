@@ -2258,6 +2258,252 @@ Every penalty bound is at most 83 in this scaled problem.
 Robust targets across evaluation profiles
 -----------------------------------------
 
+.. prf:proposition:: Exact budgets with interval-constrained point weights
+   :label: prop-finite-design-robust-box-weights
+
+   Let :math:`d\geq1` be the number of disjoint evaluated point cells, with
+   scores :math:`r_i(n_i)=a_i/n_i`, coefficients :math:`a_i\geq0`,
+   and integer floors :math:`p_i\geq1`. Suppose that the evaluation
+   distribution satisfies :math:`\ell_i\leq w_i\leq u_i`,
+   :math:`\sum_iw_i=1`, where :math:`0\leq\ell_i\leq u_i\leq1`
+   and :math:`\sum_i\ell_i\leq1\leq\sum_i u_i`.
+   Set :math:`C_i=u_i-\ell_i` and :math:`R=1-\sum_i\ell_i`.
+   For each count vector its worst-case risk is
+
+   .. math::
+
+      \max_w \sum_i w_i r_i(n_i)
+      =\min_{t\geq0}
+       \left\{Rt+\sum_i\left[
+       \ell_i r_i(n_i)+C_i(r_i(n_i)-t)_+\right]\right\}.
+
+   Given a target :math:`\tau\geq0` and an allowance of :math:`K\geq0`
+   integer rows above the floors, a minimum-total design, or
+   infeasibility within the allowance, can be determined by testing
+
+   .. math::
+
+      \mathcal T_K=\{0\}\cup\left\{
+      a_i/j \;:\; C_i>0,\quad p_i\leq j\leq p_i+K,\quad j\in\mathbb Z
+      \right\}.
+
+   For each :math:`t\in\mathcal T_K` take successive largest marginal
+   decreases of the expression inside braces, starting from the floors.
+   Stop at the first total meeting the target, or when the allowance
+   is exhausted. Among the feasible results take the smallest total.
+
+   Write :math:`w_i=\ell_i+x_i`, so :math:`0\leq x_i\leq C_i`
+   and :math:`\sum_i x_i=R`. For any :math:`t\geq0`,
+   :math:`x_i(r_i-t)\leq C_i(r_i-t)_+` gives the upper bound.
+   To attain it when :math:`R>0`, fill the capacities in descending score
+   order and take :math:`t` to be the score of the last filled or partially
+   filled coordinate. All scores strictly greater than :math:`t` then
+   use their full capacities and all scores strictly below :math:`t`
+   use zero. If :math:`R=0`, take the maximum score among coordinates of
+   positive capacity, or zero if there are none. In every case an
+   attaining threshold belongs to :math:`\mathcal T_K` for a design
+   within the allowance.
+
+   For fixed :math:`t`, each function
+   :math:`x\mapsto\ell_i a_i/x+C_i\max(a_i/x-t,0)` on :math:`x>0`
+   is convex and nonincreasing. Its successive decreases at integer
+   counts are thus nonnegative and nonincreasing. The largest available
+   decrease at each step selects one of the largest remaining decreases
+   across all coordinates, since each list is ordered. With any tie order
+   the resulting prefix minimizes the expression at each total. Every
+   candidate meeting the threshold expression also meets the robust
+   target. Conversely, any minimum-total robust design within the
+   allowance attains its worst-case expression at a tested threshold, so
+   the search there reaches the target at a total no larger.
+
+   For a positive target :math:`\tau`, a necessary integer
+   floor on point :math:`i` is
+   :math:`\max(p_i,\lceil a_iU_i/\tau\rceil)`, where
+   :math:`U_i=\min(u_i,1-\sum_{j\ne i}\ell_j)` is the largest
+   feasible weight of that point. A distribution attaining
+   :math:`U_i` gives the lower bound
+   :math:`a_iU_i/n_i` on the worst risk, since all other
+   contributions are nonnegative. All the resulting floors
+   are necessary simultaneously, even if different distributions
+   attain their weights. Their increases can be debited from the
+   additional-row allowance before the threshold search.
+
+   These mandatory floors can be combined with a lower bound on a
+   subset of points. If an admissible distribution assigns the
+   same weight :math:`\rho` to all points in a nonempty subset :math:`S`
+   with common coefficient :math:`a`, its contribution on that
+   subset is at least :math:`a\rho |S|^2/\sum_{i\in S}n_i`
+   by Cauchy--Schwarz. Thus the subset requires
+   :math:`\lceil a\rho |S|^2/\tau\rceil` rows. Add the mandatory
+   floors of the complementary points to obtain a bound on the
+   total.
+   When :math:`d\geq2`, all one-point complement bounds can also be added.
+   Each point's count then occurs :math:`d-1` times, so dividing
+   the sum of the complement bounds by :math:`d-1` and rounding up
+   gives a further total lower bound.
+
+
+   A zero-cost point can stay at its floor, as can a point with
+   upper weight zero. Let :math:`P` be the remaining points.
+   Their largest feasible total weight is
+   :math:`M=\min(\sum_{i\in P}u_i,1-\sum_{i\notin P}\ell_i)`.
+   Any feasible weight vector on :math:`P` with total below
+   :math:`M` can be raised coordinatewise to total :math:`M`;
+   the eliminated points can take the residual mass. Since the
+   point scores are nonnegative, this can only increase the risk.
+   If :math:`M=0`, the floors have zero risk. Otherwise divide
+   the remaining weights and their bounds by :math:`M`, cap the
+   resulting upper bounds at one, and multiply their risk
+   coefficients by :math:`M`. The resulting problem uses the same
+   extra-row allowance on :math:`P`.
+
+For equal caps :math:`u_i=1/k` with integer :math:`1\leq k\leq d`
+and zero lower bounds, the worst case is the mean of the :math:`k` largest point scores. The threshold
+representation then has the form of the
+`positive-part formula for expected shortfall <https://doi.org/10.21314/JOR.2000.038>`__.
+The finite candidate set gives an exact integer-budget calculation
+without listing the possible subsets of points. There are at most
+:math:`1+d(K+1)` tested thresholds. A heap visits at most :math:`K`
+marginal decreases at each threshold after building its initial
+:math:`d` entries.
+
+If all lower bounds vanish and each upper bound is zero or one,
+the admissible distributions include a point mass at each allowed cell.
+For a positive target, the optimal count on an allowed cell is
+:math:`\max(p_i,\lceil a_i/\tau\rceil)`, and all other cells stay
+at their floors. Compare this total directly with the allowance.
+
+
+For equal point coefficients and heterogeneous weight intervals, a
+balanced count vector at a fixed total has :math:`r` larger counts
+:math:`m+1` and :math:`d-r` smaller counts :math:`m`. Let
+:math:`A` be the set of smaller counts. The largest mass on
+:math:`A` is :math:`\min(\sum_{i\in A}u_i,1-\sum_{i\notin A}\ell_i)`.
+Minimizing this expression over the choice of :math:`A` reduces
+to two sums. First reserve any larger counts forced by the floors.
+A floor above :math:`m+1` or more than :math:`r` forced larger counts
+makes a balanced witness unavailable. Among the remaining cells,
+minimize the first sum by putting the :math:`d-r` smallest
+upper bounds in :math:`A`. Minimize the second by leaving as many
+of the largest lower bounds outside :math:`A` as there are unassigned
+larger counts. Include the forced larger counts in the second sum.
+The smaller of
+these two minima gives the best balanced witness. If the uniform
+weight vector is admissible and the common coefficient is :math:`a`,
+Cauchy--Schwarz implies a total of at least
+:math:`\lceil da/\tau\rceil` for target :math:`\tau>0`. A balanced
+witness at that total certifies optimality when it meets the target
+and obeys the floors. The exact integer budget inverse for the
+uniform profile can strengthen this lower bound when equality in
+Cauchy--Schwarz would require a noninteger common count.
+
+If the box contains the uniform weights, it also contains the
+symmetric sub-box :math:`[\max_i\ell_i,\min_i u_i]^d` intersected
+with the probability simplex. For equal coefficients, its exact
+floor-constrained budget gives a lower bound for the original box.
+A feasible witness for the original box at that total certifies
+optimality.
+
+With unequal row floors, the uniform-profile minimizers at a fixed
+total have base counts :math:`\max(p_i,m)`, where :math:`m` is the
+largest common level whose base total fits. The leftover rows can
+each go to a distinct index with :math:`p_i\leq m`. At each threshold,
+choose the required number of those indices with the greatest
+decrease in the separable positive-part objective. Testing the
+base scores and the raised score :math:`a/(m+1)` attains the best
+box risk over the tied uniform-profile minimizers.
+
+For unequal positive coefficients :math:`a_i`, let
+:math:`A=\sum_i a_i`. When the box admits the proportional weights
+:math:`w_i=a_i/A`, Cauchy--Schwarz gives
+:math:`\sum_i a_i^2/(A n_i)\geq A/\sum_i n_i`.
+The exact integer budget inverse for this profile accounts for the floors.
+If its witness also meets the worst-case box risk target, it attains the
+minimum robust budget. In particular, proportional counts :math:`n_i=a_i/\tau`
+provide such a witness whenever they are integers and respect the floors.
+
+Suppose the common coefficient is positive and the uniform distribution
+is admissible. If the target equals the minimum uniform-weight integer
+risk at the given total with only the unit floors, every feasible robust
+allocation must be balanced. The equality comparison uses that minimum
+even when the actual floors are higher. Indeed, if two counts differ by at least two,
+transferring a row from the larger to the smaller strictly decreases
+the uniform risk, even when the comparison ignores floors. If the best
+floor-feasible balanced assignment misses the target at this equality
+case, the integer budget lower bound increases by one.
+
+
+.. prf:corollary:: A closed form for identical point-weight intervals
+   :label: cor-finite-design-robust-identical-weight-intervals
+
+   Suppose every point has the same coefficient :math:`a>0`, floor
+   :math:`p`, and probability interval :math:`[\ell,u]` with
+   :math:`d\ell\leq1\leq du`. For a positive target :math:`\tau`,
+   all floors are optimal if :math:`\tau\geq a/p`. Otherwise set
+
+   .. math::
+
+      m=\lfloor a/\tau\rfloor,\qquad
+      \gamma=m\bigl((m+1)\tau/a-1\bigr).
+
+   If :math:`\gamma=1`, the least total is :math:`dm`. If
+   :math:`0\leq\gamma<1`, the least total is :math:`dm+r`, where
+
+   .. math::
+
+      r=\begin{cases}
+         \lceil d-\gamma/u\rceil,&\ell=0,\\[2pt]
+         \min\bigl(\lceil d-\gamma/u\rceil,
+                   \lceil(1-\gamma)/\ell\rceil\bigr),&\ell>0.
+      \end{cases}
+
+   Assign :math:`m+1` rows to any :math:`r` points and :math:`m`
+   rows to the others.
+
+   The worst-case risk on positive real counts is convex because it
+   is a maximum of nonnegative weighted sums of convex functions.
+   Equal intervals and coefficients make it invariant under
+   permutations. If two integer counts differ by at least two, moving
+   one row from the higher to the lower count forms a convex combination
+   of the old vector and its transposition on those coordinates.
+   Thus the move never increases worst-case risk and does not violate
+   the common floor. The sum of squared counts strictly decreases,
+   so repeating these moves gives an optimal balanced vector at
+   every total.
+
+   At total :math:`dm+r`, with :math:`0\leq r\leq d`, the smaller
+   counts have combined mass at most
+   :math:`v_r=\min((d-r)u,1-r\ell)`. This bound is attained because
+   the attainable masses of the smaller-count group are the
+   intersection of :math:`[(d-r)\ell,(d-r)u]` and
+   :math:`[1-ru,1-r\ell]`. The worst risk is
+   :math:`a/(m+1)+av_r/[m(m+1)]`. A total below :math:`dm` has
+   some counts less than :math:`m` in its balanced vector. Its
+   worst-case risk is strictly above :math:`a/m` because the uniform
+   distribution is admissible. The balanced vector at :math:`d(m+1)`
+   meets the target; between these totals the condition is exactly
+   :math:`v_r\leq\gamma`. At least one of the two upper bounds defining :math:`v_r` must
+   be at most :math:`\gamma`. Solving for the first integer
+   :math:`r` gives the formula.
+
+The symmetry argument also applies to unequal floors. At a fixed
+total, first find the largest integer :math:`m` for which
+:math:`\sum_i\max(p_i,m)` is within that total. Give the remaining
+rows to distinct points with :math:`p_i\leq m`. Call the resulting
+vector :math:`b`. To reach it from any other feasible vector, transfer
+a row from a coordinate above its entry of :math:`b` to one below its
+entry. A recipient must be in the group with :math:`p_i\leq m`; its
+current count is at most :math:`m`. A donor count is at least
+:math:`m+1` and the transfer respects its floor. A difference of one
+swaps the two counts, and a larger difference is a convex combination
+with their transposition. Thus the risk never increases. The distance
+to :math:`b` decreases at each transfer, so this gives an optimal
+vector for the fixed total. Its risk is nonincreasing in the total,
+and bisection finds the first total meeting the target. If the
+floor-free closed-form counts already fit the floors after a
+permutation, that total is optimal directly.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 
