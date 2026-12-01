@@ -602,7 +602,8 @@ integer optimum with at most two distinct values.
    proportional to :math:`1/x-1/y\geq0` and leaves all other
    faces feasible at :math:`y`.
 
-   Between successive floor values, the eligible set is fixed.
+   Between successive floor values, and from the largest floor
+   onward, the eligible set is fixed.
    If the selected coefficient sum is :math:`A` and the
    remaining sum is :math:`B`, the objective on this interval is
 
