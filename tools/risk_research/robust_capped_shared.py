@@ -1,0 +1,115 @@
+"""Exact capped search when binding risk profiles share one fitting face."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+from math import ceil
+
+from tools.risk_research.finite_marginals import minimum_marginal_allocation
+from tools.risk_research.robust_dual_budget import (
+    _fold_unary_profiles,
+    _risk_at_counts,
+    _SharedBlock,
+    _validate_profiles,
+)
+from tools.risk_research.target_risk_budget import minimum_target_risk_budget
+
+
+def _capped_shared_plateau(
+    base: list[int],
+    blocks: Sequence[_SharedBlock],
+    shared: int,
+    count: int,
+    maximum_total: int,
+) -> tuple[tuple[int, ...] | None, int | None]:
+    extra = maximum_total - count - (sum(base) - base[shared])
+    counts = base.copy()
+    counts[shared] = count
+    changes = []
+    for indices, costs, floors, common, target in blocks:
+        residual = target - common / count
+        equal = ceil(sum(costs) / residual)
+        ceiling = sum(max(floor, equal) for floor in floors)
+        limit = min(sum(floors) + extra, ceiling)
+        if limit < ceiling:
+            risk = _risk_at_counts(
+                costs, minimum_marginal_allocation(costs, floors, limit)
+            )
+            if risk > residual:
+                room = target - risk
+                return None, ceil(common / room) if room > 0 else None
+        budget = minimum_target_risk_budget(
+            costs, floors, residual, feasible_total=limit
+        )
+        local = minimum_marginal_allocation(costs, floors, budget)
+        for i, rows in zip(indices, local, strict=True):
+            counts[i] = rows
+        if budget > sum(floors):
+            reduced = minimum_marginal_allocation(costs, floors, budget - 1)
+            room = target - _risk_at_counts(costs, reduced)
+            if room > 0:
+                changes.append(ceil(common / room))
+    return tuple(counts), min(changes, default=None)
+
+
+def minimum_capped_shared_face_robust_counts(
+    profiles: Sequence[Sequence[Fraction]],
+    floors: Sequence[int],
+    targets: Sequence[Fraction],
+    shared: int,
+    maximum_total: int,
+) -> tuple[int, ...] | None:
+    """Find the least feasible total within a cap for independent private blocks."""
+    _validate_profiles(profiles, floors, targets)
+    if type(shared) is not int or not 0 <= shared < len(floors):
+        raise ValueError("shared must index a face")
+    if type(maximum_total) is not int or maximum_total < 0:
+        raise ValueError("maximum_total must be a nonnegative integer")
+    base, binding = _fold_unary_profiles(profiles, floors, targets)
+    if sum(base) > maximum_total:
+        return None
+
+    lower = base[shared]
+    claimed: set[int] = set()
+    blocks: list[_SharedBlock] = []
+    for profile, target in binding:
+        indices = [i for i, cost in enumerate(profile) if cost and i != shared]
+        if not claimed.isdisjoint(indices):
+            raise ValueError("binding profiles may overlap only at the shared face")
+        claimed.update(indices)
+        costs = tuple(profile[i] for i in indices)
+        local_floors = tuple(base[i] for i in indices)
+        common = profile[shared]
+        if common:
+            lower = max(lower, common // target + 1)
+            blocks.append((indices, costs, local_floors, common, target))
+        else:
+            extra = maximum_total - sum(base)
+            limit = sum(local_floors) + extra
+            balanced = ceil(sum(costs) / target)
+            limit = min(limit, sum(max(floor, balanced) for floor in local_floors))
+            feasible = minimum_marginal_allocation(costs, local_floors, limit)
+            if _risk_at_counts(costs, feasible) > target:
+                return None
+            budget = minimum_target_risk_budget(
+                costs, local_floors, target, feasible_total=limit
+            )
+            for i, rows in zip(
+                indices,
+                minimum_marginal_allocation(costs, local_floors, budget),
+                strict=True,
+            ):
+                base[i] = rows
+
+    best = None
+    other_floors = sum(base) - base[shared]
+    count = lower
+    while count + other_floors <= maximum_total:
+        counts, change = _capped_shared_plateau(
+            base, blocks, shared, count, maximum_total
+        )
+        if counts is not None and sum(counts) <= maximum_total:
+            best, maximum_total = counts, sum(counts) - 1
+        if change is None:
+            break
+        count = change
+    return best

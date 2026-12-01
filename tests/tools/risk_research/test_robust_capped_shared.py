@@ -1,0 +1,63 @@
+"""Check capped shared-face budgets by independent count enumeration."""
+
+from collections import Counter
+from fractions import Fraction
+from itertools import combinations_with_replacement
+from random import Random
+
+from tools.risk_research.robust_capped_shared import (
+    minimum_capped_shared_face_robust_counts,
+)
+
+
+def test_capped_shared_count_jumps_match_small_exhaustive_designs():
+    rng = Random(4812)
+    for _ in range(180):
+        size = 5
+        floors = tuple(rng.randint(1, 3) for _ in range(size))
+        costs = tuple(Fraction(rng.randint(1, 8), 8) for _ in range(6))
+        profiles = (
+            (costs[0], costs[1], costs[2], Fraction(0), Fraction(0)),
+            (costs[3], Fraction(0), Fraction(0), costs[4], costs[5]),
+        )
+        targets = tuple(Fraction(rng.randint(2, 9), 8) for _ in profiles)
+        allowance = rng.randint(0, 6)
+
+        def feasible(counts):
+            return all(
+                sum(cost / n for cost, n in zip(profile, counts, strict=True)) <= target
+                for profile, target in zip(profiles, targets, strict=True)
+            )
+
+        best = None
+        for added in range(allowance + 1):
+            for indices in combinations_with_replacement(range(size), added):
+                extra = Counter(indices)
+                counts = tuple(floor + extra[i] for i, floor in enumerate(floors))
+                if feasible(counts):
+                    best = sum(counts)
+                    break
+            if best is not None:
+                break
+        result = minimum_capped_shared_face_robust_counts(
+            profiles, floors, targets, 0, sum(floors) + allowance
+        )
+        if best is None:
+            assert result is None
+        else:
+            assert result is not None and sum(result) == best and feasible(result)
+
+
+def test_capped_shared_private_target_near_zero_can_jump_before_inversion():
+    shared = Fraction(7, 8)
+    small = Fraction(1, 16)
+    zero = Fraction(0)
+    profiles = ((shared, small, small, zero, zero), (shared, zero, zero, small, small))
+    tau = shared + Fraction(1, 2**8192)
+    assert minimum_capped_shared_face_robust_counts(
+        profiles, (1,) * 5, (tau, tau), 0, 6
+    ) == (2, 1, 1, 1, 1)
+    assert (
+        minimum_capped_shared_face_robust_counts(profiles, (1,) * 5, (tau, tau), 0, 5)
+        is None
+    )

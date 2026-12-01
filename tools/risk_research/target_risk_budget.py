@@ -88,8 +88,13 @@ def minimum_target_risk_budget(
     target: Fraction,
     *,
     max_bits: int = 4096,
+    feasible_total: int | None = None,
 ) -> int:
-    """Return the smallest total whose optimal unrestricted risk meets the target."""
+    """Return the smallest total whose optimal unrestricted risk meets the target.
+
+    A supplied feasible_total must already satisfy the target at its
+    optimal allocation.
+    """
     _validate_budget_floors(floors, 1)
     if len(coefficients) != len(floors) or any(
         not isinstance(cost, Fraction) or cost < 0 for cost in coefficients
@@ -127,4 +132,6 @@ def minimum_target_risk_budget(
     except ArithmeticError:
         equal = ceil(sum(coefficients, Fraction(0)) / target)
         lower, upper = sum(floors), sum(max(floor, equal) for floor in floors)
+    if feasible_total is not None:
+        upper = min(upper, feasible_total)
     return _first_true(lower, upper, meets_integer_target)
