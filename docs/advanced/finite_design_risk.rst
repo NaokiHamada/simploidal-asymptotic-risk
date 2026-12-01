@@ -2962,6 +2962,26 @@ is chosen in each component.
    chart and a bounded score cache.
 
 
+.. prf:remark:: Floor-constrained continuous profiles as trial weights
+
+   For a fixed total and fixed evaluation weights, relaxing counts to
+   real values gives :math:`n_{ji}=\max(p_{ji},h\sqrt{w_j c_{ji}})`
+   with a common level :math:`h` chosen to match the budget. This
+   follows by equating the marginal decreases on faces above their
+   floors and keeping the others at their floors.
+
+   The minimum weighted risk at that budget is concave in the weights
+   because it is an infimum of linear functions. Chart risks at a
+   minimizing continuous design give a supergradient. Thus the risk
+   difference of two charts is a directional supergradient for
+   moving weight between them, allowing an approximate line search
+   inside the weight box. A second search over the continuous budget
+   selects trial weights near the robust target. Project the trial
+   profile onto the exact rational weight intervals and the unit-sum
+   constraint. The fixed-profile integer inverse and the exact
+   worst-case risk test determine whether it certifies an optimum.
+
+
 .. prf:corollary:: Forced evaluation weights from chart risk ranges
    :label: cor-finite-design-chart-score-order-weights
 

@@ -573,13 +573,18 @@ def test_wide_chart_windows_start_threshold_search_without_eager_tables(monkeypa
         score, floors, thresholds, lower, capacities, remaining, target, allowance
     ):
         observed = list(islice(thresholds, 4))
-        assert observed[0] == 0 and observed == sorted(set(observed))
+        assert observed and observed[0] > 0
+        assert observed == sorted(set(observed))
+        assert all(remaining * value <= target for value in observed)
         assert score(0, 0) > score(0, 1) > 0
         assert allowance > 10**8
         raise ThresholdSearchStarted
 
     monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", reject_tables)
     monkeypatch.setattr(robust_box_charts, "_minimum_score_budget", inspect_thresholds)
+    monkeypatch.setattr(
+        robust_box_charts, "relaxed_floor_chart_weights", lambda *args: None
+    )
     n = 10**10
     with pytest.raises(ThresholdSearchStarted):
         minimum_box_chart_counts(
@@ -590,3 +595,31 @@ def test_wide_chart_windows_start_threshold_search_without_eager_tables(monkeypa
             Fraction(1, n),
             10 * n,
         )
+
+
+def test_continuous_floor_weights_certify_a_large_asymmetric_chart_budget(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError(
+            "The rounded weight profile certifies the integer optimum."
+        )
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
+    )
+    n = 10**10
+    costs, floors = ((1, 1),) * 3, ((4 * n, 1), (5 * n, 1), (n, 1))
+    lower, upper = (Fraction(1, 5),) * 3, (Fraction(1, 2),) * 3
+    target = Fraction(1, n)
+    optimum = 155_703_858_327
+    counts = minimum_box_chart_counts(costs, floors, lower, upper, target, 10 * n)
+    assert counts is not None and sum(map(sum, counts)) == optimum
+    scores = sorted(sum(Fraction(1, count) for count in row) for row in counts)
+    assert scores[0] / 5 + 3 * scores[1] / 10 + scores[2] / 2 <= target
+    assert (
+        minimum_box_chart_counts(
+            costs, floors, lower, upper, target, optimum - sum(map(sum, floors)) - 1
+        )
+        is None
+    )

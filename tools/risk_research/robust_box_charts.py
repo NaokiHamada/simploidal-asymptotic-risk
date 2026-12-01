@@ -5,9 +5,10 @@ from collections.abc import Iterator, Sequence
 from fractions import Fraction
 from functools import cache, lru_cache
 from heapq import heapify, heapreplace, merge
-from itertools import accumulate, chain, groupby, pairwise
+from itertools import accumulate, groupby, pairwise
 from math import ceil, isqrt, lcm
 
+from tools.risk_research.chart_floor_relaxation import relaxed_floor_chart_weights
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_box_continuous import continuous_box_saddle_weights
 from tools.risk_research.robust_box_weights import (
@@ -293,6 +294,36 @@ def _minimum_two_class_increments(
     return split_counts(total, best_split(total)[1])
 
 
+def _optimistic_threshold_floor(
+    smallest_scores: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+) -> Fraction:
+    for i in sorted(
+        range(len(smallest_scores)), key=smallest_scores.__getitem__, reverse=True
+    ):
+        remaining -= capacities[i]
+        if remaining <= 0:
+            return smallest_scores[i]
+    raise AssertionError("Residual capacities must cover their remaining mass.")
+
+
+def _optimistic_threshold_risk(
+    smallest: Sequence[Fraction],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    threshold: Fraction,
+) -> Fraction:
+    return remaining * threshold + sum(
+        (
+            a * risk + cap * max(Fraction(0), risk - threshold)
+            for a, cap, risk in zip(lower, capacities, smallest, strict=True)
+        ),
+        Fraction(0),
+    )
+
+
 def _minimum_streamed_chart_thresholds(
     groups: Sequence[Sequence[Fraction]],
     floors: Sequence[Sequence[int]],
@@ -315,11 +346,32 @@ def _minimum_streamed_chart_thresholds(
     def score(chart: int, extra: int) -> Fraction:
         return local_score(chart, min(extra, widths[chart]))
 
+    smallest = [local_score(j, n) for j, n in enumerate(widths)]
+    first_threshold = _optimistic_threshold_floor(smallest, capacities, remaining)
+    last_threshold = target / remaining
+
     def chart_thresholds(chart: int) -> Iterator[Fraction]:
-        return (local_score(chart, k) for k in range(widths[chart], -1, -1))
+        width = widths[chart]
+        first_count = _first_true(
+            0, width + 1, lambda k: local_score(chart, k) <= last_threshold
+        )
+        last_count = (
+            _first_true(
+                first_count,
+                width + 1,
+                lambda k: local_score(chart, k) < first_threshold,
+            )
+            - 1
+        )
+        return (local_score(chart, k) for k in range(last_count, first_count - 1, -1))
 
     merged = merge(*(chart_thresholds(j) for j, cap in enumerate(capacities) if cap))
-    thresholds = (value for value, _ in groupby(chain((Fraction(0),), merged)))
+    thresholds = (
+        value
+        for value, _ in groupby(merged)
+        if _optimistic_threshold_risk(smallest, lower, capacities, remaining, value)
+        <= target
+    )
     return _minimum_score_budget(
         score,
         (0,) * len(floors),
@@ -744,6 +796,52 @@ def minimum_box_chart_counts(
         )
         if incumbent is not None:
             allowance = sum(map(sum, incumbent)) - sum(map(sum, floors)) - 1
+        if allowance < minimum_total:
+            return incumbent
+        reference_floors = sum(map(sum, floors))
+        relaxed = relaxed_floor_chart_weights(
+            groups,
+            floors,
+            lo,
+            hi,
+            selected_weights,
+            goal,
+            reference_floors + minimum_total,
+            reference_floors + allowance,
+        )
+        if relaxed is not None:
+            estimate = _minimum_fixed_chart_counts(
+                groups, floors, relaxed, goal, allowance
+            )
+            if estimate is None:
+                return incumbent
+            minimum_total = max(
+                minimum_total, sum(map(sum, estimate)) - reference_floors
+            )
+            scores = [
+                _chart_risk(group, row)
+                for group, row in zip(groups, estimate, strict=True)
+            ]
+            estimate_risk = _box_risk(scores, lo, capacities, remaining)
+            if estimate_risk <= goal:
+                return estimate
+            if estimate_risk < robust_risk:
+                selected_weights, witness, risks, robust_risk = (
+                    relaxed,
+                    estimate,
+                    scores,
+                    estimate_risk,
+                )
+                improved = _minimum_independent_chart_counts(
+                    groups,
+                    floors,
+                    [estimate_risk / score for score in scores],
+                    goal,
+                    allowance,
+                )
+                if improved is not None:
+                    incumbent = improved
+                    allowance = sum(map(sum, incumbent)) - reference_floors - 1
         if allowance < minimum_total:
             return incumbent
         # The incumbent makes the optimistic score ranges sharper. A chart
