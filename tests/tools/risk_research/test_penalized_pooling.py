@@ -95,6 +95,22 @@ def test_prefix_comparisons_handle_tiny_or_irrational_roots(monkeypatch, scale, 
         assert sum(lengths) < 20 * len(traces)
 
 
+def test_large_close_prefixes_refine_cached_bounds_before_rebuilding_paths(monkeypatch):
+    traces = [(1, Fraction(2 * m * m - 1, 6) ** 2 - Fraction(1, 2**40)) for m in range(2, 322)]
+    lengths = []
+    original = _PenalizedCosts.difference_terms
+
+    def record(self, new, old, column):
+        left, right = original(self, new, old, column)
+        lengths.append(len(left) + len(right))
+        return left, right
+
+    monkeypatch.setattr(_PenalizedCosts, "difference_terms", record)
+    result = penalized_trace_partition(traces, Fraction(1, 3) + Fraction(1, 2**16))
+    assert result == tuple((i, i + 2) for i in range(0, len(traces), 2))
+    assert sum(lengths) < 20 * len(traces)
+
+
 def test_close_unequal_penalties_require_sufficient_precision():
     traces = [(1, Fraction(1)), (1, Fraction(2))]
     penalty = Fraction(1, 32)

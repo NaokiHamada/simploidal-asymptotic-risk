@@ -653,10 +653,12 @@ each prefix cost and resolve strict comparisons. The starting
 precision accounts for the scale of the smallest trace. The search
 keeps exact totals for rational roots and roots in one irrational
 square class along a common predecessor path.
-When bounds still overlap, the search refines them after
-canceling the shared predecessor path. Square-class totals can
-certify exact ties. Unequal costs with overlapping bounds at
-the precision limit raise a precision error.
+For long comparisons it refines cached prefix bounds before
+expanding the roots. When bounds still overlap, the search
+cancels the shared predecessor path and refines the remaining
+terms. Square-class totals can certify exact ties. Unequal costs
+with overlapping bounds at the precision limit raise a precision
+error.
 
 .. prf:proposition:: Exact risk of the first reduction in group count
    :label: prop-risk-first-pooling-loss

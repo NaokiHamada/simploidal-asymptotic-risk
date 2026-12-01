@@ -63,7 +63,7 @@ class _PenalizedCosts:
         self.initial_bits = min(max_bits, 32 + scale_bits)
         self.predecessor = [0] * len(self.counts)
         self.groups = [0] * len(self.counts)
-        self.bounds = {0: (0, 0)}
+        self.bounds: dict[int, dict[int, tuple[int, int]]] = {}
         # Each suffix stores its start, rational total, radical representative, and coefficient.
         self.tails = [(0, Fraction(0), Fraction(1), Fraction(0))] * len(self.counts)
 
@@ -132,7 +132,7 @@ class _PenalizedCosts:
         return new_terms, old_terms
 
     def candidate_bounds(self, row: int, column: int, bits: int) -> tuple[int, int]:
-        records = self.bounds
+        records = self.bounds.setdefault(bits, {0: (0, 0)})
         missing = []
         end = row
         while end not in records:
@@ -151,20 +151,32 @@ class _PenalizedCosts:
         group_difference = self.groups[new] - self.groups[old]
         exact_difference = group_difference * self.penalty
         tie_wins = group_difference > 0 if prefer_more else group_difference < 0
+
+        def prefix_decision(bits: int) -> bool | None:
+            return _compare_enclosures(
+                self.candidate_bounds(new, column, bits),
+                self.candidate_bounds(old, column, bits),
+                exact_difference,
+                bits,
+                tie_wins,
+            )
+
         bits = self.initial_bits
-        decision = _compare_enclosures(
-            self.candidate_bounds(new, column, bits),
-            self.candidate_bounds(old, column, bits),
-            exact_difference,
-            bits,
-            tie_wins,
-        )
+        decision = prefix_decision(bits)
         if decision is not None:
             return decision
 
         sign = self.exact_suffix_sign(new, old, column, exact_difference)
         if sign is not None:
             return sign < 0 or (sign == 0 and tie_wins)
+
+        # Refine long prefix enclosures collectively before inspecting their terms.
+        if self.groups[new] + self.groups[old] > 16:
+            while bits < self.max_bits:
+                bits = min(2 * bits, self.max_bits)
+                decision = prefix_decision(bits)
+                if decision is not None:
+                    return decision
 
         # Refine only the suffixes that survive cancellation of common costs.
         new_terms, old_terms = self.difference_terms(new, old, column)
