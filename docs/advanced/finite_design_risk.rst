@@ -927,6 +927,91 @@ The research function
 ``tools.risk_research.minimum_count_budget.minimum_count_budget``
 evaluates the least budget with integer comparisons throughout.
 
+.. prf:proposition:: A budget above which every total is feasible
+   :label: prop-finite-design-guaranteed-count-budget
+
+   Suppose there are :math:`d\geq2` faces and at least two
+   counts are permitted. Reserve a count for one distinguished
+   face, and allow at most :math:`K-1` distinct counts on the
+   remaining faces. The minimum total over these choices is
+   a budget above which every integer total is feasible with
+   at most :math:`K` counts. This minimum can be computed in
+   :math:`O(U\min(K,U))` arithmetic operations on the
+   :math:`U` sorted floor classes and their multiplicities.
+
+.. prf:proof::
+
+   Give the distinguished face its minimum and order the
+   remaining counts by the floors as in
+   :prf:ref:`prop-finite-design-minimum-count-budget`.
+   If :math:`K>U`, every face can take its floor. Otherwise,
+   removing one face leaves at least :math:`U-1\geq K-1`
+   floor classes, so use exactly :math:`K-1` ordinary
+   intervals. At the resulting budget, adding all further
+   rows to the distinguished face preserves the limit.
+
+   Write :math:`p_1<\cdots<p_U` for the floor classes,
+   :math:`a_i` for their multiplicities and
+   :math:`A_t=\sum_{i=1}^t a_i`. Let :math:`G_k(t)` be the
+   least total for :math:`k` ordinary intervals among the
+   first :math:`t` classes. Let :math:`H_k(t)` be the analogous
+   total with one distinguished face. Set :math:`G_0(0)=0`
+   and :math:`H_0(1)=p_1` if :math:`a_1=1`, with other base
+   states infeasible. The preceding proposition gives
+   :math:`G_k`. For :math:`H_k(t)`, there are three cases.
+
+   The distinguished face can be in the last class
+   :math:`t`. If :math:`a_t=1`, it can stand alone after the
+   ordinary prefix, costing :math:`G_k(t-1)+p_t`. If
+   :math:`a_t>1`, it can share a floor with the last ordinary
+   interval. For an interval containing only class :math:`t`,
+   the cost is :math:`G_{k-1}(t-1)+a_t p_t`. If the interval
+   starts earlier, moving the distinguished face to the
+   first class of that interval cannot raise the cost and
+   leaves the ordinary maximum :math:`p_t` in place. Denote
+   the relevant last-class term by :math:`J_k(t)`.
+
+   If the distinguished face is already in the first
+   :math:`s<t` classes, the last ordinary interval costs
+   :math:`(A_t-A_s)p_t`. If it is inside the last interval
+   but before class :math:`t`, choose it in class
+   :math:`s+1`. The remaining ordinary faces have maximum
+   :math:`p_t`, so the total for this interval and the
+   distinguished face is :math:`(A_t-A_s-1)p_t+p_{s+1}`.
+   Thus
+
+   .. math::
+
+      H_k(t)=\min\left\{
+      J_k(t),\quad
+      A_t p_t+\min_{s<t}\bigl(H_{k-1}(s)-A_s p_t\bigr),\quad
+      (A_t-1)p_t+\min_{s<t-1}\bigl(G_{k-1}(s)+p_{s+1}-A_s p_t\bigr)
+      \right\}.
+
+   Both inner minima are line-envelope sweeps with decreasing
+   slopes :math:`-A_s` and increasing queries :math:`p_t`.
+   Insert the line with :math:`s=t-1` into the first envelope
+   and the line with :math:`s=t-2` into the second, skipping
+   infeasible preceding entries. The same integer hull rule
+   evaluates both sweeps and the ordinary recurrence in
+   linear work per group layer. When :math:`K\leq U`, the
+   guaranteed budget is :math:`H_{K-1}(U)`.
+
+For floors :math:`(1,1,4,4)` with two counts, the least
+feasible budget is 10. The distinguished-face construction
+gives 13, while budget 12 is feasible using
+:math:`(2,2,4,4)`. At budget 11, a count of at least four
+must serve both high-floor faces and cannot serve a third.
+The two remaining counts would be equal, making the total
+even. Thus 11 is infeasible and the
+construction can exceed the least threshold above which
+every total is feasible.
+
+The research function
+``tools.risk_research.minimum_count_budget.guaranteed_count_budget``
+returns the least sufficient budget for the distinguished-face
+construction in :prf:ref:`prop-finite-design-guaranteed-count-budget`.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
