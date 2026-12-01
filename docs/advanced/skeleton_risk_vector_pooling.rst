@@ -238,3 +238,47 @@ Summing the resulting terms preserves the interval, and squaring
 restores the stated bound. This accounts for perturbations of input
 traces. A numerical comparison must also account for arithmetic
 roundoff in the group computation.
+
+Exact ties
+----------
+
+Outward intervals certify strict comparisons. A separate
+square-class test recognizes exact equality when the grouped
+coefficients and benchmark are rational.
+
+.. prf:proposition:: Rational squares of positive radical sums
+   :label: prop-risk-rational-radical-square
+
+   Let :math:`A_1,\ldots,A_n` be the positive rational
+   coefficients of a grouping. The optimum
+   :math:`(\sum_j\sqrt{A_j})^2` is rational exactly when
+   each ratio :math:`A_j/A_1` is a square in
+   :math:`\mathbb Q`. In that case its exact value is
+
+   .. math::
+
+      A_1\left(\sum_j\sqrt{A_j/A_1}\right)^2.
+
+.. prf:proof::
+
+   Let :math:`E` be the splitting field of
+   :math:`\prod_j(x^2-A_j)` over the rationals, and write
+   :math:`S=\sum_j\sqrt{A_j}` for the sum of the positive
+   roots. If :math:`S^2\in\mathbb Q`, every automorphism
+   of :math:`E` sends :math:`S` to :math:`S` or :math:`-S`.
+   Each summand is sent to that summand with a sign.
+   Since all summands are positive, the sum can stay at
+   :math:`S` only when all signs are positive. It can
+   reach :math:`-S` only when all signs are negative.
+   Thus each ratio of a summand to :math:`\sqrt{A_1}` is
+   fixed by every automorphism and belongs to
+   :math:`\mathbb Q`. The converse follows by factoring
+   :math:`\sqrt{A_1}` out of the sum.
+
+The helper
+``tools.risk_research.comparison.rational_radical_square``
+discards zero coefficients and tests the numerator and
+denominator of each reduced ratio by integer square roots.
+For a rational all-at-once benchmark, an irrational optimum
+guarantees that sufficient outward precision will separate
+the two risks. A rational optimum can be compared exactly.

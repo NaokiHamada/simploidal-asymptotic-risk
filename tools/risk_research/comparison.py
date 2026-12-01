@@ -8,6 +8,7 @@ These optional research tools use no numerical or computer-algebra dependency.
 import argparse
 import hashlib
 import math
+from collections.abc import Iterable
 from fractions import Fraction
 from pathlib import Path
 from typing import TypedDict
@@ -132,6 +133,26 @@ def _root_bounds(value: Fraction, bits: int) -> tuple[int, int]:
     lower = math.isqrt(numerator // value.denominator)
     upper = lower if lower * lower * value.denominator == numerator else lower + 1
     return lower, upper
+
+
+def rational_radical_square(values: Iterable[Fraction]) -> Fraction | None:
+    """Return the exact square of a radical sum when it is rational."""
+    terms = tuple(values)
+    if any(not isinstance(value, Fraction) or value < 0 for value in terms):
+        raise ValueError("radicands must be nonnegative Fractions")
+    positive = [value for value in terms if value]
+    if not positive:
+        return Fraction(0)
+    reference = positive[0]
+    total = Fraction(0)
+    for value in positive:
+        ratio = value / reference
+        numerator = math.isqrt(ratio.numerator)
+        denominator = math.isqrt(ratio.denominator)
+        if numerator**2 != ratio.numerator or denominator**2 != ratio.denominator:
+            return None
+        total += Fraction(numerator, denominator)
+    return reference * total**2
 
 
 class RadicalComparison(TypedDict):
