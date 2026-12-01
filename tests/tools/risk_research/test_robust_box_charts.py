@@ -368,3 +368,52 @@ def test_remaining_allowance_can_rule_out_a_box_after_mandatory_rows(monkeypatch
         )
         is None
     )
+
+
+@pytest.mark.parametrize("commensurate", [True, False])
+def test_heterogeneous_charts_use_small_score_windows(monkeypatch, commensurate):
+    from tools.risk_research import robust_box_charts
+
+    prefix = robust_box_charts._chart_risk_prefix
+    widths = []
+
+    def bounded_prefix(costs, floors, allowance):
+        widths.append(allowance)
+        assert allowance < 128
+        return prefix(costs, floors, allowance)
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", bounded_prefix)
+    costs: tuple[tuple[int, ...], ...]
+    if commensurate:
+        costs = ((1,), (1, 1), (1, 1, 1))
+        upper, target, cap, optimum = (
+            (Fraction(3, 4),) * 3,
+            Fraction(10, 10_000_000_001),
+            14_000_000_000,
+            14_000_000_003,
+        )
+    else:
+        costs = ((7, 9), (9, 2), (3, 7))
+        upper, target, cap, optimum = (
+            (Fraction(1, 2),) * 3,
+            Fraction(1, 10**35),
+            200 * 10**35,
+            7052494063053779384899592125454976801,
+        )
+    floors = tuple((1,) * len(group) for group in costs)
+    lower = (0,) * 3
+    result = minimum_box_chart_counts(costs, floors, lower, upper, target, cap)
+    assert result is not None and sum(map(sum, result)) == optimum
+    risks = sorted(
+        sum(Fraction(c, n) for c, n in zip(g, row, strict=True))
+        for g, row in zip(costs, result, strict=True)
+    )
+    assert upper[0] * risks[-1] + (1 - upper[0]) * risks[-2] <= target
+    if commensurate:
+        assert widths
+    assert (
+        minimum_box_chart_counts(
+            costs, floors, lower, upper, target, optimum - sum(map(sum, floors)) - 1
+        )
+        is None
+    )

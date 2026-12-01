@@ -2901,6 +2901,59 @@ is chosen in each component.
    and agrees with :prf:ref:`cor-finite-design-two-chart-convex-splits`.
 
 
+.. prf:proposition:: Chart budget windows from a fixed evaluation profile
+   :label: prop-finite-design-chart-budget-windows
+
+   Let :math:`q_j(k)` be the minimum risk of chart :math:`j` with
+   :math:`k` extra rows above its fitting floors. For one admissible
+   weight vector :math:`w`, let :math:`b_j` be its optimal chart
+   subtotals at total :math:`B=\sum_j b_j`. Write
+   :math:`S=\sum_j w_j q_j(b_j)`. Let :math:`\lambda` be the largest next
+   weighted marginal decrease. The greedy characterization implies that
+   every selected marginal is at least :math:`\lambda` and every
+   unselected marginal is at most :math:`\lambda`. Consequently each
+   sequence
+
+   .. math::
+
+      E_j(k)=w_j[q_j(k)-q_j(b_j)]+\lambda(k-b_j)
+
+   is nonnegative, discretely convex, and minimized at :math:`b_j`.
+   A feasible robust design of total at most :math:`C` must satisfy
+
+   .. math::
+
+      \sum_j E_j(k_j)
+      \le \tau-S+\lambda(C-B)=:\Delta.
+
+   Indeed the weighted risk at that design is at most :math:`\tau`,
+   and its total does not exceed :math:`C`. A negative :math:`\Delta`
+   proves infeasibility. Otherwise bisection of :math:`E_j(k)\le\Delta`
+   bounds the possible subtotal of each chart.
+
+   The same supporting inequality gives weighted risk at least
+   :math:`\tau-\Delta`. If
+   :math:`(1-\alpha)w+\alpha e_j` is admissible for some
+   :math:`0<\alpha\le1`, its constraint implies
+
+   .. math::
+
+      q_j(k_j)\le \tau+\frac{1-\alpha}{\alpha}\Delta.
+
+   Inverting this chart target may further raise the necessary subtotal.
+   These bounds only use admissible rational profiles and do not depend
+   on the accuracy of an approximation used to select :math:`w`.
+
+   To obtain a feasible upper budget, let :math:`Q` be the worst risk of
+   a tentative design with positive chart risks :math:`s_j`. When
+   :math:`Q>\tau`, independently attain chart risks at most
+   :math:`s_j\tau/Q`. The resulting design is feasible by monotonicity
+   and homogeneity of the maximum over weights. If it fits the row cap,
+   search for an improvement below its budget. Local score tables need
+   only cover the remaining subtotal intervals. The bounds can still
+   leave a wide search when the fixed evaluation profile is weak.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 
