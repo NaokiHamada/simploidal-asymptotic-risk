@@ -671,5 +671,19 @@ def test_cached_scores_use_the_batched_chart_budget_solver(monkeypatch):
         Fraction(1, 101),
     )
     solve = robust_box_charts._minimum_at_chart_thresholds
-    assert solve(*args, 400) == (100, 100, 100)
-    assert solve(*args, 299) is None
+    rank = robust_box_charts._minimum_chart_threshold_by_prefixes
+    matched = False
+
+    def stop_at_certificate(*args):
+        nonlocal matched
+        assert not matched, "The fixed profile already certifies the feasible total."
+        counts = rank(*args)
+        matched = counts is not None and sum(counts) == 300
+        return counts
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_chart_threshold_by_prefixes", stop_at_certificate
+    )
+    assert solve(*args, 400, minimum_total=300) == (100, 100, 100)
+    assert matched
+    assert solve(*args, 299, minimum_total=300) is None

@@ -399,6 +399,8 @@ def _search_chart_thresholds(
     remaining: Fraction,
     target: Fraction,
     allowance: int,
+    *,
+    minimum_total: int = 0,
 ) -> tuple[int, ...] | None:
     smallest = [score(i, width) for i, width in enumerate(widths)]
     first = _optimistic_threshold_floor(smallest, capacities, remaining)
@@ -412,7 +414,7 @@ def _search_chart_thresholds(
         )
         <= target
     )
-    if allowance < 128:
+    if allowance < 128 and not minimum_total:
         return _minimum_score_budget(
             score,
             (0,) * len(widths),
@@ -431,8 +433,8 @@ def _search_chart_thresholds(
         if counts is not None:
             best = counts
             allowance = sum(counts) - 1
-            if allowance < 0:
-                break
+            if allowance < minimum_total:
+                return best
     return best
 
 
@@ -445,6 +447,8 @@ def _minimum_streamed_chart_thresholds(
     remaining: Fraction,
     target: Fraction,
     allowance: int,
+    *,
+    minimum_total: int = 0,
 ) -> tuple[int, ...] | None:
     totals = [sum(plan) for plan in floors]
 
@@ -480,7 +484,15 @@ def _minimum_streamed_chart_thresholds(
     merged = merge(*(chart_thresholds(j) for j, cap in enumerate(capacities) if cap))
     thresholds = (value for value, _ in groupby(merged))
     return _search_chart_thresholds(
-        score, widths, thresholds, lower, capacities, remaining, target, allowance
+        score,
+        widths,
+        thresholds,
+        lower,
+        capacities,
+        remaining,
+        target,
+        allowance,
+        minimum_total=minimum_total,
     )
 
 
@@ -493,7 +505,11 @@ def _minimum_at_chart_thresholds(
     remaining: Fraction,
     target: Fraction,
     allowance: int,
+    *,
+    minimum_total: int = 0,
 ) -> tuple[int, ...] | None:
+    if minimum_total > allowance:
+        return None
     widths = [min(width, allowance) for width in widths]
     if sum(widths) + len(widths) > _CHART_SCORE_TABLE_LIMIT:
         return _minimum_streamed_chart_thresholds(
@@ -505,6 +521,7 @@ def _minimum_at_chart_thresholds(
             remaining,
             target,
             allowance,
+            minimum_total=minimum_total,
         )
     rows = [
         _chart_risk_prefix(group, minima, width)
@@ -528,6 +545,7 @@ def _minimum_at_chart_thresholds(
         remaining,
         target,
         allowance,
+        minimum_total=minimum_total,
     )
 
 
@@ -984,6 +1002,7 @@ def minimum_box_chart_counts(
             remaining,
             goal,
             allowance - sum(first),
+            minimum_total=max(0, minimum_total - sum(first)),
         )
         return (
             incumbent
@@ -991,6 +1010,8 @@ def minimum_box_chart_counts(
             else realize([a + b for a, b in zip(first, extra, strict=True)])
         )
     for limit in _allowance_limits(allowance):
+        if limit < minimum_total:
+            continue
         increments = _minimum_at_chart_thresholds(
             groups,
             floors,
@@ -1000,6 +1021,7 @@ def minimum_box_chart_counts(
             remaining,
             goal,
             limit,
+            minimum_total=minimum_total,
         )
         if increments is not None:
             return realize(increments)
