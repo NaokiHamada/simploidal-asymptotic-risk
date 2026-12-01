@@ -726,6 +726,84 @@ formulas above concern fixed assignments and independent observations.
 Shared observations across faces and data-dependent membership introduce
 additional covariance and selection terms.
 
+.. prf:theorem:: Generic proper-control identifiability for a curve
+   :label: thm-finite-design-curve-point-cloud-rank
+
+   Fix a degree :math:`D\geq2` Bézier curve with its two endpoint
+   controls held fixed in the local fit. Put :math:`p=D-1`. Assume
+   that its affine control span has dimension :math:`r` and that it
+   is immersive at :math:`n` distinct interior reference coordinates.
+   For full column rank of the projected proper-control design
+   :math:`\mathcal A` it is necessary that
+
+   .. math::
+      :label: finite-design-curve-point-cloud-rank
+
+      n(r-1)\geq rp.
+
+   For any fixed affine :math:`r`-plane with :math:`2\leq r\leq D`
+   and any fixed distinct interior coordinates, the inequality
+   is sufficient for generic curves in that plane. Here generic
+   means outside a proper algebraic subset of the coefficient space
+   in the plane. If :math:`r=1`, the projected design never has full
+   column rank. These conclusions apply in any ambient dimension
+   containing the plane.
+
+.. prf:proof::
+
+   The derivative lies in the direction space of the affine plane.
+   The normal rows within the plane therefore number :math:`n(r-1)`
+   for :math:`rp` proper-control components. Control displacements
+   orthogonal to the plane use the ordinary scalar design and cannot
+   resolve a deficit within the plane. This gives necessity.
+
+   Within the plane, divide a proper-control displacement by
+   :math:`t(1-t)` to write it as a vector polynomial :math:`h`
+   with component degrees at most :math:`p-1`. Its normal projection
+   is zero at all observations exactly when :math:`h(t_i)` is
+   collinear with the reference derivative at each :math:`t_i`.
+
+   When the inequality holds, put :math:`b=n-p`.
+   Since :math:`(r-1)b\geq p` and :math:`r-1\leq p`, choose
+   :math:`0=a_0<a_1<\cdots<a_{r-1}=p` with consecutive
+   differences at most :math:`b`. Use the curve whose derivative
+   in coordinates of the plane is :math:`(1,t^{a_1},\ldots,t^{a_{r-1}})`.
+   It is immersive and has degree :math:`D` and affine span
+   dimension :math:`r`. Collinearity gives
+   :math:`h_j(t_i)=t_i^{a_j}h_0(t_i)`. For :math:`j=1` the
+   difference polynomial has degree at most
+   :math:`p-1+b=n-1`, hence it vanishes identically.
+   This implies :math:`\deg h_0\leq p-1-a_1` unless :math:`h_0=0`.
+   At each subsequent step the previous degree bound and
+   :math:`a_j-a_{j-1}\leq b` again give degree at most
+   :math:`n-1` for the difference. The last step forces
+   :math:`h_0=0` since :math:`a_{r-1}=p`. Therefore all
+   :math:`h_j` vanish. Exterior displacements also vanish since
+   each scalar component has :math:`n\geq p` distinct zeros.
+
+   For general coefficients, the joint Jacobian from proper-control
+   increments and coordinate increments to the observation residuals
+   has entries polynomial in the curve coefficients at the fixed
+   coordinates. By the argument of
+   :prf:ref:`thm-finite-design-point-cloud-risk`, full column rank
+   of this joint Jacobian gives immersion and full projected proper
+   rank. Conversely, these two properties imply full joint rank.
+   The constructed curve has full joint rank, so at least one
+   maximal minor is a nonzero polynomial. Failure is contained in
+   its zero set, which proves the generic statement.
+
+For example, cubic curves in an affine plane need four distinct interior
+rows for generically identifiable proper controls. With affine span
+dimension three, they need three. In the planar case, the exact rank
+condition holds for every choice of at least :math:`2p` distinct
+interior coordinates if the two derivative components are coprime
+polynomials and at least one has degree :math:`p`. Indeed the degree
+of the cross product of the derivative and :math:`h` is at most
+:math:`2p-1`, so vanishing at the observations implies the polynomial
+identity. Coprimality then makes :math:`h` a polynomial multiple
+of the derivative, and its lower degree forces zero.
+
+
 .. prf:theorem:: Anisotropic small-noise risk of inductive point-cloud fits
    :label: thm-finite-design-anisotropic-point-cloud-risk
 
@@ -788,6 +866,50 @@ is :math:`113/18`. The scalar response weights from the two endpoints
 and two interior observations are
 :math:`(-1/6,-1/6,2/3,2/3)`. The complement adds :math:`9\cdot17/18`,
 giving coefficient :math:`133/9`.
+
+.. prf:theorem:: Shared observation noise in a fixed point-cloud skeleton
+   :label: thm-finite-design-point-cloud-shared-noise
+
+   Keep the fixed face assignments, reference coordinates, and regular
+   local fits of :prf:ref:`thm-finite-design-point-cloud-risk`. Assign
+   each observation occurrence :math:`(s,i)` a fixed group
+   :math:`g(s,i)`. Let its error be :math:`H\xi_{g(s,i)}` for a common
+   real factor :math:`H`. The group variables :math:`\xi_g` are
+   independent, bounded, mean zero, and have identity covariance.
+   For group :math:`g` let :math:`B_{sg}` be the matrix with row
+   blocks :math:`Q_{si}^{\top} H\,\mathbf 1_{\{g(s,i)=g\}}`.
+   The coefficient of :math:`\tau^2` in the mean squared normal
+   displacement is
+
+   .. math::
+      :label: finite-design-shared-point-cloud-risk
+
+      \frac{1}{m}\sum_g\left\|
+        V\sum_s\mathcal E_s\mathcal A_s^+ B_{sg}
+      \right\|_F^2.
+
+.. prf:proof::
+
+   The local derivative is deterministic in the vector of errors.
+   Its derivation and uniform remainder in
+   :prf:ref:`thm-finite-design-point-cloud-risk` hold with bounded
+   dependent errors. Since
+   :math:`z_s=\sum_g B_{sg}\xi_g`, collect the evaluation derivative
+   by independent group. The derivative for each group uses the
+   sum of its response matrices, whose squared Frobenius norm is
+   its contribution by identity covariance. Independence eliminates
+   the cross terms between distinct groups.
+
+If the same measured row occurs on multiple faces, the common-error
+model for its occurrences applies when their noiseless reference
+values agree and the fixed assignments meet the theorem's regularity
+conditions. The formula also covers distinct rows sharing a common
+measurement error. When a group is shared by every observation,
+its error translates the whole local fit. The coefficient is then the
+average squared norm of the covariance factor projected into the
+evaluation normal spaces. In the rank-one quadratic example above
+this gives :math:`13`. Sharing only the left endpoint's error with
+the first interior observation gives :math:`116/9`.
 
 The corresponding library changes are
 `conditional risk <https://github.com/opthub-org/pytorch-bsf/pull/747>`__,
