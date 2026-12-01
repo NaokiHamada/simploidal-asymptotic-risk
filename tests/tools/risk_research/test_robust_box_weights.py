@@ -133,3 +133,18 @@ def test_identical_box_intervals_use_the_closed_form_for_large_budgets():
         minimum_box_weight_counts(costs, floors, lower, upper, threshold, allowance - 1)
         is None
     )
+
+
+def test_box_budget_projects_away_faces_with_zero_risk_or_zero_weight():
+    scale = 10**100
+    costs, floors = [2 * scale, 0, scale**2], [1, 1, 8]
+    lower, upper = [0, 0, 0], [Fraction(1, 2), Fraction(1), Fraction(0)]
+    assert minimum_box_weight_counts(costs, floors, lower, upper, 1, scale - 1) == (
+        scale,
+        1,
+        8,
+    )
+    assert minimum_box_weight_counts(costs, floors, lower, upper, 1, scale - 2) is None
+    assert minimum_box_weight_counts(
+        [1, 0, 1], [1, 1, 1], [0, 1, 0], [1, 1, 1], 0, 0
+    ) == (1, 1, 1)

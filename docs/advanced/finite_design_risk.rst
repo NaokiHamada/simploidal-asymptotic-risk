@@ -2316,6 +2316,20 @@ Robust targets across evaluation profiles
    allowance attains its worst-case expression at a tested threshold, so
    the search there reaches the target at a total no larger.
 
+   A zero-cost point can stay at its floor, as can a point with
+   upper weight zero. Let :math:`P` be the remaining points.
+   Their largest feasible total weight is
+   :math:`M=\min(\sum_{i\in P}u_i,1-\sum_{i\notin P}\ell_i)`.
+   Any feasible weight vector on :math:`P` with total below
+   :math:`M` can be raised coordinatewise to total :math:`M`;
+   the eliminated points can take the residual mass. Since the
+   point scores are nonnegative, this can only increase the risk.
+   If :math:`M=0`, the floors have zero risk. Otherwise divide
+   the remaining weights and their bounds by :math:`M`, cap the
+   resulting upper bounds at one, and multiply their risk
+   coefficients by :math:`M`. The resulting problem uses the same
+   extra-row allowance on :math:`P`.
+
 For equal caps :math:`u_i=1/k` and zero lower bounds, the worst case
 is the mean of the :math:`k` largest point scores. The threshold
 representation then has the form of the

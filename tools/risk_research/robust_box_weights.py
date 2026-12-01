@@ -147,6 +147,29 @@ def minimum_box_weight_counts(
         return tuple(floors)
     if not goal or not allowance:
         return None
+    active = [
+        i
+        for i, (cost, cap) in enumerate(zip(costs, maximum, strict=True))
+        if cost and cap
+    ]
+    if len(active) < len(floors):
+        mass = min(
+            sum(maximum[i] for i in active), remaining + sum(minimum[i] for i in active)
+        )
+        local = minimum_box_weight_counts(
+            [costs[i] * mass for i in active],
+            [floors[i] for i in active],
+            [minimum[i] / mass for i in active],
+            [min(Fraction(1), maximum[i] / mass) for i in active],
+            goal,
+            allowance,
+        )
+        if local is None:
+            return None
+        counts = list(floors)
+        for i, count in zip(active, local, strict=True):
+            counts[i] = count
+        return tuple(counts)
     if not remaining or sum(maximum) == 1:
         fixed = minimum if not remaining else maximum
         return _minimum_fixed_box_counts(costs, floors, fixed, goal, allowance)
@@ -166,9 +189,8 @@ def minimum_box_weight_counts(
     ):
         direct = _symmetric_counts(size, costs[0], minimum[0], maximum[0], goal)
         return direct if sum(direct) - sum(floors) <= allowance else None
-    active = [i for i, cap in enumerate(maximum) if cap]
-    uniform_count = ceil(max(costs[i] for i in active) / goal)
-    allowance = min(allowance, sum(max(0, uniform_count - floors[i]) for i in active))
+    uniform_count = ceil(max(costs) / goal)
+    allowance = min(allowance, sum(max(0, uniform_count - floor) for floor in floors))
     limit = 1
     while True:
         thresholds = {Fraction(0)}
