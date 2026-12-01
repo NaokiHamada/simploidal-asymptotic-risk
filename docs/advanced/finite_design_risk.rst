@@ -799,10 +799,10 @@ implements the recurrence and reconstructs an exact optimal allocation.
    At budget :math:`N`, put :math:`B=N-\sum_i p_i\geq0`. With
    a limit of :math:`K` distinct integer counts, the minimum
    risk or infeasibility can be determined in
-   :math:`O(d(K+1)(B+1)^2 2^{B+1})` arithmetic, comparison
+   :math:`O(d(K+1)(B+1)^2 e^{2\sqrt B})` arithmetic, comparison
    and dictionary operations after sorting :math:`d` faces
-   by their minima. In particular the exponential factor
-   depends on the rows above the minima.
+   by their minima. The resulting bound is subexponential
+   in the rows above the minima.
 
 .. prf:proof::
 
@@ -834,11 +834,33 @@ implements the recurrence and reconstructs an exact optimal allocation.
    :math:`b=B` is a feasible allocation. Future choices
    depend only on the state because the identities of the
    retired counts cannot affect reuse. Keeping the lowest
-   risk at each state therefore yields the minimum. There
-   are at most :math:`(B+1)(K+1)2^{B+1}` states per face,
-   each with at most :math:`B+1` choices. Two consecutive
-   layers suffice for the costs, and winning transitions
-   recover an allocation.
+   risk at each state therefore yields the minimum.
+
+   At spent excess :math:`b`, the sum of all positive
+   offsets represented by :math:`M` is at most :math:`b`.
+   Choose one earlier face for each distinct count still in
+   the mask. Its excess is at least the corresponding offset
+   because its floor is at most :math:`p_i`. The selected
+   faces are distinct. Thus the positive offsets form a set
+   of distinct positive integers with sum at most :math:`b`.
+
+   For :math:`b>0`, put :math:`t=1/\sqrt b`. The number of
+   such sets is at most
+
+   .. math::
+
+      e^{tb}\prod_{j\geq1}(1+e^{-tj})
+      \leq \exp\!\left(tb+\frac1{e^t-1}\right)
+      \leq e^{2\sqrt b}.
+
+   The product counts sets weighted by the exponential of
+   their sum. Bit zero adds at most a factor of two, and
+   the same bound holds at :math:`b=0` with only bit zero
+   permitted. Summing over :math:`b` and :math:`g` gives
+   :math:`O((K+1)(B+1)e^{2\sqrt B})` states per face, each
+   with at most :math:`B+1` choices. Two consecutive layers
+   suffice for the costs, and winning transitions recover
+   an allocation.
 
 The research function
 ``tools.risk_research.arbitrary_finite_counts.minimum_arbitrary_count_allocation``

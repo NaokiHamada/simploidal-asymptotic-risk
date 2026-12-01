@@ -22,7 +22,7 @@ def minimum_arbitrary_count_allocation(
 
     Coefficients must be nonnegative Fractions and the minima positive integers.
     Return None if no allocation meets both the budget and the group limit.
-    The number of states can grow exponentially in the budget above the minima.
+    The state bound depends on the number of rows above the minima.
     """
     size = len(minima)
     if not size or len(coefficients) != size:
