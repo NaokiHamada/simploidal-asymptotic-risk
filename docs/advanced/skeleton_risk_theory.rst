@@ -712,6 +712,9 @@ it does not change the face-by-face fitting rule.
    control counts. Thus the ratio of the shape-optimal risk to the
    all-at-once risk is the product of the corresponding simplex ratios.
 
+:prf:ref:`thm-risk-repeated-product-dimension` studies the effect of
+pooling by total dimension when a fixed group of factors is repeated.
+
 .. prf:corollary:: Closed forms on products
    :label: cor-skeleton-product-closed-forms
 
