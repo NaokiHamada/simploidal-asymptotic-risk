@@ -394,7 +394,6 @@ def minimum_box_chart_counts(
     allowance -= sum(map(sum, mandatory)) - sum(map(sum, floors))
     if not allowance:
         return None
-    classes = _two_chart_classes(groups, floors, lo, hi)
     floors = mandatory
     uniform = Fraction(1, len(groups))
     fill = remaining / sum(capacities)
@@ -420,11 +419,21 @@ def minimum_box_chart_counts(
         ]
         if _box_risk(witness_risks, lo, capacities, remaining) <= goal:
             return witness
+    classes = _two_chart_classes(groups, floors, lo, hi)
     if classes is not None:
         split = _minimum_two_class_increments(
             groups, floors, lo, hi, goal, allowance, minimum_total, classes
         )
         return realize(split) if split is not None else None
+    template = sorted(zip(groups[0], floors[0], strict=True))
+    if lo.count(lo[0]) == hi.count(hi[0]) == len(groups) and all(
+        sorted(zip(costs, minima, strict=True)) == template
+        for costs, minima in zip(groups, floors, strict=True)
+    ):
+        increments = _minimum_symmetric_chart_increments(
+            groups[0], floors[0], len(groups), lo[0], hi[0], goal, allowance
+        )
+        return realize(increments) if increments is not None else None
     for limit in _allowance_limits(allowance):
         scores = [
             _chart_risk_prefix(group, minima, limit)
