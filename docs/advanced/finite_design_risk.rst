@@ -2734,8 +2734,9 @@ chart's coefficients by its fixed weight and solve one ordinary
 target budget problem across the disjoint faces. If all lower bounds
 are zero and the upper bounds are zero or one, the adversary can
 concentrate its entire mass on any allowed chart. Each allowed
-chart must meet the target independently, so the minimum total is
-the sum of its local minimum budgets and the excluded chart floors. Charts with
+chart must meet the target independently. The minimum total sums
+their local minima, the floors of excluded charts, and the floors
+of any fitting faces outside all chart blocks. Charts with
 zero upper weight always stay at their floors. If each retained chart
 has a single face with positive risk coefficient, this reduces to the
 point-budget problem from
