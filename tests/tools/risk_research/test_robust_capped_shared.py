@@ -287,3 +287,26 @@ def test_one_binding_profile_uses_the_direct_capped_budget_inverse(monkeypatch):
         (profile,), (1, 1, 1), (target,), 0, cap + 1
     )
     assert counts is not None and sum(counts) == cap + 1
+
+
+def test_weighted_residues_certify_unequal_private_budgets(monkeypatch):
+    from tools.risk_research import robust_capped_shared
+
+    s = 10**35
+    target = 1 / (s - Fraction(1, 64))
+    first_share = Fraction(1, 4) + Fraction(1, 16 * s)
+    zero = Fraction(0)
+    profiles = ((Fraction(1), first_share, zero), (Fraction(1), zero, 1 - first_share))
+
+    def unexpected_plateau(*args, **kwargs):
+        raise AssertionError("The quarter and three-quarter shares certify this cap.")
+
+    monkeypatch.setattr(
+        robust_capped_shared, "_capped_shared_plateau", unexpected_plateau
+    )
+    assert (
+        minimum_capped_shared_face_robust_counts(
+            profiles, (1, 1, 1), (target, target), 0, 4 * s
+        )
+        is None
+    )

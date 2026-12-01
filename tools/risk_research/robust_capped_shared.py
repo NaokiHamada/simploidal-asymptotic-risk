@@ -3,7 +3,7 @@
 from collections import Counter
 from collections.abc import Callable, Sequence
 from fractions import Fraction
-from math import ceil
+from math import ceil, lcm
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_dual_budget import (
@@ -118,30 +118,39 @@ def _shared_count_relaxed_window(
     return first, center, last, certificate
 
 
-def _minimum_private_offset(
-    block: _SharedBlock, first: int, last: int, available: int, size: int, bits: int
-) -> int:
+def _private_rows_bound(block: _SharedBlock, bits: int) -> Callable[[int], Fraction]:
     _, costs, floors, common, target = block
     bound = _PrivateBudgetLowerBound(costs, floors, bits)
     floor_total = sum(floors)
 
+    def required(count: int) -> Fraction:
+        return floor_total + bound.extra(target - common / count)
+
+    return required
+
+
+def _minimum_private_offset(
+    required: Callable[[int], Fraction],
+    first: int,
+    last: int,
+    available: int,
+    period: int,
+    share: int,
+) -> int:
     def offset(count: int) -> Fraction:
-        need = floor_total + bound.extra(target - common / count)
-        return size * need - (available - count)
+        return period * required(count) - share * (available - count)
 
     center = _first_true(first, last, lambda count: offset(count + 1) >= offset(count))
     return ceil(offset(center))
 
 
-def _shared_count_residues(
-    blocks: Sequence[_SharedBlock], first: int, last: int, available: int, bits: int
-) -> tuple[int, frozenset[int]]:
-    size = len(blocks)
-    if size < 2:
-        return 1, frozenset({0})
+def _uniform_shared_residues(
+    bounds: Sequence[Callable[[int], Fraction]], first: int, last: int, available: int
+) -> frozenset[int]:
+    size = len(bounds)
     offsets = [
-        _minimum_private_offset(block, first, last, available, size, bits)
-        for block in blocks
+        _minimum_private_offset(bound, first, last, available, size, 1)
+        for bound in bounds
     ]
     residues = Counter(offset % size for offset in offsets)
     total = sum(offset + (-offset) % size for offset in offsets)
@@ -153,7 +162,55 @@ def _shared_count_residues(
         # Increasing the residue raises every rounded offset by one, except
         # those that wrap down by a full period.
         total += size * (1 - residues[(residue + 1) % size])
-    return size, frozenset(allowed)
+    return frozenset(allowed)
+
+
+def _weighted_shared_residues(
+    bounds: Sequence[Callable[[int], Fraction]],
+    first: int,
+    last: int,
+    available: int,
+    period: int,
+    shares: Sequence[int],
+) -> frozenset[int]:
+    offsets = [
+        _minimum_private_offset(bound, first, last, available, period, share)
+        for bound, share in zip(bounds, shares, strict=True)
+    ]
+    return frozenset(
+        count
+        for count in range(period)
+        if first + (count - first) % period <= last
+        and sum(
+            offset + (share * (count - available) - offset) % period
+            for offset, share in zip(offsets, shares, strict=True)
+        )
+        <= 0
+    )
+
+
+def _shared_count_residues(
+    blocks: Sequence[_SharedBlock], first: int, last: int, available: int, bits: int
+) -> tuple[int, frozenset[int]]:
+    size = len(blocks)
+    bounds = [_private_rows_bound(block, bits) for block in blocks]
+    uniform = _uniform_shared_residues(bounds, first, last, available)
+    if not uniform or last - first < 64 or size > 8:
+        return size, uniform
+
+    estimates = [bound((first + last) // 2) for bound in bounds]
+    total = sum(estimates, Fraction(0))
+    fractions = [(estimate / total).limit_denominator(64) for estimate in estimates]
+    period = lcm(*(fraction.denominator for fraction in fractions))
+    if not 1 < period <= 256 or sum(fractions) != 1:
+        return size, uniform
+    shares = [int(fraction * period) for fraction in fractions]
+    if period == size and all(share == 1 for share in shares):
+        return size, uniform
+    weighted = _weighted_shared_residues(bounds, first, last, available, period, shares)
+    if len(weighted) * size < len(uniform) * period:
+        return period, weighted
+    return size, uniform
 
 
 def _next_allowed_shared_count(

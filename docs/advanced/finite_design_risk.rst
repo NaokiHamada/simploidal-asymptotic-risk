@@ -3178,8 +3178,10 @@ the assumptions of any one solver.
    profiles, suppose the remaining binding profiles share only
    one fitted face. Let its count be :math:`x` and let
    :math:`P` be the sum of all other floors. For a total cap
-   :math:`B`, every private block can use at most its floor
-   total plus :math:`B-x-P` rows above those floors.
+   :math:`B`, the floors rule out every count with
+   :math:`x+P>B`. For :math:`x+P\leq B`, each private block can
+   use at most its floor total plus :math:`B-x-P` rows above
+   those floors.
 
    For profile :math:`j`, denote the least private risk at
    that maximum private budget by :math:`q_j`. Let
@@ -3242,17 +3244,19 @@ the assumptions of any one solver.
    use :math:`f_j(x)=\max(p_j,c_j/(\tau_j-a_j/x))`.
    Any unused rows can be added to the private faces. At fixed
    :math:`x`, the private block totals can therefore be required to sum
-   to :math:`B-x`. The integers
-   :math:`z_j=d n_j-(B-x)` must sum to zero, be congruent to
-   :math:`x-B` modulo :math:`d`, and be at least
-   :math:`d f_j(x)-(B-x)`.
+   to :math:`B-x`. Choose nonnegative integers :math:`h_j` with
+   sum :math:`D>0`. The integers :math:`z_j=D n_j-h_j(B-x)`
+   must sum to zero, be congruent to :math:`h_j(x-B)` modulo
+   :math:`D`, and be at least :math:`D f_j(x)-h_j(B-x)`.
    Minimize each of these convex lower bounds over the current
    shared-count interval and round up. For each residue class of
    :math:`x`, round each lower bound further to the required
    congruence class of :math:`z_j`. A positive sum rules out that
    entire class. When an incumbent lowers the cap, recompute the
-   bound on the narrower interval. For two blocks this
-   is a parity check.
+   bound on the narrower interval. Equal shares use :math:`D=d`
+   and :math:`h_j=1`. When the blocks have unequal budget demands,
+   shares close to their relative relaxed row totals can tighten
+   this certificate.
 
 
 Interior interpolation and replication
