@@ -2943,6 +2943,11 @@ is chosen in each component.
    Inverting this chart target may further raise the necessary subtotal.
    These bounds only use admissible rational profiles and do not depend
    on the accuracy of an approximation used to select :math:`w`.
+   With binding floors, first invert the target separately on each chart.
+   The reciprocal of each chart's largest local rate
+   :math:`c_{ji}/n_{ji}^2` gives a floor-sensitive scale for clipping
+   the candidate weights. The resulting profile is tested with exact
+   integer counts and the worst-case risk.
 
    To obtain a feasible upper budget, let :math:`Q` be the worst risk of
    a tentative design with positive chart risks :math:`s_j`. When

@@ -60,6 +60,26 @@ def _maximizing_chart_weights(
     return tuple(weights)
 
 
+def _floor_sensitive_chart_weights(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    goal: Fraction,
+    allowance: int,
+) -> tuple[Fraction, ...] | None:
+    scales = []
+    for costs, minima in zip(groups, floors, strict=True):
+        counts = _minimum_fixed_cost_counts(costs, minima, goal, allowance)
+        if counts is None:
+            return None
+        next_rate = max(
+            cost / count**2 for cost, count in zip(costs, counts, strict=True)
+        )
+        scales.append(1 / next_rate)
+    return continuous_box_saddle_weights(scales, lower, upper)
+
+
 def _chart_risk(costs: Sequence[Fraction], counts: Sequence[int]) -> Fraction:
     return sum(
         (cost / count for cost, count in zip(costs, counts, strict=True)), Fraction(0)
@@ -604,9 +624,14 @@ def minimum_box_chart_counts(
         assert reference is not None
         selected_weights, witness, risks, robust_risk = reference
         worst_weights = _maximizing_chart_weights(risks, lo, capacities, remaining)
-        if worst_weights not in (scaled_weights, witness_weights):
+        floor_weights = _floor_sensitive_chart_weights(
+            groups, floors, lo, hi, goal, allowance
+        )
+        for trial in dict.fromkeys((worst_weights, floor_weights)):
+            if trial is None or trial in (scaled_weights, witness_weights):
+                continue
             focused = _minimum_fixed_chart_counts(
-                groups, floors, worst_weights, goal, allowance
+                groups, floors, trial, goal, allowance
             )
             if focused is None:
                 return None
@@ -622,7 +647,7 @@ def minimum_box_chart_counts(
             )
             if focused_risk < robust_risk:
                 selected_weights, witness, risks, robust_risk = (
-                    worst_weights,
+                    trial,
                     focused,
                     focused_risks,
                     focused_risk,

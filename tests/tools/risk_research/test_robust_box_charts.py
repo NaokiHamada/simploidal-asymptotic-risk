@@ -438,3 +438,26 @@ def test_worst_fixed_witness_weights_respect_large_existing_floors(monkeypatch):
         minimum_box_chart_counts(costs, floors, lower, upper, target, 18 * n - 5)
         is None
     )
+
+
+def test_floor_sensitive_chart_marginals_certify_heterogeneous_floors(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError("Floor-sensitive chart rates give an exact certificate.")
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**8
+    costs, floors = ((1, 1),) * 3, ((3 * n, 1), (1, 1), (5 * n, 1))
+    lower, upper = (0,) * 3, (Fraction(3, 4),) * 3
+    target = Fraction(1, n)
+    optimum = 1_475_000_000
+    counts = minimum_box_chart_counts(costs, floors, lower, upper, target, 10 * n)
+    assert counts == ((3 * n, 3 * n // 2), (2 * n, 2 * n), (5 * n, 5 * n // 4))
+    assert sum(map(sum, counts)) == optimum
+    assert (
+        minimum_box_chart_counts(
+            costs, floors, lower, upper, target, optimum - sum(map(sum, floors)) - 1
+        )
+        is None
+    )
