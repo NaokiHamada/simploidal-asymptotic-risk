@@ -220,6 +220,50 @@ cubic simplices, it certifies that all-at-once fitting wins under
 total-dimension allocation and that skeleton fitting wins when
 the two face dimensions are tracked separately by factor type.
 
+.. prf:proposition:: A coefficient recurrence for repeated scalar labels
+   :label: prop-risk-scalar-label-coefficient-recurrence
+
+   Shift scalar integer labels in each factor so their minimum
+   is zero. Use the powers of :math:`z` indexed by the shifted
+   labels to encode either face counts or face trace sums.
+   Write the product as :math:`G=\prod_i F_i^{k_i}` with
+   distinct polynomials :math:`F_i` of positive constant term.
+   Define
+
+   .. math::
+
+      A=\prod_i F_i,\qquad
+      B=\sum_i k_iF_i'\prod_{\ell\ne i} F_\ell,\qquad
+      d=\deg A.
+
+   If :math:`a_j,b_j,g_j` are the coefficients of
+   :math:`A,B,G`, respectively, then
+
+   .. math::
+
+      g_0=\prod_i F_i(0)^{k_i},\qquad
+      n a_0 g_n =
+      \sum_{j=1}^{\min(n,d)} [b_{j-1}-(n-j)a_j]g_{n-j}
+      \quad(1\leq n\leq \deg G).
+
+.. prf:proof::
+
+   The product rule gives :math:`AG'=BG`.
+   Equating coefficients at power :math:`n-1` yields
+   the displayed formula, and :math:`a_0>0` determines
+   each new coefficient. Scaling each trace polynomial by
+   a common denominator allows integer arithmetic and exact
+   division in both products. After restoring the trace scale
+   and label shifts, the grouped coefficients are the products
+   of the corresponding count and trace-sum coefficients.
+
+For fixed polynomials, the recurrence uses :math:`O(d\deg G)`
+arithmetic operations after forming :math:`A,B` and
+:math:`g_0`. The integers can grow with the multiplicities.
+The research tool uses the recurrence for repeated scalar labels
+with a short span after dividing by the common step. It uses
+sparse convolution for widely separated or vector labels.
+
 The logarithmic computation can be accompanied by a conditioning
 bound. For a fixed product, suppose the trace sum for every active
 dimension of factor :math:`i` is multiplied by a factor in
