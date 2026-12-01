@@ -270,4 +270,6 @@ fixed-degree classifications through degree thirty are collected in
 :doc:`skeleton_risk_comparisons`. The complementary simultaneous
 winning region on the large-vertex side is given in
 :doc:`skeleton_risk_uniform_dimension_tail`. The finer scale of the
-transition near :math:`C_*` and the full winning set remain open.
+transition near :math:`C_*` is given in
+:doc:`skeleton_risk_logarithmic_transition`. The full winning set
+remains open.

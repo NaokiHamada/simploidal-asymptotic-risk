@@ -3,7 +3,9 @@ Comparisons and verification
 
 The fixed-degree classifications cover every vertex count through degree
 thirty. The joint comparison gives the asymptotic location of the last
-losing degree as the vertex count grows. The other tail results supply
+losing degree as the vertex count grows, and the logarithmic transition
+gives its next corrections and the risk profile near the crossover.
+The other tail results supply
 sufficient regions with explicit constants, including the complementary
 large-vertex direction.
 
@@ -11,6 +13,7 @@ large-vertex direction.
 
    advanced/skeleton_risk_comparisons
    advanced/skeleton_risk_joint_comparison
+   advanced/skeleton_risk_logarithmic_transition
    advanced/skeleton_risk_uniform_dimension_tail
    advanced/skeleton_risk_fixed_vertex_tail
    advanced/skeleton_risk_quadratic_degree_tail
