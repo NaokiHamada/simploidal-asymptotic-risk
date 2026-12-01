@@ -88,13 +88,20 @@ def minimum_target_risk_budget(
     target: Fraction,
     *,
     max_bits: int = 4096,
+) -> int:
+    """Return the smallest total whose optimal unrestricted risk meets the target."""
+    return _minimum_target_risk_budget(coefficients, floors, target, max_bits=max_bits)
+
+
+def _minimum_target_risk_budget(
+    coefficients: Sequence[Fraction],
+    floors: Sequence[int],
+    target: Fraction,
+    *,
+    max_bits: int = 4096,
     feasible_total: int | None = None,
 ) -> int:
-    """Return the smallest total whose optimal unrestricted risk meets the target.
-
-    A supplied feasible_total must already satisfy the target at its
-    optimal allocation.
-    """
+    """Use a prevalidated feasible total to tighten the budget inverse."""
     _validate_budget_floors(floors, 1)
     if len(coefficients) != len(floors) or any(
         not isinstance(cost, Fraction) or cost < 0 for cost in coefficients

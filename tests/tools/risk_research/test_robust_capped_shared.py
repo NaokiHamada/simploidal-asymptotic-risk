@@ -224,3 +224,28 @@ def test_singleton_private_rounding_is_recomputed_after_an_incumbent(monkeypatch
     )
     assert counts == (2 * s, s + 1, s)
     assert examined == [2 * s]
+
+
+def test_three_singleton_blocks_can_rule_out_all_shared_count_residues(monkeypatch):
+    from tools.risk_research import robust_capped_shared
+
+    size, scale = 3, 10**35
+    t = scale - Fraction(1, 32)
+    costs = tuple(Fraction(1, 3) + j / (8 * t) for j in (1, -1, 0))
+    profiles = tuple(
+        (Fraction(1), *(costs[j] if i == j else Fraction(0) for i in range(size)))
+        for j in range(size)
+    )
+
+    def unexpected_plateau(*args, **kwargs):
+        raise AssertionError("The full residue lattice already rules out the cap.")
+
+    monkeypatch.setattr(
+        robust_capped_shared, "_capped_shared_plateau", unexpected_plateau
+    )
+    assert (
+        minimum_capped_shared_face_robust_counts(
+            profiles, (1,) * (size + 1), (1 / t,) * size, 0, 4 * scale
+        )
+        is None
+    )

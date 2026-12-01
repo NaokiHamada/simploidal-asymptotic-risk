@@ -3229,20 +3229,24 @@ the assumptions of any one solver.
    the interval before exact enumeration.
 
 
-   For two single-face private blocks the interval also admits a
-   parity certificate. Let :math:`B` be the cap after subtracting
-   fixed rows outside the three active faces, and let
+   If all :math:`d\geq2` private blocks consist of a single face, a
+   residue certificate can reject additional shared counts. Let
+   :math:`B` be the cap after subtracting fixed rows outside these
+   faces and the shared face, and let
    :math:`f_j(x)=\max(p_j,c_j/(\tau_j-a_j/x))`.
-   One can fill any unused rows in the two private faces.
-   At fixed :math:`x`, two feasible private counts with sum
-   :math:`B-x` exist exactly when the interval
-   :math:`[2f_1(x)-(B-x),\,(B-x)-2f_2(x)]` contains an
-   integer congruent to :math:`B-x` modulo two. For each
-   parity of :math:`x`, minimize the two convex functions
-   :math:`2f_j(x)-(B-x)` on the current interval along that
-   parity. Their minima give an outer interval for the feasible
-   integers. If it contains no integer of the required parity,
-   the entire parity class can be discarded before enumeration.
+   Any unused rows can be added to the private faces. At fixed
+   :math:`x`, the private counts can therefore be required to sum
+   to :math:`B-x`. The integers
+   :math:`z_j=d n_j-(B-x)` must sum to zero, be congruent to
+   :math:`x-B` modulo :math:`d`, and be at least
+   :math:`d f_j(x)-(B-x)`.
+   Minimize each of these convex lower bounds over the current
+   shared-count interval and round up. For each residue class of
+   :math:`x`, round each lower bound further to the required
+   congruence class of :math:`z_j`. A positive sum rules out that
+   entire class. When an incumbent lowers the cap, recompute the
+   bound on the narrower interval. For two singleton blocks this
+   is a parity check.
 
 
 Interior interpolation and replication
