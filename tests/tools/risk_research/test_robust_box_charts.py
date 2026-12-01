@@ -152,3 +152,29 @@ def test_unrestricted_box_with_different_charts_separates_targets(monkeypatch):
     assert minimum_box_chart_counts(
         groups, floors, lower, upper, target, 9 * n - 4
     ) == ((n, 2 * n), (2 * n, 4 * n), (3,))
+
+
+def test_chart_shortcuts_ignore_excluded_support_and_reuse_point_solver(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError("Known reductions give exact chart totals.")
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**55
+    assert minimum_box_chart_counts(
+        ((1,), (2,)),
+        ((1,), (1,)),
+        (0, 0),
+        (Fraction(3, 4), Fraction(3, 4)),
+        Fraction(1, n),
+        3 * n - 2,
+    ) == ((n,), (2 * n,))
+    assert minimum_box_chart_counts(
+        ((1, 4), (10,), (4, 1), (1, 4)),
+        ((1, 2), (7,), (2, 1), (1, 2)),
+        (0, 0, 0, 0),
+        (Fraction(1, 2), 0, Fraction(1, 2), Fraction(1, 2)),
+        Fraction(3, n),
+        9 * n - 9,
+    ) == ((n, 2 * n), (7,), (2 * n, n), (n, 2 * n))

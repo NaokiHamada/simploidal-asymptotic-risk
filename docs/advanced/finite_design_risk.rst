@@ -2735,7 +2735,10 @@ target budget problem across the disjoint faces. If all lower bounds
 are zero and the upper bounds are zero or one, the adversary can
 concentrate its entire mass on any allowed chart. Each allowed
 chart must meet the target independently, so the minimum total is
-the sum of its local minimum budgets and the excluded chart floors.
+the sum of its local minimum budgets and the excluded chart floors. Charts with
+zero upper weight always stay at their floors. If each retained chart
+has a single fitting face, this is the point-budget problem from
+:prf:ref:`prop-finite-design-robust-box-weights`.
 
 The stated support condition concerns the fitting faces contributing
 to each chart's risk. For example, distinct components of an assembled

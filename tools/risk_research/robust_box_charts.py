@@ -13,6 +13,7 @@ from tools.risk_research.robust_box_weights import (
     _minimum_fixed_cost_counts,
     _minimum_score_budget,
     _rational,
+    minimum_box_weight_counts,
 )
 from tools.risk_research.target_risk_budget import _first_true
 
@@ -181,6 +182,36 @@ def minimum_box_chart_counts(
         return tuple(map(tuple, floors))
     if not goal or not allowance:
         return None
+    active = [i for i, cap in enumerate(hi) if cap]
+    if len(active) != len(groups):
+        kept = minimum_box_chart_counts(
+            [groups[i] for i in active],
+            [floors[i] for i in active],
+            [lo[i] for i in active],
+            [hi[i] for i in active],
+            goal,
+            allowance,
+        )
+        if kept is None:
+            return None
+        counts = list(map(tuple, floors))
+        for i, local in zip(active, kept, strict=True):
+            counts[i] = local
+        return tuple(counts)
+    if all(len(group) == 1 for group in groups):
+        point_counts = minimum_box_weight_counts(
+            [group[0] for group in groups],
+            [floor[0] for floor in floors],
+            lo,
+            hi,
+            goal,
+            allowance,
+        )
+        return (
+            tuple((count,) for count in point_counts)
+            if point_counts is not None
+            else None
+        )
     weights = _fixed_chart_weights(lo, hi, capacities, remaining)
     if weights is not None:
         return _minimum_fixed_chart_counts(groups, floors, weights, goal, allowance)
