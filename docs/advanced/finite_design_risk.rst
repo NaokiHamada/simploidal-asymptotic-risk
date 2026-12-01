@@ -1621,6 +1621,91 @@ coefficient is 4 for odd budgets and 8 for even budgets.
 The number of faces is three, so a residue modulo the face
 count alone cannot determine the second term.
 
+.. prf:proposition:: The third risk term is a weighted lattice minimum
+   :label: prop-finite-design-lattice-risk-term
+
+   Use the setting of :prf:ref:`prop-finite-design-zero-residue-risk`
+   in a feasible residue class. Let :math:`(S,B_*)` be the best
+   leading constant and zero-group budget, and let :math:`\mathcal P_*`
+   be the partitions attaining this pair. For a partition in
+   :math:`\mathcal P_*`, let
+   :math:`\alpha_G=\sqrt{C_G/m_G}/Z_P` on its positive groups.
+   For :math:`M=N-B_*`, define
+
+   .. math::
+
+      Q_P(M)=\min_{\substack{n_G\in\mathbb Z\;(C_G>0)\\
+                      \sum_{C_G>0}m_G n_G=M}}
+          \sum_{C_G>0}\frac{C_G}{\alpha_G^3}
+                      (n_G-M\alpha_G)^2 .
+
+   The optimal risk has the expansion
+
+   .. math::
+
+      \frac{S}{N}+\frac{S B_*}{N^2}
+      +\frac{S B_*^2+\min_{P\in\mathcal P_*}Q_P(N-B_*)}{N^3}
+      +O(N^{-4}).
+
+   For positive coefficients one has :math:`B_*=0`.
+   If the :math:`\alpha_G` are rational for every optimizing
+   partition, the third coefficient is periodic in the budget.
+
+.. prf:proof::
+
+   Consider first a fixed partition and its least zero budget
+   :math:`B_P(N)`. Increasing this by at least one raises the
+   continuous positive-group lower bound by at least :math:`Z_P^2/N^2`.
+   Using the least zero budget gives an integer allocation within
+   :math:`O(N^{-3})` of the continuous bound, so the least zero
+   budget is used for all sufficiently large :math:`N`.
+   Partitions outside :math:`\mathcal P_*` are also excluded
+   eventually, by the strict difference in either the first or
+   second term and finiteness of the partition set.
+
+   For a remaining partition, use :math:`M=N-B_*` and
+   :math:`e_G=n_G-M\alpha_G`. The exact reciprocal identity
+   gives the gap from :math:`Z_P^2/M` as
+
+   .. math::
+
+      \sum_{C_G>0}\frac{C_G e_G^2}{M^2\alpha_G^2 n_G}.
+
+   An integer minimizer has a bounded vector of deviations.
+   Indeed, the bounded Bézout correction gives a gap of order
+   :math:`M^{-3}`, while :math:`n_G\leq M` gives a lower
+   bound of :math:`C_G e_G^2/(M^3\alpha_G^2)` on each term.
+   A minimizer of :math:`Q_P(M)` also has bounded deviations
+   by comparison with the same correction. It meets the floors
+   for sufficiently large :math:`M` because all
+   :math:`M\alpha_G` grow linearly.
+
+   For either minimizing vector, replacing :math:`n_G` by
+   :math:`M\alpha_G` in the denominator changes the gap by
+   :math:`O(M^{-4})`. Evaluating the exact objective at a
+   quadratic minimizer gives the upper bound, and evaluating
+   the quadratic objective at an exact minimizer gives the
+   lower bound. Thus the gap is
+   :math:`Q_P(M)/M^3+O(M^{-4})`. Expanding in :math:`N`
+   and minimizing over the remaining partitions proves the
+   formula.
+
+   If :math:`T\alpha_G\in\mathbb Z` for all positive groups,
+   the translation :math:`n_G\mapsto n_G+T\alpha_G`
+   preserves the deviations and increases the weighted total
+   by :math:`T`. Hence :math:`Q_P(M+T)=Q_P(M)`. A common
+   multiple of these periods and the residue period works for
+   the third coefficient.
+
+For two faces with coefficients :math:`(1,4)` and two counts,
+:math:`S=9` and :math:`\alpha=(1/3,2/3)`. The quadratic cost is
+:math:`\tfrac{81}{2}\operatorname{dist}(N/3,\mathbb Z)^2`,
+which is zero at multiples of three and :math:`9/2` otherwise.
+With coefficients :math:`(1,2)`, the first relaxed share is
+:math:`\sqrt{2}-1`. Its budget multiples are dense modulo
+one, so the scaled third-order gap has a nontrivial interval of
+accumulation values.
+
 Risk targets with a count limit
 -------------------------------
 
