@@ -338,14 +338,17 @@ class _SecantPenalty:
     @cached_property
     def single_class_term(self) -> tuple[Fraction, Fraction] | None:
         """Recognize a common class in linear time before building all classes."""
-        reference = self.left_cost[0]
-        total = Fraction(0)
-        for sign, terms in ((1, self.left_cost), (-1, self.right_cost)):
-            for term in terms:
-                ratio = _rational_root(term / reference)
-                if ratio is None:
-                    return None
-                total += sign * ratio
+        difference = Counter(self.left_cost)
+        difference.subtract(self.right_cost)
+        # Shared intervals cancel even when their roots belong to another class.
+        nonzero = ((term, count) for term, count in difference.items() if count)
+        reference, first_count = next(nonzero, (Fraction(1), 0))
+        total = Fraction(first_count)
+        for term, count in nonzero:
+            ratio = _rational_root(term / reference)
+            if ratio is None:
+                return None
+            total += count * ratio
         return total / self.width, reference
 
     @cached_property

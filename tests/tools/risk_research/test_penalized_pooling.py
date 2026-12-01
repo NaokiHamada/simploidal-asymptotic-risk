@@ -226,24 +226,39 @@ def test_minimum_budget_reuses_secant_bounds(monkeypatch):
     assert len(calls) < len(traces)
 
 
-def test_irrational_secant_ties_reuse_square_class_coefficients(monkeypatch):
+@pytest.mark.parametrize("shared_outlier", [False, True])
+def test_irrational_secant_ties_reuse_square_class_coefficients(monkeypatch, shared_outlier):
     size = 320
     roots = [Fraction(2 * m * m - 1, 6) for m in range(2, size + 2)]
-    tolerance = (1 + Fraction(size, 12) / sum(roots)) ** 2 - 1
+    traces = [(1, 2 * root**2) for root in roots]
+    normalizer = sum(roots)
+    if shared_outlier:
+        outlier = 10 * size**2
+        traces.append((1, Fraction(outlier**2)))
+        normalizer += Fraction(7071, 10_000) * outlier
+    tolerance = (1 + Fraction(size, 12) / normalizer) ** 2 - 1
     expansions = []
+    precisions = []
     original = _SecantPenalty.add_difference
+    bounds = _SecantPenalty.difference_bounds
 
     def record(self, left, right, difference):
         before = len(left) + len(right)
         original(self, left, right, difference)
         expansions.append(len(left) + len(right) - before)
 
+    def record_bounds(self, bits, difference):
+        precisions.append(bits)
+        return bounds(self, bits, difference)
+
     monkeypatch.setattr(_SecantPenalty, "add_difference", record)
-    result = minimum_trace_partition([(1, 2 * root**2) for root in roots], tolerance)
+    monkeypatch.setattr(_SecantPenalty, "difference_bounds", record_bounds)
+    result = minimum_trace_partition(traces, tolerance)
     # Each pair increases the unscaled root cost by one third.
-    assert len(result) == 3 * size // 4
+    assert len(result) == 3 * size // 4 + shared_outlier
     assert all(right - left <= 2 for left, right in result)
     assert sum(expansions) < 8 * size
+    assert max(precisions) <= 256
 
 
 def test_nearby_but_distinct_secants_need_no_full_square_class_search(monkeypatch):
