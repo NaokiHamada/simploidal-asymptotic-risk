@@ -1798,6 +1798,76 @@ uses exact integer and rational comparisons, including for the
 search windows. The count of candidate partitions can still grow
 with the number of faces and allowed counts.
 
+.. prf:proposition:: Exact large-budget windows with zero coefficients
+   :label: prop-finite-design-zero-large-budget-windows
+
+   Let :math:`c_i\geq0` with at least one positive coefficient,
+   :math:`p=\max_i p_i`, :math:`A=\sum_i c_i/\min_{c_i>0}c_i`,
+   and :math:`E=d+1`. Suppose at least two distinct counts
+   are allowed, :math:`\lfloor N/d\rfloor\geq p`,
+   :math:`\lfloor N/d\rfloor>(p-1)A`, and
+
+   .. math::
+
+      N-dp-d^2 \;\geq\; d A\max(p+E,2dE^2).
+
+   Search interval partitions in coefficient order, sorting the
+   zero coefficients by floor. In each feasible partition, the
+   zero groups can be assigned at their least congruent total.
+   The positive groups can then be optimized by the bounded
+   windows of :prf:ref:`prop-finite-design-large-budget-windows`.
+   The resulting search is exact.
+
+.. prf:proof::
+
+   The balanced feasible allocation bounds the optimum by
+   :math:`\sum_i c_i/\lfloor N/d\rfloor`. Hence any face
+   with positive coefficient must have count at least :math:`p`:
+   for :math:`p>1` a lower count alone would exceed the
+   bound. If a zero face has more rows than a positive face,
+   they can exchange counts without breaking either floor and
+   strictly reduce the risk. Thus the zero faces can be placed
+   before the positive faces in count order. Sorting zero faces
+   by floor and positive faces by coefficient preserves
+   feasibility and cannot increase the risk. This gives interval
+   groups, including a possible mixed group with positive total
+   coefficient.
+
+   Fix an interval partition, and let :math:`B` be the least
+   congruent total of its zero groups. Their baseline is at most
+   :math:`dp`. In the cyclic group modulo the positive-group
+   size gcd, any reachable residue has a simple path of at
+   most :math:`d-1` steps of size at most :math:`d`. Taking
+   that path shows :math:`B\leq dp+d^2`. If the residue is
+   unreachable, this partition is infeasible.
+
+   Put :math:`M=N-B`. For a positive group,
+   :math:`C_G/m_G\geq\min_{c_i>0}c_i/d` and
+   :math:`Z_P^2\leq d\sum_i c_i`. These bounds imply
+   :math:`\alpha_G=\sqrt{C_G/m_G}/Z_P\geq 1/(dA)`.
+   Rounded relaxed counts with the cyclic deficit correction
+   deviate from :math:`M\alpha_G` by at most :math:`E`.
+   The budget hypothesis ensures that these counts meet floor
+   :math:`p` and are at least :math:`M\alpha_G/2`. By
+   the reciprocal identity their risk gap above
+   :math:`Z_P^2/M` is at most
+
+   .. math::
+
+      \frac{2E^2 Z_P^2}{M^3}
+      \sum_{C_G>0}\frac{m_G}{\alpha_G}
+      \leq \frac{2E^2d^2A Z_P^2}{M^3}
+      \leq \frac{Z_P^2}{M^2}.
+
+   Spending one more row on zero groups raises the
+   continuous lower bound by
+   :math:`Z_P^2/[M(M-1)]>Z_P^2/M^2`. So the least zero
+   budget is optimal for this partition. Given that total,
+   the positive-only subproblem uses the same count windows,
+   computed with :math:`M` in place of :math:`N`.
+   With a single positive group its count is fixed by the total.
+   Minimizing over interval partitions completes the proof.
+
 Risk targets with a count limit
 -------------------------------
 

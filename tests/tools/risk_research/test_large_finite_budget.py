@@ -6,7 +6,7 @@ from random import Random
 import pytest
 
 from tools.risk_research.finite_two_counts import minimum_two_count_allocation
-from tools.risk_research.large_finite_budget import minimum_large_budget_count_allocation
+from tools.risk_research.large_finite_budget import minimum_large_budget_count_allocation, minimum_nonnegative_large_budget_allocation
 
 
 def _risk(costs, counts):
@@ -61,3 +61,26 @@ def test_large_budget_windows_validate_budget_regimes():
     assert minimum_large_budget_count_allocation(costs, (1, 1, 1, 1), 1, 21) is None
     with pytest.raises(ValueError, match="for the large-budget search"):
         minimum_large_budget_count_allocation(costs, (1, 1, 1, 1), 3, 30)
+
+
+def test_nonnegative_windows_match_two_count_search():
+    generator = Random(586)
+    for _ in range(30):
+        size = generator.randrange(2, 7)
+        coefficients = tuple(map(Fraction, (0, 1, *(generator.randrange(0, 9) for _ in range(size - 2)))))
+        floors = tuple(generator.randrange(1, 8) for _ in coefficients)
+        budget = 10**20 + generator.randrange(200)
+        actual = minimum_nonnegative_large_budget_allocation(coefficients, floors, 2, budget)
+        expected = minimum_two_count_allocation(coefficients, floors, budget)
+        assert actual is not None and expected is not None
+        assert sum(actual) == budget and len(set(actual)) <= 2
+        assert all(count >= floor for count, floor in zip(actual, floors, strict=True))
+        assert _risk(coefficients, actual) == _risk(coefficients, expected)
+
+
+def test_nonnegative_windows_use_the_least_zero_budget_with_three_counts():
+    scale = 10**50
+    costs = tuple(map(Fraction, (0, 1, 4, 1)))
+    solution = minimum_nonnegative_large_budget_allocation(costs, (3, 2, 2, 1), 3, 4 * scale + 3)
+    assert solution == (3, scale, 2 * scale, scale)
+    assert minimum_nonnegative_large_budget_allocation((Fraction(0),) * 3, (1, 2, 3), 2, 13) == (5, 4, 4)

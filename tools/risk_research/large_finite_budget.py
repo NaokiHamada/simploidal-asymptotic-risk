@@ -3,6 +3,7 @@
 from collections import deque
 from collections.abc import Callable, Sequence
 from fractions import Fraction
+from heapq import heappop, heappush
 from itertools import accumulate, combinations, pairwise
 from math import ceil, gcd
 
@@ -113,6 +114,22 @@ def _best_window_allocation(
     return previous[slack]
 
 
+def _solve_positive_groups(
+    sizes: tuple[int, ...],
+    costs: tuple[Fraction, ...],
+    terms: tuple[Fraction, ...],
+    floor: int,
+    budget: int,
+    max_bits: int,
+) -> tuple[Fraction, tuple[int, ...]]:
+    if len(sizes) == 1:
+        count = budget // sizes[0]
+        return costs[0] / count, (count,)
+    reference = _group_reference(sizes, costs, terms, budget, max_bits)
+    windows = _group_windows(sizes, costs, terms, reference, floor, budget, max_bits)
+    return _best_window_allocation(sizes, costs, windows, budget)
+
+
 def minimum_large_budget_count_allocation(
     coefficients: Sequence[Fraction],
     minima: Sequence[int],
@@ -158,13 +175,105 @@ def minimum_large_budget_count_allocation(
             terms = tuple(m * cost for m, cost in zip(sizes, costs, strict=True))
             if best is not None and _radical_order(terms, (budget * best[0],), max_bits) >= 0:
                 continue
-            reference = _group_reference(sizes, costs, terms, budget, max_bits)
-            windows = _group_windows(sizes, costs, terms, reference, floor, budget, max_bits)
-            risk, counts = _best_window_allocation(sizes, costs, windows, budget)
+            risk, counts = _solve_positive_groups(sizes, costs, terms, floor, budget, max_bits)
             if best is None or risk < best[0]:
                 best = risk, tuple(count for count, m in zip(counts, sizes, strict=True) for _ in range(m))
     assert best is not None
     result = [0] * size
     for i, count in zip(face_order, best[1], strict=True):
+        result[i] = count
+    return tuple(result)
+
+
+def _least_zero_counts(groups: list[tuple[int, int]], divisor: int, budget: int) -> tuple[int, ...] | None:
+    """Recover zero-group counts for the least weighted total in a residue."""
+    baseline = sum(size * floor for size, floor in groups)
+    target = (budget - baseline) % divisor
+    steps = {size: index for index, (size, _) in enumerate(groups)}
+    distance: list[int | None] = [0] + [None] * (divisor - 1)
+    predecessor: dict[int, tuple[int, int]] = {}
+    queue = [(0, 0)]
+    while queue:
+        cost, residue = heappop(queue)
+        if residue == target:
+            counts = [floor for _, floor in groups]
+            while residue:
+                residue, index = predecessor[residue]
+                counts[index] += 1
+            return tuple(counts)
+        if distance[residue] != cost:
+            continue
+        for step, index in steps.items():
+            update = (residue + step) % divisor
+            candidate = cost + step
+            incumbent = distance[update]
+            if incumbent is None or candidate < incumbent:
+                distance[update] = candidate
+                predecessor[update] = residue, index
+                heappush(queue, (candidate, update))
+    return None
+
+
+
+def minimum_nonnegative_large_budget_allocation(
+    coefficients: Sequence[Fraction],
+    minima: Sequence[int],
+    max_distinct_counts: int,
+    budget: int,
+    *,
+    max_bits: int = 4096,
+) -> tuple[int, ...] | None:
+    """Solve a capped allocation with zero coefficients at ample budget."""
+    _validate_budget_floors(minima, max_distinct_counts)
+    if len(coefficients) != len(minima) or any(not isinstance(cost, Fraction) or cost < 0 for cost in coefficients):
+        raise ValueError("coefficients must supply one nonnegative fraction per floor")
+    if type(budget) is not int or budget < 0:
+        raise ValueError("budget must be a nonnegative integer")
+    if type(max_bits) is not int or max_bits < 1:
+        raise ValueError("max_bits must be a positive integer")
+    if all(coefficients):
+        return minimum_large_budget_count_allocation(coefficients, minima, max_distinct_counts, budget, max_bits=max_bits)
+    size, floor = len(minima), max(minima)
+    equal, residue = divmod(budget, size)
+    if max_distinct_counts == 1 or size == 1:
+        return None if residue or equal < floor else (equal,) * size
+    if not any(coefficients) and equal >= floor:
+        return (equal + 1,) * residue + (equal,) * (size - residue)
+    if not any(coefficients):
+        raise ValueError("budget must allow a balanced allocation for the large-budget search")
+    ratio = sum(coefficients, Fraction(0)) / min(cost for cost in coefficients if cost)
+    error = size + 1
+    threshold = max(
+        size * max(floor, 1 + int((floor - 1) * ratio)),
+        size * floor + size**2 + ceil(size * ratio * max(floor + error, 2 * size * error**2)),
+    )
+    if budget < threshold:
+        raise ValueError(f"budget must be at least {threshold} for the large-budget search")
+
+    order = sorted(range(size), key=lambda i: (coefficients[i], minima[i]))
+    prefix = list(accumulate((coefficients[i] for i in order), initial=Fraction(0)))
+    best = (prefix[-1] / equal, (equal,) * size) if not residue else None
+    for groups in range(2, min(max_distinct_counts, size) + 1):
+        for cuts in combinations(range(1, size), groups - 1):
+            blocks = tuple(pairwise((0, *cuts, size)))
+            sizes = tuple(end - start for start, end in blocks)
+            costs = tuple(prefix[end] - prefix[start] for start, end in blocks)
+            zero_groups = sum(not cost for cost in costs)
+            zero = [(sizes[i], minima[order[blocks[i][1] - 1]]) for i in range(zero_groups)]
+            positive_sizes, positive_costs = sizes[zero_groups:], costs[zero_groups:]
+            zero_counts = _least_zero_counts(zero, gcd(*positive_sizes), budget)
+            if zero_counts is None:
+                continue
+            available = budget - sum(rows * m for rows, (m, _) in zip(zero_counts, zero, strict=True))
+            terms = tuple(m * cost for m, cost in zip(positive_sizes, positive_costs, strict=True))
+            if best is not None and _radical_order(terms, (available * best[0],), max_bits) >= 0:
+                continue
+            risk, positive_counts = _solve_positive_groups(positive_sizes, positive_costs, terms, floor, available, max_bits)
+            if best is None or risk < best[0]:
+                counts = zero_counts + positive_counts
+                best = risk, tuple(count for count, m in zip(counts, sizes, strict=True) for _ in range(m))
+    assert best is not None
+    result = [0] * size
+    for i, count in zip(order, best[1], strict=True):
         result[i] = count
     return tuple(result)
