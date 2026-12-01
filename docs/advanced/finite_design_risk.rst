@@ -554,6 +554,26 @@ the last share is at most :math:`1/5` and contributes at least
 :math:`500`. The noninterval shares :math:`(9/20,1/10,9/20)`
 are feasible with risk :math:`2200/9<340`.
 
+The same obstruction occurs on a single degree-five Bézier
+edge with a mixed evaluation measure. Give the uniform edge
+mass :math:`1/1000` and its endpoints masses :math:`1/20` and
+:math:`949/1000`. By :prf:ref:`thm-skeleton-curves`, in increasing
+trace order the coefficients are
+
+.. math::
+
+   \left(\frac1{250},\,\frac{1751}{35000},\,\frac{4152}{4375}\right).
+
+The order is the edge, the first endpoint and the second
+endpoint. At budget :math:`N=10` the floors are
+:math:`(2/5,1/10,1/10)` because the edge has four proper controls.
+Pooling the edge and the second endpoint with shares
+:math:`(2/5,1/5,2/5)` gives objective :math:`18429/7000<3`,
+while the two possible interval partitions have lower bounds
+:math:`34967/10500>3` and :math:`4152/875>3`, respectively.
+The noninterval shares use exactly :math:`(4,2,4)` integer
+observations and satisfy the minimum counts.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
