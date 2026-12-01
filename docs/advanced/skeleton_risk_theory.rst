@@ -1961,8 +1961,10 @@ active positive-dimensional faces, so the dimension and shape optima agree.
   classifies every :math:`M` at :math:`9\leq D\leq20`.
   :prf:ref:`thm-risk-comparisons-twentyone-thirty` extends this through degree thirty.
   For :math:`D\geq31`, determine the exact set of
-  winning vertex counts, including any small-dimensional exceptions,
-  and the large-vertex crossover as :math:`D\to\infty`.
+  winning vertex counts, including any small-dimensional exceptions.
+  On the large-vertex side, :prf:ref:`thm-risk-proportional-growth`
+  gives the last losing vertex count asymptotic to :math:`A_*D`,
+  with :math:`A_*` characterized by the zero of a variational rate.
   On the high-degree side, :prf:ref:`thm-risk-joint-comparison`
   gives the last losing degree as
   :math:`(\sqrt{8\log 2}-1+o(1))M^2/\log M` when
