@@ -246,6 +246,21 @@ def test_irrational_secant_ties_reuse_square_class_coefficients(monkeypatch):
     assert sum(expansions) < 8 * size
 
 
+def test_nearby_but_distinct_secants_need_no_full_square_class_search(monkeypatch):
+    primes: list[int] = []
+    for value in range(2, 1000):
+        if all(value % prime for prime in primes):
+            primes.append(value)
+    traces = [(1, Fraction(prime)) for prime in primes[:128]]
+
+    def unexpected(*args):
+        pytest.fail("the outward bounds resolve the comparisons without a full square-class search")
+
+    monkeypatch.setattr("tools.risk_research.penalized_pooling._radical_difference_classes", unexpected)
+    result = minimum_trace_partition(traces, Fraction(1, len(traces) ** 6))
+    assert result == tuple((i, i + 1) for i in range(len(traces)))
+
+
 def test_minimum_group_budget_matches_exhaustive_partitions():
     generator = Random(781)
     with localcontext() as context:

@@ -336,8 +336,23 @@ class _SecantPenalty:
         return low * count_difference // self.width, -((-high * count_difference) // self.width)
 
     @cached_property
+    def single_class_term(self) -> tuple[Fraction, Fraction] | None:
+        """Recognize a common class in linear time before building all classes."""
+        reference = self.left_cost[0]
+        total = Fraction(0)
+        for sign, terms in ((1, self.left_cost), (-1, self.right_cost)):
+            for term in terms:
+                ratio = _rational_root(term / reference)
+                if ratio is None:
+                    return None
+                total += sign * ratio
+        return total / self.width, reference
+
+    @cached_property
     def exact_terms(self) -> tuple[tuple[Fraction, Fraction], ...]:
         """Cancel square classes once across repeated ambiguous comparisons."""
+        if self.single_class_term is not None:
+            return (self.single_class_term,) if self.single_class_term[0] else ()
         totals = _radical_difference_classes(self.left_cost, self.right_cost)
         return tuple((coefficient / self.width, term) for term, coefficient in totals.items())
 
@@ -348,6 +363,12 @@ class _SecantPenalty:
         for coefficient, term in self.exact_terms:
             scaled = coefficient * count_difference
             (left if scaled > 0 else right).append(term * scaled**2)
+
+    def interpolated_cost(self, offset: int) -> list[Fraction]:
+        """Represent the chord at an interior group count."""
+        right_weight = Fraction(offset, self.width)
+        left_scale, right_scale = (1 - right_weight) ** 2, right_weight**2
+        return [*(term * left_scale for term in self.left_cost), *(term * right_scale for term in self.right_cost)]
 
 
 class _SecantCosts(_PenalizedCosts):
@@ -371,9 +392,9 @@ class _SecantCosts(_PenalizedCosts):
                 return decision < 0 or (decision == 0 and preferred)
             if not tried_exact and (bits >= 2 * self.initial_bits or bits == self.max_bits):
                 tried_exact = True
-                extra = self.secant.exact_terms
-                if len(extra) == 1:
-                    coefficient, term = extra[0]
+                extra = self.secant.single_class_term
+                if extra is not None:
+                    coefficient, term = extra
                     decision = self.exact_suffix_sign(new, old, column, Fraction(0), ((coefficient * count_difference, term),))
                     if decision is not None:
                         return decision < 0 or (decision == 0 and preferred)
@@ -408,10 +429,7 @@ def _interpolate_budget(
     low, high = 0, penalty.width
     while high - low > 1:
         middle = (low + high) // 2
-        right_weight = Fraction(middle, penalty.width)
-        interpolated = [term * (1 - right_weight) ** 2 for term in penalty.left_cost]
-        interpolated.extend(term * right_weight**2 for term in penalty.right_cost)
-        if _radical_order(interpolated, target, max_bits) <= 0:
+        if _radical_order(penalty.interpolated_cost(middle), target, max_bits) <= 0:
             high = middle
         else:
             low = middle
@@ -453,9 +471,8 @@ def minimum_trace_partition(
         )
         candidate = _penalized_partition(candidate_costs, size)
         candidate_cost = [costs.radicand(left, right) for left, right in candidate]
-        penalized, endpoint = list(candidate_cost), list(lower_cost)
-        penalty.add_difference(penalized, endpoint, len(candidate) - len(lower))
-        if _radical_order(penalized, endpoint, max_bits) == 0:
+        offset = len(candidate) - len(lower)
+        if offset in (0, penalty.width) or _radical_order(candidate_cost, penalty.interpolated_cost(offset), max_bits) == 0:
             group_count = _interpolate_budget(penalty, target, len(lower), max_bits)
             return _interpolate_partition(lower, upper, group_count)
         if _radical_order(candidate_cost, target, max_bits) <= 0:
