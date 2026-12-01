@@ -6,7 +6,7 @@ from itertools import product
 from math import gcd
 from random import Random
 
-from tools.risk_research.residue_risk import residue_leading_risk_terms
+from tools.risk_research.residue_risk import nonnegative_residue_risk_terms, residue_leading_risk_terms
 
 
 def _root_sum(terms):
@@ -51,3 +51,55 @@ def test_residue_leading_terms_skip_incompatible_near_ties():
     expected = (Fraction(33, 2), Fraction(129, 2) + 3 * epsilon)
     assert residue_leading_risk_terms(costs, 2, 3) == expected
     assert residue_leading_risk_terms((*costs, Fraction(100), Fraction(100)), 3, 3) == (*expected, Fraction(400))
+
+
+def test_zero_group_budget_matches_unordered_partitions():
+    generator = Random(1934)
+    with localcontext() as context:
+        context.prec = 60
+        for _ in range(120):
+            size = generator.randrange(2, 6)
+            limit = generator.randrange(1, min(size, 3) + 1)
+            coefficients = tuple(map(Fraction, (0, 1, *(generator.randrange(0, 5) for _ in range(size - 2)))))
+            floors = tuple(generator.randrange(1, 9) for _ in coefficients)
+            budget = generator.randrange(80)
+            best = None
+            for labels in product(range(limit), repeat=size):
+                blocks = [tuple(i for i in range(size) if labels[i] == group) for group in set(labels)]
+                positive = []
+                zero = []
+                for block in blocks:
+                    total = sum(coefficients[i] for i in block)
+                    if total > 0:
+                        positive.append((len(block), len(block) * total))
+                    else:
+                        zero.append((len(block), max(floors[i] for i in block)))
+                divisor = gcd(*(count for count, _ in positive))
+                leading = _root_sum(term for _, term in positive)
+                possible = (
+                    total
+                    for counts in product(*(range(floor, floor + divisor) for _, floor in zero))
+                    if (zero_total := sum(count * m for count, (m, _) in zip(counts, zero, strict=True))) % divisor == budget % divisor
+                )
+                zero_budget = min(possible, default=None)
+                if zero_budget is None:
+                    continue
+                if best is None or leading < best[0] - Decimal("1e-55"):
+                    best = leading, zero_budget
+                elif abs(leading - best[0]) < Decimal("1e-55"):
+                    best = best[0], min(best[1], zero_budget)
+
+            result = nonnegative_residue_risk_terms(coefficients, floors, limit, budget)
+            if best is None:
+                assert result is None
+            else:
+                assert result is not None
+                terms, actual_zero_budget = result
+                assert abs(_root_sum(terms) - best[0]) < Decimal("1e-55")
+                assert actual_zero_budget == best[1]
+
+
+def test_second_coefficient_can_depend_on_another_period():
+    costs = tuple(map(Fraction, (0, 1, 1)))
+    assert nonnegative_residue_risk_terms(costs, (1, 1, 1), 2, 12) == ((4,), 2)
+    assert nonnegative_residue_risk_terms(costs, (1, 1, 1), 2, 15) == ((4,), 1)
