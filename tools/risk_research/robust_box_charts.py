@@ -1,5 +1,6 @@
 """Exact robust row budgets for disjoint charts with interval weight bounds."""
 
+from bisect import bisect_left, bisect_right
 from collections.abc import Sequence
 from fractions import Fraction
 from functools import cache
@@ -430,6 +431,37 @@ def _optimistic_chart_risks(
     ]
 
 
+def _restrict_chart_box_by_risk_ranges(
+    least_scores: Sequence[Fraction],
+    greatest_scores: Sequence[Fraction],
+    lower: tuple[Fraction, ...],
+    upper: tuple[Fraction, ...],
+) -> tuple[tuple[Fraction, ...], tuple[Fraction, ...]]:
+    capacities = [b - a for a, b in zip(lower, upper, strict=True)]
+    remaining = 1 - sum(lower, Fraction(0))
+
+    def score_mass(
+        scores: Sequence[Fraction],
+    ) -> tuple[tuple[Fraction, ...], list[Fraction]]:
+        values, masses = zip(*sorted(zip(scores, capacities, strict=True)), strict=True)
+        return values, list(accumulate(masses, initial=Fraction(0)))
+
+    least_values, least_mass = score_mass(least_scores)
+    greatest_values, greatest_mass = score_mass(greatest_scores)
+    lo, hi = list(lower), list(upper)
+    for i, (a, b) in enumerate(zip(least_scores, greatest_scores, strict=True)):
+        # Charts guaranteed strictly better than this one absorb all the residual mass.
+        better = least_mass[-1] - least_mass[bisect_right(least_values, b)]
+        if better >= remaining:
+            hi[i] = lo[i]
+            continue
+        # There is enough residual mass even if every possible predecessor fills first.
+        possible = greatest_mass[-1] - greatest_mass[bisect_left(greatest_values, a)]
+        if possible <= remaining:
+            lo[i] = hi[i]
+    return _tighten_box_weights(tuple(lo), tuple(hi))
+
+
 def minimum_box_chart_counts(
     coefficients: Sequence[Sequence[Fraction | int]],
     floors: Sequence[Sequence[int]],
@@ -661,6 +693,28 @@ def minimum_box_chart_counts(
             allowance = sum(map(sum, incumbent)) - sum(map(sum, floors)) - 1
         if allowance < minimum_total:
             return incumbent
+        # The incumbent makes the optimistic score ranges sharper. A chart
+        # now forced to weight zero need not take part in any improvement.
+        limited_risks = _optimistic_chart_risks(groups, floors, allowance)
+        reduced_lo, reduced_hi = _restrict_chart_box_by_risk_ranges(
+            limited_risks, mandatory_risks, lo, hi
+        )
+        active = [i for i, cap in enumerate(reduced_hi) if cap]
+        if len(active) < len(groups):
+            reduced = minimum_box_chart_counts(
+                [groups[i] for i in active],
+                [floors[i] for i in active],
+                [reduced_lo[i] for i in active],
+                [reduced_hi[i] for i in active],
+                goal,
+                allowance,
+            )
+            if reduced is None:
+                return incumbent
+            restored_counts = list(map(tuple, floors))
+            for i, rows in zip(active, reduced, strict=True):
+                restored_counts[i] = rows
+            return tuple(restored_counts)
         bounds = _chart_marginal_windows(
             groups, floors, selected_weights, lo, hi, witness, goal, allowance
         )

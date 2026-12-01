@@ -461,3 +461,74 @@ def test_floor_sensitive_chart_marginals_certify_heterogeneous_floors(monkeypatc
         )
         is None
     )
+
+
+def test_forced_box_weights_preserve_every_exact_score_realization():
+    from tools.risk_research.robust_box_charts import _restrict_chart_box_by_risk_ranges
+    from tools.risk_research.robust_box_weights import _box_risk
+
+    zero, half = Fraction(0), Fraction(1, 2)
+    symmetric_lo, symmetric_hi = (zero,) * 3, (half,) * 3
+    assert _restrict_chart_box_by_risk_ranges(
+        (Fraction(5), Fraction(2), zero),
+        (Fraction(6), Fraction(3), Fraction(1)),
+        symmetric_lo,
+        symmetric_hi,
+    ) == ((half, half, zero), (half, half, zero))
+
+    rng = Random(99157)
+    checked = 0
+    for _ in range(120):
+        score_min = tuple(Fraction(rng.randrange(6)) for _ in range(3))
+        score_max = tuple(a + rng.randrange(4) for a in score_min)
+        lo = tuple(Fraction(rng.randrange(3), 8) for _ in range(3))
+        hi = tuple(Fraction(rng.randrange(3, 9), 8) for _ in range(3))
+        restricted_lo, restricted_hi = _restrict_chart_box_by_risk_ranges(
+            score_min, score_max, lo, hi
+        )
+        for score in product(
+            *(
+                range(int(a), int(b) + 1)
+                for a, b in zip(score_min, score_max, strict=True)
+            )
+        ):
+            scores = tuple(map(Fraction, score))
+            old = _box_risk(
+                scores,
+                lo,
+                [b - a for a, b in zip(lo, hi, strict=True)],
+                1 - sum(lo, Fraction(0)),
+            )
+            new = _box_risk(
+                scores,
+                restricted_lo,
+                [b - a for a, b in zip(restricted_lo, restricted_hi, strict=True)],
+                1 - sum(restricted_lo, Fraction(0)),
+            )
+            assert old == new
+            checked += 1
+    assert checked > 1000
+
+
+def test_feasible_budget_can_prove_a_chart_never_needs_extra_weight(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError("Risk ordering leaves two active charts.")
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**7
+    costs = ((10, 7), (5, 1), (5, 8))
+    floors = ((1, n // 2), (20 * n, 10 * n), (10 * n, 3 * n))
+    lower, upper = (0,) * 3, (Fraction(2, 3),) * 3
+    target = Fraction(1, n)
+    result = minimum_box_chart_counts(costs, floors, lower, upper, target, 1000 * n)
+    optimum = 893_823_112
+    assert result is not None and sum(map(sum, result)) == optimum
+    assert result[1] == floors[1]
+    assert (
+        minimum_box_chart_counts(
+            costs, floors, lower, upper, target, optimum - sum(map(sum, floors)) - 1
+        )
+        is None
+    )

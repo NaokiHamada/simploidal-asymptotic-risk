@@ -2959,6 +2959,32 @@ is chosen in each component.
    leave a wide search when the fixed evaluation profile is weak.
 
 
+.. prf:corollary:: Forced evaluation weights from chart risk ranges
+   :label: cor-finite-design-chart-score-order-weights
+
+   Suppose every risk under the row cap is between :math:`a_j` and
+   :math:`b_j` for chart :math:`j`. Write
+   :math:`d_j=u_j-\ell_j` and :math:`\rho=1-\sum_j\ell_j`.
+   The worst risk is unchanged, throughout this row cap, if the
+   following coordinates are fixed in the probability box.
+
+   * Fix :math:`w_j=\ell_j` when
+     :math:`\sum_{i:a_i>b_j} d_i\ge\rho`.
+   * Fix :math:`w_j=u_j` when
+     :math:`\sum_{i:b_i\ge a_j} d_i\le\rho`.
+
+   In the first case the charts that always have strictly greater risk
+   can absorb all of the residual mass. They appear ahead of
+   :math:`j` in every greedy fill. In the second case the residual mass
+   covers the capacities of every chart that can precede or tie
+   :math:`j`, including :math:`j` itself. Thus greedy maximizers
+   satisfy all of the fixings simultaneously, including under ties.
+   The smallest local risk with the entire remaining allowance gives
+   a valid :math:`a_j`. The risk at the current fitting floors gives
+   :math:`b_j`. Sorted endpoints and cumulative capacities suffice to
+   evaluate the tests without enumerating the possible chart orderings.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 
