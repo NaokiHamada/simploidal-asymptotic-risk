@@ -1821,6 +1821,131 @@ the candidate totals in increasing order once the window is certified.
 
 
 
+.. prf:proposition:: Monge interval costs with binding floors
+   :label: prop-finite-design-floor-penalty-monge
+
+   Let the per-face floors :math:`p_i\ge 1` and risk coefficients
+   :math:`c_i\ge 0` be nondecreasing in a common order. Fix
+   :math:`\lambda\ge0`, and for a nonempty interval :math:`I`
+   define
+
+   .. math::
+
+      W(I)=\min_{x\ge\max_{i\in I}p_i}
+           \sum_{i\in I}(x+\lambda c_i/x).
+
+   Set :math:`W(\varnothing)=0`. For consecutive intervals
+   :math:`X,Y,Z` in that order,
+
+   .. math::
+
+      W(XY)+W(YZ)\le W(XYZ)+W(Y),
+
+   where juxtaposition denotes union. Therefore a minimum of total
+   relaxed rows plus :math:`\lambda` times risk under a count
+   limit :math:`K` can be computed using monotone interval
+   dynamic programming. Each dynamic programming layer uses
+   :math:`O(d\log d)` segment comparisons by dividing the range
+   of right endpoints in half.
+
+.. prf:proof::
+
+   Write :math:`H_U(x)=\sum_{i\in U}(x+\lambda c_i/x)`
+   and let :math:`x_U` be the minimizer defining :math:`W(U)`.
+   It is the maximum of the largest floor and
+   :math:`\sqrt{\lambda\sum_{i\in U}c_i/|U|}`.
+   Consequently :math:`x_X\le x_Y\le x_Z` for nonempty
+   consecutive intervals. The unconstrained derivative of
+   :math:`H_U` changes sign at the square-root term. If the
+   floor binds, :math:`H_U` increases on its feasible domain.
+
+   Suppose first that :math:`x_Y\le x_{XYZ}`. Use
+   :math:`x_Y` for :math:`XY` and :math:`x_{XYZ}` for
+   :math:`YZ`. Both values meet their floors. The difference
+   from :math:`W(XYZ)+W(Y)` is
+   :math:`H_X(x_Y)-H_X(x_{XYZ})\le0`, since both
+   values are at least :math:`x_X`. In the other case use
+   :math:`x_{XYZ}` for :math:`XY` and :math:`x_Y`
+   for :math:`YZ`. The latter is feasible for :math:`Z`
+   because :math:`x_Y>x_{XYZ}`. Both values are at most
+   :math:`x_Z`, so :math:`H_Z(x_Y)-H_Z(x_{XYZ})\le0`.
+   Indeed, if the floor binds for :math:`Z`, the two distinct
+   feasible values below its minimizer cannot arise. This proves
+   the inequality. With an empty middle interval it follows by
+   splitting the feasible common count for :math:`XZ`, and
+   with an empty outer interval the two sides agree.
+
+   The rearrangement in
+   :prf:ref:`prop-finite-design-general-capped-target-window`
+   sorts the counts while preserving the row budget and reducing
+   risk, so one can use consecutive groups. Dividing an interval
+   preserves its feasible count, so allowing exactly
+   :math:`\min(K,d)` consecutive groups gives the same value
+   as allowing at most that many. Group counts may coincide.
+
+   In a fixed dynamic programming layer, adding the cost of a
+   prefix to each candidate split preserves the displayed Monge
+   inequality. If a later right endpoint had a smaller leftmost
+   minimizing split, the inequality and optimality at both right
+   endpoints would force equality and give the earlier endpoint
+   the same smaller minimizer. Thus the leftmost minimizing split
+   grows monotonically. Once the midpoint split is found, it
+   bounds the candidate splits in both half ranges. The total
+   number of split candidates at a recursion depth is
+   :math:`O(d)`, since these ranges overlap only at their
+   split endpoints.
+
+.. prf:corollary:: Integer penalty certificates at a fixed budget
+   :label: cor-finite-design-floor-penalty-integer
+
+   With positive integer floors, the same Monge inequality holds
+   when each group count is required to be an integer. If an
+   integer penalty minimizer for :math:`\lambda>0` has total
+   :math:`B`, it also minimizes risk among all feasible integer
+   designs with total :math:`B`.
+
+.. prf:proof::
+
+   For an interval :math:`U`, let :math:`a=\lambda\sum_{i\in U}c_i/|U|`.
+   The discrete difference of its penalty from count :math:`x` to
+   :math:`x+1` is :math:`|U|(1-a/[x(x+1)])`.
+   The smallest minimizing count is the first feasible integer
+   with :math:`x(x+1)\ge a`. It grows monotonically with the floor
+   and :math:`a`, and the objective is nonincreasing before it
+   and nondecreasing after it. The two count choices in the Monge
+   proof are integers and meet their floors, so those comparisons
+   apply with these discrete monotonicities. At total :math:`B`
+   the row term is constant and a smaller risk would strictly
+   decrease the penalty.
+
+For a feasible target :math:`\tau`, subtracting
+:math:`\lambda\tau` from the minimum penalized value gives a
+lower bound on the least feasible relaxed budget. This holds for
+every nonnegative :math:`\lambda`, so the fixed-penalty calculation
+can be used to certify lower bounds for the inverse search.
+
+The bound can be strict even after optimizing the penalty. For
+floors :math:`(1,1,1,3)`, coefficients :math:`(1,1,9,9)` and
+two permitted counts, only the split after the third face is
+feasible at totals from six through seven. The last count stays
+at its floor because its unconstrained optimum at total
+:math:`B` is :math:`3B/(\sqrt{33}+3)<3` on this interval.
+The minimum risk is therefore :math:`33/(B-3)+3`, and target
+:math:`45/4` has least relaxed budget seven. The feasible
+budget-risk points :math:`(6,14)` and :math:`(8,8)` imply
+that every penalty bound is at most
+
+.. math::
+
+   \sup_{\lambda\ge0}\min(6+11\lambda/4,\,8-13\lambda/4)
+   =83/12.
+
+Multiplying the floors and the counts by twelve divides the
+risks by twelve. At target :math:`15/16`, the least integer
+budget is then 84, achieved by counts :math:`(16,16,16,36)`.
+Every penalty bound is at most 83 in this scaled problem.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 
