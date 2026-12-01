@@ -7,7 +7,10 @@ from itertools import combinations, pairwise
 from math import ceil
 
 from tools.risk_research.capped_target_budget import _first_sufficient_index
-from tools.risk_research.minimum_count_budget import _validate_budget_floors
+from tools.risk_research.minimum_count_budget import (
+    _validate_budget_floors,
+    minimum_count_budget,
+)
 from tools.risk_research.penalized_pooling import _radical_order
 from tools.risk_research.target_risk_budget import _active_budget_bounds
 
@@ -103,12 +106,10 @@ def capped_target_budget_window(
     ordered = sorted(zip(floors, coefficients, strict=True))
     minima, costs = zip(*ordered, strict=True)
     aligned = all(left <= right for left, right in pairwise(costs))
-    size, reserved = len(floors), sum(floors)
-    if (
-        len(set(floors)) <= max_distinct_counts
-        and sum(cost / floor for cost, floor in zip(costs, minima, strict=True)) <= target
-    ):
-        return reserved, reserved
+    size = len(floors)
+    if sum(cost / floor for cost, floor in zip(costs, minima, strict=True)) <= target:
+        budget = minimum_count_budget(floors, max_distinct_counts)
+        return budget, budget
     lower = upper = size * max(max(floors), ceil(sum(costs, Fraction(0)) / target))
     for partition in _partitions(size, min(max_distinct_counts, size), aligned):
         groups = [
@@ -116,6 +117,4 @@ def capped_target_budget_window(
         ]
         start, stop = _partition_window(groups, target, max_bits)
         lower, upper = min(lower, start), min(upper, stop)
-        if upper == reserved:
-            return upper, upper
     return lower, upper

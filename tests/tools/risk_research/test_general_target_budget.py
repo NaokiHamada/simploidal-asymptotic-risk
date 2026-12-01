@@ -54,3 +54,16 @@ def test_unordered_partition_enumeration_has_no_stack_depth_limit():
 def test_single_radical_activation_is_exact_at_a_near_tie():
     costs = (Fraction(4), Fraction(9))
     assert capped_target_budget_window(costs, (1, 2), Fraction(15, 2) + Fraction(1, 2**4200), 2) == (4, 4)
+
+
+def test_feasible_floor_risk_needs_only_the_floor_compatibility_solver(monkeypatch):
+    from tools.risk_research import general_target_budget
+
+    def unexpected(*_):
+        raise AssertionError("the target is already compatible with every floor-respecting allocation")
+
+    monkeypatch.setattr(general_target_budget, "_partitions", unexpected)
+    floors = tuple(range(1, 41))
+    assert capped_target_budget_window((Fraction(0),) * 40, floors, Fraction(1), 20) == (840, 840)
+    costs = tuple(map(Fraction, floors))
+    assert capped_target_budget_window(costs, floors, Fraction(40), 20) == (840, 840)
