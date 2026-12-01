@@ -39,7 +39,9 @@ def residue_leading_risk_terms(
     best = None
     for groups in range(1, max_distinct_counts + 1):
         row: list[dict[int, tuple[Fraction, ...]]] = [{} for _ in previous]
-        for end in range(groups, size + 1):
+        first_end = size if groups == max_distinct_counts else groups
+        for end in range(first_end, size + 1):
+            tail = size - end
             for start in range(groups - 1, end):
                 if not previous[start]:
                     continue
@@ -47,7 +49,8 @@ def residue_leading_risk_terms(
                 term = length * (prefix[end] - prefix[start])
                 for divisor, terms in previous[start].items():
                     common = gcd(divisor, length)
-                    if end == size and budget_residue % common:
+                    # Two available suffix groups can always include a singleton.
+                    if (not tail or groups + 1 == max_distinct_counts) and budget_residue % gcd(common, tail):
                         continue
                     candidate = (*terms, term)
                     incumbent = row[end].get(common)
