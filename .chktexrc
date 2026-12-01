@@ -1,0 +1,4 @@
+# The Sphinx document contains generated commands and intentional interval
+# delimiters. Check stray or unclosed environments, missing command arguments,
+# and math mode left open. PDF compilation checks the wider TeX syntax.
+CmdLine { -nall -e10 -e14 -e15 -e16 }

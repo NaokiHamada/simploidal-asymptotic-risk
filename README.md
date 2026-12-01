@@ -37,10 +37,21 @@ python -m pip install -r requirements-test.txt
 python -m pytest tests/tools/risk_research
 ```
 
-For Arb checks install `python-flint`. For symbolic recurrence certificates
+For Arb checks install `requirements-arb.txt`. For symbolic recurrence certificates
 follow the [SageMath setup](tools/risk_research/README.md#install-the-symbolic-environment).
 Repository-relative paths in saved certificates continue to point to the
 research tools and proof chapters.
+
+## Review a proof
+
+Use the repository's Codex skill [$review-risk-proof](.agents/skills/review-risk-proof/SKILL.md)
+with a theorem label or a draft proof. The [finite-check commands](tools/risk_research/README.md#cross-check-a-proof-claim)
+compare independent rational calculations for simplex and multigraph claims.
+The symbolic and interval certificate checkers cover the steps and domains
+specified in their respective chapters.
+
+See the [contribution guide](CONTRIBUTING.md) for issues, worktrees, pull
+requests, and TeX linting.
 
 ## Provenance
 

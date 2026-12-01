@@ -1,0 +1,124 @@
+name: Research checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-smoke:
+    name: Windows research smoke tests
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-test.txt
+      - run: >-
+          python -m pytest -q
+          tests/tools/risk_research/test_proof_checks.py
+          tests/tools/risk_research/test_runner.py
+          tests/tools/risk_research/test_certificates.py
+
+  exact-tests:
+    name: Exact calculations and certificates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-test.txt
+      - run: python -m pytest tests/tools/risk_research -q --durations=10
+
+  monograph:
+    name: Monograph PDF
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-docs.txt
+      - run: sudo apt-get update && sudo apt-get install -y chktex
+      - run: python -m sphinx -E -W --keep-going -b latex docs build/latex
+      - run: chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+      - name: Install Tectonic 0.17.0
+        run: |
+          archive=tectonic-0.17.0-x86_64-unknown-linux-gnu.tar.gz
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/$archive"
+          echo "1a715688baf591e650c8aeb160ae934e181685eecbb38b317de30b269ac5d606  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+      - name: Compile PDF with the versioned TeX and font bundle
+        working-directory: build/latex
+        run: |
+          "$RUNNER_TEMP/tectonic" -X compile --untrusted --keep-logs \
+            --bundle https://data1b.fullyjustified.net/tlextras-2022.0r0.tar asymptotic-risk.tex
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: monograph-pdf
+          path: |
+            build/latex/asymptotic-risk.pdf
+            build/latex/asymptotic-risk.log
+          if-no-files-found: error
+
+  arb:
+    name: Arb certificates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-arb.txt
+      - name: Replay native Arb certificates and check exact coefficients
+        run: |
+          export BSF_FLINT_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          python -c 'import flint; print("python-flint", flint.__version__)'
+          python -m pytest -q -k native tests/tools/risk_research/test_saved_records.py tests/tools/risk_research/test_vertex_asymptotic.py
+
+  sage:
+    name: Sage recurrence certificates
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
+        with:
+          miniforge-version: '25.11.0-1'
+          activate-environment: ''
+          auto-activate: true
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: '"$pythonLocation/bin/python" -m pip install -r requirements-test.txt'
+      - name: Install the Sage and Ore algebra environment
+        run: '"$pythonLocation/bin/python" -m tools.risk_research.setup_environment --root "$RUNNER_TEMP/risk-sage"'
+      - name: Verify the triangular-face recurrence
+        run: |
+          export BSF_SAGE_PYTHON="$RUNNER_TEMP/risk-sage/sage-env/bin/python"
+          export DOT_SAGE="$RUNNER_TEMP/risk-sage/sage-state"
+          "$pythonLocation/bin/python" -m pytest -q -k native_sage tests/tools/risk_research/test_triangle_recurrence.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sage-environment
+          path: |
+            ${{ runner.temp }}/risk-sage/conda-explicit.txt
+            ${{ runner.temp }}/risk-sage/ore-source.json
+            ${{ runner.temp }}/risk-sage/sage-smoke.json
+          if-no-files-found: error
