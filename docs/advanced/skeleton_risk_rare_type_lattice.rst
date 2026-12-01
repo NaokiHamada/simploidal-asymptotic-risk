@@ -62,8 +62,9 @@ given the block counts, which preserves the grouping. Let
    each sum temporarily omit the fixed-count variables. Fourier
    inversion gives a uniform local limit for the remaining
    variables, centered by their respective means and scaled by
-   :math:`\sqrt K`. Here the positive-weight types can have
-   a common lattice of smaller index. On the dual torus of
+   :math:`\sqrt K`. Here the positive-weight supports can
+   generate a proper sublattice of :math:`\Lambda_\infty`.
+   On the dual torus of
    :math:`\Lambda_\infty`, the points at which all of their
    characteristic functions have modulus one form a finite set,
    because their supports generate a full-rank lattice. Outside
