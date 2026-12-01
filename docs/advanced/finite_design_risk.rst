@@ -2392,6 +2392,15 @@ and obeys the floors. The exact integer budget inverse for the
 uniform profile can strengthen this lower bound when equality in
 Cauchy--Schwarz would require a noninteger common count.
 
+At equality with the risk of the best integer allocation for the
+uniform distribution at a given total, every feasible robust allocation
+must be balanced. Indeed, if two counts differ by at least two,
+transferring a row from the larger to the smaller strictly decreases
+the uniform risk, even when the comparison ignores floors. If the best
+floor-feasible balanced assignment misses the target at this equality
+case, the integer budget lower bound increases by one.
+
+
 .. prf:corollary:: A closed form for identical point-weight intervals
    :label: cor-finite-design-robust-identical-weight-intervals
 

@@ -251,3 +251,19 @@ def test_box_uniform_lower_bound_inverts_the_integer_risk():
         )
         is None
     )
+
+
+def test_box_rejects_a_uniform_tie_when_every_balanced_assignment_fails():
+    scale = 10**50
+    caps = (Fraction(1, 2), Fraction(1, 2), Fraction(3, 4))
+    target = (2 * Fraction(1, scale) + Fraction(1, scale + 1)) / 3
+    counts = minimum_box_weight_counts(
+        [1, 1, 1], [1, 1, 1], [0, 0, 0], caps, target, 3 * scale - 1
+    )
+    assert counts is not None and sorted(counts) == [scale, scale + 1, scale + 1]
+    assert (
+        minimum_box_weight_counts(
+            [1, 1, 1], [1, 1, 1], [0, 0, 0], caps, target, 3 * scale - 2
+        )
+        is None
+    )

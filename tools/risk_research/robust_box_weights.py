@@ -261,7 +261,10 @@ def minimum_box_weight_counts(
             sum(floors),
             _uniform_complement_count_bound(minimum, maximum, costs[0], floors, goal),
         )
-        if all(lo <= uniform <= hi for lo, hi in zip(minimum, maximum, strict=True)):
+        admit_uniform = all(
+            lo <= uniform <= hi for lo, hi in zip(minimum, maximum, strict=True)
+        )
+        if admit_uniform:
             uniform_counts = _minimum_fixed_box_counts(
                 costs, floors, (uniform,) * size, goal, allowance
             )
@@ -275,6 +278,19 @@ def minimum_box_weight_counts(
         )
         if balanced is not None and balanced[1] <= goal:
             return balanced[0]
+        base, raised = divmod(lower_total, size)
+        uniform_risk = costs[0] * (
+            Fraction(size - raised, size * base) + Fraction(raised, size * (base + 1))
+        )
+        if admit_uniform and uniform_risk == goal:
+            lower_total += 1
+            if lower_total > sum(floors) + allowance:
+                return None
+            balanced = _floor_respecting_balanced_counts(
+                minimum, maximum, costs[0], floors, lower_total
+            )
+            if balanced is not None and balanced[1] <= goal:
+                return balanced[0]
     if (
         costs.count(costs[0])
         == minimum.count(minimum[0])
