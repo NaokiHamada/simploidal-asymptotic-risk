@@ -2966,9 +2966,11 @@ is chosen in each component.
 
    For a fixed total and fixed evaluation weights, relaxing counts to
    real values gives :math:`n_{ji}=\max(p_{ji},h\sqrt{w_j c_{ji}})`
-   with a common level :math:`h` chosen to match the budget. This
-   follows by equating the marginal decreases on faces above their
-   floors and keeping the others at their floors.
+   with a common level :math:`h` chosen to match the budget when at
+   least one weighted coefficient is positive. This follows by equating
+   the marginal decreases on faces above their floors and keeping the
+   others at their floors. If all weighted coefficients are zero, the
+   weighted risk is zero for every feasible allocation.
 
    The minimum weighted risk at that budget is concave in the weights
    because it is an infimum of linear functions. Chart risks at a
