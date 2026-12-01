@@ -1532,7 +1532,7 @@ count alone cannot determine the second term.
    The finitely many smaller budgets can be excluded by making
    the target smaller, since every finite risk is positive.
    The lower bound now requires :math:`N\geq A_r(\tau)`.
-   Write :math:`M=A_r(\tau)-B_r\) and use
+   Write :math:`M=A_r(\tau)-B_r` and use
    :math:`S_r/M\leq\tau`. At the next budget the slack in
    the target is at least
 
