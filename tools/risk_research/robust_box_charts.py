@@ -1,11 +1,11 @@
 """Exact robust row budgets for disjoint charts with interval weight bounds."""
 
 from bisect import bisect_left, bisect_right
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from fractions import Fraction
-from functools import cache
-from heapq import heapify, heapreplace
-from itertools import accumulate, pairwise
+from functools import cache, lru_cache
+from heapq import heapify, heapreplace, merge
+from itertools import accumulate, chain, groupby, pairwise
 from math import ceil, isqrt, lcm
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
@@ -20,6 +20,8 @@ from tools.risk_research.robust_box_weights import (
     minimum_box_weight_counts,
 )
 from tools.risk_research.target_risk_budget import _first_true
+
+_CHART_SCORE_TABLE_LIMIT = 50_000
 
 
 def _effective_chart_scale(costs: Sequence[Fraction], precision: int) -> Fraction:
@@ -291,6 +293,45 @@ def _minimum_two_class_increments(
     return split_counts(total, best_split(total)[1])
 
 
+def _minimum_streamed_chart_thresholds(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    widths: Sequence[int],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    target: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    totals = [sum(plan) for plan in floors]
+
+    @lru_cache(maxsize=128)
+    def local_score(chart: int, extra: int) -> Fraction:
+        plan = minimum_marginal_allocation(
+            groups[chart], floors[chart], totals[chart] + extra
+        )
+        return _chart_risk(groups[chart], plan)
+
+    def score(chart: int, extra: int) -> Fraction:
+        return local_score(chart, min(extra, widths[chart]))
+
+    def chart_thresholds(chart: int) -> Iterator[Fraction]:
+        return (local_score(chart, k) for k in range(widths[chart], -1, -1))
+
+    merged = merge(*(chart_thresholds(j) for j, cap in enumerate(capacities) if cap))
+    thresholds = (value for value, _ in groupby(chain((Fraction(0),), merged)))
+    return _minimum_score_budget(
+        score,
+        (0,) * len(floors),
+        thresholds,
+        lower,
+        capacities,
+        remaining,
+        target,
+        allowance,
+    )
+
+
 def _minimum_at_chart_thresholds(
     groups: Sequence[Sequence[Fraction]],
     floors: Sequence[Sequence[int]],
@@ -301,8 +342,20 @@ def _minimum_at_chart_thresholds(
     target: Fraction,
     allowance: int,
 ) -> tuple[int, ...] | None:
+    widths = [min(width, allowance) for width in widths]
+    if sum(widths) + len(widths) > _CHART_SCORE_TABLE_LIMIT:
+        return _minimum_streamed_chart_thresholds(
+            groups,
+            floors,
+            widths,
+            lower,
+            capacities,
+            remaining,
+            target,
+            allowance,
+        )
     rows = [
-        _chart_risk_prefix(group, minima, min(width, allowance))
+        _chart_risk_prefix(group, minima, width)
         for group, minima, width in zip(groups, floors, widths, strict=True)
     ]
     thresholds = {Fraction(0)}

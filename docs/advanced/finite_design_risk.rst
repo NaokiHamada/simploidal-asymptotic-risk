@@ -2957,6 +2957,9 @@ is chosen in each component.
    search for an improvement below its budget. Local score tables need
    only cover the remaining subtotal intervals. The bounds can still
    leave a wide search when the fixed evaluation profile is weak.
+   In that case merge the sorted local threshold sequences while
+   evaluating scores on demand. This keeps one threshold cursor per
+   chart and a bounded score cache.
 
 
 .. prf:corollary:: Forced evaluation weights from chart risk ranges
