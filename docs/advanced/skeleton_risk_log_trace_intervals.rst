@@ -1,0 +1,276 @@
+Pooling by intervals of log trace
+=================================
+
+Use the positive face traces :math:`\tau_s` and normalized risk of
+:doc:`skeleton_risk_vector_pooling`. Allow arbitrary groups with equal
+shares within each group. Let :math:`P(s)=\sqrt{\tau_s}/\sum_t\sqrt{\tau_t}`
+be the shape-optimal face distribution, and put :math:`X_s=\tfrac12\log\tau_s`.
+For a group with count :math:`F_g` and trace sum :math:`G_g`,
+
+.. math::
+
+   \frac{\sqrt{F_gG_g}}{\sum_{s\in g}\sqrt{\tau_s}}
+   =\sqrt{\mathbb E_g e^X\,\mathbb E_g e^{-X}}
+   =\min_{t\in\mathbb R}\mathbb E_g\cosh(X-t),
+
+where :math:`\mathbb E_g` conditions on the group under :math:`P`.
+The two expectations in the product have numerators
+:math:`G_g,F_g`, respectively. The minimum follows by writing out
+the two exponentials in the hyperbolic cosine. Its center is half
+the log ratio of the expectations. The square root of the ratio
+to the shape optimum is the sum of the displayed group ratios
+weighted by :math:`P(g)`.
+
+.. prf:theorem:: Minimum number of groups for a relative excess
+   :label: thm-risk-log-trace-group-count
+
+   Fix a block with finitely many positive face traces and repeat
+   it :math:`k` times. For any fixed :math:`\epsilon>0`, if the
+   block traces are nonconstant, the minimum number of groups
+   attaining risk at most :math:`(1+\epsilon)R_{\rm shape}`
+   is :math:`\Theta(\sqrt k)`. The upper bound is attained by
+   intervals of the total half-log trace. For constant block
+   traces one group gives the shape optimum.
+
+.. prf:proof::
+
+   Under :math:`P`, the total half-log trace :math:`X` sums
+   :math:`k` independent block values. Let :math:`\mu` be
+   its mean and :math:`L>0` the width of the block support.
+   On both sides of the mean, use intervals starting at an
+   absolute distance :math:`a` from it, with width
+   :math:`w(a)=\delta(1+a^2/k)`. Begin with :math:`a=0`
+   and take successive outer endpoints up to distance
+   :math:`kL`. Assign boundary points consistently to
+   one interval.
+
+   The midpoint gives a group root ratio at most
+   :math:`e^{w(a)/2}` since every point in the interval is
+   within half its width of the midpoint. Every such point
+   also has :math:`|X-\mu|\geq a`. With
+   :math:`Z=(X-\mu)/\sqrt k`, the square root of the risk ratio
+   is therefore at most :math:`e^{\delta/2}\mathbb E e^{\delta Z^2/2}`.
+   The variance bound in the quantization proof gives a
+   log moment generating function for a centered block value
+   of at most :math:`t^2L^2/8`. Independence and exponential
+   Markov bounds give :math:`P(Z^2\geq u)\leq2e^{-2u/L^2}`.
+   Integrating this tail yields
+
+   .. math::
+
+      \mathbb E e^{\delta Z^2/2}
+         \leq 1+\frac{\delta}{2/L^2-\delta/2}
+         \qquad (0<\delta<4/L^2).
+
+   The square of the risk bound tends to one as
+   :math:`\delta\downarrow0`, uniformly in :math:`k`.
+   Fix a sufficiently small :math:`\delta` for the tolerance.
+   For :math:`a\leq kL`, the width satisfies
+   :math:`w(a)\leq\delta(1+La)`, so
+   :math:`1+(a+w(a))^2/k\leq C(1+a^2/k)` for a constant
+   :math:`C` depending only on :math:`\delta,L`. Each full
+   interval contributes at least :math:`\delta/C` to the
+   integral of :math:`(1+x^2/k)^{-1}` on that side.
+   The integral over the positive half-line is
+   :math:`\pi\sqrt k/2`. Including the last, possibly
+   truncated interval, gives :math:`O(\sqrt k)` groups.
+
+   For the lower bound, let :math:`t_g` be the minimizing
+   center for the group that contains the sampled face.
+   If the risk ratio is at most :math:`1+\epsilon`, the
+   inequality :math:`\cosh(u)\geq1+u^2/2` gives
+   :math:`\mathbb E(X-t_g)^2\leq2(\sqrt{1+\epsilon}-1)`.
+   Hence intervals of a fixed radius around the group
+   centers cover probability at least one half.
+
+   To bound the mass of any such interval, choose two
+   distinct block values with positive probabilities
+   :math:`p,q`. Condition on which blocks take these two
+   values and on the other block values. The number
+   :math:`m` of selected blocks is binomial with parameters
+   :math:`k,p+q`. It is at least :math:`k(p+q)/2` with
+   probability :math:`1-O(1/k)` by Chebyshev's inequality.
+   Conditional on these choices, the sum is a shifted,
+   scaled binomial with parameters :math:`m,p/(p+q)`.
+   Its largest atom is :math:`O(m^{-1/2})` by Stirling's
+   bounds at its mode. A fixed-length interval meets a
+   bounded number of the equally spaced atoms. Its
+   unconditional probability is :math:`O(k^{-1/2})`,
+   uniformly in its location. Covering probability one
+   half takes :math:`\Omega(\sqrt k)` intervals.
+
+.. prf:corollary:: Products from a fixed collection of blocks
+   :label: cor-risk-log-trace-mixed-group-count
+
+   Choose the factors of a product from a fixed finite collection
+   of positive-trace blocks. Let :math:`m` be the number of
+   factors with nonconstant traces. For each fixed relative
+   tolerance :math:`\epsilon>0`, the minimum count of groups
+   is :math:`\Theta(\sqrt m)` as :math:`m\to\infty`.
+
+.. prf:proof::
+
+   Constant-trace factors shift the total log trace by a
+   deterministic amount. The upper bound uses the other
+   :math:`m` independent terms with their support widths
+   bounded by the largest width in the collection. For the
+   lower bound, one nonconstant type occurs a positive fraction
+   of :math:`m` times, with this fraction bounded below by
+   the reciprocal of the number of types. Conditional on the
+   other factors, the sum over that type obeys the same uniform
+   interval bound as in the repeated-block proof. The finitely
+   many types give a uniform constant. The group-center
+   argument then gives the claimed lower bound.
+
+.. prf:proposition:: Optimal finite interval partitions
+   :label: prop-risk-optimal-log-trace-partition
+
+   For a finite positive-trace face set, an optimum using
+   at most :math:`G\geq1` groups can be chosen as consecutive
+   intervals in sorted half-log trace, with all faces of
+   each equal trace assigned together. For :math:`d`
+   distinct traces, write :math:`g=\min(G,d)` and :math:`e=d-g`.
+   For :math:`1<g<d`, the partition can be found in
+   :math:`O(g(e+1)\log(e+1))` arithmetic operations and
+   linear storage in :math:`d`, given the sorted trace values
+   and their multiplicities. If the input lists :math:`n`
+   individual faces in trace order, a separate linear pass in
+   :math:`n` supplies these multiplicities.
+
+.. prf:proof::
+
+   At fixed centers, assigning each face to the nearest center
+   minimizes its cost pointwise and gives intervals. Ties
+   can be settled consistently for equal traces, so each
+   trace value acts as one point with its multiplicity.
+   Consecutive equal entries in a sorted face list can be
+   counted in one pass.
+   Starting from an optimal partition and then reoptimizing
+   the reassigned centers proves interval optimality.
+   Splitting between distinct traces can only decrease the
+   objective, so exactly :math:`\min(G,d)` intervals
+   suffice. If :math:`d=1`, one group is optimal.
+
+   Write :math:`w(I)=\sqrt{F_I G_I}` for an interval cost.
+   An optimal center lies between the smallest and largest
+   half-log traces of the interval. For three consecutive
+   nonempty intervals :math:`A,B,C`, compare the centers of
+   :math:`B` and :math:`ABC`. If :math:`t_B\leq t_{ABC}`,
+   evaluate :math:`AB` at the center of :math:`B` and
+   :math:`BC` at the center of :math:`ABC`. All points in
+   :math:`A` are closer to the former center, so
+
+   .. math::
+
+      w(AB)+w(BC)\leq w(ABC)+w(B).
+
+   If the center of :math:`B` is larger, exchange the two
+   assigned centers and use the points in :math:`C`.
+
+   The dynamic program for :math:`h` intervals and the first
+   :math:`j` distinct traces minimizes the cost for the first
+   :math:`i` distinct traces in :math:`h-1` intervals plus
+   :math:`w([i+1,j])` over :math:`h-1\leq i<j`.
+   Prefix sums give constant-time interval costs. The
+   displayed inequality is the Monge inequality for the
+   split costs. If two columns :math:`j<j'` had smallest
+   minimizing splits :math:`i>i'`, the inequality would
+   bound the sum of costs at the swapped splits by the sum
+   of the two minima. The swapped splits would then also
+   be minimizing, contradicting smallestness at :math:`j`.
+   Thus the smallest minimizing split is nondecreasing.
+   Evaluate the middle column of a range and recurse on
+   each half with split bounds restricted by that column's
+   minimizer. The total number of candidates per recursion
+   depth is linear in the number of feasible columns.
+   A computation with :math:`g` groups may restrict row
+   :math:`h` to prefixes of sizes :math:`h,\ldots,h+e`,
+   leaving at least one trace for every remaining group.
+
+   To recover the partition with linear storage, compute
+   forward prefix costs for the first half of the groups
+   and reverse suffix costs for the second half. The
+   sum of these two costs gives the best partition for
+   each possible middle boundary. Choose a minimizing
+   boundary, discard the cost arrays, and recurse on
+   the two sides. A side with one group or with as
+   many groups as distinct traces has an immediate
+   partition. Among the remaining subproblems at each
+   recursion depth, the sum of excess trace counts is
+   at most :math:`e`, and each excess is positive. The
+   largest number of groups in a subproblem at depth
+   :math:`j` is at most :math:`\lceil g/2^j\rceil`.
+   Thus the row work summed over all depths is
+   :math:`O(g(e+1)\log(e+1))`. The interval prefix sums
+   and the current pair of cost arrays fit in linear storage.
+
+.. prf:corollary:: Error from rounded interval costs
+   :label: cor-risk-log-trace-rounded-dp
+
+   Suppose every interval cost is rounded downward by at most
+   :math:`\eta`. In the preceding reconstruction algorithm
+   with :math:`1<g<d`, the returned partition's sum of true
+   interval costs exceeds the optimum by at most
+
+   .. math::
+
+      2g\eta\bigl(1+2\lceil\log_2(e+1)\rceil\bigr)
+          \lceil\log_2 g\rceil.
+
+.. prf:proof::
+
+   The rounded split costs, including any previous row
+   as additive constants per split, satisfy the Monge
+   inequality with an additive error at most :math:`2\eta`.
+   The two previous-row values cancel, and the two rounded
+   terms on the upper-bound side each differ from their
+   true costs by at most :math:`\eta`.
+
+   At a middle column let the chosen split be :math:`b`.
+   For a column to its left and an excluded split
+   :math:`i>b`, apply this inequality to splits
+   :math:`b,i` at the left and middle columns. Since
+   :math:`b` minimizes the rounded cost at the middle
+   column over the available range, its cost at the left
+   column is at most the cost of :math:`i` plus
+   :math:`2\eta`. The analogous inequality for
+   :math:`i<b` holds to the right. Thus each depth of
+   split-range restriction increases the best available
+   rounded cost by at most :math:`2\eta`.
+
+   With :math:`D=\lceil\log_2(e+1)\rceil`, interval
+   rounding and split restriction together give a row
+   error at most :math:`\eta(1+2D)` beyond the errors
+   inherited from the preceding row. In a subproblem
+   with :math:`h` groups this bounds the sum of forward
+   and reverse errors by :math:`h\eta(1+2D)`. Selecting
+   the middle boundary from these approximate costs
+   can therefore raise the exact minimum at that
+   boundary by at most twice this amount. The sums of
+   the group counts at each depth are bounded by
+   :math:`g`, and at most :math:`\lceil\log_2 g\rceil`
+   nontrivial depths are needed. Adding the boundary
+   losses gives the stated bound.
+
+For the 32 cubic triangles of :doc:`skeleton_risk_quantized_pooling`,
+24 intervals suffice to keep the excess below five percent.
+Sort the 561 histograms by increasing rational per-face trace.
+Counting from the start of this ordered list, use the following
+exclusive endpoints.
+
+.. math::
+
+   \begin{gathered}
+   228,261,284,302,318,331,344,354,364,376,385,394,\\
+   403,410,418,427,436,446,457,469,479,494,509,561.
+   \end{gathered}
+
+Sum counts and traces in each interval using the histogram
+formulas in the quantization chapter. Its 32-bit outward
+rounding gives integer bounds
+:math:`119950262864786049927412850` and
+:math:`119950262864786049927412874` for the scaled sum of
+the 24 square roots. Dividing the square of the upper
+bound by the square of the lower shape bound
+:math:`117151041358768864766619254` gives a rational upper
+bound below :math:`21/20`.
