@@ -9,6 +9,27 @@ import pytest
 from tests.sampling import _bernstein_moment, _exact_solve, _simplex_indices
 
 
+@pytest.mark.parametrize("exponents", [(0, 1), (0, 2), (0, 1, 2), (0, 3, 6), (0, 2, 3, 4), (0, 1, 3, 5)])
+def test_curve_rank_witness_at_sharp_row_count(exponents: tuple[int, ...]) -> None:
+    proper = exponents[-1]
+    rank = len(exponents)
+    count = (rank * proper + rank - 2) // (rank - 1)
+    # Rows express the exact vanishing of each tangent cross product
+    # with the curve derivative's first component, which is one.
+    rows = []
+    for i in range(1, count + 1):
+        t = Fraction(i, count + 1)
+        for j, power in enumerate(exponents[1:], start=1):
+            row = [-t ** (power + d) for d in range(proper)] + [Fraction(0)] * (proper * (rank - 1))
+            row[j * proper : (j + 1) * proper] = [t**d for d in range(proper)]
+            rows.append(row)
+    gram = [[sum((u * v for u, v in zip(a, b, strict=True)), Fraction(0)) for b in zip(*rows)] for a in zip(*rows)]
+    rhs = [[Fraction(i == 0)] for i in range(proper * rank)]
+    result = _exact_solve(gram, rhs)
+    assert [sum(a * v[0] for a, v in zip(row, result, strict=True)) for row in gram] == [row[0] for row in rhs]
+    assert (count - 1) * (rank - 1) < proper * rank
+
+
 def test_quadratic_midpoint_allocation_by_exact_gram() -> None:
     alphas = _simplex_indices(2, 2)
     gram = [[_bernstein_moment(a, b, frozenset(range(2)), 2) for b in alphas] for a in alphas]

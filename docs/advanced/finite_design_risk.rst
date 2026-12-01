@@ -726,6 +726,84 @@ formulas above concern fixed assignments and independent observations.
 Shared observations across faces and data-dependent membership introduce
 additional covariance and selection terms.
 
+.. prf:theorem:: Generic proper-control identifiability for a curve
+   :label: thm-finite-design-curve-point-cloud-rank
+
+   Fix a degree :math:`D\geq2` Bézier curve with its two endpoint
+   controls held fixed in the local fit. Put :math:`p=D-1`. Assume
+   that its affine control span has dimension :math:`r` and that it
+   is immersive at :math:`n` distinct interior reference coordinates.
+   For full column rank of the projected proper-control design
+   :math:`\mathcal A` it is necessary that
+
+   .. math::
+      :label: finite-design-curve-point-cloud-rank
+
+      n(r-1)\geq rp.
+
+   For any fixed affine :math:`r`-plane with :math:`2\leq r\leq D`
+   and any fixed distinct interior coordinates, the inequality
+   is sufficient for generic curves in that plane. Here generic
+   means outside a proper algebraic subset of the coefficient space
+   in the plane. If :math:`r=1`, the projected design never has full
+   column rank. These conclusions apply in any ambient dimension
+   containing the plane.
+
+.. prf:proof::
+
+   The derivative lies in the direction space of the affine plane.
+   The normal rows within the plane therefore number :math:`n(r-1)`
+   for :math:`rp` proper-control components. Control displacements
+   orthogonal to the plane use the ordinary scalar design and cannot
+   resolve a deficit within the plane. This gives necessity.
+
+   Within the plane, divide a proper-control displacement by
+   :math:`t(1-t)` to write it as a vector polynomial :math:`h`
+   with component degrees at most :math:`p-1`. Its normal projection
+   is zero at all observations exactly when :math:`h(t_i)` is
+   collinear with the reference derivative at each :math:`t_i`.
+
+   When the inequality holds, put :math:`b=n-p`.
+   Since :math:`(r-1)b\geq p` and :math:`r-1\leq p`, choose
+   :math:`0=a_0<a_1<\cdots<a_{r-1}=p` with consecutive
+   differences at most :math:`b`. Use the curve whose derivative
+   in coordinates of the plane is :math:`(1,t^{a_1},\ldots,t^{a_{r-1}})`.
+   It is immersive and has degree :math:`D` and affine span
+   dimension :math:`r`. Collinearity gives
+   :math:`h_j(t_i)=t_i^{a_j}h_0(t_i)`. For :math:`j=1` the
+   difference polynomial has degree at most
+   :math:`p-1+b=n-1`, hence it vanishes identically.
+   This implies :math:`\deg h_0\leq p-1-a_1` unless :math:`h_0=0`.
+   At each subsequent step the previous degree bound and
+   :math:`a_j-a_{j-1}\leq b` again give degree at most
+   :math:`n-1` for the difference. The last step forces
+   :math:`h_0=0` since :math:`a_{r-1}=p`. Therefore all
+   :math:`h_j` vanish. Exterior displacements also vanish since
+   each scalar component has :math:`n\geq p` distinct zeros.
+
+   For general coefficients, the joint Jacobian from proper-control
+   increments and coordinate increments to the observation residuals
+   has entries polynomial in the curve coefficients at the fixed
+   coordinates. By the argument of
+   :prf:ref:`thm-finite-design-point-cloud-risk`, full column rank
+   of this joint Jacobian gives immersion and full projected proper
+   rank. Conversely, these two properties imply full joint rank.
+   The constructed curve has full joint rank, so at least one
+   maximal minor is a nonzero polynomial. Failure is contained in
+   its zero set, which proves the generic statement.
+
+For example, cubic curves in an affine plane need four distinct interior
+rows for generically identifiable proper controls. With affine span
+dimension three, they need three. In the planar case, the exact rank
+condition holds for every choice of at least :math:`2p` distinct
+interior coordinates if the two derivative components are coprime
+polynomials and at least one has degree :math:`p`. Indeed the degree
+of the cross product of the derivative and :math:`h` is at most
+:math:`2p-1`, so vanishing at the observations implies the polynomial
+identity. Coprimality then makes :math:`h` a polynomial multiple
+of the derivative, and its lower degree forces zero.
+
+
 .. prf:theorem:: Anisotropic small-noise risk of inductive point-cloud fits
    :label: thm-finite-design-anisotropic-point-cloud-risk
 
