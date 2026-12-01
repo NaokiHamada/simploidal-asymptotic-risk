@@ -3824,6 +3824,11 @@ the assumptions of any one solver.
    Use the largest certified lower budget to select the next
    mixture. This keeps the choice close to the relevant allocation
    when the row cap is loose and some floors bind.
+   Tied marginal gains allow a second certificate at the same budget.
+   Removing a last allocated row and adding a first available row
+   with the same mixture gain preserves the mixture risk. The new
+   allocation certifies the minimum if both endpoint risks meet the
+   target after the exchange.
 
 
 Interior interpolation and replication

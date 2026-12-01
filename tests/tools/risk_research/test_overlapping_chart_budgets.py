@@ -172,3 +172,23 @@ def test_binding_floors_keep_endpoint_mixture_fast_under_a_loose_cap(monkeypatch
     args = (((10, 20, 12), (4, 26, 21)), (1, 1, 3 * n), (0, 0), (1, 1), Fraction(24, n))
     assert minimum_shared_chart_box_counts(*args, 6 * n, shared=0) == (n, 2 * n, 3 * n)
     assert minimum_shared_chart_box_counts(*args, 3 * n - 3, shared=0) is None
+
+def test_tied_mean_optimum_can_certify_a_large_three_face_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    exact = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def only_fixed_profile(profiles, *args):
+        assert len(profiles) == 1
+        return exact(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", only_fixed_profile
+    )
+    n = 10**30
+    costs = ((2, 0, 1), (0, 2, 1))
+    lower, upper = (Fraction(1, 4),) * 2, (Fraction(3, 4),) * 2
+    target = Fraction(2, n) + Fraction(1, n + 1)
+    args = (costs, (1, 1, 1), lower, upper, target)
+    assert minimum_shared_chart_box_counts(*args, 3 * n - 2, shared=0) == (n, n, n + 1)
+    assert minimum_shared_chart_box_counts(*args, 3 * n - 3, shared=0) is None

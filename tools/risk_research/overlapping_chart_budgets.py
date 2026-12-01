@@ -49,6 +49,44 @@ def _endpoint_mixture_candidates(
     )
 
 
+def _exchange_tied_endpoint_row(
+    fixed: Sequence[Fraction],
+    first: Sequence[Fraction],
+    second: Sequence[Fraction],
+    floors: Sequence[int],
+    witness: tuple[int, ...],
+    risks: tuple[Fraction, Fraction],
+    target: Fraction,
+) -> tuple[int, ...] | None:
+    """Try transferring a row without changing its certified mixture risk."""
+    last = [
+        (cost / ((count - 1) * count), i)
+        for i, (cost, count, floor) in enumerate(zip(fixed, witness, floors, strict=True))
+        if count > floor
+    ]
+    cutoff = min((gain for gain, _ in last), default=Fraction(0))
+    if not cutoff:
+        return None
+    incoming = [
+        (i, first[i] / (count * (count + 1)), second[i] / (count * (count + 1)))
+        for i, (cost, count) in enumerate(zip(fixed, witness, strict=True))
+        if cost / (count * (count + 1)) == cutoff
+    ]
+    for gain, i in last:
+        if gain != cutoff:
+            continue
+        denominator = (witness[i] - 1) * witness[i]
+        before = risks[0] + first[i] / denominator
+        after = risks[1] + second[i] / denominator
+        for j, reduction_first, reduction_second in incoming:
+            if before - reduction_first <= target and after - reduction_second <= target:
+                counts = list(witness)
+                counts[i] -= 1
+                counts[j] += 1
+                return tuple(counts)
+    return None
+
+
 def _try_endpoint_certificates(
     first: Sequence[Fraction],
     second: Sequence[Fraction],
@@ -74,11 +112,15 @@ def _try_endpoint_certificates(
             )
             if witness is None:
                 return True, None
-            if all(
-                sum(cost / n for cost, n in zip(row, witness, strict=True)) <= target
-                for row in (first, second)
-            ):
+            risk_first = sum((cost / n for cost, n in zip(first, witness, strict=True)), Fraction(0))
+            risk_second = sum((cost / n for cost, n in zip(second, witness, strict=True)), Fraction(0))
+            if max(risk_first, risk_second) <= target:
                 return True, witness
+            exchanged = _exchange_tied_endpoint_row(
+                fixed, first, second, floors, witness, (risk_first, risk_second), target
+            )
+            if exchanged is not None:
+                return True, exchanged
             budget = max(budget, sum(witness))
         if allowance <= 512 or budget == previous:
             break
