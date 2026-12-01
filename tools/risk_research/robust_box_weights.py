@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from fractions import Fraction
 from heapq import heapify, heapreplace
+from math import ceil
 
 
 def _threshold_counts(
@@ -36,12 +37,39 @@ def _threshold_counts(
     raise AssertionError("The final allowance iteration must return.")
 
 
-def minimum_box_weight_counts(
-    coefficients: Sequence[Fraction],
-    floors: Sequence[int],
+def _box_risk(
+    scores: Sequence[Fraction],
     lower: Sequence[Fraction],
-    upper: Sequence[Fraction],
-    target: Fraction,
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+) -> Fraction:
+    risk = sum(
+        (mass * score for mass, score in zip(lower, scores, strict=True)), Fraction()
+    )
+    if remaining:
+        for i in sorted(range(len(scores)), key=scores.__getitem__, reverse=True):
+            mass = min(remaining, capacities[i])
+            risk += mass * scores[i]
+            remaining -= mass
+            if not remaining:
+                break
+    return risk
+
+
+def _rational(value: Fraction | int) -> Fraction:
+    if isinstance(value, bool) or not isinstance(value, (int, Fraction)):
+        raise ValueError(
+            "Coefficients, weight bounds, and target must be integers or fractions."
+        )
+    return Fraction(value)
+
+
+def minimum_box_weight_counts(
+    coefficients: Sequence[Fraction | int],
+    floors: Sequence[int],
+    lower: Sequence[Fraction | int],
+    upper: Sequence[Fraction | int],
+    target: Fraction | int,
     allowance: int,
 ) -> tuple[int, ...] | None:
     """Minimize total rows with at most an allowance above the floors.
@@ -53,23 +81,36 @@ def minimum_box_weight_counts(
         raise ValueError(
             "Provide equal nonempty coefficient, floor, and weight bound sequences."
         )
-    if any(floor < 1 for floor in floors) or allowance < 0:
+    if (
+        any(type(floor) is not int or floor < 1 for floor in floors)
+        or type(allowance) is not int
+        or allowance < 0
+    ):
         raise ValueError("Floors must be positive and the allowance nonnegative.")
-    if any(coefficient < 0 for coefficient in coefficients) or target < 0:
+    costs = tuple(map(_rational, coefficients))
+    minimum = tuple(map(_rational, lower))
+    maximum = tuple(map(_rational, upper))
+    goal = _rational(target)
+    if any(cost < 0 for cost in costs) or goal < 0:
         raise ValueError("Coefficients and target must be nonnegative.")
     if any(
-        not 0 <= lo <= hi <= 1 for lo, hi in zip(lower, upper, strict=True)
-    ) or not sum(lower) <= 1 <= sum(upper):
+        not 0 <= lo <= hi <= 1 for lo, hi in zip(minimum, maximum, strict=True)
+    ) or not sum(minimum) <= 1 <= sum(maximum):
         raise ValueError("Weight bounds must admit a probability vector.")
 
-    capacities = [hi - lo for lo, hi in zip(lower, upper, strict=True)]
-    remaining = 1 - sum(lower, Fraction())
+    capacities = [hi - lo for lo, hi in zip(minimum, maximum, strict=True)]
+    remaining = 1 - sum(minimum, Fraction())
+    floor_scores = [cost / floor for cost, floor in zip(costs, floors, strict=True)]
+    if _box_risk(floor_scores, minimum, capacities, remaining) <= goal:
+        return tuple(floors)
+    if not goal or not allowance:
+        return None
+    uniform_count = ceil(max(costs) / goal)
+    allowance = min(allowance, sum(max(0, uniform_count - floor) for floor in floors))
     thresholds = {Fraction(0)}
     thresholds.update(
         coefficient / count
-        for coefficient, floor, capacity in zip(
-            coefficients, floors, capacities, strict=True
-        )
+        for coefficient, floor, capacity in zip(costs, floors, capacities, strict=True)
         if coefficient and capacity
         for count in range(floor, floor + allowance + 1)
     )
@@ -77,13 +118,13 @@ def minimum_box_weight_counts(
     floor_total = sum(floors)
     for threshold in sorted(thresholds):
         counts = _threshold_counts(
-            coefficients,
+            costs,
             floors,
-            lower,
+            minimum,
             capacities,
             remaining,
             threshold,
-            target,
+            goal,
             allowance,
         )
         if counts is not None:

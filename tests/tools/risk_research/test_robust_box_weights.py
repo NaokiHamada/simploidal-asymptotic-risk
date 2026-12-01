@@ -12,7 +12,11 @@ def test_box_weight_counts_matches_exhaustive_grid() -> None:
     denominator = 4
     for _ in range(200):
         size = rng.randrange(1, 5)
-        cuts = [0, *sorted(rng.choices(range(denominator + 1), k=size - 1)), denominator]
+        cuts = [
+            0,
+            *sorted(rng.choices(range(denominator + 1), k=size - 1)),
+            denominator,
+        ]
         nominal = [end - start for start, end in zip(cuts[:-1], cuts[1:], strict=True)]
         lower_grid = [rng.randrange(mass + 1) for mass in nominal]
         upper_grid = [rng.randrange(mass, denominator + 1) for mass in nominal]
@@ -67,3 +71,12 @@ def test_box_weight_counts_matches_exhaustive_grid() -> None:
             assert sum(result) == min(map(sum, feasible))
         else:
             assert result is None
+
+
+def test_box_weight_floors_return_before_enumerating_thresholds():
+    assert minimum_box_weight_counts([1], [10], [0], [1], Fraction(1, 10), 10**80) == (
+        10,
+    )
+    assert minimum_box_weight_counts([1], [10], [0], [1], Fraction(1, 10), 0) == (10,)
+    assert minimum_box_weight_counts([1], [1], [0], [1], 0, 10**80) is None
+    assert minimum_box_weight_counts([0], [1], [0], [1], 0, 10**80) == (1,)
