@@ -192,3 +192,7 @@ Let :math:`\beta` be the coefficient of
    so rounding contributes an error smaller than the stated
    remainder. Since :math:`x` decreases with degree, these
    comparisons bracket the last strict loss and prove the expansion.
+
+The same coefficient estimates determine how an optimal design distributes
+samples over the skeletons. See :doc:`skeleton_risk_logarithmic_allocation`
+for the boundary codimension law and the interior allocation transition.
