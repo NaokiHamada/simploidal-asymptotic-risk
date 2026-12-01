@@ -875,6 +875,67 @@ on :math:`2^{128}S` places the relative excess of the 559-group
 optimum between :math:`2.60556\cdot10^{-29}` and
 :math:`2.60557\cdot10^{-29}`.
 
+.. prf:proposition:: Evaluate a pooling loss without subtracting risk totals
+   :label: prop-risk-positive-pooling-loss
+
+   Give every block :math:`A` the count :math:`N_A` and trace
+   sum :math:`T_A`. For disjoint nonempty blocks :math:`A,B`,
+   define :math:`X=N_BT_A`, :math:`Y=N_AT_B`, and write
+
+   .. math::
+
+      E(A,B) =
+      \frac{(X-Y)^2}
+      {(\sqrt{X}+\sqrt{Y})^2
+       \bigl(\sqrt{(N_A+N_B)(T_A+T_B)}
+             +\sqrt{N_AT_A}+\sqrt{N_BT_B}\bigr)}.
+
+   For any partition of the trace classes, start with singleton
+   classes and merge pairs of blocks within each group until the
+   partition is obtained. Let :math:`E` be the sum of the merge
+   increments and :math:`S=\sum_i n_i\sqrt{\tau_i}`. Then the
+   logarithm of the risk relative to unrestricted sampling is
+
+   .. math::
+
+      2\log(1+E/S).
+
+   The required number of merge increments is the number of
+   trace classes minus the number of groups. The value of
+   :math:`E` is independent of the order of the merges.
+
+.. prf:proof::
+
+   For a block let :math:`W(A)=\sqrt{N_AT_A}`. The difference
+   between :math:`W(A\cup B)^2` and :math:`(W(A)+W(B))^2`
+   is :math:`X+Y-2\sqrt{XY}=(\sqrt X-\sqrt Y)^2`. Rationalize
+   this last root difference and divide by
+   :math:`W(A\cup B)+W(A)+W(B)` to obtain :math:`E(A,B)`.
+   Thus each term equals :math:`W(A\cup B)-W(A)-W(B)`.
+   Summing over the merges leaves the final root cost minus
+   :math:`S`. Squaring the ratio of root costs proves the
+   log-risk identity.
+
+For rational input, :math:`X-Y` can be evaluated exactly and
+all other additions in the formula are of nonnegative terms.
+Once the root bounds in a denominator are positive, taking
+their reciprocals in reverse order gives outward bounds on
+the loss. The strictly positive contributions can also be
+summed in the log domain and passed to a log-one-plus
+calculation. In particular, a loss smaller than the floating
+point spacing of either of the risks can still be representable
+as a relative excess.
+
+If each merge increment and :math:`S` is available with
+relative error at most :math:`\eta<1`, keeping zero increments
+exact, the sum of the perturbed increments obeys the same
+relative error bound in exact arithmetic. The quotient
+:math:`E/S` then has relative error at most
+:math:`2\eta/(1-\eta)`. For :math:`E>0`, the same bound holds
+for the logarithm in the proposition since
+:math:`z\mapsto\log(1+z)` is increasing and concave on
+:math:`[0,\infty)` and vanishes at zero.
+
 For the 32 cubic triangles of :doc:`skeleton_risk_quantized_pooling`,
 24 intervals suffice to keep the excess below five percent.
 Sort the 561 histograms by increasing rational per-face trace.
