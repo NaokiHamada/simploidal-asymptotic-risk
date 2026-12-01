@@ -584,10 +584,11 @@ ties at the endpoints of these ranges.
    can be found with :math:`O(d\log d)` exact comparisons and
    :math:`O(d)` storage using prefix sums for interval costs.
    The same bounds apply when finding the smallest and
-   largest group counts among the optimal partitions.
-   Given two optimal partitions at the same penalty, an
-   optimal partition with any intermediate group count
-   can be constructed in :math:`O(d)` operations.
+   largest group counts among optimal interval partitions
+   whose groups keep equal traces together. Given two such
+   optimal partitions at the same penalty, one with any
+   intermediate group count can be constructed in
+   :math:`O(d)` operations.
 
 .. prf:proof::
 
@@ -620,7 +621,9 @@ ties at the endpoints of these ranges.
    extended to the last column. If the new row loses at
    the last column, retain the old rows. Otherwise, binary
    search the first column where the new row wins and
-   append it there. The single-crossing property justifies
+   append it there. If all active rows were discarded,
+   insert the new row at the first unprocessed column.
+   The single-crossing property justifies
    each deletion and preserves the earlier part of the
    lower envelope. Each row is inserted and removed at
    most once, and each insertion performs at most one
