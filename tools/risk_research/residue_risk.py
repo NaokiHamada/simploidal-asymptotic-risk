@@ -3,8 +3,7 @@
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
-from heapq import heappop, heappush
-from itertools import accumulate, combinations, pairwise
+from itertools import accumulate
 from math import gcd
 
 from tools.risk_research.minimum_count_budget import _validate_budget_floors
@@ -66,27 +65,52 @@ def residue_leading_risk_terms(
     return best
 
 
-def _least_zero_budget(groups: list[tuple[int, int]], divisor: int, budget: int) -> int | None:
-    """Find the least weighted zero-group count in the required residue."""
-    baseline = sum(size * floor for size, floor in groups)
-    target = (budget - baseline) % divisor
-    steps = {size for size, _ in groups}
-    distance: list[int | None] = [0] + [None] * (divisor - 1)
-    queue = [(0, 0)]
-    while queue:
-        cost, residue = heappop(queue)
-        if residue == target:
-            return baseline + cost
-        if distance[residue] != cost:
-            continue
-        for step in steps:
-            update = (residue + step) % divisor
-            candidate = cost + step
-            incumbent = distance[update]
-            if incumbent is None or candidate < incumbent:
-                distance[update] = candidate
-                heappush(queue, (candidate, update))
-    return None
+def _append_zero_block(previous: list[int | None], row: list[int | None], size: int, floor: int) -> None:
+    """Sweep the residue cycles for one constant-count zero block."""
+    divisor = len(previous)
+    base = size * floor
+    cycles = gcd(divisor, size)
+    period = divisor // cycles
+    for first in range(cycles):
+        residue = first
+        best = None
+        for visit in range(2 * period):
+            if best is not None:
+                best += size
+            cost = previous[residue]
+            if cost is not None and (best is None or cost < best):
+                best = cost
+            if visit >= period and best is not None:
+                destination = (residue + base) % divisor
+                candidate = best + base
+                incumbent = row[destination]
+                if incumbent is None or candidate < incumbent:
+                    row[destination] = candidate
+            residue = (residue + size) % divisor
+
+
+def _zero_prefix_budgets(
+    floors: list[int], divisor: int, limit: int, budget: int
+) -> list[list[int | None]]:
+    """Return minimum budgets at the prescribed residue by prefix and group cap."""
+    size = len(floors)
+    residue = budget % divisor
+    previous: list[list[int | None]] = [[None] * divisor for _ in range(size + 1)]
+    previous[0][0] = 0
+    best = [[entry[residue] for entry in previous]]
+    for groups in range(1, min(size, limit) + 1):
+        row: list[list[int | None]] = [[None] * divisor for _ in range(size + 1)]
+        best_layer = best[-1].copy()
+        for end in range(groups, size + 1):
+            for start in range(groups - 1, end):
+                _append_zero_block(previous[start], row[end], end - start, floors[end - 1])
+            candidate = row[end][residue]
+            incumbent = best_layer[end]
+            if candidate is not None and (incumbent is None or candidate < incumbent):
+                best_layer[end] = candidate
+        previous = row
+        best.append(best_layer)
+    return best
 
 
 def _unrestricted_zero_terms(
@@ -109,6 +133,60 @@ def _unrestricted_zero_terms(
     return (split, *(cost * size**2 for cost, size in sorted(positive.items()))), baseline
 
 
+def _mixed_risk_terms(
+    ordered: list[tuple[Fraction, int]], limit: int, budget: int, max_bits: int
+) -> tuple[tuple[Fraction, ...], int] | None:
+    floors = [floor for cost, floor in ordered if not cost]
+    zero_size = len(floors)
+    size = len(ordered)
+    prefix = list(accumulate((cost for cost, _ in ordered), initial=Fraction(0)))
+    cached_budgets: dict[int, list[list[int | None]]] = {}
+
+    def reserve(start: int, divisor: int, available: int) -> int | None:
+        if start == 0:
+            return None if budget % divisor else 0
+        if available == 0:
+            return None
+        if divisor not in cached_budgets:
+            cached_budgets[divisor] = _zero_prefix_budgets(floors, divisor, limit - 1, budget)
+        layers = cached_budgets[divisor]
+        return layers[min(available, len(layers) - 1)][start]
+
+    previous: list[dict[int, tuple[Fraction, ...]]] = [{} for _ in range(size + 1)]
+    previous[size][0] = ()
+    best: tuple[tuple[Fraction, ...], int] | None = None
+    for groups in range(1, min(limit, size - zero_size) + 1):
+        row: list[dict[int, tuple[Fraction, ...]]] = [{} for _ in previous]
+        available = limit - groups
+        for start in range(size - groups + 1 if available else 1):
+            for end in range(max(start, zero_size) + 1, size + 1):
+                if not previous[end]:
+                    continue
+                length = end - start
+                term = length * (prefix[end] - prefix[start])
+                for divisor, tail in previous[end].items():
+                    common = gcd(length, divisor)
+                    if start <= zero_size:
+                        zero_budget = reserve(start, common, available)
+                        if zero_budget is None:
+                            continue
+                    elif available == 1 and budget % gcd(common, start):
+                        continue
+                    candidate = (term, *tail)
+                    incumbent = row[start].get(common)
+                    if incumbent is None or _radical_order(candidate, incumbent, max_bits) < 0:
+                        row[start][common] = candidate
+            if start <= zero_size:
+                for divisor, terms in row[start].items():
+                    zero_budget = reserve(start, divisor, available)
+                    assert zero_budget is not None
+                    order = -1 if best is None else _radical_order(terms, best[0], max_bits)
+                    if order < 0 or (order == 0 and best is not None and zero_budget < best[1]):
+                        best = terms, zero_budget
+        previous = row
+    return best
+
+
 def nonnegative_residue_risk_terms(
     coefficients: Sequence[Fraction],
     floors: Sequence[int],
@@ -117,7 +195,7 @@ def nonnegative_residue_risk_terms(
     *,
     max_bits: int = 4096,
 ) -> tuple[tuple[Fraction, ...], int] | None:
-    """Enumerate interval partitions to find the first two asymptotic terms.
+    """Optimize the first two asymptotic terms over interval partitions.
 
     The result contains radicands for the leading constant and the smallest
     zero-group budget among leading minimizers. Only residues of the budget
@@ -145,27 +223,4 @@ def nonnegative_residue_risk_terms(
     if unrestricted is not None:
         return unrestricted
 
-    ordered = sorted(zip(coefficients, floors, strict=True))
-    prefix = list(accumulate((cost for cost, _ in ordered), initial=Fraction(0)))
-    best: tuple[tuple[Fraction, ...], int] | None = None
-    for cuts in range(min(size, max_distinct_counts)):
-        for internal in combinations(range(1, size), cuts):
-            zero = []
-            terms_list = []
-            divisor = 0
-            for start, end in pairwise((0, *internal, size)):
-                cost = prefix[end] - prefix[start]
-                length = end - start
-                if cost:
-                    terms_list.append(length * cost)
-                    divisor = gcd(divisor, length)
-                else:
-                    zero.append((length, ordered[end - 1][1]))
-            zero_budget = _least_zero_budget(zero, divisor, budget)
-            if zero_budget is None:
-                continue
-            terms = tuple(terms_list)
-            order = -1 if best is None else _radical_order(terms, best[0], max_bits)
-            if order < 0 or (order == 0 and best is not None and zero_budget < best[1]):
-                best = terms, zero_budget
-    return best
+    return _mixed_risk_terms(sorted(zip(coefficients, floors, strict=True)), max_distinct_counts, budget, max_bits)

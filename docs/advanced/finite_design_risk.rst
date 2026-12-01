@@ -1372,6 +1372,25 @@ feasible.
    cannot increase. Floors in the positive groups are met
    eventually because their counts grow linearly.
 
+The reference search uses two interval recurrences. Positive
+groups are appended from the right, keeping the number of
+groups and the gcd of their sizes. For every zero prefix and
+needed positive gcd :math:`h`, a second recurrence keeps the
+least budget in each residue modulo :math:`h` as blocks of
+zero faces are appended. Appending a block of size :math:`m`
+and maximum floor :math:`p` shifts the cost and residue by
+:math:`mp`. Any further rows for that block add multiples of
+:math:`m`. The residues under addition of :math:`m` break
+into cycles. Walking each cycle twice, adding :math:`m`
+to the running cost and lowering it whenever a better preceding
+state is available, evaluates this transition in :math:`O(h)`
+operations. The second pass sees every preceding residue in
+its cycle. Traversing any complete cycle again cannot lower the
+cost because every step adds a positive integer.
+For each positive suffix, join its root cost with the minimum
+compatible zero budget over the remaining allowed group counts.
+This avoids enumerating interval partitions.
+
 For :math:`(0,1,1)` with unit floors and two counts, the
 unique minimizing group sizes and assignments for the
 leading term give the zero face a separate count. The two

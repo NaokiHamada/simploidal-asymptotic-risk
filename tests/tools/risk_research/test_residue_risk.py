@@ -116,3 +116,15 @@ def test_zero_budget_uses_certified_equal_coefficient_groups():
     assert nonnegative_residue_risk_terms((Fraction(0),) * 29 + (Fraction(1),), (1,) * 30, 29, 40) == ((1,), 29)
     costs = (Fraction(0), Fraction(0), Fraction(1), Fraction(1))
     assert nonnegative_residue_risk_terms(costs, (1, 1, 1, 1), 3, 11) == ((1, 1), 2)
+
+
+def test_zero_budget_search_avoids_combination_enumeration():
+    costs = tuple(map(Fraction, range(30)))
+    expected = (*map(Fraction, range(1, 28)), Fraction(114))
+    assert nonnegative_residue_risk_terms(costs, (1,) * 30, 29, 60) == (expected, 1)
+
+
+def test_scaled_enclosures_preserve_certifiable_dyadic_comparisons():
+    a = Fraction(1, 8) ** 2
+    b = (Fraction(1, 8) + Fraction(1, 2**4096)) ** 2
+    assert residue_leading_risk_terms((a, b, b), 2, 0) == (a, 4 * b)
