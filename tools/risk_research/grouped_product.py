@@ -1,14 +1,66 @@
 """Certify finite product risk comparisons under additive face grouping."""
 
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Mapping, Sequence
 from fractions import Fraction
-from math import comb, prod
+from math import comb, gcd, lcm, prod
 
 from .comparison import RadicalComparison, _radical_comparison_bounds
 from .exact import Case, exact_coefficient
+from .label_polynomial import powered_product
 
 Label = tuple[int, ...]
 Labels = Sequence[Sequence[Label]]
+FaceData = list[tuple[int, Fraction]]
+
+
+def _scalar_label_product(
+    cases: Sequence[Case], labels: Labels, oracles: Mapping[Case, FaceData]
+) -> dict[Label, Fraction] | None:
+    """Use a coefficient recurrence for repeated scalar labels on a short lattice."""
+    rows: Counter[tuple[Case, tuple[int, ...]]] = Counter()
+    offset = 0
+    for case, row in zip(cases, labels, strict=True):
+        minimum = min(label[0] for label in row)
+        offset += minimum
+        rows[case, tuple(label[0] - minimum for label in row)] += 1
+    step = gcd(*(value for _, row in rows for value in row)) or 1
+    degrees = {key: max(key[1]) // step for key in rows}
+    degree = sum(degrees[key] * multiplicity for key, multiplicity in rows.items())
+    label_variation = sum((len(set(row)) - 1) * multiplicity for (_, row), multiplicity in rows.items())
+    # For sparse or mostly unrepeated rows, the direct convolution preserves sparsity.
+    if not degree or degree < 4 * sum(degrees.values()) or degree > 4 * label_variation:
+        return None
+
+    count_powers: Counter[tuple[int, ...]] = Counter()
+    trace_powers: Counter[tuple[int, ...]] = Counter()
+    scale = 1
+    constant_scale = Fraction(1)
+    for key, multiplicity in rows.items():
+        case, normalized = key
+        if not degrees[key]:
+            count = sum(count for count, _ in oracles[case])
+            trace_sum = sum((trace for _, trace in oracles[case]), Fraction(0))
+            constant_scale *= (count * trace_sum) ** multiplicity
+            continue
+        counts = [0] * (degrees[key] + 1)
+        traces = [Fraction(0)] * len(counts)
+        for label, (count, trace) in zip(normalized, oracles[case], strict=True):
+            exponent = label // step
+            counts[exponent] += count
+            traces[exponent] += trace
+        denominator = lcm(*(value.denominator for value in traces))
+        count_powers[tuple(counts)] += multiplicity
+        trace_powers[tuple(value.numerator * (denominator // value.denominator) for value in traces)] += multiplicity
+        scale *= denominator**multiplicity
+
+    coefficients: dict[Label, Fraction] = {}
+    product_counts = powered_product(count_powers)
+    product_traces = powered_product(trace_powers)
+    for n, (group_count, scaled_trace) in enumerate(zip(product_counts, product_traces, strict=True)):
+        if group_count:
+            coefficients[(offset + n * step,)] = Fraction(group_count * scaled_trace, scale) * constant_scale
+    return coefficients
 
 
 def product_group_coefficients(
@@ -34,9 +86,8 @@ def product_group_coefficients(
     if len(widths) > 1:
         raise ValueError("all labels must have the same length")
 
-    groups: dict[Label, tuple[int, Fraction]] = {(0,) * next(iter(widths), 0): (1, Fraction(1))}
-    oracles: dict[Case, list[tuple[int, Fraction]]] = {}
-    for case, dimensions, row in zip(cases, active_dimensions, labels, strict=True):
+    oracles: dict[Case, FaceData] = {}
+    for case, dimensions in zip(cases, active_dimensions, strict=True):
         if case not in oracles:
             data = []
             for m in dimensions:
@@ -44,6 +95,15 @@ def product_group_coefficients(
                 coefficient = exact_coefficient(Case(case.vertices, case.degree, m, case.oracle))
                 data.append((count, coefficient / count))
             oracles[case] = data
+
+    benchmark = prod(comb(case.vertices + case.degree - 1, case.degree) for case in cases)
+    if widths == {1}:
+        coefficients = _scalar_label_product(cases, labels, oracles)
+        if coefficients is not None:
+            return coefficients, benchmark
+
+    groups: dict[Label, tuple[int, Fraction]] = {(0,) * next(iter(widths), 0): (1, Fraction(1))}
+    for case, row in zip(cases, labels, strict=True):
         updated: dict[Label, tuple[int, Fraction]] = {}
         for label, (count, trace) in groups.items():
             for part, (factor_count, factor_trace) in zip(row, oracles[case], strict=True):
@@ -52,7 +112,6 @@ def product_group_coefficients(
                 updated[key] = old_count + count * factor_count, old_trace + trace * factor_trace
         groups = updated
 
-    benchmark = prod(comb(case.vertices + case.degree - 1, case.degree) for case in cases)
     return {label: count * trace for label, (count, trace) in groups.items()}, benchmark
 
 
