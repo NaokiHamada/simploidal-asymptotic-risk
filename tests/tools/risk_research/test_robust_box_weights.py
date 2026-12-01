@@ -267,3 +267,17 @@ def test_box_rejects_a_uniform_tie_when_every_balanced_assignment_fails():
         )
         is None
     )
+
+
+def test_box_certifies_a_floor_constrained_uniform_witness():
+    scale = 10**40
+    bound = (Fraction(1, 2),) * 3
+    result = minimum_box_weight_counts(
+        [1, 1, 1],
+        [2 * scale, 1, 1],
+        [0, 0, 0],
+        bound,
+        Fraction(1, scale),
+        2 * scale - 2,
+    )
+    assert result == (2 * scale, scale, scale)

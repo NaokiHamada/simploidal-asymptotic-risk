@@ -291,6 +291,13 @@ def minimum_box_weight_counts(
             )
             if balanced is not None and balanced[1] <= goal:
                 return balanced[0]
+        if admit_uniform:
+            floor_witness = minimum_marginal_allocation(costs, floors, lower_total)
+            scores = [
+                cost / count for cost, count in zip(costs, floor_witness, strict=True)
+            ]
+            if _box_risk(scores, minimum, capacities, remaining) <= goal:
+                return floor_witness
     if (
         costs.count(costs[0])
         == minimum.count(minimum[0])
