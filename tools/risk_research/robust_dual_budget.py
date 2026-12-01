@@ -82,12 +82,17 @@ def minimum_shared_face_robust_counts(
     _validate_profiles(profiles, floors, targets)
     if type(shared) is not int or not 0 <= shared < len(floors):
         raise ValueError("shared must index a face")
+    binding = [
+        (profile, target)
+        for profile, target in zip(profiles, targets, strict=True)
+        if _risk_at_counts(profile, floors) > target
+    ]
+    if len(binding) <= 1:
+        return minimum_disjoint_robust_counts(profiles, floors, targets)
     lower = floors[shared]
     claimed: set[int] = set()
     blocks = []
-    for profile, target in zip(profiles, targets, strict=True):
-        if _risk_at_counts(profile, floors) <= target:
-            continue
+    for profile, target in binding:
         indices = [i for i, cost in enumerate(profile) if cost and i != shared]
         common = profile[shared]
         if not indices:

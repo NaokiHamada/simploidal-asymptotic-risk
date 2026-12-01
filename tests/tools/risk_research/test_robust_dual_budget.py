@@ -72,3 +72,10 @@ def test_shared_face_budget_uses_exact_large_integer_bound():
     profiles = ((Fraction(1), Fraction(1, scale**2), Fraction(0)), (Fraction(1), Fraction(0), Fraction(1, scale**2)))
     targets = (Fraction(1, scale),) * 2
     assert minimum_shared_face_robust_counts(profiles, (1, 1, 1), targets, 0) == (scale + 2, 1, 1)
+
+
+def test_shared_face_budget_reuses_the_single_profile_inverse():
+    scale = 10**60
+    costs = (Fraction(1, 2), Fraction(1, 2))
+    target = Fraction(1, 2 * scale)
+    assert minimum_shared_face_robust_counts((costs,), (1, 1), (target,), 0) == (2 * scale, 2 * scale)
