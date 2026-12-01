@@ -83,8 +83,12 @@ def _f_max(lo: Fraction, hi: Fraction) -> Fraction:
 
 
 def positive_rate_bound() -> Fraction:
-    """Lower bound the rate at M/D = 12 using one feasible point."""
-    ratio = LOWER_RATIO
+    """Lower bound the rate at 12 using one feasible point."""
+    return _positive_witness_lower(LOWER_RATIO)
+
+
+def _positive_witness_lower(ratio: Fraction) -> Fraction:
+    """Evaluate the same witness at a ratio of at least 12."""
     u = Fraction(4, 5)
     l = Fraction(497, 2500)
     j = Fraction(9939, 50000)
@@ -113,8 +117,8 @@ def positive_rate_bound() -> Fraction:
     )
 
 
-def _box_upper(box: Box) -> Fraction | None:
-    """Enclose the maximum on a box, intersected with the feasible set."""
+def _clip_box(box: Box) -> Box | None:
+    """Tighten coordinate intervals without excluding feasible points."""
     (u_lo, u_hi), (l_lo, l_hi), (j_lo, j_hi) = box
     l_lo = max(l_lo, j_lo)
     u_hi = min(u_hi, 1 - l_lo)
@@ -123,8 +127,14 @@ def _box_upper(box: Box) -> Fraction | None:
     if u_lo > u_hi or l_lo > l_hi or j_lo > j_hi:
         return None
 
+    return (u_lo, u_hi), (l_lo, l_hi), (j_lo, j_hi)
+
+
+def _box_upper(box: Box, ratio: Fraction) -> Fraction:
+    """Enclose the maximum on the feasible points in a clipped box."""
+    (u_lo, u_hi), (l_lo, l_hi), (j_lo, j_hi) = box
     # The prefix increases in u, and the angular entropy decreases in l.
-    prefix = _prefix(UPPER_RATIO, u_hi)[1]
+    prefix = _prefix(ratio, u_hi)[1]
     angular_u = min(u_hi, max(u_lo, (1 - l_lo) / 2))
     angular = _entropy(1 - l_lo, angular_u)[1]
 
@@ -143,7 +153,7 @@ def _box_upper(box: Box) -> Fraction | None:
     # I is bounded above by evaluating any one radius.
     diagonal = ZERO
     if j_hi > 0:
-        codimension = UPPER_RATIO - u_lo
+        codimension = ratio - u_lo
         radius = 2 * j_hi / codimension
         kernel_upper = 1 + radius + radius**2 / (6 * (1 - radius))
         diagonal = (
@@ -173,8 +183,8 @@ def verify_upper(max_boxes: int = 200_000) -> int:
             raise ArithmeticError("the upper bound was not certified within the box budget")
         box = pending.pop()
         examined += 1
-        bound = _box_upper(box)
-        if bound is not None and bound > -UPPER_MARGIN:
+        clipped = _clip_box(box)
+        if clipped is not None and _box_upper(clipped, UPPER_RATIO) > -UPPER_MARGIN:
             pending.extend(_bisect(box))
     return examined
 
@@ -231,14 +241,48 @@ def verify_positive_intermediate() -> int:
     return examined
 
 
+def verify_interior_saddle() -> int:
+    """Localize all maximizers on the certified crossover interval."""
+    examined = 0
+    slices = 2
+    step = (UPPER_RATIO - LOWER_RATIO) / slices
+    for index in range(slices):
+        ratio_lo = LOWER_RATIO + index * step
+        witness = _positive_witness_lower(ratio_lo + step)
+        pending: list[Box] = [((ZERO, ONE), (ZERO, ONE), (ZERO, ONE))]
+        visited = 0
+        while pending:
+            if visited >= 100_000:
+                raise ArithmeticError("saddle localization exceeded its box budget")
+            box = pending.pop()
+            visited += 1
+            clipped = _clip_box(box)
+            if clipped is None:
+                continue
+            (u_lo, u_hi), (l_lo, l_hi), (j_lo, _) = clipped
+            if (
+                u_lo >= Fraction(3, 4)
+                and u_hi <= Fraction(7, 8)
+                and 1 - u_lo - l_lo <= Fraction(1, 50)
+                and l_hi - j_lo <= Fraction(1, 400)
+            ):
+                continue
+            if _box_upper(clipped, ratio_lo) >= witness:
+                pending.extend(_bisect(box))
+        examined += visited
+    return examined
+
+
 def main() -> None:
     if positive_rate_bound() <= LOWER_MARGIN:
         raise ArithmeticError("the positive rate witness did not reach the claimed margin")
     count = verify_upper()
     intervals = verify_positive_intermediate()
+    saddle_boxes = verify_interior_saddle()
     print(f"R({LOWER_RATIO}) > {LOWER_MARGIN}")
     print(f"R({UPPER_RATIO}) <= -{UPPER_MARGIN} ({count} boxes examined)")
     print(f"Positive witnesses on [1/10, 11] ({intervals} intervals examined)")
+    print(f"Localized all crossover saddles ({saddle_boxes} boxes examined)")
 
 
 if __name__ == "__main__":

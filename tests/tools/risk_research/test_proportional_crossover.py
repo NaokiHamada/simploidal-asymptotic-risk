@@ -5,6 +5,7 @@ import pytest
 from tools.risk_research.proportional_crossover import (
     LOWER_MARGIN,
     positive_rate_bound,
+    verify_interior_saddle,
     verify_positive_intermediate,
     verify_upper,
 )
@@ -22,3 +23,7 @@ def test_proportional_crossover_incomplete_search_fails() -> None:
 
 def test_proportional_crossover_positive_intermediate() -> None:
     assert verify_positive_intermediate() > 1
+
+
+def test_proportional_crossover_interior_saddle() -> None:
+    assert verify_interior_saddle() > 1

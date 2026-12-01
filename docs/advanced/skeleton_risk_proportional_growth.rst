@@ -292,3 +292,6 @@ positive ratio and connects the rate to the high-degree regime.
 :prf:ref:`thm-risk-large-proportional-ratio` expands the rate
 for large ratios, and :prf:ref:`thm-risk-joint-large-ratio`
 gives the simultaneous expansion when :math:`M/D\to\infty`.
+:prf:ref:`thm-risk-proportional-crossover-correction` gives
+the logarithmic correction to the last losing vertex count
+and the local risk profile.
