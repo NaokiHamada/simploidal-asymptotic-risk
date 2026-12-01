@@ -599,3 +599,10 @@ def test_separated_two_face_profiles_use_the_exact_row_inverse_at_large_scale():
     args = (rows, floors, lo, hi, Fraction(1, n))
     assert minimum_chart_box_profile_counts(*args, 8 * n - 2) == (4 * n, 4 * n)
     assert minimum_chart_box_profile_counts(*args, 8 * n - 3) is None
+
+
+def test_zero_target_allows_only_zero_risk_on_charts_with_possible_mass():
+    rows, floors = ((3, 1), (0, 0), (0, 0)), (2, 3)
+    lower = (0, 0, 0)
+    assert minimum_chart_box_profile_counts(rows, floors, lower, (0, 1, 1), 0, 0) == floors
+    assert minimum_chart_box_profile_counts(rows, floors, lower, (1, 1, 1), 0, 100) is None

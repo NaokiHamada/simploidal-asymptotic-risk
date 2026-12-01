@@ -3985,6 +3985,10 @@ simplex or product face with a deterministic interior design.
    nonsingular. On a product face, take all products of these factor
    points to obtain a nonsingular design of size :math:`p_s`.
 
+   At target zero, the original floors are optimal if every chart
+   that can receive positive mass has zero coefficients. Otherwise
+   a positive reciprocal term persists for every finite allocation.
+
 .. prf:proof::
 
    Each proper basis element has all exponents at least one. Dividing

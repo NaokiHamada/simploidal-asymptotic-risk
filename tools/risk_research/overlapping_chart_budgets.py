@@ -378,6 +378,8 @@ def _minimum_separated_chart_counts(
             <= target
         ):
             return counts
+        if not target:
+            return None
         violated = tuple(
             sum(
                 (weight * cost for weight, cost in zip(weights, column, strict=True)),
@@ -412,7 +414,9 @@ def minimum_chart_box_profile_counts(
         raise ValueError("The allowance must be a nonnegative integer.")
     rows = [tuple(map(_rational, row)) for row in coefficients]
     goal = _rational(target)
-    _validate_profiles(rows, floors, (goal,) * len(rows))
+    if goal < 0:
+        raise ValueError("The target must be nonnegative.")
+    _validate_profiles(rows, floors, (goal or Fraction(1),) * len(rows))
     lo, hi = tuple(map(_rational, lower)), tuple(map(_rational, upper))
     if any(not 0 <= a <= b <= 1 for a, b in zip(lo, hi, strict=True)) or not sum(
         lo
