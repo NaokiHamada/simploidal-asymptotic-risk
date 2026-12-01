@@ -192,6 +192,7 @@ def test_private_budget_rounding_rejects_a_wide_shared_window(
     plus = Fraction(1, 2) + 1 / (8 * t)
     minus = Fraction(1, 2) - 1 / (8 * t)
     zero = Fraction(0)
+    profiles: tuple[tuple[Fraction, ...], ...]
     if split_private_block:
         profiles = (
             (Fraction(1), plus, zero, zero),
