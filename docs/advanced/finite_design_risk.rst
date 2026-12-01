@@ -3229,6 +3229,21 @@ the assumptions of any one solver.
    the interval before exact enumeration.
 
 
+   For two single-face private blocks the interval also admits a
+   parity certificate. Let :math:`B` be the cap after subtracting
+   fixed rows outside the three active faces, and let
+   :math:`f_j(x)=\max(p_j,c_j/(\tau_j-a_j/x))`.
+   One can fill any unused rows in the two private faces.
+   At fixed :math:`x`, two feasible private counts with sum
+   :math:`B-x` exist exactly when the interval
+   :math:`[2f_1(x)-(B-x),\,(B-x)-2f_2(x)]` contains an
+   integer congruent to :math:`B-x` modulo two. For each
+   parity of :math:`x`, minimize the two convex functions
+   :math:`2f_j(x)-(B-x)` on the current interval along that
+   parity. Their minima give an outer interval for the feasible
+   integers. If it contains no integer of the required parity,
+   the entire parity class can be discarded before enumeration.
+
 
 Interior interpolation and replication
 --------------------------------------

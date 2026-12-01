@@ -115,8 +115,7 @@ def test_capped_shared_scan_stops_at_the_right_edge_of_its_relaxed_window(monkey
         )
         is None
     )
-    assert examined == [2 * scale]
-    examined.clear()
+    assert examined == []
     result = minimum_capped_shared_face_robust_counts(
         profiles, (1, 1, 1), (target, target), 0, 5 * scale
     )
@@ -175,6 +174,30 @@ def test_many_shared_blocks_retain_the_floor_aware_certificate(monkeypatch):
     assert (
         minimum_capped_shared_face_robust_counts(
             profiles, (1,) * (2 * size + 1), (Fraction(1, scale),) * size, 0, 5 * scale
+        )
+        is None
+    )
+
+
+def test_singleton_private_rounding_rejects_a_wide_shared_window(monkeypatch):
+    from tools.risk_research import robust_capped_shared
+
+    s = 10**35
+    t = s - Fraction(1, 32)
+    plus = Fraction(1, 2) + 1 / (8 * t)
+    minus = Fraction(1, 2) - 1 / (8 * t)
+    zero = Fraction(0)
+    profiles = ((Fraction(1), plus, zero), (Fraction(1), zero, minus))
+
+    def unexpected_plateau(*args, **kwargs):
+        raise AssertionError("The private row lattice rules out the full window.")
+
+    monkeypatch.setattr(
+        robust_capped_shared, "_capped_shared_plateau", unexpected_plateau
+    )
+    assert (
+        minimum_capped_shared_face_robust_counts(
+            profiles, (1, 1, 1), (1 / t, 1 / t), 0, 4 * s
         )
         is None
     )

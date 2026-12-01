@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from fractions import Fraction
-from math import ceil
+from math import ceil, floor
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_dual_budget import (
@@ -117,6 +117,42 @@ def _shared_count_relaxed_window(
     return first, center, last, certificate
 
 
+def _singleton_shared_parities(
+    blocks: Sequence[_SharedBlock], first: int, last: int, available: int
+) -> tuple[int, ...]:
+    if len(blocks) != 2 or any(len(costs) != 1 for _, costs, _, _, _ in blocks):
+        return (0, 1)
+    allowed = []
+    for parity in (0, 1):
+        begin = first + (parity - first) % 2
+        end = last - (last - parity) % 2
+        if begin > end:
+            continue
+        minima = []
+        for _, costs, floors, common, target in blocks:
+
+            def offset(
+                index: int,
+                cost: Fraction = costs[0],
+                minimum: int = floors[0],
+                coefficient: Fraction = common,
+                goal: Fraction = target,
+                start: int = begin,
+            ) -> Fraction:
+                count = start + 2 * index
+                need = max(Fraction(minimum), cost / (goal - coefficient / count))
+                return 2 * need - (available - count)
+
+            center = _first_true(
+                0, (end - begin) // 2, lambda i: offset(i + 1) >= offset(i)
+            )
+            minima.append(offset(center))
+        low, high = ceil(minima[0]), floor(-minima[1])
+        if low + (available - parity - low) % 2 <= high:
+            allowed.append(parity)
+    return tuple(allowed)
+
+
 def minimum_capped_shared_face_robust_counts(
     profiles: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -183,6 +219,14 @@ def minimum_capped_shared_face_robust_counts(
             return None
         first, center, last, certificate = window
 
+    private_floors = sum(sum(minima) for _, _, minima, _, _ in blocks)
+    allowed = _singleton_shared_parities(
+        blocks, first, last, maximum_total - other_floors + private_floors
+    )
+    if not allowed:
+        return None
+    if center % 2 not in allowed:
+        center += 1 if center < last else -1
     best, change = _capped_shared_plateau(base, blocks, shared, center, maximum_total)
     if best is not None and sum(best) > maximum_total:
         best = None
@@ -200,6 +244,10 @@ def minimum_capped_shared_face_robust_counts(
             return best
         count = change
     while count <= last:
+        if count % 2 not in allowed:
+            count += 1
+            if count > last:
+                break
         counts, change = _capped_shared_plateau(
             base, blocks, shared, count, maximum_total
         )
