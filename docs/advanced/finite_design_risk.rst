@@ -316,6 +316,101 @@ rows yield a nonsingular fit almost surely, but five are needed for a
 finite mean conditional risk and nine for a finite second moment.
 
 
+Beta sampling on an interval
+----------------------------
+
+.. prf:theorem:: Risk moments under Beta interval sampling
+   :label: thm-finite-design-beta-interval-moments
+
+   In :prf:ref:`thm-finite-design-interval-moments`, replace the uniform
+   interior sampling distribution by one with density comparable to
+   :math:`t^{a_L-1}(1-t)^{a_R-1}` on :math:`(0,1)`, with
+   :math:`a_L,a_R\geq1`. Here comparability means that the density
+   lies between two positive constant multiples of this function.
+   Write :math:`a=\min(a_L,a_R)` and let :math:`q>0`. For
+   :math:`n\geq p`, the conditional risk moment
+   :math:`\mathbb E[R^q]` is finite exactly when
+
+   .. math::
+
+      na>2qp,\qquad n-1>2q(p-1)\quad\text{if }p\geq2.
+
+   This includes :math:`\operatorname{Beta}(a_L,a_R)` sampling.
+   The evaluation measure remains uniform.
+
+.. prf:proof::
+
+   The comparisons with the inverse proper Gram from
+   :prf:ref:`thm-finite-design-interval-moments` hold for each design.
+   When all rows are within distance :math:`r` of the endpoint
+   with exponent :math:`a`, the probability is comparable to
+   :math:`r^{na}`. A proper polynomial with a zero of order :math:`p`
+   there gives risk at least a positive multiple of :math:`r^{-2p}`.
+   For :math:`p\geq2`, consider the event that the first row lies in
+   :math:`[1/3,2/3]` and all others are within :math:`r` of it, of
+   probability at least a positive multiple of :math:`r^{n-1}`.
+   The polynomial :math:`t(1-t)(t-t_1)^{p-1}` has squared observation
+   norm at most a constant times :math:`r^{2(p-1)}` and evaluation norm
+   bounded away from zero uniformly in :math:`t_1\in[1/3,2/3]`.
+   Integrating these tail lower bounds gives both strict inequalities.
+
+   For :math:`p=1` the proper Gram is proportional to the sum of
+   :math:`[t_i(1-t_i)]^2`, comparable to its largest term.
+   For one row :math:`\Pr(t_i(1-t_i)\leq r)` is comparable to
+   :math:`r^a` as :math:`r\downarrow0`. Independence gives exponent
+   :math:`na` for the maximum of the :math:`t_i(1-t_i)`, proving
+   sufficiency in this case.
+
+   Suppose :math:`p\geq2` and let :math:`\beta=2q`. If :math:`\beta<1`,
+   the density is bounded and the uniform result gives sufficiency.
+   For :math:`\beta\geq1`, repeat the spacing decomposition of the
+   uniform proof. The density is comparable to a monomial in the
+   ordered spacings, since every distance to an endpoint is between
+   its largest intervening spacing and :math:`n+1` times that spacing.
+   Write :math:`m_L(s),m_R(s)` for the observation counts in the two
+   endpoint components after joining across the :math:`s` smallest
+   spacings. The strict upper bound for the sum of interpolation
+   denominator exponents on these spacings becomes
+
+   .. math::
+
+      h_s=s+(a_L-1)m_L(s)+(a_R-1)m_R(s).
+
+   A component with :math:`b` endpoints may be capped at
+   :math:`\lceil h_s/\beta\rceil-b` selected observations. Its first
+   cap is strongest since :math:`h_s` is nondecreasing. As in the
+   uniform proof, the total loss is attained by an antichain of
+   disjoint components with positive cap deficits. Order these by
+   first appearance. Give a component with :math:`g` spacings weight
+   :math:`g` if interior, and :math:`a_Lg` or :math:`a_Rg` if at
+   the corresponding endpoint. Let :math:`G_j,W_j` be the cumulative
+   spacings and weights. At appearance step :math:`s` for component
+   :math:`j`, all :math:`G_j` spacings have joined, and the earlier
+   endpoint components' observations count toward the endpoint
+   bonuses. Thus :math:`h_s\geq W_j`. The individual deficit is at
+   most :math:`g_j+1-\lceil W_j/\beta\rceil`. Adding these bounds
+   inductively, using :math:`\lceil W_{j-1}/\beta\rceil\geq1` for
+   :math:`j>1`, bounds the total loss by
+   :math:`G+1-\lceil W/\beta\rceil` for the final totals :math:`G,W`.
+
+   If there is an interior component in the antichain, then
+   :math:`G\leq n-1` because this component uses one more observation
+   than spacings. Also :math:`W\geq G`. The number selectable is
+   at least :math:`n-G-1+\lceil G/\beta\rceil`, smallest at
+   :math:`G=n-1`, where it is :math:`\lceil(n-1)/\beta\rceil\geq p`.
+   If there are only endpoint components, then :math:`G\leq n`
+   and :math:`W\geq aG`. For :math:`a\leq\beta`, the lower bound
+   :math:`n-G-1+\lceil aG/\beta\rceil` is smallest at :math:`G=n`,
+   where :math:`na>\beta p` ensures at least :math:`p`. For
+   :math:`a>\beta`, it is at least :math:`n-1\geq p` by
+   the interior-clustering condition. An empty antichain discards
+   no observations. Each spacing region therefore admits a
+   selection satisfying all the strict integrability inequalities.
+
+For example, :math:`\operatorname{Beta}(2,2)` sampling on a cubic interval
+needs four interior rows for a finite mean conditional risk and six for
+a finite second moment. The uniform counts are five and nine.
+
 Integer allocation and interior interpolation
 ---------------------------------------------
 
