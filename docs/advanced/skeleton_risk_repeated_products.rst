@@ -259,3 +259,6 @@ or by shape, respectively.
    the lower bound :math:`428+2(264+59+5)=1084` for every
    positive argument. This exceeds the block control count
    :math:`3\cdot286=858`, proving the losing limit.
+
+:doc:`skeleton_risk_varying_product_composition` varies the
+proportion of these two types and locates both crossovers.

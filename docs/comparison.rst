@@ -25,6 +25,7 @@ by total dimension as the factor count grows.
    advanced/skeleton_risk_interior_saddle
    advanced/skeleton_risk_proportional_crossover_constants
    advanced/skeleton_risk_repeated_products
+   advanced/skeleton_risk_varying_product_composition
    advanced/skeleton_risk_uniform_dimension_tail
    advanced/skeleton_risk_fixed_vertex_tail
    advanced/skeleton_risk_quadratic_degree_tail
