@@ -281,3 +281,19 @@ def test_box_certifies_a_floor_constrained_uniform_witness():
         2 * scale - 2,
     )
     assert result == (2 * scale, scale, scale)
+
+
+def test_box_combines_all_pair_bounds_when_the_uniform_total_is_too_small():
+    scale = 10**40
+    caps = (Fraction(1, 2), Fraction(1, 2), Fraction(3, 4))
+    target = Fraction(1, scale) - Fraction(1, 4 * scale * (scale + 1))
+    plan = minimum_box_weight_counts(
+        [1] * 3, [1] * 3, [0] * 3, caps, target, 3 * scale - 1
+    )
+    assert plan is not None and sorted(plan) == [scale, scale + 1, scale + 1]
+    assert (
+        minimum_box_weight_counts(
+            [1] * 3, [1] * 3, [0] * 3, caps, target, 3 * scale - 2
+        )
+        is None
+    )

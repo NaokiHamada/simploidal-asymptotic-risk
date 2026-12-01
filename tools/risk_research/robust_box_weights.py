@@ -144,13 +144,30 @@ def _uniform_complement_count_bound(
     floors: Sequence[int],
     target: Fraction,
 ) -> int:
-    excluded = max(range(len(floors)), key=floors.__getitem__)
-    rest = [i for i in range(len(floors)) if i != excluded]
-    size = len(rest)
-    level = min((1 - lower[excluded]) / size, min(upper[i] for i in rest))
-    if level < max(lower[i] for i in rest) or 1 - size * level > upper[excluded]:
-        return 0
-    return floors[excluded] + ceil(cost * size**2 * level / target)
+    indices = range(len(floors))
+    size = len(floors) - 1
+    smallest_caps = sorted(indices, key=upper.__getitem__)[:2]
+    largest_lowers = sorted(indices, key=lower.__getitem__, reverse=True)[:2]
+    floor_total = sum(floors)
+    bounds = []
+    for excluded in indices:
+        cap_index = (
+            smallest_caps[1] if smallest_caps[0] == excluded else smallest_caps[0]
+        )
+        lower_index = (
+            largest_lowers[1] if largest_lowers[0] == excluded else largest_lowers[0]
+        )
+        cap = upper[cap_index]
+        floor = lower[lower_index]
+        level = min((1 - lower[excluded]) / size, cap)
+        bound = floor_total - floors[excluded]
+        if level >= floor and 1 - size * level <= upper[excluded]:
+            bound = max(bound, ceil(cost * size**2 * level / target))
+        bounds.append(bound)
+    return max(
+        ceil(Fraction(sum(bounds), size)),
+        max(floor + bound for floor, bound in zip(floors, bounds, strict=True)),
+    )
 
 
 def minimum_box_weight_counts(

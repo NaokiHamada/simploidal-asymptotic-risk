@@ -2337,6 +2337,11 @@ Robust targets across evaluation profiles
    :math:`\lceil a\rho |S|^2/\tau\rceil` rows. Add the mandatory
    floors of the complementary points to obtain a bound on the
    total.
+   The bounds on all one-point complements can also be added.
+   Each point's count then occurs :math:`d-1` times, so dividing
+   the sum of the complement bounds by :math:`d-1` and rounding up
+   gives a further total lower bound.
+
 
    A zero-cost point can stay at its floor, as can a point with
    upper weight zero. Let :math:`P` be the remaining points.
