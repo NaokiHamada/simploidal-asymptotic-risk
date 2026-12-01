@@ -649,7 +649,8 @@ ties at the endpoints of these ranges.
 For rational traces and a rational penalty,
 ``tools.risk_research.penalized_pooling.penalized_trace_partition``
 implements the interval search. Integer square roots enclose
-each prefix cost and resolve strict comparisons. The search
+each prefix cost and resolve strict comparisons. The starting
+precision accounts for the scale of the smallest trace. The search
 keeps exact totals of the rational roots after the most recent
 irrational root in each prefix. When bounds still overlap, the
 search refines them after canceling the shared predecessor path.

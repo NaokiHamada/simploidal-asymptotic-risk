@@ -8,7 +8,7 @@ from random import Random
 import pytest
 
 from tools.risk_research.comparison import radical_sums_equal
-from tools.risk_research.penalized_pooling import penalized_trace_partition
+from tools.risk_research.penalized_pooling import _PenalizedCosts, penalized_trace_partition
 
 
 def test_exact_penalty_ties_return_both_extreme_counts():
@@ -79,6 +79,23 @@ def test_rational_prefix_totals_resolve_long_ties(monkeypatch):
     assert penalized_trace_partition(traces, Fraction(1, 3)) == ((0, 1),) + tuple(
         (i, i + 2) for i in range(1, len(traces), 2)
     )
+
+
+def test_tiny_trace_scaling_preserves_efficient_prefix_comparisons(monkeypatch):
+    scale = 2**60
+    traces = [(1, Fraction(2 * m * m - 1, 6 * scale) ** 2) for m in range(2, 322)]
+    lengths = []
+    original = _PenalizedCosts.difference_terms
+
+    def record(self, new, old, column):
+        left, right = original(self, new, old, column)
+        lengths.append(len(left) + len(right))
+        return left, right
+
+    monkeypatch.setattr(_PenalizedCosts, "difference_terms", record)
+    result = penalized_trace_partition(traces, Fraction(1, 3 * scale))
+    assert result == tuple((i, i + 2) for i in range(0, len(traces), 2))
+    assert sum(lengths) < 20 * len(traces)
 
 
 def test_close_unequal_penalties_require_sufficient_precision():

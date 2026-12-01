@@ -46,6 +46,9 @@ class _PenalizedCosts:
             self.traces.append(self.traces[-1] + count * trace)
         self.penalty = penalty
         self.max_bits = max_bits
+        smallest_trace = traces[0][1]
+        scale_bits = max(0, (smallest_trace.denominator.bit_length() - smallest_trace.numerator.bit_length() + 1) // 2)
+        self.initial_bits = min(max_bits, 32 + scale_bits)
         self.predecessor = [0] * len(self.counts)
         self.groups = [0] * len(self.counts)
         self.bounds = {0: (0, 0)}
@@ -100,7 +103,7 @@ class _PenalizedCosts:
         group_difference = self.groups[new] - self.groups[old]
         exact_difference = group_difference * self.penalty
         tie_wins = group_difference > 0 if prefer_more else group_difference < 0
-        bits = min(32, self.max_bits)
+        bits = self.initial_bits
         decision = _compare_enclosures(
             self.candidate_bounds(new, column, bits),
             self.candidate_bounds(old, column, bits),
