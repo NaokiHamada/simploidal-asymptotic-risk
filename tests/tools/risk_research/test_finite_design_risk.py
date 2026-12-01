@@ -268,3 +268,22 @@ def test_planar_quadratic_shape_risk_by_projected_observation_impulses() -> None
     ] + scalar_response
     assert sum(value**2 for value in exterior) == Fraction(17, 18)
     assert sum(x**2 + (3 * y)**2 for x, y in zip(in_plane, exterior, strict=True)) == Fraction(133, 9)
+
+
+@pytest.mark.parametrize(
+    ("vertices", "expected"),
+    [
+        ((2,), Fraction(2, 15)),
+        ((3,), Fraction(1, 70)),
+        ((4,), Fraction(8, 5775)),
+        ((2, 3), Fraction(1, 525)),
+    ],
+)
+def test_one_proper_control_energy_by_bernstein_moment(vertices: tuple[int, ...], expected: Fraction) -> None:
+    direct = Fraction(1)
+    formula = Fraction(1)
+    for k in vertices:
+        alpha = (1,) * k
+        direct *= _bernstein_moment(alpha, alpha, frozenset(range(k)), k)
+        formula *= Fraction(math.factorial(k) ** 2 * math.factorial(k - 1) * 2**k, math.factorial(3 * k - 1))
+    assert direct == formula == expected
