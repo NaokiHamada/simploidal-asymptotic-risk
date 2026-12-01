@@ -1706,6 +1706,98 @@ With coefficients :math:`(1,2)`, the first relaxed share is
 one, so the scaled third-order gap has a nontrivial interval of
 accumulation values.
 
+.. prf:proposition:: Exact large-budget search with bounded count windows
+   :label: prop-finite-design-large-budget-windows
+
+   Let :math:`c_i>0`, let :math:`p=\max_i p_i`, and put
+   :math:`A=\sum_i c_i/\min_i c_i`. Suppose at least two counts
+   are permitted, and the integer budget :math:`N` satisfies
+
+   .. math::
+
+      \lfloor N/d\rfloor\geq p,\qquad
+      \lfloor N/d\rfloor>(p-1)A,\qquad
+      N\geq A(p+d+1).
+
+   An exact optimum can be found by searching interval partitions
+   in coefficient order and restricting each group count to an interval
+   of bounded width independent of :math:`N`. Such an interval can
+   be located with :math:`O(\log N)` comparisons of radical sums.
+
+.. prf:proof::
+
+   Counts :math:`\lfloor N/d\rfloor` and
+   :math:`\lceil N/d\rceil` can use the exact total while meeting
+   every floor. Their objective is at most
+   :math:`\sum_i c_i/\lfloor N/d\rfloor`. For :math:`p>1`,
+   a count below :math:`p` alone contributes at least
+   :math:`\min_i c_i/(p-1)`, which is strictly larger.
+   Thus all counts in an optimum are at least :math:`p`;
+   for :math:`p=1` the conclusion is automatic. Sorting the
+   optimal counts with the coefficients preserves feasibility and
+   cannot increase the objective. It suffices to check contiguous
+   groupings in that order.
+
+   Fix such a grouping whose size gcd :math:`g` divides :math:`N`.
+   On group :math:`G` with size :math:`m_G` the relaxed count
+   is :math:`x_G=N\alpha_G` as in
+   :prf:ref:`prop-finite-design-residue-leading-risk`.
+   Cauchy–Schwarz gives :math:`Z_P^2\leq d\sum_i c_i`;
+   also :math:`C_G/m_G\geq\min_i c_i`. Together these
+   imply :math:`\alpha_G\geq 1/A`, since :math:`A\geq d`.
+   Round all :math:`x_G` down. Their weighted deficit is less than
+   :math:`d` and is a multiple of :math:`g`.
+
+   To correct the deficit, divide sizes and the deficit by
+   :math:`g`. In residues modulo the first normalized size
+   :math:`u=m_{G_1}/g`, the remaining normalized sizes generate
+   the full cyclic group. Reach the deficit residue in at most
+   :math:`u-1` additions of those sizes, each addition increasing
+   the corresponding count by one. Correct the remaining multiple
+   of :math:`u` in the first count. The added normalized total is
+   at most :math:`(u-1)d/g`, so even a negative correction of the
+   first count has magnitude at most :math:`d/g`. A positive
+   correction is also at most :math:`d/g` because the normalized
+   deficit is less than :math:`d/g`. Hence all deviations
+   from the relaxed counts are at most :math:`d+1`. They meet
+   the common floor by the third budget inequality. Let
+   :math:`R_0` be the exact risk of these reference counts.
+
+   Write :math:`Z_{-G}=\sum_{H\ne G}\sqrt{m_HC_H}`.
+   Fixing a count :math:`v` on :math:`G` bounds the risk
+   below by
+
+   .. math::
+
+      f_G(v)=\frac{C_G}{v}+\frac{Z_{-G}^2}{N-m_Gv}.
+
+   This function is convex on positive :math:`v` with positive
+   remaining budget. The sublevel set :math:`f_G(v)\leq R_0`
+   is an interval containing the reference count. Both endpoints
+   can be found by integer bisection. Testing the sublevel
+   requires comparing :math:`Z_{-G}` with
+   :math:`\sqrt{(N-m_Gv)(R_0-C_G/v)}` when the radicand is
+   nonnegative. The relaxed counts used in the reference are
+   also rounded by bisection using radical comparisons.
+
+   At any competitive :math:`v`, the real allocation attaining
+   :math:`f_G(v)` has nonnegative reciprocal-expansion terms
+   about the fully relaxed optimum. Its group :math:`G` term
+   alone bounds the gap below by
+   :math:`C_G(v-x_G)^2/(N^3\alpha_G^2)`, since :math:`v\leq N`.
+   The full gap is at most :math:`R_0-Z_P^2/N=O(N^{-3})`
+   by the bounded reference deviations. The count windows
+   therefore have bounded width as the budget increases.
+   After subtracting their lower endpoints, the remaining
+   weighted budget for an integer dynamic program is bounded
+   independently of :math:`N` as well.
+
+The research implementation
+``tools.risk_research.large_finite_budget.minimum_large_budget_count_allocation``
+uses exact integer and rational comparisons, including for the
+search windows. The count of candidate partitions can still grow
+with the number of faces and allowed counts.
+
 Risk targets with a count limit
 -------------------------------
 
