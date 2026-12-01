@@ -2451,6 +2451,16 @@ The exact reference
 ``tools.risk_research.robust_dual_budget.minimum_disjoint_robust_counts``
 returns this concatenated count vector.
 
+More generally, join two faces whenever they both belong to the
+positive support of a binding profile. Every binding profile then
+lies in one connected component of this graph. Projecting a
+feasible design onto each component gives a feasible local design,
+so its budget is at least the sum of the local minima. Conversely,
+combining local minimizers attains that sum. Unused faces can stay
+at their floors. Different components can therefore use different
+exact solvers, even when the full set of profiles does not meet
+the assumptions of any one solver.
+
 .. prf:proposition:: Exact inverse budgets for profiles sharing one face
    :label: prop-finite-design-robust-shared-face
 
