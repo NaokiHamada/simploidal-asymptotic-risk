@@ -1621,6 +1621,94 @@ The research function
 ``tools.risk_research.capped_target_budget.minimum_two_count_risk_budget``
 implements this search using the exact two-count allocator.
 
+.. prf:proposition:: A finite search window for every target and count limit
+   :label: prop-finite-design-general-capped-target-window
+
+   Let :math:`d` be the number of faces. With positive integer
+   floors, nonnegative coefficients and a positive target risk,
+   minimize the budget subject to the same risk and count limit
+   over positive real counts. Write :math:`B_*` for this
+   minimum. The least integer budget belongs to
+
+   .. math::
+
+      [\lceil B_*\rceil,\ \lceil B_*\rceil+d-1].
+
+   If a relaxed minimizer leaves some groups at their floors,
+   replace :math:`d` in the upper bound by the number of faces in
+   its remaining groups. When that number is zero, the relaxed
+   budget is already the least integer budget. If floors and
+   coefficients share a nondecreasing order, it suffices to
+   minimize over consecutive groups in this order.
+
+.. prf:proof::
+
+   Fix a partition into at most the number of permitted counts.
+   For group :math:`j`, write :math:`m_j` for its size,
+   :math:`C_j` for its coefficient sum and :math:`p_j`
+   for its maximum floor. The relaxed objective is to minimize
+   :math:`\sum_j m_j x_j` subject to :math:`x_j\ge p_j`
+   and :math:`\sum_j C_j/x_j\le\tau`.
+   A finite feasible point is obtained by increasing every
+   count. Restricted to budgets no larger than the budget of
+   this point, the feasible set is compact. The overall
+   minimum exists because there are finitely many partitions.
+   Group counts are allowed to coincide.
+
+   The optimal count in a group with zero coefficient is its
+   floor. If the floor profile already meets the target, it is
+   optimal. Otherwise the risk constraint is tight, and the
+   multiplier equations give
+
+   .. math::
+
+      x_j=\max\{p_j,\,t\sqrt{C_j/m_j}\},
+
+   with :math:`t>0` chosen to reach the target. This follows
+   from minimizing :math:`m_jx+\lambda C_j/x` above each
+   floor, with :math:`t=\sqrt\lambda`. By continuity, the
+   risk of these counts reaches every positive target below
+   the floor risk as :math:`t` increases. For the set
+   :math:`A` of groups above their floors, the relaxed budget is
+
+   .. math::
+
+      \sum_{j\notin A}m_jp_j +
+      \frac{(\sum_{j\in A}\sqrt{m_jC_j})^2}
+           {\tau-\sum_{j\notin A} C_j/p_j}.
+
+   Evaluate the activation thresholds in order to identify
+   :math:`A`. A group exactly at its threshold can remain at
+   its floor in this formula.
+
+   Every integer feasible budget is at least
+   :math:`\lceil B_*\rceil`. Round each relaxed count up.
+   The risk can only decrease, the floors remain satisfied,
+   and rounding can only merge groups. Each group outside
+   :math:`A` is already integral. If :math:`A` is nonempty,
+   rounding adds strictly fewer than :math:`\sum_{j\in A}m_j`
+   rows. The rounded total is an integer, yielding the upper
+   bound.
+
+   In a common nondecreasing order of coefficients and floors,
+   swap any inverted pair of counts. The smaller count
+   satisfied the larger floor, so both new counts satisfy
+   their floors. The swap changes the risk by
+   :math:`(c_i-c_j)(1/x_j-1/x_i)\le 0` for
+   :math:`i<j` with :math:`x_i>x_j`. Repeating the swaps
+   gives a monotone count profile with the same budget and
+   count limit, whose groups are consecutive.
+
+The window bounds the number of budget candidates independently
+of the target and floor magnitudes. Computing its lower endpoint
+still requires the grouped relaxation. The reference implementation
+``tools.risk_research.general_target_budget.capped_target_budget_window``
+enumerates consecutive partitions in a common order and general
+partitions otherwise. An exact fixed-budget allocator can then
+check the candidate totals in increasing order.
+
+
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 

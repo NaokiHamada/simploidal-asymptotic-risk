@@ -1,0 +1,39 @@
+"""Small exhaustive checks of grouped continuous inverse-budget bounds."""
+
+from fractions import Fraction
+from itertools import product
+from random import Random
+
+from tools.risk_research.general_target_budget import capped_target_budget_window
+
+
+def test_grouped_window_contains_the_optimal_budget_for_ordered_and_unordered_floors():
+    rng = Random(725)
+    for order in (False, True):
+        for _ in range(80):
+            size = rng.randrange(2, 6)
+            floors = [rng.randrange(1, 4) for _ in range(size)]
+            costs = [Fraction(rng.randrange(5), 2) for _ in floors]
+            if order:
+                floors.sort()
+                costs.sort()
+            limit = rng.randrange(1, size + 1)
+            target = Fraction(rng.randrange(3, 8), 3)
+            equal = max(max(floors), -(-sum(costs) // target))
+            ceiling = size * equal
+            expected = min(
+                sum(counts)
+                for counts in product(*(range(floor, ceiling - sum(floors) + floor + 1) for floor in floors))
+                if sum(counts) <= ceiling
+                and len(set(counts)) <= limit
+                and sum(cost / count for cost, count in zip(costs, counts, strict=True)) <= target
+            )
+            lower, upper = capped_target_budget_window(costs, floors, target, limit)
+            assert lower <= expected <= upper <= lower + size - 1
+
+
+def test_grouped_window_remains_bounded_at_large_rational_budgets():
+    k = 10**65
+    costs = tuple(map(Fraction, (1, 1, 100, 100)))
+    assert capped_target_budget_window(costs, (1, 1, 1, 1), Fraction(484, 22 * k), 2) == (22 * k, 22 * k + 3)
+    assert capped_target_budget_window((Fraction(1),) * 4, (2, 2, 2, 2), Fraction(2), 3) == (8, 8)
