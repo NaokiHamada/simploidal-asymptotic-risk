@@ -72,6 +72,21 @@ def _risk_at_counts(costs: Sequence[Fraction], counts: Sequence[int]) -> Fractio
     return sum((cost / count for cost, count in zip(costs, counts, strict=True)), Fraction(0))
 
 
+def _fold_unary_profiles(
+    profiles: Sequence[Sequence[Fraction]], floors: Sequence[int], targets: Sequence[Fraction]
+) -> tuple[list[int], list[tuple[Sequence[Fraction], Fraction]]]:
+    raised = list(floors)
+    remaining = []
+    for profile, target in zip(profiles, targets, strict=True):
+        support = [i for i, cost in enumerate(profile) if cost]
+        if len(support) == 1:
+            i = support[0]
+            raised[i] = max(raised[i], ceil(profile[i] / target))
+        elif support:
+            remaining.append((profile, target))
+    return raised, [(profile, target) for profile, target in remaining if _risk_at_counts(profile, raised) > target]
+
+
 def minimum_shared_face_robust_counts(
     profiles: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -82,35 +97,37 @@ def minimum_shared_face_robust_counts(
     _validate_profiles(profiles, floors, targets)
     if type(shared) is not int or not 0 <= shared < len(floors):
         raise ValueError("shared must index a face")
-    binding = [
-        (profile, target)
-        for profile, target in zip(profiles, targets, strict=True)
-        if _risk_at_counts(profile, floors) > target
-    ]
+    base, binding = _fold_unary_profiles(profiles, floors, targets)
     if sum(bool(profile[shared]) for profile, _ in binding) <= 1:
-        return minimum_disjoint_robust_counts(profiles, floors, targets)
-    lower = floors[shared]
+        return minimum_disjoint_robust_counts(
+            [profile for profile, _ in binding], base, [target for _, target in binding]
+        )
+    lower = base[shared]
     claimed: set[int] = set()
     blocks = []
     for profile, target in binding:
         indices = [i for i, cost in enumerate(profile) if cost and i != shared]
         common = profile[shared]
-        if not indices:
-            lower = max(lower, ceil(common / target))
-            continue
         if not claimed.isdisjoint(indices):
             raise ValueError("binding profiles may overlap only at the shared face")
         claimed.update(indices)
+        costs = tuple(profile[i] for i in indices)
+        local_floors = tuple(base[i] for i in indices)
+        if not common:
+            budget = minimum_target_risk_budget(costs, local_floors, target)
+            for i, count in zip(indices, minimum_marginal_allocation(costs, local_floors, budget), strict=True):
+                base[i] = count
+            continue
         # A positive private risk makes this lower constraint strict.
         lower = max(lower, common // target + 1)
-        blocks.append((indices, tuple(profile[i] for i in indices), tuple(floors[i] for i in indices), common, target))
+        blocks.append((indices, costs, local_floors, common, target))
 
-    private_floor_total = sum(floors) - floors[shared]
+    private_floor_total = sum(base) - base[shared]
     shared_count = lower
-    best = tuple(floors)
+    best = tuple(base)
     best_total: int | None = None
     while best_total is None or shared_count + private_floor_total < best_total:
-        counts = list(floors)
+        counts = base.copy()
         counts[shared] = shared_count
         next_count: int | None = None
         for indices, costs, local_floors, common, target in blocks:
@@ -118,7 +135,7 @@ def minimum_shared_face_robust_counts(
             local_counts = minimum_marginal_allocation(costs, local_floors, budget)
             for i, count in zip(indices, local_counts, strict=True):
                 counts[i] = count
-            if budget > sum(local_floors) and common:
+            if budget > sum(local_floors):
                 one_less = minimum_marginal_allocation(costs, local_floors, budget - 1)
                 room = target - _risk_at_counts(costs, one_less)
                 if room > 0:

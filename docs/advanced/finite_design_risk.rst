@@ -2467,7 +2467,8 @@ the assumptions of any one solver.
 .. prf:proposition:: Exact inverse budgets for profiles sharing one face
    :label: prop-finite-design-robust-shared-face
 
-   Discard every profile that meets its target at the floors. Suppose
+   Absorb a profile supported on one face into that face's floor,
+   then discard every profile that meets its target at the floors. Suppose
    the remaining positive supports are disjoint after removing one
    shared face. Let :math:`x` be the shared count. A profile with
    shared weight :math:`a_j`, target :math:`\tau_j`, and a nonempty
@@ -2482,8 +2483,7 @@ the assumptions of any one solver.
 
    With the shared count fixed, the private counts can be
    optimized independently. The first feasible shared count is
-   the least integer meeting its floor, every unary bound
-   :math:`x\ge a_j/\tau_j`, and every strict bound
+   the least integer meeting its augmented floor and every strict bound
    :math:`x>a_j/\tau_j` for a profile with positive private weights.
    Private budgets are nonincreasing once the shared count is feasible.
    On an integer interval where they are constant, the total is
