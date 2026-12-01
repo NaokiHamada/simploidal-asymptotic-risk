@@ -2650,6 +2650,38 @@ one extra row is needed, on face four. The reference
 ``tools.risk_research.robust_interval_cover.minimum_interval_robust_counts``
 checks the marginal condition in rational arithmetic.
 
+.. prf:corollary:: Vertex covers for weighted pair targets
+   :label: cor-finite-design-robust-weighted-pair-cover
+
+   Allow each evaluation profile its own positive target
+   :math:`\tau_j`. Discard profiles meeting their targets at
+   the floors. Suppose every binding profile has exactly two
+   positive coefficients and satisfies the one-row marginal
+   condition of :prf:ref:`prop-finite-design-robust-interval-cover`
+   at both endpoints. The least total budget is the sum of the
+   floors plus the size of a minimum vertex cover in the graph
+   of binding pairs. The same cover can certify profiles with
+   unequal weights and faces with unequal floors.
+
+.. prf:proof::
+
+   An allocation meeting every profile has some count above
+   its floor at an endpoint of each binding pair. The faces
+   with raised counts therefore form a vertex cover, and
+   each costs at least one extra row. Conversely, taking
+   one additional row on each face of a minimum cover
+   satisfies the one-row condition for every binding pair.
+   All other profiles retain feasibility by monotonicity.
+   The minimum-cover algorithms and certificates apply to
+   this graph without further conditions on the coefficients.
+
+For any family with individual targets, replacing the coefficient
+vector of profile :math:`j` by :math:`c_j/\tau_j` gives the
+equivalent common target one. This rescaling leaves the positive
+supports and all one-row conditions unchanged. It also lets a
+weighted threshold cut use one target while keeping the relative
+scale of each profile.
+
 .. prf:proposition:: Continuous dual certificates for simultaneous risk targets
    :label: prop-finite-design-robust-dual-budget
 
