@@ -7,7 +7,9 @@ from math import ceil
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.minimum_count_budget import _validate_budget_floors
 from tools.risk_research.penalized_pooling import _sum_bounds
-from tools.risk_research.target_risk_budget import minimum_target_risk_budget
+from tools.risk_research.target_risk_budget import _first_true, minimum_target_risk_budget
+
+_SharedBlock = tuple[list[int], tuple[Fraction, ...], tuple[int, ...], Fraction, Fraction]
 
 
 def _validate_profiles(profiles: Sequence[Sequence[Fraction]], floors: Sequence[int], targets: Sequence[Fraction]) -> None:
@@ -87,6 +89,33 @@ def _fold_unary_profiles(
     return raised, [(profile, target) for profile, target in remaining if _risk_at_counts(profile, raised) > target]
 
 
+def _shared_counts_at(
+    base: list[int], blocks: Sequence[_SharedBlock], shared: int, count: int
+) -> tuple[tuple[int, ...], int | None]:
+    counts = base.copy()
+    counts[shared] = count
+    changes = []
+    for indices, costs, local_floors, common, target in blocks:
+        budget = minimum_target_risk_budget(costs, local_floors, target - common / count)
+        local_counts = minimum_marginal_allocation(costs, local_floors, budget)
+        for i, allocation in zip(indices, local_counts, strict=True):
+            counts[i] = allocation
+        if budget > sum(local_floors):
+            one_less = minimum_marginal_allocation(costs, local_floors, budget - 1)
+            room = target - _risk_at_counts(costs, one_less)
+            if room > 0:
+                changes.append(ceil(common / room))
+    return tuple(counts), min(changes, default=None)
+
+
+def _squared_roots_lower(costs: Sequence[Fraction], bits: int) -> Fraction:
+    if len(costs) == 1:
+        return costs[0]
+    largest = max(costs)
+    lower, _ = _sum_bounds([cost / largest for cost in costs], bits)
+    return largest * Fraction(lower**2, 1 << (2 * bits))
+
+
 def minimum_shared_face_robust_counts(
     profiles: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -104,7 +133,7 @@ def minimum_shared_face_robust_counts(
         )
     lower = base[shared]
     claimed: set[int] = set()
-    blocks = []
+    blocks: list[_SharedBlock] = []
     for profile, target in binding:
         indices = [i for i, cost in enumerate(profile) if cost and i != shared]
         common = profile[shared]
@@ -122,29 +151,37 @@ def minimum_shared_face_robust_counts(
         lower = max(lower, common // target + 1)
         blocks.append((indices, costs, local_floors, common, target))
 
-    private_floor_total = sum(base) - base[shared]
-    shared_count = lower
-    best = tuple(base)
-    best_total: int | None = None
-    while best_total is None or shared_count + private_floor_total < best_total:
-        counts = base.copy()
-        counts[shared] = shared_count
-        next_count: int | None = None
-        for indices, costs, local_floors, common, target in blocks:
-            budget = minimum_target_risk_budget(costs, local_floors, target - common / shared_count)
-            local_counts = minimum_marginal_allocation(costs, local_floors, budget)
-            for i, count in zip(indices, local_counts, strict=True):
-                counts[i] = count
-            if budget > sum(local_floors):
-                one_less = minimum_marginal_allocation(costs, local_floors, budget - 1)
-                room = target - _risk_at_counts(costs, one_less)
-                if room > 0:
-                    change = ceil(common / room)
-                    if next_count is None or change < next_count:
-                        next_count = change
+    initial = max(lower, max(ceil(2 * common / target) for _, _, _, common, target in blocks))
+    best, _ = _shared_counts_at(base, blocks, shared, initial)
+    best_total = sum(best)
+    others = sum(base) - base[shared]
+    upper = best_total - others
+    bits = max(32, best_total.bit_length() + 8)
+    bounds = [(_squared_roots_lower(costs, bits), sum(minima), common, target) for _, costs, minima, common, target in blocks]
+
+    def relaxed(count: int) -> Fraction:
+        return Fraction(count + others) + sum(
+            (max(Fraction(0), energy / (target - common / count) - minima) for energy, minima, common, target in bounds),
+            Fraction(0),
+        )
+
+    center = _first_true(lower, upper, lambda x: relaxed(x + 1) >= relaxed(x))
+    if center != initial:
+        counts, _ = _shared_counts_at(base, blocks, shared, center)
         total = sum(counts)
-        if best_total is None or total < best_total:
-            best, best_total = tuple(counts), total
+        if total < best_total:
+            best, best_total = counts, total
+    if relaxed(center) > best_total - 1:
+        return best
+
+    shared_count = _first_true(lower, center, lambda x: relaxed(x) <= best_total - 1)
+    while shared_count + others < best_total:
+        if shared_count >= center and relaxed(shared_count) > best_total - 1:
+            break
+        counts, next_count = _shared_counts_at(base, blocks, shared, shared_count)
+        total = sum(counts)
+        if total < best_total:
+            best, best_total = counts, total
         if next_count is None:
             break
         shared_count = next_count

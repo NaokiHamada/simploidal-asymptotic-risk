@@ -86,3 +86,11 @@ def test_shared_face_budget_reuses_the_single_profile_inverse():
     assert minimum_shared_face_robust_counts(profiles, (1, 1, 1), (target, Fraction(1, 2)), 0) == (
         2 * scale, 2 * scale, 2
     )
+
+
+def test_shared_face_budget_certifies_dense_breakpoints_with_a_convex_bound():
+    scale = 10**60
+    profiles = ((Fraction(1), Fraction(1, 2), Fraction(0)), (Fraction(1), Fraction(0), Fraction(1, 2)))
+    assert minimum_shared_face_robust_counts(profiles, (1, 1, 1), (Fraction(1, scale),) * 2, 0) == (
+        2 * scale, scale, scale
+    )

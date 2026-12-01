@@ -2501,6 +2501,32 @@ the assumptions of any one solver.
    If :math:`x` plus all nonshared floors has reached the best
    total already found, every later point also fails to improve.
 
+   The scan can start closer to the minimum. For each coupled
+   private block, let :math:`P_j` be its floor sum and let
+   :math:`A_j` be any nonnegative lower bound on the square
+   of its coefficient root sum. By Cauchy–Schwarz, a total
+   lower bound at fixed :math:`x` is
+
+   .. math::
+
+      L(x)=x+C+\sum_j\max\left(P_j,
+                 \frac{A_j}{\tau_j-a_j/x}\right),
+
+   where :math:`C` is the contribution of all other faces
+   and independent profiles. Each ratio is proportional to
+   :math:`x/(\tau_j x-a_j)`, convex on this domain.
+   Taking a maximum with a constant preserves convexity.
+   Thus the discrete forward differences of :math:`L`
+   are nondecreasing and a minimizing integer can be found
+   by bisection in the interval admitted by any feasible
+   budget. At a feasible incumbent total :math:`B`, only
+   integers with :math:`L(x)\le B-1` can improve it. This
+   convex sublevel set is an interval, whose left endpoint
+   can be found by bisection before scanning breakpoints.
+   Dyadic lower enclosures for the root sums preserve
+   the lower bound and allow these comparisons to use
+   rational arithmetic.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
