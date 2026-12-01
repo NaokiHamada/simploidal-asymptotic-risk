@@ -49,7 +49,8 @@ class _PenalizedCosts:
         self.predecessor = [0] * len(self.counts)
         self.groups = [0] * len(self.counts)
         self.bounds = {0: (0, 0)}
-        self.rational_prefix: list[Fraction | None] = [Fraction(0)] + [None] * len(traces)
+        self.rational_base = [0] * len(self.counts)
+        self.rational_tail = [Fraction(0)] * len(self.counts)
 
     def radicand(self, left: int, right: int) -> Fraction:
         return (self.counts[right] - self.counts[left]) * (self.traces[right] - self.traces[left])
@@ -57,11 +58,12 @@ class _PenalizedCosts:
     def finalize(self, column: int, row: int) -> None:
         self.predecessor[column] = row
         self.groups[column] = self.groups[row] + 1
-        prefix = self.rational_prefix[row]
-        if prefix is not None:
-            root = _rational_root(self.radicand(row, column))
-            if root is not None:
-                self.rational_prefix[column] = prefix + root
+        root = _rational_root(self.radicand(row, column))
+        if root is None:
+            self.rational_base[column] = column
+        else:
+            self.rational_base[column] = self.rational_base[row]
+            self.rational_tail[column] = self.rational_tail[row] + root
 
     def difference_terms(self, new: int, old: int, column: int) -> tuple[list[Fraction], list[Fraction]]:
         """Collect roots until the two finalized predecessor paths meet."""
@@ -109,12 +111,11 @@ class _PenalizedCosts:
         if decision is not None:
             return decision
 
-        new_prefix, old_prefix = self.rational_prefix[new], self.rational_prefix[old]
-        if new_prefix is not None and old_prefix is not None:
+        if self.rational_base[new] == self.rational_base[old]:
             new_root = _rational_root(self.radicand(new, column))
             old_root = _rational_root(self.radicand(old, column))
             if new_root is not None and old_root is not None:
-                difference = new_prefix + new_root - old_prefix - old_root + exact_difference
+                difference = self.rational_tail[new] + new_root - self.rational_tail[old] - old_root + exact_difference
                 return difference < 0 or (difference == 0 and tie_wins)
 
         # Refine only the suffixes that survive cancellation of common costs.

@@ -23,6 +23,21 @@ def test_algebraic_tie_with_a_shared_irrational_prefix():
     assert penalized_trace_partition(traces, Fraction(2), prefer_more=True, max_bits=32) == ((0, 1), (1, 2), (2, 3))
 
 
+def test_equal_irrational_costs_use_square_class_comparison(monkeypatch):
+    traces = [(5, Fraction(2)), (11, Fraction(8)), (9, Fraction(18))]
+    equalities = []
+
+    def record(left, right):
+        equal = radical_sums_equal(left, right)
+        equalities.append(equal)
+        return equal
+
+    monkeypatch.setattr("tools.risk_research.penalized_pooling.radical_sums_equal", record)
+    result = penalized_trace_partition(traces, Fraction(2), max_bits=32)
+    assert result in {((0, 1), (1, 3)), ((0, 2), (2, 3))}
+    assert any(equalities)
+
+
 def test_penalty_can_support_three_group_counts():
     traces = [(100, Fraction(1)), (100, Fraction(49)), (1, Fraction(10_000)), (1, Fraction(490_000))]
     assert penalized_trace_partition(traces, Fraction(200)) == ((0, 2), (2, 4))
@@ -44,7 +59,7 @@ def test_repeated_ties_compare_only_unshared_prefix_terms(monkeypatch):
     monkeypatch.setattr("tools.risk_research.penalized_pooling.radical_sums_equal", record)
     partition = penalized_trace_partition(traces, Fraction(2, 3), max_bits=32)
     assert partition == ((0, 1),) + tuple((i, i + 2) for i in range(1, len(traces), 2))
-    assert terms and sum(terms) < 20 * len(traces)
+    assert sum(terms) < 20 * len(traces)
 
 
 def test_rational_prefix_totals_resolve_long_ties(monkeypatch):
@@ -59,6 +74,10 @@ def test_rational_prefix_totals_resolve_long_ties(monkeypatch):
     assert partition == tuple((i, i + 2) for i in range(0, len(traces), 2))
     assert penalized_trace_partition(traces, Fraction(1, 3), prefer_more=True) == tuple(
         (i, i + 1) for i in range(len(traces))
+    )
+    traces.insert(0, (100, Fraction(1, 50_000_000)))
+    assert penalized_trace_partition(traces, Fraction(1, 3)) == ((0, 1),) + tuple(
+        (i, i + 2) for i in range(1, len(traces), 2)
     )
 
 

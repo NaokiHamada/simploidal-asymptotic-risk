@@ -650,10 +650,10 @@ For rational traces and a rational penalty,
 ``tools.risk_research.penalized_pooling.penalized_trace_partition``
 implements the interval search. Integer square roots enclose
 each prefix cost and resolve strict comparisons. The search
-keeps exact rational totals for prefixes whose roots are
-rational. Other overlapping bounds are refined after
-canceling the shared predecessor path. Square-class totals
-can certify exact ties. Unequal costs with overlapping bounds
+keeps exact totals of the rational roots after the most recent
+irrational root in each prefix. When bounds still overlap, the
+search refines them after canceling the shared predecessor path.
+Square-class totals can certify exact ties. Unequal costs with overlapping bounds
 at the precision limit raise a precision error.
 
 .. prf:proposition:: Exact risk of the first reduction in group count
