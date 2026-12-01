@@ -2081,7 +2081,10 @@ budget is eight at target :math:`3/4`.
 The reference
 ``tools.risk_research.robust_bipartite_evaluation.minimum_bipartite_evaluation_counts``
 returns the minimum-budget counts from the graph of evaluation
-profiles.
+profiles. It augments vertex-disjoint shortest paths in each
+matching phase, giving :math:`O((|V|+|E|)\sqrt{|V|})` graph
+operations by the
+`Hopcroft–Karp bound <https://doi.org/10.1137/0202019>`__.
 
 .. prf:corollary:: A bounded exact algorithm for additional robust rows
    :label: cor-finite-design-robust-bounded-cover
@@ -2120,6 +2123,426 @@ components can be solved independently because no edge crosses
 between their vertex sets and their row costs add. The reference
 ``tools.risk_research.robust_bounded_cover.minimum_bounded_evaluation_counts``
 returns the counts, including for nonbipartite graphs.
+
+.. prf:corollary:: Exact robust budgets at every target under a perfect matching
+   :label: cor-finite-design-robust-perfect-matching
+
+   Consider the equal-edge profiles of
+   :prf:ref:`prop-finite-design-robust-budget-vertex-cover`
+   and any positive target :math:`\tau`. If the nonisolated
+   support graph is bipartite and admits a perfect matching,
+   the smallest budget is the number of isolated vertices plus
+   the matching size times the smallest budget for one edge.
+   On each nonisolated component, give the two parts the two
+   counts of a minimum-budget edge design.
+
+.. prf:proof::
+
+   The perfect matching partitions the nonisolated vertices
+   into disjoint edges. Each matched edge meets the same target
+   and therefore uses at least the minimum edge budget. Each
+   isolated vertex needs one row. Assign the two counts from
+   any minimum-budget edge to the two parts of the graph.
+   Every edge then meets the target and the lower bound is
+   attained.
+
+   At a fixed edge total the convex reciprocal risk is minimized
+   by counts differing by at most one. The least feasible total
+   is at least :math:`M=\max\{2,\lceil2/\tau\rceil\}`.
+   If :math:`M` is even, equal counts already meet the target.
+   If :math:`M` is odd, check the two adjacent counts at
+   :math:`M`, then use equal counts at :math:`M+1` if needed.
+   The latter always meet the target because
+   :math:`2/(M+1)\le\tau`.
+
+The reference
+``tools.risk_research.robust_perfect_matching.minimum_matched_evaluation_counts``
+checks the matching and returns the exact counts. For a four-cycle
+and target :math:`7/12`, the minimum edge total is four, so the
+robust budget is eight.
+
+.. prf:proposition:: An exact cut formulation for bipartite robust edge targets
+   :label: prop-finite-design-robust-bipartite-cut
+
+   Consider the equal-edge evaluation profiles on isolated
+   vertices and a positive common target :math:`\tau`.
+   If their support graph is bipartite, the least integer
+   budget can be obtained by a minimum cut in a directed
+   graph of count thresholds. The construction is
+   pseudopolynomial in a feasible budget bound.
+
+.. prf:proof::
+
+   At any nonisolated vertex the reciprocal of its count is
+   strictly smaller than :math:`2\tau`, since the other
+   endpoint contributes a positive reciprocal. Use lower
+   count :math:`\ell=1+\lfloor1/(2\tau)\rfloor`.
+   Reserve one row on an isolated vertex. A feasible upper
+   total :math:`U` follows by giving all nonisolated vertices
+   :math:`\max(1,\lceil1/\tau\rceil)` rows. Given lower
+   counts :math:`\ell_v`, each count can be restricted to
+   :math:`[\ell_v,h_v]` with
+   :math:`h_v=\ell_v+U-\sum_w\ell_w`. An isolated vertex
+   can instead keep upper count one.
+
+   For a left vertex, place the threshold variable
+   :math:`x_{u,k}=\boldsymbol{1}_{\{n_u\ge k\}}` on the
+   source side exactly when it is true. For a right vertex
+   use :math:`y_{v,k}=\boldsymbol{1}_{\{n_v<k\}}`.
+   Only thresholds :math:`\ell_v<k\le h_v` need nodes,
+   and other thresholds are constants. The implications
+   :math:`x_{u,k+1}\Rightarrow x_{u,k}` and
+   :math:`y_{v,k}\Rightarrow y_{v,k+1}` are enforced by
+   directed arcs of prohibitive capacity. Any assignment
+   respecting them corresponds to a count in each interval.
+
+   On edge :math:`uv`, let
+   :math:`r(k)=\lceil1/(2\tau-1/k)\rceil`.
+   The required risk inequality holds if and only if for
+   every integer :math:`k\in[\ell_u,h_u]`,
+
+   .. math::
+
+      y_{v,r(k)}\Rightarrow x_{u,k+1}.
+
+   Indeed, when :math:`n_u=k` the implication is exactly
+   :math:`n_v\ge r(k)`. When :math:`n_u<k` the constraint
+   at its actual count is stronger because :math:`r(k)`
+   decreases with :math:`k`; when :math:`n_u>k` the
+   consequence is already true. Add a directed prohibitive
+   arc for each nontrivial implication.
+
+   A unit arc from each left threshold node to the sink
+   charges one per true left threshold. A unit arc from the
+   source to each right threshold node charges one per false
+   right threshold. Their total cut capacity is exactly
+   :math:`\sum_v(n_v-\ell_v)`. Set a prohibitive capacity
+   larger than the number of threshold nodes. Some feasible
+   count vector lies in the intervals, so a minimum cut
+   crosses only unit arcs. Its counts attain the least
+   budget. There are at most :math:`O(|V|U)` threshold nodes
+   and :math:`O((|V|+|E|)U)` arcs.
+
+The interval can be tightened on a nonisolated vertex :math:`v`
+to the maximum of its floor and :math:`r(\ell_u)` over
+neighbors :math:`u`. Once that count is reached, the incident
+constraints hold at every neighboring count above its floor.
+The exact reference
+``tools.risk_research.robust_bipartite_cut.minimum_bipartite_edge_target_counts``
+uses this tighter interval. At target :math:`3/5` a star with
+seven leaves is optimally sampled with five rows at its center
+and one at each leaf.
+
+.. prf:corollary:: Weighted bipartite target constraints with individual floors
+   :label: cor-finite-design-robust-weighted-bipartite-cut
+
+   Let the floors be arbitrary positive integers and the
+   coefficients nonnegative rationals. Each evaluation profile
+   has at most two positive coefficients. Join the two faces
+   of each profile with two positive coefficients, and suppose
+   the support graph is bipartite. For a positive common target
+   :math:`\tau`, the threshold cut of
+   :prf:ref:`prop-finite-design-robust-bipartite-cut`
+   still returns a least-budget design. Multiple weighted
+   profiles may have the same two faces as their support.
+
+.. prf:proof::
+
+   A profile with one positive coefficient :math:`a` only
+   raises that face's floor to at least :math:`\lceil a/\tau\rceil`.
+   For a pair profile with coefficients :math:`(a,b)`, both
+   positive, the first face needs more than :math:`a/\tau`
+   rows since the other contribution is positive. The same
+   argument gives a strict lower bound on the second face.
+   Take the maximum of all these bounds and the given floor
+   at each face. A feasible upper total is obtained by giving
+   every face at least its new floor and at least
+   :math:`\lceil(a+b)/\tau\rceil` for each incident pair
+   profile.
+
+   In the threshold implications for this profile, replace
+   the required count by
+
+   .. math::
+
+      r_{a,b}(k)=\left\lceil\frac{b}{\tau-a/k}\right\rceil.
+
+   Its denominator is positive at every permitted count and
+   it is nonincreasing in :math:`k`. The same implication
+   proof therefore applies to each profile. Using all its arcs
+   imposes all constraints, including parallel profiles on the
+   same two faces. The unit arcs and decoding of the minimum
+   cut depend only on the floors and caps, so their objective
+   is still the total number of rows.
+
+.. prf:corollary:: Removing redundant count thresholds from the robust cut
+   :label: cor-finite-design-robust-cut-breakpoints
+
+   In the weighted bipartite cut, each face needs only its floor
+   and the first integer counts where an incident required-count
+   function changes on its neighbor's feasible count interval.
+   Replacing the intervening thresholds by arcs with their
+   exact count increments preserves the minimum budget.
+
+.. prf:proof::
+
+   Clip each required count to the interval from the neighbor's
+   floor through one above its cap. All requirements below the
+   floor are equivalent, and all requirements above the cap are
+   infeasible for that neighbor. For a face, collect its floor
+   and every drop of any clipped incident requirement. Lower
+   its current count to the most recent retained count. Each
+   incident constraint is unchanged for every neighboring count
+   in its interval. Repeat this operation at each face to obtain
+   an allocation using the retained counts with no increase
+   in budget or risk beyond the target. Since the retained
+   allocations are a subset of the original ones, both minima
+   agree.
+
+   Given a clipped requirement :math:`r` above the neighbor's
+   floor, its next drop occurs at the first later integer count
+   :math:`k` with :math:`b/(\tau-a/k)\le r-1`. When
+   :math:`\tau-b/(r-1)>0`, solve this inequality as
+   :math:`k\ge\lceil a/(\tau-b/(r-1))\rceil`. Otherwise
+   no later drop exists. This enumerates breakpoints without
+   visiting intervening integer counts.
+
+   The threshold implications are enforced at each retained
+   left count. A required right count is mapped to the first
+   retained right count at or above it. Replace each unit
+   objective arc by an arc whose cost is the difference
+   between adjacent retained counts. The objectives telescope
+   to the total rows above the floors. As before, choose the
+   capacity of an implication arc larger than the total of
+   all finite objective costs.
+
+The improvement depends on the number of changes in the clipped
+requirements. For example, let :math:`M\ge2` and a star have at
+least two leaves. Give each edge profile center weight
+:math:`1-M^{-3}`, leaf weight :math:`M^{-3}`, and target
+:math:`1/M`. The center needs at least :math:`M` rows. With
+exactly :math:`M` center rows every leaf needs :math:`M` rows.
+With :math:`M+1` center rows one per leaf suffices. The compressed
+cut retains only the first two effective counts per incident
+profile in this example, even when :math:`M` is very large.
+
+
+
+.. prf:proposition:: Robust interval budgets from one extra row per profile
+   :label: prop-finite-design-robust-interval-cover
+
+   For each evaluation profile :math:`j`, let :math:`g_j`
+   be its risk at the integer floors :math:`p_i\ge1` minus
+   the positive common target. Suppose the faces have a fixed
+   order. For every profile with :math:`g_j>0`, assume its
+   positive coefficient support is an interval in that order
+   and each member :math:`i` satisfies
+
+   .. math::
+
+      \frac{c_{ji}}{p_i(p_i+1)}\ge g_j.
+
+   The minimum budget is the floor total plus the minimum
+   number of faces hitting all these intervals. Choosing the
+   right endpoint of the earliest-ending uncovered interval
+   at each step gives an exact minimum.
+
+.. prf:proof::
+
+   A binding profile requires some extra row on its support,
+   since rows elsewhere leave its baseline risk unchanged.
+   Conversely, the assumed marginal reduction makes one
+   extra row on any supporting face sufficient. The set of
+   faces given extra rows must therefore hit every support.
+   Assign one extra row to each face in any hitting set to
+   obtain a corresponding feasible allocation of the same
+   extra-row budget.
+
+   Let an earliest-ending interval have right endpoint
+   :math:`r`. An optimum hitting set contains some point
+   :math:`x\le r` in that interval. Every remaining interval
+   containing :math:`x` has left endpoint at most
+   :math:`x\le r` and right endpoint at least :math:`r`.
+   Replacing :math:`x` by :math:`r` retains coverage and
+   gives an optimum containing the greedy choice. Remove
+   the covered intervals and repeat.
+
+For example, take unit floors on seven isolated faces and
+two uniform profiles with supports :math:`\{1,2,3,4\}`
+and :math:`\{4,5,6,7\}`. At target :math:`7/8`, just
+one extra row is needed, on face four. The reference
+``tools.risk_research.robust_interval_cover.minimum_interval_robust_counts``
+checks the marginal condition in rational arithmetic.
+
+.. prf:proposition:: Continuous dual certificates for simultaneous risk targets
+   :label: prop-finite-design-robust-dual-budget
+
+   Let there be finitely many risk profiles
+   :math:`R_j(x)=\sum_i c_{ji}/x_i` with :math:`c_{ji}\ge0`,
+   positive integer floors :math:`p_i`, and positive targets
+   :math:`\tau_j`. Let :math:`B_*` be the minimum real
+   total satisfying every target and the floors. Then
+
+   .. math::
+
+      B_*=\max_{\lambda\ge0}\left[
+      \sum_i\min_{x\ge p_i}\left(x+
+           \frac{\sum_j\lambda_jc_{ji}}{x}\right)
+      -\sum_j\lambda_j\tau_j\right].
+
+   The one-face minimum for :math:`a_i=\sum_j\lambda_jc_{ji}`
+   occurs at :math:`\max(p_i,\sqrt{a_i})`. Rounding the
+   component counts of a real optimum up gives a feasible
+   integer total at most :math:`\lceil B_*\rceil+d-1` for
+   :math:`d\ge1` faces.
+
+.. prf:proof::
+
+   Consider the set of upper bounds :math:`(B,r_1,\ldots,r_m)`
+   attained by some real count vector above the floors, with
+   total at most :math:`B` and profile risks at most
+   :math:`r_j`. It is convex by convexity of the reciprocal
+   functions. It is closed because a convergent family of upper
+   bounds gives uniformly bounded counts above the floors, and
+   any convergent subsequence of their witnesses preserves the
+   inequalities. The point :math:`(B_*,\tau_1,\ldots,\tau_m)`
+   belongs to its boundary, since reducing the first coordinate
+   while holding the others fixed makes it infeasible.
+
+   Take a nonzero supporting normal pointing into the set.
+   All its coordinates are nonnegative by upward closure.
+   Its first coordinate is positive because choosing sufficiently
+   large counts gives strict slack in every risk target.
+   Divide by the first coordinate and call the remaining
+   coordinates :math:`\lambda_j`. The supporting inequality
+   then says the displayed penalized infimum is at least
+   :math:`B_*`. Every nonnegative multiplier gives the
+   opposite bound by evaluation at a feasible optimum.
+   Minimization separates over faces.
+
+   Rounding each count up preserves every target by
+   monotonicity. The total increases by strictly less than
+   :math:`d`, giving the integer bound. The bound is sharp
+   with one unit-mass profile per face, unit floors, and
+   common target :math:`d/(d+1)` for :math:`d\ge2`.
+   In that case the real total is :math:`d+1` and every
+   integer count must be at least two.
+
+The reference
+``tools.risk_research.robust_dual_budget.robust_budget_dual_lower_bound``
+rounds a dyadic lower enclosure of the radical terms outward.
+Any supplied rational vector of nonnegative multipliers thus
+gives a certified integer lower bound.
+
+.. prf:corollary:: Exact inverse budgets for disjoint binding profiles
+   :label: cor-finite-design-robust-disjoint-profiles
+
+   Omit every profile whose floor risk already meets its
+   target. If the remaining positive supports are disjoint,
+   the robust minimum is the sum of the exact unrestricted
+   target budgets on those supports and the floors outside them.
+
+.. prf:proof::
+
+   Every feasible design solves the individual target problem
+   on each disjoint support, yielding the sum as a lower bound.
+   Concatenate the minimum-budget solutions there and leave all
+   other faces at their floors. Omitted profiles still meet their
+   targets because no count decreases. This attains the sum.
+
+The exact reference
+``tools.risk_research.robust_dual_budget.minimum_disjoint_robust_counts``
+returns this concatenated count vector.
+
+More generally, join two faces whenever they both belong to the
+positive support of a binding profile. Every binding profile then
+lies in one connected component of this graph. Projecting a
+feasible design onto each component gives a feasible local design,
+so its budget is at least the sum of the local minima. Conversely,
+combining local minimizers attains that sum. Unused faces can stay
+at their floors. Different components can therefore use different
+exact solvers, even when the full set of profiles does not meet
+the assumptions of any one solver.
+
+.. prf:proposition:: Exact inverse budgets for profiles sharing one face
+   :label: prop-finite-design-robust-shared-face
+
+   Absorb a profile supported on one face into that face's floor,
+   then discard every profile that meets its target at the floors. Suppose
+   the remaining positive supports are disjoint after removing one
+   shared face. Let :math:`x` be the shared count. A profile with
+   shared weight :math:`a_j`, target :math:`\tau_j`, and a nonempty
+   private support has private target :math:`\tau_j-a_j/x`.
+   The least total budget for this :math:`x` is the sum of
+   :math:`x`, the individual least private budgets, and the floors
+   outside all supports. To minimize this sum, it suffices to
+   visit the smallest feasible :math:`x` and successive decreases
+   of any private budget.
+
+.. prf:proof::
+
+   With the shared count fixed, the private counts can be
+   optimized independently. The first feasible shared count is
+   the least integer meeting its augmented floor and every strict bound
+   :math:`x>a_j/\tau_j` for a profile with positive private weights.
+   Private budgets are nonincreasing once the shared count is feasible.
+   On an integer interval where they are constant, the total is
+   strictly increasing.
+
+   Let :math:`b_j` be a current private budget above the sum of its
+   floors, and write :math:`R_j(b_j-1)` for the minimum risk with
+   one fewer private row. A decrease first occurs at
+   :math:`\lceil a_j/(\tau_j-R_j(b_j-1))\rceil` when
+   :math:`a_j>0` and the denominator is positive. All smaller
+   values of :math:`x` fail even at :math:`b_j-1`, which is at
+   least as good as every smaller private budget. Otherwise the
+   private budget cannot decrease. The minimum of these next
+   values gives the first point at which the total can improve.
+   If :math:`x` plus all nonshared floors has reached the best
+   total already found, every later point also fails to improve.
+
+   The scan can start closer to the minimum. For each coupled
+   private block, let :math:`P_j` be its floor sum and let
+   :math:`A_j` be any nonnegative lower bound on the square
+   of its coefficient root sum. By Cauchy–Schwarz, a total
+   lower bound at fixed :math:`x` is
+
+   .. math::
+
+      L(x)=x+C+\sum_j\max\left(P_j,
+                 \frac{A_j}{\tau_j-a_j/x}\right),
+
+   where :math:`C` is the contribution of all other faces
+   and independent profiles. Each ratio is proportional to
+   :math:`x/(\tau_j x-a_j)`, convex on this domain.
+   Taking a maximum with a constant preserves convexity.
+   Thus the discrete forward differences of :math:`L`
+   are nondecreasing and a minimizing integer can be found
+   by bisection in the interval admitted by any feasible
+   budget. At a feasible incumbent total :math:`B`, only
+   integers with :math:`L(x)\le B-1` can improve it. This
+   convex sublevel set is an interval, whose left endpoint
+   can be found by bisection before scanning breakpoints.
+   The ceiling of the minimum relaxed budget still certifies
+   optimality if a later candidate reaches it.
+   Dyadic lower enclosures for the root sums preserve
+   the lower bound and allow these comparisons to use
+   rational arithmetic.
+
+   A tighter bound replaces each private coefficient by the
+   square of a rational lower enclosure for its root and
+   then minimizes the continuous private budget with all
+   floors imposed. For the new coefficients, the active
+   counts are proportional to their rational roots. Sorting
+   the activation thresholds :math:`p_i/\sqrt{c_i'}` gives
+   the budget by rational arithmetic at any rational
+   :math:`x`. The resulting budget function is convex in
+   :math:`x`, since its epigraph is the projection of the
+   convex constraints
+   :math:`a_j/x+\sum_i c_i'/n_i\le\tau_j`,
+   :math:`n_i\ge p_i` and the linear row budget. Thus the
+   same bisection and sublevel argument applies to this
+   floor-aware bound.
 
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
