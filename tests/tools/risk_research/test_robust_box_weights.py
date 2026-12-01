@@ -80,3 +80,16 @@ def test_box_weight_floors_return_before_enumerating_thresholds():
     assert minimum_box_weight_counts([1], [10], [0], [1], Fraction(1, 10), 0) == (10,)
     assert minimum_box_weight_counts([1], [1], [0], [1], 0, 10**80) is None
     assert minimum_box_weight_counts([0], [1], [0], [1], 0, 10**80) == (1,)
+
+
+def test_point_mass_intervals_ignore_large_costs_on_zero_weight_cells():
+    assert minimum_box_weight_counts(
+        [2, 10**12], [1, 1], [0, 0], [1, 0], 1, 10**12
+    ) == (2, 1)
+    assert minimum_box_weight_counts(
+        [3, 10**12, 5], [1, 1, 2], [0, 0, 0], [1, 0, 1], 1, 5
+    ) == (3, 1, 5)
+    assert (
+        minimum_box_weight_counts([3, 10**12, 5], [1, 1, 2], [0, 0, 0], [1, 0, 1], 1, 4)
+        is None
+    )

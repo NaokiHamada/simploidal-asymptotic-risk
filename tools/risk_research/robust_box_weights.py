@@ -105,8 +105,15 @@ def minimum_box_weight_counts(
         return tuple(floors)
     if not goal or not allowance:
         return None
-    uniform_count = ceil(max(costs) / goal)
-    allowance = min(allowance, sum(max(0, uniform_count - floor) for floor in floors))
+    if remaining == 1 and all(cap in (0, 1) for cap in maximum):
+        direct = tuple(
+            max(floor, ceil(cost / goal)) if cap else floor
+            for cost, floor, cap in zip(costs, floors, maximum, strict=True)
+        )
+        return direct if sum(direct) - sum(floors) <= allowance else None
+    active = [i for i, cap in enumerate(maximum) if cap]
+    uniform_count = ceil(max(costs[i] for i in active) / goal)
+    allowance = min(allowance, sum(max(0, uniform_count - floors[i]) for i in active))
     thresholds = {Fraction(0)}
     thresholds.update(
         coefficient / count
