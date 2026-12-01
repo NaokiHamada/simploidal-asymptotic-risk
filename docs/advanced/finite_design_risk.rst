@@ -1975,9 +1975,9 @@ Lattice risk with identified controls
    evaluation law is a mixture of normalized uniform chart
    measures with nonnegative rational masses. The node energies
    :math:`(A^{-\top}G_\mu A^{-1})_{jj}` are nonnegative rational
-   numbers. The least budget meeting a positive rational risk
-   target on this lattice can therefore be found using exact
-   rational comparisons.
+   numbers. The least budget meeting a positive rational target
+   for the conditional risk normalized by :math:`\operatorname{tr}(\Sigma)`
+   can therefore be found using exact rational comparisons.
 
 .. prf:proof::
 
@@ -2009,11 +2009,12 @@ Lattice risk with identified controls
 On a quadratic interval with its endpoints identified, let
 :math:`v,m` denote the vertex and midpoint means. The interpolant
 is :math:`(1-2t)^2v+4t(1-t)m`. Its uniform cardinal energies are
-:math:`1/5,8/15`. The least budget meeting :math:`5/18` is
-five, with two vertex observations and three midpoint
-observations. With four observations the smallest risk is
-:math:`11/30`. At degree one the same identification gives
-a constant curve with risk :math:`1/N` exactly.
+:math:`1/5,8/15`. The least budget meeting a normalized target
+of :math:`5/18` is five, with two vertex observations and three
+midpoint observations. With four observations the smallest
+normalized risk is :math:`11/30`. At degree one the same
+identification gives a constant curve with normalized risk
+:math:`1/N` exactly.
 
 The reference routine
 ``tools.risk_research.rational_lattice.squared_cardinal_energies``
