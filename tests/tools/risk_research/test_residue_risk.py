@@ -77,7 +77,7 @@ def test_zero_group_budget_matches_unordered_partitions():
                 divisor = gcd(*(count for count, _ in positive))
                 leading = _root_sum(term for _, term in positive)
                 possible = (
-                    total
+                    zero_total
                     for counts in product(*(range(floor, floor + divisor) for _, floor in zero))
                     if (zero_total := sum(count * m for count, (m, _) in zip(counts, zero, strict=True))) % divisor == budget % divisor
                 )
@@ -103,3 +103,8 @@ def test_second_coefficient_can_depend_on_another_period():
     costs = tuple(map(Fraction, (0, 1, 1)))
     assert nonnegative_residue_risk_terms(costs, (1, 1, 1), 2, 12) == ((4,), 2)
     assert nonnegative_residue_risk_terms(costs, (1, 1, 1), 2, 15) == ((4,), 1)
+
+
+def test_unrestricted_zero_budget_uses_the_zero_floors_directly():
+    tiny = Fraction(1, 2**10000)
+    assert nonnegative_residue_risk_terms((Fraction(0), tiny, tiny), (2, 1, 1), 3, 12) == ((tiny, tiny), 2)

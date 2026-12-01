@@ -113,6 +113,10 @@ def nonnegative_residue_risk_terms(
     size = len(floors)
     if not any(coefficients):
         return None if max_distinct_counts == 1 and budget % size != 0 else ((), 0)
+    if max_distinct_counts >= size:
+        return tuple(sorted(cost for cost in coefficients if cost)), sum(
+            floor for cost, floor in zip(coefficients, floors, strict=True) if not cost
+        )
     if all(coefficients):
         terms = residue_leading_risk_terms(coefficients, max_distinct_counts, budget % size, max_bits=max_bits)
         return None if terms is None else (terms, 0)
