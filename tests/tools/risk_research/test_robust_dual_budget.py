@@ -100,3 +100,12 @@ def test_shared_face_budget_certifies_dense_breakpoints_with_a_convex_bound():
     assert minimum_shared_face_robust_counts(floor_profiles, (1, scale, 1, scale, 1), (target,) * 2, 0) == (
         2 * scale, scale, scale, scale, scale
     )
+
+
+def test_shared_face_budget_stops_when_an_improving_integer_meets_the_certificate():
+    scale = 10**60
+    cost = Fraction(1, 2) + Fraction(1, 8 * scale)
+    profiles = ((Fraction(1), cost, Fraction(0)), (Fraction(1), Fraction(0), cost))
+    counts = minimum_shared_face_robust_counts(profiles, (1, 1, 1), (Fraction(1, scale),) * 2, 0)
+    assert sum(counts) == 4 * scale + 1
+    assert all(sum(c / n for c, n in zip(profile, counts, strict=True)) <= Fraction(1, scale) for profile in profiles)

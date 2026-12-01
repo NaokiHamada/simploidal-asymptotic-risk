@@ -2523,6 +2523,8 @@ the assumptions of any one solver.
    integers with :math:`L(x)\le B-1` can improve it. This
    convex sublevel set is an interval, whose left endpoint
    can be found by bisection before scanning breakpoints.
+   The ceiling of the minimum relaxed budget still certifies
+   optimality if a later candidate reaches it.
    Dyadic lower enclosures for the root sums preserve
    the lower bound and allow these comparisons to use
    rational arithmetic.

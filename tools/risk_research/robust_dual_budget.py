@@ -199,11 +199,12 @@ def minimum_shared_face_robust_counts(
         total = sum(counts)
         if total < best_total:
             best, best_total = counts, total
-    if relaxed(center) > best_total - 1:
+    certificate = ceil(relaxed(center))
+    if best_total <= certificate:
         return best
 
     shared_count = _first_true(lower, center, lambda x: relaxed(x) <= best_total - 1)
-    while shared_count + others < best_total:
+    while certificate < best_total and shared_count + others < best_total:
         if shared_count >= center and relaxed(shared_count) > best_total - 1:
             break
         counts, next_count = _shared_counts_at(base, blocks, shared, shared_count)
