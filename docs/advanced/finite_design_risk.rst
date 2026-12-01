@@ -647,7 +647,8 @@ Lattice risk on regular glued spaces
    positions within a chart. Use the full barycentric lattice on each
    chart, with shared face nodes identified by the inclusions. Sample
    each global node :math:`j` on the relative interior of its owning
-   face with :math:`r_j\geq1` repeated observations. Use independent
+   face with :math:`r_j\geq1` repeated observations. Assume the
+   reference polynomial belongs to the assembled space. Use independent
    centered noise with common positive total variance and a mixture
    of normalized uniform chart measures with masses :math:`w_s`.
    The normalized conditional risk of the inductive fit is
