@@ -117,3 +117,40 @@ def test_crossing_endpoints_use_both_constraints_and_mean_certificate(n):
     args = (costs, (1, 1, 1), lower, upper, Fraction(1, n))
     assert solve(*args, 9 * n - 3, shared=0) == (3 * n, 3 * n, 3 * n)
     assert solve(*args, 9 * n - 4, shared=0) is None
+
+
+def test_one_nondominated_endpoint_can_certify_a_large_three_face_budget():
+    n = 10**35
+    solve = minimum_shared_chart_box_counts
+    costs = ((12, 12, 1), (0, 0, 13))
+    lower, upper = (Fraction(1, 4),) * 2, (Fraction(3, 4),) * 2
+    args = (costs, (1, 1, 1), lower, upper, Fraction(1, n))
+    assert solve(*args, 64 * n - 3, shared=0) == (24 * n, 24 * n, 16 * n)
+    assert solve(*args, 64 * n - 4, shared=0) is None
+
+
+def test_noncentral_endpoint_mixture_certifies_a_large_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    exact = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def only_fixed_profile(profiles, *args):
+        assert len(profiles) == 1
+        return exact(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", only_fixed_profile
+    )
+    n = 10**30
+    costs = (
+        (Fraction(3, 4), Fraction(3, 8), Fraction(5, 2)),
+        (Fraction(3, 20), Fraction(51, 40), Fraction(5, 2)),
+    )
+    lower, upper = (Fraction(1, 4),) * 2, (Fraction(3, 4),) * 2
+    args = (costs, (1, 1, 1), lower, upper, Fraction(1, n))
+    assert minimum_shared_chart_box_counts(*args, 10 * n - 3, shared=0) == (
+        2 * n,
+        3 * n,
+        5 * n,
+    )
+    assert minimum_shared_chart_box_counts(*args, 10 * n - 4, shared=0) is None

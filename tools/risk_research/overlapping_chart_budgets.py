@@ -1,9 +1,11 @@
 """Exact row budgets for tractable probability boxes on overlapping charts."""
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from fractions import Fraction
+from math import ceil
 
+from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_bounded_profiles import minimum_bounded_robust_counts
 from tools.risk_research.robust_box_weights import _rational
 from tools.risk_research.robust_capped_shared import (
@@ -14,6 +16,46 @@ from tools.risk_research.robust_dual_budget import (
     _validate_profiles,
 )
 from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
+
+
+def _endpoint_trial_profiles(
+    first: Sequence[Fraction],
+    second: Sequence[Fraction],
+    floors: Sequence[int],
+    target: Fraction,
+    allowance: int,
+) -> Iterator[tuple[Fraction, ...]]:
+    yield tuple(first)
+    yield tuple(second)
+    yield tuple((a + b) / 2 for a, b in zip(first, second, strict=True))
+    if allowance <= 512:
+        return
+    uniform = ceil(max(sum(first), sum(second)) / target)
+    budget = min(sum(floors) + allowance, sum(max(p, uniform) for p in floors))
+    lo, hi = Fraction(0), Fraction(1)
+
+    def mixture(weight: Fraction) -> tuple[Fraction, ...]:
+        return tuple(
+            weight * a + (1 - weight) * b for a, b in zip(first, second, strict=True)
+        )
+
+    for _ in range(min(192, budget.bit_length() + 12)):
+        weight = (lo + hi) / 2
+        plan = minimum_marginal_allocation(mixture(weight), floors, budget)
+        direction = sum(
+            ((a - b) / n for a, b, n in zip(first, second, plan, strict=True)),
+            Fraction(0),
+        )
+        if not direction:
+            yield mixture(weight)
+            return
+        if direction > 0:
+            lo = weight
+        else:
+            hi = weight
+    weight = (lo + hi) / 2
+    rounded = weight.limit_denominator(1024)
+    yield from dict.fromkeys((mixture(rounded), mixture(weight)))
 
 
 def _minimum_endpoint_counts(
@@ -41,15 +83,17 @@ def _minimum_endpoint_counts(
         counts[first], counts[second] = selected
         return tuple(counts)
     if len(profiles) == 2:
-        mean = tuple((a + b) / 2 for a, b in zip(before, after, strict=True))
-        witness = minimum_bounded_robust_counts((mean,), floors, (target,), allowance)
-        if witness is None:
-            return None
-        if all(
-            sum(cost / n for cost, n in zip(row, witness, strict=True)) <= target
-            for row in profiles
-        ):
-            return witness
+        for fixed in _endpoint_trial_profiles(before, after, floors, target, allowance):
+            witness = minimum_bounded_robust_counts(
+                (fixed,), floors, (target,), allowance
+            )
+            if witness is None:
+                return None
+            if all(
+                sum(cost / n for cost, n in zip(row, witness, strict=True)) <= target
+                for row in profiles
+            ):
+                return witness
     return minimum_bounded_robust_counts(
         profiles, floors, (target,) * len(profiles), allowance
     )

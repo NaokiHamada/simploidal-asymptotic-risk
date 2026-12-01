@@ -3811,9 +3811,16 @@ the assumptions of any one solver.
    An endpoint dominated coefficientwise by the other adds no
    constraint, so its budget can be computed from the dominating
    profile alone.
-   Otherwise, the mean endpoint profile gives a lower bound.
-   Its minimizing allocation certifies the robust budget if it
-   also meets both endpoint targets.
+   Otherwise each endpoint and their mean give lower bounds.
+   The minimizing allocation for any of these fixed profiles
+   certifies the robust budget if it also meets both endpoints.
+   More generally, any convex combination of the endpoints
+   gives a lower bound. At a fixed integer budget, the minimum
+   combined risk is concave in the mixture weight. The difference
+   of the two endpoint risks at a minimizing design is a
+   supergradient. Bisection can use that difference to choose
+   another candidate mixture, which is then checked at its own
+   minimum budget.
 
 
 Interior interpolation and replication
