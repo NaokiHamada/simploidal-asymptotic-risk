@@ -1,7 +1,8 @@
 """Compute the least finite budget compatible with a row-count limit."""
 
+from bisect import bisect_right
 from collections import Counter, deque
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from itertools import accumulate
 from math import gcd
 
@@ -156,3 +157,74 @@ def exact_two_count_budget_threshold(minima: Sequence[int]) -> int:
 
     # A single high-count face yields every residue, even for large floor gaps.
     return max(cost for cost in residue_minima if cost is not None) - size + 1
+
+
+def _candidate_counts(floors: list[int], width: int, ceiling: int) -> Iterator[int]:
+    """Generate the union of equal-width integer intervals in increasing order."""
+    stop = 0
+    for floor in floors:
+        start = max(floor, stop)
+        stop = min(floor + width, ceiling + 1)
+        yield from range(start, stop)
+
+
+def _include_count(allocations: list[list[list[int | None]]], count: int, eligible: int) -> None:
+    """Append this level on an eligible final interval of each floor prefix."""
+    size = len(allocations[0]) - 1
+    for groups in range(min(eligible, len(allocations) - 1), 0, -1):
+        shifted_best: list[int | None] = [None] * size
+        previous, row = allocations[groups - 1], allocations[groups]
+        for end in range(groups, eligible + 1):
+            start_charge = (end - 1) * count
+            for residue, cost in enumerate(previous[end - 1]):
+                if cost is None:
+                    continue
+                shifted_residue = (residue - start_charge) % size
+                shifted_cost = cost - start_charge
+                incumbent = shifted_best[shifted_residue]
+                if incumbent is None or shifted_cost < incumbent:
+                    shifted_best[shifted_residue] = shifted_cost
+
+            end_charge = end * count
+            for shifted_residue, minimum in enumerate(shifted_best):
+                if minimum is None:
+                    continue
+                residue = (shifted_residue + end_charge) % size
+                cost = minimum + end_charge
+                incumbent = row[end][residue]
+                if incumbent is None or cost < incumbent:
+                    row[end][residue] = cost
+
+
+def exact_count_budget_threshold(minima: Sequence[int], max_distinct_counts: int) -> int | None:
+    """Return the first budget from which every total permits the count limit."""
+    _validate_budget_floors(minima, max_distinct_counts)
+    size = len(minima)
+    floor_classes = sorted(set(minima))
+    if max_distinct_counts >= size or max_distinct_counts > len(floor_classes):
+        return sum(minima)
+    if max_distinct_counts == 1:
+        return None
+    if max_distinct_counts == 2:
+        return exact_two_count_budget_threshold(minima)
+
+    floors = sorted(minima)
+    limit = max_distinct_counts
+    sufficient = guaranteed_count_budget(minima, limit)
+    assert sufficient is not None
+    if sufficient == minimum_count_budget(minima, limit):
+        return sufficient
+    ceiling = sufficient + size - 1 - (sum(floors) - floors[-1])
+    allocations: list[list[list[int | None]]] = [
+        [[None] * size for _ in range(size + 1)]
+        for _ in range(limit + 1)
+    ]
+    allocations[0][0][0] = 0
+    for count in _candidate_counts(floor_classes, limit * size, ceiling):
+        _include_count(allocations, count, bisect_right(floors, count))
+
+    residue_minima = (
+        min(cost for layer in allocations if (cost := layer[size][residue]) is not None)
+        for residue in range(size)
+    )
+    return max(residue_minima) - size + 1
