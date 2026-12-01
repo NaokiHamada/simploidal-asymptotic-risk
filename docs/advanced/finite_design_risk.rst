@@ -442,7 +442,10 @@ Integer allocation and interior interpolation
    and a feasible integer total :math:`N`, the unrestricted
    allocation can select the optimal marginal gains in
    :math:`O(d\log(N+1)+d\log(d+1))` arithmetic operations
-   and :math:`O(d)` storage. The number of comparisons is
+   and :math:`O(d)` integer words of storage, counting integer
+   square roots, exact integer division and comparisons as
+   unit operations. There are :math:`O(d\log(N+1))` integer
+   square-root calls. The number of comparisons is
    independent of the ratio of nonzero coefficients. An order
    for breaking ties among faces can be preserved.
 
