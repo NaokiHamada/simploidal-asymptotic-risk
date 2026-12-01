@@ -1895,6 +1895,29 @@ the candidate totals in increasing order once the window is certified.
    :math:`O(d)`, since these ranges overlap only at their
    split endpoints.
 
+.. prf:corollary:: Integer penalty certificates at a fixed budget
+   :label: cor-finite-design-floor-penalty-integer
+
+   With positive integer floors, the same Monge inequality holds
+   when each group count is required to be an integer. If an
+   integer penalty minimizer for :math:`\lambda>0` has total
+   :math:`B`, it also minimizes risk among all feasible integer
+   designs with total :math:`B`.
+
+.. prf:proof::
+
+   For an interval :math:`U`, let :math:`a=\lambda\sum_{i\in U}c_i/|U|`.
+   The discrete difference of its penalty from count :math:`x` to
+   :math:`x+1` is :math:`|U|(1-a/[x(x+1)])`.
+   The smallest minimizing count is the first feasible integer
+   with :math:`x(x+1)\ge a`. It grows monotonically with the floor
+   and :math:`a`, and the objective is nonincreasing before it
+   and nondecreasing after it. The two count choices in the Monge
+   proof are integers and meet their floors, so those comparisons
+   apply with these discrete monotonicities. At total :math:`B`
+   the row term is constant and a smaller risk would strictly
+   decrease the penalty.
+
 For a feasible target :math:`\tau`, subtracting
 :math:`\lambda\tau` from the minimum penalized value gives a
 lower bound on the least feasible relaxed budget. This holds for

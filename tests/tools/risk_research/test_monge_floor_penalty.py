@@ -8,6 +8,16 @@ from random import Random
 from tools.risk_research.monge_floor_penalty import minimum_penalized_floor_partition
 
 
+def test_near_full_group_limit_keeps_only_reachable_paths():
+    size = 2000
+    floors = tuple(range(1, size + 1))
+    intervals = minimum_penalized_floor_partition((Fraction(0),) * size, floors, size - 1, Fraction(0))
+    assert len(intervals) == size - 1
+    assert intervals[0][0] == 0
+    assert intervals[-1][1] == size
+    assert sum((right - left) * floors[right - 1] for left, right in intervals) == sum(floors) + 1
+
+
 def _penalty_value(costs, floors, partition, penalty):
     value = Decimal(0)
     with localcontext() as context:
