@@ -3233,13 +3233,15 @@ the assumptions of any one solver.
    the interval before exact enumeration.
 
 
-   If all :math:`d\geq2` private blocks consist of a single face, a
-   residue certificate can reject additional shared counts. Let
-   :math:`B` be the cap after subtracting fixed rows outside these
-   faces and the shared face, and let
-   :math:`f_j(x)=\max(p_j,c_j/(\tau_j-a_j/x))`.
+   A residue certificate on the :math:`d\geq2` private block
+   totals can reject additional shared counts. Let :math:`B` be
+   the cap after subtracting fixed rows outside the private blocks
+   and the shared face. Write :math:`f_j(x)` for a convex lower
+   bound on the necessary private total in block :math:`j`, such
+   as the floor-aware continuous bound above. For a one-face block
+   use :math:`f_j(x)=\max(p_j,c_j/(\tau_j-a_j/x))`.
    Any unused rows can be added to the private faces. At fixed
-   :math:`x`, the private counts can therefore be required to sum
+   :math:`x`, the private block totals can therefore be required to sum
    to :math:`B-x`. The integers
    :math:`z_j=d n_j-(B-x)` must sum to zero, be congruent to
    :math:`x-B` modulo :math:`d`, and be at least
@@ -3249,7 +3251,7 @@ the assumptions of any one solver.
    :math:`x`, round each lower bound further to the required
    congruence class of :math:`z_j`. A positive sum rules out that
    entire class. When an incumbent lowers the cap, recompute the
-   bound on the narrower interval. For two singleton blocks this
+   bound on the narrower interval. For two blocks this
    is a parity check.
 
 

@@ -5,6 +5,8 @@ from fractions import Fraction
 from itertools import combinations_with_replacement
 from random import Random
 
+import pytest
+
 from tools.risk_research.robust_capped_shared import (
     minimum_capped_shared_face_robust_counts,
 )
@@ -179,7 +181,10 @@ def test_many_shared_blocks_retain_the_floor_aware_certificate(monkeypatch):
     )
 
 
-def test_singleton_private_rounding_rejects_a_wide_shared_window(monkeypatch):
+@pytest.mark.parametrize("split_private_block", (False, True))
+def test_private_budget_rounding_rejects_a_wide_shared_window(
+    monkeypatch, split_private_block
+):
     from tools.risk_research import robust_capped_shared
 
     s = 10**35
@@ -187,7 +192,14 @@ def test_singleton_private_rounding_rejects_a_wide_shared_window(monkeypatch):
     plus = Fraction(1, 2) + 1 / (8 * t)
     minus = Fraction(1, 2) - 1 / (8 * t)
     zero = Fraction(0)
-    profiles = ((Fraction(1), plus, zero), (Fraction(1), zero, minus))
+    if split_private_block:
+        profiles = (
+            (Fraction(1), plus, zero, zero),
+            (Fraction(1), zero, minus / 4, minus / 4),
+        )
+    else:
+        profiles = ((Fraction(1), plus, zero), (Fraction(1), zero, minus))
+    floors = (1,) * len(profiles[0])
 
     def unexpected_plateau(*args, **kwargs):
         raise AssertionError("The private row lattice rules out the full window.")
@@ -197,7 +209,7 @@ def test_singleton_private_rounding_rejects_a_wide_shared_window(monkeypatch):
     )
     assert (
         minimum_capped_shared_face_robust_counts(
-            profiles, (1, 1, 1), (1 / t, 1 / t), 0, 4 * s
+            profiles, floors, (1 / t, 1 / t), 0, 4 * s
         )
         is None
     )

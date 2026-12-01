@@ -118,27 +118,29 @@ def _shared_count_relaxed_window(
     return first, center, last, certificate
 
 
-def _minimum_singleton_offset(
-    block: _SharedBlock, first: int, last: int, available: int, size: int
+def _minimum_private_offset(
+    block: _SharedBlock, first: int, last: int, available: int, size: int, bits: int
 ) -> int:
     _, costs, floors, common, target = block
+    bound = _PrivateBudgetLowerBound(costs, floors, bits)
+    floor_total = sum(floors)
 
     def offset(count: int) -> Fraction:
-        need = max(Fraction(floors[0]), costs[0] / (target - common / count))
+        need = floor_total + bound.extra(target - common / count)
         return size * need - (available - count)
 
     center = _first_true(first, last, lambda count: offset(count + 1) >= offset(count))
     return ceil(offset(center))
 
 
-def _singleton_shared_residues(
-    blocks: Sequence[_SharedBlock], first: int, last: int, available: int
+def _shared_count_residues(
+    blocks: Sequence[_SharedBlock], first: int, last: int, available: int, bits: int
 ) -> tuple[int, frozenset[int]]:
     size = len(blocks)
-    if size < 2 or any(len(costs) != 1 for _, costs, _, _, _ in blocks):
+    if size < 2:
         return 1, frozenset({0})
     offsets = [
-        _minimum_singleton_offset(block, first, last, available, size)
+        _minimum_private_offset(block, first, last, available, size, bits)
         for block in blocks
     ]
     residues = Counter(offset % size for offset in offsets)
@@ -236,8 +238,8 @@ def minimum_capped_shared_face_robust_counts(
         first, center, last, certificate = window
 
     private_offset = sum(sum(minima) for _, _, minima, _, _ in blocks) - other_floors
-    period, allowed = _singleton_shared_residues(
-        blocks, first, last, maximum_total + private_offset
+    period, allowed = _shared_count_residues(
+        blocks, first, last, maximum_total + private_offset, bits
     )
     if not allowed:
         return None
@@ -256,8 +258,8 @@ def minimum_capped_shared_face_robust_counts(
         if window is None:
             return best
         first, _, last, certificate = window
-        period, allowed = _singleton_shared_residues(
-            blocks, first, last, maximum_total + private_offset
+        period, allowed = _shared_count_residues(
+            blocks, first, last, maximum_total + private_offset, bits
         )
     count = first
     if count == center:
@@ -281,8 +283,8 @@ def minimum_capped_shared_face_robust_counts(
             if window is None:
                 break
             count, _, last, certificate = window
-            period, allowed = _singleton_shared_residues(
-                blocks, count, last, maximum_total + private_offset
+            period, allowed = _shared_count_residues(
+                blocks, count, last, maximum_total + private_offset, bits
             )
         elif change is None:
             break
