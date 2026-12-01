@@ -2321,7 +2321,16 @@ is the mean of the :math:`k` largest point scores. The threshold
 representation then has the form of the
 `positive-part formula for expected shortfall <https://doi.org/10.21314/JOR.2000.038>`__.
 The finite candidate set gives an exact integer-budget calculation
-without listing the possible subsets of points.
+without listing the possible subsets of points. There are at most
+:math:`1+d(K+1)` tested thresholds. A heap visits at most :math:`K`
+marginal decreases at each threshold after building its initial
+:math:`d` entries.
+
+If all lower bounds vanish and each upper bound is zero or one,
+the admissible distributions include a point mass at each allowed cell.
+For a positive target, the optimal count on an allowed cell is
+:math:`\max(p_i,\lceil a_i/\tau\rceil)`, and all other cells stay
+at their floors. Compare this total directly with the allowance.
 
 
 .. prf:proposition:: A robust target budget for two faces
