@@ -4,7 +4,7 @@ from fractions import Fraction
 
 import pytest
 
-from tools.risk_research.comparison import rational_radical_square
+from tools.risk_research.comparison import radical_sums_equal, rational_radical_square
 from tools.risk_research.grouped_product import compare_grouped_product, product_group_coefficients
 
 
@@ -33,6 +33,18 @@ def test_strict_comparison_does_not_claim_a_winner_in_a_tie():
     assert rational_radical_square(grouped.values()) == benchmark
     with pytest.raises(ArithmeticError, match="equality is possible"):
         compare_grouped_product(factors, labels=labels, max_bits=32)
+
+
+def test_different_groupings_share_the_same_irrational_optimum():
+    factors = ((2, 2), (2, 2))
+    separate_labels = (((0, 0), (1, 0)), ((0, 0), (0, 1)))
+    separate, _ = product_group_coefficients(factors, labels=separate_labels)
+    pooled, _ = product_group_coefficients(factors)
+    fully_pooled, _ = product_group_coefficients(factors, labels=(((), ()), ((), ())))
+    assert len(separate) == 4 and len(pooled) == 3
+    assert rational_radical_square(pooled.values()) is None
+    assert radical_sums_equal(separate.values(), pooled.values())
+    assert not radical_sums_equal(pooled.values(), fully_pooled.values())
 
 
 def test_certificate_accepts_benchmarks_beyond_the_decimal_conversion_limit():

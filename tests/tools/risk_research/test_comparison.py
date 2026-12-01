@@ -24,6 +24,7 @@ from tools.risk_research.comparison import (
     coefficient_values,
     dimension_polynomials,
     radical_comparison,
+    radical_sums_equal,
     rational_radical_square,
 )
 from tools.risk_research.exact import record_fraction
@@ -144,6 +145,16 @@ def test_low_degrees_are_also_strictly_classified():
 )
 def test_rational_radical_square(values, expected):
     assert rational_radical_square(values) == expected
+
+
+def test_radical_sums_equal_compares_each_fractional_square_class():
+    left = tuple(map(Fraction, ("1/8", "9/8", "1/3", "1/3", "0")))
+    assert radical_sums_equal(iter(left), iter((Fraction(2), Fraction(4, 3))))
+    assert not radical_sums_equal(left, (Fraction(2), Fraction(1, 3)))
+    assert not radical_sums_equal((Fraction(2), Fraction(3)), (Fraction(5),))
+    assert radical_sums_equal((), (Fraction(0),))
+    with pytest.raises(ValueError, match="nonnegative Fractions"):
+        radical_sums_equal((Fraction(-1),), (Fraction(-1),))
 
 
 def test_radicals_require_increased_precision_for_a_close_strict_sign():
