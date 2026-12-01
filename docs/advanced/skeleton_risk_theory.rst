@@ -1962,7 +1962,11 @@ active positive-dimensional faces, so the dimension and shape optima agree.
   :prf:ref:`thm-risk-comparisons-twentyone-thirty` extends this through degree thirty.
   For :math:`D\geq31`, determine the exact set of
   winning vertex counts, including any small-dimensional exceptions,
-  and the growth of the eventual crossover as :math:`D\to\infty`.
+  and the large-vertex crossover as :math:`D\to\infty`.
+  On the high-degree side, :prf:ref:`thm-risk-joint-comparison`
+  gives the last losing degree as
+  :math:`(\sqrt{8\log 2}-1+o(1))M^2/\log M` when
+  :math:`M\to\infty`, as well as two joint risk limits.
   :prf:ref:`cor-skeleton-large-dimension` proves eventual winning for
   each fixed degree; it gives no exact crossover law.
   :prf:ref:`thm-risk-uniform-dimension-tail` now gives a sufficient linear
