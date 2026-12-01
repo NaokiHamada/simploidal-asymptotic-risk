@@ -366,3 +366,26 @@ def test_box_optimizes_tied_floor_water_level_rows(monkeypatch):
         target,
         4 * n,
     ) == (2 * n, n, n + 1)
+
+
+def test_contained_symmetric_box_certifies_a_heterogeneous_cap(monkeypatch):
+    from tools.risk_research import robust_box_weights
+
+    n = 10**40
+    target = Fraction(1, n + 1) + Fraction(3, 4 * n * (n + 1))
+    caps = [Fraction(2, 5), Fraction(2, 5), Fraction(1, 2)]
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError("The symmetric sub-box gives the exact total.")
+
+    monkeypatch.setattr(
+        robust_box_weights, "_minimum_threshold_budget", unexpected_thresholds
+    )
+    assert (
+        minimum_box_weight_counts([1] * 3, [1] * 3, [0] * 3, caps, target, 3 * n - 2)
+        is None
+    )
+    result = minimum_box_weight_counts(
+        [1] * 3, [1] * 3, [0] * 3, caps, target, 3 * n - 1
+    )
+    assert result is not None and sorted(result) == [n, n + 1, n + 1]

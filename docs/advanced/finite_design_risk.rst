@@ -2397,6 +2397,13 @@ and obeys the floors. The exact integer budget inverse for the
 uniform profile can strengthen this lower bound when equality in
 Cauchy--Schwarz would require a noninteger common count.
 
+If the box contains the uniform weights, it also contains the
+symmetric sub-box :math:`[\max_i\ell_i,\min_i u_i]^d` intersected
+with the probability simplex. For equal coefficients, its exact
+floor-constrained budget gives a lower bound for the original box.
+A feasible witness for the original box at that total certifies
+optimality.
+
 With unequal row floors, the uniform-profile minimizers at a fixed
 total have base counts :math:`\max(p_i,m)`, where :math:`m` is the
 largest common level whose base total fits. The leftover rows can

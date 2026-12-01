@@ -375,7 +375,11 @@ def minimum_box_weight_counts(
         )
         return direct if sum(direct) - sum(floors) <= allowance else None
     size = len(floors)
-    if costs.count(costs[0]) == size:
+    equal_costs = costs.count(costs[0]) == size
+    symmetric = (
+        equal_costs and minimum.count(minimum[0]) == maximum.count(maximum[0]) == size
+    )
+    if equal_costs:
         uniform = Fraction(1, size)
         lower_total = max(
             sum(floors),
@@ -385,12 +389,18 @@ def minimum_box_weight_counts(
             lo <= uniform <= hi for lo, hi in zip(minimum, maximum, strict=True)
         )
         if admit_uniform:
-            uniform_counts = _minimum_fixed_box_counts(
-                costs, floors, (uniform,) * size, goal, allowance
+            symmetric_counts = (
+                _minimum_fixed_box_counts(
+                    costs, floors, (uniform,) * size, goal, allowance
+                )
+                if symmetric
+                else _minimum_symmetric_floor_counts(
+                    floors, costs[0], max(minimum), min(maximum), goal, allowance
+                )
             )
-            if uniform_counts is None:
+            if symmetric_counts is None:
                 return None
-            lower_total = max(lower_total, sum(uniform_counts))
+            lower_total = max(lower_total, sum(symmetric_counts))
         if lower_total > sum(floors) + allowance:
             return None
         balanced = _floor_respecting_balanced_counts(
@@ -420,16 +430,11 @@ def minimum_box_weight_counts(
             ]
             if _box_risk(scores, minimum, capacities, remaining) <= goal:
                 return floor_witness
-    if (
-        costs.count(costs[0])
-        == minimum.count(minimum[0])
-        == maximum.count(maximum[0])
-        == size
-    ):
+    if symmetric:
         return _minimum_symmetric_floor_counts(
             floors, costs[0], minimum[0], maximum[0], goal, allowance
         )
-    if costs.count(costs[0]) != size:
+    if not equal_costs:
         mass = sum(costs, Fraction(0))
         proportional = tuple(cost / mass for cost in costs)
         if all(
