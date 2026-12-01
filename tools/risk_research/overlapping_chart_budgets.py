@@ -4,6 +4,7 @@ from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 
+from tools.risk_research.endpoint_marginals import _tied_endpoint_counts
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_bounded_profiles import minimum_bounded_robust_counts
 from tools.risk_research.robust_box_weights import _rational
@@ -49,44 +50,6 @@ def _endpoint_mixture_candidates(
     )
 
 
-def _exchange_tied_endpoint_row(
-    fixed: Sequence[Fraction],
-    first: Sequence[Fraction],
-    second: Sequence[Fraction],
-    floors: Sequence[int],
-    witness: tuple[int, ...],
-    risks: tuple[Fraction, Fraction],
-    target: Fraction,
-) -> tuple[int, ...] | None:
-    """Try transferring a row without changing its certified mixture risk."""
-    last = [
-        (cost / ((count - 1) * count), i)
-        for i, (cost, count, floor) in enumerate(zip(fixed, witness, floors, strict=True))
-        if count > floor
-    ]
-    cutoff = min((gain for gain, _ in last), default=Fraction(0))
-    if not cutoff:
-        return None
-    incoming = [
-        (i, first[i] / (count * (count + 1)), second[i] / (count * (count + 1)))
-        for i, (cost, count) in enumerate(zip(fixed, witness, strict=True))
-        if cost / (count * (count + 1)) == cutoff
-    ]
-    for gain, i in last:
-        if gain != cutoff:
-            continue
-        denominator = (witness[i] - 1) * witness[i]
-        before = risks[0] + first[i] / denominator
-        after = risks[1] + second[i] / denominator
-        for j, reduction_first, reduction_second in incoming:
-            if before - reduction_first <= target and after - reduction_second <= target:
-                counts = list(witness)
-                counts[i] -= 1
-                counts[j] += 1
-                return tuple(counts)
-    return None
-
-
 def _try_endpoint_certificates(
     first: Sequence[Fraction],
     second: Sequence[Fraction],
@@ -116,11 +79,9 @@ def _try_endpoint_certificates(
             risk_second = sum((cost / n for cost, n in zip(second, witness, strict=True)), Fraction(0))
             if max(risk_first, risk_second) <= target:
                 return True, witness
-            exchanged = _exchange_tied_endpoint_row(
-                fixed, first, second, floors, witness, (risk_first, risk_second), target
-            )
-            if exchanged is not None:
-                return True, exchanged
+            tied = _tied_endpoint_counts(fixed, first, second, floors, witness, target)
+            if tied is not None:
+                return True, tuple(tied)
             budget = max(budget, sum(witness))
         if allowance <= 512 or budget == previous:
             break

@@ -3824,11 +3824,19 @@ the assumptions of any one solver.
    Use the largest certified lower budget to select the next
    mixture. This keeps the choice close to the relevant allocation
    when the row cap is loose and some floors bind.
-   Tied marginal gains allow a second certificate at the same budget.
-   Removing a last allocated row and adding a first available row
-   with the same mixture gain preserves the mixture risk. The new
-   allocation certifies the minimum if both endpoint risks meet the
-   target after the exchange.
+   At a positive marginal cutoff, each face contributes at most one
+   tied gain since its positive reciprocal-risk gains strictly decrease.
+   Fix every gain above the cutoff and remove the chosen ties. The
+   remaining rows may be assigned to any subset of the tied faces of the
+   prescribed cardinality, preserving the mixture risk and row total.
+   Each candidate face has two endpoint gains. Their mixture is the
+   cutoff, so ordering by the first gain from smallest to largest puts
+   the second in the opposite order, with ties resolved by the other
+   gain. This also holds when the mixture is either endpoint.
+   The largest attainable gain at each endpoint bounds the search over
+   subsets. Identical gain pairs can be considered by multiplicity.
+   A subset certifies the minimum if it supplies the remaining risk
+   reduction at both endpoints.
 
 
 Interior interpolation and replication
