@@ -1,8 +1,9 @@
 """Minimize distinct row counts among unrestricted marginal optima."""
 
-from collections import Counter, deque
+from collections import deque
 from collections.abc import Sequence
 from fractions import Fraction
+from itertools import groupby
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 
@@ -39,17 +40,18 @@ def _add_range(
                 parents[total] = start, incoming
 
 
-def _tie_class_choices(counts: list[int], eligible: list[bool], to_raise: int) -> dict[int, int]:
-    sizes = sorted(Counter(counts).items())
-    caps = Counter(count for count, allowed in zip(counts, eligible, strict=True) if allowed)
+def _tie_class_choices(counts: list[int], eligible: list[bool], to_raise: int) -> list[int]:
+    order = sorted(range(len(counts)), key=counts.__getitem__)
+    groups = [(count, list(indices)) for count, indices in groupby(order, key=counts.__getitem__)]
     previous: list[_CostRow] = [[0] + [None] * to_raise, [None] * (to_raise + 1)]
     history: list[list[_ParentRow]] = []
     previous_count = -1
-    for count, faces in sizes:
+    for count, indices in groups:
+        faces = len(indices)
         adjacent = count == previous_count + 1
         row: list[_CostRow] = [[None] * (to_raise + 1) for _ in range(2)]
         parents: list[_ParentRow] = [[None] * (to_raise + 1) for _ in range(2)]
-        cap = caps[count]
+        cap = sum(eligible[i] for i in indices)
         for incoming in range(2):
             skipped_count = int(incoming and not adjacent)
             _add_range(previous[incoming], row[0], parents[0], incoming, 0, 0, skipped_count + 1)
@@ -64,13 +66,14 @@ def _tie_class_choices(counts: list[int], eligible: list[bool], to_raise: int) -
         previous_count = count
 
     _, outgoing = min((cost + flag, flag) for flag, row in enumerate(previous) if (cost := row[to_raise]) is not None)
-    choices = {}
+    choices = []
     remaining = to_raise
-    for (count, _), parents in zip(reversed(sizes), reversed(history), strict=True):
+    for (_, indices), parents in zip(reversed(groups), reversed(history), strict=True):
         parent = parents[outgoing][remaining]
         assert parent is not None
         start, outgoing = parent
-        choices[count] = remaining - start
+        allowed = [i for i in indices if eligible[i]]
+        choices.extend(allowed[: remaining - start])
         remaining = start
     return choices
 
@@ -101,9 +104,6 @@ def minimum_distinct_marginal_optimum(
     to_raise = budget - sum(base)
     if sum(eligible) == to_raise:
         return optimum
-    choices = _tie_class_choices(base, eligible, to_raise)
-    for i, (count, allowed) in enumerate(zip(base, eligible, strict=True)):
-        if allowed and choices[count]:
-            choices[count] -= 1
-            base[i] += 1
+    for i in _tie_class_choices(base, eligible, to_raise):
+        base[i] += 1
     return tuple(base)

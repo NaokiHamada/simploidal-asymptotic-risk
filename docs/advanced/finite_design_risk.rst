@@ -509,7 +509,7 @@ implements the dynamic program.
    cutoff :math:`\eta` to the nearest different gain on either
    side, omitting the upper side when no gain lies above the
    cutoff. For a limit :math:`K<K_0`, every feasible allocation
-   has excess risk at least
+   using at most :math:`K` distinct counts has excess risk at least
 
    .. math::
 
