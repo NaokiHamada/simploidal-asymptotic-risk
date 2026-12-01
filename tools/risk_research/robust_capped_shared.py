@@ -7,11 +7,15 @@ from math import ceil
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_dual_budget import (
     _fold_unary_profiles,
+    _PrivateBudgetLowerBound,
     _risk_at_counts,
     _SharedBlock,
     _validate_profiles,
 )
-from tools.risk_research.target_risk_budget import minimum_target_risk_budget
+from tools.risk_research.target_risk_budget import (
+    _first_true,
+    minimum_target_risk_budget,
+)
 
 
 def _capped_shared_plateau(
@@ -49,6 +53,35 @@ def _capped_shared_plateau(
             if room > 0:
                 changes.append(ceil(common / room))
     return tuple(counts), min(changes, default=None)
+
+
+def _first_shared_count_within_relaxation(
+    blocks: Sequence[_SharedBlock], lower: int, others: int, maximum_total: int
+) -> tuple[int, int] | None:
+    upper = maximum_total - others
+    if upper < lower:
+        return None
+    bits = max(32, maximum_total.bit_length() + 8)
+    bounds = [
+        (_PrivateBudgetLowerBound(costs, floors, bits), common, target)
+        for _, costs, floors, common, target in blocks
+    ]
+
+    def relaxed(count: int) -> Fraction:
+        return Fraction(count + others) + sum(
+            (bound.extra(target - common / count) for bound, common, target in bounds),
+            Fraction(0),
+        )
+
+    center = _first_true(
+        lower, upper, lambda count: relaxed(count + 1) >= relaxed(count)
+    )
+    certificate = ceil(relaxed(center))
+    if certificate > maximum_total:
+        return None
+    return _first_true(
+        lower, center, lambda count: relaxed(count) <= maximum_total
+    ), certificate
 
 
 def minimum_capped_shared_face_robust_counts(
@@ -102,13 +135,25 @@ def minimum_capped_shared_face_robust_counts(
 
     best = None
     other_floors = sum(base) - base[shared]
-    count = lower
+    first = (
+        _first_shared_count_within_relaxation(
+            blocks, lower, other_floors, maximum_total
+        )
+        if len(blocks) < 32
+        else (lower, sum(base))
+    )
+    if first is None:
+        return None
+    count, certificate = first
     while count + other_floors <= maximum_total:
         counts, change = _capped_shared_plateau(
             base, blocks, shared, count, maximum_total
         )
         if counts is not None and sum(counts) <= maximum_total:
-            best, maximum_total = counts, sum(counts) - 1
+            total = sum(counts)
+            if total == certificate:
+                return counts
+            best, maximum_total = counts, total - 1
         if change is None:
             break
         count = change

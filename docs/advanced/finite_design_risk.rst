@@ -3202,6 +3202,13 @@ the assumptions of any one solver.
    interval, or terminate, before solving any private problem
    above the total cap.
 
+   The convex joint lower bound from
+   :prf:ref:`prop-finite-design-robust-shared-face` can first reject
+   a total cap that is too small for the private blocks together.
+   Bisection on its feasible interval also rules out a prefix of
+   shared counts before the exact private checks.
+
+
 Interior interpolation and replication
 --------------------------------------
 

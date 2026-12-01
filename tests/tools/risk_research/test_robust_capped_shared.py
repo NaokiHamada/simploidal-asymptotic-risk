@@ -61,3 +61,31 @@ def test_capped_shared_private_target_near_zero_can_jump_before_inversion():
         minimum_capped_shared_face_robust_counts(profiles, (1,) * 5, (tau, tau), 0, 5)
         is None
     )
+
+
+def test_capped_shared_joint_lower_bound_skips_all_private_plateaus(monkeypatch):
+    from tools.risk_research import robust_capped_shared
+
+    scale = 10**65
+    zero, half = Fraction(0), Fraction(1, 2)
+    profiles = ((Fraction(1), half, zero), (Fraction(1), zero, half))
+    target = Fraction(1, scale)
+
+    def unexpected_plateau(*args, **kwargs):
+        raise AssertionError(
+            "The joint continuous bound already exceeds the total cap."
+        )
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            robust_capped_shared, "_capped_shared_plateau", unexpected_plateau
+        )
+        assert (
+            minimum_capped_shared_face_robust_counts(
+                profiles, (1, 1, 1), (target, target), 0, 4 * scale - 1
+            )
+            is None
+        )
+    assert minimum_capped_shared_face_robust_counts(
+        profiles, (1, 1, 1), (target, target), 0, 4 * scale
+    ) == (2 * scale, scale, scale)
