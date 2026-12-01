@@ -435,6 +435,117 @@ Integer allocation and interior interpolation
    respecting the prefix constraint. Summing the chosen decreases
    proves optimality, including ties and zero coefficients.
 
+.. prf:proposition:: The fewest counts at the unrestricted optimum
+   :label: prop-finite-design-marginal-tie-counts
+
+   Suppose at least one coefficient is positive and the feasible
+   budget exceeds the sum of the floors. Let :math:`\eta>0` be
+   the smallest selected gain in an unrestricted optimal allocation.
+   Let :math:`L` be the number of gains equal to :math:`\eta`
+   that must be selected. Among all optimal allocations, one using
+   the fewest distinct counts can be found in
+   :math:`O(d\log(d+1)+U(L+1))` arithmetic operations and
+   :math:`O(d+U(L+1))` storage once the unrestricted optimum is
+   given. Here :math:`U` is the number of distinct counts after
+   selecting the gains strictly above :math:`\eta`.
+
+.. prf:proof::
+
+   Every optimum selects all gains strictly above :math:`\eta`,
+   exactly :math:`L` gains equal to it, and none below it.
+   The positive marginal sequences strictly decrease, so each
+   face contributes at most one gain equal to :math:`\eta`;
+   the zero-coefficient faces contribute none. Remove every tied
+   gain from the supplied optimum. This gives the counts after
+   the strict gains on each face and identifies ties by the next
+   marginal gain.
+
+   Group these counts by value. At value :math:`v`, write
+   :math:`a_v` for the number of faces and :math:`t_v` for
+   the number eligible for a tied gain. Raising :math:`x_v`
+   faces, where :math:`0\leq x_v\leq t_v`, places them at
+   count :math:`v+1`. It leaves count :math:`v` occupied
+   whenever :math:`x_v<a_v` or a preceding class at
+   :math:`v-1` supplied raised faces. These are all possible
+   ways to occupy :math:`v`.
+
+   Process the classes in increasing order. Keep the total ties
+   selected so far and a flag indicating whether faces in the
+   preceding class were raised. If the next class is more than
+   one away, a set flag contributes one distinct count in the gap;
+   otherwise it contributes to occupancy at the new class. The
+   choice :math:`x_v=0` clears the outgoing flag and occupies
+   :math:`v`. Choices
+   :math:`1\leq x_v\leq\min(t_v,a_v-1)` set the flag and
+   also occupy :math:`v`. If :math:`t_v=a_v`, the last
+   choice :math:`x_v=a_v` sets the flag and occupies
+   :math:`v` only if raised faces from the preceding class
+   reached it. After the last class, add one if the final flag
+   is set. The minimum with a total of :math:`L` selected
+   ties therefore gives the required number of counts.
+
+   In each of the three choice ranges, the added cost and outgoing
+   flag are constant. For a fixed outgoing total, the allowed
+   preceding totals form a sliding interval. A deque maintains its
+   minimum in linear work across all totals. There are two incoming
+   flags and at most three ranges, so each class takes
+   :math:`O(L+1)` work. Storing the minimizing transitions
+   recovers the tie counts and hence the chosen faces.
+
+For floors :math:`(4,1,2)`, coefficients :math:`(20,2,6)`
+and budget 8, all three first gains are one. Raising the first
+face gives :math:`(5,1,2)`, with three distinct counts. Raising
+the second gives :math:`(4,2,2)`, achieving the same risk with
+two counts. The research function
+``tools.risk_research.marginal_ties.minimum_distinct_marginal_optimum``
+implements the dynamic program.
+
+.. prf:corollary:: A positive risk gap when the count limit excludes every optimum
+   :label: cor-finite-design-marginal-tie-gap
+
+   Under :prf:ref:`prop-finite-design-marginal-tie-counts`,
+   write :math:`K_0` for the fewest counts at the unrestricted
+   optimum. Let :math:`\delta` be the smaller distance from the
+   cutoff :math:`\eta` to the nearest different gain on either
+   side, omitting the upper side when no gain lies above the
+   cutoff. For a limit :math:`K<K_0`, every feasible allocation
+   has excess risk at least
+
+   .. math::
+
+      \delta\left\lceil\frac{K_0-K}{2}\right\rceil.
+
+.. prf:proof::
+
+   Fix an allocation satisfying the limit and let :math:`T`
+   be its selected gains. Choose an unrestricted optimum
+   :math:`S` that selects as many of the cutoff ties in
+   :math:`T` as possible. If :math:`T` selects at most
+   :math:`L` ties, select all of them in :math:`S`; otherwise
+   select any :math:`L` from :math:`T`. This is feasible
+   since the strict prefixes in :math:`S` precede every tie.
+
+   The two gain sets have equal size. Pair each gain in
+   :math:`S\setminus T` with a gain in
+   :math:`T\setminus S`. The former is at or above the cutoff
+   and the latter at or below it. The construction prevents
+   both sets from containing cutoff ties, so each pair differs
+   by at least :math:`\delta`. On each face the two selections
+   are prefixes, making the number of pairs half the sum of
+   absolute count differences. This is also the number of
+   individual row transfers needed to convert the allocation
+   to :math:`S`. Each transfer changes two face counts and
+   can increase the number of distinct counts by at most two.
+   At least :math:`\lceil(K_0-K)/2\rceil` pairs are therefore
+   needed.
+
+For coefficients :math:`(1,3,6)`, unit floors and budget 6,
+the unrestricted optimum is :math:`(1,2,3)`. The cutoff is
+one, with the closest different gains :math:`1/2` and
+:math:`3/2`. A two-count allocation must therefore cost at
+least :math:`1/2` more. Counts :math:`(2,2,2)` attain this
+bound.
+
 .. prf:proposition:: Batched exact marginal allocation without a count limit
    :label: prop-finite-design-batched-marginals
 
