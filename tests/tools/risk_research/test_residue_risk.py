@@ -43,3 +43,9 @@ def test_residue_leading_terms_certify_the_even_and_odd_constants():
     assert residue_leading_risk_terms(costs, 2, 1) == (1, 603)
     assert residue_leading_risk_terms(costs, 2, 2) == (4, 400)
     assert residue_leading_risk_terms(costs, 2, 3) == (1, 603)
+
+
+def test_residue_leading_terms_skip_incompatible_near_ties():
+    epsilon = Fraction(1, 2**5000)
+    costs = (Fraction(1), Fraction(1), Fraction(7, 2), Fraction(7, 2), Fraction(9), 9 + epsilon)
+    assert residue_leading_risk_terms(costs, 2, 3) == (Fraction(33, 2), Fraction(129, 2) + 3 * epsilon)

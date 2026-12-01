@@ -47,12 +47,14 @@ def residue_leading_risk_terms(
                 term = length * (prefix[end] - prefix[start])
                 for divisor, terms in previous[start].items():
                     common = gcd(divisor, length)
+                    if end == size and budget_residue % common:
+                        continue
                     candidate = (*terms, term)
                     incumbent = row[end].get(common)
                     if incumbent is None or _radical_order(candidate, incumbent, max_bits) < 0:
                         row[end][common] = candidate
-        for divisor, candidate in row[size].items():
-            if budget_residue % divisor == 0 and (best is None or _radical_order(candidate, best, max_bits) < 0):
+        for candidate in row[size].values():
+            if best is None or _radical_order(candidate, best, max_bits) < 0:
                 best = candidate
         previous = row
     return best
