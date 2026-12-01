@@ -525,16 +525,16 @@ def test_equivalent_endpoint_transfers_share_one_probe_per_ordered_pair(monkeypa
 def test_overlapping_weights_use_only_violated_profiles(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
-    oracle = overlapping_chart_budgets.minimum_bounded_robust_counts
+    oracle = overlapping_chart_budgets._minimum_separated_profile_counts
     constraint_counts = []
 
-    def record_profiles(profiles, floors, targets, allowance):
+    def record_profiles(profiles, floors, target, allowance):
         assert len(set(profiles)) == len(profiles)
         constraint_counts.append(len(profiles))
-        return oracle(profiles, floors, targets, allowance)
+        return oracle(profiles, floors, target, allowance)
 
     monkeypatch.setattr(
-        overlapping_chart_budgets, "minimum_bounded_robust_counts", record_profiles
+        overlapping_chart_budgets, "_minimum_separated_profile_counts", record_profiles
     )
     rows = ((3, 0, 1), (0, 3, 1), (1, 1, 3))
     assert minimum_chart_box_profile_counts(
@@ -590,3 +590,12 @@ def test_overlapping_weight_separation_matches_integer_enumeration():
         )
         if found is not None:
             assert risk(found) <= target
+
+
+def test_separated_two_face_profiles_use_the_exact_row_inverse_at_large_scale():
+    n = 10**30
+    rows, floors = ((3, 1), (2, 2), (1, 3)), (1, 1)
+    lo, hi = (0,) * 3, (Fraction(1, 2),) * 3
+    args = (rows, floors, lo, hi, Fraction(1, n))
+    assert minimum_chart_box_profile_counts(*args, 8 * n - 2) == (4 * n, 4 * n)
+    assert minimum_chart_box_profile_counts(*args, 8 * n - 3) is None

@@ -124,6 +124,27 @@ def _try_endpoint_certificates(
     return False, None, bound
 
 
+def _minimum_restricted_two_face_counts(
+    profiles: Sequence[Sequence[Fraction]],
+    floors: Sequence[int],
+    target: Fraction,
+    allowance: int,
+    support: Sequence[int],
+) -> tuple[int, ...] | None:
+    first, second = support
+    selected = minimum_two_face_robust_counts(
+        [(row[first], row[second]) for row in profiles],
+        (floors[first], floors[second]),
+        target,
+        maximum_total=floors[first] + floors[second] + allowance,
+    )
+    if selected is None:
+        return None
+    counts = list(floors)
+    counts[first], counts[second] = selected
+    return tuple(counts)
+
+
 def _minimum_endpoint_counts(
     profiles: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -139,18 +160,9 @@ def _minimum_endpoint_counts(
         return _minimum_one_chart_profile(profiles[0], floors, target, allowance)
     support = [i for i in range(len(floors)) if any(row[i] for row in profiles)]
     if len(support) == 2:
-        first, second = support
-        selected = minimum_two_face_robust_counts(
-            [(row[first], row[second]) for row in profiles],
-            (floors[first], floors[second]),
-            target,
-            maximum_total=floors[first] + floors[second] + allowance,
+        return _minimum_restricted_two_face_counts(
+            profiles, floors, target, allowance, support
         )
-        if selected is None:
-            return None
-        counts = list(floors)
-        counts[first], counts[second] = selected
-        return tuple(counts)
     if len(profiles) == 2:
         resolved, certified, bound = _try_endpoint_certificates(
             before, after, floors, target, allowance
@@ -321,6 +333,24 @@ def _separating_chart_weights(
     return tuple(weights)
 
 
+def _minimum_separated_profile_counts(
+    profiles: Sequence[Sequence[Fraction]],
+    floors: Sequence[int],
+    target: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    if len(profiles) == 2:
+        return _minimum_endpoint_counts(profiles, floors, target, allowance)
+    support = [i for i in range(len(floors)) if any(row[i] for row in profiles)]
+    if len(support) == 2:
+        return _minimum_restricted_two_face_counts(
+            profiles, floors, target, allowance, support
+        )
+    return minimum_bounded_robust_counts(
+        profiles, floors, (target,) * len(profiles), allowance
+    )
+
+
 def _minimum_separated_chart_counts(
     rows: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -330,7 +360,7 @@ def _minimum_separated_chart_counts(
     allowance: int,
 ) -> tuple[int, ...] | None:
     counts = tuple(floors)
-    profiles = []
+    profiles: list[tuple[Fraction, ...]] = []
     while True:
         risks = [
             sum(
@@ -348,21 +378,20 @@ def _minimum_separated_chart_counts(
             <= target
         ):
             return counts
-        profiles.append(
-            tuple(
-                sum(
-                    (
-                        weight * cost
-                        for weight, cost in zip(weights, column, strict=True)
-                    ),
-                    Fraction(0),
-                )
-                for column in zip(*rows, strict=True)
+        violated = tuple(
+            sum(
+                (weight * cost for weight, cost in zip(weights, column, strict=True)),
+                Fraction(0),
             )
+            for column in zip(*rows, strict=True)
         )
-        result = minimum_bounded_robust_counts(
-            profiles, floors, (target,) * len(profiles), allowance
-        )
+        profiles = [
+            row
+            for row in profiles
+            if not all(a <= b for a, b in zip(row, violated, strict=True))
+        ]
+        profiles.append(violated)
+        result = _minimum_separated_profile_counts(profiles, floors, target, allowance)
         if result is None:
             return None
         counts = result

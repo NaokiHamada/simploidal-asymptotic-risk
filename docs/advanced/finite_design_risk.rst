@@ -3957,8 +3957,11 @@ the assumptions of any one solver.
    All but at most one coordinate are at a bound, since the assignments
    fill each interval before starting the next. A violated combined
    coefficient vector is new because all previous constraints hold at
-   the preliminary counts. The procedure therefore terminates after at
-   most the number of box vertices in calls to the bounded-profile solver.
+   the preliminary counts. A new profile may dominate earlier profiles
+   coefficientwise. Those earlier constraints can be omitted, and any
+   later dominating replacement still enforces them. The procedure
+   therefore terminates after at most the number of box vertices in
+   calls to the bounded-profile solver.
    The number of vertices and the cost of the subproblems can both be
    large. When only a few constraints are needed, the method finds them
    without listing the remaining vertices.
