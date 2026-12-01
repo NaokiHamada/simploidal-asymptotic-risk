@@ -154,3 +154,21 @@ def test_noncentral_endpoint_mixture_certifies_a_large_budget(monkeypatch):
         5 * n,
     )
     assert minimum_shared_chart_box_counts(*args, 10 * n - 4, shared=0) is None
+
+
+def test_binding_floors_keep_endpoint_mixture_fast_under_a_loose_cap(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    exact = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def only_fixed_profile(profiles, *args):
+        assert len(profiles) == 1
+        return exact(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", only_fixed_profile
+    )
+    n = 10**30
+    args = (((10, 20, 12), (4, 26, 21)), (1, 1, 3 * n), (0, 0), (1, 1), Fraction(24, n))
+    assert minimum_shared_chart_box_counts(*args, 6 * n, shared=0) == (n, 2 * n, 3 * n)
+    assert minimum_shared_chart_box_counts(*args, 3 * n - 3, shared=0) is None

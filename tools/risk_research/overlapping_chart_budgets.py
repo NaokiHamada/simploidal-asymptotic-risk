@@ -1,9 +1,8 @@
 """Exact row budgets for tractable probability boxes on overlapping charts."""
 
 from collections import Counter
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
 from fractions import Fraction
-from math import ceil
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_bounded_profiles import minimum_bounded_robust_counts
@@ -18,20 +17,12 @@ from tools.risk_research.robust_dual_budget import (
 from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
 
 
-def _endpoint_trial_profiles(
+def _endpoint_mixture_candidates(
     first: Sequence[Fraction],
     second: Sequence[Fraction],
     floors: Sequence[int],
-    target: Fraction,
-    allowance: int,
-) -> Iterator[tuple[Fraction, ...]]:
-    yield tuple(first)
-    yield tuple(second)
-    yield tuple((a + b) / 2 for a, b in zip(first, second, strict=True))
-    if allowance <= 512:
-        return
-    uniform = ceil(max(sum(first), sum(second)) / target)
-    budget = min(sum(floors) + allowance, sum(max(p, uniform) for p in floors))
+    budget: int,
+) -> tuple[tuple[Fraction, ...], ...]:
     lo, hi = Fraction(0), Fraction(1)
 
     def mixture(weight: Fraction) -> tuple[Fraction, ...]:
@@ -47,15 +38,53 @@ def _endpoint_trial_profiles(
             Fraction(0),
         )
         if not direction:
-            yield mixture(weight)
-            return
+            return (mixture(weight),)
         if direction > 0:
             lo = weight
         else:
             hi = weight
     weight = (lo + hi) / 2
-    rounded = weight.limit_denominator(1024)
-    yield from dict.fromkeys((mixture(rounded), mixture(weight)))
+    return tuple(
+        dict.fromkeys((mixture(weight.limit_denominator(1024)), mixture(weight)))
+    )
+
+
+def _try_endpoint_certificates(
+    first: Sequence[Fraction],
+    second: Sequence[Fraction],
+    floors: Sequence[int],
+    target: Fraction,
+    allowance: int,
+) -> tuple[bool, tuple[int, ...] | None]:
+    tested: set[tuple[Fraction, ...]] = set()
+    trials: tuple[tuple[Fraction, ...], ...] = (
+        tuple(first),
+        tuple(second),
+        tuple((a + b) / 2 for a, b in zip(first, second, strict=True)),
+    )
+    budget = sum(floors)
+    for _ in range(8):
+        previous = budget
+        for fixed in trials:
+            if fixed in tested:
+                continue
+            tested.add(fixed)
+            witness = minimum_bounded_robust_counts(
+                (fixed,), floors, (target,), allowance
+            )
+            if witness is None:
+                return True, None
+            if all(
+                sum(cost / n for cost, n in zip(row, witness, strict=True)) <= target
+                for row in (first, second)
+            ):
+                return True, witness
+            budget = max(budget, sum(witness))
+        if allowance <= 512 or budget == previous:
+            break
+        # A newly certified integer lower bound is a better reference than a loose cap.
+        trials = _endpoint_mixture_candidates(first, second, floors, budget)
+    return False, None
 
 
 def _minimum_endpoint_counts(
@@ -83,17 +112,11 @@ def _minimum_endpoint_counts(
         counts[first], counts[second] = selected
         return tuple(counts)
     if len(profiles) == 2:
-        for fixed in _endpoint_trial_profiles(before, after, floors, target, allowance):
-            witness = minimum_bounded_robust_counts(
-                (fixed,), floors, (target,), allowance
-            )
-            if witness is None:
-                return None
-            if all(
-                sum(cost / n for cost, n in zip(row, witness, strict=True)) <= target
-                for row in profiles
-            ):
-                return witness
+        resolved, certified = _try_endpoint_certificates(
+            before, after, floors, target, allowance
+        )
+        if resolved:
+            return certified
     return minimum_bounded_robust_counts(
         profiles, floors, (target,) * len(profiles), allowance
     )

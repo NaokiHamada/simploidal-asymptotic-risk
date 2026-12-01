@@ -3821,6 +3821,9 @@ the assumptions of any one solver.
    supergradient. Bisection can use that difference to choose
    another candidate mixture, which is then checked at its own
    minimum budget.
+   Use the largest certified lower budget to select the next
+   mixture. This keeps the choice close to the relevant allocation
+   when the row cap is loose and some floors bind.
 
 
 Interior interpolation and replication
