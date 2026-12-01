@@ -55,6 +55,12 @@ def test_close_unequal_penalties_require_sufficient_precision():
     assert penalized_trace_partition(traces, penalty, max_bits=128) == ((0, 1), (1, 2))
 
 
+def test_cancel_shared_irrational_prefix_before_strict_comparison():
+    traces = [(1000, Fraction(1, 100_000)), (1000, Fraction(9, 1000)), (1, Fraction(1)), (1, Fraction(49))]
+    penalty = Fraction(2) - Fraction(1, 2**32)
+    assert penalized_trace_partition(traces, penalty, max_bits=32) == ((0, 1), (1, 2), (2, 3), (3, 4))
+
+
 def test_penalized_envelope_matches_exhaustive_weighted_rational_partitions():
     generator = Random(195)
     with localcontext() as context:

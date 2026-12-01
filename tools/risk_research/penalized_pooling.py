@@ -10,6 +10,28 @@ TraceClass = tuple[int, Fraction]
 Interval = tuple[int, int]
 
 
+def _compare_enclosures(
+    new: tuple[int, int], old: tuple[int, int], penalty: Fraction, bits: int, tie_wins: bool
+) -> bool | None:
+    floor, remainder = divmod(penalty.numerator << bits, penalty.denominator)
+    low = new[0] - old[1] + floor
+    high = new[1] - old[0] + floor + bool(remainder)
+    if high < 0:
+        return True
+    if low > 0:
+        return False
+    return tie_wins if low == high == 0 else None
+
+
+def _sum_bounds(terms: Sequence[Fraction], bits: int) -> tuple[int, int]:
+    low = high = 0
+    for value in terms:
+        lower, upper = _root_bounds(value, bits)
+        low += lower
+        high += upper
+    return low, high
+
+
 class _PenalizedCosts:
     """Compare finalized prefix paths with outward integer enclosures."""
 
@@ -23,7 +45,7 @@ class _PenalizedCosts:
         self.max_bits = max_bits
         self.predecessor = [0] * len(self.counts)
         self.groups = [0] * len(self.counts)
-        self.bounds: dict[int, dict[int, tuple[int, int]]] = {}
+        self.bounds = {0: (0, 0)}
 
     def radicand(self, left: int, right: int) -> Fraction:
         return (self.counts[right] - self.counts[left]) * (self.traces[right] - self.traces[left])
@@ -44,7 +66,7 @@ class _PenalizedCosts:
         return new_terms, old_terms
 
     def candidate_bounds(self, row: int, column: int, bits: int) -> tuple[int, int]:
-        records = self.bounds.setdefault(bits, {0: (0, 0)})
+        records = self.bounds
         missing = []
         end = row
         while end not in records:
@@ -64,27 +86,35 @@ class _PenalizedCosts:
         exact_difference = group_difference * self.penalty
         tie_wins = group_difference > 0 if prefer_more else group_difference < 0
         bits = min(32, self.max_bits)
-        while True:
-            new_low, new_high = self.candidate_bounds(new, column, bits)
-            old_low, old_high = self.candidate_bounds(old, column, bits)
-            floor, remainder = divmod(exact_difference.numerator << bits, exact_difference.denominator)
-            low = new_low - old_high + floor
-            high = new_high - old_low + floor + bool(remainder)
-            if high < 0:
-                return True
-            if low > 0:
-                return False
-            if low == high == 0:
-                return tie_wins
-            if bits == self.max_bits:
-                break
-            bits = min(2 * bits, self.max_bits)
+        decision = _compare_enclosures(
+            self.candidate_bounds(new, column, bits),
+            self.candidate_bounds(old, column, bits),
+            exact_difference,
+            bits,
+            tie_wins,
+        )
+        if decision is not None:
+            return decision
+
+        # Refine only the suffixes that survive cancellation of common costs.
         new_terms, old_terms = self.difference_terms(new, old, column)
-        terms_with_penalty = new_terms if exact_difference >= 0 else old_terms
-        terms_with_penalty.append(exact_difference**2)
-        if radical_sums_equal(new_terms, old_terms):
-            return tie_wins
-        raise ArithmeticError(f"penalized interval costs overlap at {self.max_bits} bits")
+        checked_tie = False
+        while True:
+            decision = _compare_enclosures(
+                _sum_bounds(new_terms, bits), _sum_bounds(old_terms, bits), exact_difference, bits, tie_wins
+            )
+            if decision is not None:
+                return decision
+            if not checked_tie and (len(new_terms) + len(old_terms) <= 16 or bits == self.max_bits):
+                checked_tie = True
+                penalty_term = [exact_difference**2]
+                left = new_terms + penalty_term if exact_difference >= 0 else new_terms
+                right = old_terms + penalty_term if exact_difference < 0 else old_terms
+                if radical_sums_equal(left, right):
+                    return tie_wins
+            if bits == self.max_bits:
+                raise ArithmeticError(f"penalized interval costs overlap at {self.max_bits} bits")
+            bits = min(2 * bits, self.max_bits)
 
 
 def _insert_row(envelope: deque[tuple[int, int]], row: int, end: int, costs: _PenalizedCosts, prefer_more: bool) -> None:
