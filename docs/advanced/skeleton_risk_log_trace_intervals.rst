@@ -507,6 +507,145 @@ intervals for the rest.
    nontrivial depths are needed. Adding the boundary
    losses gives the stated bound.
 
+.. prf:proposition:: Diminishing risk improvements from additional groups
+   :label: prop-risk-convex-pooling-budget
+
+   For a finite set of positive traces with :math:`d`
+   distinct values and positive counts, let :math:`V(g)`
+   be the minimum sum of group root costs with at most
+   :math:`g` groups, for :math:`1\leq g\leq d`.
+   This sequence is strictly decreasing and satisfies
+
+   .. math::
+
+      2V(g)\leq V(g-1)+V(g+1)
+      \qquad (1<g<d).
+
+   The optimal relative risk :math:`V(g)^2/V(d)^2` is
+   also strictly decreasing and its successive improvements
+   are strictly decreasing for :math:`d\geq3`.
+
+.. prf:proof::
+
+   By :prf:ref:`prop-risk-optimal-log-trace-partition`, use
+   consecutive intervals of the distinct traces. If there
+   are fewer than :math:`d` groups, some interval has
+   at least two traces. Separate its lowest trace from the
+   remaining traces. The two groups then have different
+   mean traces, and strict Cauchy–Schwarz shows that their
+   total root cost is smaller. Thus :math:`V(g)` strictly
+   decreases and one can use exactly :math:`g` groups.
+
+   Write :math:`w(a,b)` for the root cost of traces
+   :math:`a+1,\ldots,b`. Write the endpoints of optimal partitions with
+   :math:`g-1` and :math:`g+1` groups as
+   :math:`0=a_0<\cdots<a_{g-1}=d` and
+   :math:`0=b_0<\cdots<b_{g+1}=d`, respectively.
+   Since :math:`a_0<b_1` and :math:`a_{g-1}>b_g`,
+   take the first :math:`j\geq1` with
+   :math:`a_j\geq b_{j+1}`. Then
+   :math:`a_{j-1}<b_j<b_{j+1}\leq a_j`.
+   Exchange the two right endpoints of these intervals and
+   exchange the path suffixes after them. In the first new
+   path there are :math:`j-1` intervals before the exchange,
+   one exchanged interval and :math:`g-j` after it.
+   In the other new path the counts are
+   :math:`j,1,g-1-j`. Both paths therefore use
+   :math:`g` groups. The Monge inequality for the two
+   exchanged intervals gives
+
+   .. math::
+
+      w(a_{j-1},b_{j+1})+w(b_j,a_j)
+      \leq w(a_{j-1},a_j)+w(b_j,b_{j+1}),
+
+   with equality when :math:`a_j=b_{j+1}`. Their combined
+   cost is at most :math:`V(g-1)+V(g+1)`. Each new path
+   costs at least :math:`V(g)`, giving the desired bound.
+   Squaring the midpoint inequality and using strict
+   convexity of the square at the unequal positive values
+   :math:`V(g-1),V(g+1)` proves the claim for relative risk.
+
+Let :math:`\delta_g=V(g)-V(g+1)` for :math:`g<d`, with
+:math:`\delta_0=+\infty` and :math:`\delta_d=0`. If each
+group carries the same penalty :math:`\lambda\geq0` in
+root-cost units, :math:`g` is optimal for
+:math:`V(g)+\lambda g` exactly when
+:math:`\delta_g\leq\lambda\leq\delta_{g-1}`.
+This follows by looking at the consecutive differences
+:math:`\lambda-\delta_g`, which are nondecreasing.
+Every group count is supported by some penalty, allowing
+ties at the endpoints of these ranges.
+
+.. prf:corollary:: Penalized interval search with selectable ties
+   :label: cor-risk-penalized-pooling
+
+   For any fixed group penalty, an optimal interval partition
+   can be found with :math:`O(d\log d)` exact comparisons and
+   :math:`O(d)` storage using prefix sums for interval costs.
+   The same bounds apply when finding the smallest and
+   largest group counts among optimal interval partitions
+   whose groups keep equal traces together. Given two such
+   optimal partitions at the same penalty, one with any
+   intermediate group count can be constructed in
+   :math:`O(d)` operations.
+
+.. prf:proof::
+
+   For a fixed penalty :math:`\lambda`, the optimum for
+   the first :math:`j` traces is
+
+   .. math::
+
+      U(0)=0,\qquad
+      U(j)=\min_{0\leq i<j}\{U(i)+w(i,j)+\lambda\}.
+
+   Regard each finalized index :math:`i` as a row of
+   candidate values on all later columns. For rows
+   :math:`i<i'` and columns after :math:`i'`,
+   the Monge inequality makes the newer row's value
+   minus the older row's value nonincreasing in the
+   column. Thus the columns where the newer row wins
+   form a suffix. This still holds when equal values
+   are compared using the group counts of the two
+   prefixes, which are fixed for each row.
+
+   Maintain the minimizing rows with their first columns
+   of optimality on the unprocessed suffix. The next
+   column is evaluated from the first active row.
+   To insert a finalized row, compare it with the last
+   row from the start of its remaining interval through
+   the last column. If the new row
+   wins at the start of that interval, discard the last
+   row and repeat with its predecessor temporarily
+   extended to the last column. If the new row loses at
+   the last column, retain the old rows. Otherwise, binary
+   search the first column where the new row wins and
+   append it there. If all active rows were discarded,
+   insert the new row at the first unprocessed column.
+   The single-crossing property justifies
+   each deletion and preserves the earlier part of the
+   lower envelope. Each row is inserted and removed at
+   most once, and each insertion performs at most one
+   binary search. Storing the chosen predecessor for each
+   column recovers the partition. Comparing group counts
+   as a secondary key in either order gives the two
+   extreme optimal counts.
+
+   For the last claim, let the two optimal paths with
+   counts :math:`p<q` have endpoints :math:`a_j,b_j`,
+   and let :math:`s` be an intermediate count. Put
+   :math:`t=q-s` and take the first :math:`j` with
+   :math:`a_j\geq b_{j+t}`. Such a crossing exists
+   because :math:`a_0<b_t` and :math:`a_p>b_{p+t}`.
+   Exchange the nested arcs with endpoints
+   :math:`(a_{j-1},a_j)` and :math:`(b_{j+t-1},b_{j+t})`
+   and exchange their suffixes, as in the convexity proof.
+   The new paths have :math:`s` and :math:`p+q-s`
+   arcs. Their total cost cannot increase by Monge,
+   and their combined penalty is unchanged. Each new
+   path is therefore optimal.
+
 .. prf:proposition:: Exact risk of the first reduction in group count
    :label: prop-risk-first-pooling-loss
 
