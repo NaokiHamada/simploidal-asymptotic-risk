@@ -289,3 +289,6 @@ In particular :math:`I(0,j)=I(B,0)=0`.
 :math:`A_*` between 12 and 12.125 using certified rate signs.
 :prf:ref:`thm-risk-proportional-sign` gives the sign for every
 positive ratio and connects the rate to the high-degree regime.
+:prf:ref:`thm-risk-large-proportional-ratio` expands the rate
+for large ratios, and :prf:ref:`thm-risk-joint-large-ratio`
+gives the simultaneous expansion when :math:`M/D\to\infty`.
