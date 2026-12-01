@@ -192,6 +192,82 @@ remaining one three times. The budget is 64 and the uniform-evaluation
 risk coefficient is :math:`2557/8400`, verified by rational inversion
 of its 35-node evaluation matrix.
 
+Cardinal weights on a simplex lattice
+-------------------------------------
+
+For the full degree-:math:`D` barycentric lattice of a simplex, nodes
+are indexed by nonnegative integer tuples :math:`\alpha` of sum
+:math:`D`, and the node is :math:`\alpha/D`. This full lattice is
+the union of the interior lattices of the active faces. Write
+:math:`(M)_j=M(M+1)\cdots(M+j-1)`, with :math:`(M)_0=1`.
+
+.. prf:proposition:: Lattice replication weights from Dirichlet moments
+   :label: prop-finite-design-cardinal-weights
+
+   On a simplex with :math:`M` vertices and uniform evaluation, the
+   replication weight of node :math:`\alpha/D` in
+   :prf:ref:`cor-finite-design-lattice-replication` is
+   :math:`\gamma_\alpha=\int L_\alpha(t)^2\,dU(t)`, where
+
+   .. math::
+
+      L_\alpha(t)=\prod_i\binom{Dt_i}{\alpha_i}.
+
+   For :math:`u_{a,j}` the coefficient of :math:`z^j` in the finite
+   polynomial :math:`\binom{Dz}{a}^2`, this gives
+
+   .. math::
+
+      \gamma_\alpha
+      =\sum_{0\leq j_i\leq 2\alpha_i}
+          \frac{\prod_i u_{\alpha_i,j_i}\,j_i!}{(M)_{\sum_i j_i}}.
+
+   On a single product of simplices under product uniform evaluation,
+   each replication weight is the product of the factor weights.
+
+.. prf:proof::
+
+   At another node :math:`\beta/D`, the product defining
+   :math:`L_\alpha` vanishes unless :math:`\beta_i\geq\alpha_i` for all
+   :math:`i`. The equal sums force equality, where the value is one.
+   The product has degree at most :math:`D` and hence gives the
+   cardinal interpolation polynomial. The diagonal weight in
+   :prf:ref:`cor-finite-design-lattice-replication` is its squared
+   norm. Expanding the square and using the Dirichlet moments gives
+   the finite sum. Products of the cardinal polynomials are cardinal
+   on the product grid, and integration under the product measure
+   factors their squared norms.
+
+For degree three there are three possible support patterns. For each
+pattern present, the numerators of :math:`\gamma_\alpha` over the
+common denominator :math:`(M)_6` are
+
+.. math::
+
+   \begin{array}{c|l}
+      \text{pattern}&(M)_6\gamma_\alpha\\ \hline
+      (3) & 2M^4-26M^3+196M^2-772M+1320\\
+      (2,1) & 81(M^2-9M+38)\\
+      (1,1,1) & 5832 .
+   \end{array}
+
+The vertex, edge and triangle polynomials before squaring are
+:math:`t-\tfrac92t^2+\tfrac92t^3`,
+:math:`\tfrac92tu(3t-1)`, and :math:`27tuv`, respectively.
+Applying the moment formula to the squares gives the table.
+
+For :math:`M=5`, the three weights are :math:`1/420,27/2800,27/700`,
+with multiplicities :math:`5,20,10`. At budget 64, start with one
+observation at each of the 35 nodes. The first and second increases
+at a triangle node both exceed the first increase at an edge node.
+The first increase at an edge node exceeds the third increase at a
+triangle node and the first increase at a vertex. Thus, of the 29
+extra rows, twenty bring each triangle node to three observations,
+and nine give a second observation to nine edge nodes. The exact
+optimal risk coefficient on this fixed lattice is
+:math:`4871/16800`, compared with :math:`2557/8400` for the face-based
+allocation above.
+
 Local shape risk from point clouds
 ----------------------------------
 
