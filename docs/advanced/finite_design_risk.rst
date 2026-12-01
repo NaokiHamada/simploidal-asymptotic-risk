@@ -1381,8 +1381,16 @@ feasible.
 
 The reference search uses two interval recurrences. Positive
 groups are appended from the right, keeping the number of
-groups and the gcd of their sizes. For every zero prefix and
-needed positive gcd :math:`h`, a second recurrence keeps the
+groups and the gcd of their sizes. Residue feasibility can
+be checked without evaluating the zero budget. If the
+remaining prefix can use two groups, one can have size one.
+If it can use only one group, add that prefix size to the gcd
+test. With an empty prefix the positive gcd alone must divide
+the budget.
+
+After selecting the least leading cost, compute the zero
+budgets only for the leading minimizers. For every such
+zero prefix and needed positive gcd :math:`h`, a second recurrence keeps the
 least budget in each residue modulo :math:`h` as blocks of
 zero faces are appended. Appending a block of size :math:`m`
 and maximum floor :math:`p` shifts the cost and residue by
@@ -1394,9 +1402,9 @@ state is available, evaluates this transition in :math:`O(h)`
 operations. The second pass sees every preceding residue in
 its cycle. Traversing any complete cycle again cannot lower the
 cost because every step adds a positive integer.
-For each positive suffix, join its root cost with the minimum
-compatible zero budget over the remaining allowed group counts.
-This avoids enumerating interval partitions.
+The minimum compatible zero budget over the remaining allowed
+group counts breaks the leading-cost ties. Both recurrences
+avoid enumerating interval partitions.
 
 For :math:`(0,1,1)` with unit floors and two counts, the
 unique minimizing group sizes and assignments for the

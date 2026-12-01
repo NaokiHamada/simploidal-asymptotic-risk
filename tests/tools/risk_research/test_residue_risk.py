@@ -130,6 +130,12 @@ def test_zero_prefix_with_one_group_uses_the_budget_congruence():
     assert nonnegative_residue_risk_terms(costs, floors, 2, 10**9 + 13) == ((Fraction(1),), 99**2)
 
 
+def test_zero_budget_tables_are_needed_only_for_leading_minimizers():
+    costs = (Fraction(0),) * 119 + (Fraction(1),)
+    floors = tuple(range(1, 121))
+    assert nonnegative_residue_risk_terms(costs, floors, 3, 10**9) == ((Fraction(1),), 10621)
+
+
 def test_scaled_enclosures_preserve_certifiable_dyadic_comparisons():
     a = Fraction(1, 8) ** 2
     b = (Fraction(1, 8) + Fraction(1, 2**4096)) ** 2

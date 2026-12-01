@@ -143,30 +143,11 @@ def _mixed_risk_terms(
     zero_size = len(floors)
     size = len(ordered)
     prefix = list(accumulate((cost for cost, _ in ordered), initial=Fraction(0)))
-    cached_budgets: dict[int, list[list[int | None]]] = {}
-
-    def reserve(start: int, divisor: int, available: int) -> int | None:
-        if start == 0:
-            return None if budget % divisor else 0
-        if available == 0:
-            return None
-        if available == 1 or start == 1:
-            base = start * floors[start - 1]
-            common = gcd(start, divisor)
-            remainder = (budget - base) % divisor
-            if remainder % common:
-                return None
-            period = divisor // common
-            offset = (remainder // common) * pow(start // common, -1, period) % period
-            return base + start * offset
-        if divisor not in cached_budgets:
-            cached_budgets[divisor] = _zero_prefix_budgets(floors, divisor, limit - 1, budget)
-        layers = cached_budgets[divisor]
-        return layers[min(available, len(layers) - 1)][start]
 
     previous: list[dict[int, tuple[Fraction, ...]]] = [{} for _ in range(size + 1)]
     previous[size][0] = ()
-    best: tuple[tuple[Fraction, ...], int] | None = None
+    best: tuple[Fraction, ...] | None = None
+    leading: dict[tuple[int, int], tuple[int, tuple[Fraction, ...]]] = {}
     for groups in range(1, min(limit, size - zero_size) + 1):
         row: list[dict[int, tuple[Fraction, ...]]] = [{} for _ in previous]
         available = limit - groups
@@ -178,11 +159,8 @@ def _mixed_risk_terms(
                 term = length * (prefix[end] - prefix[start])
                 for divisor, tail in previous[end].items():
                     common = gcd(length, divisor)
-                    if start <= zero_size:
-                        zero_budget = reserve(start, common, available)
-                        if zero_budget is None:
-                            continue
-                    elif available == 1 and budget % gcd(common, start):
+                    # With room for two prefix groups, one can have size one.
+                    if (not start or available == 1) and budget % gcd(common, start):
                         continue
                     candidate = (term, *tail)
                     incumbent = row[start].get(common)
@@ -190,12 +168,52 @@ def _mixed_risk_terms(
                         row[start][common] = candidate
             if start <= zero_size:
                 for divisor, terms in row[start].items():
-                    zero_budget = reserve(start, divisor, available)
-                    assert zero_budget is not None
-                    order = -1 if best is None else _radical_order(terms, best[0], max_bits)
-                    if order < 0 or (order == 0 and best is not None and zero_budget < best[1]):
-                        best = terms, zero_budget
+                    order = -1 if best is None else _radical_order(terms, best, max_bits)
+                    if order < 0:
+                        leading.clear()
+                        best = terms
+                    if order <= 0:
+                        key = (start, divisor)
+                        current = leading.get(key)
+                        if current is None or available > current[0]:
+                            leading[key] = available, terms
         previous = row
+    return _best_zero_reservation(floors, leading, budget)
+
+
+def _best_zero_reservation(
+    floors: list[int],
+    leading: dict[tuple[int, int], tuple[int, tuple[Fraction, ...]]],
+    budget: int,
+) -> tuple[tuple[Fraction, ...], int] | None:
+    """Compare minimal zero budgets only among compatible leading minimizers."""
+    required: dict[int, tuple[int, int]] = {}
+    for (start, divisor), (available, _) in leading.items():
+        if start > 1 and available > 1:
+            largest_start, largest_limit = required.get(divisor, (0, 0))
+            required[divisor] = max(start, largest_start), max(available, largest_limit)
+    tables = {
+        divisor: _zero_prefix_budgets(floors[:start], divisor, available, budget)
+        for divisor, (start, available) in required.items()
+    }
+    best: tuple[tuple[Fraction, ...], int] | None = None
+    for (start, divisor), (available, terms) in leading.items():
+        if not start:
+            zero_budget = 0
+        elif start == 1 or available == 1:
+            base = start * floors[start - 1]
+            common = gcd(start, divisor)
+            remainder = (budget - base) % divisor
+            period = divisor // common
+            offset = (remainder // common) * pow(start // common, -1, period) % period
+            zero_budget = base + start * offset
+        else:
+            layers = tables[divisor]
+            value = layers[min(available, len(layers) - 1)][start]
+            assert value is not None
+            zero_budget = value
+        if best is None or zero_budget < best[1]:
+            best = terms, zero_budget
     return best
 
 
