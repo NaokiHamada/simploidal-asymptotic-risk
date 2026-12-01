@@ -545,6 +545,39 @@ population objective, which is :math:`N^{-1}\sum_s c_s/q_s` at
    the lower bound. An attaining choice at total share one is
    feasible for the original objective.
 
+.. prf:example:: A strict multiplier gap with ordered minimum shares
+   :label: ex-finite-design-pooling-floor-gap
+
+   Work in continuous row counts with total :math:`N=135/4`,
+   so the multiplier lower bound subtracts :math:`\lambda N`.
+   Take coefficients :math:`(1,49,289)` and ordered floors
+   :math:`(1/2,22/3,33/2)`, with at most two counts.
+   Both two-interval partitions are feasible, while one count
+   is infeasible. The optimal risk is :math:`240/11`, and the
+   best multiplier bound is :math:`2869/132`. Their difference
+   is :math:`1/12`.
+
+   At :math:`\lambda=1`, splitting after the first or second
+   face gives, respectively, the minimizing counts
+   :math:`(1,33/2,33/2)` and :math:`(22/3,22/3,17)`.
+   Both have penalized objective :math:`1831/33`, and their
+   total counts satisfy :math:`95/3<N<34`. Allowing a single
+   interval cannot lower the penalized objective, because its
+   count is also allowed on either two-interval partition.
+   For a multiplier below one, the first set of counts gives
+   a strictly lower bound than :math:`1831/33-N`. Above one,
+   the second set does. Therefore the best bound occurs at one.
+
+   At the fixed budget, the larger count in the first split
+   is clipped at :math:`33/2`; the smaller count in the second
+   split is clipped at :math:`22/3`. The resulting risks are
+   :math:`240/11` and :math:`55323/2519`, respectively. Ordered
+   floors ensure an interval optimum, so the smaller of the
+   two is the global value. The same example uses integer
+   floors :math:`(6,88,198)` and budget :math:`405` after
+   multiplying the counts by twelve, with the optimization
+   still over real counts.
+
 Arbitrary floors can force a noninterval optimum. For traces
 :math:`(1,2,100)` and floors :math:`(2/5,1/100,1/100)`, take
 :math:`K=2`. One share for all faces is infeasible. If the
