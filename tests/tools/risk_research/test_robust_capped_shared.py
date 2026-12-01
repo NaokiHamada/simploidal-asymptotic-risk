@@ -201,3 +201,26 @@ def test_singleton_private_rounding_rejects_a_wide_shared_window(monkeypatch):
         )
         is None
     )
+
+
+def test_singleton_private_rounding_is_recomputed_after_an_incumbent(monkeypatch):
+    from tools.risk_research import robust_capped_shared
+
+    s = 10**35
+    t = s - Fraction(1, 32)
+    plus, minus = (Fraction(1, 2) + k / (8 * t) for k in (1, -1))
+    zero = Fraction(0)
+    profiles = ((Fraction(1), plus, zero), (Fraction(1), zero, minus))
+    original = robust_capped_shared._capped_shared_plateau
+    examined = []
+
+    def record(base, blocks, shared, count, maximum_total):
+        examined.append(count)
+        return original(base, blocks, shared, count, maximum_total)
+
+    monkeypatch.setattr(robust_capped_shared, "_capped_shared_plateau", record)
+    counts = minimum_capped_shared_face_robust_counts(
+        profiles, (1, 1, 1), (1 / t, 1 / t), 0, 5 * s
+    )
+    assert counts == (2 * s, s + 1, s)
+    assert examined == [2 * s]

@@ -219,9 +219,9 @@ def minimum_capped_shared_face_robust_counts(
             return None
         first, center, last, certificate = window
 
-    private_floors = sum(sum(minima) for _, _, minima, _, _ in blocks)
+    private_offset = sum(sum(minima) for _, _, minima, _, _ in blocks) - other_floors
     allowed = _singleton_shared_parities(
-        blocks, first, last, maximum_total - other_floors + private_floors
+        blocks, first, last, maximum_total + private_offset
     )
     if not allowed:
         return None
@@ -238,12 +238,15 @@ def minimum_capped_shared_face_robust_counts(
         if window is None:
             return best
         first, _, last, certificate = window
+        allowed = _singleton_shared_parities(
+            blocks, first, last, maximum_total + private_offset
+        )
     count = first
     if count == center:
         if change is None:
             return best
         count = change
-    while count <= last:
+    while count <= last and allowed:
         if count % 2 not in allowed:
             count += 1
             if count > last:
@@ -261,6 +264,9 @@ def minimum_capped_shared_face_robust_counts(
             if window is None:
                 break
             count, _, last, certificate = window
+            allowed = _singleton_shared_parities(
+                blocks, count, last, maximum_total + private_offset
+            )
         elif change is None:
             break
         else:
