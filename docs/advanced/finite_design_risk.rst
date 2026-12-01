@@ -478,7 +478,8 @@ population objective, which is :math:`N^{-1}\sum_s c_s/q_s` at
    The risk before the swap minus the risk after is
    :math:`(c_t-c_s)(1/q_t-1/q_s)\geq0`. The swap preserves the
    total and the number of distinct shares. Sorting by successive
-   swaps therefore yields an optimum with ordered shares.
+   swaps therefore yields an optimum with ordered shares. The
+   swaps also preserve integer counts at a fixed budget.
 
    For the fixed partition, minimize each term
    :math:`m_G(\overline c_G/q_G+\lambda q_G)` over
@@ -571,8 +572,10 @@ Pooling the edge and the second endpoint with shares
 :math:`(2/5,1/5,2/5)` gives objective :math:`18429/7000<3`,
 while the two possible interval partitions have lower bounds
 :math:`34967/10500>3` and :math:`4152/875>3`, respectively.
-The noninterval shares use exactly :math:`(4,2,4)` integer
-observations and satisfy the minimum counts.
+In the integer problem, the noninterval pair must take at
+least four rows per face and leave a row for the remaining
+endpoint. Thus the counts :math:`(4,2,4)` give the unique
+integer optimum with at most two distinct values.
 
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
