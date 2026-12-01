@@ -6,6 +6,7 @@ from random import Random
 import pytest
 
 from tools.risk_research.finite_two_counts import minimum_two_count_allocation
+from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.large_finite_budget import minimum_large_budget_count_allocation, minimum_nonnegative_large_budget_allocation
 
 
@@ -53,6 +54,17 @@ def test_large_budget_windows_handle_exact_shares_and_nontrivial_rounding():
     assert minimum_large_budget_count_allocation(costs, floors, 3, 7 * scale) == (scale, scale, 2 * scale, 3 * scale)
     rounded = minimum_large_budget_count_allocation(costs, floors, 3, 7 * scale + 2)
     assert rounded == (scale, scale, 2 * scale + 1, 3 * scale + 1)
+
+
+def test_large_budget_windows_refine_radical_comparisons_for_huge_budgets():
+    costs = tuple(map(Fraction, (1, 2, 3)))
+    floors = (1, 1, 1)
+    budget = 10**650 + 1
+    actual = minimum_large_budget_count_allocation(costs, floors, 3, budget)
+    expected = minimum_marginal_allocation(costs, floors, budget)
+    assert actual is not None
+    assert sum(actual) == budget
+    assert _risk(costs, actual) == _risk(costs, expected)
 
 
 def test_large_budget_windows_validate_budget_regimes():

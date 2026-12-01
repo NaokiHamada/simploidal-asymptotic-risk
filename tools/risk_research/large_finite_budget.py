@@ -11,6 +11,17 @@ from tools.risk_research.minimum_count_budget import _validate_budget_floors
 from tools.risk_research.penalized_pooling import _radical_order
 
 
+def _compare_root_sum(terms: tuple[Fraction, ...], squared_target: Fraction, max_bits: int | None) -> int:
+    if len(terms) == 2:
+        first, second = terms
+        remainder = squared_target - first - second
+        if remainder < 0:
+            return 1
+        product = 4 * first * second
+        return (product > remainder**2) - (product < remainder**2)
+    return _radical_order(terms, (squared_target,), max_bits)
+
+
 def _last_true(lower: int, upper: int, feasible: Callable[[int], bool]) -> int:
     """Find the last true point in a true-to-false search interval."""
     while lower + 1 < upper:
@@ -50,15 +61,15 @@ def _group_reference(
     costs: tuple[Fraction, ...],
     terms: tuple[Fraction, ...],
     budget: int,
-    max_bits: int,
+    max_bits: int | None,
 ) -> list[int]:
     """Round each relaxed count down and repair the budget."""
     counts = []
     for size, cost in zip(sizes, costs, strict=True):
-        numerator = (budget**2 * cost / size,)
+        numerator = budget**2 * cost / size
 
         def under_ideal(count: int) -> bool:
-            return _radical_order(tuple(count**2 * term for term in terms), numerator, max_bits) <= 0
+            return _compare_root_sum(terms, numerator / count**2, max_bits) <= 0
 
         counts.append(_last_true(0, budget // size + 1, under_ideal))
     _balance_rounding(counts, sizes, budget)
@@ -72,7 +83,7 @@ def _group_windows(
     reference: list[int],
     floor: int,
     budget: int,
-    max_bits: int,
+    max_bits: int | None,
 ) -> list[tuple[int, int]]:
     """Exclude counts with a relaxed lower bound above the reference risk."""
     upper_risk = sum((cost / count for cost, count in zip(costs, reference, strict=True)), Fraction(0))
@@ -82,7 +93,7 @@ def _group_windows(
 
         def competitive(count: int) -> bool:
             allowance = (upper_risk - cost / count) * (budget - size * count)
-            return allowance >= 0 and _radical_order(other, (allowance,), max_bits) <= 0
+            return allowance >= 0 and _compare_root_sum(other, allowance, max_bits) <= 0
 
         low = -_last_true(-center, 1 - floor, lambda count: competitive(-count))
         high = _last_true(center, (budget - (sum(sizes) - size) * floor) // size + 1, competitive)
@@ -120,7 +131,7 @@ def _solve_positive_groups(
     terms: tuple[Fraction, ...],
     floor: int,
     budget: int,
-    max_bits: int,
+    max_bits: int | None,
 ) -> tuple[Fraction, tuple[int, ...]]:
     if len(sizes) == 1:
         count = budget // sizes[0]
@@ -136,7 +147,7 @@ def minimum_large_budget_count_allocation(
     max_distinct_counts: int,
     budget: int,
     *,
-    max_bits: int = 4096,
+    max_bits: int | None = None,
 ) -> tuple[int, ...] | None:
     """Solve a positive-coefficient, count-limited allocation at ample budget.
 
@@ -144,14 +155,16 @@ def minimum_large_budget_count_allocation(
     counts competitive with a rounded relaxation. Raise ValueError for
     budgets below the sufficient large-budget bound when two or more
     counts are allowed. Return None for an infeasible one-count budget.
+    Radical comparisons refine their bounds until resolved by default.
+    An explicit max_bits limit can cause ArithmeticError.
     """
     _validate_budget_floors(minima, max_distinct_counts)
     if len(coefficients) != len(minima) or any(not isinstance(cost, Fraction) or cost <= 0 for cost in coefficients):
         raise ValueError("coefficients must supply one positive fraction per floor")
     if type(budget) is not int or budget < 0:
         raise ValueError("budget must be a nonnegative integer")
-    if type(max_bits) is not int or max_bits < 1:
-        raise ValueError("max_bits must be a positive integer")
+    if max_bits is not None and (type(max_bits) is not int or max_bits < 1):
+        raise ValueError("max_bits must be a positive integer or None")
     size = len(minima)
     floor = max(minima)
     equal, residue = divmod(budget, size)
@@ -173,7 +186,7 @@ def minimum_large_budget_count_allocation(
                 continue
             costs = tuple(prefix[end] - prefix[start] for start, end in blocks)
             terms = tuple(m * cost for m, cost in zip(sizes, costs, strict=True))
-            if best is not None and _radical_order(terms, (budget * best[0],), max_bits) >= 0:
+            if best is not None and _compare_root_sum(terms, budget * best[0], max_bits) >= 0:
                 continue
             risk, counts = _solve_positive_groups(sizes, costs, terms, floor, budget, max_bits)
             if best is None or risk < best[0]:
@@ -221,16 +234,20 @@ def minimum_nonnegative_large_budget_allocation(
     max_distinct_counts: int,
     budget: int,
     *,
-    max_bits: int = 4096,
+    max_bits: int | None = None,
 ) -> tuple[int, ...] | None:
-    """Solve a capped allocation with zero coefficients at ample budget."""
+    """Solve a capped allocation with zero coefficients at ample budget.
+
+    An explicit max_bits limit can cause ArithmeticError when the
+    enclosed comparison remains unresolved.
+    """
     _validate_budget_floors(minima, max_distinct_counts)
     if len(coefficients) != len(minima) or any(not isinstance(cost, Fraction) or cost < 0 for cost in coefficients):
         raise ValueError("coefficients must supply one nonnegative fraction per floor")
     if type(budget) is not int or budget < 0:
         raise ValueError("budget must be a nonnegative integer")
-    if type(max_bits) is not int or max_bits < 1:
-        raise ValueError("max_bits must be a positive integer")
+    if max_bits is not None and (type(max_bits) is not int or max_bits < 1):
+        raise ValueError("max_bits must be a positive integer or None")
     if all(coefficients):
         return minimum_large_budget_count_allocation(coefficients, minima, max_distinct_counts, budget, max_bits=max_bits)
     size, floor = len(minima), max(minima)
@@ -266,7 +283,7 @@ def minimum_nonnegative_large_budget_allocation(
                 continue
             available = budget - sum(rows * m for rows, (m, _) in zip(zero_counts, zero, strict=True))
             terms = tuple(m * cost for m, cost in zip(positive_sizes, positive_costs, strict=True))
-            if best is not None and _radical_order(terms, (available * best[0],), max_bits) >= 0:
+            if best is not None and _compare_root_sum(terms, available * best[0], max_bits) >= 0:
                 continue
             risk, positive_counts = _solve_positive_groups(positive_sizes, positive_costs, terms, floor, available, max_bits)
             if best is None or risk < best[0]:

@@ -1797,6 +1797,12 @@ The research implementation
 uses exact integer and rational comparisons, including for the
 search windows. The count of candidate partitions can still grow
 with the number of faces and allowed counts.
+For a sum of two roots, comparing its square with a rational
+threshold requires only rational arithmetic after isolating
+the cross term and checking the sign of the remainder. Longer
+sums use progressively tighter enclosures, with an exact
+square-class test for equality. An explicit precision cap can
+stop the reference search when the enclosures still overlap.
 
 .. prf:proposition:: Exact large-budget windows with zero coefficients
    :label: prop-finite-design-zero-large-budget-windows
