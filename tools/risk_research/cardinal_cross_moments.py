@@ -15,7 +15,7 @@ def _polynomial_product(left: tuple[int, ...], right: tuple[int, ...]) -> tuple[
 
 @cache
 def _falling_polynomial(degree: int, order: int) -> tuple[int, ...]:
-    result = (1,)
+    result: tuple[int, ...] = (1,)
     for k in range(order):
         result = _polynomial_product(result, (-k, degree))
     return result
@@ -30,7 +30,7 @@ def simplex_cardinal_cross_moment(degree: int, left: tuple[int, ...], right: tup
         raise ValueError("each index must sum to the degree and have nonnegative integer entries")
 
     factorials = [factorial(i) for i in range(vertices + 2 * degree)]
-    polynomial = (1,)
+    polynomial: tuple[int, ...] = (1,)
     for a, b in zip(left, right, strict=True):
         pair = _polynomial_product(_falling_polynomial(degree, a), _falling_polynomial(degree, b))
         moments = tuple(coefficient * factorials[p] for p, coefficient in enumerate(pair))
