@@ -33,6 +33,14 @@ def test_strict_comparison_does_not_claim_a_winner_in_a_tie():
         compare_grouped_product(factors, labels=labels, max_bits=32)
 
 
+def test_certificate_accepts_benchmarks_beyond_the_decimal_conversion_limit():
+    factors = ((2, 2),) + ((2, 1),) * 15000
+    result = compare_grouped_product(factors)
+    assert result["decision"] == "inductive_wins"
+    assert result["target"] == 3 * (1 << 15000)
+    assert result["strict_margin_numerator"] > 0
+
+
 @pytest.mark.parametrize("labels", [(((0,),),), (((0,), (True,)),), (((0,), (1, 0)),)])
 def test_reject_inconsistent_face_labels(labels):
     with pytest.raises(ValueError):

@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from math import comb, prod
 
-from .comparison import radical_comparison
+from .comparison import RadicalComparison, _radical_comparison_bounds
 from .exact import Case, exact_coefficient
 
 Label = tuple[int, ...]
@@ -58,7 +58,7 @@ def product_group_coefficients(
 
 def compare_grouped_product(
     factors: Sequence[tuple[int, int]], *, labels: Labels | None = None, oracle: str = "scalar", max_bits: int = 4096
-) -> dict[str, object]:
-    """Certify the strict risk comparison, or raise if the enclosure permits a tie."""
+) -> RadicalComparison:
+    """Return integer certificate data, or raise if the enclosure permits a tie."""
     coefficients, benchmark = product_group_coefficients(factors, labels=labels, oracle=oracle)
-    return radical_comparison(tuple(coefficients.values()), benchmark, max_bits=max_bits)
+    return _radical_comparison_bounds(tuple(coefficients.values()), benchmark, max_bits=max_bits)
