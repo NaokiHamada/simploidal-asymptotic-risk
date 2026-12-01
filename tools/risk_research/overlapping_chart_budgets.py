@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 
 from tools.risk_research.endpoint_marginals import (
+    _endpoint_neighbor_counts,
     _minimum_counts_near_mixture_bound,
     _tied_endpoint_counts,
 )
@@ -139,13 +140,11 @@ def _minimum_endpoint_counts(
                 )
 
             def feasible_at(cap: int) -> tuple[int, ...] | None:
-                counts = minimum_marginal_allocation(fixed, floors, cap)
-                if all(
-                    sum(cost / n for cost, n in zip(row, counts, strict=True)) <= target
-                    for row in profiles
-                ):
-                    return counts
-                return None
+                counts = list(witness) if cap == sum(witness) else list(
+                    minimum_marginal_allocation(fixed, floors, cap)
+                )
+                neighbor = _endpoint_neighbor_counts(before, after, floors, counts, target)
+                return None if neighbor is None else tuple(neighbor)
 
             return _minimum_counts_near_mixture_bound(
                 fixed, floors, witness, target, allowance, solve, feasible_at

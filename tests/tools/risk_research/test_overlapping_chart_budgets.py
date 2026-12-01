@@ -241,3 +241,26 @@ def test_integer_endpoint_gap_search_starts_at_certified_large_floors(monkeypatc
         2 * n + 1,
         n,
     )
+
+
+def test_a_near_tied_endpoint_design_can_certify_its_large_mixture_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    exact = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def only_fixed_profiles(profiles, *args):
+        assert len(profiles) == 1
+        return exact(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", only_fixed_profiles
+    )
+    n = 10**30
+    target = Fraction(5, n) - Fraction(9, 10 * n * n)
+    args = (((5, 3, 1), (3, 5, 1)), (1, 1, 1), (0, 0), (1, 1), target)
+    assert minimum_shared_chart_box_counts(*args, 5 * n - 2, shared=0) == (
+        2 * n,
+        2 * n,
+        n + 1,
+    )
+    assert minimum_shared_chart_box_counts(*args, 5 * n - 3, shared=0) is None
