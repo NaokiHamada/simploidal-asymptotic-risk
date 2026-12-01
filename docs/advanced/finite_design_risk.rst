@@ -3207,6 +3207,22 @@ the assumptions of any one solver.
    a total cap that is too small for the private blocks together.
    Bisection on its feasible interval also rules out a prefix of
    shared counts before the exact private checks.
+   On the increasing side of the convex bound, bisection
+   also gives the last shared count that can satisfy the cap.
+
+   For many blocks, a cheaper joint bound uses only two rational
+   aggregates. Put :math:`s_j=(\sum_i c_{ji})/\tau_j`,
+   :math:`b_j=a_j/\tau_j`, :math:`S=\sum_j s_j`, and
+   :math:`\bar b=\sum_j s_j b_j/S`. Since
+   :math:`(\sum_i\sqrt{c_{ji}})^2\geq\sum_i c_{ji}`, the
+   relaxed private total is at least
+   :math:`\sum_j s_j x/(x-b_j)`.
+   Jensen's inequality in :math:`b_j` gives the lower bound
+   :math:`Sx/(x-\bar b)`. Taking its maximum with the summed
+   private floors preserves convexity. Adding the other rows
+   supplies a joint cap certificate without summing a distinct
+   rational function for each block at every trial.
+
 
 
 Interior interpolation and replication

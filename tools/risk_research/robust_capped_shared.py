@@ -1,6 +1,6 @@
 """Exact capped search when binding risk profiles share one fitting face."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from math import ceil
 
@@ -55,33 +55,70 @@ def _capped_shared_plateau(
     return tuple(counts), min(changes, default=None)
 
 
-def _first_shared_count_within_relaxation(
-    blocks: Sequence[_SharedBlock], lower: int, others: int, maximum_total: int
-) -> tuple[int, int] | None:
-    upper = maximum_total - others
-    if upper < lower:
-        return None
-    bits = max(32, maximum_total.bit_length() + 8)
+def _shared_relaxation(
+    blocks: Sequence[_SharedBlock], others: int, bits: int
+) -> Callable[[int], Fraction]:
+    if len(blocks) >= 32:
+        weights = [
+            sum(costs, Fraction(0)) / target for _, costs, _, _, target in blocks
+        ]
+        mass = sum(weights, Fraction(0))
+        average = (
+            sum(
+                (
+                    weight * common / target
+                    for weight, (_, _, _, common, target) in zip(
+                        weights, blocks, strict=True
+                    )
+                ),
+                Fraction(0),
+            )
+            / mass
+        )
+        private_floors = sum(sum(floors) for _, _, floors, _, _ in blocks)
+
+        def aggregate(count: int) -> Fraction:
+            private = max(Fraction(private_floors), mass * count / (count - average))
+            return Fraction(count + others - private_floors) + private
+
+        return aggregate
+
     bounds = [
         (_PrivateBudgetLowerBound(costs, floors, bits), common, target)
         for _, costs, floors, common, target in blocks
     ]
 
-    def relaxed(count: int) -> Fraction:
+    def floor_aware(count: int) -> Fraction:
         return Fraction(count + others) + sum(
             (bound.extra(target - common / count) for bound, common, target in bounds),
             Fraction(0),
         )
 
+    return floor_aware
+
+
+def _shared_count_relaxed_window(
+    blocks: Sequence[_SharedBlock], lower: int, others: int, maximum_total: int
+) -> tuple[int, int, int] | None:
+    upper = maximum_total - others
+    if upper < lower:
+        return None
+    relaxed = _shared_relaxation(
+        blocks, others, max(32, maximum_total.bit_length() + 8)
+    )
     center = _first_true(
         lower, upper, lambda count: relaxed(count + 1) >= relaxed(count)
     )
     certificate = ceil(relaxed(center))
     if certificate > maximum_total:
         return None
-    return _first_true(
-        lower, center, lambda count: relaxed(count) <= maximum_total
-    ), certificate
+    first = _first_true(lower, center, lambda count: relaxed(count) <= maximum_total)
+    last = upper
+    if relaxed(upper) > maximum_total:
+        last = (
+            _first_true(center, upper, lambda count: relaxed(count) > maximum_total) - 1
+        )
+    return first, last, certificate
 
 
 def minimum_capped_shared_face_robust_counts(
@@ -135,17 +172,11 @@ def minimum_capped_shared_face_robust_counts(
 
     best = None
     other_floors = sum(base) - base[shared]
-    first = (
-        _first_shared_count_within_relaxation(
-            blocks, lower, other_floors, maximum_total
-        )
-        if len(blocks) < 32
-        else (lower, sum(base))
-    )
-    if first is None:
+    window = _shared_count_relaxed_window(blocks, lower, other_floors, maximum_total)
+    if window is None:
         return None
-    count, certificate = first
-    while count + other_floors <= maximum_total:
+    count, last, certificate = window
+    while count <= last and count + other_floors <= maximum_total:
         counts, change = _capped_shared_plateau(
             base, blocks, shared, count, maximum_total
         )

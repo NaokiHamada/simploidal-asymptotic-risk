@@ -89,3 +89,56 @@ def test_capped_shared_joint_lower_bound_skips_all_private_plateaus(monkeypatch)
     assert minimum_capped_shared_face_robust_counts(
         profiles, (1, 1, 1), (target, target), 0, 4 * scale
     ) == (2 * scale, scale, scale)
+
+
+def test_capped_shared_scan_stops_at_the_right_edge_of_its_relaxed_window(monkeypatch):
+    from tools.risk_research import robust_capped_shared
+
+    scale = 10**35 + 1
+    zero = Fraction(0)
+    profiles = (
+        (Fraction(1), Fraction(1, 4), zero),
+        (Fraction(1), zero, Fraction(3, 4)),
+    )
+    target = Fraction(1, scale)
+    original = robust_capped_shared._capped_shared_plateau
+    examined = []
+
+    def record(base, blocks, shared, count, maximum_total):
+        examined.append(count)
+        return original(base, blocks, shared, count, maximum_total)
+
+    monkeypatch.setattr(robust_capped_shared, "_capped_shared_plateau", record)
+    assert (
+        minimum_capped_shared_face_robust_counts(
+            profiles, (1, 1, 1), (target, target), 0, 4 * scale
+        )
+        is None
+    )
+    assert examined == [2 * scale]
+
+
+def test_many_shared_blocks_keep_a_cheap_joint_cap_certificate(monkeypatch):
+    from tools.risk_research import robust_capped_shared
+
+    size, scale = 32, 10**50
+    profiles = tuple(
+        (
+            Fraction(1),
+            *(Fraction(1, size) if i == j else Fraction(0) for j in range(size)),
+        )
+        for i in range(size)
+    )
+
+    def unexpected_plateau(*args, **kwargs):
+        raise AssertionError("The aggregated bound already exceeds the row cap.")
+
+    monkeypatch.setattr(
+        robust_capped_shared, "_capped_shared_plateau", unexpected_plateau
+    )
+    assert (
+        minimum_capped_shared_face_robust_counts(
+            profiles, (1,) * (size + 1), (Fraction(1, scale),) * size, 0, 4 * scale - 1
+        )
+        is None
+    )
