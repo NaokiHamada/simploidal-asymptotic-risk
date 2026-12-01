@@ -1,0 +1,22 @@
+Asymptotic risk of Bézier skeleton fitting
+==========================================
+
+These notes study unregularized, inductive least squares for Bézier
+simplices, products of simplices and assembled simploidal sets. They give
+the sample-size risk limit, exact coefficients and optimal allocations,
+then study the coefficients as degree or dimension grows. The last part
+collects comparisons with joint least squares and verification methods.
+
+The notation :math:`M` counts the vertices of a simplex and :math:`D`
+denotes its degree. A face with :math:`s` vertices has dimension
+:math:`s-1` and codimension :math:`M-s`. For assembled spaces the
+evaluation measure is specified separately from the sampling proportions.
+
+.. toctree::
+   :maxdepth: 3
+
+   foundations
+   nonvertex
+   vertex
+   comparison
+   references
