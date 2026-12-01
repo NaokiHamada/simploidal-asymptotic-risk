@@ -854,6 +854,27 @@ strict bounds follow by squaring the corresponding rational
 bounds on the pair and triple roots. Thus the second optimum
 keeps the boundary removed by the first optimum.
 
+For 32 cubic triangles, the optimal 559-group partition
+merges the first three histograms in trace order,
+:math:`(32,0),(31,1),(31,0)`, into one interval. Using the
+same :math:`2^{128}` root bounds as for 560 groups, the scaled
+additional root cost of this triple lies in
+
+.. math::
+
+   [120919838860727114583205881,\;120919838860727114583205885].
+
+Every other candidate has scaled loss at least
+:math:`907836167630760503678444434`. To reproduce the lower
+bound, subtract the upper singleton bounds from each lower
+pair or triple bound. Use the running minimum of these lower
+pair losses to enumerate the best lower bound for each possible
+right pair, then take the minimum over these and the remaining
+triples. Dividing the winning loss bounds by the opposing bounds
+on :math:`2^{128}S` places the relative excess of the 559-group
+optimum between :math:`2.60556\cdot10^{-29}` and
+:math:`2.60557\cdot10^{-29}`.
+
 For the 32 cubic triangles of :doc:`skeleton_risk_quantized_pooling`,
 24 intervals suffice to keep the excess below five percent.
 Sort the 561 histograms by increasing rational per-face trace.
