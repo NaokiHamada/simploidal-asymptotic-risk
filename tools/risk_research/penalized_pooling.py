@@ -287,7 +287,7 @@ def penalized_trace_partition(
     return _penalized_partition(_PenalizedCosts(traces, penalty, max_bits), len(traces), prefer_more)
 
 
-def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits: int) -> int:
+def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits: int | None) -> int:
     """Compare two sums of nonnegative radicals by cancelling identical terms."""
     if len(left) == len(right) == 1:
         return (left[0] > right[0]) - (left[0] < right[0])
@@ -297,17 +297,17 @@ def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits
     negative = [term * count**2 for term, count in difference.items() if count < 0]
     if not positive or not negative:
         return int(bool(positive)) - int(bool(negative))
-    bits = min(32, max_bits)
+    bits = 32 if max_bits is None else min(32, max_bits)
     checked_tie = False
     while True:
         decision = _compare_enclosures(_sum_bounds(positive, bits), _sum_bounds(negative, bits), Fraction(0), bits)
         if decision is not None:
             return decision
-        if not checked_tie and (len(positive) + len(negative) <= 16 or bits == max_bits):
+        if not checked_tie and (max_bits is None or len(positive) + len(negative) <= 16 or bits == max_bits):
             checked_tie = True
             if radical_sums_equal(positive, negative):
                 return 0
-        if bits == max_bits:
+        if max_bits is not None and bits == max_bits:
             scale = max(max(positive), max(negative))
             if scale < 1:
                 scaled_left = _sum_bounds([term / scale for term in positive], bits)
@@ -316,7 +316,7 @@ def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits
                 if decision is not None:
                     return decision
             raise ArithmeticError(f"interval cost or tolerance bounds overlap at {max_bits} bits")
-        bits = min(2 * bits, max_bits)
+        bits = 2 * bits if max_bits is None else min(2 * bits, max_bits)
 
 
 @dataclass(frozen=True)

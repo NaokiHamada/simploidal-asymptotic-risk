@@ -1621,6 +1621,262 @@ coefficient is 4 for odd budgets and 8 for even budgets.
 The number of faces is three, so a residue modulo the face
 count alone cannot determine the second term.
 
+.. prf:proposition:: The third risk term is a weighted lattice minimum
+   :label: prop-finite-design-lattice-risk-term
+
+   Use the setting of :prf:ref:`prop-finite-design-zero-residue-risk`
+   in a feasible residue class. Let :math:`(S,B_*)` be the best
+   leading constant and zero-group budget, and let :math:`\mathcal P_*`
+   be the partitions attaining this pair. For a partition in
+   :math:`\mathcal P_*`, let
+   :math:`\alpha_G=\sqrt{C_G/m_G}/Z_P` on its positive groups.
+   For :math:`M=N-B_*`, define
+
+   .. math::
+
+      Q_P(M)=\min_{\substack{n_G\in\mathbb Z\;(C_G>0)\\
+                      \sum_{C_G>0}m_G n_G=M}}
+          \sum_{C_G>0}\frac{C_G}{\alpha_G^3}
+                      (n_G-M\alpha_G)^2 .
+
+   The optimal risk has the expansion
+
+   .. math::
+
+      \frac{S}{N}+\frac{S B_*}{N^2}
+      +\frac{S B_*^2+\min_{P\in\mathcal P_*}Q_P(N-B_*)}{N^3}
+      +O(N^{-4}).
+
+   For positive coefficients one has :math:`B_*=0`.
+   If the :math:`\alpha_G` are rational for every optimizing
+   partition, the third coefficient is periodic in the budget.
+
+.. prf:proof::
+
+   Consider first a fixed partition and its least zero budget
+   :math:`B_P(N)`. Increasing this by at least one raises the
+   continuous positive-group lower bound by at least :math:`Z_P^2/N^2`.
+   Using the least zero budget gives an integer allocation within
+   :math:`O(N^{-3})` of the continuous bound, so the least zero
+   budget is used for all sufficiently large :math:`N`.
+   Partitions outside :math:`\mathcal P_*` are also excluded
+   eventually, by the strict difference in either the first or
+   second term and finiteness of the partition set.
+
+   For a remaining partition, use :math:`M=N-B_*` and
+   :math:`e_G=n_G-M\alpha_G`. The exact reciprocal identity
+   gives the gap from :math:`Z_P^2/M` as
+
+   .. math::
+
+      \sum_{C_G>0}\frac{C_G e_G^2}{M^2\alpha_G^2 n_G}.
+
+   An integer minimizer has a bounded vector of deviations.
+   Indeed, the bounded Bézout correction gives a gap of order
+   :math:`M^{-3}`, while :math:`n_G\leq M` gives a lower
+   bound of :math:`C_G e_G^2/(M^3\alpha_G^2)` on each term.
+   A minimizer of :math:`Q_P(M)` also has bounded deviations
+   by comparison with the same correction. It meets the floors
+   for sufficiently large :math:`M` because all
+   :math:`M\alpha_G` grow linearly.
+
+   For either minimizing vector, replacing :math:`n_G` by
+   :math:`M\alpha_G` in the denominator changes the gap by
+   :math:`O(M^{-4})`. Evaluating the exact objective at a
+   quadratic minimizer gives the upper bound, and evaluating
+   the quadratic objective at an exact minimizer gives the
+   lower bound. Thus the gap is
+   :math:`Q_P(M)/M^3+O(M^{-4})`. Expanding in :math:`N`
+   and minimizing over the remaining partitions proves the
+   formula.
+
+   If :math:`T\alpha_G\in\mathbb Z` for all positive groups,
+   the translation :math:`n_G\mapsto n_G+T\alpha_G`
+   preserves the deviations and increases the weighted total
+   by :math:`T`. Hence :math:`Q_P(M+T)=Q_P(M)`. A common
+   multiple of these periods and the residue period works for
+   the third coefficient.
+
+For two faces with coefficients :math:`(1,4)` and two counts,
+:math:`S=9` and :math:`\alpha=(1/3,2/3)`. The quadratic cost is
+:math:`\tfrac{81}{2}\operatorname{dist}(N/3,\mathbb Z)^2`,
+which is zero at multiples of three and :math:`9/2` otherwise.
+With coefficients :math:`(1,2)`, the first relaxed share is
+:math:`\sqrt{2}-1`. Its budget multiples are dense modulo
+one, so the scaled third-order gap has a nontrivial interval of
+accumulation values.
+
+.. prf:proposition:: Exact large-budget search with bounded count windows
+   :label: prop-finite-design-large-budget-windows
+
+   Let :math:`c_i>0`, let :math:`p=\max_i p_i`, and put
+   :math:`A=\sum_i c_i/\min_i c_i`. Suppose at least two counts
+   are permitted, and the integer budget :math:`N` satisfies
+
+   .. math::
+
+      \lfloor N/d\rfloor\geq p,\qquad
+      \lfloor N/d\rfloor>(p-1)A,\qquad
+      N\geq A(p+d+1).
+
+   An exact optimum can be found by searching interval partitions
+   in coefficient order and restricting each group count to an interval
+   of bounded width independent of :math:`N`. Such an interval can
+   be located with :math:`O(\log N)` comparisons of radical sums.
+
+.. prf:proof::
+
+   Counts :math:`\lfloor N/d\rfloor` and
+   :math:`\lceil N/d\rceil` can use the exact total while meeting
+   every floor. Their objective is at most
+   :math:`\sum_i c_i/\lfloor N/d\rfloor`. For :math:`p>1`,
+   a count below :math:`p` alone contributes at least
+   :math:`\min_i c_i/(p-1)`, which is strictly larger.
+   Thus all counts in an optimum are at least :math:`p`;
+   for :math:`p=1` the conclusion is automatic. Sorting the
+   optimal counts with the coefficients preserves feasibility and
+   cannot increase the objective. It suffices to check contiguous
+   groupings in that order.
+
+   Fix such a grouping whose size gcd :math:`g` divides :math:`N`.
+   On group :math:`G` with size :math:`m_G` the relaxed count
+   is :math:`x_G=N\alpha_G` as in
+   :prf:ref:`prop-finite-design-residue-leading-risk`.
+   Cauchy–Schwarz gives :math:`Z_P^2\leq d\sum_i c_i`;
+   also :math:`C_G/m_G\geq\min_i c_i`. Together these
+   imply :math:`\alpha_G\geq 1/A`, since :math:`A\geq d`.
+   Round all :math:`x_G` down. Their weighted deficit is less than
+   :math:`d` and is a multiple of :math:`g`.
+
+   To correct the deficit, divide sizes and the deficit by
+   :math:`g`. In residues modulo the first normalized size
+   :math:`u=m_{G_1}/g`, the remaining normalized sizes generate
+   the full cyclic group. Reach the deficit residue in at most
+   :math:`u-1` additions of those sizes, each addition increasing
+   the corresponding count by one. Correct the remaining multiple
+   of :math:`u` in the first count. The added normalized total is
+   at most :math:`(u-1)d/g`, so even a negative correction of the
+   first count has magnitude at most :math:`d/g`. A positive
+   correction is also at most :math:`d/g` because the normalized
+   deficit is less than :math:`d/g`. Hence all deviations
+   from the relaxed counts are at most :math:`d+1`. They meet
+   the common floor by the third budget inequality. Let
+   :math:`R_0` be the exact risk of these reference counts.
+
+   An admissible one-group partition has the singleton window
+   :math:`\{N/d\}` and its risk can be computed directly.
+   For partitions with at least two groups, write
+   :math:`Z_{-G}=\sum_{H\ne G}\sqrt{m_HC_H}`.
+   Fixing a count :math:`v` on :math:`G` bounds the risk
+   below by
+
+   .. math::
+
+      f_G(v)=\frac{C_G}{v}+\frac{Z_{-G}^2}{N-m_Gv}.
+
+   This function is convex on positive :math:`v` with positive
+   remaining budget. The sublevel set :math:`f_G(v)\leq R_0`
+   is an interval containing the reference count. Both endpoints
+   can be found by integer bisection. Testing the sublevel
+   requires comparing :math:`Z_{-G}` with
+   :math:`\sqrt{(N-m_Gv)(R_0-C_G/v)}` when the radicand is
+   nonnegative. The relaxed counts used in the reference are
+   also rounded by bisection using radical comparisons.
+
+   At any competitive :math:`v`, the real allocation attaining
+   :math:`f_G(v)` has nonnegative reciprocal-expansion terms
+   about the fully relaxed optimum. Its group :math:`G` term
+   alone bounds the gap below by
+   :math:`C_G(v-x_G)^2/(N^3\alpha_G^2)`, since :math:`v\leq N`.
+   The full gap is at most :math:`R_0-Z_P^2/N=O(N^{-3})`
+   by the bounded reference deviations. The count windows
+   therefore have bounded width as the budget increases.
+   After subtracting their lower endpoints, the remaining
+   weighted budget for an integer dynamic program is bounded
+   independently of :math:`N` as well.
+
+The research implementation
+``tools.risk_research.large_finite_budget.minimum_large_budget_count_allocation``
+uses exact integer and rational comparisons, including for the
+search windows. The count of candidate partitions can still grow
+with the number of faces and allowed counts.
+For a sum of two roots, comparing its square with a rational
+threshold requires only rational arithmetic after isolating
+the cross term and checking the sign of the remainder. Longer
+sums use progressively tighter enclosures, with an exact
+square-class test for equality. An explicit precision cap can
+stop the reference search when the enclosures still overlap.
+
+.. prf:proposition:: Exact large-budget windows with zero coefficients
+   :label: prop-finite-design-zero-large-budget-windows
+
+   Let :math:`c_i\geq0` with at least one positive coefficient,
+   :math:`p=\max_i p_i`, :math:`A=\sum_i c_i/\min_{c_i>0}c_i`,
+   and :math:`E=d+1`. Suppose at least two distinct counts
+   are allowed, :math:`\lfloor N/d\rfloor\geq p`,
+   :math:`\lfloor N/d\rfloor>(p-1)A`, and
+
+   .. math::
+
+      N-dp-d^2 \;\geq\; d A\max(p+E,2dE^2).
+
+   Search interval partitions in coefficient order, sorting the
+   zero coefficients by floor. In each feasible partition, the
+   zero groups can be assigned at their least congruent total.
+   The positive groups can then be optimized by the bounded
+   windows of :prf:ref:`prop-finite-design-large-budget-windows`.
+   The resulting search is exact.
+
+.. prf:proof::
+
+   The balanced feasible allocation bounds the optimum by
+   :math:`\sum_i c_i/\lfloor N/d\rfloor`. Hence any face
+   with positive coefficient must have count at least :math:`p`:
+   for :math:`p>1` a lower count alone would exceed the
+   bound. If a zero face has more rows than a positive face,
+   they can exchange counts without breaking either floor and
+   strictly reduce the risk. Thus the zero faces can be placed
+   before the positive faces in count order. Sorting zero faces
+   by floor and positive faces by coefficient preserves
+   feasibility and cannot increase the risk. This gives interval
+   groups, including a possible mixed group with positive total
+   coefficient.
+
+   Fix an interval partition, and let :math:`B` be the least
+   congruent total of its zero groups. Their baseline is at most
+   :math:`dp`. In the cyclic group modulo the positive-group
+   size gcd, any reachable residue has a simple path of at
+   most :math:`d-1` steps of size at most :math:`d`. Taking
+   that path shows :math:`B\leq dp+d^2`. If the residue is
+   unreachable, this partition is infeasible.
+
+   Put :math:`M=N-B`. For a positive group,
+   :math:`C_G/m_G\geq\min_{c_i>0}c_i/d` and
+   :math:`Z_P^2\leq d\sum_i c_i`. These bounds imply
+   :math:`\alpha_G=\sqrt{C_G/m_G}/Z_P\geq 1/(dA)`.
+   Rounded relaxed counts with the cyclic deficit correction
+   deviate from :math:`M\alpha_G` by at most :math:`E`.
+   The budget hypothesis ensures that these counts meet floor
+   :math:`p` and are at least :math:`M\alpha_G/2`. By
+   the reciprocal identity their risk gap above
+   :math:`Z_P^2/M` is at most
+
+   .. math::
+
+      \frac{2E^2 Z_P^2}{M^3}
+      \sum_{C_G>0}\frac{m_G}{\alpha_G}
+      \leq \frac{2E^2d^2A Z_P^2}{M^3}
+      \leq \frac{Z_P^2}{M^2}.
+
+   Spending one more row on zero groups raises the
+   continuous lower bound by
+   :math:`Z_P^2/[M(M-1)]>Z_P^2/M^2`. So the least zero
+   budget is optimal for this partition. Given that total,
+   the positive-only subproblem uses the same count windows,
+   computed with :math:`M` in place of :math:`N`.
+   With a single positive group its count is fixed by the total.
+   Minimizing over interval partitions completes the proof.
+
 Risk targets with a count limit
 -------------------------------
 
