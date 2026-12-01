@@ -5,6 +5,9 @@ from fractions import Fraction
 from heapq import heapify, heapreplace
 from math import ceil
 
+from tools.risk_research.finite_marginals import minimum_marginal_allocation
+from tools.risk_research.robust_dual_budget import minimum_disjoint_robust_counts
+
 
 def _threshold_counts(
     coefficients: Sequence[Fraction],
@@ -64,6 +67,45 @@ def _rational(value: Fraction | int) -> Fraction:
     return Fraction(value)
 
 
+def _minimum_fixed_box_counts(
+    costs: Sequence[Fraction],
+    floors: Sequence[int],
+    weights: Sequence[Fraction],
+    goal: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    effective = [cost * weight for cost, weight in zip(costs, weights, strict=True)]
+    active = [i for i, cost in enumerate(effective) if cost]
+    if len(active) == 1:
+        i = active[0]
+        count = max(floors[i], ceil(effective[i] / goal))
+        if count - floors[i] > allowance:
+            return None
+        return (*floors[:i], count, *floors[i + 1 :])
+    uniform_count = ceil(sum(effective) / goal)
+    if allowance < sum(max(0, uniform_count - floors[i]) for i in active):
+        counts = minimum_marginal_allocation(effective, floors, sum(floors) + allowance)
+        if (
+            sum(cost / count for cost, count in zip(effective, counts, strict=True))
+            > goal
+        ):
+            return None
+    return minimum_disjoint_robust_counts((effective,), floors, (goal,))
+
+
+def _symmetric_counts(
+    size: int, cost: Fraction, lower: Fraction, upper: Fraction, target: Fraction
+) -> tuple[int, ...]:
+    base = int(cost / target)
+    mass = base * ((base + 1) * target / cost - 1)
+    if mass == 1:
+        return (base,) * size
+    raised = ceil(size - mass / upper)
+    if lower:
+        raised = min(raised, ceil((1 - mass) / lower))
+    return (base + 1,) * raised + (base,) * (size - raised)
+
+
 def minimum_box_weight_counts(
     coefficients: Sequence[Fraction | int],
     floors: Sequence[int],
@@ -105,11 +147,24 @@ def minimum_box_weight_counts(
         return tuple(floors)
     if not goal or not allowance:
         return None
+    if not remaining or sum(maximum) == 1:
+        fixed = minimum if not remaining else maximum
+        return _minimum_fixed_box_counts(costs, floors, fixed, goal, allowance)
     if remaining == 1 and all(cap in (0, 1) for cap in maximum):
         direct = tuple(
             max(floor, ceil(cost / goal)) if cap else floor
             for cost, floor, cap in zip(costs, floors, maximum, strict=True)
         )
+        return direct if sum(direct) - sum(floors) <= allowance else None
+    size = len(floors)
+    if (
+        costs.count(costs[0])
+        == minimum.count(minimum[0])
+        == maximum.count(maximum[0])
+        == floors.count(floors[0])
+        == size
+    ):
+        direct = _symmetric_counts(size, costs[0], minimum[0], maximum[0], goal)
         return direct if sum(direct) - sum(floors) <= allowance else None
     active = [i for i, cap in enumerate(maximum) if cap]
     uniform_count = ceil(max(costs[i] for i in active) / goal)

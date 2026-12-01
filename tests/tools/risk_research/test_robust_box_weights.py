@@ -100,3 +100,36 @@ def test_box_weight_budget_finds_shallow_optimum_with_a_generous_allowance():
     assert minimum_box_weight_counts(
         [2, scale], [1, 1], [0, 0], [1, Fraction(1, 4 * scale)], Fraction(5, 4), scale
     ) == (2, 1)
+
+
+def test_fixed_box_weights_invert_the_single_effective_risk_profile():
+    scale = 10**100
+    assert minimum_box_weight_counts(
+        [scale, 2 * scale], [1, 1], [1, 0], [1, 1], 1, scale - 1
+    ) == (scale, 1)
+    assert (
+        minimum_box_weight_counts(
+            [scale, 2 * scale], [1, 1], [1, 0], [1, 1], 1, scale - 2
+        )
+        is None
+    )
+    assert minimum_box_weight_counts(
+        [1, 3], [1, 1], [0, 0], [Fraction(1, 4), Fraction(3, 4)], 1, 2
+    ) == (1, 3)
+
+
+def test_identical_box_intervals_use_the_closed_form_for_large_budgets():
+    base = 10**80
+    size = 4
+    costs, floors = [3] * size, [2] * size
+    lower, upper = [Fraction(1, 5)] * size, [Fraction(1, 2)] * size
+    threshold = 3 * (Fraction(1, base + 1) + Fraction(3, 5 * base * (base + 1)))
+    allowance = size * (base - 2) + 2
+    counts = minimum_box_weight_counts(
+        costs, floors, lower, upper, threshold, allowance
+    )
+    assert counts == (base + 1, base + 1, base, base)
+    assert (
+        minimum_box_weight_counts(costs, floors, lower, upper, threshold, allowance - 1)
+        is None
+    )
