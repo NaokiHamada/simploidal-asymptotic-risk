@@ -1012,6 +1012,58 @@ The research function
 returns the least sufficient budget for the distinguished-face
 construction in :prf:ref:`prop-finite-design-guaranteed-count-budget`.
 
+.. prf:proposition:: The exact eventual-feasibility threshold for two counts
+   :label: prop-finite-design-two-count-threshold
+
+   Let :math:`C_r` be the minimum feasible total congruent to
+   :math:`r\pmod d` when at most two distinct counts are permitted.
+   Each :math:`C_r` is finite. An integer budget :math:`N` is
+   feasible exactly when :math:`N\geq C_{N\bmod d}`, and the least
+   threshold from which every budget is feasible is
+   :math:`1-d+\max_r C_r`. All residue minima can be computed in
+   :math:`O(d^2)` arithmetic operations and :math:`O(d)` storage,
+   independently of the magnitudes of the floors.
+
+.. prf:proof::
+
+   Sorting the floors as :math:`p_1\leq\cdots\leq p_d`, any
+   feasible row counts can be reordered to match them. Indeed,
+   an inverted pair of counts can be swapped because the smaller
+   count already meets the larger floor. With one count, the
+   smallest feasible total in residue zero is :math:`d p_d`.
+   With two counts, take the higher count on :math:`m` faces,
+   where :math:`1\leq m<d`. Write the two counts as :math:`a`
+   and :math:`a+g` with :math:`g\geq1`. At fixed :math:`g`,
+   the least total is
+
+   .. math::
+
+      T_m(g)=d\max(p_{d-m},p_d-g)+m g.
+
+   It is congruent to :math:`m g\pmod d`. The first
+   :math:`d/\gcd(d,m)` positive gaps give all reachable residues,
+   each once. Gaps in the same residue then form an arithmetic
+   progression with that period. On each such progression the
+   minimum of :math:`T_m` occurs at one of the two terms
+   straddling :math:`p_d-p_{d-m}` or at the first positive
+   term if the progression starts above this point. This follows
+   from the two slopes :math:`m-d<0<m`. Comparing these totals
+   across :math:`m` gives all :math:`C_r` in quadratic work.
+   In particular :math:`m=1` gives every residue for
+   :math:`d\geq2`. For a single face every total at least
+   :math:`p_1` is feasible.
+
+   Adding one row to every count preserves the number of distinct
+   counts and raises the total by :math:`d`. Thus the largest
+   infeasible integer in each residue is exactly :math:`C_r-d`,
+   yielding the threshold.
+
+For floors :math:`(1,1,4,4)`, the residue minima in order
+are :math:`(12,13,10,15)`, so every budget from 12 onward
+is feasible. The research function
+``tools.risk_research.minimum_count_budget.exact_two_count_budget_threshold``
+returns this least threshold.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 

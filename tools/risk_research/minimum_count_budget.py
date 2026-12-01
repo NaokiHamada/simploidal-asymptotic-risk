@@ -3,6 +3,7 @@
 from collections import Counter, deque
 from collections.abc import Sequence
 from itertools import accumulate
+from math import gcd
 
 
 _Line = tuple[int, int]
@@ -126,3 +127,32 @@ def guaranteed_count_budget(minima: Sequence[int], max_distinct_counts: int) -> 
     result = reserved_before[-1]
     assert result is not None
     return result
+
+
+def exact_two_count_budget_threshold(minima: Sequence[int]) -> int:
+    """Return the first total from which every budget allows at most two counts."""
+    _validate_budget_floors(minima, 2)
+    floors = sorted(minima)
+    size = len(floors)
+    maximum = floors[-1]
+    if floors[0] == maximum:
+        return size * maximum
+
+    residue_minima: list[int | None] = [size * maximum] + [None] * (size - 1)
+    for small_faces, lower_floor in enumerate(floors[:-1], start=1):
+        large_faces = size - small_faces
+        period = size // gcd(size, large_faces)
+        kink = maximum - lower_floor
+        for first_gap in range(1, period + 1):
+            residue = (large_faces * first_gap) % size
+            gap = first_gap + max(0, (kink - first_gap) // period) * period
+            lower = max(lower_floor, maximum - gap)
+            cost = size * lower + large_faces * gap
+            if gap < kink:
+                cost = min(cost, size * lower_floor + large_faces * (gap + period))
+            previous = residue_minima[residue]
+            if previous is None or cost < previous:
+                residue_minima[residue] = cost
+
+    # A single high-count face yields every residue, even for large floor gaps.
+    return max(cost for cost in residue_minima if cost is not None) - size + 1
