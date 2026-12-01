@@ -414,6 +414,52 @@ formulas above concern fixed assignments and independent observations.
 Shared observations across faces and data-dependent membership introduce
 additional covariance and selection terms.
 
+.. prf:theorem:: Anisotropic small-noise risk of inductive point-cloud fits
+   :label: thm-finite-design-anisotropic-point-cloud-risk
+
+   Keep the reference, design-rank and local-branch assumptions of
+   :prf:ref:`thm-finite-design-point-cloud-risk`. Suppose the bounded errors
+   are independent with mean zero and observation-specific covariance
+   :math:`H_{si}H_{si}^{\top}`, where :math:`H_{si}` has :math:`L` rows and
+   may be rectangular or rank deficient. For the same Euclidean
+   least-squares fits the coefficient of :math:`\tau^2` is
+
+   .. math::
+
+      \frac{1}{m}\sum_s
+         \left\| V\mathcal E_s\mathcal A_s^+
+            \operatorname{diag}_i(Q_{si}^{\top}H_{si})\right\|_F^2.
+
+   For a common factor :math:`H`, take an orthonormal basis matrix
+   :math:`U` of a subspace containing the centered control values. The
+   contribution from this subspace uses the reduced reference and factor
+   :math:`U^\top H`. The complementary contribution equals the scalar
+   known-coordinate skeleton risk coefficient for the same observations
+   and evaluation points, multiplied by
+   :math:`\|H-U(U^\top H)\|_F^2`.
+
+.. prf:proof::
+
+   The differentiability and uniform remainder argument carries over
+   because it uses bounded errors and the same least-squares Hessians.
+   In the derivative of the control estimates, the covariance of
+   :math:`z_s` is block diagonal with blocks
+   :math:`Q_{si}^{\top}H_{si}H_{si}^{\top}Q_{si}`. The trace of the
+   evaluation covariance is therefore the sum of the displayed squared
+   Frobenius norms.
+
+   Every tangent direction lies in the range of :math:`U`, and the
+   observation and evaluation normal projections preserve both this range
+   and its orthogonal complement. In an orthonormal output basis
+   respecting the two subspaces, the complement uses a copy of the same
+   unprojected scalar response operator on each output coordinate. The
+   squared norm of each evaluated normal error is the sum of the
+   squared norms of its two orthogonal components, even if those
+   components have nonzero cross covariance. The scalar response applied
+   to independent observation errors with a common complement covariance
+   contributes the squared Frobenius norm of that response times the
+   trace of the complement covariance, divided by :math:`m`.
+
 For example, take the planar quadratic with controls
 :math:`(-1,0),(0,3),(1,0)`, one observation at each endpoint, and two
 edge observations at :math:`1/4,3/4`. Evaluate at the midpoint. The
@@ -423,6 +469,13 @@ innovations together contribute :math:`5/9`, giving coefficient
 is perturbed in the linearized system, and the eight squared responses
 are summed. The rational verification also checks the quadratic
 midpoint allocation and several shifted lattices.
+
+Embed the same curve in :math:`\mathbb R^3` at third coordinate zero and
+take :math:`H=(1,2,3)^\top`. At the midpoint the in-plane contribution
+is :math:`113/18`. The scalar response weights from the two endpoints
+and two interior observations are
+:math:`(-1/6,-1/6,2/3,2/3)`. The complement adds :math:`9\cdot17/18`,
+giving coefficient :math:`133/9`.
 
 The corresponding library changes are
 `conditional risk <https://github.com/opthub-org/pytorch-bsf/pull/747>`__,
