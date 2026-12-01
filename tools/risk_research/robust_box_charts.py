@@ -254,6 +254,19 @@ def _minimum_two_class_increments(
     return split_counts(total, best_split(total)[1])
 
 
+def _optimistic_chart_risks(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    allowance: int,
+) -> list[Fraction]:
+    return [
+        _chart_risk(
+            group, minimum_marginal_allocation(group, minima, sum(minima) + allowance)
+        )
+        for group, minima in zip(groups, floors, strict=True)
+    ]
+
+
 def minimum_box_chart_counts(
     coefficients: Sequence[Sequence[Fraction | int]],
     floors: Sequence[Sequence[int]],
@@ -369,12 +382,7 @@ def minimum_box_chart_counts(
             if increments is None:
                 return None
             return realize(increments)
-    optimistic = []
-    for group, minima in zip(groups, floors, strict=True):
-        local_counts = minimum_marginal_allocation(
-            group, minima, sum(minima) + allowance
-        )
-        optimistic.append(_chart_risk(group, local_counts))
+    optimistic = _optimistic_chart_risks(groups, floors, allowance)
     if _box_risk(optimistic, lo, capacities, remaining) > goal:
         return None
     max_weights = [
@@ -391,9 +399,14 @@ def minimum_box_chart_counts(
     ]
     if _box_risk(mandatory_risks, lo, capacities, remaining) <= goal:
         return mandatory
-    allowance -= sum(map(sum, mandatory)) - sum(map(sum, floors))
+    forced = sum(map(sum, mandatory)) - sum(map(sum, floors))
+    allowance -= forced
     if not allowance:
         return None
+    if forced:
+        optimistic = _optimistic_chart_risks(groups, mandatory, allowance)
+        if _box_risk(optimistic, lo, capacities, remaining) > goal:
+            return None
     original_classes = _two_chart_classes(groups, floors, lo, hi)
     floors = mandatory
     uniform = Fraction(1, len(groups))

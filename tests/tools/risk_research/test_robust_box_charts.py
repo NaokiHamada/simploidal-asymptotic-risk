@@ -342,3 +342,29 @@ def test_mandatory_ties_preserve_classes_of_permuted_charts(monkeypatch):
         )
         is None
     )
+
+
+def test_remaining_allowance_can_rule_out_a_box_after_mandatory_rows(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError(
+            "The optimistic risk after the mandatory rows is too high."
+        )
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    assert (
+        minimum_box_chart_counts(
+            ((4, 3), (4, 7), (4, 6)),
+            (
+                (10_000_001, 11_000_001),
+                (13_000_001, 13_000_001),
+                (5_000_001, 4_000_001),
+            ),
+            (0,) * 3,
+            (Fraction(1, 2),) * 3,
+            Fraction(1, 10**6),
+            6_000_000,
+        )
+        is None
+    )
