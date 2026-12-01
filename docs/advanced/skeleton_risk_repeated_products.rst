@@ -262,3 +262,5 @@ or by shape, respectively.
 
 :doc:`skeleton_risk_varying_product_composition` varies the
 proportion of these two types and locates both crossovers.
+:doc:`skeleton_risk_vector_pooling` shows how grouping by a
+separate dimension for each type recovers a winning allocation.
