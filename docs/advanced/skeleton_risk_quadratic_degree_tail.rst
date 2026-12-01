@@ -28,6 +28,8 @@ complementary region :math:`M\geq9720D` in
 victory throughout the intervening region. For :math:`M=4,5,6`, the new
 thresholds are respectively :math:`128,200,288`; the existing special-case
 classifications can give smaller sufficient thresholds.
+As :math:`M\to\infty`, :prf:ref:`thm-risk-joint-comparison` establishes
+the last losing degree at the smaller scale :math:`M^2/\log M`.
 
 The new threshold is smaller than the older construction for every
 :math:`M\geq4`: its :math:`B_M\geq M` implies
