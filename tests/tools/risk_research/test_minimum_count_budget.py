@@ -5,7 +5,12 @@ from random import Random
 
 import pytest
 
-from tools.risk_research.minimum_count_budget import exact_two_count_budget_threshold, guaranteed_count_budget, minimum_count_budget
+from tools.risk_research.minimum_count_budget import (
+    exact_count_budget_threshold,
+    exact_two_count_budget_threshold,
+    guaranteed_count_budget,
+    minimum_count_budget,
+)
 
 
 def test_minimum_count_budget_matches_exhaustive_search():
@@ -78,3 +83,34 @@ def test_exact_two_count_threshold_can_improve_the_sufficient_bound():
     assert exact_two_count_budget_threshold((1, 1, 4, 4)) == 12
     assert exact_two_count_budget_threshold((2, 2, 2)) == 6
     assert exact_two_count_budget_threshold((5,)) == 5
+
+
+def test_exact_count_budget_threshold_matches_exhaustive_allocations():
+    def totals(floors, limit, upper, last=0, total=0, used=0):
+        if not floors:
+            yield total
+            return
+        for count in range(max(last, floors[0]), upper - total - sum(floors[1:]) + 1):
+            next_used = used + (count != last)
+            if next_used > limit:
+                break
+            yield from totals(floors[1:], limit, upper, count, total + count, next_used)
+
+    generator = Random(6019)
+    for case in range(160):
+        size = generator.randrange(4, 7)
+        floors = tuple(generator.randrange(1, 8) for _ in range(size))
+        limit = generator.randrange(3, size + 1)
+        upper = (size - 1) * max(floors) + min(floors)
+        feasible = set(totals(tuple(sorted(floors)), limit, upper))
+        expected = max(set(range(upper + 1)) - feasible) + 1
+        offset = 10**30 if case % 3 == 0 else 0
+        assert exact_count_budget_threshold(tuple(floor + offset for floor in floors), limit) == expected + size * offset
+
+
+def test_exact_count_budget_threshold_handles_single_counts_and_distant_floors():
+    assert exact_count_budget_threshold((6,), 1) == 6
+    assert exact_count_budget_threshold((1, 5), 1) is None
+    assert exact_count_budget_threshold((1, 1, 4, 4), 2) == 12
+    large = 10**30
+    assert exact_count_budget_threshold((1, 1, 4, 4, large, large), 3) == 2 * large + 12

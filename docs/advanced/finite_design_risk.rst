@@ -1064,6 +1064,80 @@ is feasible. The research function
 ``tools.risk_research.minimum_count_budget.exact_two_count_budget_threshold``
 returns this least threshold.
 
+.. prf:proposition:: The exact eventual-feasibility threshold for any count limit
+   :label: prop-finite-design-general-count-threshold
+
+   Suppose :math:`2\leq K\leq d` and all :math:`p_i` are positive
+   integers. For each residue modulo :math:`d`, a least feasible total
+   with at most :math:`K` counts can be attained with every count in
+   the finite set
+
+   .. math::
+
+      \mathcal Q=\bigcup_{p\in\{p_1,\ldots,p_d\}}
+          \{p,p+1,\ldots,p+Kd-1\}.
+
+   All residue minima can be computed in
+   :math:`O(|\mathcal Q|Kd^2)` arithmetic operations after sorting
+   the floors and in :math:`O(Kd^2)` storage. The work is independent
+   of the floor magnitudes, since :math:`|\mathcal Q|\leq UKd`
+   for :math:`U` distinct floors.
+
+.. prf:proof::
+
+   Sort the floors and match sorted counts to them. For any feasible
+   allocation, fix the consecutive blocks of faces assigned to
+   distinct counts and fix the residue of each count modulo :math:`d`.
+   Process the blocks from smallest to largest. Replace each count by
+   the smallest integer in its residue that meets the maximum floor
+   in its block and strictly exceeds the new preceding count, when
+   there is a preceding block. By induction each replacement is at
+   most the original count. The total stays in its original residue,
+   because each term is multiplied by an integer block size.
+
+   The first new count is within :math:`d-1` of its block maximum
+   floor. At step :math:`j`, if the floor determines the lower
+   bound, the same bound holds. Otherwise the count increases over
+   its predecessor by at most :math:`d`. Thus the :math:`j`-th
+   count is between some floor and that floor plus :math:`jd-1`.
+   This proves the restriction to :math:`\mathcal Q`.
+
+   If a sufficient budget is :math:`T`, the least total in each
+   residue is at most :math:`T+d-1`. Any allocation using a count
+   :math:`q` has total at least :math:`q+\sum_i p_i-p_d`, since
+   the remaining faces must still meet their floors. Thus
+   candidates above :math:`T+d-1-\sum_i p_i+p_d` can be skipped.
+
+   Sweep the candidate counts in increasing order. Write
+   :math:`D_k(t,r)` for the best total of residue :math:`r` on
+   the first :math:`t` faces with exactly :math:`k` counts
+   from the candidates already processed. Initially only
+   :math:`D_0(0,0)=0` is feasible. At the candidate :math:`q`,
+   update :math:`k` in decreasing order. The new block may end at
+   any :math:`t` with :math:`p_t\leq q`, with a preceding
+   prefix of length :math:`s<t`. Its ordinary contribution is
+   :math:`(t-s)q`. As :math:`t` advances, keep a running
+   minimum of :math:`D_{k-1}(s,r)-sq` for each shifted
+   residue :math:`r-sq\bmod d`. Add :math:`tq` to each
+   entry to include the new block, and compare with the entries
+   already in :math:`D_k(t,\cdot)`. This uses :math:`O(d^2)`
+   operations per group layer and candidate. The decreasing
+   group order ensures that the new block uses the candidate
+   once.
+
+   Taking the lowest cost at :math:`t=d` over all group
+   counts gives :math:`C_r`. Every residue has a finite entry:
+   at most two counts suffice to realize any residue, and the
+   reduction to :math:`\mathcal Q` preserves it. As in
+   :prf:ref:`prop-finite-design-two-count-threshold`, the exact
+   threshold is :math:`1-d+\max_r C_r`.
+
+The research function
+``tools.risk_research.minimum_count_budget.exact_count_budget_threshold``
+implements the sweep. With a single allowed count and multiple
+faces, it returns ``None`` because the feasible totals are multiples
+of the face count.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
