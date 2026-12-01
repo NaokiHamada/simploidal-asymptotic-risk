@@ -1,5 +1,6 @@
 """Exact row budgets for tractable probability boxes on overlapping charts."""
 
+from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 
@@ -8,7 +9,48 @@ from tools.risk_research.robust_box_weights import _rational
 from tools.risk_research.robust_capped_shared import (
     minimum_capped_shared_face_robust_counts,
 )
-from tools.risk_research.robust_dual_budget import _validate_profiles
+from tools.risk_research.robust_dual_budget import (
+    _fold_unary_profiles,
+    _validate_profiles,
+)
+from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
+
+
+def _minimum_endpoint_counts(
+    profiles: Sequence[Sequence[Fraction]],
+    floors: Sequence[int],
+    target: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    support = [i for i in range(len(floors)) if any(row[i] for row in profiles)]
+    if len(support) == 2:
+        first, second = support
+        selected = minimum_two_face_robust_counts(
+            [(row[first], row[second]) for row in profiles],
+            (floors[first], floors[second]),
+            target,
+        )
+        if sum(selected) - floors[first] - floors[second] > allowance:
+            return None
+        counts = list(floors)
+        counts[first], counts[second] = selected
+        return tuple(counts)
+    return minimum_bounded_robust_counts(
+        profiles, floors, (target,) * len(profiles), allowance
+    )
+
+
+def _shares_only_one_face(
+    profiles: Sequence[Sequence[Fraction]],
+    floors: Sequence[int],
+    target: Fraction,
+    shared: int,
+) -> bool:
+    _, binding = _fold_unary_profiles(profiles, floors, (target,) * len(profiles))
+    occurrences = Counter(
+        i for row, _ in binding for i, cost in enumerate(row) if cost and i != shared
+    )
+    return all(count == 1 for count in occurrences.values())
 
 
 def minimum_shared_chart_box_counts(
@@ -30,13 +72,20 @@ def minimum_shared_chart_box_counts(
         raise ValueError("shared must index a fitted face.")
     rows = [tuple(map(_rational, row)) for row in coefficients]
     goal = _rational(target)
-    targets = (goal,) * len(rows)
-    _validate_profiles(rows, floors, targets)
+    if goal < 0:
+        raise ValueError("The target must be nonnegative.")
+    _validate_profiles(rows, floors, (Fraction(1),) * len(rows))
     lo, hi = tuple(map(_rational, lower)), tuple(map(_rational, upper))
     if any(not 0 <= a <= b <= 1 for a, b in zip(lo, hi, strict=True)) or not sum(
         lo
     ) <= 1 <= sum(hi):
         raise ValueError("The chart intervals must admit a probability vector.")
+    if not goal:
+        available = 1 - sum(lo, Fraction(0))
+        possible = (
+            row for row, a, b in zip(rows, lo, hi, strict=True) if min(b, a + available)
+        )
+        return None if any(any(row) for row in possible) else tuple(floors)
     fixed = lo if sum(lo) == 1 else hi if sum(hi) == 1 else None
     variable = [i for i, (a, b) in enumerate(zip(lo, hi, strict=True)) if a < b]
     if fixed is None and len(variable) == 1:
@@ -53,9 +102,13 @@ def minimum_shared_chart_box_counts(
         ]
         return minimum_bounded_robust_counts((costs,), floors, (goal,), allowance)
     active = [i for i, cap in enumerate(hi) if cap]
-    if not any(lo) and all(cap in (0, 1) for cap in hi):
+    profiles = [rows[i] for i in active]
+    unrestricted = not any(lo) and all(cap in (0, 1) for cap in hi)
+    if unrestricted and (
+        len(active) != 2 or _shares_only_one_face(profiles, floors, goal, shared)
+    ):
         return minimum_capped_shared_face_robust_counts(
-            [rows[i] for i in active],
+            profiles,
             floors,
             (goal,) * len(active),
             shared,
@@ -71,9 +124,7 @@ def minimum_shared_chart_box_counts(
             )
             for w in endpoints
         ]
-        return minimum_bounded_robust_counts(
-            constraints, floors, (goal, goal), allowance
-        )
+        return _minimum_endpoint_counts(constraints, floors, goal, allowance)
     raise ValueError(
         "Overlap requires fixed weights, two active charts, or unrestricted weights."
     )

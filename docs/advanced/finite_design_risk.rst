@@ -3783,7 +3783,10 @@ the assumptions of any one solver.
    Let chart :math:`j` have risk
    :math:`g_j(n)=\sum_i c_{ji}/n_i` on a common set of fitted faces.
    The coefficients are nonnegative and the counts have positive
-   integer floors. If the intervals fix the weights to :math:`w`,
+   integer floors. For a zero target, the floors are optimal if
+   every chart that can receive positive weight has zero coefficients.
+   Otherwise no finite row count can attain zero. For a positive
+   target, if the intervals fix the weights to :math:`w`,
    use the combined coefficients :math:`\sum_j w_j c_{ji}` in
    the single-profile budget inverse.
 
@@ -3803,7 +3806,8 @@ the assumptions of any one solver.
    resulting profile targets are equivalent to the entire box
    constraint, even when the fitting supports overlap. The capped
    profile search can solve these two targets on the original
-   fitting faces and original row floors.
+   fitting faces and original row floors. When both targets together
+   use two fitting faces, the two-face inverse applies directly.
 
 
 Interior interpolation and replication

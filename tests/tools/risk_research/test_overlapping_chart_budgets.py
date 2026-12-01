@@ -75,3 +75,25 @@ def test_two_overlapping_charts_use_the_weight_interval_endpoints():
     )
     assert counts is not None and sum(counts) == min(feasible)
     assert risk(counts) <= target
+
+
+@pytest.mark.parametrize("lower, upper", [(0, 1), (Fraction(1, 4), Fraction(3, 4))])
+def test_two_faces_overlap_for_both_endpoint_profiles_at_large_scale(lower, upper):
+    n = 10**35
+    args = (
+        ((2, 1, 0), (1, 2, 0)),
+        (1, 1, 7),
+        (lower, lower),
+        (upper, upper),
+        Fraction(1, n),
+    )
+    solve = minimum_shared_chart_box_counts
+    assert solve(*args, 6 * n - 2, shared=0) == (3 * n, 3 * n, 7)
+    assert solve(*args, 6 * n - 3, shared=0) is None
+
+
+def test_overlap_zero_target_depends_only_on_possibly_positive_weights():
+    solve = minimum_shared_chart_box_counts
+    costs = ((0, 0), (1, 0))
+    assert solve(costs, (2, 3), (1, 0), (1, 1), 0, 100, shared=0) == (2, 3)
+    assert solve(costs, (2, 3), (0, 0), (1, 1), 0, 100, shared=0) is None
