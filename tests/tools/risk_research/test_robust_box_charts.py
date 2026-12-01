@@ -417,3 +417,24 @@ def test_heterogeneous_charts_use_small_score_windows(monkeypatch, commensurate)
         )
         is None
     )
+
+
+def test_worst_fixed_witness_weights_respect_large_existing_floors(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError(
+            "An admissible floor-sensitive profile certifies the optimum."
+        )
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**9
+    costs, floors = ((1, 1), (4, 4), (9, 9)), ((1, 1), (1, 1), (100 * n, 100 * n))
+    lower, upper = (0,) * 3, (Fraction(1, 2),) * 3
+    target = Fraction(1, n)
+    result = minimum_box_chart_counts(costs, floors, lower, upper, target, 18 * n - 4)
+    assert result == ((3 * n, 3 * n), (6 * n, 6 * n), floors[-1])
+    assert (
+        minimum_box_chart_counts(costs, floors, lower, upper, target, 18 * n - 5)
+        is None
+    )

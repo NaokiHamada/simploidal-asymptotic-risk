@@ -44,6 +44,22 @@ def _effective_chart_scale(costs: Sequence[Fraction], precision: int) -> Fractio
     return reference * sum(roots, Fraction(0)) ** 2
 
 
+def _maximizing_chart_weights(
+    scores: Sequence[Fraction],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+) -> tuple[Fraction, ...]:
+    weights = list(lower)
+    for i in sorted(range(len(scores)), key=scores.__getitem__, reverse=True):
+        if not remaining:
+            break
+        added = min(remaining, capacities[i])
+        weights[i] += added
+        remaining -= added
+    return tuple(weights)
+
+
 def _chart_risk(costs: Sequence[Fraction], counts: Sequence[int]) -> Fraction:
     return sum(
         (cost / count for cost, count in zip(costs, counts, strict=True)), Fraction(0)
@@ -587,6 +603,30 @@ def minimum_box_chart_counts(
     if allowance > 512:
         assert reference is not None
         selected_weights, witness, risks, robust_risk = reference
+        worst_weights = _maximizing_chart_weights(risks, lo, capacities, remaining)
+        if worst_weights not in (scaled_weights, witness_weights):
+            focused = _minimum_fixed_chart_counts(
+                groups, floors, worst_weights, goal, allowance
+            )
+            if focused is None:
+                return None
+            focused_risks = [
+                _chart_risk(group, local)
+                for group, local in zip(groups, focused, strict=True)
+            ]
+            focused_risk = _box_risk(focused_risks, lo, capacities, remaining)
+            if focused_risk <= goal:
+                return focused
+            minimum_total = max(
+                minimum_total, sum(map(sum, focused)) - sum(map(sum, floors))
+            )
+            if focused_risk < robust_risk:
+                selected_weights, witness, risks, robust_risk = (
+                    worst_weights,
+                    focused,
+                    focused_risks,
+                    focused_risk,
+                )
         # Scaling the individual chart targets by one common factor scales
         # their worst weighted sum by the same factor.
         incumbent = _minimum_independent_chart_counts(
