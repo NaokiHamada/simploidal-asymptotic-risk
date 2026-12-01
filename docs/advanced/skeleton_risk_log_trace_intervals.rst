@@ -651,8 +651,8 @@ For rational traces and a rational penalty,
 implements the interval search. Integer square roots enclose
 each prefix cost and resolve strict comparisons. The starting
 precision accounts for the scale of the smallest trace. The search
-keeps exact totals for rational roots and multiples of the
-smallest trace's square root along a common predecessor path.
+keeps exact totals for rational roots and roots in one irrational
+square class along a common predecessor path.
 When bounds still overlap, the search refines them after
 canceling the shared predecessor path. Square-class totals can
 certify exact ties. Unequal costs with overlapping bounds at

@@ -64,34 +64,57 @@ class _PenalizedCosts:
         self.predecessor = [0] * len(self.counts)
         self.groups = [0] * len(self.counts)
         self.bounds = {0: (0, 0)}
-        self.reference = smallest_trace if _rational_root(smallest_trace) is None else Fraction(1)
-        self.tail_base = [0] * len(self.counts)
-        self.rational_tail = [Fraction(0)] * len(self.counts)
-        self.reference_tail = [Fraction(0)] * len(self.counts)
+        # Each suffix stores its start, rational total, radical representative, and coefficient.
+        self.tails = [(0, Fraction(0), Fraction(1), Fraction(0))] * len(self.counts)
 
     def radicand(self, left: int, right: int) -> Fraction:
         return (self.counts[right] - self.counts[left]) * (self.traces[right] - self.traces[left])
 
-    def root_components(self, value: Fraction) -> tuple[Fraction, Fraction] | None:
-        rational = _rational_root(value)
-        if rational is not None:
-            return rational, Fraction(0)
-        if self.reference != 1:
-            coefficient = _rational_root(value / self.reference)
-            if coefficient is not None:
-                return Fraction(0), coefficient
-        return None
-
     def finalize(self, column: int, row: int) -> None:
         self.predecessor[column] = row
         self.groups[column] = self.groups[row] + 1
-        root = self.root_components(self.radicand(row, column))
-        if root is None:
-            self.tail_base[column] = column
+        start, rational, reference, coefficient = self.tails[row]
+        value = self.radicand(row, column)
+        root = _rational_root(value)
+        if root is not None:
+            self.tails[column] = (start, rational + root, reference, coefficient)
+        elif not coefficient:
+            self.tails[column] = (start, rational, value, Fraction(1))
         else:
-            self.tail_base[column] = self.tail_base[row]
-            self.rational_tail[column] = self.rational_tail[row] + root[0]
-            self.reference_tail[column] = self.reference_tail[row] + root[1]
+            ratio = _rational_root(value / reference)
+            if ratio is None:
+                self.tails[column] = (row, Fraction(0), value, Fraction(1))
+            else:
+                self.tails[column] = (start, rational, reference, coefficient + ratio)
+
+    def exact_suffix_sign(self, new: int, old: int, column: int, penalty: Fraction) -> int | None:
+        """Compare cached suffixes sharing a prefix and at most one irrational class."""
+        new_start, new_rational, new_reference, new_coefficient = self.tails[new]
+        old_start, old_rational, old_reference, old_coefficient = self.tails[old]
+        if new_start != old_start:
+            return None
+        rational = new_rational - old_rational + penalty
+        reference, coefficient = Fraction(1), Fraction(0)
+        terms = (
+            (new_coefficient, new_reference),
+            (-old_coefficient, old_reference),
+            (Fraction(1), self.radicand(new, column)),
+            (Fraction(-1), self.radicand(old, column)),
+        )
+        for multiplier, value in terms:
+            if not multiplier:
+                continue
+            root = _rational_root(value)
+            if root is not None:
+                rational += multiplier * root
+            elif not coefficient:
+                reference, coefficient = value, multiplier
+            else:
+                ratio = _rational_root(value / reference)
+                if ratio is None:
+                    return None
+                coefficient += multiplier * ratio
+        return _two_term_sign(rational, coefficient, reference)
 
     def difference_terms(self, new: int, old: int, column: int) -> tuple[list[Fraction], list[Fraction]]:
         """Collect roots until the two finalized predecessor paths meet."""
@@ -139,14 +162,9 @@ class _PenalizedCosts:
         if decision is not None:
             return decision
 
-        if self.tail_base[new] == self.tail_base[old]:
-            new_root = self.root_components(self.radicand(new, column))
-            old_root = self.root_components(self.radicand(old, column))
-            if new_root is not None and old_root is not None:
-                rational = self.rational_tail[new] + new_root[0] - self.rational_tail[old] - old_root[0] + exact_difference
-                coefficient = self.reference_tail[new] + new_root[1] - self.reference_tail[old] - old_root[1]
-                sign = _two_term_sign(rational, coefficient, self.reference)
-                return sign < 0 or (sign == 0 and tie_wins)
+        sign = self.exact_suffix_sign(new, old, column, exact_difference)
+        if sign is not None:
+            return sign < 0 or (sign == 0 and tie_wins)
 
         # Refine only the suffixes that survive cancellation of common costs.
         new_terms, old_terms = self.difference_terms(new, old, column)
@@ -212,11 +230,11 @@ def penalized_trace_partition(
     costs = _PenalizedCosts(traces, penalty, max_bits)
     envelope = deque([(0, 1)])
     for column in range(1, len(traces) + 1):
-        while len(envelope) > 1 and envelope[1][1] <= column:
-            envelope.popleft()
         row, _ = envelope[0]
         costs.finalize(column, row)
         if column < len(traces):
+            while len(envelope) > 1 and envelope[1][1] <= column + 1:
+                envelope.popleft()
             _insert_row(envelope, column, len(traces), costs, prefer_more)
 
     intervals = []

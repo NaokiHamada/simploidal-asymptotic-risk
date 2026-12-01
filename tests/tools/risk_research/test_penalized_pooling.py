@@ -23,19 +23,10 @@ def test_algebraic_tie_with_a_shared_irrational_prefix():
     assert penalized_trace_partition(traces, Fraction(2), prefer_more=True, max_bits=32) == ((0, 1), (1, 2), (2, 3))
 
 
-def test_equal_irrational_costs_use_square_class_comparison(monkeypatch):
+def test_equal_irrational_costs_choose_an_optimum():
     traces = [(10_000, Fraction(1, 100_000_000)), (5, Fraction(2)), (11, Fraction(8)), (9, Fraction(18))]
-    equalities = []
-
-    def record(left, right):
-        equal = radical_sums_equal(left, right)
-        equalities.append(equal)
-        return equal
-
-    monkeypatch.setattr("tools.risk_research.penalized_pooling.radical_sums_equal", record)
     result = penalized_trace_partition(traces, Fraction(2), max_bits=32)
     assert result in {((0, 1), (1, 2), (2, 4)), ((0, 1), (1, 3), (3, 4))}
-    assert any(equalities)
 
 
 def test_penalty_can_support_three_group_counts():
@@ -96,6 +87,12 @@ def test_prefix_comparisons_handle_tiny_or_irrational_roots(monkeypatch, scale, 
     result = penalized_trace_partition(traces, penalty)
     assert result == tuple((i, i + 2) for i in range(0, len(traces), 2))
     assert sum(lengths) < 20 * len(traces)
+    if multiplier == 2:
+        lengths.clear()
+        traces.insert(0, (100, Fraction(1, 10_000)))
+        result = penalized_trace_partition(traces, penalty)
+        assert result == ((0, 1),) + tuple((i, i + 2) for i in range(1, len(traces), 2))
+        assert sum(lengths) < 20 * len(traces)
 
 
 def test_close_unequal_penalties_require_sufficient_precision():
@@ -109,6 +106,11 @@ def test_close_unequal_penalties_require_sufficient_precision():
 def test_strict_enclosures_can_touch_zero():
     traces = [(1, Fraction(1)), (1, Fraction(2))]
     assert penalized_trace_partition(traces, Fraction(1, 2), max_bits=1) == ((0, 2),)
+
+
+def test_expired_rows_only_compete_at_their_active_columns():
+    traces = [(8, Fraction(1, 64)), (7, Fraction(49, 256)), (1, Fraction(625, 256))]
+    assert penalized_trace_partition(traces, Fraction(1), max_bits=1) == ((0, 2), (2, 3))
 
 
 def test_cancel_shared_irrational_prefix_before_strict_comparison():
