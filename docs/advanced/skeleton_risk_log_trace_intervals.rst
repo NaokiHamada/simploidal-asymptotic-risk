@@ -651,11 +651,12 @@ For rational traces and a rational penalty,
 implements the interval search. Integer square roots enclose
 each prefix cost and resolve strict comparisons. The starting
 precision accounts for the scale of the smallest trace. The search
-keeps exact totals of the rational roots after the most recent
-irrational root in each prefix. When bounds still overlap, the
-search refines them after canceling the shared predecessor path.
-Square-class totals can certify exact ties. Unequal costs with overlapping bounds
-at the precision limit raise a precision error.
+keeps exact totals for rational roots and multiples of the
+smallest trace's square root along a common predecessor path.
+When bounds still overlap, the search refines them after
+canceling the shared predecessor path. Square-class totals can
+certify exact ties. Unequal costs with overlapping bounds at
+the precision limit raise a precision error.
 
 .. prf:proposition:: Exact risk of the first reduction in group count
    :label: prop-risk-first-pooling-loss

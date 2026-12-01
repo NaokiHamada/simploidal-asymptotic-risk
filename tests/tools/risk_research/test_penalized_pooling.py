@@ -24,7 +24,7 @@ def test_algebraic_tie_with_a_shared_irrational_prefix():
 
 
 def test_equal_irrational_costs_use_square_class_comparison(monkeypatch):
-    traces = [(5, Fraction(2)), (11, Fraction(8)), (9, Fraction(18))]
+    traces = [(10_000, Fraction(1, 100_000_000)), (5, Fraction(2)), (11, Fraction(8)), (9, Fraction(18))]
     equalities = []
 
     def record(left, right):
@@ -34,7 +34,7 @@ def test_equal_irrational_costs_use_square_class_comparison(monkeypatch):
 
     monkeypatch.setattr("tools.risk_research.penalized_pooling.radical_sums_equal", record)
     result = penalized_trace_partition(traces, Fraction(2), max_bits=32)
-    assert result in {((0, 1), (1, 3)), ((0, 2), (2, 3))}
+    assert result in {((0, 1), (1, 2), (2, 4)), ((0, 1), (1, 3), (3, 4))}
     assert any(equalities)
 
 
@@ -81,9 +81,9 @@ def test_rational_prefix_totals_resolve_long_ties(monkeypatch):
     )
 
 
-def test_tiny_trace_scaling_preserves_efficient_prefix_comparisons(monkeypatch):
-    scale = 2**60
-    traces = [(1, Fraction(2 * m * m - 1, 6 * scale) ** 2) for m in range(2, 322)]
+@pytest.mark.parametrize(("scale", "multiplier", "penalty"), [(2**60, 1, Fraction(1, 3 * 2**60)), (1, 2, Fraction(1, 2))])
+def test_prefix_comparisons_handle_tiny_or_irrational_roots(monkeypatch, scale, multiplier, penalty):
+    traces = [(1, multiplier * Fraction(2 * m * m - 1, 6 * scale) ** 2) for m in range(2, 322)]
     lengths = []
     original = _PenalizedCosts.difference_terms
 
@@ -93,7 +93,7 @@ def test_tiny_trace_scaling_preserves_efficient_prefix_comparisons(monkeypatch):
         return left, right
 
     monkeypatch.setattr(_PenalizedCosts, "difference_terms", record)
-    result = penalized_trace_partition(traces, Fraction(1, 3 * scale))
+    result = penalized_trace_partition(traces, penalty)
     assert result == tuple((i, i + 2) for i in range(0, len(traces), 2))
     assert sum(lengths) < 20 * len(traces)
 
