@@ -1,4 +1,4 @@
-"""Replay the strict rate signs at 12 and 97/8 for the crossover theorem."""
+"""Replay the rate sign certificates for the proportional crossover."""
 
 from collections.abc import Iterable
 from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal, localcontext
@@ -179,12 +179,66 @@ def verify_upper(max_boxes: int = 200_000) -> int:
     return examined
 
 
+def _small_ratio_witness_lower(lo: Fraction, hi: Fraction) -> Fraction:
+    """Lower bound the witness u = A - A**2/2 on [lo, hi]."""
+    q_lo, q_hi = lo**2 / 2, hi**2 / 2
+    u_lo, u_hi = lo - q_lo, hi - q_hi
+    return (
+        4 * _f_min(lo, hi)
+        - 4 * _f_max(u_lo, u_hi)
+        - 2 * _f_max(q_lo, q_hi)
+        + _f_min(2 + u_lo, 2 + u_hi)
+        - _f_max(2 + lo, 2 + hi)
+        - _f_max(1 + lo, 1 + hi)
+        - _f_max(1 - u_hi, 1 - u_lo)
+    )
+
+
+def _endpoint_witness(ratio: Fraction, u: Fraction, l: Fraction) -> Fraction:
+    total = 2 + u
+    codimension = ratio - u
+    # At j = l, the binomial lower bound for I is E(B, 2l).
+    return (
+        _prefix(ratio, u)[0]
+        + _entropy(1 - l, u)[0]
+        + _entropy(total - l, l)[0]
+        - _entropy(total, l)[1]
+        + _entropy(codimension, 2 * l)[0]
+    )
+
+
+def verify_positive_intermediate() -> int:
+    """Check the continuum of small-ratio witnesses and four endpoint signs."""
+    for ratio, u, l in (
+        (Fraction(1), Fraction(3, 5), ZERO),
+        (Fraction(7, 5), Fraction(3, 5), ZERO),
+        (Fraction(7, 5), Fraction(4, 5), Fraction(1, 5)),
+        (Fraction(11), Fraction(4, 5), Fraction(1, 5)),
+    ):
+        if _endpoint_witness(ratio, u, l) <= 0:
+            raise ArithmeticError("a positive rate endpoint was not certified")
+
+    pending = [(Fraction(1, 10), ONE)]
+    examined = 0
+    while pending:
+        if examined >= 10_000:
+            raise ArithmeticError("the positive interval was not certified within the budget")
+        lo, hi = pending.pop()
+        examined += 1
+        if _small_ratio_witness_lower(lo, hi) <= Fraction(1, 100_000):
+            midpoint = (lo + hi) / 2
+            pending.extend(((lo, midpoint), (midpoint, hi)))
+    return examined
+
+
 def main() -> None:
     if positive_rate_bound() <= LOWER_MARGIN:
         raise ArithmeticError("the positive rate witness did not reach the claimed margin")
     count = verify_upper()
+    intervals = verify_positive_intermediate()
     print(f"R({LOWER_RATIO}) > {LOWER_MARGIN}")
     print(f"R({UPPER_RATIO}) <= -{UPPER_MARGIN} ({count} boxes examined)")
+    print(f"Positive witnesses on [1/10, 11] ({intervals} intervals examined)")
 
 
 if __name__ == "__main__":
