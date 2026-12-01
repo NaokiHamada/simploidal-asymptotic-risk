@@ -3934,6 +3934,36 @@ the assumptions of any one solver.
    intervals of candidate subtotals before branching.
 
 
+.. prf:proposition:: Exact separation for overlapping chart profiles
+   :label: prop-finite-design-chart-box-separation
+
+   Let every chart have a nonnegative coefficient vector :math:`c_j`
+   indexed by the same fitted faces. The chart supports may overlap.
+   Start at the fitting floors. At each tentative count vector, maximize
+   the weighted risk over the probability box by filling the remaining
+   mass in decreasing order of chart risk. If the maximum passes the
+   target, return the counts. Otherwise append the resulting combined
+   coefficient vector to the finite-profile constraints and solve the
+   minimum count problem for those constraints under the original row cap.
+
+   Every appended constraint is necessary. Thus infeasibility of any
+   finite-profile subproblem proves infeasibility of the box problem.
+   Conversely, the minimum count for the accumulated constraints is a
+   lower bound for the box optimum. If its counts pass the maximum-risk
+   test, they attain that bound and are optimal. This argument includes
+   the floors as the optimum for the empty constraint set.
+
+   The greedy mass fill always returns a vertex of the probability box.
+   All but at most one coordinate are at a bound, since the assignments
+   fill each interval before starting the next. A violated combined
+   coefficient vector is new because all previous constraints hold at
+   the preliminary counts. The procedure therefore terminates after at
+   most the number of box vertices in calls to the bounded-profile solver.
+   The number of vertices and the cost of the subproblems can both be
+   large. When only a few constraints are needed, the method finds them
+   without listing the remaining vertices.
+
+
 Interior interpolation and replication
 --------------------------------------
 

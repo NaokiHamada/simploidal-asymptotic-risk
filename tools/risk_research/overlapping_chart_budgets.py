@@ -305,3 +305,88 @@ def minimum_shared_chart_box_counts(
     raise ValueError(
         "Overlap requires fixed weights, two active charts, or unrestricted weights."
     )
+
+
+def _separating_chart_weights(
+    risks: Sequence[Fraction], lower: Sequence[Fraction], upper: Sequence[Fraction]
+) -> tuple[Fraction, ...]:
+    weights = list(lower)
+    remaining = 1 - sum(lower, Fraction(0))
+    for chart in sorted(range(len(risks)), key=risks.__getitem__, reverse=True):
+        added = min(remaining, upper[chart] - lower[chart])
+        weights[chart] += added
+        remaining -= added
+        if not remaining:
+            break
+    return tuple(weights)
+
+
+def _minimum_separated_chart_counts(
+    rows: Sequence[Sequence[Fraction]],
+    floors: Sequence[int],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    target: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    counts = tuple(floors)
+    profiles = []
+    while True:
+        risks = [
+            sum(
+                (cost / count for cost, count in zip(row, counts, strict=True)),
+                Fraction(0),
+            )
+            for row in rows
+        ]
+        weights = _separating_chart_weights(risks, lower, upper)
+        if (
+            sum(
+                (weight * risk for weight, risk in zip(weights, risks, strict=True)),
+                Fraction(0),
+            )
+            <= target
+        ):
+            return counts
+        profiles.append(
+            tuple(
+                sum(
+                    (
+                        weight * cost
+                        for weight, cost in zip(weights, column, strict=True)
+                    ),
+                    Fraction(0),
+                )
+                for column in zip(*rows, strict=True)
+            )
+        )
+        result = minimum_bounded_robust_counts(
+            profiles, floors, (target,) * len(profiles), allowance
+        )
+        if result is None:
+            return None
+        counts = result
+
+
+def minimum_chart_box_profile_counts(
+    coefficients: Sequence[Sequence[int | Fraction]],
+    floors: Sequence[int],
+    lower: Sequence[int | Fraction],
+    upper: Sequence[int | Fraction],
+    target: int | Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    """Minimize the row budget of possibly overlapping chart profiles by exact separation."""
+    if not (len(coefficients) == len(lower) == len(upper)):
+        raise ValueError("Provide one pair of probability bounds per evaluation chart.")
+    if type(allowance) is not int or allowance < 0:
+        raise ValueError("The allowance must be a nonnegative integer.")
+    rows = [tuple(map(_rational, row)) for row in coefficients]
+    goal = _rational(target)
+    _validate_profiles(rows, floors, (goal,) * len(rows))
+    lo, hi = tuple(map(_rational, lower)), tuple(map(_rational, upper))
+    if any(not 0 <= a <= b <= 1 for a, b in zip(lo, hi, strict=True)) or not sum(
+        lo
+    ) <= 1 <= sum(hi):
+        raise ValueError("The chart intervals must admit a probability vector.")
+    return _minimum_separated_chart_counts(rows, floors, lo, hi, goal, allowance)

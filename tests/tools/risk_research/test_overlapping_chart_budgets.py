@@ -1,10 +1,13 @@
 """Check fixed and unrestricted probability weights on overlapping charts."""
 
 from fractions import Fraction
+from itertools import product
+from random import Random
 
 import pytest
 
 from tools.risk_research.overlapping_chart_budgets import (
+    minimum_chart_box_profile_counts,
     minimum_shared_chart_box_counts,
 )
 
@@ -517,3 +520,73 @@ def test_equivalent_endpoint_transfers_share_one_probe_per_ordered_pair(monkeypa
     monkeypatch.setattr(endpoint_marginals, "_ENDPOINT_TRANSFER_WORK_LIMIT", 0)
     assert solve(first, first[::-1], floors, counts, Fraction(1)) is None
     assert len(probes) == 2
+
+
+def test_overlapping_weights_use_only_violated_profiles(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    oracle = overlapping_chart_budgets.minimum_bounded_robust_counts
+    constraint_counts = []
+
+    def record_profiles(profiles, floors, targets, allowance):
+        assert len(set(profiles)) == len(profiles)
+        constraint_counts.append(len(profiles))
+        return oracle(profiles, floors, targets, allowance)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", record_profiles
+    )
+    rows = ((3, 0, 1), (0, 3, 1), (1, 1, 3))
+    assert minimum_chart_box_profile_counts(
+        rows, (1,) * 3, (0,) * 3, (Fraction(1, 2),) * 3, 2, 9
+    ) == (2, 2, 3)
+    assert constraint_counts == [1, 2]
+
+
+def test_overlapping_weight_separation_matches_integer_enumeration():
+    rng = Random(4812)
+    for _ in range(90):
+        charts = rng.choice((3, 4))
+        rows = tuple(tuple(rng.randrange(4) for _ in range(3)) for _ in range(charts))
+        floors = tuple(rng.randrange(1, 4) for _ in range(3))
+        lower = (0,) * charts
+        upper = tuple(rng.choice((1, 2, 3)) for _ in range(charts))
+        if sum(upper) < 4:
+            continue
+        allowance = rng.randrange(8)
+        target = Fraction(rng.randrange(1, 12), rng.randrange(1, 5))
+        weights = [
+            w for w in product(*(range(cap + 1) for cap in upper)) if sum(w) == 4
+        ]
+
+        def risk(q, rows=rows, weights=weights):
+            scores = [
+                sum(Fraction(cost, count) for cost, count in zip(row, q, strict=True))
+                for row in rows
+            ]
+            return max(
+                sum(Fraction(w, 4) * s for w, s in zip(weight, scores, strict=True))
+                for weight in weights
+            )
+
+        feasible = []
+        for extra in product(range(allowance + 1), repeat=3):
+            if sum(extra) <= allowance:
+                counts = tuple(
+                    floor + delta for floor, delta in zip(floors, extra, strict=True)
+                )
+                if risk(counts) <= target:
+                    feasible.append(sum(counts))
+        found = minimum_chart_box_profile_counts(
+            rows,
+            floors,
+            lower,
+            tuple(Fraction(cap, 4) for cap in upper),
+            target,
+            allowance,
+        )
+        assert (sum(found) if found is not None else None) == min(
+            feasible, default=None
+        )
+        if found is not None:
+            assert risk(found) <= target
