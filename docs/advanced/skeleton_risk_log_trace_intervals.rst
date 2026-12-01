@@ -284,6 +284,99 @@ two factor trace values and hence a common lattice.
 For small tolerances, their minimum group count has
 order :math:`\min\{m,\sqrt{m\log(1/\epsilon)}\}`.
 
+.. prf:theorem:: Rational traces at small tolerances
+   :label: thm-risk-pooling-prime-exponent-tolerance
+
+   Repeat a fixed block with finitely many positive rational
+   face traces :math:`\tau_s` a total of :math:`m\geq1` times.
+   Let :math:`d>0` be its prime-exponent rank in
+   :prf:ref:`thm-risk-minimal-exact-integer-summary`.
+   For :math:`0<\epsilon\leq 1/2`, the minimum group count
+   attaining risk at most :math:`(1+\epsilon)R_{\rm shape}`
+   obeys the bound below with :math:`C` depending only on
+   the block.
+
+   .. math::
+
+      G_{\min}(m,\epsilon)\leq C\min\left\{\sqrt{m/\epsilon},\
+          [m\log(1/\epsilon)]^{d/2},\ m^d\right\}.
+
+   Write :math:`\tau_s=b_s/D` with positive integers
+   :math:`b_s,D`, let :math:`B=\max_s b_s` and
+   :math:`p_*=\min_s P(s)`, where :math:`P` is the
+   one-block shape-optimal distribution. If
+
+   .. math::
+
+      \epsilon<\frac{1}{16}(p_*/B^2)^m,
+
+   every grouping within tolerance uses at least as many
+   groups as there are distinct product traces. The minimum
+   group count then equals the exact shape-optimal count.
+
+.. prf:proof::
+
+   The interval construction already gives the first bound.
+   The third follows by taking one group per exact trace.
+   For the middle bound write :math:`V\in\mathbb Z^d` for
+   the block exponent vector in a lattice basis. Under the
+   product distribution, :math:`S_m=\sum_{i=1}^m V_i`
+   has independent, identically distributed summands.
+   Each coordinate is bounded, so the same exponential Markov
+   argument as for half-log traces and a union bound give
+
+   .. math::
+
+      P(\|S_m-\mathbb E S_m\|_\infty>r)
+      \leq C e^{-c r^2/m}
+
+   for block-dependent constants :math:`C,c>0`.
+   Use one group per exponent vector in this central box.
+   These groups have zero excess because their traces are
+   constant. There are at most :math:`(2r+2)^d` groups.
+   On the complement, use the half-log trace intervals of
+   width :math:`\delta(1+a^2/m)` with fixed small
+   :math:`\delta>0` and :math:`a` measured from the mean
+   of the half-log trace :math:`X` on each side.
+   The count of these intervals is :math:`O(\sqrt m)`.
+   Restricting an interval to the complement preserves its
+   bound on width and its minimum distance from the mean.
+   With :math:`Z=(X-\mathbb E X)/\sqrt m`, the complement's
+   contribution to the overall root-risk excess is at most
+
+   .. math::
+
+      \mathbb E\!\left[e^{\delta(1+Z^2)/2}
+          {\bf1}_{\{\|S_m-\mathbb E S_m\|_\infty>r\}}\right]
+      \leq C' e^{-c' r^2/m}.
+
+   This uses Cauchy–Schwarz and the bounded exponential
+   moment of :math:`Z^2` for small :math:`\delta`.
+   Choosing :math:`r=A\sqrt{m\log(H/\epsilon)}` with
+   appropriate block-dependent :math:`A,H` gives
+   root-risk excess at most :math:`\epsilon/3`.
+   Together the central and complementary groups have
+   the asserted count.
+
+   For the necessity claim, distinct product traces have
+   distinct positive integer numerators bounded by
+   :math:`B^m` with common denominator :math:`D^m`.
+   Integrating :math:`1/t` between two such numerators shows
+   that distinct half-log traces are separated by at least
+   :math:`h_m=1/(2B^m)`. Each reachable trace has probability
+   at least :math:`p_*^m` because some sequence of block
+   faces attains it. A group center can be within distance
+   strictly less than :math:`h_m/2` of at most one trace.
+   With too few groups, an uncovered trace contributes at least
+   :math:`p_*^m(\cosh(h_m/2)-1)\geq p_*^m h_m^2/8`
+   to the root-risk excess. The relative risk excess is
+   at least twice this amount, which gives the threshold.
+
+For cubic triangles, :math:`d=2`, so the middle bound is
+:math:`O(m\log(1/\epsilon))`. The central-box construction uses exact
+integer trace summaries only for central faces and log-trace
+intervals for the rest.
+
 .. prf:proposition:: Optimal finite interval partitions
    :label: prop-risk-optimal-log-trace-partition
 
