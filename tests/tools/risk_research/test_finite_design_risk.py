@@ -2,7 +2,7 @@
 
 import math
 from fractions import Fraction
-from itertools import product
+from itertools import combinations, permutations, product
 
 import pytest
 
@@ -27,6 +27,52 @@ def test_quadratic_midpoint_allocation_by_exact_gram() -> None:
     }
     assert min(candidates, key=candidates.__getitem__) == (3, 6, 3)
     assert candidates[(3, 6, 3)] == Fraction(8, 45)
+
+
+@pytest.mark.parametrize(
+    ("proper", "rows", "beta"),
+    [
+        (3, 3, Fraction(2, 3)),
+        (2, 4, Fraction(3, 2)),
+        (2, 5, Fraction(2)),
+        (2, 7, Fraction(3)),
+        (3, 7, Fraction(2)),
+    ],
+)
+def test_uniform_interval_spacing_sectors_admit_an_integrable_subdesign(
+    proper: int, rows: int, beta: Fraction
+) -> None:
+    # Check every choice of sorted spacing order directly by the individual
+    # interpolation denominators, independently of the component-cap proof.
+    selections = list(combinations(range(1, rows + 1), proper))
+    exponent_scale = beta.numerator
+    integrable_prefix = [rank * beta.denominator for rank in range(1, rows + 1)]
+    for ranks in permutations(range(1, rows + 2)):
+        max_gap = [
+            [max(ranks[i:j], default=0) for j in range(rows + 2)]
+            for i in range(rows + 1)
+        ]
+        endpoints = [(max_gap[0][i], max_gap[i][-1]) for i in range(rows + 1)]
+        for indices in selections:
+            admissible = True
+            for i in indices:
+                factors = sorted(
+                    (
+                        *endpoints[i],
+                        *(max_gap[min(i, j)][max(i, j)] for j in indices if i != j),
+                    )
+                )
+                if any(
+                    k * exponent_scale >= integrable_prefix[rank - 1]
+                    for k, rank in enumerate(factors, 1)
+                    if rank <= rows
+                ):
+                    admissible = False
+                    break
+            if admissible:
+                break
+        else:
+            pytest.fail(f"no integrable selection for spacing ranks {ranks}")
 
 
 def _lattice_matrix(
