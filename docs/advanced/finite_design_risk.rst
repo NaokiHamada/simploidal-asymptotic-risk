@@ -3171,6 +3171,94 @@ the assumptions of any one solver.
    same bisection and sublevel argument applies to this
    floor-aware bound.
 
+.. prf:corollary:: Skipping shared counts that cannot fit a total cap
+   :label: cor-finite-design-robust-shared-face-total-cap
+
+   After applying the unary floors and allocating disjoint
+   profiles, suppose the remaining binding profiles share only
+   one fitted face. Let its count be :math:`x` and let
+   :math:`P` be the sum of all other floors. For a total cap
+   :math:`B`, the floors rule out every count with
+   :math:`x+P>B`. For :math:`x+P\leq B`, each private block can
+   use at most its floor total plus :math:`B-x-P` rows above
+   those floors.
+
+   For profile :math:`j`, denote the least private risk at
+   that maximum private budget by :math:`q_j`. Let
+   :math:`a_j>0` be its shared coefficient and :math:`\tau_j`
+   its target. If :math:`q_j\geq\tau_j`, there is no feasible
+   shared count at least :math:`x` under the cap. Otherwise every
+   feasible shared count at least :math:`x` is at least
+
+   .. math::
+
+      \left\lceil\frac{a_j}{\tau_j-q_j}\right\rceil.
+
+   For a later count :math:`y\geq x`, the private budget can
+   only decrease, so the private risk is at least :math:`q_j`.
+   The claimed condition is obtained by imposing
+   :math:`a_j/y+q_j\leq\tau_j`. When a block passes this test
+   at the current count, its maximum private budget supplies a
+   proven upper bound for the ordinary exact budget inverse.
+   These checks therefore allow the search to skip an infeasible
+   interval, or terminate, before solving any private problem
+   above the total cap.
+
+   If only one binding profile uses the designated face, its
+   whole support is an independent block and the direct capped
+   budget inverse applies.
+
+   The convex joint lower bound from
+   :prf:ref:`prop-finite-design-robust-shared-face` can first reject
+   a total cap that is too small for the private blocks together.
+   Bisection on its feasible interval also rules out a prefix of
+   shared counts before the exact private checks.
+   On the increasing side of the convex bound, bisection
+   also gives the last shared count that can satisfy the cap.
+   The search checks the minimizer of the relaxation first.
+   A feasible incumbent lowers the cap and the convex sublevel
+   interval can be narrowed again before checking more plateaus.
+
+   For many blocks, a cheaper joint bound uses only two rational
+   aggregates. Put :math:`s_j=(\sum_i c_{ji})/\tau_j`,
+   :math:`b_j=a_j/\tau_j`, :math:`S=\sum_j s_j`, and
+   :math:`\bar b=\sum_j s_j b_j/S`. Since
+   :math:`(\sum_i\sqrt{c_{ji}})^2\geq\sum_i c_{ji}`, the
+   relaxed private total is at least
+   :math:`\sum_j s_j x/(x-b_j)`.
+   Jensen's inequality in :math:`b_j` gives the lower bound
+   :math:`Sx/(x-\bar b)`. Taking its maximum with the summed
+   private floors preserves convexity. Adding the other rows
+   supplies a joint cap certificate without summing a distinct
+   rational function for each block at every trial. If its
+   candidate interval is wide, the floor-aware bound tightens
+   the interval before exact enumeration.
+
+
+   A residue certificate on the :math:`d\geq2` private block
+   totals can reject additional shared counts. Let :math:`B` be
+   the cap after subtracting fixed rows outside the private blocks
+   and the shared face. Write :math:`f_j(x)` for a convex lower
+   bound on the necessary private total in block :math:`j`, such
+   as the floor-aware continuous bound above. For a one-face block
+   use :math:`f_j(x)=\max(p_j,c_j/(\tau_j-a_j/x))`.
+   Any unused rows can be added to the private faces. At fixed
+   :math:`x`, the private block totals can therefore be required to sum
+   to :math:`B-x`. Choose nonnegative integers :math:`h_j` with
+   sum :math:`D>0`. The integers :math:`z_j=D n_j-h_j(B-x)`
+   must sum to zero, be congruent to :math:`h_j(x-B)` modulo
+   :math:`D`, and be at least :math:`D f_j(x)-h_j(B-x)`.
+   Minimize each of these convex lower bounds over the current
+   shared-count interval and round up. For each residue class of
+   :math:`x`, round each lower bound further to the required
+   congruence class of :math:`z_j`. A positive sum rules out that
+   entire class. When an incumbent lowers the cap, recompute the
+   bound on the narrower interval. Equal shares use :math:`D=d`
+   and :math:`h_j=1`. When the blocks have unequal budget demands,
+   shares close to their relative relaxed row totals can tighten
+   this certificate.
+
+
 Interior interpolation and replication
 --------------------------------------
 
