@@ -297,15 +297,10 @@ def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits
     negative = [term * count**2 for term, count in difference.items() if count < 0]
     if not positive or not negative:
         return int(bool(positive)) - int(bool(negative))
-    scale = min(Fraction(1), max(max(positive), max(negative)))
-    scaled = ([term / scale for term in positive], [term / scale for term in negative]) if scale < 1 else None
-
     bits = min(32, max_bits)
     checked_tie = False
     while True:
         decision = _compare_enclosures(_sum_bounds(positive, bits), _sum_bounds(negative, bits), Fraction(0), bits)
-        if decision is None and scaled is not None:
-            decision = _compare_enclosures(_sum_bounds(scaled[0], bits), _sum_bounds(scaled[1], bits), Fraction(0), bits)
         if decision is not None:
             return decision
         if not checked_tie and (len(positive) + len(negative) <= 16 or bits == max_bits):
@@ -313,6 +308,13 @@ def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits
             if radical_sums_equal(positive, negative):
                 return 0
         if bits == max_bits:
+            scale = max(max(positive), max(negative))
+            if scale < 1:
+                scaled_left = _sum_bounds([term / scale for term in positive], bits)
+                scaled_right = _sum_bounds([term / scale for term in negative], bits)
+                decision = _compare_enclosures(scaled_left, scaled_right, Fraction(0), bits)
+                if decision is not None:
+                    return decision
             raise ArithmeticError(f"interval cost or tolerance bounds overlap at {max_bits} bits")
         bits = min(2 * bits, max_bits)
 
