@@ -176,3 +176,20 @@ def test_planar_quadratic_shape_risk_by_projected_observation_impulses() -> None
     assert sum(value**2 for value in evaluated[:4]) == Fraction(5, 9)
     assert sum(value**2 for value in evaluated[4:]) == Fraction(26, 9)
     assert sum(value**2 for value in evaluated) == Fraction(31, 9)
+
+    # Apply the rank-one factor (1, 2, 3) independently to each observation.
+    in_plane = [x + 2 * y for x, y in zip(evaluated[::2], evaluated[1::2], strict=True)]
+    assert sum(value**2 for value in in_plane) == Fraction(113, 18)
+
+    # In the exterior direction, solve the ordinary scalar problem for the
+    # middle control after subtracting its two fitted endpoints.
+    left = [Fraction(9, 16), Fraction(1, 16)]
+    right = list(reversed(left))
+    middle = [1 - a - b for a, b in zip(left, right, strict=True)]
+    scalar_response = [w / (2 * sum(x**2 for x in middle)) for w in middle]
+    exterior = [
+        Fraction(1, 4) - sum(a * b for a, b in zip(boundary, scalar_response, strict=True))
+        for boundary in (left, right)
+    ] + scalar_response
+    assert sum(value**2 for value in exterior) == Fraction(17, 18)
+    assert sum(x**2 + (3 * y)**2 for x, y in zip(in_plane, exterior, strict=True)) == Fraction(133, 9)
