@@ -1967,6 +1967,8 @@ active positive-dimensional faces, so the dimension and shape optima agree.
   gives the last losing degree as
   :math:`(\sqrt{8\log 2}-1+o(1))M^2/\log M` when
   :math:`M\to\infty`, as well as two joint risk limits.
+  :prf:ref:`thm-risk-logarithmic-transition` gives corrections to this
+  location and the risk ratio on the finer transition scale.
   :prf:ref:`cor-skeleton-large-dimension` proves eventual winning for
   each fixed degree; it gives no exact crossover law.
   :prf:ref:`thm-risk-uniform-dimension-tail` now gives a sufficient linear
