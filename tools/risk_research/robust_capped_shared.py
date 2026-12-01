@@ -56,9 +56,9 @@ def _capped_shared_plateau(
 
 
 def _shared_relaxation(
-    blocks: Sequence[_SharedBlock], others: int, bits: int
+    blocks: Sequence[_SharedBlock], others: int, bits: int, *, aggregate: bool
 ) -> Callable[[int], Fraction]:
-    if len(blocks) >= 32:
+    if aggregate:
         weights = [
             sum(costs, Fraction(0)) / target for _, costs, _, _, target in blocks
         ]
@@ -77,11 +77,11 @@ def _shared_relaxation(
         )
         private_floors = sum(sum(floors) for _, _, floors, _, _ in blocks)
 
-        def aggregate(count: int) -> Fraction:
+        def aggregated_bound(count: int) -> Fraction:
             private = max(Fraction(private_floors), mass * count / (count - average))
             return Fraction(count + others - private_floors) + private
 
-        return aggregate
+        return aggregated_bound
 
     bounds = [
         (_PrivateBudgetLowerBound(costs, floors, bits), common, target)
@@ -98,14 +98,10 @@ def _shared_relaxation(
 
 
 def _shared_count_relaxed_window(
-    blocks: Sequence[_SharedBlock], lower: int, others: int, maximum_total: int
-) -> tuple[int, int, int] | None:
-    upper = maximum_total - others
+    relaxed: Callable[[int], Fraction], lower: int, upper: int, maximum_total: int
+) -> tuple[int, int, int, int] | None:
     if upper < lower:
         return None
-    relaxed = _shared_relaxation(
-        blocks, others, max(32, maximum_total.bit_length() + 8)
-    )
     center = _first_true(
         lower, upper, lambda count: relaxed(count + 1) >= relaxed(count)
     )
@@ -118,7 +114,7 @@ def _shared_count_relaxed_window(
         last = (
             _first_true(center, upper, lambda count: relaxed(count) > maximum_total) - 1
         )
-    return first, last, certificate
+    return first, center, last, certificate
 
 
 def minimum_capped_shared_face_robust_counts(
@@ -170,22 +166,55 @@ def minimum_capped_shared_face_robust_counts(
             ):
                 base[i] = rows
 
-    best = None
     other_floors = sum(base) - base[shared]
-    window = _shared_count_relaxed_window(blocks, lower, other_floors, maximum_total)
+    bits = max(32, maximum_total.bit_length() + 8)
+    aggregate = len(blocks) >= 32
+    relaxed = _shared_relaxation(blocks, other_floors, bits, aggregate=aggregate)
+    window = _shared_count_relaxed_window(
+        relaxed, lower, maximum_total - other_floors, maximum_total
+    )
     if window is None:
         return None
-    count, last, certificate = window
-    while count <= last and count + other_floors <= maximum_total:
+    first, center, last, certificate = window
+    if aggregate and last - first >= len(blocks):
+        relaxed = _shared_relaxation(blocks, other_floors, bits, aggregate=False)
+        window = _shared_count_relaxed_window(relaxed, first, last, maximum_total)
+        if window is None:
+            return None
+        first, center, last, certificate = window
+
+    best, change = _capped_shared_plateau(base, blocks, shared, center, maximum_total)
+    if best is not None and sum(best) > maximum_total:
+        best = None
+    if best is not None:
+        maximum_total = sum(best) - 1
+        if maximum_total < certificate:
+            return best
+        window = _shared_count_relaxed_window(relaxed, first, last, maximum_total)
+        if window is None:
+            return best
+        first, _, last, certificate = window
+    count = first
+    if count == center:
+        if change is None:
+            return best
+        count = change
+    while count <= last:
         counts, change = _capped_shared_plateau(
             base, blocks, shared, count, maximum_total
         )
         if counts is not None and sum(counts) <= maximum_total:
-            total = sum(counts)
-            if total == certificate:
-                return counts
-            best, maximum_total = counts, total - 1
-        if change is None:
+            best, maximum_total = counts, sum(counts) - 1
+            if maximum_total < certificate:
+                return best
+            if change is None:
+                break
+            window = _shared_count_relaxed_window(relaxed, change, last, maximum_total)
+            if window is None:
+                break
+            count, _, last, certificate = window
+        elif change is None:
             break
-        count = change
+        else:
+            count = change
     return best

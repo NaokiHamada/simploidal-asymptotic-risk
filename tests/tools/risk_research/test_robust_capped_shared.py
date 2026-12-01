@@ -87,7 +87,7 @@ def test_capped_shared_joint_lower_bound_skips_all_private_plateaus(monkeypatch)
             is None
         )
     assert minimum_capped_shared_face_robust_counts(
-        profiles, (1, 1, 1), (target, target), 0, 4 * scale
+        profiles, (1, 1, 1), (target, target), 0, 5 * scale
     ) == (2 * scale, scale, scale)
 
 
@@ -116,6 +116,12 @@ def test_capped_shared_scan_stops_at_the_right_edge_of_its_relaxed_window(monkey
         is None
     )
     assert examined == [2 * scale]
+    examined.clear()
+    result = minimum_capped_shared_face_robust_counts(
+        profiles, (1, 1, 1), (target, target), 0, 5 * scale
+    )
+    assert result is not None and sum(result) == 4 * scale + 1
+    assert examined == [2 * scale]
 
 
 def test_many_shared_blocks_keep_a_cheap_joint_cap_certificate(monkeypatch):
@@ -139,6 +145,36 @@ def test_many_shared_blocks_keep_a_cheap_joint_cap_certificate(monkeypatch):
     assert (
         minimum_capped_shared_face_robust_counts(
             profiles, (1,) * (size + 1), (Fraction(1, scale),) * size, 0, 4 * scale - 1
+        )
+        is None
+    )
+
+
+def test_many_shared_blocks_retain_the_floor_aware_certificate(monkeypatch):
+    from tools.risk_research import robust_capped_shared
+
+    size, scale = 32, 10**50
+    profiles = tuple(
+        (
+            Fraction(1),
+            *(
+                Fraction(1, 2 * size) if i == j else Fraction(0)
+                for j in range(size)
+                for _ in range(2)
+            ),
+        )
+        for i in range(size)
+    )
+
+    def unexpected_plateau(*args, **kwargs):
+        raise AssertionError("The floor-aware bound already exceeds the row cap.")
+
+    monkeypatch.setattr(
+        robust_capped_shared, "_capped_shared_plateau", unexpected_plateau
+    )
+    assert (
+        minimum_capped_shared_face_robust_counts(
+            profiles, (1,) * (2 * size + 1), (Fraction(1, scale),) * size, 0, 5 * scale
         )
         is None
     )

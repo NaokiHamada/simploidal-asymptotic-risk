@@ -3209,6 +3209,9 @@ the assumptions of any one solver.
    shared counts before the exact private checks.
    On the increasing side of the convex bound, bisection
    also gives the last shared count that can satisfy the cap.
+   The search checks the minimizer of the relaxation first.
+   A feasible incumbent lowers the cap and the convex sublevel
+   interval can be narrowed again before checking more plateaus.
 
    For many blocks, a cheaper joint bound uses only two rational
    aggregates. Put :math:`s_j=(\sum_i c_{ji})/\tau_j`,
@@ -3221,7 +3224,9 @@ the assumptions of any one solver.
    :math:`Sx/(x-\bar b)`. Taking its maximum with the summed
    private floors preserves convexity. Adding the other rows
    supplies a joint cap certificate without summing a distinct
-   rational function for each block at every trial.
+   rational function for each block at every trial. If its
+   candidate interval is wide, the floor-aware bound tightens
+   the interval before exact enumeration.
 
 
 
