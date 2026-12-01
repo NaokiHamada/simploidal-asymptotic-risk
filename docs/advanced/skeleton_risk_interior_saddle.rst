@@ -378,3 +378,6 @@ For :math:`0<y<x` write :math:`c(x,y)=\sqrt{x/(y(x-y))}` and set
    theorem places :math:`A_*` strictly inside it,
    :prf:ref:`cor-risk-interior-crossover-prefactor`
    gives the claimed logarithmic shift and risk profile.
+
+:prf:ref:`thm-risk-proportional-tight-constants` gives certified
+numerical enclosures for the rate zero, prefactor and both corrections.
