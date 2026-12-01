@@ -435,6 +435,76 @@ Integer allocation and interior interpolation
    respecting the prefix constraint. Summing the chosen decreases
    proves optimality, including ties and zero coefficients.
 
+.. prf:proposition:: Batched exact marginal allocation without a count limit
+   :label: prop-finite-design-batched-marginals
+
+   With positive integer floors, nonnegative rational coefficients
+   and a feasible integer total :math:`N`, the unrestricted
+   allocation can select the optimal marginal gains in
+   :math:`O(d\log(N+1)+d\log(d+1))` arithmetic operations
+   and :math:`O(d)` integer words of storage, counting integer
+   square roots, exact integer division and comparisons as
+   unit operations. There are :math:`O(d\log(N+1))` integer
+   square-root calls. The number of comparisons is
+   independent of the ratio of nonzero coefficients. An order
+   for breaking ties among faces can be preserved.
+
+.. prf:proof::
+
+   Write :math:`B=N-\sum_i p_i` and
+   :math:`\Delta_i(n)=c_i/[n(n+1)]` for the gain from adding
+   a row at count :math:`n\geq p_i`. There is nothing to allocate
+   for :math:`B=0`; if every coefficient is zero, give the
+   discretionary rows to the first face in the tie order.
+   Otherwise let :math:`c_*=\max_i c_i>0` and consider only
+   indices :math:`n<N`, which suffice to realize any allocation.
+   Normalize every gain by multiplying by
+   :math:`N(N+1)^2/c_*`. Denote the normalized gain by
+   :math:`a_i/[n(n+1)]`.
+
+   The first :math:`B` gains for a face with coefficient
+   :math:`c_*` are strictly above :math:`N+1`, because
+   they have :math:`n\leq N-1`. The cutoff :math:`N+1`
+   therefore leaves at least :math:`B` gains above it.
+   The cutoff :math:`N(N+1)^2/2` leaves none. At any positive
+   integer cutoff :math:`t`, the condition for a gain to
+   be strictly above the cutoff is
+
+   .. math::
+
+      n(n+1)\leq\lceil a_i/t\rceil-1.
+
+   Counting such gains for a face takes one integer square root,
+   clipping to the allowed indices. For a zero coefficient
+   there are no gains above a positive cutoff.
+
+   Binary search for adjacent integer cutoffs with at least
+   :math:`B` gains above the lower cutoff and at most
+   :math:`B` above the higher cutoff. If a cutoff has exactly
+   :math:`B` gains, they already give the answer. Any pair
+   of consecutive gains on a face above :math:`N+1` differs
+   by more than one, since the gap from a normalized
+   gain :math:`D` at index :math:`n` to the next is
+   :math:`2D/(n+2)`. Thus the ranks of adjacent cutoffs
+   differ by at most :math:`d`. Select every gain above the
+   higher cutoff. At most :math:`d` more gains are needed,
+   found by a heap containing the next remaining gain on each
+   face. Comparisons in that heap can use the prescribed
+   index order at equal gains. No selected gain can be tied
+   with an unselected one across the cutoff, which was strict.
+
+   The cutoff range is of order :math:`N^3`, hence the
+   binary search needs :math:`O(\log(N+1))` rounds with one
+   rank calculation per face per round. The heap finishes in
+   :math:`O(d\log(d+1))`. Each face's selected gains form
+   an initial segment of its gains, giving a feasible count
+   allocation and attaining the sum of the largest :math:`B`
+   gains.
+
+The research function
+``tools.risk_research.finite_marginals.minimum_marginal_allocation``
+implements the integer cutoff search.
+
 The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
 The following continuous comparison describes what happens if a
 bound on the number of distinct sampling shares is imposed as well.
