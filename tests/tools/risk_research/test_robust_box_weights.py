@@ -186,3 +186,21 @@ def test_box_sum_of_mandatory_counts_can_exceed_the_allowance():
         )
         is None
     )
+
+
+def test_uniform_admissible_weights_certify_equal_counts_without_enumeration():
+    scale = 10**80
+    bounds = (Fraction(1, 2), Fraction(1, 2), Fraction(3, 4))
+    target = Fraction(1, scale)
+    assert (
+        minimum_box_weight_counts(
+            [1, 1, 1], [1, 1, 1], [0, 0, 0], bounds, target, 3 * (scale - 1)
+        )
+        == (scale,) * 3
+    )
+    assert (
+        minimum_box_weight_counts(
+            [1, 1, 1], [1, 1, 1], [0, 0, 0], bounds, target, 3 * (scale - 1) - 1
+        )
+        is None
+    )

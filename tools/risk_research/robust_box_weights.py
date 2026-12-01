@@ -209,6 +209,17 @@ def minimum_box_weight_counts(
         )
         return direct if sum(direct) - sum(floors) <= allowance else None
     size = len(floors)
+    uniform = Fraction(1, size)
+    if costs.count(costs[0]) == size and all(
+        lo <= uniform <= hi for lo, hi in zip(minimum, maximum, strict=True)
+    ):
+        lower_total = max(sum(floors), ceil(size * costs[0] / goal))
+        if lower_total > sum(floors) + allowance:
+            return None
+        count = ceil(costs[0] / goal)
+        equal = tuple(max(floor, count) for floor in floors)
+        if sum(equal) == lower_total:
+            return equal
     if (
         costs.count(costs[0])
         == minimum.count(minimum[0])

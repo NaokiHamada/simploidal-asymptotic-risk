@@ -2365,9 +2365,14 @@ balanced count vector at a fixed total has :math:`r` larger counts
 :math:`A` be the set of smaller counts. The largest mass on
 :math:`A` is :math:`\min(\sum_{i\in A}u_i,1-\sum_{i\notin A}\ell_i)`.
 Minimizing this expression over the choice of :math:`A` reduces
-to two sums. Minimize the first by putting the :math:`d-r` smallest
-upper bounds in :math:`A`. Minimize the second by leaving the
-:math:`r` largest lower bounds outside :math:`A`. The smaller of
+to two sums. First reserve any larger counts forced by the floors.
+A floor above :math:`m+1` or more than :math:`r` forced larger counts
+makes a balanced witness unavailable. Among the remaining cells,
+minimize the first sum by putting the :math:`d-r` smallest
+upper bounds in :math:`A`. Minimize the second by leaving as many
+of the largest lower bounds outside :math:`A` as there are unassigned
+larger counts. Include the forced larger counts in the second sum.
+The smaller of
 these two minima gives the best balanced witness. If the uniform
 weight vector is admissible and the common coefficient is :math:`a`,
 Cauchy--Schwarz implies a total of at least
