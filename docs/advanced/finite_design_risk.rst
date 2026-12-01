@@ -2960,6 +2960,65 @@ simplex or product face with a deterministic interior design.
    unique. On product faces the matrix is a Kronecker product of the
    nonsingular factor matrices.
 
+.. prf:corollary:: Proper lattice conditioning after replication
+   :label: cor-finite-design-repeated-lattice-rank
+
+   For a simplex factor as in
+   :prf:ref:`prop-finite-design-interior-lattice`, let
+   :math:`u_\beta=\prod_i(\beta_i+1)` and let :math:`E` evaluate
+   degree-:math:`r` Bernstein functions at the interior
+   lattice points :math:`(\gamma+\mathbf 1)/D`.
+   The proper design matrix is
+
+   .. math::
+
+      A=\frac{D!}{r!D^k}
+        \operatorname{diag}(u)E\operatorname{diag}(u)^{-1}.
+
+   On a product face let :math:`Q` be the Kronecker product
+   of the factor designs. Let node :math:`j` be repeated
+   :math:`n_j\geq1` times. Write :math:`m=\min_j n_j`,
+   :math:`M=\max_j n_j` and :math:`q_j` for row :math:`j` of
+   :math:`Q`. The replicated design has the same singular
+   values as the square matrix
+   :math:`B=\operatorname{diag}(\sqrt{n_j})Q`. Its relative
+   smallest singular value satisfies both bounds
+
+   .. math::
+
+      \frac{\sigma_{\min}(B)}{\sigma_{\max}(B)}
+      \geq \frac{\sigma_{\min}(Q)}{\sigma_{\max}(Q)}
+             \sqrt{\frac{m}{M}},
+      \qquad
+      \frac{\sigma_{\min}(B)}{\sigma_{\max}(B)}
+      \geq \frac{\sigma_{\min}(Q)}{\sigma_{\max}(Q)}
+       \left(1+\frac{\sum_j(n_j-m)\|q_j\|_2^2}
+                        {m\sigma_{\max}(Q)^2}\right)^{-1/2}.
+
+.. prf:proof::
+
+   The degree-:math:`D` Bernstein function with index
+   :math:`\beta+\mathbf1` is its degree-:math:`r`
+   counterpart times
+   :math:`(D!/r!)\prod_i t_i/u_\beta`. Evaluating
+   :math:`\prod_i t_i=u_\gamma/D^k` gives the factor design.
+   Its Kronecker product has extreme singular values equal to
+   the corresponding products of factor singular values.
+
+   The Gram of the replicated design is
+   :math:`Q^\top\operatorname{diag}(n_j)Q=B^\top B`.
+   It lies between :math:`mQ^\top Q` and :math:`MQ^\top Q`
+   in positive-semidefinite order, giving the first bound.
+   The Gram also equals :math:`mQ^\top Q` plus the
+   positive-semidefinite matrix
+   :math:`\sum_j(n_j-m)q_j^\top q_j`. Its largest
+   eigenvalue is at most its trace. Adding that trace
+   to :math:`m\sigma_{\max}(Q)^2` bounds
+   :math:`\sigma_{\max}(B)^2` from above and yields the
+   second bound. Each :math:`\|q_j\|_2^2` is a product of
+   factor row norms squared, so the second bound can be
+   evaluated using the factor matrices and the repeat counts.
+
 .. prf:corollary:: Exact risk for repeated lattice nodes
    :label: cor-finite-design-lattice-replication
 
