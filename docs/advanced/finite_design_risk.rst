@@ -725,7 +725,7 @@ assignment.
 .. prf:proposition:: Finite count pooling with ordered floors and any group limit
    :label: prop-finite-design-ordered-count-dp
 
-   Let :math:`c_1\leq\cdots\leq c_d` be positive coefficients
+   Let :math:`c_1\leq\cdots\leq c_d` be nonnegative coefficients
    with positive integer floors :math:`p_1\leq\cdots\leq p_d`.
    For integer budget :math:`N\geq\sum_{i=1}^d p_i`, put
    :math:`B=N-\sum_i p_i` and let :math:`x_1<\cdots<x_R` list
@@ -786,6 +786,10 @@ assignment.
    recovers an optimal allocation. For rational coefficients,
    all finite state values and comparisons use rational
    arithmetic.
+
+The research function
+``tools.risk_research.ordered_finite_counts.minimum_ordered_count_allocation``
+implements the recurrence and reconstructs an exact optimal allocation.
 
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
