@@ -107,3 +107,13 @@ def test_dominated_endpoint_uses_the_single_profile_budget(rows):
     solve = minimum_shared_chart_box_counts
     assert solve(*args, 36 * n - 3, shared=0) == (12 * n, 12 * n, 12 * n)
     assert solve(*args, 36 * n - 4, shared=0) is None
+
+
+@pytest.mark.parametrize("n", [3, 10**35])
+def test_crossing_endpoints_use_both_constraints_and_mean_certificate(n):
+    solve = minimum_shared_chart_box_counts
+    costs = ((2, 0, 1), (0, 2, 1))
+    lower, upper = (Fraction(1, 4),) * 2, (Fraction(3, 4),) * 2
+    args = (costs, (1, 1, 1), lower, upper, Fraction(1, n))
+    assert solve(*args, 9 * n - 3, shared=0) == (3 * n, 3 * n, 3 * n)
+    assert solve(*args, 9 * n - 4, shared=0) is None

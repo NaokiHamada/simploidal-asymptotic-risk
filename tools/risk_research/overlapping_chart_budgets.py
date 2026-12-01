@@ -40,6 +40,16 @@ def _minimum_endpoint_counts(
         counts = list(floors)
         counts[first], counts[second] = selected
         return tuple(counts)
+    if len(profiles) == 2:
+        mean = tuple((a + b) / 2 for a, b in zip(before, after, strict=True))
+        witness = minimum_bounded_robust_counts((mean,), floors, (target,), allowance)
+        if witness is None:
+            return None
+        if all(
+            sum(cost / n for cost, n in zip(row, witness, strict=True)) <= target
+            for row in profiles
+        ):
+            return witness
     return minimum_bounded_robust_counts(
         profiles, floors, (target,) * len(profiles), allowance
     )

@@ -3790,9 +3790,9 @@ the assumptions of any one solver.
    use the combined coefficients :math:`\sum_j w_j c_{ji}` in
    the single-profile budget inverse.
 
-   If the intervals allow every distribution on a set of charts,
-   the robust target is equivalent to requiring that every allowed
-   chart meet the target. The maximum over the probability simplex
+   If the feasible weight set consists exactly of all distributions
+   supported on a set of charts, the robust target is equivalent to
+   requiring that every chart in that set meet the target. The maximum over the probability simplex
    is the largest of the chart risks because each point mass is
    admissible. With binding profiles that share only one fitted
    face, :prf:ref:`cor-finite-design-robust-shared-face-total-cap`
@@ -3811,6 +3811,9 @@ the assumptions of any one solver.
    An endpoint dominated coefficientwise by the other adds no
    constraint, so its budget can be computed from the dominating
    profile alone.
+   Otherwise, the mean endpoint profile gives a lower bound.
+   Its minimizing allocation certifies the robust budget if it
+   also meets both endpoint targets.
 
 
 Interior interpolation and replication
