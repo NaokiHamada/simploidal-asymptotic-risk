@@ -2673,6 +2673,355 @@ weight. The same worst distribution can therefore be used at
 every real row budget with common coefficients and floors.
 
 
+.. prf:corollary:: Interval-constrained weights for disjoint chart supports
+   :label: cor-finite-design-robust-box-disjoint-charts
+
+   Let the fitted faces of an evaluated chart :math:`j` form a
+   block :math:`S_j` with risk
+   :math:`g_j(n)=\sum_{i\in S_j}c_{ji}/n_i`, where the coefficients are
+   nonnegative and the sets :math:`S_j` are nonempty and pairwise disjoint.
+   Use integer floors :math:`p_i\geq1`, and put
+   :math:`P_j=\sum_{i\in S_j}p_i`. For :math:`k\geq0`, define
+
+   .. math::
+
+      q_j(k)=\min_{\substack{n_i\geq p_i,\,n_i\in\mathbb Z\\
+                            \sum_{i\in S_j}n_i=P_j+k}}
+                 \sum_{i\in S_j}\frac{c_{ji}}{n_i}.
+
+   Let the evaluation probabilities range over
+   :math:`\ell_j\leq w_j\leq u_j` and :math:`\sum_jw_j=1`,
+   under the feasibility assumptions of
+   :prf:ref:`prop-finite-design-robust-box-weights`. Set
+   :math:`C_j=u_j-\ell_j` and :math:`R=1-\sum_j\ell_j`. The
+   least total meeting a robust target within :math:`K` extra rows
+   is found by testing thresholds in
+
+   .. math::
+
+      \{0\}\cup\{q_j(k):C_j>0,\ 0\leq k\leq K,\ k\in\mathbb Z\}.
+
+   At a fixed threshold :math:`t`, start each block at :math:`k_j=0`
+   and repeatedly select the largest available decrease in
+   :math:`\ell_j q_j(k_j)+C_j(q_j(k_j)-t)_+`. Meet the target when
+   the sum of these terms plus :math:`Rt` is at most :math:`\tau`.
+   Use the feasible threshold requiring the fewest rows and
+   realize each block by its minimizing allocation. Faces outside
+   the blocks stay at their floors.
+
+   Fix the block totals. Because all admissible weights are nonnegative
+   and the blocks are disjoint, minimizing each chart's risk
+   simultaneously minimizes the entire vector of chart risks in
+   coordinate order. The proof of
+   :prf:ref:`prop-finite-design-robust-box-weights` applies to the new
+   scores :math:`q_j(k_j)`. It gives the threshold formula and
+   shows that an attaining threshold is in the displayed set.
+
+   Inside a block the unrestricted marginal optimizer takes a prefix
+   of nonincreasing gains, so :math:`q_j(k)` is nonincreasing with
+   nonnegative, nonincreasing successive decreases. For fixed
+   :math:`t`, the rescaling :math:`x\mapsto\ell_jx+C_j(x-t)_+` is
+   convex and nondecreasing. The midpoint inequality for :math:`q_j`
+   and these two properties give the midpoint inequality for the
+   transformed sequence. Its successive decreases are therefore
+   nonincreasing, and greedy allocation across blocks is exact at
+   every total. Every allocation it certifies obeys the robust target.
+   Conversely, a minimum feasible allocation supplies an attaining
+   threshold, where greedy allocation can use no more rows.
+
+If the bounds determine a single weight vector, multiply each
+chart's coefficients by its fixed weight and solve one ordinary
+target budget problem across the disjoint faces. If all lower bounds
+are zero and the upper bounds are zero or one, the adversary can
+concentrate its entire mass on any allowed chart. Each allowed
+chart must meet the target independently. The minimum total sums
+their local minima, the floors of excluded charts, and the floors
+of any fitting faces outside all chart blocks. Charts with
+zero upper weight always stay at their floors. If each retained chart
+has a single face with positive risk coefficient, this reduces to the
+point-budget problem from
+:prf:ref:`prop-finite-design-robust-box-weights`.
+
+A chart with zero risk at every count also stays at its floors.
+Its admissible mass still matters. Apply the same weight projection
+as for zero-risk points in the proposition, with each active
+chart's entire coefficient vector scaled by the maximum mass
+that can lie on the active charts. Before testing thresholds,
+one may evaluate each chart's risk with the whole allowance.
+Every feasible design gives each chart at most that many rows.
+The resulting scores give a componentwise lower bound, and
+their worst-case risk can rule out the allowance.
+
+A positive coefficient chart with maximum admissible weight
+:math:`\min(u_j,\ell_j+R)` must reach the target after weighting by
+that maximum, regardless of the other charts. Add the minimum
+required local totals to check the shared allowance. Starting
+each chart at a minimizing allocation for its mandatory subtotal
+preserves the subsequent optimal risks. Its consumed marginal
+decreases are a prefix of the sorted decreases up to ties, and
+can be extended by the usual largest-decrease rule.
+
+The stated support condition concerns the fitting faces contributing
+to each chart's risk. For example, distinct components of an assembled
+space with disjoint control sets satisfy it if one evaluation chart
+is chosen in each component.
+
+
+.. prf:corollary:: Limiting candidate thresholds by residual weight capacity
+   :label: cor-finite-design-robust-box-threshold-capacity
+
+   In the box-constrained chart problem, suppose
+   :math:`R=1-\sum_j\ell_j>0` and write
+   :math:`C_j=u_j-\ell_j`. Let :math:`h` be the smallest positive
+   integer for which the :math:`h` largest capacities sum to more
+   than :math:`\sum_j C_j-R`. For a design with at most :math:`K`
+   extra rows, write :math:`k_j` for the number of extra rows in a
+   chart. At most :math:`h-1` charts can have
+   :math:`k_j>\lfloor K/h\rfloor`. The other charts carry capacity
+   at least :math:`R`. Since the chart scores are nonincreasing in
+   their extra rows, a maximizing probability vector can use a
+   threshold at least
+
+   .. math::
+
+      \min_{j:C_j>0}q_j\bigl(\lfloor K/h\rfloor\bigr).
+
+   There are enough capacity units with risk at or above this
+   lower bound to distribute all residual weight. Filling those
+   units in descending risk order yields an attaining threshold
+   at the score of the last filled or partially filled chart.
+
+   For equal-coefficient point scores :math:`a/n_i` and floors
+   :math:`p_i`, this argument bounds the attaining threshold
+   count by :math:`\max_{i:C_i>0}p_i+\lfloor K/h\rfloor`.
+   Intersect this count bound with each interval
+   :math:`[p_i,p_i+K]` of a positive-capacity point. The union of
+   those integer intervals gives all count values the exact
+   search needs, with overlapping ranges listed only once.
+
+.. prf:corollary:: Balanced extras for identical disjoint charts
+   :label: cor-finite-design-symmetric-disjoint-chart-budgets
+
+   In :prf:ref:`cor-finite-design-robust-box-disjoint-charts`,
+   suppose the :math:`d` chart risk sequences coincide, with common
+   function :math:`q(k)`. This holds when the coefficients and floors
+   coincide up to permutation. Suppose the weight intervals are all
+   :math:`[\ell,u]` after tightening by the unit-sum constraint.
+   At total allowance :math:`K=dm+r` with
+   :math:`0\leq r<d`, the smallest worst-case risk is
+
+   .. math::
+
+      q(m+1)+[q(m)-q(m+1)]\min((d-r)u,\,1-r\ell).
+
+   Allocate :math:`m+1` extra rows to :math:`r` charts and
+   :math:`m` to the others. Since this risk is nonincreasing in
+   :math:`K`, bisection gives the first feasible extra-row total
+   within any given allowance. Each trial evaluates at most two local
+   marginal allocations.
+
+   If two charts have extra counts :math:`s<t-1`, replace them
+   by :math:`s+1,t-1`. At the new counts, a worst-case admissible
+   distribution can place at least as much weight on the first
+   chart as the second. Its score is at least as large, and the
+   equal intervals permit swapping their weights. The score
+   reduction on the first chart is at least the increase on the
+   second by discrete convexity. For this maximizing distribution
+   the transfer therefore cannot increase risk relative to the
+   old counts, and the old worst-case risk is at least its risk
+   under this same distribution. Repeating these transfers yields
+   the balanced counts. The maximum total weight on the
+   :math:`d-r` charts of score :math:`q(m)` is the minimum of
+   their summed upper bound and the mass left by the others'
+   lower bound, which gives the displayed formula.
+
+
+.. prf:corollary:: Discrete-convex row splits for two disjoint charts
+   :label: cor-finite-design-two-chart-convex-splits
+
+   In :prf:ref:`cor-finite-design-robust-box-disjoint-charts`,
+   suppose there are exactly two charts. The first weight ranges over
+   :math:`[a,b]=[\max(\ell_1,1-u_2),\min(u_1,1-\ell_2)]`.
+   At total extra rows :math:`K`, fix the first chart's extra
+   count :math:`x`. The worst risk is the larger of the two
+   endpoint values
+
+   .. math::
+
+      wq_1(x)+(1-w)q_2(K-x),\qquad w\in\{a,b\}.
+
+   Both sequences are discretely convex as nonnegative sums of
+   discretely convex local scores, including after reflecting the
+   second chart's count. Their maximum is also discretely convex
+   by the midpoint inequalities. Its first nonnegative successive
+   difference gives a minimizing split by bisection, including
+   a boundary minimum. Increasing :math:`K` cannot increase
+   the best risk, since an extra row can be given to either
+   chart. A second bisection therefore finds the minimum
+   feasible total within the allowance.
+
+   A fixed admissible distribution also supplies an integer lower
+   bound from its single-profile budget. If a minimizing allocation
+   for that distribution passes the worst-case box test, its total
+   is optimal for the entire box. The same certificate works for any
+   number of disjoint charts. One choice is to clip weights in
+   proportion to the continuous chart coefficients
+   :math:`(\sum_i\sqrt{c_{ji}})^2`. A positive rational
+   approximation of these coefficients can select the weights,
+   since the budget inverse and the final risk check use the
+   selected admissible rational profile exactly.
+
+
+.. prf:corollary:: Row splits between two classes of interchangeable charts
+   :label: cor-finite-design-two-chart-classes
+
+   Suppose the charts can be partitioned into two classes of sizes
+   :math:`d_1,d_2`, with a common risk sequence and common weight interval
+   within each class. Fix the total allowance :math:`K`. Within each class,
+   the pairwise transfers in
+   :prf:ref:`cor-finite-design-symmetric-disjoint-chart-budgets` apply
+   with every other chart held fixed. Thus at any split :math:`x,K-x`
+   of the allowance, balancing each class is optimal for that split.
+
+   Put :math:`L=\operatorname{lcm}(d_1,d_2)`. On each residue
+   :math:`x\bmod L`, the numbers of charts receiving the extra row
+   above their class quotient stay constant. Their balanced counts
+   are affine in the number of steps of size :math:`L`, with
+   steps :math:`L/d_1` and :math:`-L/d_2` in the respective classes.
+   Subsampling a discretely convex sequence at a fixed integer stride
+   preserves discrete convexity. For each admissible weight vector the
+   resulting weighted risk is therefore discretely convex on the
+   residue, as is the maximum over the box. Search each residue by
+   bisection and retain the best split. The optimal risk decreases
+   weakly with :math:`K`, so the minimum feasible allowance can be
+   found by searching up from an admissible fixed-profile lower bound.
+
+   This search is used when the two class sizes have a small least
+   common multiple. The case of two individual charts has :math:`L=1`
+   and agrees with :prf:ref:`cor-finite-design-two-chart-convex-splits`.
+
+
+.. prf:proposition:: Chart budget windows from a fixed evaluation profile
+   :label: prop-finite-design-chart-budget-windows
+
+   Let :math:`q_j(k)` be the minimum risk of chart :math:`j` with
+   :math:`k` extra rows above its fitting floors. For one admissible
+   weight vector :math:`w`, let :math:`b_j` be its optimal chart
+   subtotals at total :math:`B=\sum_j b_j`. Write
+   :math:`S=\sum_j w_j q_j(b_j)`. Let :math:`\lambda` be the largest next
+   weighted marginal decrease. The greedy characterization implies that
+   every selected marginal is at least :math:`\lambda` and every
+   unselected marginal is at most :math:`\lambda`. Consequently each
+   sequence
+
+   .. math::
+
+      E_j(k)=w_j[q_j(k)-q_j(b_j)]+\lambda(k-b_j)
+
+   is nonnegative, discretely convex, and minimized at :math:`b_j`.
+   A feasible robust design of total at most :math:`C` must satisfy
+
+   .. math::
+
+      \sum_j E_j(k_j)
+      \le \tau-S+\lambda(C-B)=:\Delta.
+
+   Indeed the weighted risk at that design is at most :math:`\tau`,
+   and its total does not exceed :math:`C`. A negative :math:`\Delta`
+   proves infeasibility. Otherwise bisection of :math:`E_j(k)\le\Delta`
+   bounds the possible subtotal of each chart.
+
+   The same supporting inequality gives weighted risk at least
+   :math:`\tau-\Delta`. If
+   :math:`(1-\alpha)w+\alpha e_j` is admissible for some
+   :math:`0<\alpha\le1`, its constraint implies
+
+   .. math::
+
+      q_j(k_j)\le \tau+\frac{1-\alpha}{\alpha}\Delta.
+
+   Inverting this chart target may further raise the necessary subtotal.
+   These bounds only use admissible rational profiles and do not depend
+   on the accuracy of an approximation used to select :math:`w`.
+   With binding floors, first invert the target separately on each chart.
+   The reciprocal of each chart's largest local rate
+   :math:`c_{ji}/n_{ji}^2` gives a floor-sensitive scale for clipping
+   the candidate weights. The resulting profile is tested with exact
+   integer counts and the worst-case risk.
+
+   To obtain a feasible upper budget, let :math:`Q` be the worst risk of
+   a tentative design with positive chart risks :math:`s_j`. When
+   :math:`0<\tau<Q`, independently attain chart risks at most
+   :math:`s_j\tau/Q`. The resulting design is feasible by monotonicity
+   and homogeneity of the maximum over weights. If it fits the row cap,
+   search for an improvement below its budget. Local score tables need
+   only cover the remaining subtotal intervals. The bounds can still
+   leave a wide search when the fixed evaluation profile is weak.
+   In that case merge the sorted local threshold sequences while
+   evaluating scores on demand. This keeps one threshold cursor per
+   chart and a bounded score cache. Using the smallest local risks
+   across the remaining intervals gives a lower bound on each hinge
+   objective. Above the smallest minimizer of that convex bound,
+   the bound is nondecreasing. Stop the sorted threshold search when
+   the bound exceeds the target. At target zero, finite counts are
+   feasible exactly when all charts that can receive positive
+   probability have zero risk.
+   At any threshold the separable hinge risks have decreasing
+   one-row gains. Binary searches in these sequences give the
+   number of gains above a pivot and the score of the entire
+   resulting prefix. The target selects the side of the pivot,
+   and equal gains can be counted together. This handles large
+   row increments without revisiting each row.
+
+
+.. prf:remark:: Floor-constrained continuous profiles as trial weights
+
+   For a fixed total and fixed evaluation weights, relaxing counts to
+   real values gives :math:`n_{ji}=\max(p_{ji},h\sqrt{w_j c_{ji}})`
+   with a common level :math:`h` chosen to match the budget when at
+   least one weighted coefficient is positive. This follows by equating
+   the marginal decreases on faces above their floors and keeping the
+   others at their floors. If all weighted coefficients are zero, the
+   weighted risk is zero for every feasible allocation.
+
+   The minimum weighted risk at that budget is concave in the weights
+   because it is an infimum of linear functions. Chart risks at a
+   minimizing continuous design give a supergradient. Thus the risk
+   difference of two charts is a directional supergradient for
+   moving weight between them, allowing an approximate line search
+   inside the weight box. A second search over the continuous budget
+   selects trial weights near the robust target. Project the trial
+   profile onto the exact rational weight intervals and the unit-sum
+   constraint. The fixed-profile integer inverse and the exact
+   worst-case risk test determine whether it certifies an optimum.
+
+
+.. prf:corollary:: Forced evaluation weights from chart risk ranges
+   :label: cor-finite-design-chart-score-order-weights
+
+   Suppose every risk under the row cap is between :math:`a_j` and
+   :math:`b_j` for chart :math:`j`. Write
+   :math:`d_j=u_j-\ell_j` and :math:`\rho=1-\sum_j\ell_j`.
+   The worst risk is unchanged, throughout this row cap, if the
+   following coordinates are fixed in the probability box.
+
+   * Fix :math:`w_j=\ell_j` when
+     :math:`\sum_{i:a_i>b_j} d_i\ge\rho`.
+   * Fix :math:`w_j=u_j` when
+     :math:`\sum_{i:b_i\ge a_j} d_i\le\rho`.
+
+   In the first case the charts that always have strictly greater risk
+   can absorb all of the residual mass. They appear ahead of
+   :math:`j` in every greedy fill. In the second case the residual mass
+   covers the capacities of every chart that can precede or tie
+   :math:`j`, including :math:`j` itself. Thus greedy maximizers
+   satisfy all of the fixings simultaneously, including under ties.
+   The smallest local risk with the entire remaining allowance gives
+   a valid :math:`a_j`. The risk at the current fitting floors gives
+   :math:`b_j`. Sorted endpoints and cumulative capacities suffice to
+   evaluate the tests without enumerating the possible chart orderings.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 

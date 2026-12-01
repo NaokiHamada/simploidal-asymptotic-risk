@@ -329,7 +329,7 @@ def test_proportional_weights_certify_unequal_point_costs_without_enumeration(
         raise AssertionError("The proportional profile gives the exact total.")
 
     monkeypatch.setattr(
-        robust_box_weights, "_minimum_threshold_budget", unexpected_thresholds
+        robust_box_weights, "_minimum_score_budget", unexpected_thresholds
     )
     args = (
         [1, 2, 3],
@@ -356,7 +356,7 @@ def test_box_optimizes_tied_floor_water_level_rows(monkeypatch):
         raise AssertionError("The floor-constrained uniform optimum is attained.")
 
     monkeypatch.setattr(
-        robust_box_weights, "_minimum_threshold_budget", unexpected_thresholds
+        robust_box_weights, "_minimum_score_budget", unexpected_thresholds
     )
     assert minimum_box_weight_counts(
         [1, 1, 1],
@@ -379,7 +379,7 @@ def test_contained_symmetric_box_certifies_a_heterogeneous_cap(monkeypatch):
         raise AssertionError("The symmetric sub-box gives the exact total.")
 
     monkeypatch.setattr(
-        robust_box_weights, "_minimum_threshold_budget", unexpected_thresholds
+        robust_box_weights, "_minimum_score_budget", unexpected_thresholds
     )
     assert (
         minimum_box_weight_counts([1] * 3, [1] * 3, [0] * 3, caps, target, 3 * n - 2)

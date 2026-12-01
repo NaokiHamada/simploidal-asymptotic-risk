@@ -1,0 +1,1035 @@
+"""Exact robust row budgets for disjoint charts with interval weight bounds."""
+
+from bisect import bisect_left, bisect_right
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from fractions import Fraction
+from functools import cache, lru_cache
+from heapq import heapify, heapreplace, merge
+from itertools import accumulate, groupby, pairwise
+from math import ceil, isqrt, lcm
+
+from tools.risk_research.chart_floor_relaxation import relaxed_floor_chart_weights
+from tools.risk_research.finite_marginals import minimum_marginal_allocation
+from tools.risk_research.robust_box_continuous import continuous_box_saddle_weights
+from tools.risk_research.robust_box_weights import (
+    _allowance_limits,
+    _box_risk,
+    _minimum_fixed_cost_counts,
+    _minimum_score_budget,
+    _rational,
+    _tighten_box_weights,
+    minimum_box_weight_counts,
+)
+from tools.risk_research.target_risk_budget import _first_true
+
+_CHART_SCORE_TABLE_LIMIT = 50_000
+
+
+def _effective_chart_scale(costs: Sequence[Fraction], precision: int) -> Fraction:
+    reference = max(costs)
+    roots = []
+    unit = 1 << precision
+    for cost in costs:
+        normalized = cost / reference
+        numerator, denominator = (
+            isqrt(normalized.numerator),
+            isqrt(normalized.denominator),
+        )
+        if (
+            numerator**2 == normalized.numerator
+            and denominator**2 == normalized.denominator
+        ):
+            root = Fraction(numerator, denominator)
+        else:
+            root = Fraction(
+                isqrt(normalized.numerator * unit**2 // normalized.denominator), unit
+            )
+        roots.append(root)
+    return reference * sum(roots, Fraction(0)) ** 2
+
+
+def _maximizing_chart_weights(
+    scores: Sequence[Fraction],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+) -> tuple[Fraction, ...]:
+    weights = list(lower)
+    for i in sorted(range(len(scores)), key=scores.__getitem__, reverse=True):
+        if not remaining:
+            break
+        added = min(remaining, capacities[i])
+        weights[i] += added
+        remaining -= added
+    return tuple(weights)
+
+
+def _floor_sensitive_chart_weights(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    goal: Fraction,
+    allowance: int,
+) -> tuple[Fraction, ...] | None:
+    scales = []
+    for costs, minima in zip(groups, floors, strict=True):
+        counts = _minimum_fixed_cost_counts(costs, minima, goal, allowance)
+        if counts is None:
+            return None
+        next_rate = max(
+            cost / count**2 for cost, count in zip(costs, counts, strict=True)
+        )
+        scales.append(1 / next_rate)
+    return continuous_box_saddle_weights(scales, lower, upper)
+
+
+def _chart_risk(costs: Sequence[Fraction], counts: Sequence[int]) -> Fraction:
+    return sum(
+        (cost / count for cost, count in zip(costs, counts, strict=True)), Fraction(0)
+    )
+
+
+def _chart_risk_prefix(
+    costs: Sequence[Fraction], floors: Sequence[int], allowance: int
+) -> list[Fraction]:
+    counts = list(floors)
+    risk = _chart_risk(costs, floors)
+    scores = [risk]
+    gains = [
+        (-cost / (floor * (floor + 1)), i)
+        for i, (cost, floor) in enumerate(zip(costs, floors, strict=True))
+    ]
+    heapify(gains)
+    for _ in range(allowance):
+        decrease, i = gains[0]
+        risk += decrease
+        scores.append(risk)
+        counts[i] += 1
+        heapreplace(gains, (-costs[i] / (counts[i] * (counts[i] + 1)), i))
+    return scores
+
+
+def _fixed_chart_weights(
+    lower: tuple[Fraction, ...],
+    upper: tuple[Fraction, ...],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+) -> tuple[Fraction, ...] | None:
+    if not remaining:
+        return lower
+    if sum(capacities) == remaining:
+        return upper
+    variable = [i for i, capacity in enumerate(capacities) if capacity]
+    if len(variable) != 1:
+        return None
+    i = variable[0]
+    return (*lower[:i], lower[i] + remaining, *lower[i + 1 :])
+
+
+def _minimum_fixed_chart_counts(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    weights: Sequence[Fraction],
+    target: Fraction,
+    allowance: int,
+) -> tuple[tuple[int, ...], ...] | None:
+    costs = [
+        weight * c for weight, group in zip(weights, groups, strict=True) for c in group
+    ]
+    result = _minimum_fixed_cost_counts(
+        costs,
+        [floor for group in floors for floor in group],
+        target,
+        allowance,
+    )
+    if result is None:
+        return None
+    ends = list(accumulate(map(len, floors), initial=0))
+    return tuple(result[i:j] for i, j in pairwise(ends))
+
+
+def _minimum_independent_chart_counts(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    active: Sequence[Fraction],
+    target: Fraction,
+    allowance: int,
+) -> tuple[tuple[int, ...], ...] | None:
+    result = []
+    for group, minima, cap in zip(groups, floors, active, strict=True):
+        counts = tuple(minima)
+        if cap:
+            local = _minimum_fixed_cost_counts(group, minima, target / cap, allowance)
+            if local is None:
+                return None
+            counts = local
+            allowance -= sum(counts) - sum(minima)
+        result.append(counts)
+    return tuple(result)
+
+
+def _minimum_symmetric_chart_increments(
+    costs: Sequence[Fraction],
+    floors: Sequence[int],
+    size: int,
+    lower: Fraction,
+    upper: Fraction,
+    goal: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    floor_total = sum(floors)
+
+    def score(extra: int) -> Fraction:
+        counts = minimum_marginal_allocation(costs, floors, floor_total + extra)
+        return sum(
+            (cost / count for cost, count in zip(costs, counts, strict=True)),
+            Fraction(0),
+        )
+
+    def meets(extra: int) -> bool:
+        base, raised = divmod(extra, size)
+        high = score(base)
+        if not raised:
+            return high <= goal
+        low = score(base + 1)
+        mass = min((size - raised) * upper, 1 - raised * lower)
+        return low + mass * (high - low) <= goal
+
+    if not meets(allowance):
+        return None
+    base, raised = divmod(_first_true(0, allowance, meets), size)
+    return (base + 1,) * raised + (base,) * (size - raised)
+
+
+def _two_chart_classes(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+) -> tuple[list[int], list[int]] | None:
+    classes: dict[
+        tuple[Fraction, Fraction, tuple[tuple[Fraction, int], ...]], list[int]
+    ] = {}
+    for i, (costs, minima, lo, hi) in enumerate(
+        zip(groups, floors, lower, upper, strict=True)
+    ):
+        key = (lo, hi, tuple(sorted(zip(costs, minima, strict=True))))
+        classes.setdefault(key, []).append(i)
+        if len(classes) > 2:
+            return None
+    if len(classes) != 2:
+        return None
+    first, second = classes.values()
+    return (first, second) if lcm(len(first), len(second)) <= 64 else None
+
+
+def _minimum_two_class_increments(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    goal: Fraction,
+    allowance: int,
+    minimum_total: int,
+    classes: tuple[list[int], list[int]],
+) -> tuple[int, ...] | None:
+    first, second = classes
+    stride = lcm(len(first), len(second))
+    capacities = [b - a for a, b in zip(lower, upper, strict=True)]
+    remaining = 1 - sum(lower, Fraction(0))
+    totals = [sum(group) for group in floors]
+
+    @cache
+    def score(chart: int, extra: int) -> Fraction:
+        rows = minimum_marginal_allocation(
+            groups[chart], floors[chart], totals[chart] + extra
+        )
+        return _chart_risk(groups[chart], rows)
+
+    def split_counts(total: int, split: int) -> tuple[int, ...]:
+        counts = [0] * len(groups)
+        for indices, extra in ((first, split), (second, total - split)):
+            each, raised = divmod(extra, len(indices))
+            for position, chart in enumerate(indices):
+                counts[chart] = each + (position < raised)
+        return tuple(counts)
+
+    @cache
+    def best_split(total: int) -> tuple[Fraction, int]:
+        def risk(split: int) -> Fraction:
+            increments = split_counts(total, split)
+            ordered = [Fraction(0)] * len(groups)
+            for indices in classes:
+                for chart in indices:
+                    ordered[chart] = score(indices[0], increments[chart])
+            return _box_risk(ordered, lower, capacities, remaining)
+
+        # Fixing residues keeps the number of raised charts constant in each
+        # class. Every admissible weighted sum is then discretely convex in
+        # the split, and so is its maximum over the weight box.
+        best = None
+        for residue in range(min(stride, total + 1)):
+            last = (total - residue) // stride
+
+            def increasing(i: int, residue: int = residue) -> bool:
+                return risk(residue + (i + 1) * stride) >= risk(residue + i * stride)
+
+            index = _first_true(0, last, increasing)
+            split = residue + index * stride
+            value = (risk(split), split)
+            if best is None or value < best:
+                best = value
+        assert best is not None
+        return best
+
+    first_total = last_total = minimum_total
+    step = 1
+    while best_split(last_total)[0] > goal:
+        if last_total == allowance:
+            return None
+        first_total, last_total = last_total + 1, min(allowance, last_total + step)
+        step *= 2
+    total = _first_true(first_total, last_total, lambda k: best_split(k)[0] <= goal)
+    return split_counts(total, best_split(total)[1])
+
+
+def _optimistic_threshold_floor(
+    smallest_scores: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+) -> Fraction:
+    for i in sorted(
+        range(len(smallest_scores)), key=smallest_scores.__getitem__, reverse=True
+    ):
+        remaining -= capacities[i]
+        if remaining <= 0:
+            return smallest_scores[i]
+    raise AssertionError("Residual capacities must cover their remaining mass.")
+
+
+def _optimistic_threshold_risk(
+    smallest: Sequence[Fraction],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    threshold: Fraction,
+) -> Fraction:
+    return remaining * threshold + sum(
+        (
+            a * risk + cap * max(Fraction(0), risk - threshold)
+            for a, cap, risk in zip(lower, capacities, smallest, strict=True)
+        ),
+        Fraction(0),
+    )
+
+
+def _minimum_chart_threshold_by_prefixes(
+    score: Callable[[int, int], Fraction],
+    widths: Sequence[int],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    threshold: Fraction,
+    target: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    @lru_cache(maxsize=512)
+    def cost(chart: int, extra: int) -> Fraction:
+        risk = score(chart, extra)
+        return lower[chart] * risk + capacities[chart] * max(
+            Fraction(0), risk - threshold
+        )
+
+    def risk(counts: Sequence[int]) -> Fraction:
+        return remaining * threshold + sum(
+            (cost(i, count) for i, count in enumerate(counts)), Fraction(0)
+        )
+
+    def gain(chart: int, extra: int) -> Fraction:
+        return cost(chart, extra) - cost(chart, extra + 1)
+
+    def prefix(chart: int, lo: int, hi: int, pivot: Fraction, tied: bool) -> int:
+        def outside(extra: int) -> bool:
+            value = gain(chart, extra)
+            return value < pivot if tied else value <= pivot
+
+        return _first_true(lo, hi, outside)
+
+    size = len(widths)
+    left, right = [0] * size, [min(allowance, width) for width in widths]
+    if risk(left) <= target:
+        return tuple(left)
+    best = None
+    while True:
+        i = max(range(size), key=lambda j: right[j] - left[j])
+        if left[i] == right[i]:
+            return best
+        pivot = gain(i, (left[i] + right[i]) // 2)
+
+        higher = [prefix(j, left[j], right[j], pivot, False) for j in range(size)]
+        higher_risk = risk(higher)
+        if higher_risk <= target:
+            if sum(higher) <= allowance:
+                best = tuple(higher)
+            right = higher
+            continue
+        tied_counts = [prefix(j, left[j], right[j], pivot, True) for j in range(size)]
+        if risk(tied_counts) > target:
+            if sum(tied_counts) >= allowance:
+                return best
+            left = tied_counts
+            continue
+        needed = ceil((higher_risk - target) / pivot)
+        if sum(higher) + needed > allowance:
+            return best
+        for j, count in enumerate(tied_counts):
+            added = min(needed, count - higher[j])
+            higher[j] += added
+            needed -= added
+        return tuple(higher)
+
+
+def _search_chart_thresholds(
+    score: Callable[[int, int], Fraction],
+    widths: Sequence[int],
+    thresholds: Iterable[Fraction],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    target: Fraction,
+    allowance: int,
+    *,
+    minimum_total: int = 0,
+) -> tuple[int, ...] | None:
+    smallest = [score(i, width) for i, width in enumerate(widths)]
+    first = _optimistic_threshold_floor(smallest, capacities, remaining)
+    last = target / remaining
+    def attainable_thresholds() -> Iterator[Fraction]:
+        for threshold in thresholds:
+            if threshold < first:
+                continue
+            # The optimistic hinge risk is nondecreasing from its smallest minimizer.
+            if threshold > last or _optimistic_threshold_risk(
+                smallest, lower, capacities, remaining, threshold
+            ) > target:
+                break
+            yield threshold
+
+    admissible = attainable_thresholds()
+    if allowance < 128 and not minimum_total:
+        return _minimum_score_budget(
+            score,
+            (0,) * len(widths),
+            admissible,
+            lower,
+            capacities,
+            remaining,
+            target,
+            allowance,
+        )
+    best = None
+    for threshold in admissible:
+        counts = _minimum_chart_threshold_by_prefixes(
+            score, widths, lower, capacities, remaining, threshold, target, allowance
+        )
+        if counts is not None:
+            best = counts
+            allowance = sum(counts) - 1
+            if allowance < minimum_total:
+                return best
+    return best
+
+
+def _minimum_streamed_chart_thresholds(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    widths: Sequence[int],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    target: Fraction,
+    allowance: int,
+    *,
+    minimum_total: int = 0,
+) -> tuple[int, ...] | None:
+    totals = [sum(plan) for plan in floors]
+
+    @lru_cache(maxsize=128)
+    def local_score(chart: int, extra: int) -> Fraction:
+        plan = minimum_marginal_allocation(
+            groups[chart], floors[chart], totals[chart] + extra
+        )
+        return _chart_risk(groups[chart], plan)
+
+    def score(chart: int, extra: int) -> Fraction:
+        return local_score(chart, min(extra, widths[chart]))
+
+    smallest = [local_score(j, n) for j, n in enumerate(widths)]
+    first_threshold = _optimistic_threshold_floor(smallest, capacities, remaining)
+    last_threshold = target / remaining
+    if _optimistic_threshold_risk(
+        smallest, lower, capacities, remaining, first_threshold
+    ) > target:
+        return None
+
+    def chart_thresholds(chart: int) -> Iterator[Fraction]:
+        width = widths[chart]
+        first_count = _first_true(
+            0, width + 1, lambda k: local_score(chart, k) <= last_threshold
+        )
+        last_count = (
+            _first_true(
+                first_count,
+                width + 1,
+                lambda k: local_score(chart, k) < first_threshold,
+            )
+            - 1
+        )
+        return (local_score(chart, k) for k in range(last_count, first_count - 1, -1))
+
+    merged = merge(*(chart_thresholds(j) for j, cap in enumerate(capacities) if cap))
+    thresholds = (value for value, _ in groupby(merged))
+    return _search_chart_thresholds(
+        score,
+        widths,
+        thresholds,
+        lower,
+        capacities,
+        remaining,
+        target,
+        allowance,
+        minimum_total=minimum_total,
+    )
+
+
+def _minimum_at_chart_thresholds(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    widths: Sequence[int],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    target: Fraction,
+    allowance: int,
+    *,
+    minimum_total: int = 0,
+) -> tuple[int, ...] | None:
+    if minimum_total > allowance:
+        return None
+    widths = [min(width, allowance) for width in widths]
+    if sum(widths) + len(widths) > _CHART_SCORE_TABLE_LIMIT:
+        return _minimum_streamed_chart_thresholds(
+            groups,
+            floors,
+            widths,
+            lower,
+            capacities,
+            remaining,
+            target,
+            allowance,
+            minimum_total=minimum_total,
+        )
+    rows = [
+        _chart_risk_prefix(group, minima, width)
+        for group, minima, width in zip(groups, floors, widths, strict=True)
+    ]
+    thresholds = {Fraction(0)}
+    thresholds.update(
+        value for row, cap in zip(rows, capacities, strict=True) if cap for value in row
+    )
+
+    def score(j: int, extra: int) -> Fraction:
+        # A frozen tail adds no risk improvement once the last admissible count is reached.
+        return rows[j][min(extra, len(rows[j]) - 1)]
+
+    return _search_chart_thresholds(
+        score,
+        widths,
+        sorted(thresholds),
+        lower,
+        capacities,
+        remaining,
+        target,
+        allowance,
+        minimum_total=minimum_total,
+    )
+
+
+def _chart_marginal_interval(
+    costs: Sequence[Fraction],
+    floors: Sequence[int],
+    weight: Fraction,
+    reference: Sequence[int],
+    allowance: int,
+    price: Fraction,
+    slack: Fraction,
+) -> tuple[int, int]:
+    base = sum(floors)
+    center = sum(reference) - base
+    attained = _chart_risk(costs, reference)
+
+    def allowed(extra: int) -> bool:
+        design = minimum_marginal_allocation(costs, floors, base + extra)
+        residual = weight * (_chart_risk(costs, design) - attained) + price * (
+            extra - center
+        )
+        return residual <= slack
+
+    first = _first_true(0, center, allowed)
+    last = (
+        allowance
+        if allowed(allowance)
+        else _first_true(center, allowance, lambda n: not allowed(n)) - 1
+    )
+    return first, last
+
+
+def _chart_tilt_masses(
+    weights: Sequence[Fraction], lower: Sequence[Fraction], upper: Sequence[Fraction]
+) -> list[Fraction]:
+    masses = []
+    for chart, (weight, cap) in enumerate(zip(weights, upper, strict=True)):
+        if weight == 1:
+            masses.append(Fraction(1))
+            continue
+        maximum = (cap - weight) / (1 - weight)
+        for i, (mass, floor) in enumerate(zip(weights, lower, strict=True)):
+            if i != chart and mass:
+                maximum = min(maximum, (mass - floor) / mass)
+        masses.append(maximum)
+    return masses
+
+
+def _chart_marginal_windows(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    weights: Sequence[Fraction],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    witness: Sequence[Sequence[int]],
+    target: Fraction,
+    allowance: int,
+) -> tuple[list[int], list[int]] | None:
+    # Reoptimize the fixed profile at its certified minimum total. Its next
+    # weighted marginal is a common supporting row price for all charts.
+    weighted = [
+        w * cost for w, group in zip(weights, groups, strict=True) for cost in group
+    ]
+    minima = [n for group in floors for n in group]
+    total = sum(map(sum, witness))
+    rows = minimum_marginal_allocation(weighted, minima, total)
+    price = max(cost / (n * (n + 1)) for cost, n in zip(weighted, rows, strict=True))
+    score = _chart_risk(weighted, rows)
+    slack = target - score + price * (allowance - total + sum(minima))
+    if slack < 0:
+        return None
+
+    ends = list(accumulate(map(len, floors), initial=0))
+    intervals = [
+        _chart_marginal_interval(
+            group, local, weight, rows[a:b], allowance, price, slack
+        )
+        for group, local, weight, (a, b) in zip(
+            groups, floors, weights, pairwise(ends), strict=True
+        )
+    ]
+    first, last = map(list, zip(*intervals, strict=True))
+    # Tilting toward a chart gives a separate upper bound on its score.
+    # For interior weights this can force nearly all of the local rows.
+    for i, tilt in enumerate(_chart_tilt_masses(weights, lower, upper)):
+        if not tilt:
+            continue
+        cap = target + slack * (1 / tilt - 1)
+        local = _minimum_fixed_cost_counts(groups[i], floors[i], cap, last[i])
+        if local is None:
+            return None
+        first[i] = max(first[i], sum(local) - sum(floors[i]))
+    return first, last
+
+
+def _optimistic_chart_risks(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    allowance: int,
+) -> list[Fraction]:
+    return [
+        _chart_risk(
+            group, minimum_marginal_allocation(group, minima, sum(minima) + allowance)
+        )
+        for group, minima in zip(groups, floors, strict=True)
+    ]
+
+
+def _restrict_chart_box_by_risk_ranges(
+    least_scores: Sequence[Fraction],
+    greatest_scores: Sequence[Fraction],
+    lower: tuple[Fraction, ...],
+    upper: tuple[Fraction, ...],
+) -> tuple[tuple[Fraction, ...], tuple[Fraction, ...]]:
+    capacities = [b - a for a, b in zip(lower, upper, strict=True)]
+    remaining = 1 - sum(lower, Fraction(0))
+
+    def score_mass(
+        scores: Sequence[Fraction],
+    ) -> tuple[tuple[Fraction, ...], list[Fraction]]:
+        values, masses = zip(*sorted(zip(scores, capacities, strict=True)), strict=True)
+        return values, list(accumulate(masses, initial=Fraction(0)))
+
+    least_values, least_mass = score_mass(least_scores)
+    greatest_values, greatest_mass = score_mass(greatest_scores)
+    lo, hi = list(lower), list(upper)
+    for i, (a, b) in enumerate(zip(least_scores, greatest_scores, strict=True)):
+        # Charts guaranteed strictly better than this one absorb all the residual mass.
+        better = least_mass[-1] - least_mass[bisect_right(least_values, b)]
+        if better >= remaining:
+            hi[i] = lo[i]
+            continue
+        # There is enough residual mass even if every possible predecessor fills first.
+        possible = greatest_mass[-1] - greatest_mass[bisect_left(greatest_values, a)]
+        if possible <= remaining:
+            lo[i] = hi[i]
+    return _tighten_box_weights(tuple(lo), tuple(hi))
+
+
+def minimum_box_chart_counts(
+    coefficients: Sequence[Sequence[Fraction | int]],
+    floors: Sequence[Sequence[int]],
+    lower: Sequence[Fraction | int],
+    upper: Sequence[Fraction | int],
+    target: Fraction | int,
+    allowance: int,
+) -> tuple[tuple[int, ...], ...] | None:
+    """Minimize total rows for disjoint fitting supports with interval chart weights."""
+    if not floors or not (len(floors) == len(coefficients) == len(lower) == len(upper)):
+        raise ValueError(
+            "Provide one floor, coefficient, and bound sequence per chart."
+        )
+    if type(allowance) is not int or allowance < 0:
+        raise ValueError("The allowance must be a nonnegative integer.")
+    if any(
+        not group or any(type(floor) is not int or floor < 1 for floor in group)
+        for group in floors
+    ):
+        raise ValueError("Each chart must have positive integer floors.")
+    groups = [tuple(map(_rational, values)) for values in coefficients]
+    if any(
+        len(values) != len(group) or any(cost < 0 for cost in values)
+        for values, group in zip(groups, floors, strict=True)
+    ):
+        raise ValueError(
+            "Each chart must have nonnegative coefficients matching its floors."
+        )
+    lo, hi = tuple(map(_rational, lower)), tuple(map(_rational, upper))
+    if any(not 0 <= a <= b <= 1 for a, b in zip(lo, hi, strict=True)) or not sum(
+        lo
+    ) <= 1 <= sum(hi):
+        raise ValueError("Weight bounds must admit a probability vector.")
+    goal = _rational(target)
+    if goal < 0:
+        raise ValueError("The target must be nonnegative.")
+
+    lo, hi = _tighten_box_weights(lo, hi)
+    capacities = [b - a for a, b in zip(lo, hi, strict=True)]
+    remaining = 1 - sum(lo, Fraction(0))
+    floor_risks = [
+        _chart_risk(group, minima) for group, minima in zip(groups, floors, strict=True)
+    ]
+    if _box_risk(floor_risks, lo, capacities, remaining) <= goal:
+        return tuple(map(tuple, floors))
+    if not goal or not allowance:
+        return None
+    positions = [
+        [j for j, cost in enumerate(group) if cost] if cap else []
+        for group, cap in zip(groups, hi, strict=True)
+    ]
+    if any(
+        len(keep) != len(group) for keep, group in zip(positions, groups, strict=True)
+    ):
+        active = [i for i, keep in enumerate(positions) if keep]
+        mass = min(sum(hi[i] for i in active), remaining + sum(lo[i] for i in active))
+        kept = minimum_box_chart_counts(
+            [tuple(groups[i][j] * mass for j in positions[i]) for i in active],
+            [tuple(floors[i][j] for j in positions[i]) for i in active],
+            [lo[i] / mass for i in active],
+            [min(Fraction(1), hi[i] / mass) for i in active],
+            goal,
+            allowance,
+        )
+        if kept is None:
+            return None
+        restored = list(map(list, floors))
+        for i, local in zip(active, kept, strict=True):
+            for j, count in zip(positions[i], local, strict=True):
+                restored[i][j] = count
+        return tuple(map(tuple, restored))
+    if all(len(group) == 1 for group in groups):
+        point_counts = minimum_box_weight_counts(
+            [group[0] for group in groups],
+            [floor[0] for floor in floors],
+            lo,
+            hi,
+            goal,
+            allowance,
+        )
+        return (
+            tuple((count,) for count in point_counts)
+            if point_counts is not None
+            else None
+        )
+    weights = _fixed_chart_weights(lo, hi, capacities, remaining)
+    if weights is not None:
+        return _minimum_fixed_chart_counts(groups, floors, weights, goal, allowance)
+    if remaining == 1 and all(cap in (0, 1) for cap in hi):
+        return _minimum_independent_chart_counts(groups, floors, hi, goal, allowance)
+    # A common count at least max_j sum_i c_ji / target attains the target.
+    uniform_count = ceil(max(map(sum, groups)) / goal)
+    allowance = min(
+        allowance,
+        sum(max(0, uniform_count - floor) for group in floors for floor in group),
+    )
+
+    def realize(increments: Sequence[int]) -> tuple[tuple[int, ...], ...]:
+        return tuple(
+            minimum_marginal_allocation(group, minima, sum(minima) + extra)
+            for group, minima, extra in zip(groups, floors, increments, strict=True)
+        )
+
+    if lo.count(lo[0]) == hi.count(hi[0]) == len(groups):
+        template = sorted(zip(groups[0], floors[0], strict=True))
+        if all(
+            sorted(zip(costs, minima, strict=True)) == template
+            for costs, minima in zip(groups, floors, strict=True)
+        ):
+            increments = _minimum_symmetric_chart_increments(
+                groups[0], floors[0], len(groups), lo[0], hi[0], goal, allowance
+            )
+            if increments is None:
+                return None
+            return realize(increments)
+    optimistic = _optimistic_chart_risks(groups, floors, allowance)
+    if _box_risk(optimistic, lo, capacities, remaining) > goal:
+        return None
+    max_weights = [
+        min(hi_i, lo_i + remaining) for lo_i, hi_i in zip(lo, hi, strict=True)
+    ]
+    mandatory = _minimum_independent_chart_counts(
+        groups, floors, max_weights, goal, allowance
+    )
+    if mandatory is None:
+        return None
+    mandatory_risks = [
+        _chart_risk(group, local)
+        for group, local in zip(groups, mandatory, strict=True)
+    ]
+    if _box_risk(mandatory_risks, lo, capacities, remaining) <= goal:
+        return mandatory
+    forced = sum(map(sum, mandatory)) - sum(map(sum, floors))
+    allowance -= forced
+    if not allowance:
+        return None
+    if forced:
+        optimistic = _optimistic_chart_risks(groups, mandatory, allowance)
+        if _box_risk(optimistic, lo, capacities, remaining) > goal:
+            return None
+    original_classes = _two_chart_classes(groups, floors, lo, hi)
+    floors = mandatory
+    uniform = Fraction(1, len(groups))
+    fill = remaining / sum(capacities)
+    witness_weights = (
+        (uniform,) * len(groups)
+        if all(a <= uniform <= b for a, b in zip(lo, hi, strict=True))
+        else tuple(a + fill * cap for a, cap in zip(lo, capacities, strict=True))
+    )
+    precision = max(64, allowance.bit_length() + 16)
+    scaled_weights = continuous_box_saddle_weights(
+        [_effective_chart_scale(group, precision) for group in groups], lo, hi
+    )
+    minimum_total = 0
+    reference: (
+        tuple[Sequence[Fraction], tuple[tuple[int, ...], ...], list[Fraction], Fraction]
+        | None
+    ) = None
+    for weights in dict.fromkeys((scaled_weights, witness_weights)):
+        witness = _minimum_fixed_chart_counts(groups, floors, weights, goal, allowance)
+        if witness is None:
+            return None
+        minimum_total = max(
+            minimum_total, sum(map(sum, witness)) - sum(map(sum, floors))
+        )
+        witness_risks = [
+            _chart_risk(group, local)
+            for group, local in zip(groups, witness, strict=True)
+        ]
+        robust_risk = _box_risk(witness_risks, lo, capacities, remaining)
+        if robust_risk <= goal:
+            return witness
+        if reference is None:
+            reference = weights, witness, witness_risks, robust_risk
+    # Tied last marginals can change the face counts without changing later scores.
+    classes = original_classes or _two_chart_classes(groups, floors, lo, hi)
+    if classes is not None:
+        split = _minimum_two_class_increments(
+            groups, floors, lo, hi, goal, allowance, minimum_total, classes
+        )
+        return realize(split) if split is not None else None
+    template = sorted(zip(groups[0], floors[0], strict=True))
+    if lo.count(lo[0]) == hi.count(hi[0]) == len(groups) and all(
+        sorted(zip(costs, minima, strict=True)) == template
+        for costs, minima in zip(groups, floors, strict=True)
+    ):
+        increments = _minimum_symmetric_chart_increments(
+            groups[0], floors[0], len(groups), lo[0], hi[0], goal, allowance
+        )
+        return realize(increments) if increments is not None else None
+    if allowance > 512:
+        assert reference is not None
+        selected_weights, witness, risks, robust_risk = reference
+        worst_weights = _maximizing_chart_weights(risks, lo, capacities, remaining)
+        floor_weights = _floor_sensitive_chart_weights(
+            groups, floors, lo, hi, goal, allowance
+        )
+        for trial in dict.fromkeys((worst_weights, floor_weights)):
+            if trial is None or trial in (scaled_weights, witness_weights):
+                continue
+            focused = _minimum_fixed_chart_counts(
+                groups, floors, trial, goal, allowance
+            )
+            if focused is None:
+                return None
+            focused_risks = [
+                _chart_risk(group, local)
+                for group, local in zip(groups, focused, strict=True)
+            ]
+            focused_risk = _box_risk(focused_risks, lo, capacities, remaining)
+            if focused_risk <= goal:
+                return focused
+            minimum_total = max(
+                minimum_total, sum(map(sum, focused)) - sum(map(sum, floors))
+            )
+            if focused_risk < robust_risk:
+                selected_weights, witness, risks, robust_risk = (
+                    trial,
+                    focused,
+                    focused_risks,
+                    focused_risk,
+                )
+        # Scaling the individual chart targets by one common factor scales
+        # their worst weighted sum by the same factor.
+        incumbent = _minimum_independent_chart_counts(
+            groups, floors, [robust_risk / risk for risk in risks], goal, allowance
+        )
+        if incumbent is not None:
+            allowance = sum(map(sum, incumbent)) - sum(map(sum, floors)) - 1
+        if allowance < minimum_total:
+            return incumbent
+        reference_floors = sum(map(sum, floors))
+        relaxed = relaxed_floor_chart_weights(
+            groups,
+            floors,
+            lo,
+            hi,
+            selected_weights,
+            goal,
+            reference_floors + minimum_total,
+            reference_floors + allowance,
+        )
+        if relaxed is not None:
+            estimate = _minimum_fixed_chart_counts(
+                groups, floors, relaxed, goal, allowance
+            )
+            if estimate is None:
+                return incumbent
+            minimum_total = max(
+                minimum_total, sum(map(sum, estimate)) - reference_floors
+            )
+            scores = [
+                _chart_risk(group, row)
+                for group, row in zip(groups, estimate, strict=True)
+            ]
+            estimate_risk = _box_risk(scores, lo, capacities, remaining)
+            if estimate_risk <= goal:
+                return estimate
+            if estimate_risk < robust_risk:
+                selected_weights, witness, risks, robust_risk = (
+                    relaxed,
+                    estimate,
+                    scores,
+                    estimate_risk,
+                )
+                improved = _minimum_independent_chart_counts(
+                    groups,
+                    floors,
+                    [estimate_risk / score for score in scores],
+                    goal,
+                    allowance,
+                )
+                if improved is not None:
+                    incumbent = improved
+                    allowance = sum(map(sum, incumbent)) - reference_floors - 1
+        if allowance < minimum_total:
+            return incumbent
+        # The incumbent makes the optimistic score ranges sharper. A chart
+        # now forced to weight zero need not take part in any improvement.
+        limited_risks = _optimistic_chart_risks(groups, floors, allowance)
+        reduced_lo, reduced_hi = _restrict_chart_box_by_risk_ranges(
+            limited_risks, mandatory_risks, lo, hi
+        )
+        active = [i for i, cap in enumerate(reduced_hi) if cap]
+        if len(active) < len(groups):
+            reduced = minimum_box_chart_counts(
+                [groups[i] for i in active],
+                [floors[i] for i in active],
+                [reduced_lo[i] for i in active],
+                [reduced_hi[i] for i in active],
+                goal,
+                allowance,
+            )
+            if reduced is None:
+                return incumbent
+            restored_counts = list(map(tuple, floors))
+            for i, rows in zip(active, reduced, strict=True):
+                restored_counts[i] = rows
+            return tuple(restored_counts)
+        bounds = _chart_marginal_windows(
+            groups, floors, selected_weights, lo, hi, witness, goal, allowance
+        )
+        if bounds is None:
+            return incumbent
+        first, last = bounds
+        if sum(first) > allowance:
+            return incumbent
+        raised = realize(first)
+        extra = _minimum_at_chart_thresholds(
+            groups,
+            raised,
+            [b - a for a, b in zip(first, last, strict=True)],
+            lo,
+            capacities,
+            remaining,
+            goal,
+            allowance - sum(first),
+            minimum_total=max(0, minimum_total - sum(first)),
+        )
+        return (
+            incumbent
+            if extra is None
+            else realize([a + b for a, b in zip(first, extra, strict=True)])
+        )
+    for limit in _allowance_limits(allowance):
+        if limit < minimum_total:
+            continue
+        increments = _minimum_at_chart_thresholds(
+            groups,
+            floors,
+            [limit] * len(groups),
+            lo,
+            capacities,
+            remaining,
+            goal,
+            limit,
+            minimum_total=minimum_total,
+        )
+        if increments is not None:
+            return realize(increments)
+    return None
