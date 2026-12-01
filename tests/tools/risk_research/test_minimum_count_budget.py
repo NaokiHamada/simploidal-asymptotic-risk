@@ -5,7 +5,7 @@ from random import Random
 
 import pytest
 
-from tools.risk_research.minimum_count_budget import guaranteed_count_budget, minimum_count_budget
+from tools.risk_research.minimum_count_budget import exact_two_count_budget_threshold, guaranteed_count_budget, minimum_count_budget
 
 
 def test_minimum_count_budget_matches_exhaustive_search():
@@ -52,3 +52,29 @@ def test_guaranteed_budget_handles_single_count_and_strict_gap():
     assert guaranteed_count_budget((1, 2), 1) is None
     assert guaranteed_count_budget((1, 1, 4, 4), 2) == 13
     assert minimum_count_budget((1, 1, 4, 4), 2) == 10
+
+
+def test_exact_two_count_threshold_matches_enumerating_allocations():
+    generator = Random(733)
+    for case in range(400):
+        size = generator.randrange(1, 7)
+        floors = tuple(sorted(generator.randrange(1, 8) for _ in range(size)))
+        upper = (size - 1) * max(floors) + min(floors)
+        feasible = set(range(size * max(floors), upper + 1, size))
+        for split, floor in enumerate(floors[:-1], start=1):
+            for low in range(floor, upper + 1):
+                for high in range(max(low + 1, floors[-1]), upper + 1):
+                    total = split * low + (size - split) * high
+                    if total > upper:
+                        break
+                    feasible.add(total)
+        expected = 1 + max(total for total in range(upper + 1) if total not in feasible)
+        offset = 10**28 if case % 3 == 0 else 0
+        shifted = tuple(floor + offset for floor in reversed(floors))
+        assert exact_two_count_budget_threshold(shifted) == expected + size * offset
+
+
+def test_exact_two_count_threshold_can_improve_the_sufficient_bound():
+    assert exact_two_count_budget_threshold((1, 1, 4, 4)) == 12
+    assert exact_two_count_budget_threshold((2, 2, 2)) == 6
+    assert exact_two_count_budget_threshold((5,)) == 5
