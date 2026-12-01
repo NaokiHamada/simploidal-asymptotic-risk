@@ -505,6 +505,86 @@ The research function
 ``tools.risk_research.finite_marginals.minimum_marginal_allocation``
 implements the integer cutoff search.
 
+.. prf:proposition:: The least unrestricted budget for a target risk
+   :label: prop-finite-design-target-risk-budget
+
+   Let :math:`p_i\geq1` be integer floors and :math:`c_i\geq0`
+   be coefficients. For a target :math:`\tau>0`, let
+   :math:`B_{\rm real}` be the least total over real counts above
+   the floors with risk at most :math:`\tau`.
+   If the floors alone do not attain the target, the least integer
+   budget lies between :math:`\lceil B_{\rm real}\rceil` and
+   :math:`\lceil B_{\rm real}\rceil+a-1`, inclusive, where
+   :math:`a` is the number of counts strictly above their floors
+   at a continuous optimum. Exact finite allocation can locate the
+   minimum by binary search in that interval.
+
+.. prf:proof::
+
+   Suppose the target is below the risk at the floors. Choose
+   :math:`t>0` so the real counts
+   :math:`x_i=\max(p_i,t\sqrt{c_i})` attain risk
+   :math:`\tau`. Such a :math:`t` exists because the risk
+   varies continuously from that at the floors to zero.
+   Put :math:`\lambda=1/t^2`. The convex tangent
+   inequality for :math:`c_i/y_i` gives for any
+   :math:`y_i\geq p_i`
+
+   .. math::
+
+      \sum_i\frac{c_i}{y_i}
+      \geq \tau-\sum_i\frac{c_i}{x_i^2}(y_i-x_i)
+      \geq \tau-\lambda\sum_i(y_i-x_i).
+
+   For counts above the floor, :math:`c_i/x_i^2=\lambda`.
+   At the floor it is at most :math:`\lambda` and
+   :math:`y_i-x_i\geq0`. Thus attaining the target requires
+   :math:`\sum_i y_i\geq\sum_i x_i=B_{\rm real}`.
+   Rounding every :math:`x_i` upward preserves the target and
+   adds strictly fewer than :math:`a` rows. The integer
+   budget bound follows. Optimal risk decreases with budget
+   because extra rows can always be added. Hence a binary
+   search needs at most :math:`O(\log(a+1))` evaluations of
+   the optimal integer allocation.
+
+   The continuous solution can be computed by sorting the
+   positive coefficients by :math:`p_i/\sqrt{c_i}`.
+   These are the breakpoints at which a face can leave its floor.
+   With active set :math:`A`, put :math:`Z_A=\sum_{i\in A}\sqrt{c_i}`
+   and :math:`D=\tau-\sum_{i\notin A}c_i/p_i`.
+   If :math:`D>0`, the candidate scale is :math:`t=Z_A/D`.
+   At a breakpoint :math:`b`, the risk at scale :math:`b`
+   is the inactive baseline plus :math:`Z_{<b}/b`, where the
+   preceding breakpoints supply the root sum. Ties at the
+   breakpoint can be included in the preceding sum because
+   their count is exactly the floor. The risk is nonincreasing
+   at successive breakpoints. A face is active exactly when
+   the risk at its breakpoint exceeds the target. The first
+   inactive face can therefore be found with a binary search
+   on the sorted breakpoints. Each comparison uses a prefix
+   rational sum and one radical comparison. Equal radicands
+   in the root sum can be collected by multiplicity.
+
+   The exact real total is
+   :math:`\sum_{i\notin A}p_i+Z_A^2/D`. Its integer
+   ceiling can be computed by comparing :math:`Z_A`
+   with :math:`\sqrt{mD}` at integer candidates
+   :math:`m`. The research function
+   ``tools.risk_research.target_risk_budget.minimum_target_risk_budget``
+   does these comparisons with rational enclosures, then
+   evaluates the integer objective by batched marginal allocation.
+   If a comparison exhausts its precision, assigning every face
+   at least :math:`\lceil\sum_i c_i/\tau\rceil` rows gives
+   a certified upper budget for a longer integer search.
+
+The same inverse calculation applies to the exact repeat risk
+on the fixed interpolation lattice, using unit floors on its nodes.
+For a quadratic segment the integrated cardinal squares at
+:math:`0,1/2,1` are :math:`(2,8,2)/15`. At budget four the
+least risk is :math:`8/15`; at five it is :math:`4/9`.
+Thus five rows are necessary and sufficient for a conditional
+normalized risk target of :math:`1/2` on that lattice.
+
 The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
 The following continuous comparison describes what happens if a
 bound on the number of distinct sampling shares is imposed as well.
