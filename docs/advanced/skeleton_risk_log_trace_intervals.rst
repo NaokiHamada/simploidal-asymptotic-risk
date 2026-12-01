@@ -660,6 +660,68 @@ terms. Square-class totals can certify exact ties. Unequal costs
 with overlapping bounds at the precision limit raise a precision
 error.
 
+.. prf:corollary:: Selecting a budget from a relative tolerance
+   :label: cor-risk-pooling-budget-bracket
+
+   For a relative tolerance :math:`\epsilon\geq0`, the
+   minimum feasible group count and one optimal interval
+   partition at that count can be found by a shrinking
+   bracket of penalized searches. Each search uses the
+   slope determined by two known optimal partitions.
+
+.. prf:proof::
+
+   Put :math:`T=\sqrt{1+\epsilon}\,V(d)`. The goal is the
+   first :math:`g` for which :math:`V(g)\leq T`.
+   Both endpoint paths, with one group and with all
+   distinct traces separated, are known directly. If
+   one group is feasible, return that partition. Otherwise
+   start with :math:`p=1,q=d` and maintain
+   :math:`V(p)>T\geq V(q)`, along with optimal endpoint
+   paths. An adjacent bracket returns the path for :math:`q`.
+
+   For a wider bracket, use the penalty
+
+   .. math::
+
+      \lambda=\frac{V(p)-V(q)}{q-p}.
+
+   Then :math:`p,q` have the same penalized value.
+   Convexity gives :math:`V(r)-V(p)\geq\lambda(p-r)`
+   for :math:`r<p`, and
+   :math:`V(q)-V(r)\leq\lambda(r-q)` for :math:`r>q`.
+   Thus every group count outside the bracket has at least
+   the common penalized value.
+   If a penalized search finds a strict improvement, its
+   group count :math:`r` satisfies :math:`p<r<q`.
+   Its path attains :math:`V(r)`, since penalties are
+   constant over paths with :math:`r` groups. Replace
+   the infeasible endpoint if :math:`V(r)>T`, and the
+   feasible endpoint otherwise.
+
+   If the penalized minimum equals the common endpoint
+   value, convexity shows all intermediate counts have
+   that value. In this case
+   :math:`V(g)=V(p)-\lambda(g-p)` on the bracket.
+   The first feasible integer is
+   :math:`p+\lceil(V(p)-T)/\lambda\rceil`.
+   Use the two endpoint paths and the exchange in
+   :prf:ref:`cor-risk-penalized-pooling` to obtain the
+   corresponding optimal partition, or use the known
+   path directly if this integer is :math:`q`.
+
+   Each strict improvement reduces the bracket by at
+   least one. The procedure terminates in at most
+   :math:`d-2` penalized searches when :math:`d\geq2`.
+
+For rational traces and rational :math:`\epsilon`, the
+threshold and secant penalties are rational linear
+combinations of square roots of rational numbers. Exact
+comparisons can use the square-class criterion of
+:prf:ref:`prop-risk-equality-two-groupings` and outward
+intervals. Rational factors in a radical sum can be absorbed
+by squaring their magnitudes and multiplying the radicands.
+
 .. prf:proposition:: Exact risk of the first reduction in group count
    :label: prop-risk-first-pooling-loss
 
