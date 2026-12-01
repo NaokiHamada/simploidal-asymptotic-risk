@@ -10,9 +10,9 @@ from tools.risk_research.monge_floor_penalty import minimum_penalized_floor_part
 
 def _penalty_value(costs, floors, partition, penalty):
     value = Decimal(0)
-    scale = Decimal(penalty.numerator) / Decimal(penalty.denominator)
     with localcontext() as context:
         context.prec = 90
+        scale = Decimal(penalty.numerator) / Decimal(penalty.denominator)
         for left, right in partition:
             weight = sum(costs[left:right], Fraction(0))
             coefficient = Decimal(weight.numerator) / Decimal(weight.denominator)
@@ -69,3 +69,19 @@ def test_floor_penalty_bounds_can_leave_an_integer_budget_gap():
     first = 72 + penalty * (Fraction(14, 12) - target)
     second = 96 + penalty * (Fraction(8, 12) - target)
     assert first == second == 83
+
+
+def test_penalty_search_avoids_unused_near_ties_and_keeps_exact_ties():
+    costs = tuple(map(Fraction, (0, 12, 12, 12)))
+    penalty = Fraction(1, 3) - Fraction(1, 2**4100)
+    assert minimum_penalized_floor_partition(costs, (1, 2, 2, 4), 3, penalty) == ((0, 1), (1, 3), (3, 4))
+    costs = tuple(map(Fraction, (0, 3, 3)))
+    floors = (1, 2, 4)
+    first, second = ((0, 1), (1, 3)), ((0, 2), (2, 3))
+    assert minimum_penalized_floor_partition(costs, floors, 2, Fraction(4, 3)) == first
+    # The floor-constrained counts are (1, 4) and (2, 4).
+    assert 1 + 2 * 4 + Fraction(4, 3) * Fraction(6, 4) == 11
+    assert 2 * 2 + 4 + Fraction(4, 3) * (Fraction(3, 2) + Fraction(3, 4)) == 11
+    assert abs(
+        _penalty_value(costs, floors, first, Fraction(4, 3)) - _penalty_value(costs, floors, second, Fraction(4, 3))
+    ) < Decimal("1e-80")

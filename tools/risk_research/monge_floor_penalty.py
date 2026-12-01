@@ -21,6 +21,7 @@ def _floor_segment_radicand(size: int, total: Fraction, floor: int, penalty: Fra
 def _next_layer(
     previous: list[_Radicals | None],
     first_end: int,
+    last_end: int,
     floors: Sequence[int],
     prefix: Sequence[Fraction],
     penalty: Fraction,
@@ -48,7 +49,7 @@ def _next_layer(
         fill(low, end - 1, first, split)
         fill(end + 1, high, split, last)
 
-    fill(first_end, size, first_end - 1, size - 1)
+    fill(first_end, last_end, first_end - 1, last_end - 1)
     return values, parents
 
 
@@ -79,15 +80,13 @@ def minimum_penalized_floor_partition(
     if limit == size:
         return tuple((i, i + 1) for i in range(size))
     prefix = list(accumulate(coefficients, initial=Fraction(0)))
-    parents = []
-    first = [0] * (size + 1)
-    values: list[_Radicals | None] = [
-        None,
-        *((_floor_segment_radicand(end, prefix[end], floors[end - 1], penalty),) for end in range(1, size + 1)),
-    ]
-    parents.append(first)
+    width = size - limit + 1
+    values: list[_Radicals | None] = [None] * (size + 1)
+    for end in range(1, width + 1):
+        values[end] = (_floor_segment_radicand(end, prefix[end], floors[end - 1], penalty),)
+    parents = [[0] * (size + 1)]
     for group in range(2, limit + 1):
-        values, row = _next_layer(values, group, floors, prefix, penalty, max_bits)
+        values, row = _next_layer(values, group, width + group - 1, floors, prefix, penalty, max_bits)
         parents.append(row)
     intervals = []
     end = size
