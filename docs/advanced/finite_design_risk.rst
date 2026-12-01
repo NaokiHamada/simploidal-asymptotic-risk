@@ -1868,8 +1868,8 @@ profiles.
    delete its incident edges.
 
    Any matching gives a lower bound on the remaining cover size.
-   If the allowance is smaller, the branch is infeasible. For any
-   remaining vertex, a cover selects that vertex or selects all
+   If the allowance is smaller, the branch is infeasible. For an
+   endpoint of a remaining edge, a cover selects that vertex or selects all
    its neighbors. Branch on the two possibilities, reducing the
    allowance in either branch by at least one. Stop successfully
    when no edges remain and fail when no rows remain with an edge
