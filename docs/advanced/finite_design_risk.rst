@@ -99,6 +99,130 @@ counts. At total budget 12, :math:`(3,6,3)` attains the minimum
 Cauchy--Schwarz and equality requires counts proportional to
 :math:`(1,2,1)`.
 
+Inverse moments for uniform interval designs
+--------------------------------------------
+
+.. prf:theorem:: Sharp risk moment thresholds on an interval
+   :label: thm-finite-design-interval-moments
+
+   Fix a Bézier curve of degree :math:`D\geq2` with known observation
+   coordinates. Fit each endpoint from a fixed positive number of rows
+   and the :math:`p=D-1` proper controls from :math:`n` independent uniform
+   interior rows on :math:`(0,1)`. Assume correct specification and
+   independent observation errors conditional on the design, with mean
+   zero and common positive total variance. Evaluate uniformly. The
+   proper design has full column rank almost surely exactly when
+   :math:`n\geq p`. In that range, for any real :math:`q>0` the conditional
+   risk :math:`R` satisfies
+
+   .. math::
+      :label: finite-design-interval-moments
+
+      \mathbb E[R^q]<\infty \quad\Longleftrightarrow\quad n>2qp.
+
+   Thus the mean is finite starting at :math:`2D-1` interior rows and the
+   second moment starting at :math:`4D-3`.
+
+.. prf:proof::
+
+   The proper polynomial space consists of :math:`t(1-t)h(t)` with
+   :math:`\deg h\leq p-1`. Distinct interior rows identify this space
+   exactly when there are at least :math:`p` of them. Write :math:`A`
+   for the proper design and :math:`G` for its uniform evaluation Gram.
+   After dividing by the common total noise variance, the proper
+   innovation contributes :math:`\operatorname{tr}(G(A^\top A)^{-1})`.
+   Since :math:`G` is fixed positive definite, this is bounded below by
+   a positive constant times :math:`\|A^+\|^2`, where :math:`\|\cdot\|`
+   denotes the operator norm. The total risk is bounded above by a
+   constant times :math:`1+\|A^+\|^2`. Indeed, the two endpoint
+   innovations have bounded observation design columns and their
+   effects on the proper controls are obtained by multiplication
+   by :math:`A^+`. The constants may depend on the fixed degree,
+   row counts, and noise variance.
+
+   For necessity, use the proper polynomial :math:`t^p(1-t)` as
+   a test coefficient direction in the Rayleigh quotient for
+   :math:`A^\top A`. Its observed squared norm is at most
+   :math:`n\,t_{(n)}^{2p}`, where :math:`t_{(n)}` is the largest
+   observation. Therefore the risk is at least a positive constant
+   times :math:`t_{(n)}^{-2p}`. The largest observation has density
+   :math:`n t^{n-1}`, giving divergence at and below :math:`n=2qp`.
+
+   For sufficiency let :math:`\beta=2q` and sort the observations between
+   the fixed endpoints 0 and 1. Consider each possible strict order
+   of the :math:`n+1` spacings between consecutive positions. In one
+   such region let :math:`x_1<\cdots<x_{n+1}` be the spacings in
+   increasing size. The largest is at least :math:`1/(n+1)`.
+   Select :math:`p` observations, to be specified below. The inverse of
+   their square proper design maps each observation impulse at
+   :math:`t_i` to the polynomial
+
+   .. math::
+
+      \ell_i(t)=\frac{t(1-t)}{t_i(1-t_i)}
+        \prod_{\substack{j\ne i\\ j\ \mathrm{selected}}}
+        \frac{t-t_j}{t_i-t_j}.
+
+   Its numerator has bounded coefficients on the unit interval. Thus
+   :math:`\|A^+\|^{2q}` is bounded above by a constant times the sum of the
+   absolute denominators to the power :math:`-\beta`. Here we used that
+   adding rows to the square design can only increase its Gram matrix.
+   Bound each distance in the denominator below by the largest spacing
+   on the path between its endpoints. This bounds each term by a
+   monomial in :math:`x_1,\ldots,x_n` with nonpositive powers. The
+   density of the sorted sample in spacing coordinates is constant.
+   Such a monomial is integrable on :math:`0<x_1<\cdots<x_n<1` if the
+   sum of the absolute exponents of its first :math:`s` variables is
+   strictly below :math:`s` for every :math:`1\leq s\leq n`. This follows
+   by nested integration. Eliminating the largest spacing restricts the
+   domain to a subset of that ordered region.
+
+   To count those exponents, join neighboring positions across the
+   :math:`s` smallest spacings. In the connected component of
+   :math:`t_i`, let :math:`k` be its selected count and :math:`b` its
+   number of fixed endpoints. Since the largest spacing is omitted,
+   :math:`b\leq1`. The exponent sum is
+   :math:`\beta(k-1+b)`. If :math:`\beta<1`, any selection works, as
+   :math:`k-1+b` is at most the number of joined spacings. Otherwise,
+   impose the component cap
+   :math:`k\leq\lceil s/\beta\rceil-b`.
+   For a component with a selected observation, the cap gives the
+   required strict inequality.
+
+   It remains to show that this cap permits :math:`p` observations
+   when :math:`\beta\geq1` and :math:`n>\beta p`. The components form a
+   nested or disjoint family as joins are added. Keep each component's
+   cap at its first appearance, which is its most restrictive cap.
+   A singleton never restricts selection. For a nonsingleton component
+   with :math:`g` joined spacings first appearing at step :math:`s`,
+   its observation count is :math:`g+1-b` and its cap alone discards
+   at most :math:`\max(0,g+1-\lceil s/\beta\rceil)` observations.
+   In a component tree, the number discarded is the larger of the
+   loss imposed by its own cap and the sum of the losses in its
+   immediate subcomponents. This follows by first choosing as many as
+   possible in the disjoint subcomponents and then trimming to the
+   parent cap. Hence the total loss is the sum of cap deficits over
+   some pairwise disjoint components with positive deficits.
+
+   Order those components by appearance. Let :math:`G_j` be the
+   cumulative number of their spacings through component :math:`j`.
+   Its appearance time is at least :math:`G_j` because all of those
+   spacings have joined by then. The cumulative deficit is at most
+   :math:`G_j+1-\lceil G_j/\beta\rceil` by induction. For the first
+   component this is its individual bound. At the next step add at
+   most :math:`g_j+1-\lceil G_j/\beta\rceil` to the preceding bound
+   and use :math:`\lceil G_{j-1}/\beta\rceil\geq1`.
+   Since :math:`G_j\leq n` and :math:`\beta\geq1`,
+   :math:`G_j+1-\lceil G_j/\beta\rceil\leq n+1-\lceil n/\beta\rceil`.
+   Thus at least :math:`\lceil n/\beta\rceil-1\geq p` observations
+   can be selected. Integrating over the finitely many spacing
+   orders proves the upper moment bound.
+
+For instance, a cubic interval uses two proper controls. Two interior
+rows yield a nonsingular fit almost surely, but five are needed for a
+finite mean conditional risk and nine for a finite second moment.
+
+
 Integer allocation and interior interpolation
 ---------------------------------------------
 
