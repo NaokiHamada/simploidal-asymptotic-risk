@@ -1763,7 +1763,10 @@ accumulation values.
    the common floor by the third budget inequality. Let
    :math:`R_0` be the exact risk of these reference counts.
 
-   Write :math:`Z_{-G}=\sum_{H\ne G}\sqrt{m_HC_H}`.
+   An admissible one-group partition has the singleton window
+   :math:`\{N/d\}` and its risk can be computed directly.
+   For partitions with at least two groups, write
+   :math:`Z_{-G}=\sum_{H\ne G}\sqrt{m_HC_H}`.
    Fixing a count :math:`v` on :math:`G` bounds the risk
    below by
 
