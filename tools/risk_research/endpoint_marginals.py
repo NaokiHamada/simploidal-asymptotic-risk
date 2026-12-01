@@ -1,9 +1,12 @@
 """Find robust allocations among the exact tied marginals of a mixture."""
 
 from bisect import bisect_right
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from itertools import accumulate
+from typing import TypeVar
+
+_EndpointCounts = TypeVar("_EndpointCounts", bound=Sequence[int])
 
 
 def _select_tied_gains(
@@ -101,3 +104,59 @@ def _tied_endpoint_counts(
     for i in selected:
         base[i] += 1
     return base
+
+
+def _minimum_counts_near_mixture_bound(
+    fixed: Sequence[Fraction],
+    floors: Sequence[int],
+    witness: Sequence[int],
+    target: Fraction,
+    allowance: int,
+    solve: Callable[[list[int], int], _EndpointCounts | None],
+    feasible_at: Callable[[int], _EndpointCounts | None],
+) -> _EndpointCounts | None:
+    """Use the mixture's supporting line to raise necessary fitting floors."""
+    budget = sum(witness)
+    maximum = sum(floors) + allowance
+    cutoff = min(
+        (
+            cost / ((n - 1) * n)
+            for cost, n, floor in zip(fixed, witness, floors, strict=True)
+            if n > floor
+        ),
+        default=Fraction(0),
+    )
+    if not cutoff:
+        return solve(list(floors), allowance)
+    risk = sum((cost / n for cost, n in zip(fixed, witness, strict=True)), Fraction(0))
+
+    def lowest_count(cost: Fraction, n: int, floor: int, slack: Fraction) -> int:
+        low, high = floor, n
+        while low < high:
+            middle = (low + high) // 2
+            excess = cost / middle - cost / n + cutoff * (middle - n)
+            if excess <= slack:
+                high = middle
+            else:
+                low = middle + 1
+        return low
+
+    cap = budget
+    infeasible = budget - 1
+    while True:
+        candidate = feasible_at(cap) if cap > budget else None
+        if candidate is not None and cap == infeasible + 1:
+            return candidate
+        limit = cap - int(candidate is not None)
+        slack = target - risk + cutoff * (limit - budget)
+        raised = [
+            lowest_count(cost, n, floor, slack)
+            for cost, n, floor in zip(fixed, witness, floors, strict=True)
+        ]
+        result = solve(raised, limit - sum(raised))
+        if result is not None or candidate is not None:
+            return result if result is not None else candidate
+        if cap == maximum:
+            return None
+        infeasible = cap
+        cap = min(maximum, max(cap + 1, budget + 2 * (cap - budget)))

@@ -215,3 +215,29 @@ def test_tied_mean_optima_can_need_several_row_exchanges(monkeypatch):
     assert counts is not None
     assert sorted(counts[:4]) == sorted(counts[4:]) == [n, n, n + 1, n + 1]
     assert minimum_shared_chart_box_counts(*args, 8 * n - 5, shared=0) is None
+
+
+def test_integer_endpoint_gap_search_starts_at_certified_large_floors(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    exact = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def only_short_robust_search(profiles, floors, targets, extra):
+        if len(profiles) == 2:
+            assert extra <= 3
+        return exact(profiles, floors, targets, extra)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets,
+        "minimum_bounded_robust_counts",
+        only_short_robust_search,
+    )
+    n = 10**30
+    target = Fraction(4, 2 * n) + Fraction(4, 2 * n + 1) + Fraction(1, n)
+    args = (((5, 3, 1), (3, 5, 1)), (1, 1, 1), (0, 0), (1, 1), target)
+    assert minimum_shared_chart_box_counts(*args, 5 * n - 2, shared=0) is None
+    assert minimum_shared_chart_box_counts(*args, 6 * n, shared=0) == (
+        2 * n + 1,
+        2 * n + 1,
+        n,
+    )

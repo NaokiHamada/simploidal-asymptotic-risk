@@ -3838,6 +3838,23 @@ the assumptions of any one solver.
    A subset certifies the minimum if it supplies the remaining risk
    reduction at both endpoints.
 
+   When the tied optima fail, a mixture optimum :math:`b` still bounds
+   any robust design of total at most :math:`C`. Let :math:`S` be the
+   mixture risk at :math:`b` and let :math:`\lambda` be the last chosen
+   marginal gain. The unselected gains are at most :math:`\lambda`.
+   For each face with mixture coefficient :math:`m_i`, the nonnegative
+   excess
+
+   .. math::
+
+      E_i(k)=m_i/k-m_i/b_i+\lambda(k-b_i)
+
+   is nonincreasing up to :math:`b_i`. A feasible robust allocation has
+   :math:`\sum_i E_i(n_i)\le\tau-S+\lambda(C-\sum_i b_i)`. Thus lower
+   counts can be discarded by bisection before testing the endpoints
+   together. The solver starts at the certified mixture budget and
+   expands toward the row cap as needed.
+
 
 Interior interpolation and replication
 --------------------------------------

@@ -4,7 +4,10 @@ from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 
-from tools.risk_research.endpoint_marginals import _tied_endpoint_counts
+from tools.risk_research.endpoint_marginals import (
+    _minimum_counts_near_mixture_bound,
+    _tied_endpoint_counts,
+)
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_bounded_profiles import minimum_bounded_robust_counts
 from tools.risk_research.robust_box_weights import _rational
@@ -56,7 +59,7 @@ def _try_endpoint_certificates(
     floors: Sequence[int],
     target: Fraction,
     allowance: int,
-) -> tuple[bool, tuple[int, ...] | None]:
+) -> tuple[bool, tuple[int, ...] | None, tuple[tuple[Fraction, ...], tuple[int, ...]] | None]:
     tested: set[tuple[Fraction, ...]] = set()
     trials: tuple[tuple[Fraction, ...], ...] = (
         tuple(first),
@@ -64,6 +67,8 @@ def _try_endpoint_certificates(
         tuple((a + b) / 2 for a, b in zip(first, second, strict=True)),
     )
     budget = sum(floors)
+    best_risk = Fraction(0)
+    bound: tuple[tuple[Fraction, ...], tuple[int, ...]] | None = None
     for _ in range(8):
         previous = budget
         for fixed in trials:
@@ -74,20 +79,25 @@ def _try_endpoint_certificates(
                 (fixed,), floors, (target,), allowance
             )
             if witness is None:
-                return True, None
+                return True, None, None
             risk_first = sum((cost / n for cost, n in zip(first, witness, strict=True)), Fraction(0))
             risk_second = sum((cost / n for cost, n in zip(second, witness, strict=True)), Fraction(0))
             if max(risk_first, risk_second) <= target:
-                return True, witness
+                return True, witness, None
             tied = _tied_endpoint_counts(fixed, first, second, floors, witness, target)
             if tied is not None:
-                return True, tuple(tied)
-            budget = max(budget, sum(witness))
+                return True, tuple(tied), None
+            total = sum(witness)
+            mixture_risk = sum((cost / n for cost, n in zip(fixed, witness, strict=True)), Fraction(0))
+            if total >= budget and (bound is None or total > budget or mixture_risk > best_risk):
+                budget = total
+                best_risk = mixture_risk
+                bound = fixed, witness
         if allowance <= 512 or budget == previous:
             break
         # A newly certified integer lower bound is a better reference than a loose cap.
         trials = _endpoint_mixture_candidates(first, second, floors, budget)
-    return False, None
+    return False, None, bound
 
 
 def _minimum_endpoint_counts(
@@ -115,11 +125,31 @@ def _minimum_endpoint_counts(
         counts[first], counts[second] = selected
         return tuple(counts)
     if len(profiles) == 2:
-        resolved, certified = _try_endpoint_certificates(
+        resolved, certified, bound = _try_endpoint_certificates(
             before, after, floors, target, allowance
         )
         if resolved:
             return certified
+        if bound is not None:
+            fixed, witness = bound
+
+            def solve(raised: list[int], remaining: int) -> tuple[int, ...] | None:
+                return minimum_bounded_robust_counts(
+                    profiles, raised, (target, target), remaining
+                )
+
+            def feasible_at(cap: int) -> tuple[int, ...] | None:
+                counts = minimum_marginal_allocation(fixed, floors, cap)
+                if all(
+                    sum(cost / n for cost, n in zip(row, counts, strict=True)) <= target
+                    for row in profiles
+                ):
+                    return counts
+                return None
+
+            return _minimum_counts_near_mixture_bound(
+                fixed, floors, witness, target, allowance, solve, feasible_at
+            )
     return minimum_bounded_robust_counts(
         profiles, floors, (target,) * len(profiles), allowance
     )
