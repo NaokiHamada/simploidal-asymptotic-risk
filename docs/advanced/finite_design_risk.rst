@@ -2333,6 +2333,59 @@ For a positive target, the optimal count on an allowed cell is
 at their floors. Compare this total directly with the allowance.
 
 
+.. prf:corollary:: A closed form for identical point-weight intervals
+   :label: cor-finite-design-robust-identical-weight-intervals
+
+   Suppose every point has the same coefficient :math:`a>0`, floor
+   :math:`p`, and probability interval :math:`[\ell,u]` with
+   :math:`d\ell\leq1\leq du`. For a positive target :math:`\tau`,
+   all floors are optimal if :math:`\tau\geq a/p`. Otherwise set
+
+   .. math::
+
+      m=\lfloor a/\tau\rfloor,\qquad
+      \gamma=m\bigl((m+1)\tau/a-1\bigr).
+
+   If :math:`\gamma=1`, the least total is :math:`dm`. If
+   :math:`0\leq\gamma<1`, the least total is :math:`dm+r`, where
+
+   .. math::
+
+      r=\begin{cases}
+         \lceil d-\gamma/u\rceil,&\ell=0,\\[2pt]
+         \min\bigl(\lceil d-\gamma/u\rceil,
+                   \lceil(1-\gamma)/\ell\rceil\bigr),&\ell>0.
+      \end{cases}
+
+   Assign :math:`m+1` rows to any :math:`r` points and :math:`m`
+   rows to the others.
+
+   The worst-case risk on positive real counts is convex because it
+   is a maximum of nonnegative weighted sums of convex functions.
+   Equal intervals and coefficients make it invariant under
+   permutations. If two integer counts differ by at least two, moving
+   one row from the higher to the lower count forms a convex combination
+   of the old vector and its transposition on those coordinates.
+   Thus the move never increases worst-case risk and does not violate
+   the common floor. The sum of squared counts strictly decreases,
+   so repeating these moves gives an optimal balanced vector at
+   every total.
+
+   At total :math:`dm+r`, with :math:`0\leq r\leq d`, the smaller
+   counts have combined mass at most
+   :math:`v_r=\min((d-r)u,1-r\ell)`. This bound is attained because
+   the attainable masses of the smaller-count group are the
+   intersection of :math:`[(d-r)\ell,(d-r)u]` and
+   :math:`[1-ru,1-r\ell]`. The worst risk is
+   :math:`a/(m+1)+av_r/[m(m+1)]`. A total below :math:`dm` has
+   some counts less than :math:`m` in its balanced vector. Its
+   worst-case risk is strictly above :math:`a/m` because the uniform
+   distribution is admissible. The balanced vector at :math:`d(m+1)`
+   meets the target; between these totals the condition is exactly
+   :math:`v_r\leq\gamma`. At least one of the two upper bounds defining :math:`v_r` must
+   be at most :math:`\gamma`. Solving for the first integer
+   :math:`r` gives the formula.
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 
