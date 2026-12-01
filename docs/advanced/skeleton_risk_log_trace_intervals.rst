@@ -789,6 +789,153 @@ enclose :math:`S` places the relative risk excess of the
 560-group optimum between :math:`5.0484\cdot10^{-30}` and
 :math:`5.0485\cdot10^{-30}`.
 
+.. prf:proposition:: Exact risk for a small number of group reductions
+   :label: prop-risk-few-pooling-reductions
+
+   For :math:`d` ordered distinct positive trace classes, let
+   :math:`W(i,j)` be the root cost of pooling classes :math:`i+1`
+   through :math:`j`, and set
+
+   .. math::
+
+      D(i,j)=W(i,j)-\sum_{a=i}^{j-1}W(a,a+1).
+
+   Let :math:`F(t,h)` be the minimum additional root cost for
+   grouping the first :math:`t` classes into exactly :math:`t-h`
+   intervals. Take :math:`F(0,0)=0` and set infeasible entries to
+   :math:`+\infty`. For :math:`0\leq h<t`,
+
+   .. math::
+
+      F(t,h)=\min_{0\leq b\leq h}
+      \{ F(t-b-1,h-b)+D(t-b-1,t)\}.
+
+   If :math:`S=\sum_{a=0}^{d-1}W(a,a+1)`, the optimum relative
+   risk excess at :math:`d-h` groups is
+   :math:`2F(d,h)/S+(F(d,h)/S)^2`. All values for reductions
+   :math:`h\leq r<d` can be computed together in
+   :math:`O(d(r+1)^2)` arithmetic operations and comparisons,
+   with :math:`O((r+1)^2)` stored values in addition to the input.
+
+.. prf:proof::
+
+   Each interval of length :math:`b+1` accounts for :math:`b`
+   reductions relative to singletons. Subtracting the singleton
+   costs makes the objective additive in :math:`D`. For the last
+   interval of a feasible partition of the prefix, the remaining
+   prefix has length :math:`t-b-1` and needs :math:`h-b`
+   reductions. Conversely, every feasible predecessor extends
+   by that interval. The optimal interval theorem and positivity
+   of the improvement from splitting cover the original problem
+   with at most :math:`d-h` groups.
+
+   On visiting each endpoint :math:`t`, compute the :math:`r+1`
+   candidate costs using count, trace and singleton-cost sums for
+   the last :math:`r+1` classes. Only the preceding :math:`r+1`
+   rows of :math:`F` are needed. These bounds count arithmetic
+   operations and comparisons, with the cost of certifying a
+   radical comparison depending on the input.
+
+For :math:`d\geq3` and two reductions, the candidates are one
+interval of length three or two disjoint adjacent pairs. For a
+pair starting at class :math:`j+1`, the best compatible pair to
+its left costs :math:`\min_{0\leq i\leq j-2}D(i,i+2)`. Updating
+this running minimum and scanning the triples gives the optimum
+with linear work and constant stored values beyond the input.
+
+The best single reduction need not belong to a best double
+reduction. With four classes of count one and traces
+:math:`100,169,225,324`, the middle pair costs less than
+:math:`1/10` while each outer pair costs more than :math:`1/10`.
+The two outer pairs together cost less than :math:`1/3` since
+their losses are less than :math:`39/200` and :math:`137/1000`,
+respectively. Each triple costs more than :math:`2/5`. These
+strict bounds follow by squaring the corresponding rational
+bounds on the pair and triple roots. Thus the second optimum
+keeps the boundary removed by the first optimum.
+
+For 32 cubic triangles, the optimal 559-group partition
+merges the first three histograms in trace order,
+:math:`(32,0),(31,1),(31,0)`, into one interval. Using the
+same :math:`2^{128}` root bounds as for 560 groups, the scaled
+additional root cost of this triple lies in
+
+.. math::
+
+   [120919838860727114583205881,\;120919838860727114583205885].
+
+Every other candidate has scaled loss at least
+:math:`907836167630760503678444434`. To reproduce the lower
+bound, subtract the upper singleton bounds from each lower
+pair or triple bound. Use the running minimum of these lower
+pair losses to enumerate the best lower bound for each possible
+right pair, then take the minimum over these and the remaining
+triples. Dividing the winning loss bounds by the opposing bounds
+on :math:`2^{128}S` places the relative excess of the 559-group
+optimum between :math:`2.60556\cdot10^{-29}` and
+:math:`2.60557\cdot10^{-29}`.
+
+.. prf:proposition:: Evaluate a pooling loss without subtracting risk totals
+   :label: prop-risk-positive-pooling-loss
+
+   Give every block :math:`A` the count :math:`N_A` and trace
+   sum :math:`T_A`. For disjoint nonempty blocks :math:`A,B`,
+   define :math:`X=N_BT_A`, :math:`Y=N_AT_B`, and write
+
+   .. math::
+
+      E(A,B) =
+      \frac{(X-Y)^2}
+      {(\sqrt{X}+\sqrt{Y})^2
+       \bigl(\sqrt{(N_A+N_B)(T_A+T_B)}
+             +\sqrt{N_AT_A}+\sqrt{N_BT_B}\bigr)}.
+
+   For any partition of the trace classes, start with singleton
+   classes and merge pairs of blocks within each group until the
+   partition is obtained. Let :math:`E` be the sum of the merge
+   increments and :math:`S=\sum_i n_i\sqrt{\tau_i}`. Then the
+   logarithm of the risk relative to unrestricted sampling is
+
+   .. math::
+
+      2\log(1+E/S).
+
+   The required number of merge increments is the number of
+   trace classes minus the number of groups. The value of
+   :math:`E` is independent of the order of the merges.
+
+.. prf:proof::
+
+   For a block let :math:`W(A)=\sqrt{N_AT_A}`. The difference
+   between :math:`W(A\cup B)^2` and :math:`(W(A)+W(B))^2`
+   is :math:`X+Y-2\sqrt{XY}=(\sqrt X-\sqrt Y)^2`. Rationalize
+   this last root difference and divide by
+   :math:`W(A\cup B)+W(A)+W(B)` to obtain :math:`E(A,B)`.
+   Thus each term equals :math:`W(A\cup B)-W(A)-W(B)`.
+   Summing over the merges leaves the final root cost minus
+   :math:`S`. Squaring the ratio of root costs proves the
+   log-risk identity.
+
+For rational input, :math:`X-Y` can be evaluated exactly and
+all other additions in the formula are of nonnegative terms.
+Once the root bounds in a denominator are positive, taking
+their reciprocals in reverse order gives outward bounds on
+the loss. The strictly positive contributions can also be
+summed in the log domain and passed to a log-one-plus
+calculation. In particular, a loss smaller than the floating
+point spacing of either of the risks can still be representable
+as a relative excess.
+
+If each merge increment and :math:`S` is available with
+relative error at most :math:`\eta<1`, keeping zero increments
+exact, the sum of the perturbed increments obeys the same
+relative error bound in exact arithmetic. The quotient
+:math:`E/S` then has relative error at most
+:math:`2\eta/(1-\eta)`. For :math:`E>0`, the same bound holds
+for the logarithm in the proposition since
+:math:`z\mapsto\log(1+z)` is increasing and concave on
+:math:`[0,\infty)` and vanishes at zero.
+
 For the 32 cubic triangles of :doc:`skeleton_risk_quantized_pooling`,
 24 intervals suffice to keep the excess below five percent.
 Sort the 561 histograms by increasing rational per-face trace.
