@@ -1,0 +1,31 @@
+"""Check bounded graph search against independent subset enumeration."""
+
+from itertools import combinations
+from random import Random
+
+import pytest
+
+from tools.risk_research.robust_bounded_cover import minimum_bounded_evaluation_counts
+
+
+def test_bounded_robust_counts_match_exhaustive_vertex_subsets():
+    rng = Random(91125)
+    for _ in range(240):
+        size = rng.randrange(1, 10)
+        edges = tuple((u, v) for u, v in combinations(range(size), 2) if rng.randrange(4) == 0)
+        result = minimum_bounded_evaluation_counts(size, edges)
+        expected = next(
+            k
+            for k in range(size + 1)
+            if any(all(u in cover or v in cover for u, v in edges) for cover in combinations(range(size), k))
+        )
+        assert sum(result) == size + expected
+        assert all(result[u] + result[v] >= 3 for u, v in edges)
+
+
+def test_bounded_robust_counts_on_odd_cycle_and_complete_graph():
+    cycle = tuple((vertex, (vertex + 1) % 5) for vertex in range(5))
+    assert sum(minimum_bounded_evaluation_counts(5, cycle)) == 8
+    assert sum(minimum_bounded_evaluation_counts(6, combinations(range(6), 2))) == 11
+    with pytest.raises(ValueError, match="distinct"):
+        minimum_bounded_evaluation_counts(1, ((0, 0),))
