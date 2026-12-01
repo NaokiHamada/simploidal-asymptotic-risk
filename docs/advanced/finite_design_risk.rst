@@ -2650,6 +2650,75 @@ one extra row is needed, on face four. The reference
 ``tools.risk_research.robust_interval_cover.minimum_interval_robust_counts``
 checks the marginal condition in rational arithmetic.
 
+.. prf:corollary:: Vertex covers for weighted pair targets
+   :label: cor-finite-design-robust-weighted-pair-cover
+
+   Allow each evaluation profile its own positive target
+   :math:`\tau_j`. Discard profiles meeting their targets at
+   the floors. Suppose every binding profile has exactly two
+   positive coefficients and satisfies the one-row marginal
+   condition of :prf:ref:`prop-finite-design-robust-interval-cover`
+   at both endpoints. The least total budget is the sum of the
+   floors plus the size of a minimum vertex cover in the graph
+   of binding pairs. The same cover can certify profiles with
+   unequal weights and faces with unequal floors.
+
+.. prf:proof::
+
+   An allocation meeting every profile has some count above
+   its floor at an endpoint of each binding pair. The faces
+   with raised counts therefore form a vertex cover, and
+   each costs at least one extra row. Conversely, taking
+   one additional row on each face of a minimum cover
+   satisfies the one-row condition for every binding pair.
+   All other profiles retain feasibility by monotonicity.
+   The minimum-cover algorithms and certificates apply to
+   this graph without further conditions on the coefficients.
+
+For any family with individual targets, replacing the coefficient
+vector of profile :math:`j` by :math:`c_j/\tau_j` gives the
+equivalent common target one. This rescaling leaves the positive
+supports and all one-row conditions unchanged. It also lets a
+weighted threshold cut use one target while keeping the relative
+scale of each profile.
+
+.. prf:proposition:: Exact robust search with a bounded number of extra rows
+   :label: prop-finite-design-robust-bounded-profiles
+
+   Let each evaluation profile have nonnegative coefficients
+   and its own positive target. Let :math:`s` bound the positive
+   support size of any profile. Given an allowance of :math:`k`
+   rows above the control floors, one can find a minimum-budget
+   feasible allocation within that allowance or certify that
+   none exists. For :math:`s\ge2` the search visits
+   :math:`O(s^k)` states with polynomial work per state.
+
+.. prf:proof::
+
+   Absorb unary targets into the floors and deduct their
+   required additions from the allowance. All remaining
+   profiles that already meet their targets stay feasible
+   as counts grow. At any subsequent count vector, choose
+   a violated profile and branch by adding one row at a face
+   in its positive support. Every feasible extension raises
+   at least one of these counts. The branch that adds one
+   row at such a face remains coordinatewise below that
+   extension. Induction on the remaining allowance therefore
+   preserves a path to a feasible extension if one exists.
+
+   A violated profile with excess :math:`g>0` and largest
+   next marginal reduction :math:`\Delta` needs at least
+   :math:`\lceil g/\Delta\rceil` more rows. Every later
+   gain is at most :math:`\Delta` by diminishing returns.
+   A state can be discarded if this lower bound exceeds
+   the remaining allowance. Each retained branch adds one
+   row; its depth is at most :math:`k` and its branching
+   factor at most :math:`s`. After finding a feasible
+   total, only strictly smaller totals need be searched.
+   The reference
+   ``tools.risk_research.robust_bounded_profiles.minimum_bounded_robust_counts``
+   also discards count vectors that have already been visited.
+
 .. prf:proposition:: Continuous dual certificates for simultaneous risk targets
    :label: prop-finite-design-robust-dual-budget
 
