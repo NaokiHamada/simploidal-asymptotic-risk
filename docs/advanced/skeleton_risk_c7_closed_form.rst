@@ -86,6 +86,7 @@ zero and one. In the present descending convention it gives
 
 .. math::
 
+   \begin{aligned}
    \zeta(2,1)&=\zeta(3),&
    \zeta(2,1,1)&=\zeta(4),&
    \zeta(2,1,1,1)&=\zeta(5),\\
@@ -95,6 +96,7 @@ zero and one. In the present descending convention it gives
    \zeta(2,1,1,2)&=\zeta(2,4),&
    \zeta(2,1,2,1)&=\zeta(3,3),&
    \zeta(2,2,1,1)&=\zeta(4,2).
+   \end{aligned}
 
 Each equality is directly checked by the corresponding finite binary
 word; the duality of its convergent integral supplies the equality of

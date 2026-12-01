@@ -9,8 +9,8 @@ identities. It does not fit finitely many coefficient values.
 .. prf:theorem:: Certified five-vertex vertex degree recurrence
    :label: thm-risk-five-vertex-recurrence
 
-   Put :math:`a_D=a_0(5,D)`. The artifact
-   ``tools/risk_research/examples/five_vertex_vertex_recurrence_order17.json``
+   Put :math:`a_D=a_0(5,D)`. The
+   `saved recurrence artifact <https://github.com/NaokiHamada/simploidal-asymptotic-risk/blob/main/tools/risk_research/examples/five_vertex_vertex_recurrence_order17.json>`_
    gives integer polynomials :math:`p_0,\ldots,p_{17}`, each of degree 188,
    such that
 

@@ -112,6 +112,7 @@ Together with :math:`|E_l|\leq(\sum |u_i|)^l/l!`, this proves
 
 .. math::
 
+   \begin{aligned}
    |\phi_2(j)|&\leq\frac{2(2+\log x)}{x^2},&
    |\Delta\phi_2(j)|&\leq\frac{10+4\log x}{x^3},\\
    |\phi_3(j)|&\leq\frac{6(3+\log x)^2}{x^3},&
@@ -120,6 +121,7 @@ Together with :math:`|E_l|\leq(\sum |u_i|)^l/l!`, this proves
    |\phi_4(j)|&\leq\frac{24(3+\log x)^3}{x^4},&
    |\Delta\phi_4(j)|&\leq
         \frac{96(3+\log x)^3+72(3+\log x)^2}{x^5}.
+   \end{aligned}
 
 For :math:`x\geq1`, the elementary functions used on these right sides
 decrease after multiplication by the powers of :math:`x` indicated
@@ -128,10 +130,12 @@ below. For example, :math:`(a+\log x)^b/x^c` decreases whenever
 
 .. math::
 
+   \begin{aligned}
    |\phi_1(j)|&\leq1/x,& |\Delta\phi_1(j)|&\leq1/x^2,\\
    |\phi_2(j)|&\leq4/x,& |\Delta\phi_2(j)|&\leq10/x^2,\\
    |\phi_3(j)|&\leq54/x,& |\Delta\phi_3(j)|&\leq198/x^2,\\
    |\phi_4(j)|&\leq648/x^2,& |\Delta\phi_4(j)|&\leq3240/x^3.
+   \end{aligned}
 
 The last line retains stronger decay for the solitary
 :math:`\phi_4` term. The exact identities
@@ -169,10 +173,12 @@ For the last two rows, :math:`b_1(0)=b_2(0)=1` and, at :math:`j\geq1`,
 
 .. math::
 
+   \begin{aligned}
    b_1(j)&=-\frac1{j(j+1)},&
    \Delta b_1(j)&=\frac2{j(j+1)(j+2)},\\
    b_2(j)&=\frac{2(2H_{j-1}-3)}{j(j+1)(j+2)},&
    \Delta b_2(j)&=\frac{2(11-6H_{j-1})}{j(j+1)(j+2)(j+3)}.
+   \end{aligned}
 
 At :math:`j=0`, their differences are :math:`-3/2` and :math:`-2`.
 For positive indices use :math:`H_{j-1}\leq j-1` and

@@ -36,10 +36,12 @@ For :math:`m\ge1`, set :math:`N=2m+1` and
 
 .. math::
 
+   \begin{aligned}
    C_m&=H_N^2-H_N^{(2)},& U_m&=F_N-H_N^{(2)},\\
    w_m&=\binom{2m+1}{m}^{-1},&
    T_m&=\sum_{j=1}^{m}\frac1{j^2\binom Nj},\\
    J_m&=H_m^{(2)}-T_m+\frac{U_m}{2}.
+   \end{aligned}
 
 The defining sum for :math:`T_m` is used in the proof and independent
 checks. Evaluation uses the first-order rule

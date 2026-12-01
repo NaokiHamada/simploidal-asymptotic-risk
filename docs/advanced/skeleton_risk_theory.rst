@@ -963,10 +963,12 @@ We use shifted Jacobi polynomials
 
    .. math::
 
+      \begin{aligned}
       d_s(k)&=\binom{k+s-2}{s-2}\quad(s\geq2),&
       d_1(k)&=\mathbf1_{k=0},\\
       A_{k,h}&=(-1)^h\binom{n-k}{h}\binom{n+k+3s-1}{h}
         \quad(0\leq h\leq n-k).
+      \end{aligned}
 
    Then
 
@@ -1156,10 +1158,12 @@ Closed forms near the degree
 
    .. math::
 
+      \begin{aligned}
       K_q(0,0)&=1,&K_q(1,0)&=q/2,\\
       K_q(2,0)&=q(3q+5)/24,&K_q(1,1)&=q(q+1)/4,\\
       K_q(2,1)&=q(q+2)(3q+5)/48,\\
       K_q(2,2)&=q(9q^3+66q^2+163q+146)/576.
+      \end{aligned}
 
    Use symmetry for the reversed arguments. Substitution into the scalar
    sum gives the displayed quartic after factoring out

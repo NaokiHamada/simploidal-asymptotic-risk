@@ -47,12 +47,14 @@ usual values, including zero at :math:`r=0`. Define
 
 .. math::
 
+   \begin{aligned}
    F_N&=\sum_{j=1}^N\frac{b_j}{j^2},&
    G_N&=\sum_{j=1}^N\frac{b_j}{j},&
    P_N&=\sum_{j=0}^N\frac{b_j}{j+1},\\
    T_1&=\sum_{j=1}^h\frac{b_j}{j},&
    T_2&=\sum_{j=1}^h\frac{b_j}{j^2},&
    U&=\sum_{j=1}^h\frac{b_j}{j+1},\qquad w=b_h.
+   \end{aligned}
 
 The state is
 

@@ -94,10 +94,12 @@ diagonals exactly, and they are strictly positive.
 
    .. math::
 
+      \begin{aligned}
       L&=D-s-k,&\beta&=3s+2k-1,\\
       Z_{L,\beta}&=\binom{2L+\beta}L,&
       \mathbb P(J=j)&=\frac{\binom Lj\binom{L+\beta}j}{Z_{L,\beta}}
                \quad(0\leq j\leq L).
+      \end{aligned}
 
    Every source-face angular mode of degree :math:`k` has propagated
    squared norm divided by its source norm equal to
@@ -173,10 +175,10 @@ At :math:`j=0` this is one.  At positive :math:`j`,
    .. math::
       :label: risk-nonvertex-codimension-three-exact
 
-      a_{s-1}(s+3,D)=
+      a_{s-1}(s+3,D)&=
        \binom{s+3}s^2\frac{s(s+1)(s+2)}
-          {(2D+s)(2D+s+1)(2D+s+2)}
-       \sum_{k=0}^{D-s}\binom{k+s-2}{s-2}
+          {(2D+s)(2D+s+1)(2D+s+2)}\\
+       &\quad\times\sum_{k=0}^{D-s}\binom{k+s-2}{s-2}
        \frac{\displaystyle\sum_{j=0}^{D-s-k}
            \binom{D-s-k}j\binom{D+2s+k-1}j\delta_3(j)}
             {\binom{2D+s-1}{D-s-k}}.

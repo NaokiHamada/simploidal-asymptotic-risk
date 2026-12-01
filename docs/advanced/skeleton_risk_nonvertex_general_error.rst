@@ -31,13 +31,15 @@ be the explicit rational constant of
 .. math::
    :label: risk-nonvertex-general-majorants
 
+   \begin{aligned}
    Q_q&=\begin{cases}
        4,&q=2,\\
        J_3+4K_3,&q=3,\\
        J_q+\widetilde K_q,&q\geq4,
        \end{cases}\\
-   \lambda_q(x)&=\begin{cases}L(x),&q=2,\\1,&q\geq3,\end{cases}
-   &\tau_q(x)&=\begin{cases}L(x)+1,&q=2,\\1,&q\geq3.\end{cases}
+   \lambda_q(x)&=\begin{cases}L(x),&q=2,\\1,&q\geq3,\end{cases}\\
+   \tau_q(x)&=\begin{cases}L(x)+1,&q=2,\\1,&q\geq3.\end{cases}
+   \end{aligned}
 
 All are explicitly computable from q, using finite rational arithmetic.
 The resulting constants are deliberately conservative. In particular,

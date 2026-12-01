@@ -427,6 +427,7 @@ Explicit scalar degree recurrences
 
    .. math::
 
+      \begin{aligned}
       H_{N+2}^2&=H_N^2+2aH_N+a^2,&
       H_{N+2}^{(2)}&=H_N^{(2)}+b,\\
       H_{N+2}&=H_N+a,&H_{D+1}&=H_D+1/(D+1),\\
@@ -435,6 +436,7 @@ Explicit scalar degree recurrences
        +b-\frac1{(N+1)(N+2)},\\
       \binom{2D+5}{D+1}^{-1}
        &=\frac{(D+1)(D+4)}{(2D+4)(2D+5)}\binom{2D+3}{D}^{-1}.
+      \end{aligned}
 
    For each supplied operator, exact multiplication verifies the eight
    component identities
