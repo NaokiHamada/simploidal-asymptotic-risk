@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 
 from tools.risk_research.endpoint_marginals import (
-    _endpoint_neighbor_counts,
+    _endpoint_transfer_counts,
     _minimum_counts_near_mixture_bound,
     _tied_endpoint_counts,
 )
@@ -143,7 +143,7 @@ def _minimum_endpoint_counts(
                 counts = list(witness) if cap == sum(witness) else list(
                     minimum_marginal_allocation(fixed, floors, cap)
                 )
-                neighbor = _endpoint_neighbor_counts(before, after, floors, counts, target)
+                neighbor = _endpoint_transfer_counts(before, after, floors, counts, target)
                 return None if neighbor is None else tuple(neighbor)
 
             return _minimum_counts_near_mixture_bound(

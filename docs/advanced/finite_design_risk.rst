@@ -3854,6 +3854,12 @@ the assumptions of any one solver.
    counts can be discarded by bisection before testing the endpoints
    together. The solver starts at the certified mixture budget and
    expands toward the row cap as needed.
+   For a fixed total, transferring :math:`t` rows between two faces
+   leaves each endpoint risk as a sum of a constant and two convex
+   reciprocal functions of :math:`t`. Their maximum is convex, so
+   adjacent integer comparisons locate its minimizer by bisection.
+   A feasible transfer at the certified lower total proves optimality
+   even when the transfer changes the mixture risk.
 
 
 Interior interpolation and replication

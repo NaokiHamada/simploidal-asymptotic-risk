@@ -264,3 +264,30 @@ def test_a_near_tied_endpoint_design_can_certify_its_large_mixture_budget(monkey
         n + 1,
     )
     assert minimum_shared_chart_box_counts(*args, 5 * n - 3, shared=0) is None
+
+
+def test_a_large_endpoint_budget_can_require_a_multiple_row_transfer(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    exact = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def only_fixed_profiles(profiles, *args):
+        assert len(profiles) == 1
+        return exact(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", only_fixed_profiles
+    )
+    n = 10**30
+    profiles = tuple(
+        tuple(Fraction(a, 8) for a in row) for row in ((10, 11, 3), (6, 5, 13))
+    )
+    target = Fraction(3, n) - Fraction(99, 100 * n * n)
+    args = (profiles, (1, 1, 1), (0, 0), (1, 1), target)
+    counts = minimum_shared_chart_box_counts(*args, 3 * n - 2, shared=0)
+    assert counts is not None and sum(counts) == 3 * n + 1
+    assert (
+        max(sum(c / a for c, a in zip(row, counts, strict=True)) for row in profiles)
+        <= target
+    )
+    assert minimum_shared_chart_box_counts(*args, 3 * n - 3, shared=0) is None
