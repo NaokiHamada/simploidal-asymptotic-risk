@@ -227,3 +227,18 @@ def test_noncontributing_faces_and_combined_chart_minima_avoid_enumeration(monke
         )
         is None
     )
+
+
+def test_chart_symmetry_uses_tightened_probability_bounds(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError("The probability sum implies identical bounds.")
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**55
+    costs, floors = ((1, 4), (1, 4)), ((1, 2), (1, 2))
+    lower, upper = (0, Fraction(1, 4)), (Fraction(3, 4),) * 2
+    assert minimum_box_chart_counts(
+        costs, floors, lower, upper, Fraction(3, n), 6 * n - 6
+    ) == ((n, 2 * n), (n, 2 * n))

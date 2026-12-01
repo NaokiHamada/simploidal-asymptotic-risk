@@ -316,6 +316,20 @@ def _minimum_symmetric_floor_counts(
     return _symmetric_floor_counts(floors, lower)
 
 
+def _tighten_box_weights(
+    minimum: Sequence[Fraction], maximum: Sequence[Fraction]
+) -> tuple[tuple[Fraction, ...], tuple[Fraction, ...]]:
+    """Find attainable endpoints under the unit-sum constraint."""
+    lo_total, hi_total = sum(minimum, Fraction(0)), sum(maximum, Fraction(0))
+    tightened_minimum = tuple(
+        max(lo, 1 - hi_total + hi) for lo, hi in zip(minimum, maximum, strict=True)
+    )
+    tightened_maximum = tuple(
+        min(hi, 1 - lo_total + lo) for lo, hi in zip(minimum, maximum, strict=True)
+    )
+    return tightened_minimum, tightened_maximum
+
+
 def minimum_box_weight_counts(
     coefficients: Sequence[Fraction | int],
     floors: Sequence[int],
@@ -350,14 +364,7 @@ def minimum_box_weight_counts(
     ) or not sum(minimum) <= 1 <= sum(maximum):
         raise ValueError("Weight bounds must admit a probability vector.")
 
-    lo_total, hi_total = sum(minimum, Fraction(0)), sum(maximum, Fraction(0))
-    tightened_minimum = tuple(
-        max(lo, 1 - hi_total + hi) for lo, hi in zip(minimum, maximum, strict=True)
-    )
-    maximum = tuple(
-        min(hi, 1 - lo_total + lo) for lo, hi in zip(minimum, maximum, strict=True)
-    )
-    minimum = tightened_minimum
+    minimum, maximum = _tighten_box_weights(minimum, maximum)
     capacities = [hi - lo for lo, hi in zip(minimum, maximum, strict=True)]
     remaining = 1 - sum(minimum, Fraction())
     floor_scores = [cost / floor for cost, floor in zip(costs, floors, strict=True)]

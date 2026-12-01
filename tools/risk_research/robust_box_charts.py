@@ -13,6 +13,7 @@ from tools.risk_research.robust_box_weights import (
     _minimum_fixed_cost_counts,
     _minimum_score_budget,
     _rational,
+    _tighten_box_weights,
     minimum_box_weight_counts,
 )
 from tools.risk_research.target_risk_budget import _first_true
@@ -173,6 +174,7 @@ def minimum_box_chart_counts(
     if goal < 0:
         raise ValueError("The target must be nonnegative.")
 
+    lo, hi = _tighten_box_weights(lo, hi)
     capacities = [b - a for a, b in zip(lo, hi, strict=True)]
     remaining = 1 - sum(lo, Fraction(0))
     floor_risks = [

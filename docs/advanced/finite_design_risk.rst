@@ -2806,7 +2806,8 @@ is chosen in each component.
    suppose the :math:`d` chart risk sequences coincide, with common
    function :math:`q(k)`. This holds when the coefficients and floors
    coincide up to permutation. Suppose the weight intervals are all
-   :math:`[\ell,u]`. At total allowance :math:`K=dm+r` with
+   :math:`[\ell,u]` after tightening by the unit-sum constraint.
+   At total allowance :math:`K=dm+r` with
    :math:`0\leq r<d`, the smallest worst-case risk is
 
    .. math::
