@@ -1,7 +1,7 @@
 """Exact robust row budgets for disjoint charts with interval weight bounds."""
 
 from bisect import bisect_left, bisect_right
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from fractions import Fraction
 from functools import cache, lru_cache
 from heapq import heapify, heapreplace, merge
@@ -324,6 +324,72 @@ def _optimistic_threshold_risk(
     )
 
 
+def _minimum_chart_threshold_by_prefixes(
+    score: Callable[[int, int], Fraction],
+    widths: Sequence[int],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    threshold: Fraction,
+    target: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    @lru_cache(maxsize=512)
+    def cost(chart: int, extra: int) -> Fraction:
+        risk = score(chart, extra)
+        return lower[chart] * risk + capacities[chart] * max(
+            Fraction(0), risk - threshold
+        )
+
+    def risk(counts: Sequence[int]) -> Fraction:
+        return remaining * threshold + sum(
+            (cost(i, count) for i, count in enumerate(counts)), Fraction(0)
+        )
+
+    def gain(chart: int, extra: int) -> Fraction:
+        return cost(chart, extra) - cost(chart, extra + 1)
+
+    def prefix(chart: int, lo: int, hi: int, pivot: Fraction, tied: bool) -> int:
+        def outside(extra: int) -> bool:
+            value = gain(chart, extra)
+            return value < pivot if tied else value <= pivot
+
+        return _first_true(lo, hi, outside)
+
+    size = len(widths)
+    left, right = [0] * size, [min(allowance, width) for width in widths]
+    if risk(left) <= target:
+        return tuple(left)
+    best = None
+    while True:
+        i = max(range(size), key=lambda j: right[j] - left[j])
+        if left[i] == right[i]:
+            return best
+        pivot = gain(i, (left[i] + right[i]) // 2)
+
+        higher = [prefix(j, left[j], right[j], pivot, False) for j in range(size)]
+        higher_risk = risk(higher)
+        if higher_risk <= target:
+            if sum(higher) <= allowance:
+                best = tuple(higher)
+            right = higher
+            continue
+        tied_counts = [prefix(j, left[j], right[j], pivot, True) for j in range(size)]
+        if risk(tied_counts) > target:
+            if sum(tied_counts) >= allowance:
+                return best
+            left = tied_counts
+            continue
+        needed = ceil((higher_risk - target) / pivot)
+        if sum(higher) + needed > allowance:
+            return best
+        for j, count in enumerate(tied_counts):
+            added = min(needed, count - higher[j])
+            higher[j] += added
+            needed -= added
+        return tuple(higher)
+
+
 def _minimum_streamed_chart_thresholds(
     groups: Sequence[Sequence[Fraction]],
     floors: Sequence[Sequence[int]],
@@ -372,16 +438,17 @@ def _minimum_streamed_chart_thresholds(
         if _optimistic_threshold_risk(smallest, lower, capacities, remaining, value)
         <= target
     )
-    return _minimum_score_budget(
-        score,
-        (0,) * len(floors),
-        thresholds,
-        lower,
-        capacities,
-        remaining,
-        target,
-        allowance,
-    )
+    best = None
+    for threshold in thresholds:
+        counts = _minimum_chart_threshold_by_prefixes(
+            score, widths, lower, capacities, remaining, threshold, target, allowance
+        )
+        if counts is not None:
+            best = counts
+            allowance = sum(counts) - 1
+            if allowance < 0:
+                break
+    return best
 
 
 def _minimum_at_chart_thresholds(

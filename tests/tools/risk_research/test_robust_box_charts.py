@@ -559,8 +559,6 @@ def test_streamed_chart_thresholds_match_materialized_scores(monkeypatch):
 
 
 def test_wide_chart_windows_start_threshold_search_without_eager_tables(monkeypatch):
-    from itertools import islice
-
     from tools.risk_research import robust_box_charts
 
     class ThresholdSearchStarted(Exception):
@@ -569,19 +567,18 @@ def test_wide_chart_windows_start_threshold_search_without_eager_tables(monkeypa
     def reject_tables(*args, **kwargs):
         raise AssertionError("A wide risk window must stream chart scores.")
 
-    def inspect_thresholds(
-        score, floors, thresholds, lower, capacities, remaining, target, allowance
+    def inspect_threshold(
+        score, widths, lower, capacities, remaining, threshold, target, allowance
     ):
-        observed = list(islice(thresholds, 4))
-        assert observed and observed[0] > 0
-        assert observed == sorted(set(observed))
-        assert all(remaining * value <= target for value in observed)
+        assert threshold > 0 and remaining * threshold <= target
         assert score(0, 0) > score(0, 1) > 0
         assert allowance > 10**8
         raise ThresholdSearchStarted
 
     monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", reject_tables)
-    monkeypatch.setattr(robust_box_charts, "_minimum_score_budget", inspect_thresholds)
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_chart_threshold_by_prefixes", inspect_threshold
+    )
     monkeypatch.setattr(
         robust_box_charts, "relaxed_floor_chart_weights", lambda *args: None
     )
@@ -597,7 +594,12 @@ def test_wide_chart_windows_start_threshold_search_without_eager_tables(monkeypa
         )
 
 
-def test_continuous_floor_weights_certify_a_large_asymmetric_chart_budget(monkeypatch):
+@pytest.mark.parametrize(
+    "n, optimum", [(10**10, 155_703_858_327), (10**14, 1_557_038_583_260_388)]
+)
+def test_continuous_floor_weights_certify_a_large_asymmetric_chart_budget(
+    monkeypatch, n, optimum
+):
     from tools.risk_research import robust_box_charts
 
     def unexpected_thresholds(*args, **kwargs):
@@ -608,11 +610,9 @@ def test_continuous_floor_weights_certify_a_large_asymmetric_chart_budget(monkey
     monkeypatch.setattr(
         robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
     )
-    n = 10**10
     costs, floors = ((1, 1),) * 3, ((4 * n, 1), (5 * n, 1), (n, 1))
     lower, upper = (Fraction(1, 5),) * 3, (Fraction(1, 2),) * 3
     target = Fraction(1, n)
-    optimum = 155_703_858_327
     counts = minimum_box_chart_counts(costs, floors, lower, upper, target, 10 * n)
     assert counts is not None and sum(map(sum, counts)) == optimum
     scores = sorted(sum(Fraction(1, count) for count in row) for row in counts)
@@ -623,3 +623,24 @@ def test_continuous_floor_weights_certify_a_large_asymmetric_chart_budget(monkey
         )
         is None
     )
+
+
+def test_batched_threshold_solver_uses_rank_search_for_billions_of_rows():
+    from tools.risk_research.robust_box_charts import (
+        _minimum_chart_threshold_by_prefixes,
+    )
+
+    evaluated = 0
+
+    def score(chart: int, extra: int) -> Fraction:
+        nonlocal evaluated
+        evaluated += 1
+        assert evaluated <= 20_000
+        return Fraction(1, extra + 1)
+
+    n = 10**12
+    widths = (n,) * 3
+    low, caps = (Fraction(0),) * 3, (Fraction(1),) * 3
+    args = (score, widths, low, caps, Fraction(1), Fraction(0), Fraction(3, n + 1))
+    assert _minimum_chart_threshold_by_prefixes(*args, 3 * n) == (n, n, n)
+    assert _minimum_chart_threshold_by_prefixes(*args, 3 * n - 1) is None

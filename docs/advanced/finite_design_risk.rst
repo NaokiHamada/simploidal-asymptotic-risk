@@ -2960,6 +2960,12 @@ is chosen in each component.
    In that case merge the sorted local threshold sequences while
    evaluating scores on demand. This keeps one threshold cursor per
    chart and a bounded score cache.
+   At any threshold the separable hinge risks have decreasing
+   one-row gains. Binary searches in these sequences give the
+   number of gains above a pivot and the score of the entire
+   resulting prefix. The target selects the side of the pivot,
+   and equal gains can be counted together. This handles large
+   row increments without revisiting each row.
 
 
 .. prf:remark:: Floor-constrained continuous profiles as trial weights
