@@ -200,3 +200,41 @@ at every block count in the mixed example.
 :doc:`skeleton_risk_minimal_integer_pooling` determines the
 fewest integer coordinates needed for exact shape allocation
 when the block's per-face traces are rational.
+
+Finite products and numerical comparisons
+-----------------------------------------
+
+At a fixed product size, the two convolutions in the proof give
+the exact grouped coefficients. When the factor traces are
+rational, round each square root outward with integer arithmetic
+and add the lower and upper endpoints separately. Squaring the
+two sums encloses the optimal risk. A strict comparison follows
+when the enclosure lies entirely on one side of the all-at-once
+benchmark.
+
+The research function
+``tools.risk_research.grouped_product.compare_grouped_product``
+uses the exact simplex coefficient oracle and the outward radical
+comparison. For four quadratic segments and four eleven-vertex
+cubic simplices, it certifies that all-at-once fitting wins under
+total-dimension allocation and that skeleton fitting wins when
+the two face dimensions are tracked separately by factor type.
+
+The logarithmic computation can be accompanied by a conditioning
+bound. For a fixed product, suppose the trace sum for every active
+dimension of factor :math:`i` is multiplied by a factor in
+:math:`[e^{-\epsilon_i},e^{\epsilon_i}]`. Keep the face counts and
+labels exact. Then the optimum for any additive grouping changes by
+at most :math:`\sum_i\epsilon_i` in logarithmic units. In particular
+the same bound holds for its log ratio to the all-at-once benchmark.
+
+For each group, its trace sum is a sum of positive products of the
+factor trace sums. The ratio of every perturbed product to its
+original value lies in
+:math:`[e^{-\sum_i\epsilon_i},e^{\sum_i\epsilon_i}]`, so the same
+interval bounds the ratio of group sums. Multiplication by the exact
+count and taking a square root halves this interval on the log scale.
+Summing the resulting terms preserves the interval, and squaring
+restores the stated bound. This accounts for perturbations of input
+traces. A numerical comparison must also account for arithmetic
+roundoff in the group computation.
