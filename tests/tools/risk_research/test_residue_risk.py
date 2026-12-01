@@ -108,3 +108,11 @@ def test_second_coefficient_can_depend_on_another_period():
 def test_unrestricted_zero_budget_uses_the_zero_floors_directly():
     tiny = Fraction(1, 2**10000)
     assert nonnegative_residue_risk_terms((Fraction(0), tiny, tiny), (2, 1, 1), 3, 12) == ((tiny, tiny), 2)
+
+
+def test_zero_budget_uses_certified_equal_coefficient_groups():
+    tiny = Fraction(1, 2**10000)
+    assert nonnegative_residue_risk_terms((Fraction(0), tiny, tiny), (1, 1, 1), 2, 12) == ((4 * tiny,), 2)
+    assert nonnegative_residue_risk_terms((Fraction(0),) * 29 + (Fraction(1),), (1,) * 30, 29, 40) == ((1,), 29)
+    costs = (Fraction(0), Fraction(0), Fraction(1), Fraction(1))
+    assert nonnegative_residue_risk_terms(costs, (1, 1, 1, 1), 3, 11) == ((1, 1), 2)

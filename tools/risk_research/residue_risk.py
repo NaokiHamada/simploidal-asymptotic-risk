@@ -1,5 +1,6 @@
 """Leading finite-design risk coefficients conditioned on the budget residue."""
 
+from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 from heapq import heappop, heappush
@@ -88,6 +89,26 @@ def _least_zero_budget(groups: list[tuple[int, int]], divisor: int, budget: int)
     return None
 
 
+def _unrestricted_zero_terms(
+    coefficients: Sequence[Fraction], floors: Sequence[int], limit: int, budget: int
+) -> tuple[tuple[Fraction, ...], int] | None:
+    """Certify both lower bounds by groups of equal coefficients or zero floors."""
+    zero_floors = [floor for cost, floor in zip(coefficients, floors, strict=True) if not cost]
+    baseline = sum(zero_floors)
+    positive = Counter(cost for cost in coefficients if cost)
+    group_count = len(set(zero_floors)) + len(positive)
+    if group_count > limit:
+        return None
+    if (budget - baseline) % gcd(*positive.values()) == 0:
+        return tuple(cost * size**2 for cost, size in sorted(positive.items())), baseline
+    if group_count == limit:
+        return None
+    # One singleton makes the positive group sizes coprime.
+    split = min(positive)
+    positive[split] -= 1
+    return (split, *(cost * size**2 for cost, size in sorted(positive.items()))), baseline
+
+
 def nonnegative_residue_risk_terms(
     coefficients: Sequence[Fraction],
     floors: Sequence[int],
@@ -120,6 +141,9 @@ def nonnegative_residue_risk_terms(
     if all(coefficients):
         terms = residue_leading_risk_terms(coefficients, max_distinct_counts, budget % size, max_bits=max_bits)
         return None if terms is None else (terms, 0)
+    unrestricted = _unrestricted_zero_terms(coefficients, floors, max_distinct_counts, budget)
+    if unrestricted is not None:
+        return unrestricted
 
     ordered = sorted(zip(coefficients, floors, strict=True))
     prefix = list(accumulate((cost for cost, _ in ordered), initial=Fraction(0)))
