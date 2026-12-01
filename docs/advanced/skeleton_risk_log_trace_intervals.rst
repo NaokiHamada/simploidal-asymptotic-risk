@@ -646,6 +646,20 @@ ties at the endpoints of these ranges.
    and their combined penalty is unchanged. Each new
    path is therefore optimal.
 
+For rational traces and a rational penalty,
+``tools.risk_research.penalized_pooling.penalized_trace_partition``
+implements the interval search. Integer square roots enclose
+each prefix cost and resolve strict comparisons. The starting
+precision accounts for the scale of the smallest trace. The search
+keeps exact totals for rational roots and roots in one irrational
+square class along a common predecessor path.
+For long comparisons it refines cached prefix bounds before
+expanding the roots. When bounds still overlap, the search
+cancels the shared predecessor path and refines the remaining
+terms. Square-class totals can certify exact ties. Unequal costs
+with overlapping bounds at the precision limit raise a precision
+error.
+
 .. prf:proposition:: Exact risk of the first reduction in group count
    :label: prop-risk-first-pooling-loss
 
