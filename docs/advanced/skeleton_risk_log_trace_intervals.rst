@@ -507,6 +507,65 @@ intervals for the rest.
    nontrivial depths are needed. Adding the boundary
    losses gives the stated bound.
 
+.. prf:proposition:: Exact risk of the first reduction in group count
+   :label: prop-risk-first-pooling-loss
+
+   For distinct positive traces
+   :math:`0<\tau_1<\cdots<\tau_d` with face counts
+   :math:`n_i>0` and :math:`d\geq2`, let
+   :math:`S=\sum_i n_i\sqrt{\tau_i}`. Define
+
+   .. math::
+
+      \Delta_i =
+      \frac{n_i n_{i+1}(\sqrt{\tau_{i+1}}-\sqrt{\tau_i})^2}
+      {\sqrt{(n_i+n_{i+1})(n_i\tau_i+n_{i+1}\tau_{i+1})}
+          + n_i\sqrt{\tau_i}+n_{i+1}\sqrt{\tau_{i+1}}},
+      \qquad \Delta=\min_{1\leq i<d}\Delta_i.
+
+   The minimum relative risk excess with at most :math:`d-1`
+   groups is :math:`2\Delta/S+(\Delta/S)^2`. This is also
+   the smallest tolerance at which the number of groups can
+   be reduced below :math:`d`.
+
+.. prf:proof::
+
+   By :prf:ref:`prop-risk-optimal-log-trace-partition`, an
+   optimum with the given budget can be chosen as
+   :math:`d-1` consecutive intervals of distinct traces.
+   Such a partition leaves every trace separate except one
+   adjacent pair. Its root-risk sum replaces
+   :math:`n_i\sqrt{\tau_i}+n_{i+1}\sqrt{\tau_{i+1}}` by
+   :math:`\sqrt{(n_i+n_{i+1})(n_i\tau_i+n_{i+1}\tau_{i+1})}`.
+   Subtracting the square of the former term from the square
+   of the latter yields the numerator in :math:`\Delta_i`.
+   Dividing by their sum gives the increase.
+   Minimizing this increase and squaring the ratio to
+   :math:`S` gives the formula.
+
+The upper and lower guarantees for rational traces give the
+scale of grouping as the product grows. For a finite product,
+this formula gives its exact threshold by a single scan in
+trace order. The numerator can also be written using
+:math:`(\tau_{i+1}-\tau_i)^2/
+(\sqrt{\tau_i}+\sqrt{\tau_{i+1}})^2` in place of the
+squared root difference.
+
+In the product of 32 cubic triangles, the minimum is attained
+by merging the trace classes of histograms :math:`(32,0)`
+and :math:`(31,1)`, where the two entries count vertices
+and edges among the factors. Use :math:`F_{ij},G_{ij}`
+from :doc:`skeleton_risk_quantized_pooling` and sort by
+:math:`G_{ij}/F_{ij}`. For each pair, enclose the three
+roots in the difference by scaling each by :math:`2^{128}`
+and using outward integer square roots. The scaled increase
+for the first pair is at most :math:`23428890460537672238509787`.
+For all other adjacent pairs it is at least
+:math:`91073095585298935711206148`. Using the same precision to
+enclose :math:`S` places the relative risk excess of the
+560-group optimum between :math:`5.0484\cdot10^{-30}` and
+:math:`5.0485\cdot10^{-30}`.
+
 For the 32 cubic triangles of :doc:`skeleton_risk_quantized_pooling`,
 24 intervals suffice to keep the excess below five percent.
 Sort the 561 histograms by increasing rational per-face trace.
