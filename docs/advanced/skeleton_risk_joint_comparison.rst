@@ -3,7 +3,10 @@ Risk comparison when degree and vertex count grow together
 
 Use the uniform-simplex design, evaluation and noise assumptions of
 :doc:`skeleton_risk_theory`. Take the sample-size limit at each fixed
-:math:`(M,D)` first, and write the resulting normalized risks as
+:math:`(M,D)` first. For inductive fitting, allocate the sample
+optimally over the active skeletons using limiting fractions
+:math:`\rho_m=\sqrt{a_m}/\sum_k\sqrt{a_k}` from
+:prf:ref:`thm-skeleton-ratio`. The resulting normalized risks are
 
 .. math::
 
