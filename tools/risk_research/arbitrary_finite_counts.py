@@ -36,6 +36,9 @@ def minimum_arbitrary_count_allocation(
     slack = budget - sum(minima)
     if slack < 0:
         return None
+    if size == 1 or max_distinct_counts == 1:
+        count, remainder = divmod(budget, size)
+        return None if remainder or count < max(minima) else (count,) * size
     if not slack:
         return tuple(minima) if len(set(minima)) <= max_distinct_counts else None
 

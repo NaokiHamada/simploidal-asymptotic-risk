@@ -46,3 +46,10 @@ def test_arbitrary_floor_solver_handles_the_noninterval_edge_and_infeasible_budg
     assert minimum_arbitrary_count_allocation(coefficients, (4, 1, 1), 8, 1) is None
     with pytest.raises(ValueError, match="nonnegative Fractions"):
         minimum_arbitrary_count_allocation((Fraction(-1),), (1,), 1, 1)
+
+
+def test_arbitrary_floor_solver_can_return_forced_counts_at_a_huge_budget():
+    count = 10**30
+    assert minimum_arbitrary_count_allocation((Fraction(1),), (1,), count, 3) == (count,)
+    assert minimum_arbitrary_count_allocation((Fraction(1), Fraction(2)), (1, 2), 2 * count, 1) == (count, count)
+    assert minimum_arbitrary_count_allocation((Fraction(1), Fraction(2)), (1, 2), 2 * count + 1, 1) is None
