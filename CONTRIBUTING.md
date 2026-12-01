@@ -52,7 +52,7 @@ Install `requirements-test.txt`, `requirements-docs.txt`, or
 `requirements-arb.txt` to use the same pinned Python packages as CI. When
 changing dependencies, edit the corresponding `.in` file and rerun the
 `uv pip compile` command recorded in the generated file. Regenerate the
-Arb file after updating the test requirements it shares.
+Arb and type-check files after updating the test requirements they share.
 
 For a quick local check of the simplex and graph oracles, recurrence discovery,
 and symbolic certificate verification, run the same subset as the Windows
@@ -60,6 +60,15 @@ smoke job after installing the test requirements.
 
 ```sh
 python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
 ```
 
 For Python and documentation changes, use the same entry points as CI.
