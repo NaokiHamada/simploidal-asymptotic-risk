@@ -78,6 +78,26 @@ def _minimum_fixed_chart_counts(
     return tuple(result[i:j] for i, j in pairwise(ends))
 
 
+def _minimum_unrestricted_chart_counts(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    active: Sequence[Fraction],
+    target: Fraction,
+    allowance: int,
+) -> tuple[tuple[int, ...], ...] | None:
+    result = []
+    for group, minima, cap in zip(groups, floors, active, strict=True):
+        counts = tuple(minima)
+        if cap:
+            local = _minimum_fixed_cost_counts(group, minima, target, allowance)
+            if local is None:
+                return None
+            counts = local
+            allowance -= sum(counts) - sum(minima)
+        result.append(counts)
+    return tuple(result)
+
+
 def _minimum_symmetric_chart_increments(
     costs: Sequence[Fraction],
     floors: Sequence[int],
@@ -164,6 +184,8 @@ def minimum_box_chart_counts(
     weights = _fixed_chart_weights(lo, hi, capacities, remaining)
     if weights is not None:
         return _minimum_fixed_chart_counts(groups, floors, weights, goal, allowance)
+    if remaining == 1 and all(cap in (0, 1) for cap in hi):
+        return _minimum_unrestricted_chart_counts(groups, floors, hi, goal, allowance)
     # A common count at least max_j sum_i c_ji / target attains the target.
     uniform_count = ceil(max(map(sum, groups)) / goal)
     allowance = min(

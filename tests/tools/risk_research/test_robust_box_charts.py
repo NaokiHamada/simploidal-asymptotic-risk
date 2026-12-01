@@ -131,3 +131,24 @@ def test_permuted_identical_charts_can_invert_huge_balanced_budgets(monkeypatch)
         (2 * n, n),
         (n, 2 * n),
     )
+
+
+def test_unrestricted_box_with_different_charts_separates_targets(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError("Unrestricted weights separate the chart target budgets.")
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**55
+    groups = ((1, 4), (2, 8), (12,))
+    floors = ((1, 1), (1, 1), (3,))
+    lower, upper = (0, 0, 0), (1, 1, 0)
+    target = Fraction(3, n)
+    assert (
+        minimum_box_chart_counts(groups, floors, lower, upper, target, 9 * n - 5)
+        is None
+    )
+    assert minimum_box_chart_counts(
+        groups, floors, lower, upper, target, 9 * n - 4
+    ) == ((n, 2 * n), (2 * n, 4 * n), (3,))

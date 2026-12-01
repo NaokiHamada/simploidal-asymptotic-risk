@@ -2731,7 +2731,11 @@ every real row budget with common coefficients and floors.
 
 If the bounds determine a single weight vector, multiply each
 chart's coefficients by its fixed weight and solve one ordinary
-target budget problem across the disjoint faces.
+target budget problem across the disjoint faces. If all lower bounds
+are zero and the upper bounds are zero or one, the adversary can
+concentrate its entire mass on any allowed chart. Each allowed
+chart must meet the target independently, so the minimum total is
+the sum of its local minimum budgets and the excluded chart floors.
 
 The stated support condition concerns the fitting faces contributing
 to each chart's risk. For example, distinct components of an assembled
