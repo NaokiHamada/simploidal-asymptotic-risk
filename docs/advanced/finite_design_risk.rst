@@ -722,6 +722,75 @@ heap keyed by risk coefficient evaluates this assignment in
 counts use budget :math:`\sum_j m_jx_j` regardless of the
 assignment.
 
+.. prf:proposition:: Finite count pooling with ordered floors and any group limit
+   :label: prop-finite-design-ordered-count-dp
+
+   Let :math:`c_1\leq\cdots\leq c_d` be nonnegative coefficients
+   with positive integer floors :math:`p_1\leq\cdots\leq p_d`.
+   For integer budget :math:`N\geq\sum_{i=1}^d p_i`, put
+   :math:`B=N-\sum_i p_i` and let :math:`x_1<\cdots<x_R` list
+   the distinct integers in
+
+   .. math::
+
+      \bigcup_{i=1}^d\{p_i,p_i+1,\ldots,p_i+B\}.
+
+   The minimum risk with at most :math:`K` different row
+   counts, or infeasibility, can be found with
+   :math:`O(KRd(B+1))` arithmetic, comparison and dictionary
+   operations after sorting the candidate levels. Two layers
+   indexed by group count suffice to store the costs.
+
+.. prf:proof::
+
+   The ordered-floor exchange from
+   :prf:ref:`prop-finite-design-pooling-floor` preserves integer
+   counts, so choose an optimum with nondecreasing counts.
+   Every face receives at most :math:`B` rows above its
+   minimum. Hence the candidate levels contain every count in
+   the optimum. Equal counts form consecutive groups.
+
+   Write :math:`P_t=\sum_{i=1}^t p_i` and
+   :math:`C_t=\sum_{i=1}^t c_i`. Let :math:`A_{k,r}(t,b)` be the
+   least risk on the first :math:`t` faces using exactly
+   :math:`k` counts among the first :math:`r` levels and
+   :math:`P_t+b` rows. Set :math:`A_{0,r}(0,0)=0` and take other
+   impossible states to be :math:`+\infty`. The answer is the
+   least :math:`A_{k,R}(d,B)` for :math:`k\leq K`.
+
+   The optimum either skips level :math:`x_r` or uses it on
+   the last interval :math:`s+1,\ldots,t`, with :math:`s<t` and
+   :math:`x_r\geq p_t`. That interval consumes
+   :math:`(t-s)x_r-(P_t-P_s)` rows above the floors. The cost
+   of adding it is :math:`(C_t-C_s)/x_r`. The earlier groups
+   must use levels strictly below :math:`x_r`.
+
+   For fixed :math:`k,r`, sweep :math:`t` in increasing order.
+   Just before computing a state at :math:`t`, add the prefix
+   :math:`s=t-1` to a dictionary. For each
+   :math:`0\leq b'\leq B`, use key
+   :math:`b'-s x_r+P_s` and take the minimum at that key of
+   :math:`A_{k-1,r-1}(s,b')-C_s/x_r`. Only finite values need
+   entries. The preceding-prefix state needed for slack
+   :math:`b` and last level :math:`x_r` has that key equal to
+   :math:`b-tx_r+P_t`. Thus the dictionary already minimizes
+   over all possible starts. When :math:`x_r\geq p_t`, add
+   :math:`C_t/x_r` to the lookup and take its minimum with
+   :math:`A_{k,r-1}(t,b)`. When the floor is too large, only the
+   state that skips this level is feasible.
+
+   Each sweep inserts and queries at most
+   :math:`d(B+1)` entries. The previous group layer and the
+   current layer require :math:`O(Rd(B+1))` stored costs.
+   Saving the winning transitions across all layers also
+   recovers an optimal allocation. For rational coefficients,
+   all finite state values and comparisons use rational
+   arithmetic.
+
+The research function
+``tools.risk_research.ordered_finite_counts.minimum_ordered_count_allocation``
+implements the recurrence and reconstructs an exact optimal allocation.
+
 The minimum proper-control count is attainable on every active
 simplex or product face with a deterministic interior design.
 
