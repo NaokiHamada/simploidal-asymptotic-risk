@@ -1,0 +1,81 @@
+"""Verify the penalized lower envelope against independent partition enumeration."""
+
+from decimal import Decimal, localcontext
+from fractions import Fraction
+from itertools import combinations, pairwise
+from random import Random
+
+import pytest
+
+from tools.risk_research.comparison import radical_sums_equal
+from tools.risk_research.penalized_pooling import penalized_trace_partition
+
+
+def test_exact_penalty_ties_return_both_extreme_counts():
+    traces = [(1, Fraction(1)), (1, Fraction(49))]
+    assert penalized_trace_partition(traces, Fraction(2), max_bits=1) == ((0, 2),)
+    assert penalized_trace_partition(traces, Fraction(2), prefer_more=True, max_bits=1) == ((0, 1), (1, 2))
+
+
+def test_algebraic_tie_with_a_shared_irrational_prefix():
+    traces = [(100, Fraction(1, 50_000_000)), (1, Fraction(1)), (1, Fraction(49))]
+    assert penalized_trace_partition(traces, Fraction(2), max_bits=32) == ((0, 1), (1, 3))
+    assert penalized_trace_partition(traces, Fraction(2), prefer_more=True, max_bits=32) == ((0, 1), (1, 2), (2, 3))
+
+
+def test_penalty_can_support_three_group_counts():
+    traces = [(100, Fraction(1)), (100, Fraction(49)), (1, Fraction(10_000)), (1, Fraction(490_000))]
+    assert penalized_trace_partition(traces, Fraction(200)) == ((0, 2), (2, 4))
+    assert penalized_trace_partition(traces, Fraction(200), prefer_more=True) == ((0, 1), (1, 2), (2, 3), (3, 4))
+
+
+def test_repeated_ties_compare_only_unshared_prefix_terms(monkeypatch):
+    traces = [
+        (1, Fraction(m * m + sign * 2 * m - 1, 6) ** 2)
+        for m in range(6, 1920, 12)
+        for sign in (-1, 1)
+    ]
+    terms = []
+
+    def record(left, right):
+        terms.append(len(left) + len(right))
+        return radical_sums_equal(left, right)
+
+    monkeypatch.setattr("tools.risk_research.penalized_pooling.radical_sums_equal", record)
+    partition = penalized_trace_partition(traces, Fraction(2, 3), max_bits=32)
+    assert partition == tuple((i, i + 2) for i in range(0, len(traces), 2))
+    assert terms and sum(terms) < 20 * len(traces)
+
+
+def test_close_unequal_penalties_require_sufficient_precision():
+    traces = [(1, Fraction(1)), (1, Fraction(49))]
+    penalty = Fraction(2) - Fraction(1, 2**80)
+    with pytest.raises(ArithmeticError, match="overlap at 32 bits"):
+        penalized_trace_partition(traces, penalty, max_bits=32)
+    assert penalized_trace_partition(traces, penalty, max_bits=128) == ((0, 1), (1, 2))
+
+
+def test_penalized_envelope_matches_exhaustive_weighted_rational_partitions():
+    generator = Random(195)
+    with localcontext() as context:
+        context.prec = 70
+        for _ in range(50):
+            size = generator.randint(3, 8)
+            values = [Fraction(value, 11) for value in sorted(generator.sample(range(1, 250), size))]
+            traces = [(generator.randint(1, 15), value) for value in values]
+            penalty = Fraction(generator.randint(0, 100), 7)
+            penalty_decimal = Decimal(penalty.numerator) / Decimal(penalty.denominator)
+            interval_costs = {}
+            for start in range(size):
+                for end in range(start + 1, size + 1):
+                    entries = traces[start:end]
+                    radicand = sum(n for n, _ in entries) * sum((n * t for n, t in entries), Fraction(0))
+                    interval_costs[(start, end)] = (Decimal(radicand.numerator) / Decimal(radicand.denominator)).sqrt()
+            expected = min(
+                sum(interval_costs[part] for part in pairwise((0, *splits, size))) + groups * penalty_decimal
+                for groups in range(1, size + 1)
+                for splits in combinations(range(1, size), groups - 1)
+            )
+            partition = penalized_trace_partition(traces, penalty)
+            actual = sum(interval_costs[part] for part in partition) + len(partition) * penalty_decimal
+            assert actual == expected
