@@ -21,6 +21,44 @@ the log ratio of the expectations. The square root of the ratio
 to the shape optimum is the sum of the displayed group ratios
 weighted by :math:`P(g)`.
 
+.. prf:proposition:: Conditional variance bounds the pooling excess
+   :label: prop-risk-pooling-variance
+
+   For each group let :math:`w_g` be its width in half-log trace
+   and let :math:`v_g=\operatorname{Var}_g(X)`. Write
+   :math:`\rho=R_{\rm groups}/R_{\rm shape}`. Then
+
+   .. math::
+
+      \frac12\sum_g P(g)v_g
+      \ \le\ \sqrt\rho-1\
+      \le\ \sum_g P(g)\kappa(w_g)v_g,\qquad
+      \kappa(w)=\frac{\cosh(w)-1}{w^2},\quad\kappa(0)=\frac12.
+
+.. prf:proof::
+
+   For every center :math:`t`, the group expectation of
+   :math:`\cosh(X-t)` is at least
+   :math:`1+\frac12\mathbb E_g(X-t)^2\geq1+v_g/2`.
+   For the upper bound take independent draws :math:`X,X'`
+   in the group. The square of the group root ratio is
+   :math:`\mathbb E_g\cosh(X-X')`. The power series gives
+   :math:`\cosh(d)-1\leq\kappa(w_g)d^2` for
+   :math:`|d|\leq w_g`, and
+   :math:`\mathbb E_g(X-X')^2=2v_g`. Using
+   :math:`\sqrt{1+u}\leq1+u/2` and averaging the group root
+   ratios gives the bound, including zero-width groups.
+
+For groups of width at most :math:`w`, the root-risk excess
+is half the mean within-group variance with relative error at
+most :math:`2\kappa(w)-1=O(w^2)` as :math:`w\downarrow0`.
+For example, a group with 198 faces of trace :math:`1` and
+one of trace :math:`4` gives conditional probabilities
+:math:`99/100,1/100` in half-log trace. Its root-risk excess
+is :math:`\sqrt{1+99/20000}-1`, bounded by :math:`99/40000`
+using its variance. The midpoint width bound alone gives
+:math:`\cosh((\log 2)/2)-1>0.06`.
+
 .. prf:theorem:: Minimum number of groups for a relative excess
    :label: thm-risk-log-trace-group-count
 
@@ -31,6 +69,12 @@ weighted by :math:`P(g)`.
    is :math:`\Theta(\sqrt k)`. The upper bound is attained by
    intervals of the total half-log trace. For constant block
    traces one group gives the shape optimum.
+
+   More precisely, for :math:`0<\epsilon\leq1`, the number of
+   groups in the interval construction is at most
+   :math:`C\sqrt{k/\epsilon}` with :math:`C` depending only
+   on the block. Grouping equal traces also provides the exact
+   shape optimum with as many groups as there are distinct traces.
 
 .. prf:proof::
 
@@ -44,36 +88,37 @@ weighted by :math:`P(g)`.
    :math:`kL`. Assign boundary points consistently to
    one interval.
 
-   The midpoint gives a group root ratio at most
-   :math:`e^{w(a)/2}` since every point in the interval is
-   within half its width of the midpoint. Every such point
-   also has :math:`|X-\mu|\geq a`. With
-   :math:`Z=(X-\mu)/\sqrt k`, the square root of the risk ratio
-   is therefore at most :math:`e^{\delta/2}\mathbb E e^{\delta Z^2/2}`.
+   Evaluating the group expectation of :math:`\cosh` at the
+   midpoint bounds its root ratio by :math:`\cosh(w(a)/2)`.
+   Every point in the interval has :math:`|X-\mu|\geq a`.
+   With :math:`Z=(X-\mu)/\sqrt k` and :math:`Y=1+Z^2`,
+   we have :math:`w(a)\leq\delta Y` throughout the interval.
+   Using :math:`\cosh(u)-1\leq u^2 e^u/2` for :math:`u\geq0`
+   bounds the root-risk excess by
+   :math:`\delta^2\mathbb E[Y^2 e^{\delta Y/2}]/8`.
    The variance bound in the quantization proof gives a
    log moment generating function for a centered block value
    of at most :math:`t^2L^2/8`. Independence and exponential
    Markov bounds give :math:`P(Z^2\geq u)\leq2e^{-2u/L^2}`.
-   Integrating this tail yields
+   Integrating this tail shows that the expectation above
+   is uniformly bounded in :math:`k` and in
+   :math:`0<\delta\leq\min(1,2/L^2)`.
+   Taking :math:`\delta=c\sqrt\epsilon` with a sufficiently
+   small block-dependent :math:`c>0` gives risk at most
+   :math:`(1+\epsilon)R_{\rm shape}` for
+   :math:`0<\epsilon\leq1`. The choice for :math:`\epsilon=1`
+   also works for larger tolerances.
 
-   .. math::
-
-      \mathbb E e^{\delta Z^2/2}
-         \leq 1+\frac{\delta}{2/L^2-\delta/2}
-         \qquad (0<\delta<4/L^2).
-
-   The square of the risk bound tends to one as
-   :math:`\delta\downarrow0`, uniformly in :math:`k`.
-   Fix a sufficiently small :math:`\delta` for the tolerance.
    For :math:`a\leq kL`, the width satisfies
    :math:`w(a)\leq\delta(1+La)`, so
    :math:`1+(a+w(a))^2/k\leq C(1+a^2/k)` for a constant
-   :math:`C` depending only on :math:`\delta,L`. Each full
+   :math:`C` depending only on :math:`L` when
+   :math:`\delta\leq1`. Each full
    interval contributes at least :math:`\delta/C` to the
    integral of :math:`(1+x^2/k)^{-1}` on that side.
    The integral over the positive half-line is
    :math:`\pi\sqrt k/2`. Including the last, possibly
-   truncated interval, gives :math:`O(\sqrt k)` groups.
+   truncated interval, gives :math:`O(\sqrt k/\delta)` groups.
 
    For the lower bound, let :math:`t_g` be the minimizing
    center for the group that contains the sampled face.
@@ -107,6 +152,9 @@ weighted by :math:`P(g)`.
    factors with nonconstant traces. For each fixed relative
    tolerance :math:`\epsilon>0`, the minimum count of groups
    is :math:`\Theta(\sqrt m)` as :math:`m\to\infty`.
+   For :math:`0<\epsilon\leq1` and :math:`m\geq1`, at most
+   :math:`C\sqrt{m/\epsilon}` groups suffice with :math:`C`
+   depending only on the collection.
 
 .. prf:proof::
 
