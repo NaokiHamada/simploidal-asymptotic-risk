@@ -1,0 +1,3 @@
+Sphinx==8.2.3
+sphinx-proof==0.4.0
+sphinxcontrib-bibtex==2.6.5
