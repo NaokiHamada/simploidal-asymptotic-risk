@@ -3835,6 +3835,12 @@ the assumptions of any one solver.
    gain. This also holds when the mixture is either endpoint.
    The largest attainable gain at each endpoint bounds the search over
    subsets. Identical gain pairs can be considered by multiplicity.
+   For distinct rational first-endpoint gains, their differences
+   from one reference gain generate a one-dimensional lattice.
+   Sums of a fixed number of gains lie in the corresponding
+   translated lattice. The second endpoint bounds those sums
+   from above through the common mixture gain. An admissible
+   interval missing the lattice eliminates the tied optima.
    A subset certifies the minimum if it supplies the remaining risk
    reduction at both endpoints.
 
@@ -3860,6 +3866,20 @@ the assumptions of any one solver.
    adjacent integer comparisons locate its minimizer by bisection.
    A feasible transfer at the certified lower total proves optimality
    even when the transfer changes the mixture risk.
+
+   Endpoint-specific tangent inequalities can further narrow the
+   count ranges. At any positive reference count :math:`b_i`,
+   :math:`c_{ji}/n_i\ge c_{ji}(2b_i-n_i)/b_i^2`. With
+   necessary floors :math:`f_i` and additional allowance
+   :math:`A=C-\sum_i f_i`, the weighted increments at an endpoint
+   must exceed the tangent risk at the floors minus the target.
+   For a fixed increment :math:`u_i=n_i-f_i`, the contribution from
+   all other increments is at most
+   :math:`(A-u_i)\max_{k\ne i}c_{jk}/b_k^2`. This affine bound gives
+   integer lower or upper limits for :math:`u_i`. Incompatible limits
+   from the endpoints certify infeasibility. If the upper limits
+   sum to fewer rows than :math:`C`, infeasibility also follows because
+   a feasible allocation can be extended to total :math:`C`.
 
 
 Interior interpolation and replication

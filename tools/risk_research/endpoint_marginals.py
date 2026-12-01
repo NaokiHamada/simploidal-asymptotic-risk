@@ -4,9 +4,38 @@ from bisect import bisect_right
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 from itertools import accumulate
+from math import ceil, floor, gcd, lcm
 from typing import TypeVar
 
 _EndpointCounts = TypeVar("_EndpointCounts", bound=Sequence[int])
+
+
+def _tied_residue_can_meet_targets(
+    gains: Sequence[tuple[Fraction, Fraction, int]],
+    size: int,
+    needed_first: Fraction,
+    needed_second: Fraction,
+) -> bool:
+    first, second, _ = gains[0]
+    last_first, last_second, _ = gains[-1]
+    if first == last_first or second == last_second:
+        return True
+    # All pairs have the same mixture gain, so the second target gives
+    # an upper bound on the sum of first-endpoint gains.
+    upper = size * first + (size * second - needed_second) * (last_first - first) / (
+        second - last_second
+    )
+    if upper < needed_first:
+        return False
+    if upper - needed_first >= last_first - first:
+        return True
+    denominators = lcm(*(a.denominator for a, _, _ in gains))
+    base = int(first * denominators)
+    divisor = gcd(*(int(a * denominators) - base for a, _, _ in gains))
+    origin = size * first
+    stride = Fraction(divisor, denominators)
+    smallest = origin + stride * ceil((needed_first - origin) / stride)
+    return smallest <= upper
 
 
 def _select_tied_gains(
@@ -18,6 +47,8 @@ def _select_tied_gains(
     # Equal mixture gains put the two endpoint gains in opposite orders.
     # Break ties by the second gain to include either pure endpoint mixture.
     gains.sort(key=lambda gain: (gain[0], -gain[1]))
+    if not _tied_residue_can_meet_targets(gains, size, needed_first, needed_second):
+        return None
     keys = [(a, -b) for a, b, _ in gains]
     zero = Fraction(0)
     first = list(accumulate((a for a, _, _ in gains), initial=zero))
@@ -106,8 +137,55 @@ def _tied_endpoint_counts(
     return base
 
 
+def _endpoint_linear_floors(
+    profiles: Sequence[Sequence[Fraction]],
+    witness: Sequence[int],
+    lower: list[int],
+    budget: int,
+    target: Fraction,
+) -> list[int] | None:
+    """Restrict a fixed-total slice with rational tangent inequalities."""
+    initial_extra = budget - sum(lower)
+    upper = [initial_extra + n for n in lower]
+    for profile in profiles:
+        slopes = [cost / n**2 for cost, n in zip(profile, witness, strict=True)]
+        total = sum(lower)
+        extra = budget - total
+        required = (
+            sum(
+                (
+                    gain * (2 * n - minimum)
+                    for gain, n, minimum in zip(slopes, witness, lower, strict=True)
+                ),
+                Fraction(0),
+            )
+            - target
+        )
+        strongest, other = sorted(
+            range(len(slopes)), key=slopes.__getitem__, reverse=True
+        )[:2]
+        if required > slopes[strongest] * extra:
+            return None
+        for i, slope in enumerate(slopes):
+            alternative = slopes[strongest if i != strongest else other]
+            difference = slope - alternative
+            gap = required - alternative * extra
+            if difference > 0:
+                lower[i] += max(0, ceil(gap / difference))
+            elif difference < 0:
+                upper[i] = min(upper[i], lower[i] + floor(gap / difference))
+        if (
+            sum(lower) > budget
+            or sum(upper) < budget
+            or any(a > b for a, b in zip(lower, upper, strict=True))
+        ):
+            return None
+    return lower
+
+
 def _minimum_counts_near_mixture_bound(
     fixed: Sequence[Fraction],
+    profiles: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
     witness: Sequence[int],
     target: Fraction,
@@ -138,8 +216,10 @@ def _minimum_counts_near_mixture_bound(
                 low = middle + 1
         return low
 
-    cap = budget
-    infeasible = budget - 1
+    if risk == target and budget == maximum:
+        return None
+    cap = budget + int(risk == target)
+    infeasible = cap - 1
     while True:
         candidate = feasible_at(cap)
         if candidate is not None and cap == infeasible + 1:
@@ -150,7 +230,14 @@ def _minimum_counts_near_mixture_bound(
             lowest_count(cost, n, floor, slack)
             for cost, n, floor in zip(fixed, witness, floors, strict=True)
         ]
-        result = solve(raised, limit - sum(raised))
+        floors_in_window = _endpoint_linear_floors(
+            profiles, witness, raised, limit, target
+        )
+        result = (
+            None
+            if floors_in_window is None
+            else solve(floors_in_window, limit - sum(floors_in_window))
+        )
         if result is not None or candidate is not None:
             return result if result is not None else candidate
         if cap == maximum:

@@ -291,3 +291,53 @@ def test_a_large_endpoint_budget_can_require_a_multiple_row_transfer(monkeypatch
         <= target
     )
     assert minimum_shared_chart_box_counts(*args, 3 * n - 3, shared=0) is None
+
+
+def test_endpoint_tangent_windows_exclude_a_large_infeasible_cap(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    exact = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def only_fixed_profiles(profiles, *args):
+        assert len(profiles) == 1
+        return exact(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", only_fixed_profiles
+    )
+    n = 10**30
+    profiles = (
+        (Fraction(3, 2), Fraction(3, 2), Fraction(0)),
+        (Fraction(1, 2), Fraction(1, 2), Fraction(2)),
+    )
+    target = Fraction(3, n) - Fraction(3, 4 * n * n)
+    args = (profiles, (1, 1, 1), (0, 0), (1, 1), target)
+    assert minimum_shared_chart_box_counts(*args, 3 * n - 2, shared=0) is None
+    counts = minimum_shared_chart_box_counts(*args, 3 * n - 1, shared=0)
+    assert counts is not None and sum(counts) == 3 * n + 2
+    assert all(
+        sum(c / a for c, a in zip(row, counts, strict=True)) <= target
+        for row in profiles
+    )
+
+
+def test_tied_endpoint_gain_parity_excludes_a_mixture_optimum(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    exact = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def only_fixed_profiles(profiles, *args):
+        assert len(profiles) == 1
+        return exact(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", only_fixed_profiles
+    )
+    deviations = tuple(range(-25, 26, 2))
+    rows = tuple(tuple(104 + sign * a for a in deviations) for sign in (1, -1))
+    assert (
+        minimum_shared_chart_box_counts(
+            rows, (1,) * 26, (0, 0), (1, 1), 2028, 13, shared=0
+        )
+        is None
+    )

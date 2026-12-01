@@ -147,7 +147,7 @@ def _minimum_endpoint_counts(
                 return None if neighbor is None else tuple(neighbor)
 
             return _minimum_counts_near_mixture_bound(
-                fixed, floors, witness, target, allowance, solve, feasible_at
+                fixed, (before, after), floors, witness, target, allowance, solve, feasible_at
             )
     return minimum_bounded_robust_counts(
         profiles, floors, (target,) * len(profiles), allowance
