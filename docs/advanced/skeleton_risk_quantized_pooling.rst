@@ -99,6 +99,38 @@ bounds gives
      < \frac{R_B}{R_{\rm shape}}-1
      < \frac{57}{100000}.
 
-The lower and upper bounds for the excess use the lower grouped
-risk divided by the upper shape risk and the upper grouped risk
-divided by the lower shape risk, respectively.
+To reproduce the enclosure, use the count and trace sum
+
+.. math::
+
+   F_{ij}=\binom{32}{i}\binom{32-i}{j}3^{i+j},\qquad
+   G_{ij}=F_{ij}(41/2520)^i(11/28)^j.
+
+For the quantized partition, sum :math:`F_{ij}` and
+:math:`G_{ij}` separately for each value of :math:`-27i-6j`.
+For the shape partition, keep one pair per histogram.
+For each resulting count and trace sum :math:`F,G`, use
+the integer square root of :math:`\lfloor 2^{64}FG\rfloor`
+as an integer lower bound for :math:`2^{32}\sqrt{FG}`.
+The upper numerator is the same if the squared lower
+numerator equals :math:`2^{64}FG`, and one larger otherwise.
+Adding the lower and upper numerators separately gives the
+following pairs.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Partition
+     - Lower numerator
+     - Upper numerator
+   * - Quantized
+     - 117183939020718527820177299
+     - 117183939020718527820177559
+   * - Shape
+     - 117151041358768864766619254
+     - 117151041358768864766619814
+
+The excess interval is obtained by dividing the squared lower
+quantized numerator by the squared upper shape numerator, and
+the squared upper quantized numerator by the squared lower
+shape numerator, then subtracting one from both endpoints.
