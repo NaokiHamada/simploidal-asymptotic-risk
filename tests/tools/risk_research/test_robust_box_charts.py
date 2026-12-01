@@ -200,3 +200,30 @@ def test_evaluate_optimistic_chart_totals_and_remove_zero_risk_charts(monkeypatc
     assert minimum_box_chart_counts(
         ((1, 4), (0,)), ((1, 2), (1,)), (0, 0), upper, Fraction(9, 4 * n), 3 * n - 3
     ) == ((n, 2 * n), (1,))
+
+
+def test_noncontributing_faces_and_combined_chart_minima_avoid_enumeration(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_prefix(*args, **kwargs):
+        raise AssertionError(
+            "The positive support and mandatory totals determine this budget."
+        )
+
+    monkeypatch.setattr(robust_box_charts, "_chart_risk_prefix", unexpected_prefix)
+    n = 10**55
+    caps = (Fraction(3, 4),) * 2
+    assert minimum_box_chart_counts(
+        ((1, 0), (2,)), ((1, 1), (1,)), (0, 0), caps, Fraction(1, n), 3 * n - 2
+    ) == ((n, 1), (2 * n,))
+    assert (
+        minimum_box_chart_counts(
+            ((1, 1), (1, 1)),
+            ((1, 1), (1, 1)),
+            (0, 0),
+            (Fraction(3, 4), Fraction(2, 3)),
+            Fraction(1, n),
+            4 * n,
+        )
+        is None
+    )

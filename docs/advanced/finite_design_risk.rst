@@ -2737,7 +2737,8 @@ concentrate its entire mass on any allowed chart. Each allowed
 chart must meet the target independently, so the minimum total is
 the sum of its local minimum budgets and the excluded chart floors. Charts with
 zero upper weight always stay at their floors. If each retained chart
-has a single fitting face, this is the point-budget problem from
+has a single face with positive risk coefficient, this reduces to the
+point-budget problem from
 :prf:ref:`prop-finite-design-robust-box-weights`.
 
 A chart with zero risk at every count also stays at its floors.
@@ -2749,6 +2750,15 @@ one may evaluate each chart's risk with the whole allowance.
 Every feasible design gives each chart at most that many rows.
 The resulting scores give a componentwise lower bound, and
 their worst-case risk can rule out the allowance.
+
+A positive coefficient chart with maximum admissible weight
+:math:`\min(u_j,\ell_j+R)` must reach the target after weighting by
+that maximum, regardless of the other charts. Add the minimum
+required local totals to check the shared allowance. Starting
+each chart at a minimizing allocation for its mandatory subtotal
+preserves the subsequent optimal risks. Its consumed marginal
+decreases are a prefix of the sorted decreases up to ties, and
+can be extended by the usual largest-decrease rule.
 
 The stated support condition concerns the fitting faces contributing
 to each chart's risk. For example, distinct components of an assembled

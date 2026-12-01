@@ -18,13 +18,17 @@ from tools.risk_research.robust_box_weights import (
 from tools.risk_research.target_risk_budget import _first_true
 
 
+def _chart_risk(costs: Sequence[Fraction], counts: Sequence[int]) -> Fraction:
+    return sum(
+        (cost / count for cost, count in zip(costs, counts, strict=True)), Fraction(0)
+    )
+
+
 def _chart_risk_prefix(
     costs: Sequence[Fraction], floors: Sequence[int], allowance: int
 ) -> list[Fraction]:
     counts = list(floors)
-    risk = sum(
-        (cost / floor for cost, floor in zip(costs, floors, strict=True)), Fraction(0)
-    )
+    risk = _chart_risk(costs, floors)
     scores = [risk]
     gains = [
         (-cost / (floor * (floor + 1)), i)
@@ -79,7 +83,7 @@ def _minimum_fixed_chart_counts(
     return tuple(result[i:j] for i, j in pairwise(ends))
 
 
-def _minimum_unrestricted_chart_counts(
+def _minimum_independent_chart_counts(
     groups: Sequence[Sequence[Fraction]],
     floors: Sequence[Sequence[int]],
     active: Sequence[Fraction],
@@ -90,7 +94,7 @@ def _minimum_unrestricted_chart_counts(
     for group, minima, cap in zip(groups, floors, active, strict=True):
         counts = tuple(minima)
         if cap:
-            local = _minimum_fixed_cost_counts(group, minima, target, allowance)
+            local = _minimum_fixed_cost_counts(group, minima, target / cap, allowance)
             if local is None:
                 return None
             counts = local
@@ -172,22 +176,24 @@ def minimum_box_chart_counts(
     capacities = [b - a for a, b in zip(lo, hi, strict=True)]
     remaining = 1 - sum(lo, Fraction(0))
     floor_risks = [
-        sum(
-            (cost / count for cost, count in zip(group, minima, strict=True)),
-            Fraction(0),
-        )
-        for group, minima in zip(groups, floors, strict=True)
+        _chart_risk(group, minima) for group, minima in zip(groups, floors, strict=True)
     ]
     if _box_risk(floor_risks, lo, capacities, remaining) <= goal:
         return tuple(map(tuple, floors))
     if not goal or not allowance:
         return None
-    active = [i for i, cap in enumerate(hi) if cap and any(groups[i])]
-    if len(active) != len(groups):
+    positions = [
+        [j for j, cost in enumerate(group) if cost] if cap else []
+        for group, cap in zip(groups, hi, strict=True)
+    ]
+    if any(
+        len(keep) != len(group) for keep, group in zip(positions, groups, strict=True)
+    ):
+        active = [i for i, keep in enumerate(positions) if keep]
         mass = min(sum(hi[i] for i in active), remaining + sum(lo[i] for i in active))
         kept = minimum_box_chart_counts(
-            [tuple(cost * mass for cost in groups[i]) for i in active],
-            [floors[i] for i in active],
+            [tuple(groups[i][j] * mass for j in positions[i]) for i in active],
+            [tuple(floors[i][j] for j in positions[i]) for i in active],
             [lo[i] / mass for i in active],
             [min(Fraction(1), hi[i] / mass) for i in active],
             goal,
@@ -195,10 +201,11 @@ def minimum_box_chart_counts(
         )
         if kept is None:
             return None
-        counts = list(map(tuple, floors))
+        restored = list(map(list, floors))
         for i, local in zip(active, kept, strict=True):
-            counts[i] = local
-        return tuple(counts)
+            for j, count in zip(positions[i], local, strict=True):
+                restored[i][j] = count
+        return tuple(map(tuple, restored))
     if all(len(group) == 1 for group in groups):
         point_counts = minimum_box_weight_counts(
             [group[0] for group in groups],
@@ -217,7 +224,7 @@ def minimum_box_chart_counts(
     if weights is not None:
         return _minimum_fixed_chart_counts(groups, floors, weights, goal, allowance)
     if remaining == 1 and all(cap in (0, 1) for cap in hi):
-        return _minimum_unrestricted_chart_counts(groups, floors, hi, goal, allowance)
+        return _minimum_independent_chart_counts(groups, floors, hi, goal, allowance)
     # A common count at least max_j sum_i c_ji / target attains the target.
     uniform_count = ceil(max(map(sum, groups)) / goal)
     allowance = min(
@@ -248,14 +255,27 @@ def minimum_box_chart_counts(
         local_counts = minimum_marginal_allocation(
             group, minima, sum(minima) + allowance
         )
-        optimistic.append(
-            sum(
-                (cost / count for cost, count in zip(group, local_counts, strict=True)),
-                Fraction(0),
-            )
-        )
+        optimistic.append(_chart_risk(group, local_counts))
     if _box_risk(optimistic, lo, capacities, remaining) > goal:
         return None
+    max_weights = [
+        min(hi_i, lo_i + remaining) for lo_i, hi_i in zip(lo, hi, strict=True)
+    ]
+    mandatory = _minimum_independent_chart_counts(
+        groups, floors, max_weights, goal, allowance
+    )
+    if mandatory is None:
+        return None
+    mandatory_risks = [
+        _chart_risk(group, local)
+        for group, local in zip(groups, mandatory, strict=True)
+    ]
+    if _box_risk(mandatory_risks, lo, capacities, remaining) <= goal:
+        return mandatory
+    allowance -= sum(map(sum, mandatory)) - sum(map(sum, floors))
+    if not allowance:
+        return None
+    floors = mandatory
     for limit in _allowance_limits(allowance):
         scores = [
             _chart_risk_prefix(group, minima, limit)
