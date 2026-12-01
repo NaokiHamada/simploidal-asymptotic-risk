@@ -276,6 +276,26 @@ def test_nearby_but_distinct_secants_need_no_full_square_class_search(monkeypatc
     assert result == tuple((i, i + 1) for i in range(len(traces)))
 
 
+def test_short_multiclass_ties_resolve_before_the_precision_cap(monkeypatch):
+    size = 128
+    traces = [
+        (2 ** (size - exponent), trace)
+        for exponent in range(size)
+        for trace in (Fraction(4**exponent), Fraction(9 * 4**exponent, 8))
+    ]
+    precisions = []
+    bounds = _SecantPenalty.difference_bounds
+
+    def record_bounds(self, bits, difference):
+        precisions.append(bits)
+        return bounds(self, bits, difference)
+
+    monkeypatch.setattr(_SecantPenalty, "difference_bounds", record_bounds)
+    result = minimum_trace_partition(traces, Fraction(1, 5000), max_bits=1024)
+    assert len(result) == 227
+    assert max(precisions) < 1024
+
+
 def test_minimum_group_budget_matches_exhaustive_partitions():
     generator = Random(781)
     with localcontext() as context:

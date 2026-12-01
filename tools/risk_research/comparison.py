@@ -174,6 +174,15 @@ def radical_sums_equal(left: Iterable[Fraction], right: Iterable[Fraction]) -> b
 
 def _radical_difference_classes(left: Iterable[Fraction], right: Iterable[Fraction]) -> dict[Fraction, Fraction]:
     """Represent a signed radical sum with one coefficient per square class."""
+    totals = _limited_radical_difference_classes(left, right, limit=None)
+    assert totals is not None
+    return totals
+
+
+def _limited_radical_difference_classes(
+    left: Iterable[Fraction], right: Iterable[Fraction], *, limit: int | None
+) -> dict[Fraction, Fraction] | None:
+    """Cancel identical radicands and stop if the number of classes exceeds a limit."""
     difference = Counter(left)
     difference.subtract(right)
     totals: dict[Fraction, Fraction] = {}
@@ -186,6 +195,8 @@ def _radical_difference_classes(left: Iterable[Fraction], right: Iterable[Fracti
                 totals[representative] += multiplicity * ratio_root
                 break
         else:
+            if limit is not None and len(totals) == limit:
+                return None
             totals[value] = Fraction(multiplicity)
     return {representative: total for representative, total in totals.items() if total}
 

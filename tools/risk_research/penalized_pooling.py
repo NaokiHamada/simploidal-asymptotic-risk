@@ -6,7 +6,13 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from functools import cached_property
 
-from .comparison import _radical_difference_classes, _rational_root, _root_bounds, radical_sums_equal
+from .comparison import (
+    _limited_radical_difference_classes,
+    _radical_difference_classes,
+    _rational_root,
+    _root_bounds,
+    radical_sums_equal,
+)
 
 TraceClass = tuple[int, Fraction]
 Interval = tuple[int, int]
@@ -336,26 +342,18 @@ class _SecantPenalty:
         return low * count_difference // self.width, -((-high * count_difference) // self.width)
 
     @cached_property
-    def single_class_term(self) -> tuple[Fraction, Fraction] | None:
-        """Recognize a common class in linear time before building all classes."""
-        difference = Counter(self.left_cost)
-        difference.subtract(self.right_cost)
-        # Shared intervals cancel even when their roots belong to another class.
-        nonzero = ((term, count) for term, count in difference.items() if count)
-        reference, first_count = next(nonzero, (Fraction(1), 0))
-        total = Fraction(first_count)
-        for term, count in nonzero:
-            ratio = _rational_root(term / reference)
-            if ratio is None:
-                return None
-            total += count * ratio
-        return total / self.width, reference
+    def small_exact_terms(self) -> tuple[tuple[Fraction, Fraction], ...] | None:
+        """Recognize a few square classes without a full symbolic comparison."""
+        totals = _limited_radical_difference_classes(self.left_cost, self.right_cost, limit=8)
+        if totals is None:
+            return None
+        return tuple((coefficient / self.width, term) for term, coefficient in totals.items())
 
     @cached_property
     def exact_terms(self) -> tuple[tuple[Fraction, Fraction], ...]:
         """Cancel square classes once across repeated ambiguous comparisons."""
-        if self.single_class_term is not None:
-            return (self.single_class_term,) if self.single_class_term[0] else ()
+        if self.small_exact_terms is not None:
+            return self.small_exact_terms
         totals = _radical_difference_classes(self.left_cost, self.right_cost)
         return tuple((coefficient / self.width, term) for term, coefficient in totals.items())
 
@@ -395,12 +393,19 @@ class _SecantCosts(_PenalizedCosts):
                 return decision < 0 or (decision == 0 and preferred)
             if not tried_exact and (bits >= 2 * self.initial_bits or bits == self.max_bits):
                 tried_exact = True
-                extra = self.secant.single_class_term
-                if extra is not None:
-                    coefficient, term = extra
+                exact_terms = self.secant.small_exact_terms
+                if exact_terms is not None and len(exact_terms) == 1:
+                    coefficient, term = exact_terms[0]
                     decision = self.exact_suffix_sign(new, old, column, Fraction(0), ((coefficient * count_difference, term),))
                     if decision is not None:
                         return decision < 0 or (decision == 0 and preferred)
+                if exact_terms is not None:
+                    short = self.difference_terms(new, old, column, limit=16)
+                    if short is not None:
+                        short_left, short_right = short
+                        self.secant.add_difference(short_left, short_right, count_difference)
+                        if radical_sums_equal(short_left, short_right):
+                            return preferred
             if bits == self.max_bits:
                 break
             bits = min(2 * bits, self.max_bits)
@@ -475,7 +480,8 @@ def minimum_trace_partition(
         candidate = _penalized_partition(candidate_costs, size)
         candidate_cost = [costs.radicand(left, right) for left, right in candidate]
         offset = len(candidate) - len(lower)
-        if offset in (0, penalty.width) or _radical_order(candidate_cost, penalty.interpolated_cost(offset), max_bits) == 0:
+        # By convexity a penalized winner outside the bracket can only tie its endpoints.
+        if (not 0 < offset < penalty.width) or _radical_order(candidate_cost, penalty.interpolated_cost(offset), max_bits) == 0:
             group_count = _interpolate_budget(penalty, target, len(lower), max_bits)
             return _interpolate_partition(lower, upper, group_count)
         if _radical_order(candidate_cost, target, max_bits) <= 0:
