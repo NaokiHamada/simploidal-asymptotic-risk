@@ -8,6 +8,8 @@ gives its next corrections and the risk profile near the crossover.
 The proportional-growth comparison gives the rate and the location of
 the last loss on the large-vertex side. The explicit tail results apply
 at finite degrees or vertex counts.
+The repeated-product comparison quantifies the effect of pooling faces
+by total dimension as the factor count grows.
 
 .. toctree::
 
@@ -22,6 +24,7 @@ at finite degrees or vertex counts.
    advanced/skeleton_risk_joint_large_ratio
    advanced/skeleton_risk_interior_saddle
    advanced/skeleton_risk_proportional_crossover_constants
+   advanced/skeleton_risk_repeated_products
    advanced/skeleton_risk_uniform_dimension_tail
    advanced/skeleton_risk_fixed_vertex_tail
    advanced/skeleton_risk_quadratic_degree_tail
