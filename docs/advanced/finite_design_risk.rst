@@ -1964,6 +1964,64 @@ right midpoint are
 :math:`(1/30,2/15,1/10,2/15,2/5)`. With seven observations the
 optimal fixed-lattice risk is :math:`8/15`.
 
+Lattice risk with identified controls
+---------------------------------------------
+
+.. prf:corollary:: Rational conditional risk on an assembled lattice
+   :label: cor-finite-design-rational-assembled-lattice
+
+   Under the hypotheses of
+   :prf:ref:`cor-finite-design-lattice-replication`, suppose the
+   evaluation law is a mixture of normalized uniform chart
+   measures with nonnegative rational masses. The node energies
+   :math:`(A^{-\top}G_\mu A^{-1})_{jj}` are nonnegative rational
+   numbers. The least budget meeting a positive rational risk
+   target on this lattice can therefore be found using exact
+   rational comparisons.
+
+.. prf:proof::
+
+   Each lattice coordinate is an integer divided by its factor
+   degree. Evaluating the local Bernstein basis at such coordinates
+   gives rational entries. Global basis columns add all local
+   Bernstein columns representing the same control, so assembling
+   the node matrix preserves rationality. Its nonsingular proper
+   blocks give a rational inverse.
+
+   For two degree-:math:`D` Bernstein functions with indices
+   :math:`\alpha,\beta` on a :math:`k`-simplex, the uniform Gram
+   entry is
+
+   .. math::
+
+      \frac{\prod_i\binom{\alpha_i+\beta_i}{\alpha_i}}
+           {\binom{2D}{D}\binom{2D+k}{k}}.
+
+   Multiply these factors for a product chart and sum over all
+   pairs of local positions sharing the given global columns.
+   Then sum over the rational chart masses. This yields the
+   rational matrix :math:`G_\mu`. Thus the displayed energies
+   are rational, and nonnegativity follows from their integral of
+   squared cardinal functions. Apply
+   :prf:ref:`prop-finite-design-target-risk-budget` to the energies
+   with unit floors.
+
+On a quadratic interval with its endpoints identified, let
+:math:`v,m` denote the vertex and midpoint means. The interpolant
+is :math:`(1-2t)^2v+4t(1-t)m`. Its uniform cardinal energies are
+:math:`1/5,8/15`. The least budget meeting :math:`5/18` is
+five, with two vertex observations and three midpoint
+observations. With four observations the smallest risk is
+:math:`11/30`. At degree one the same identification gives
+a constant curve with risk :math:`1/N` exactly.
+
+The reference routine
+``tools.risk_research.rational_lattice.squared_cardinal_energies``
+computes the energies from rational assembled evaluation and Gram
+matrices. It combines repeated control positions through the
+assembled matrices, so cross terms between such positions enter
+the risk.
+
 Local shape risk from point clouds
 ----------------------------------
 
