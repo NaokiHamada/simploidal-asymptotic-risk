@@ -2504,6 +2504,79 @@ floor-free closed-form counts already fit the floors after a
 permutation, that total is optimal directly.
 
 
+.. prf:proposition:: Continuous saddle allocation for interval-constrained point weights
+   :label: prop-finite-design-box-weight-continuous-saddle
+
+   Let all point coefficients :math:`a_i` and upper weight bounds
+   :math:`u_i` be positive. Suppose
+   :math:`0\leq\ell_i\leq u_i\leq1` and
+   :math:`\sum_i\ell_i<1<\sum_i u_i`. Define
+   :math:`\widehat w_i=\min(u_i,\max(\ell_i,a_i\lambda))`, where the
+   common :math:`\lambda>0` gives :math:`\sum_i\widehat w_i=1`.
+   Such a :math:`\lambda` exists by continuity and monotonicity of
+   the sum. Put :math:`S=\sum_i\sqrt{a_i\widehat w_i}`. At any
+   fixed total :math:`N>0`, the minimax risk over positive real
+   counts summing to :math:`N` is :math:`S^2/N`, attained at
+
+   .. math::
+
+      \widehat n_i=N\frac{\sqrt{a_i\widehat w_i}}{S}.
+
+   The same risk and witness apply to real floors :math:`p_i>0`
+   whenever :math:`N\geq\max_i p_i S/\sqrt{a_i\widehat w_i}`.
+
+   Set :math:`d_i=\sqrt{a_i/\widehat w_i}`. At a coordinate
+   clipped to its lower bound, :math:`d_i\leq1/\sqrt{\lambda}`
+   and :math:`w_i-\widehat w_i\geq0`. At a coordinate clipped to
+   its upper bound the two inequalities reverse. Unclipped
+   coordinates have :math:`d_i=1/\sqrt{\lambda}`, and a fixed
+   interval has :math:`w_i-\widehat w_i=0`. Thus
+
+   .. math::
+
+      \sum_i d_i(w_i-\widehat w_i)
+      =\sum_i (d_i-1/\sqrt{\lambda})(w_i-\widehat w_i)\leq0.
+
+   At :math:`\widehat n`, the coefficient of :math:`w_i` in
+   the risk is :math:`(S/N)d_i`. The inequality makes
+   :math:`\widehat w` a maximizing admissible weight vector.
+   For any positive real design of total :math:`N`,
+   Cauchy--Schwarz gives
+
+   .. math::
+
+      \sum_i \frac{a_i\widehat w_i}{n_i}
+      \;\geq\;\frac{(\sum_i\sqrt{a_i\widehat w_i})^2}{\sum_i n_i}
+      =\frac{S^2}{N},
+
+   with equality at :math:`\widehat n`. This supplies both
+   inequalities for the saddle value. The floor condition follows
+   by substituting the displayed count vector.
+
+For a positive risk target :math:`\tau`, every robust integer
+allocation therefore needs at least :math:`\lceil S^2/\tau\rceil`
+rows. Let
+
+.. math::
+
+   N_0=\max\left(S^2/\tau,\max_i p_i S/\sqrt{a_i\widehat w_i}\right).
+
+Rounding each count of the displayed allocation at :math:`N_0`
+upwards preserves the target, since each chart score is
+nonincreasing in its count. The rounded total is at most
+:math:`\lceil N_0\rceil+d-1`, where :math:`d` is the number of
+points. When :math:`S^2/\tau` is already large enough for the floors,
+the upper and lower budget certificates differ by at most
+:math:`d-1` rows.
+
+For rational inputs, the maximizing weight vector is rational.
+The sum of clipped weights is affine between the sorted breakpoints
+:math:`\ell_i/a_i` and :math:`u_i/a_i`. Sweeping these breakpoints
+locates a segment where the sum attains one and obtains a rational
+:math:`\lambda` by linear interpolation. Flat portions at level one
+give the same weight vector for every :math:`\lambda` on that portion.
+
+
 .. prf:proposition:: A robust target budget for two faces
    :label: prop-finite-design-robust-two-face-target
 
