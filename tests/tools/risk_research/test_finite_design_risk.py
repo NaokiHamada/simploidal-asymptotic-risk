@@ -55,25 +55,54 @@ def test_shifted_lattice_proper_design_has_exact_inverse(vertices: int, degree: 
     ] == identity
 
 
-def test_repeated_cubic_lattice_risk_by_exact_global_interpolation() -> None:
-    alphas = _simplex_indices(5, 3)
-    design = _lattice_matrix(alphas, 3)
+def _lattice_node_energies(alphas: list[tuple[int, ...]]) -> list[Fraction]:
+    degree = sum(alphas[0])
+    design = _lattice_matrix(alphas, degree)
     n = len(design)
     identity = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
     inverse = _exact_solve(design, identity)
-    face = frozenset(range(5))
-    gram = [[_bernstein_moment(a, b, face, 3) for b in alphas] for a in alphas]
+    face = frozenset(range(len(alphas[0])))
+    gram = [[_bernstein_moment(a, b, face, degree) for b in alphas] for a in alphas]
+    energies = []
+    for column in zip(*inverse, strict=True):
+        weighted = [sum((a * b for a, b in zip(row, column, strict=True)), Fraction(0)) for row in gram]
+        energies.append(sum((a * b for a, b in zip(weighted, column, strict=True)), Fraction(0)))
+    return energies
+
+
+def test_repeated_cubic_lattice_risk_by_exact_global_interpolation() -> None:
+    alphas = _simplex_indices(5, 3)
     triangles = [i for i, alpha in enumerate(alphas) if alpha.count(1) == 3]
-    counts = [1] * n
+    counts = [1] * len(alphas)
     for i in triangles:
         counts[i] = 4
     counts[triangles[-1]] -= 1
-    risk = Fraction(0)
-    for column, count in zip(zip(*inverse, strict=True), counts, strict=True):
-        weighted = [sum((a * b for a, b in zip(row, column, strict=True)), Fraction(0)) for row in gram]
-        risk += sum((a * b for a, b in zip(weighted, column, strict=True)), Fraction(0)) / count
+    energies = _lattice_node_energies(alphas)
+    risk = sum(value / count for value, count in zip(energies, counts, strict=True))
     assert sum(counts) == 64
     assert risk == Fraction(2557, 8400)
+
+
+@pytest.mark.parametrize("vertices", [1, 2, 3, 5, 6])
+def test_cubic_cardinal_weights_against_exact_interpolation(vertices: int) -> None:
+    alphas = _simplex_indices(vertices, 3)
+    energies = _lattice_node_energies(alphas)
+    denominator = math.prod(range(vertices, vertices + 6))
+    numerators = [
+        2 * vertices**4 - 26 * vertices**3 + 196 * vertices**2 - 772 * vertices + 1320,
+        81 * (vertices**2 - 9 * vertices + 38),
+        5832,
+    ]
+    groups = [sum(a > 0 for a in alpha) - 1 for alpha in alphas]
+    assert energies == [Fraction(numerators[i], denominator) for i in groups]
+    if vertices == 5:
+        counts = [1] * len(alphas)
+        for _ in range(64 - len(alphas)):
+            i = max(range(len(alphas)), key=lambda j: energies[j] / (counts[j] * (counts[j] + 1)))
+            counts[i] += 1
+        assert [counts[i] for i, group in enumerate(groups) if group == 2] == [3] * 10
+        assert sorted(counts[i] for i, group in enumerate(groups) if group == 1) == [1] * 11 + [2] * 9
+        assert sum(value / count for value, count in zip(energies, counts, strict=True)) == Fraction(4871, 16800)
 
 
 def test_planar_quadratic_shape_risk_by_projected_observation_impulses() -> None:
