@@ -722,6 +722,14 @@ comparisons can use the square-class criterion of
 intervals. Rational factors in a radical sum can be absorbed
 by squaring their magnitudes and multiplying the radicands.
 
+The research function
+``tools.risk_research.penalized_pooling.minimum_trace_partition``
+implements this selection for a rational tolerance. It uses
+the exact secant penalties in the interval comparisons and
+returns the partition at the smallest feasible count. When
+a tolerance lies exactly on the risk threshold, that count
+is feasible.
+
 .. prf:proposition:: Exact risk of the first reduction in group count
    :label: prop-risk-first-pooling-loss
 
@@ -803,3 +811,31 @@ the 24 square roots. Dividing the square of the upper
 bound by the square of the lower shape bound
 :math:`117151041358768864766619254` gives a rational upper
 bound below :math:`21/20`.
+
+Twenty-four is also the minimum group count at this tolerance.
+The exact secant search returns the displayed endpoints for
+:math:`\epsilon=1/20`. For an independent lower certificate,
+round each interval root cost downward at scale :math:`2^{128}`
+to obtain an integer :math:`w_-(i,j)`. Evaluate
+
+.. math::
+
+   L(1,j)=w_-(0,j),\qquad
+   L(g,j)=\min_{g-1\leq i<j}\{L(g-1,i)+w_-(i,j)\}
+   \quad(2\leq g\leq23,\ g\leq j\leq561).
+
+Because every interval root was rounded down, this recurrence
+keeps a lower bound on the optimal root sum without assuming
+that rounded split indices remain monotone. The resulting
+integer and the unrestricted upper root sum :math:`S_+`
+at the same scale are
+
+.. math::
+
+   \begin{aligned}
+   L(23,561)&=9526327722476143442914021149126786192070307134252365417,\\
+   S_+&=9281661743487842421046965225513144625456329154595217553.
+   \end{aligned}
+
+They satisfy :math:`20L(23,561)^2>21S_+^2`. Thus even the
+best 23-group partition exceeds the five-percent tolerance.
