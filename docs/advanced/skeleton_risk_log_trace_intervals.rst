@@ -170,6 +170,120 @@ using its variance. The midpoint width bound alone gives
    many types give a uniform constant. The group-center
    argument then gives the claimed lower bound.
 
+.. prf:theorem:: Group counts at small tolerances for lattice traces
+   :label: thm-risk-pooling-lattice-tolerance
+
+   Consider products from a fixed finite collection as in
+   :prf:ref:`cor-risk-log-trace-mixed-group-count`. Write
+   :math:`m\geq1` for the number of nonconstant factors and
+   :math:`G_{\min}(m,\epsilon)` for the minimum number of
+   groups attaining risk at most :math:`(1+\epsilon)R_{\rm shape}`
+   for the given product. There are constants :math:`c>0`
+   and :math:`0<\epsilon_0<1` depending only on the collection
+   such that for :math:`0<\epsilon\leq\epsilon_0`,
+
+   .. math::
+
+      G_{\min}(m,\epsilon)
+      \ \geq\
+      c\min\{m,\sqrt{m\log(1/\epsilon)}\}.
+
+   Suppose further that for a fixed :math:`h>0`, every type's
+   half-log traces lie in a translate of :math:`h\mathbb Z`.
+   Then an interval grouping attains the reverse inequality
+   up to a constant factor depending on the collection and
+   :math:`h`.
+
+.. prf:proof::
+
+   For the lower bound, take a nonconstant type that occurs
+   :math:`K` times with :math:`K` at least a fixed positive
+   fraction of :math:`m`. Choose two of its half-log traces
+   separated by :math:`\Delta>0`. Condition on which of
+   those factors take the chosen pair of values, and on the
+   values taken by all remaining factors. With probability
+   bounded below uniformly for large :math:`K`, the number
+   :math:`b` of selected factors is at least a fixed positive
+   fraction of :math:`K`. This follows from Chebyshev's
+   inequality since both values have positive probabilities.
+   Conditional on these choices, the total half-log trace
+   has the form :math:`x_0+\Delta J` where :math:`J` is
+   binomial with parameters :math:`b,p` and :math:`0<p<1`
+   depends only on the chosen type and pair.
+
+   Each group has an optimal hyperbolic cosine center
+   :math:`t_g`. At most one conditional lattice atom per
+   center lies at distance strictly less than
+   :math:`\Delta/2` from it. Consequently, for :math:`G`
+   groups at most :math:`G` of the conditional atoms can
+   avoid contributing at least :math:`\cosh(\Delta/2)-1`
+   per unit probability to the root-risk excess. This
+   holds even when different faces with the same trace
+   belong to different groups.
+
+   For a binomial law with :math:`b` trials, if
+   :math:`G\leq c_0 b` with :math:`c_0>0` sufficiently
+   small, choose :math:`G+\lfloor\sqrt b\rfloor`
+   consecutive atoms starting at :math:`\lfloor bp\rfloor`.
+   For large :math:`b` these stay in a fixed closed
+   subinterval of :math:`(0,1)` after dividing their indices
+   by :math:`b`. Stirling's bounds and the quadratic
+   upper bound on the binary relative entropy near
+   :math:`p` give each atom probability at least
+
+   .. math::
+
+      c_1 b^{-1/2}\exp[-C_1(1+G^2/b)].
+
+   At least :math:`\lfloor\sqrt b\rfloor` of these atoms
+   are outside the :math:`G` center neighborhoods.
+   Since the event :math:`b\geq c_2 m` has probability
+   bounded below, the root-risk excess is at least
+   :math:`c_3\exp(-C_3 G^2/m)` whenever
+   :math:`G\leq c_0c_2 m`. Comparing with
+   :math:`\sqrt{1+\epsilon}-1\leq\epsilon/2` gives the
+   lower bound for sufficiently small :math:`\epsilon`.
+   When :math:`G>c_0c_2m` the linear term already gives
+   the bound. The constants can be chosen over the
+   finite collection of types and decreased to include
+   the bounded values of :math:`m`, for which at least
+   one group is needed.
+
+   For the upper bound, the total half-log trace lies on
+   a translate of the common lattice. Form one group for
+   each distinct trace within distance :math:`r` of its
+   mean :math:`\mu`. These groups incur no excess and
+   use at most :math:`1+2r/h` labels. Use the intervals
+   of width :math:`\delta(1+a^2/m)` from the preceding
+   construction on the two tails, starting at distance
+   :math:`r`. Fix a small positive :math:`\delta`
+   independent of :math:`m,\epsilon`. The same integral
+   bound counts at most :math:`O(\sqrt m)` tail intervals.
+   With :math:`Z=(X-\mu)/\sqrt m`, the midpoint
+   bound shows that the root-risk excess is at most
+
+   .. math::
+
+      \mathbb E\!\left[e^{\delta(1+Z^2)/2}
+          {\bf1}_{\{|Z|\geq r/\sqrt m\}}\right]
+      \leq C_4\exp(-c_4r^2/m).
+
+   The last inequality is Cauchy–Schwarz and the uniform
+   subgaussian tail of :math:`Z`, taking :math:`\delta`
+   small enough to bound :math:`\mathbb E e^{\delta(1+Z^2)}`.
+   Choosing :math:`r=A\sqrt{m\log(B/\epsilon)}` for fixed
+   suitable :math:`A,B` makes the last display at most
+   :math:`\epsilon/3`, which gives risk at most
+   :math:`(1+\epsilon)R_{\rm shape}` for
+   :math:`\epsilon\leq1`. The entire lattice support
+   has only :math:`O(m)` trace values, so grouping each
+   trace separately supplies the linear bound.
+
+In particular, repeated quadratic segments have only
+two factor trace values and hence a common lattice.
+For small tolerances, their minimum group count has
+order :math:`\min\{m,\sqrt{m\log(1/\epsilon)}\}`.
+
 .. prf:proposition:: Optimal finite interval partitions
    :label: prop-risk-optimal-log-trace-partition
 
