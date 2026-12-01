@@ -344,3 +344,25 @@ def test_proportional_weights_certify_unequal_point_costs_without_enumeration(
         2 * scale,
         3 * scale,
     )
+
+
+def test_box_optimizes_tied_floor_water_level_rows(monkeypatch):
+    from tools.risk_research import robust_box_weights
+
+    n = 10**40
+    target = (Fraction(1, 2 * n) + Fraction(1, n) + Fraction(1, n + 1)) / 3
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError("The floor-constrained uniform optimum is attained.")
+
+    monkeypatch.setattr(
+        robust_box_weights, "_minimum_threshold_budget", unexpected_thresholds
+    )
+    assert minimum_box_weight_counts(
+        [1, 1, 1],
+        [2 * n, 1, 1],
+        [Fraction(1, 3), Fraction(1, 6), Fraction(1, 3)],
+        [Fraction(1, 3), Fraction(1, 3), Fraction(1, 2)],
+        target,
+        4 * n,
+    ) == (2 * n, n, n + 1)

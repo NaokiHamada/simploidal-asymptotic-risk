@@ -170,7 +170,7 @@ def _uniform_complement_count_bound(
     )
 
 
-def _symmetric_floor_counts(floors: Sequence[int], total: int) -> tuple[int, ...]:
+def _floor_water_level(floors: Sequence[int], total: int) -> int:
     low, high = min(floors), total // len(floors) + 1
     while high - low > 1:
         middle = (low + high) // 2
@@ -178,6 +178,50 @@ def _symmetric_floor_counts(floors: Sequence[int], total: int) -> tuple[int, ...
             low = middle
         else:
             high = middle
+    return low
+
+
+def _uniform_optimum_box_counts(
+    floors: Sequence[int],
+    total: int,
+    cost: Fraction,
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+) -> tuple[int, ...]:
+    level = _floor_water_level(floors, total)
+    base = tuple(max(floor, level) for floor in floors)
+    extra = total - sum(base)
+    if not extra:
+        return base
+    tied = [i for i, floor in enumerate(floors) if floor <= level]
+    scores = [cost / count for count in base]
+    next_score = cost / (level + 1)
+
+    def at_threshold(threshold: Fraction) -> tuple[Fraction, tuple[int, ...]]:
+        def penalty(i: int, score: Fraction) -> Fraction:
+            return lower[i] * score + capacities[i] * max(
+                Fraction(0), score - threshold
+            )
+
+        chosen = set(
+            sorted(
+                tied,
+                key=lambda i: penalty(i, scores[i]) - penalty(i, next_score),
+                reverse=True,
+            )[:extra]
+        )
+        risk = remaining * threshold + sum(
+            penalty(i, next_score if i in chosen else score)
+            for i, score in enumerate(scores)
+        )
+        return risk, tuple(count + (i in chosen) for i, count in enumerate(base))
+
+    return min(at_threshold(t) for t in {*scores, next_score, Fraction(0)})[1]
+
+
+def _symmetric_floor_counts(floors: Sequence[int], total: int) -> tuple[int, ...]:
+    low = _floor_water_level(floors, total)
     counts = [max(floor, low) for floor in floors]
     extra = total - sum(counts)
     for i, floor in enumerate(floors):
@@ -368,7 +412,9 @@ def minimum_box_weight_counts(
             if balanced is not None and balanced[1] <= goal:
                 return balanced[0]
         if admit_uniform:
-            floor_witness = minimum_marginal_allocation(costs, floors, lower_total)
+            floor_witness = _uniform_optimum_box_counts(
+                floors, lower_total, costs[0], minimum, capacities, remaining
+            )
             scores = [
                 cost / count for cost, count in zip(costs, floor_witness, strict=True)
             ]

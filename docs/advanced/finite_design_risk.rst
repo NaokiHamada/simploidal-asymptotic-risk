@@ -2357,8 +2357,8 @@ Robust targets across evaluation profiles
    coefficients by :math:`M`. The resulting problem uses the same
    extra-row allowance on :math:`P`.
 
-For equal caps :math:`u_i=1/k` and zero lower bounds, the worst case
-is the mean of the :math:`k` largest point scores. The threshold
+For equal caps :math:`u_i=1/k` with integer :math:`1\leq k\leq d`
+and zero lower bounds, the worst case is the mean of the :math:`k` largest point scores. The threshold
 representation then has the form of the
 `positive-part formula for expected shortfall <https://doi.org/10.21314/JOR.2000.038>`__.
 The finite candidate set gives an exact integer-budget calculation
@@ -2396,6 +2396,15 @@ witness at that total certifies optimality when it meets the target
 and obeys the floors. The exact integer budget inverse for the
 uniform profile can strengthen this lower bound when equality in
 Cauchy--Schwarz would require a noninteger common count.
+
+With unequal row floors, the uniform-profile minimizers at a fixed
+total have base counts :math:`\max(p_i,m)`, where :math:`m` is the
+largest common level whose base total fits. The leftover rows can
+each go to a distinct index with :math:`p_i\leq m`. At each threshold,
+choose the required number of those indices with the greatest
+decrease in the separable positive-part objective. Testing the
+base scores and the raised score :math:`a/(m+1)` attains the best
+box risk over the tied uniform-profile minimizers.
 
 For unequal positive coefficients :math:`a_i`, let
 :math:`A=\sum_i a_i`. When the box admits the proportional weights
