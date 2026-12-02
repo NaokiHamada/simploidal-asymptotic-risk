@@ -4143,7 +4143,10 @@ the assumptions of any one solver.
    limit, it first tests a minimum allocation for one necessary
    chart profile. A passing allocation certifies the full box
    optimum. If the single profile cannot certify the optimum,
-   the solver retains the complete exact curve construction.
+   the solver retains the complete exact curve construction
+   when the probe stops on curve arithmetic. When expanding the
+   frontier would exceed its storage budget, the solver continues
+   with exact separation from the first necessary profile.
 
    At target zero, the original floors are optimal if every chart
    that can receive positive mass has zero coefficients. Otherwise

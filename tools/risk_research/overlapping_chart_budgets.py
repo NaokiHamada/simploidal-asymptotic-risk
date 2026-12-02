@@ -733,14 +733,8 @@ def _chart_family_fixed_prefix_curve(
     if mass is None:
         return None
     changes = [(scale, capacity) for scale, _, capacity in sorted(charts, reverse=True) if capacity]
-    if require_cancellation:
-        shared = 1
-        for _, capacity in changes:
-            shared = lcm(shared, gcd(mass.denominator, capacity.denominator))
-            if shared.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
-                break
-        else:
-            return None
+    if require_cancellation and not _chart_family_mass_prefix_cancels(mass, changes):
+        return None
     check_prefixes = check_growth and len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS
     if check_prefixes:
         mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
@@ -763,11 +757,24 @@ def _chart_family_fixed_prefix_curve(
             _check_widened_chart_prefix(moment.denominator, gain_bits, len(changes))
         masses.append(mass)
         moments.append(moment)
-    if require_cancellation:
-        floor_bits = masses[0].denominator.bit_length()
-        if min(value.denominator.bit_length() for value in masses) + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS >= floor_bits:
-            return None
     return masses, moments, [scale for scale, _ in changes]
+
+
+def _chart_family_mass_prefix_cancels(mass: Fraction, changes: Sequence[tuple[Fraction, Fraction]]) -> bool:
+    denominator = mass.denominator
+    shared = 1
+    for _, capacity in changes:
+        shared = lcm(shared, gcd(denominator, capacity.denominator))
+        if shared.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+            break
+    else:
+        return False
+    limit = denominator.bit_length() - _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
+    for _, capacity in changes:
+        mass += capacity
+        if mass.denominator.bit_length() < limit:
+            return True
+    return False
 
 
 def _chart_family_optional_curve(
@@ -929,6 +936,10 @@ class _ChartFamilyArithmeticLimit(ArithmeticError):
     """A family curve exceeded the optional rational arithmetic budget."""
 
 
+class _ChartFamilyExpansionLimit(_ChartFamilyArithmeticLimit):
+    """The full frontier would require too many large coefficients."""
+
+
 def _chart_family_mandatory_mass(
     lower: Sequence[Fraction],
     first: Sequence[tuple[Fraction, Fraction, Fraction]],
@@ -1009,7 +1020,7 @@ def _two_chart_family_frontier(
             max(value.numerator.bit_length(), value.denominator.bit_length()) for value in chain(first, second) if value
         )
         if remaining < 0:
-            raise _ChartFamilyArithmeticLimit("the expanded chart frontier exceeds the probe budget")
+            raise _ChartFamilyExpansionLimit("the expanded chart frontier exceeds the probe budget")
     weights = []
     for x in knots:
         first_moment = _chart_family_moment(curve_a, x)
@@ -1018,7 +1029,7 @@ def _two_chart_family_frontier(
             remaining -= active_a * max(first_moment.numerator.bit_length(), first_moment.denominator.bit_length())
             remaining -= active_b * max(second_moment.numerator.bit_length(), second_moment.denominator.bit_length())
             if remaining < 0:
-                raise _ChartFamilyArithmeticLimit("the expanded chart frontier exceeds the probe budget")
+                raise _ChartFamilyExpansionLimit("the expanded chart frontier exceeds the probe budget")
         weights.append((first_moment, second_moment))
     return tuple(
         dict.fromkeys(
@@ -1222,13 +1233,15 @@ def _minimum_separated_chart_counts(
                 first_witness = None
                 try:
                     frontier = _two_chart_family_frontier(rows, lower, frontier_upper)
-                except _ChartFamilyArithmeticLimit:
+                except _ChartFamilyArithmeticLimit as error:
                     first_witness = _minimum_separated_profile_counts((violated,), floors, target, allowance)
                     if first_witness is None or _meets_chart_box(rows, first_witness, lower, frontier_upper, target):
                         return first_witness
-                    # Preserve the complete curve search when a single
-                    # separating probability cannot certify the minimum.
-                    frontier = _two_chart_family_frontier(rows, lower, frontier_upper, check_growth=False)
+                    if isinstance(error, _ChartFamilyExpansionLimit):
+                        frontier = None
+                        witness = first_witness
+                    else:
+                        frontier = _two_chart_family_frontier(rows, lower, frontier_upper, check_growth=False)
                 if frontier is not None:
                     certified, witness = _try_chart_family_certificate(
                         frontier, violated, floors, target, allowance, first_witness

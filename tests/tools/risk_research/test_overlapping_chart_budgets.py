@@ -2344,6 +2344,28 @@ def test_wide_chart_family_accepts_a_single_cut_witness_before_rebuilding(monkey
     assert calls == [True]
 
 
+def test_chart_family_continues_separating_without_rebuilding_an_oversized_frontier(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    calls = []
+
+    def oversized(*args, check_growth=True):
+        calls.append(check_growth)
+        assert check_growth
+        raise overlapping_chart_budgets._ChartFamilyExpansionLimit
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", oversized)
+    first, second = [tuple(map(Fraction, direction)) for direction in ((3, 18, 4, 1), (1, 4, 18, 3))]
+    rows = [first, tuple(Fraction(9, 10) * value for value in first),
+            second, tuple(Fraction(4, 5) * value for value in second)]
+    lower = [Fraction(0)] * 4
+    upper = [Fraction(3, 4), Fraction(1, 2)] * 2
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(5), 20
+    ) == (3, 6, 6, 3)
+    assert calls == [True]
+
+
 def test_chart_family_frontier_can_pool_zero_floors_with_either_positive_family():
     from tools.risk_research import overlapping_chart_budgets
 
@@ -2456,6 +2478,21 @@ def test_chart_family_frontier_retains_absolute_masses_after_later_cancellation(
     assert curve is not None
     assert curve[0][:3] == [floor, floor + Fraction(1, 4), Fraction(1, 2)]
     assert all(mass.denominator <= 160 for mass in curve[0][2:])
+
+
+def test_chart_family_checks_actual_mass_cancellation_before_building_weighted_prefixes():
+    from tools.risk_research import overlapping_chart_budgets
+
+    class Scale(Fraction):
+        def __mul__(self, other):
+            raise AssertionError("A wide fixed mass persists through all capacity prefixes.")
+
+    floor = Fraction(1, 2**10_000)
+    zero = Fraction(0)
+    charts = [(Scale(2), floor, zero)] + [(Scale(1), zero, Fraction(1, 1024))] * 64
+    charts.append((Scale(Fraction(1, 2)), zero, floor))
+    curve = overlapping_chart_budgets._chart_family_fixed_prefix_curve
+    assert curve(charts, True, True, require_cancellation=True) is None
 
 
 def test_chart_family_tries_a_single_cut_before_materializing_a_large_widened_grid(monkeypatch):
