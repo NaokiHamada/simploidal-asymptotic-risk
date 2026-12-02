@@ -154,3 +154,13 @@ def test_even_cycle_row_cover_handles_perfect_and_partial_matching_certificates(
     counts = minimum_cycle_row_cover(demands, work_limit=16 * len(demands))
     assert sum(counts) == total
     assert all(counts[i] + counts[(i + 1) % len(demands)] >= demand for i, demand in enumerate(demands))
+
+
+def test_cycle_attachment_cost_recovers_both_integer_marginal_thresholds():
+    from tools.risk_research.robust_bipartite_evaluation import cycle_attachment_cost
+
+    assert cycle_attachment_cost((5, 1, 3)) == (1, 3, 4)
+    assert cycle_attachment_cost((2, 2, 2)) == (2, 1, 1)
+    assert cycle_attachment_cost((0, 2, 0, 0)) == (2, 0, 0)
+    with pytest.raises(ArithmeticError, match="cycle attachment exceeds"):
+        cycle_attachment_cost((5, 1, 3), work_limit=71)

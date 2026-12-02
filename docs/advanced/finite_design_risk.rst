@@ -5791,6 +5791,77 @@ operation count, with integer bit lengths determined by
 the demand magnitudes.
 
 
+.. prf:corollary:: Conditional costs of a cycle attached at one vertex
+   :label: cor-finite-design-chart-demand-cycle-attachment
+
+   Fix a vertex of a simple cycle and give it :math:`t`
+   rows. Let :math:`G(t)` be the least total on the other
+   vertices for nonnegative integer demands and unit row
+   prices. There are nonnegative integers
+   :math:`a\le b` and a constant :math:`C` such that
+
+   .. math::
+
+      G(t)=C+(a-t)_++(b-t)_+
+      \qquad(t\in\mathbb Z_{\ge0}).
+
+   The parameters can be determined in linear arithmetic
+   work in the cycle size. If several cycles meet at just
+   this vertex and are otherwise disjoint, their least total
+   including the common vertex is the sum of their constants
+   plus the largest of their thresholds.
+
+.. prf:proof::
+
+   Removing the common vertex leaves a path. Attach a
+   separate leaf to each path endpoint, with demands equal
+   to the original incident demands minus :math:`t`.
+   Negative demands can be treated as zero. At each such
+   leaf the demand can be transferred to the endpoint
+   without increasing the cost by
+   :prf:ref:`cor-finite-design-chart-demand-leaf-reduction`.
+   Thus the augmented path has minimum cost :math:`G(t)`.
+
+   By the tree matching certificate, :math:`G(t)` is the
+   maximum-weight matching value on the augmented path.
+   If a matching uses :math:`c` of the terminal edges,
+   its weight before truncating negative edges has the
+   form :math:`A-ct`. A maximum never requires a negative
+   edge because dropping it increases weight.
+   The two terminal edges have no common endpoint.
+   For each of their four selection patterns, the remaining
+   matching is on one path segment. Write :math:`A_c` for
+   the best intercept when exactly :math:`c` terminal edges
+   are used. Hence
+
+   .. math::
+
+      G(t)=\max\{A_0,A_1-t,A_2-2t\}.
+
+   The value is discretely convex and nonincreasing.
+   Each integer marginal decrease is zero, one, or two.
+   Set :math:`C=A_0`. Let :math:`b` count the positive
+   decreases and :math:`a` count the decreases equal to two.
+   Discrete convexity puts the latter first, giving the
+   stated formula. The thresholds are
+
+   .. math::
+
+      b=\max\!\left(0,A_1-A_0,
+                \left\lceil\frac{A_2-A_0}{2}\right\rceil\right),
+      \qquad
+      a=G(0)-A_0-b.
+
+   For cycles sharing only the chosen vertex, conditional
+   optima add because the remaining vertices are disjoint.
+   With :math:`B` the greatest threshold, the total is at
+   least :math:`\sum C+t+(B-t)_+\ge\sum C+B`.
+   Choosing :math:`t=B` attains it.
+
+``tools.risk_research.robust_bipartite_evaluation.cycle_attachment_cost``
+returns :math:`(C,a,b)` with an explicit work allowance.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of
