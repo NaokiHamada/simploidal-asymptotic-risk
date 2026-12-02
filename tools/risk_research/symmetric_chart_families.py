@@ -98,9 +98,11 @@ def minimum_symmetric_chart_family_counts(
             masses.append((raised, local_risk(extra + 1)))
         return _family_box_risk(masses, families.weights)
 
-    if risk(allowance) > target:
-        return None
-    low, high = 0, allowance
+    low, high = 0, min(1, allowance)
+    while risk(high) > target:
+        if high == allowance:
+            return None
+        low, high = high + 1, min(2 * high, allowance)
     while low < high:
         middle = (low + high) // 2
         if risk(middle) <= target:

@@ -1194,3 +1194,18 @@ def test_balanced_family_allocation_agrees_with_exhaustive_counts():
         )
         actual = minimum_chart_box_profile_counts(rows, floors, lower, upper, target, allowance)
         assert actual is not None and sum(actual) == exact and risk(actual) <= target
+
+
+
+def test_repeated_chart_families_bracket_near_the_optimum_under_a_loose_cap(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets.minimum_marginal_allocation
+
+    def allocate(coefficients, floors, total):
+        assert total <= 3
+        return original(coefficients, floors, total)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_marginal_allocation", allocate)
+    args = ((1, 0, 0), (0, 1, 0), (0, 0, 1)), (1, 1, 1), (0, 0, 0), (1, 1, 1), Fraction(1, 2)
+    assert minimum_chart_box_profile_counts(*args, 10**300) == (2, 2, 2)
