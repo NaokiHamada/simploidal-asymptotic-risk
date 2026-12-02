@@ -1224,3 +1224,23 @@ def test_unrestricted_unary_chart_families_use_direct_count_bounds(monkeypatch):
     args = ((1, 0, 0), (0, 1, 0), (0, 0, 1)), (1, 1, 1), (0, 0, 0), (1, 1, 1), Fraction(1, n)
     assert minimum_chart_box_profile_counts(*args, 3 * n - 3) == (n,) * 3
     assert minimum_chart_box_profile_counts(*args, 3 * n - 4) is None
+
+
+
+def test_repeated_chart_family_detection_ignores_unused_fitting_faces(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Sparse symmetry applies without dense dominance probing.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_dominance_restricted_chart_upper", unexpected)
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    n, unused = 10**24, 11000
+    rows = []
+    for i in range(3):
+        for coefficient in (Fraction(1, 3), Fraction(3, 10)):
+            row = [0] * (6 + unused)
+            row[2 * i : 2 * i + 2] = [coefficient, coefficient]
+            rows.append(row)
+    args = rows, (1,) * (6 + unused), (0,) * 6, (Fraction(1, 5), 1) * 3, Fraction(16, 25 * n)
+    assert minimum_chart_box_profile_counts(*args, 6 * n - 6) == (n,) * 6 + (1,) * unused

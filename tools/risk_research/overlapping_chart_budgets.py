@@ -671,11 +671,8 @@ def _minimum_separated_chart_counts(
 ) -> tuple[int, ...] | None:
     counts = tuple(floors)
     profiles: list[tuple[Fraction, ...]] = []
-    probe_dominance = (
-        len(rows) > 2
-        and len(rows) * len(floors) <= 65_536
-        and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
-    )
+    probe_structure = len(rows) > 2 and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
+    use_dense_reductions = len(rows) * len(floors) <= 65_536
     while True:
         risks = [
             sum(
@@ -703,19 +700,20 @@ def _minimum_separated_chart_counts(
             for column in zip(*rows, strict=True)
         )
         witness = None
-        if probe_dominance:
-            probe_dominance = False
+        if probe_structure:
+            probe_structure = False
             support = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
-            tightened = _dominance_restricted_chart_upper(support, lower, upper)
-            if sum(tightened, Fraction(0)) == 1:
-                # The first separating profile is the fixed worst case.
-                return _minimum_separated_profile_counts((violated,), floors, target, allowance)
-            if any(not cap for cap in tightened):
-                active = [i for i, cap in enumerate(tightened) if cap]
-                rows = [rows[i] for i in active]
-                lower = [lower[i] for i in active]
-                upper = [tightened[i] for i in active]
-                support = [support[i] for i in active]
+            if use_dense_reductions:
+                tightened = _dominance_restricted_chart_upper(support, lower, upper)
+                if sum(tightened, Fraction(0)) == 1:
+                    # The first separating profile is the fixed worst case.
+                    return _minimum_separated_profile_counts((violated,), floors, target, allowance)
+                if any(not cap for cap in tightened):
+                    active = [i for i, cap in enumerate(tightened) if cap]
+                    rows = [rows[i] for i in active]
+                    lower = [lower[i] for i in active]
+                    upper = [tightened[i] for i in active]
+                    support = [support[i] for i in active]
             if not any(lower) and all(cap == 1 for cap in upper) and all(len(row) <= 1 for row in support):
                 return _minimum_separated_profile_counts(rows, floors, target, allowance)
             families = symmetric_chart_families(support, floors, lower, upper)
@@ -725,11 +723,12 @@ def _minimum_separated_chart_counts(
                     lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),
                 )
                 return tuple(balanced) if balanced is not None else None
-            frontier = _two_chart_family_frontier(rows, lower, upper)
-            if frontier is not None:
-                certified, witness = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
-                if certified:
-                    return witness
+            if use_dense_reductions:
+                frontier = _two_chart_family_frontier(rows, lower, upper)
+                if frontier is not None:
+                    certified, witness = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
+                    if certified:
+                        return witness
         profiles = [
             row
             for row in profiles
