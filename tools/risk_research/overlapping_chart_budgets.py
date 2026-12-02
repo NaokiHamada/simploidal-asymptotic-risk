@@ -776,12 +776,12 @@ def _chart_family_curve_moments(
     changes: Sequence[tuple[Fraction, Fraction]], moment: Fraction, budget: tuple[int, tuple[int, int]] | None
 ) -> list[Fraction] | None:
     gains = [scale * capacity for scale, capacity in changes]
+    fixed_bits = None
     if budget is not None:
         mass_bits, shared_credit = budget
-        moment_bits = max(
-            mass_bits,
-            _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains),
-        )
+        gain_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains)
+        moment_bits = max(mass_bits, gain_bits)
+        fixed_bits = max(moment.denominator.bit_length() + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS, gain_bits)
     moments = [Fraction(0)]
     added_moment = Fraction(0)
     for gain in gains:
@@ -792,7 +792,15 @@ def _chart_family_curve_moments(
             budget = None
         moments.append(added_moment)
     # Apply the fixed baseline only after validating the optional grid.
-    return [moment + value for value in moments] if moment else moments
+    if not moment:
+        return moments
+    combined = []
+    for value in moments:
+        current = moment + value
+        if fixed_bits is not None and current.denominator.bit_length() > fixed_bits:
+            return None
+        combined.append(current)
+    return combined
 
 
 def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:

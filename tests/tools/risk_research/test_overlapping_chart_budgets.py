@@ -2489,3 +2489,16 @@ def test_chart_family_curve_defers_the_fixed_baseline_when_optional_moments_fail
     capacity = Fraction(1, 4)
     changes = [(Fraction(1, 3**190), capacity), (Fraction(1, 5**130), capacity)]
     assert overlapping_chart_budgets._chart_family_curve_moments(changes, FixedBaseline(1), (560, (1, 0))) is None
+
+
+def test_chart_family_mass_curve_bounds_the_combined_fixed_and_optional_moments():
+    from tools.risk_research import overlapping_chart_budgets
+
+    zero, capacity = Fraction(0), Fraction(1, 5**130)
+    floor, fixed_scale = Fraction(1, 32), Fraction(1, 3**190)
+    charts = [(fixed_scale, floor, zero)] + [(Fraction(1), zero, capacity)] * 33
+    curve = overlapping_chart_budgets._chart_family_mass_curve
+    assert curve(charts, True, True) is None
+    exact = curve(charts, False, False)
+    assert exact is not None
+    assert exact[1][-1] == fixed_scale * floor + 33 * capacity
