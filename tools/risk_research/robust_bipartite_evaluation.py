@@ -784,8 +784,17 @@ def minimum_row_cover_with_bipartite_remainder(
         matching_work += 8 * width if len(component) == width - 1 else width * (width + 1) ** 2
     upper = max(incident)
     evaluations = 1 + 2 * upper.bit_length()
-    if 3 * size + 4 * len(demands) + evaluations * (3 * size + len(edges) + matching_work) > work_limit:
+    search_work = evaluations * (3 * size + len(edges) + matching_work)
+    whole_matching_work = size + 2 * len(demands) + size * (size + 1) ** 2
+    rounding_work = 3 * size + whole_matching_work
+    if 3 * size + 4 * len(demands) + min(search_work, rounding_work) > work_limit:
         raise ArithmeticError(message)
+    if rounding_work < search_work:
+        doubled, _ = minimum_half_integral_row_cover(size, demands, work_limit=whole_matching_work)
+        odd_left = sum(value % 2 for i, value in enumerate(doubled) if i != root and i in left)
+        odd_right = sum(value % 2 for i, value in enumerate(doubled) if i != root and i not in left)
+        raise_left = odd_left <= odd_right
+        return tuple((value + (i == root or (i in left) == raise_left)) // 2 for i, value in enumerate(doubled))
 
     def evaluate(count: int) -> list[int]:
         floors = [max(0, demand - count) for demand in incident]

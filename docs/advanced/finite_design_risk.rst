@@ -6169,7 +6169,45 @@ At unit row prices the bipartite real solve can use a
 doubled assignment. Its half-integral solution gives two
 complementary rounding choices, with one side rounded up
 and the other down. Both attain the conditional minimum.
-This is the method in
+The implementation can use either search. The following
+bound permits using one real solve of the full graph when
+the demand interval is large.
+
+.. prf:corollary:: Rounding the real optimum at a common odd-cycle vertex
+   :label: cor-finite-design-chart-demand-round-root-bipartite
+
+   Under the preceding bipartite-remainder hypothesis,
+   let :math:`t_*` be the root count of a real optimum.
+   An integer optimum occurs at one of the two nearest
+   integers bracketing :math:`t_*`. At unit row prices the
+   integer minimum is exactly the ceiling of the real
+   minimum. From a half-integral optimum, raise the root
+   count to its ceiling and use the cheaper complementary
+   rounding of the bipartite remainder.
+
+.. prf:proof::
+
+   The conditional real cost is convex and attains a
+   global minimum at :math:`t_*`. On either side,
+   monotonicity away from the minimum rules out a lower
+   conditional cost at any more distant integer.
+   The conditional real and integer minima agree at
+   the two neighboring integers.
+
+   For unit prices let :math:`L` be the cost of a
+   half-integral optimum. Raising its root costs at most
+   :math:`1/2` and leaves all root edges feasible.
+   The two complementary roundings of the remaining
+   vertices preserve feasibility on the bipartite
+   edges. Each neighbor of the root can be rounded
+   down because the integer root count gives it an
+   integer lower bound. The cheaper rounding therefore
+   gives an integer solution of cost at most
+   :math:`L+1/2`. Since :math:`L` is half-integral
+   and lower-bounds the integer cost, this cost is
+   exactly :math:`\lceil L\rceil`.
+
+The unit-price method is implemented in
 ``tools.risk_research.robust_bipartite_evaluation.minimum_row_cover_with_bipartite_remainder``.
 
 Positive rational row prices also admit matching certificates.

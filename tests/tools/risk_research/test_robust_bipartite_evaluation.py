@@ -314,3 +314,15 @@ def test_bipartite_remainder_budgets_tree_components_at_the_linear_rate():
     counts = minimum_row_cover_with_bipartite_remainder(45, demands, 0)
     assert sum(counts) == 22
     assert all(counts[i] + counts[j] >= 1 for i, j in edges)
+
+
+def test_bipartite_remainder_rounds_a_real_optimum_independently_of_demand_magnitude():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
+
+    scale = 10**180
+    edges = [(0, i) for i in range(1, 5)] + [(1, 2), (2, 3), (3, 4), (1, 4)]
+    demands = dict.fromkeys(edges, 2 * scale + 1)
+    counts = minimum_row_cover_with_bipartite_remainder(5, demands, 0, work_limit=300)
+    assert counts[0] == scale + 1
+    assert sum(counts) == 5 * scale + 3
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
