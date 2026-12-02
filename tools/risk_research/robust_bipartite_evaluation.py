@@ -4,6 +4,10 @@ from collections import deque
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 
 
+class _NonBipartiteSupport(ValueError):
+    """A support graph contains an odd cycle."""
+
+
 def _left_vertices(neighbors: Sequence[Sequence[int]]) -> list[int]:
     sides = [0] * len(neighbors)
     for seed in range(len(neighbors)):
@@ -15,7 +19,7 @@ def _left_vertices(neighbors: Sequence[Sequence[int]]) -> list[int]:
             vertex = queue.popleft()
             for other in neighbors[vertex]:
                 if sides[other] == sides[vertex]:
-                    raise ValueError("the evaluation support graph must be bipartite")
+                    raise _NonBipartiteSupport("the evaluation support graph must be bipartite")
                 if not sides[other]:
                     sides[other] = -sides[vertex]
                     queue.append(other)

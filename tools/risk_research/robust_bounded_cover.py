@@ -2,7 +2,11 @@
 
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 
-from tools.risk_research.robust_bipartite_evaluation import verify_half_integral_cover_budget
+from tools.risk_research.robust_bipartite_evaluation import (
+    _NonBipartiteSupport,
+    minimum_bipartite_evaluation_counts,
+    verify_half_integral_cover_budget,
+)
 
 _Edge = tuple[int, int]
 
@@ -129,5 +133,8 @@ def minimum_rounded_cover_increments(
     ]
     if not tight_edges:
         return lower
-    cover = minimum_bounded_evaluation_counts(len(lower), tight_edges)
+    try:
+        cover = minimum_bipartite_evaluation_counts(len(lower), tight_edges)
+    except _NonBipartiteSupport:
+        cover = minimum_bounded_evaluation_counts(len(lower), tight_edges)
     return tuple(n + selected - 1 for n, selected in zip(lower, cover, strict=True))

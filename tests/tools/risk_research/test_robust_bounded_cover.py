@@ -48,3 +48,18 @@ def test_round_certified_half_integral_budget_only_covers_tight_fractional_edges
     assert sum(counts) == 7 and counts[3:] == (1, 1)
     assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
     assert minimum_rounded_cover_increments([2, 2], {(0, 1): 2}, [(0, 1), (1, 0)]) == (1, 1)
+
+
+
+def test_round_certified_half_integral_budget_uses_matching_for_bipartite_tight_edges(monkeypatch):
+    from tools.risk_research import robust_bounded_cover
+
+    def unexpected(*args):
+        raise AssertionError("The tight graph is bipartite.")
+
+    monkeypatch.setattr(robust_bounded_cover, "minimum_bounded_evaluation_counts", unexpected)
+    demands = {(0, 1): 1, (1, 2): 1, (2, 3): 1, (0, 3): 1}
+    matching = [(0, 1), (1, 0), (2, 3), (3, 2)]
+    counts = robust_bounded_cover.minimum_rounded_cover_increments([1] * 4, demands, matching)
+    assert sum(counts) == 2
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
