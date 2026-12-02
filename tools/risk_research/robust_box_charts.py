@@ -1793,13 +1793,7 @@ def three_chart_rounding_relaxation(
         return [line for line, _ in groupby(sorted(lines))]
 
     tie_lines = unique_lines(tie_lines)
-    global_tests = comb(len(tie_lines), 2)
-    if len(tie_lines) <= 2:
-        line_groups = [tie_lines]
-    else:
-        line_groups = [unique_lines(lines) for lines in incident]
-        if global_tests <= sum(comb(len(lines), 2) for lines in line_groups):
-            line_groups = [tie_lines]
+    line_groups = [unique_lines(lines) for lines in incident if len(lines) > 1]
     charge(len(walls) * len(tie_lines) + sum(comb(len(lines), 2) for lines in line_groups))
     candidates = list(vertices)
 

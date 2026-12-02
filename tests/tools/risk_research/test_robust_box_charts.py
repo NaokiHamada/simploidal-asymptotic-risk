@@ -1441,3 +1441,17 @@ def test_three_chart_integer_witness_checks_only_the_tied_cutoff():
     assert solve(scores, gains, lower, upper, 5) == tuple(range(5))
     with pytest.raises(ArithmeticError, match="ties exceed"):
         solve(scores, gains, lower, upper, 2, tie_work_limit=0)
+
+
+def test_three_chart_relaxation_avoids_intersections_of_unrelated_ties():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    columns = []
+    for group in range(8):
+        for i in range(9):
+            base = 1000 * group + 400 - i - i**2 + Fraction(i**3, 1_000_000)
+            columns.append((base + 3 * i, base + 3 * i**2, base))
+    first, second, third = zip(*columns)
+    scores = (sum(first), sum(second), sum(third))
+    result = three_chart_rounding_relaxation(scores, (first, second, third), (0, 0, 0), (1, 1, 1), 1)
+    assert result == (Fraction(4_316_500_154, 15_625), (0, 1, 0))
