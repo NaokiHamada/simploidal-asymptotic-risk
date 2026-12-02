@@ -251,8 +251,8 @@ def minimum_vertex_cover_with_bipartite_remainder(
     work_limit: int = 65_536,
 ) -> tuple[int, ...]:
     """Find a minimum vertex cover given a set whose removal leaves a bipartite graph."""
-    if type(size) is not int or size < 1:
-        raise ValueError("the number of vertices must be a positive integer")
+    if type(size) is not int or size < 0:
+        raise ValueError("the number of vertices must be a nonnegative integer")
     if type(work_limit) is not int or work_limit < 0:
         raise ValueError("the work allowance must be a nonnegative integer")
     message = "the exact bipartite remainder cover exceeds its work limit"
@@ -280,6 +280,8 @@ def minimum_vertex_cover_with_bipartite_remainder(
         else:
             remainder[u].add(v)
             remainder[v].add(u)
+    if size == 0:
+        return ()
     active = sorted({vertex for edge in inside for vertex in edge} | {v for v in roots if across[v]})
     if len(active) >= work.bit_length():
         raise ArithmeticError(message)

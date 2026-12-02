@@ -348,6 +348,16 @@ def test_bipartite_remainder_vertices_checks_both_crossing_parities():
     assert bipartite_remainder_vertices(8, [*edges, (5, 6), (6, 7), (5, 7)]) == ()
 
 
+def test_vertex_cover_with_bipartite_remainder_accepts_an_empty_tight_graph():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_vertex_cover_with_bipartite_remainder
+
+    assert minimum_vertex_cover_with_bipartite_remainder(0, (), (), work_limit=0) == ()
+    with pytest.raises(ValueError, match="edges must join"):
+        minimum_vertex_cover_with_bipartite_remainder(0, [(0, 1)], ())
+    with pytest.raises(ValueError, match="removed vertices"):
+        minimum_vertex_cover_with_bipartite_remainder(0, (), (0,))
+
+
 def test_vertex_cover_with_bipartite_remainder_branches_on_two_vertices():
     from tools.risk_research.robust_bipartite_evaluation import minimum_vertex_cover_with_bipartite_remainder
 
