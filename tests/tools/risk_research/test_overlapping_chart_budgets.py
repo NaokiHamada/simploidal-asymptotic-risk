@@ -601,6 +601,27 @@ def test_separated_two_face_profiles_use_the_exact_row_inverse_at_large_scale():
     assert minimum_chart_box_profile_counts(*args, 8 * n - 3) is None
 
 
+def test_separated_two_face_inverse_enforces_three_independent_constraints(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    inverse = overlapping_chart_budgets._minimum_restricted_two_face_counts
+    profile_counts = []
+
+    def record(profiles, *args):
+        profile_counts.append(len(profiles))
+        return inverse(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "_minimum_restricted_two_face_counts", record
+    )
+    n = 10**15
+    rows = ((6, 0), (0, 5), (3, 3))
+    args = rows, (1, 2), (0,) * 3, (1,) * 3, Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 12 * n - 3) == (6 * n, 6 * n)
+    assert 3 in profile_counts
+    assert minimum_chart_box_profile_counts(*args, 12 * n - 4) is None
+
+
 def test_zero_target_allows_only_zero_risk_on_charts_with_possible_mass():
     rows, floors = ((3, 1), (0, 0), (0, 0)), (2, 3)
     lower = (0, 0, 0)
