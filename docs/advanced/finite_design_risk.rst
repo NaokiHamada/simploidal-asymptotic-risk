@@ -4251,6 +4251,52 @@ the assumptions of any one solver.
    profile meets the target after raising one count to :math:`n`.
    The robust design must raise all :math:`k` counts.
 
+
+.. prf:corollary:: Repeated chart families with independent common and private scales
+   :label: cor-finite-design-mixed-scale-chart-families
+
+   Let the risk of chart type :math:`j` in family :math:`i` be
+   :math:`a_j S(n_C)+b_j U_i(n_i)`, with nonnegative :math:`a_j`
+   and positive :math:`b_j`. Here :math:`S` is the common block's
+   reciprocal risk and the :math:`U_i` are the private block risks
+   with identical coefficients and floors up to permutation.
+   Assume that the private blocks are disjoint from one another and
+   from the common block, and that each family
+   has the same multiset of :math:`(a_j,b_j,\ell_j,u_j)` quadruples
+   describing the scales and weight intervals.
+
+   At any fixed common subtotal, each block can minimize its own
+   reciprocal risk. The exchange of rows between private blocks
+   from :prf:ref:`cor-finite-design-symmetric-chart-families` then
+   balances their subtotals. At fixed total and fixed residue of the
+   common subtotal modulo the number of families :math:`k`, the
+   common subtotal and both private subtotal levels are affine in the
+   residue-class index. The resulting risk is convex in that index
+   for every weight vector, and taking the maximum preserves convexity.
+   This gives an exact search by bisection of first differences.
+
+   Let :math:`M` be the minimum row total over the box restricted
+   to weights invariant under permutations of the families. For that
+   restricted box, each admissible weight vector multiplies the common
+   block risk and the *average* private risk by nonnegative coefficients.
+   The best average private risk at a given private total is the sum
+   of the :math:`k` block minima divided by :math:`k`. Its successive
+   decreases are the combined marginal decreases from the private
+   blocks in nonincreasing order, so it is convex on every integer
+   total. The restricted objective is therefore convex in the common
+   subtotal over *all* its integer values, and one bisection minimizes
+   it at a given total without separating residues.
+
+   The unrestricted minimum is between :math:`M` and :math:`M+k-1`.
+   The restricted box gives the lower bound. Starting at an optimum
+   for that box, balance the private subtotals and raise the smaller
+   levels to the larger one. This adds at most :math:`k-1` rows.
+   The resulting chart scores are invariant under permuting families,
+   so averaging a maximizing weight vector over those permutations
+   preserves its score and gives a maximizer in the restricted box.
+   Since the added rows can only lower the risk, the resulting design
+   meets the target for the original box.
+
 Interior interpolation and replication
 --------------------------------------
 

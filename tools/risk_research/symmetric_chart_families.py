@@ -3,14 +3,17 @@
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from functools import lru_cache
+from functools import lru_cache, partial
+from itertools import tee
 
 from tools.risk_research.robust_box_weights import _box_risk
 from tools.risk_research.target_risk_budget import _minimum_target_risk_budget
 
 _Profile = tuple[tuple[int, Fraction], ...]
-_WeightInterval = tuple[Fraction, Fraction, Fraction]
-_GroupedChartRows = dict[tuple[int, ...], tuple[tuple[Fraction, ...], list[_WeightInterval]]]
+_WeightInterval = tuple[Fraction, Fraction, Fraction, Fraction]
+_ChartFamilyProfiles = dict[tuple[int, ...], tuple[tuple[Fraction, ...], list[_WeightInterval]]]
+_AllocateRows = Callable[[int, list[int], Sequence[Fraction]], Sequence[int]]
+_BudgetBracket = tuple[int, int, int | None]
 
 
 @dataclass(frozen=True)
@@ -23,36 +26,104 @@ class SymmetricChartFamilies:
     common_costs: tuple[Fraction, ...]
 
 
-def _group_proportional_family_rows(
+    @property
+    def mixed_scales(self) -> bool:
+        return len({common / private for common, private, _, _ in self.weights}) > 1
+
+
+def _candidate_common_faces(profiles: Iterable[_Profile]) -> tuple[int, ...] | None:
+    first = None
+    for row in profiles:
+        if not row:
+            return None
+        faces = tuple(i for i, _ in row)
+        if first is None:
+            first = faces
+        elif faces != first:
+            others = set(faces)
+            return tuple(i for i in first if i in others)
+    return None
+
+
+def _optional_common_faces(repeat_profiles: Callable[[], Iterable[_Profile]]) -> tuple[int, ...] | None:
+    widths = {len(row) for row in repeat_profiles()}
+    if len(widths) != 2:
+        return None
+    max_width = max(widths)
+    return _candidate_common_faces(row for row in repeat_profiles() if len(row) == max_width) or None
+
+
+def _normalized_chart_families(
     profiles: Iterable[_Profile],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
-) -> tuple[set[int], _GroupedChartRows] | None:
-    groups: _GroupedChartRows = {}
+    common: tuple[int, ...],
+    *,
+    optional_common: bool = False,
+) -> tuple[tuple[Fraction, ...], _ChartFamilyProfiles] | None:
+    groups: _ChartFamilyProfiles = {}
     covered: set[int] = set()
-    common: set[int] | None = None
+    common_faces = set(common)
+    shared_direction: tuple[Fraction, ...] = ()
     for row, lo, hi in zip(profiles, lower, upper, strict=True):
-        if not row:
+        shared = tuple((i, cost) for i, cost in row if i in common_faces)
+        if (shared or not optional_common) and tuple(i for i, _ in shared) != common:
             return None
-        faces, costs = zip(*row, strict=True)
-        scale = sum(costs, Fraction(0))
-        direction = tuple(cost / scale for cost in costs)
+        common_scale = sum((cost for _, cost in shared), Fraction(0))
+        if common_scale:
+            direction = tuple(cost / common_scale for _, cost in shared)
+            if shared_direction and direction != shared_direction:
+                return None
+            shared_direction = direction
+        private = tuple((i, cost) for i, cost in row if i not in common_faces)
+        if not private:
+            return None
+        faces, costs = zip(*private, strict=True)
+        private_scale = sum(costs, Fraction(0))
+        direction = tuple(cost / private_scale for cost in costs)
         if faces in groups:
             if groups[faces][0] != direction:
                 return None
         else:
-            overlap = covered.intersection(faces)
-            if len(groups) == 1:
-                common = overlap
-            if common is not None and overlap != common:
+            if not covered.isdisjoint(faces):
                 return None
             covered.update(faces)
             groups[faces] = direction, []
-        groups[faces][1].append((scale, lo, hi))
-    if len(groups) < 3:
+        groups[faces][1].append((common_scale, private_scale, lo, hi))
+    if len(groups) < 2 or (common and not shared_direction):
         return None
-    assert common is not None
-    return common, groups
+    return shared_direction, groups
+
+
+def _chart_families_with_common_layout(
+    profiles: Iterable[_Profile],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    repeat_profiles: Callable[[], Iterable[_Profile]] | None,
+) -> tuple[tuple[int, ...], tuple[Fraction, ...], _ChartFamilyProfiles] | None:
+    if repeat_profiles is None and isinstance(profiles, Sequence):
+        repeat_profiles = partial(iter, profiles)
+    if repeat_profiles is None:
+        layout_rows, profiles = tee(profiles)
+        common = _candidate_common_faces(layout_rows)
+        del layout_rows
+    else:
+        common = _candidate_common_faces(profiles)
+        profiles = repeat_profiles()
+    if common is None:
+        return None
+
+    normalized = _normalized_chart_families(profiles, lower, upper, common)
+    if normalized is None and repeat_profiles is not None:
+        alternative = _optional_common_faces(repeat_profiles)
+        if alternative is not None:
+            common = alternative
+            normalized = _normalized_chart_families(
+                repeat_profiles(), lower, upper, common, optional_common=True
+            )
+    if normalized is None:
+        return None
+    return common, *normalized
 
 
 def symmetric_chart_families(
@@ -60,40 +131,40 @@ def symmetric_chart_families(
     floors: Sequence[int],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
+    *,
+    repeat_profiles: Callable[[], Iterable[_Profile]] | None = None,
 ) -> SymmetricChartFamilies | None:
-    matched = _group_proportional_family_rows(profiles, lower, upper)
-    if matched is None:
+    layout = _chart_families_with_common_layout(profiles, lower, upper, repeat_profiles)
+    if layout is None:
         return None
-    common, chart_rows = matched
-    shared_faces = tuple(sorted(common))
+    common, shared_direction, families = layout
     groups = []
-    reference = weights = shared_costs = None
-    for faces, (direction, intervals) in chart_rows.items():
-        private = [face for face in faces if face not in common]
-        if not private:
-            return None
-        entries = dict(zip(faces, direction, strict=True))
-        ordered = sorted((entries[face], floors[face], face) for face in private)
+    reference = weights = None
+    for faces, (private_costs, intervals) in families.items():
+        ordered = sorted(zip(private_costs, (floors[face] for face in faces), faces, strict=True))
         shape = tuple((cost, floor) for cost, floor, _ in ordered)
         chart_weights = tuple(sorted(intervals))
-        family_common = tuple(entries[face] for face in shared_faces)
         if reference is None:
-            reference, weights, shared_costs = shape, chart_weights, family_common
-        elif (shape, chart_weights, family_common) != (reference, weights, shared_costs):
+            reference, weights = shape, chart_weights
+        elif (shape, chart_weights) != (reference, weights):
             return None
         groups.append(tuple(face for _, _, face in ordered))
-    assert reference is not None and weights is not None and shared_costs is not None
+    assert reference is not None and weights is not None
+    if len(groups) == 2 and len({a / b for a, b, _, _ in weights}) == 1:
+        return None
     costs, minima = zip(*reference, strict=True)
-    return SymmetricChartFamilies(tuple(groups), costs, minima, weights, shared_faces, shared_costs)
+    return SymmetricChartFamilies(tuple(groups), costs, minima, weights, common, shared_direction)
 
 
-def _family_box_risk(masses: Sequence[tuple[int, Fraction]], weights: Sequence[_WeightInterval]) -> Fraction:
+def _family_box_risk(
+    common: Fraction, masses: Sequence[tuple[int, Fraction]], weights: Sequence[_WeightInterval]
+) -> Fraction:
     scores = []
     lower = []
     capacities = []
     for multiplicity, score in masses:
-        for scale, lo, hi in weights:
-            scores.append(scale * score)
+        for common_scale, private_scale, lo, hi in weights:
+            scores.append(common_scale * common + private_scale * score)
             lower.append(multiplicity * lo)
             capacities.append(multiplicity * (hi - lo))
     return _box_risk(scores, lower, capacities, 1 - sum(lower, Fraction(0)))
@@ -119,7 +190,7 @@ def _minimum_shared_family_risk(
     return min(best_in_residue(r) for r in range(min(size, total + 1)))
 
 
-def _family_risk_inverse(costs: tuple[Fraction, ...], lower: list[int], reserved: int, allocate: Callable[[int, list[int], Sequence[Fraction]], Sequence[int]]) -> Callable[[int], Fraction]:
+def _family_risk_inverse(costs: tuple[Fraction, ...], lower: list[int], reserved: int, allocate: _AllocateRows) -> Callable[[int], Fraction]:
     @lru_cache(maxsize=128)
     def local_risk(extra: int) -> Fraction:
         rows = allocate(reserved + extra, lower, costs)
@@ -128,12 +199,119 @@ def _family_risk_inverse(costs: tuple[Fraction, ...], lower: list[int], reserved
     return local_risk
 
 
+def _minimum_averaged_family_budget(
+    risk: Callable[[int, int], Fraction],
+    target: Fraction,
+    allowance: int,
+    lower_bound: int = 0,
+) -> tuple[int, int] | None:
+    @lru_cache(maxsize=2)
+    def minimum(total: int) -> tuple[Fraction, int]:
+        low, high = 0, total
+        while low < high:
+            middle = (low + high) // 2
+            if risk(total, middle) <= risk(total, middle + 1):
+                high = middle
+            else:
+                low = middle + 1
+        return risk(total, low), low
+
+    low, high = lower_bound, min(max(1, lower_bound), allowance)
+    while minimum(high)[0] > target:
+        if high == allowance:
+            return None
+        low, high = high + 1, min(2 * high, allowance)
+    while low < high:
+        middle = (low + high) // 2
+        if minimum(middle)[0] <= target:
+            high = middle
+        else:
+            low = middle + 1
+    return low, minimum(low)[1]
+
+
+def _proportional_family_search_bounds(
+    families: SymmetricChartFamilies,
+    common_floors: list[int],
+    scaled_target: Fraction,
+    allowance: int,
+    common_ratio: Fraction,
+    allocate: _AllocateRows,
+) -> _BudgetBracket | None:
+    size = len(families.faces)
+    base = sum(families.floors)
+    if families.common:
+        reserved = sum(common_floors) + size * base
+        private = [cost / size for cost in families.costs]
+        costs = [*(common_ratio * cost for cost in families.common_costs), *(private * size)]
+        floors = [*common_floors, *(families.floors * size)]
+        budget = _minimum_target_risk_budget(costs, floors, scaled_target, total_cap=reserved + allowance)
+        extra = budget - reserved
+        if extra > allowance:
+            return None
+        counts = allocate(budget, floors, costs)
+        shared = sum(counts[:len(common_floors)]) - sum(common_floors)
+        return extra, min(allowance, extra + size - 1), shared
+
+    if scaled_target * (size * base + allowance) < size:
+        return None
+    local_cap = (allowance + size - 1) // size
+    lower = sum(cost / (floor + local_cap) for cost, floor in zip(families.costs, families.floors, strict=True))
+    if lower > scaled_target:
+        return None
+    budget = _minimum_target_risk_budget(families.costs, families.floors, scaled_target, total_cap=base + local_cap)
+    extra = budget - base
+    return max(0, size * (extra - 1) + 1), min(allowance, size * extra), None
+
+
+def _optimistic_mixed_family_risk(
+    families: SymmetricChartFamilies, common_floors: list[int], allowance: int
+) -> Fraction:
+    common = sum(
+        (cost / (floor + allowance) for cost, floor in zip(families.common_costs, common_floors, strict=True)),
+        Fraction(0),
+    )
+    private = sum(
+        (cost / (floor + allowance) for cost, floor in zip(families.costs, families.floors, strict=True)),
+        Fraction(0),
+    )
+    return _family_box_risk(common, ((len(families.faces), private),), families.weights)
+
+
+def _family_search_bounds(
+    families: SymmetricChartFamilies,
+    common_floors: list[int],
+    target: Fraction,
+    allowance: int,
+    risk: Callable[[int, int, bool], Fraction],
+    allocate: _AllocateRows,
+    lower_bound: int,
+) -> _BudgetBracket | None:
+    size = len(families.faces)
+    if families.mixed_scales:
+        if _optimistic_mixed_family_risk(families, common_floors, allowance) > target:
+            return None
+        averaged = _minimum_averaged_family_budget(
+            lambda total, shared: risk(total, shared, True), target, allowance, lower_bound
+        )
+        if averaged is None:
+            return None
+        lower, shared = averaged
+        return lower, min(allowance, lower + size - 1), shared
+
+    scale = _family_box_risk(Fraction(0), ((size, Fraction(1)),), families.weights)
+    common, private, _, _ = families.weights[0]
+    return _proportional_family_search_bounds(families, common_floors, target / scale, allowance, common / private, allocate)
+
+
 def minimum_symmetric_chart_family_counts(
     families: SymmetricChartFamilies,
     floors: Sequence[int],
     target: Fraction,
     allowance: int,
-    allocate: Callable[[int, list[int], Sequence[Fraction]], Sequence[int]],
+    allocate: _AllocateRows,
+    *,
+    lower_bound: int = 0,
 ) -> list[int] | None:
     size = len(families.faces)
     base = sum(families.floors)
@@ -144,49 +322,29 @@ def minimum_symmetric_chart_family_counts(
     local_risk = _family_risk_inverse(families.costs, local_floors, base, allocate)
     common_risk = _family_risk_inverse(families.common_costs, common_floors, common_base, allocate) if families.common else lambda _: Fraction(0)
 
-    def risk(total: int, shared: int) -> Fraction:
+    def risk(total: int, shared: int, averaged: bool = False) -> Fraction:
         extra, raised = divmod(total - shared, size)
         common = common_risk(shared)
-        masses = [(size - raised, common + local_risk(extra))]
-        if raised:
-            masses.append((raised, common + local_risk(extra + 1)))
-        return _family_box_risk(masses, families.weights)
+        lo = local_risk(extra)
+        if not raised:
+            masses = [(size, lo)]
+        else:
+            hi = local_risk(extra + 1)
+            masses = [(size, ((size - raised) * lo + raised * hi) / size)] if averaged else [
+                (size - raised, lo), (raised, hi)
+            ]
+        return _family_box_risk(common, masses, families.weights)
 
     @lru_cache(maxsize=2)
     def best(total: int) -> tuple[Fraction, int]:
         return _minimum_shared_family_risk(total, size, risk) if families.common else (risk(total, 0), 0)
 
-    scale = _family_box_risk(((size, Fraction(1)),), families.weights)
-    if families.common:
-        reserved = common_base + size * base
-        averaged_private = [cost / size for cost in families.costs]
-        averaged_costs = [*families.common_costs, *(averaged_private * size)]
-        averaged_floors = [*common_floors, *(local_floors * size)]
-        average_budget = _minimum_target_risk_budget(
-            averaged_costs, averaged_floors, target / scale, total_cap=reserved + allowance
-        )
-        low = average_budget - reserved
-        if low > allowance:
-            return None
-        average_counts = allocate(average_budget, averaged_floors, averaged_costs)
-        shared_extra = sum(average_counts[:len(common_floors)]) - common_base
-        if risk(low, shared_extra) <= target:
-            return _realize_symmetric_chart_families(families, floors, low, shared_extra, allocate)
-        high = min(allowance, low + size - 1)
-    else:
-        if target * (size * base + allowance) < size * scale:
-            return None
-        scaled_target = target / scale
-        local_extra_cap = (allowance + size - 1) // size
-        optimistic = sum(cost / (floor + local_extra_cap) for cost, floor in zip(families.costs, local_floors, strict=True))
-        if optimistic > scaled_target:
-            return None
-        local_budget = _minimum_target_risk_budget(
-            families.costs, local_floors, scaled_target, total_cap=base + local_extra_cap
-        )
-        extra = local_budget - base
-        low = max(0, size * (extra - 1) + 1)
-        high = min(allowance, size * extra)
+    budget = _family_search_bounds(families, common_floors, target, allowance, risk, allocate, lower_bound)
+    if budget is None:
+        return None
+    low, high, shared_at_low = budget
+    if shared_at_low is not None and risk(low, shared_at_low) <= target:
+        return _realize_symmetric_chart_families(families, floors, low, shared_at_low, allocate)
     if high < low or best(high)[0] > target:
         return None
     while low < high:
@@ -204,7 +362,7 @@ def _realize_symmetric_chart_families(
     floors: Sequence[int],
     total: int,
     shared: int,
-    allocate: Callable[[int, list[int], Sequence[Fraction]], Sequence[int]],
+    allocate: _AllocateRows,
 ) -> list[int]:
     local_floors = list(families.floors)
     base = sum(local_floors)

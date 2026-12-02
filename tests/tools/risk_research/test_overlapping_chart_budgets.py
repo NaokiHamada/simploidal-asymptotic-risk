@@ -1414,3 +1414,129 @@ def test_shared_chart_average_witness_can_certify_before_any_residue_search(monk
     args = rows, floors, (0,) * len(rows), (Fraction(3, 4),) * len(rows), target
     assert minimum_chart_box_profile_counts(*args, n - 1) == (n,) + floors[1:]
     assert minimum_chart_box_profile_counts(*args, n - 2) is None
+
+
+def test_mixed_scale_chart_families_certify_the_exact_row_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets, symmetric_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("Repeated chart blocks have an exact inverse.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_shared_family_risk", unexpected)
+    n = 10**8
+    rows = []
+    for family in range(1, 4):
+        for common, private in ((4, 1), (1, 4)):
+            row = [common, 0, 0, 0]
+            row[family] = private
+            rows.append(row)
+    # With equal counts n, every chart has risk 5/n. An admissible mean
+    # puts weight 1/12 on the first type, uniformly within each type.
+    # Its four coefficients are all 5/4, which needs at least 4*n rows.
+    args = rows, [1] * 4, [0] * 6, [Fraction(2, 3)] * 6, Fraction(5, n)
+    assert minimum_chart_box_profile_counts(*args, 10**100) == (n,) * 4
+    assert minimum_chart_box_profile_counts(*args, 4 * n - 5) is None
+
+
+
+def test_mixed_scale_families_keep_an_original_certifying_cut(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("The first separating cut certifies the exact budget.")
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_averaged_family_budget", unexpected)
+    rows = [(4, 1, 0, 0), (1, 4, 0, 0), (4, 0, 1, 0), (1, 0, 4, 0), (4, 0, 0, 1), (1, 0, 0, 4)]
+    floors = (1, 2, 2, 2)
+    lower = (0, Fraction(11, 36)) * 3
+    upper = (Fraction(1, 36), Fraction(1, 2)) * 3
+    n = 2**64
+    args = rows, floors, lower, upper, Fraction(5, n)
+    assert minimum_chart_box_profile_counts(*args, 4 * n - 7) == (n,) * 4
+    assert minimum_chart_box_profile_counts(*args, 4 * n - 8) is None
+
+
+def test_mixed_scale_chart_budgets_match_exhaustive_counts_with_paired_intervals():
+    from itertools import combinations_with_replacement
+
+    rows = []
+    for family in range(3):
+        for common, private in ((4, 1), (1, 4)):
+            row = [common, 2 * common, 0, 0, 0, 0, 0, 0]
+            coefficients = (private, 3 * private)
+            row[2 + 2 * family : 4 + 2 * family] = coefficients[::-1] if family == 1 else coefficients
+            rows.append(row)
+    floors = [2, 3, 1, 2, 2, 1, 1, 2]
+    lower = [Fraction(1, 12), Fraction(0)] * 3
+    upper = [Fraction(1, 4), Fraction(1, 3)] * 3
+
+    def risk(counts):
+        values = [sum((Fraction(c, n) for c, n in zip(row, counts, strict=True)), Fraction(0)) for row in rows]
+        value = sum((weight * score for weight, score in zip(lower, values, strict=True)), Fraction(0))
+        remaining = 1 - sum(lower)
+        for i in sorted(range(len(rows)), key=values.__getitem__, reverse=True):
+            weight = min(remaining, upper[i] - lower[i])
+            value += weight * values[i]
+            remaining -= weight
+        return value
+
+    for budget in (1, 2, 4):
+        best = None
+        for added in combinations_with_replacement(range(len(floors)), budget):
+            counts = floors.copy()
+            for i in added:
+                counts[i] += 1
+            value = risk(counts)
+            best = value if best is None else min(best, value)
+        assert best is not None
+        result = minimum_chart_box_profile_counts(rows, floors, lower, upper, best, budget)
+        assert minimum_chart_box_profile_counts(rows, floors, lower, upper, best, budget - 1) is None
+        assert result is not None and sum(result) == sum(floors) + budget
+        assert risk(result) == best
+
+
+
+@pytest.mark.parametrize(
+    ("size", "scales", "target", "unused"),
+    [(3, ((0, 5), (4, 1)), 5, 0), (3, ((0, 5), (4, 1)), 5, 11_000), (2, ((1, 3), (3, 1)), 4, 0)],
+)
+def test_mixed_scale_solver_accepts_optional_common_coefficients_and_two_families(monkeypatch, size, scales, target, unused):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Repeated mixed-scale families admit a direct exact inverse.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    rows = []
+    for i in range(1, size + 1):
+        for common, private in scales:
+            row = [common] + [0] * (size + unused)
+            row[i] = private
+            rows.append(row)
+    n = 100
+    floors = [1] * (size + 1 + unused)
+    cap = (size + 1) * (n - 1)
+    upper = [Fraction(2, 3)] * (2 * size)
+    args = rows, floors, [0] * (2 * size), upper, Fraction(target, n)
+    assert minimum_chart_box_profile_counts(*args, 10**100) == (n,) * (size + 1) + (1,) * unused
+    assert minimum_chart_box_profile_counts(*args, cap - 1) is None
+
+
+
+def test_mixed_scale_budget_rejects_obviously_impossible_caps_before_bisection(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("The optimistic cap already proves infeasibility.")
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_averaged_family_budget", unexpected)
+    rows = []
+    for i in range(1, 4):
+        for common, private in ((4, 1), (1, 4)):
+            row = [common, 0, 0, 0]
+            row[i] = private
+            rows.append(row)
+    cap = 10**30
+    args = rows, [1] * 4, [0] * 6, [Fraction(2, 3)] * 6, Fraction(1, cap**2)
+    assert minimum_chart_box_profile_counts(*args, cap) is None
