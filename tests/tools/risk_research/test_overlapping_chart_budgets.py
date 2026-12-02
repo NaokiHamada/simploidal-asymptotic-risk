@@ -2494,6 +2494,24 @@ def test_chart_family_keeps_metering_after_the_first_grid_widening():
         overlapping_chart_budgets._chart_family_curve_moments(changes, Fraction(0), budget)
 
 
+def test_chart_family_meters_wide_prefixes_on_a_shared_zero_risk_grid():
+    from tools.risk_research import overlapping_chart_budgets
+
+    size = 128
+    first = 2**6000
+    second = first - 1
+    scales = [Fraction(2), *(1 + Fraction(i, 2 * size) for i in range(size, 0, -1))]
+    rows = [(3 * scale, scale) for scale in scales] + [(Fraction(1), Fraction(4)), (Fraction(0), Fraction(0))]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(7, 8), *(Fraction(1, (first, second)[i % 2]) for i in range(size))]
+    upper.extend([Fraction(3, 4), Fraction(1, first * second)])
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1, 1], lower, upper, Fraction(5), 1
+    ) == (2, 1)
+
+
 def test_chart_family_moments_accumulate_compact_prefixes_from_the_fixed_baseline():
     from tools.risk_research import overlapping_chart_budgets
 

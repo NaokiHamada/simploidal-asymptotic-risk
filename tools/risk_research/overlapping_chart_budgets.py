@@ -703,6 +703,12 @@ def _chart_family_denominator_fits(denominator: int, bits: int, shared_credit: t
     return limit > 0 and denominator // gcd(denominator, shared) <= limit
 
 
+def _check_widened_chart_prefix(denominator: int, local_bits: int, terms: int) -> None:
+    bits = denominator.bit_length()
+    if bits > local_bits and terms * bits > 1 << 20:
+        raise _ChartFamilyArithmeticLimit("the widened chart prefix exceeds the probe budget")
+
+
 def _chart_family_mass_curve(
     charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool, check_growth: bool, zero_grid: int = 1
 ) -> _ChartMassCurve | None:
@@ -775,8 +781,10 @@ def _chart_family_optional_curve(
     masses = [Fraction(0)]
     for _, capacity in changes:
         mass = masses[-1] + capacity
-        if budget is not None and not _chart_family_denominator_fits(mass.denominator, *budget):
-            return None
+        if budget is not None:
+            _check_widened_chart_prefix(mass.denominator, budget[0], len(changes))
+            if not _chart_family_denominator_fits(mass.denominator, *budget):
+                return None
         masses.append(mass)
     slopes = [scale for scale, _ in changes]
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
@@ -811,8 +819,8 @@ def _chart_family_curve_moments(
         mass_bits, shared_credit = budget
         moment_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains)
         fixed_bits = max(moment.denominator.bit_length() + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS, moment_bits)
-        if moment.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS and _chart_family_gain_grid_fits(
-            gains, moment_bits, shared_credit
+        if moment.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS and _chart_family_can_combine_moments(
+            gains, moment.denominator, moment_bits, shared_credit
         ):
             combined = [moment]
             for gain in gains:
@@ -832,12 +840,11 @@ def _chart_family_curve_moments(
     widened = False
     for gain in gains:
         added_moment += gain
-        if widened or not _chart_family_denominator_fits(added_moment.denominator, moment_bits, shared_credit):
-            # A widened grid would retain the larger denominator across
-            # the curve. Give the single-cut certificate a chance first.
-            if len(changes) * added_moment.denominator.bit_length() > 1 << 20:
-                raise _ChartFamilyArithmeticLimit("the widened chart-moment grid exceeds the probe budget")
-            if not widened and not _chart_family_moment_factors_fit(changes, mass_bits, shared_credit):
+        # Grid factors and the work required to retain a large prefix
+        # are checked independently, even after widening.
+        _check_widened_chart_prefix(added_moment.denominator, moment_bits, len(changes))
+        if not widened and not _chart_family_denominator_fits(added_moment.denominator, moment_bits, shared_credit):
+            if not _chart_family_moment_factors_fit(changes, mass_bits, shared_credit):
                 return None
             widened = True
         moments.append(added_moment)
@@ -853,12 +860,18 @@ def _chart_family_curve_moments(
     return combined
 
 
-def _chart_family_gain_grid_fits(gains: Sequence[Fraction], bits: int, shared_credit: tuple[int, int]) -> bool:
+def _chart_family_can_combine_moments(
+    gains: Sequence[Fraction], baseline: int, bits: int, shared_credit: tuple[int, int]
+) -> bool:
     # Every optional prefix denominator divides this grid. Validate
     # it before accumulating combined moments through cancellation.
+    denominators = {gain.denominator for gain in gains}
+    shared = lcm(*(gcd(baseline, denominator) for denominator in denominators))
+    if shared.bit_length() <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+        return False
     grid = 1
-    for gain in gains:
-        grid = lcm(grid, gain.denominator)
+    for denominator in denominators:
+        grid = lcm(grid, denominator)
         if not _chart_family_denominator_fits(grid, bits, shared_credit):
             return False
     return True
