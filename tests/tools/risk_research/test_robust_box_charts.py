@@ -1398,8 +1398,8 @@ def test_three_chart_relaxation_uses_affine_objectives_at_extreme_allowances():
 def test_three_chart_relaxation_ignores_gains_that_never_tie_in_the_box():
     from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
 
-    gains = tuple(tuple(i**power for i in range(1, 14)) for power in (1, 2, 3))
-    scores = tuple(map(sum, gains))
+    gains = tuple(range(1, 14)), tuple(i**2 for i in range(1, 14)), tuple(i**3 for i in range(1, 14))
+    scores = sum(gains[0]), sum(gains[1]), sum(gains[2])
     assert three_chart_rounding_relaxation(scores, gains, (0, 0, 0), (1, 1, 1), 1) == (
         Fraction(6_084),
         (Fraction(0), Fraction(0), Fraction(1)),
