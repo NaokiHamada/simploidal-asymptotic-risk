@@ -986,7 +986,7 @@ def test_chart_refinement_uses_a_search_cutoff_separate_from_table_size(monkeypa
     assert sum(map(sum, counts)) == 8_477_727
 
 
-def test_continuous_chart_score_charges_each_active_floor_scan():
+def test_continuous_chart_score_charges_one_breakpoint_sweep():
     from math import sqrt
 
     from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
@@ -1000,7 +1000,7 @@ def test_continuous_chart_score_charges_each_active_floor_scan():
         sqrt,
         charged.append,
     ) == pytest.approx([0.8])
-    assert charged == [3, 2, 1]
+    assert charged == [3]
 
 
 def test_chart_refinement_work_ignores_thresholds_outside_the_exact_hinge_range():
@@ -1049,3 +1049,21 @@ def test_equal_threshold_streams_do_not_trigger_continuation(monkeypatch):
         640,
     )
     assert counts is not None and sum(map(sum, counts)) == 1057
+
+
+def test_continuous_chart_breakpoints_match_the_decimal_floor_equation():
+    from decimal import Decimal, localcontext
+
+    from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
+
+    with localcontext() as context:
+        context.prec = 70
+        floors = [Decimal(2) ** i for i in range(80)]
+        groups = [{(Decimal(1), floor): 1 for floor in floors}]
+        total = 3 * Decimal(5) + sum(floors[3:])
+        work: list[int] = []
+        (risk,) = _continuous_chart_scores(
+            groups, [Decimal(1)], total, Decimal(0), Decimal.sqrt, work.append
+        )
+        assert risk == 3 / Decimal(5) + sum(1 / floor for floor in floors[3:])
+        assert work == [80]
