@@ -4754,6 +4754,39 @@ within :math:`C` whenever that row bound is at most :math:`C`.
    at subtotals :math:`(1,2,1)`. An unused fitting face with
    floor one increases the full-design minimum to five.
 
+.. prf:corollary:: Conditioning blocks whose removal leaves a forest
+   :label: cor-finite-design-chart-cycle-cutset
+
+   In the unrestricted problem with verified block directions
+   and charts using at most two blocks, let :math:`S` be a set
+   of blocks whose deletion leaves a forest of chart supports.
+   Within a finite row cap, enumerate the allowed integer
+   subtotals on :math:`S`. For each choice, enforce the charts
+   supported entirely on :math:`S`, and deduct the chosen
+   subtotals and unused fitting floors from the cap.
+   An edge from :math:`i\in S` to :math:`j\notin S` gives
+   a unary constraint on :math:`j`. Solve the remaining forest
+   with these unary constraints. Taking the least feasible total
+   across the choices gives the exact full-design budget.
+
+.. prf:proof::
+
+   Fixing a block subtotal fixes its optimal local risk.
+   A chart on an edge to a remaining block requires
+   :math:`b_jg_j(n_j)\leq\tau-a_ig_i(n_i)`. If the
+   constraint is feasible, monotonicity turns it into a
+   lower bound on the other subtotal. A chart on two fixed
+   blocks is an exact check at their optimal local risks.
+   The other chart constraints form the stated forest, whose
+   least budget follows from
+   :prf:ref:`cor-finite-design-floor-binding-chart-forest`
+   with the reduced cap and the single-block requirements.
+   Every capped design chooses one of the enumerated integers,
+   and every accepted assignment combines to a feasible design.
+
+   In particular, a single cycle can be reduced to a forest
+   by fixing one of its block subtotals.
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
