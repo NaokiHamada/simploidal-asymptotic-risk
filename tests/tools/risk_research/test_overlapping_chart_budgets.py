@@ -2490,21 +2490,28 @@ def test_chart_family_cut_measures_the_reduced_coefficients_after_cancellation(m
     assert cuts == (((1, 4, 4, 4, 1), Fraction(1)),)
 
 
-@pytest.mark.parametrize("repeated", [True, False], ids=["repeated", "distinct"])
-def test_chart_family_cut_combines_wide_columns_before_charging_products(monkeypatch, repeated):
+@pytest.mark.parametrize("columns", ["repeated", "distinct", "unequal"])
+def test_chart_family_cut_combines_wide_columns_before_charging_products(monkeypatch, columns):
     from tools.risk_research import overlapping_chart_budgets
 
-    if repeated:
+    if columns == "repeated":
         t = Fraction(1, 2**68_000)
         differences = [1 + t, 2 + 2 * t, -3 - 3 * t] * 21
     else:
         t = Fraction(1, 2**150_000)
-        differences = [Fraction(j, 651) + j * t for j in range(1, 63)]
+        grid = 1000 if columns == "unequal" else 651
+        differences = [Fraction(j, grid) + j * t for j in range(1, 63)]
         differences.append(-sum(differences, Fraction(0)))
     one = Fraction(1)
-    rows = [(one, *(4 + value for value in differences), one),
-            (one, *(4 - value for value in differences), one),
-            (Fraction(0),) * 65]
+    if columns == "unequal":
+        first = (Fraction(2), *(6 + 2 * value for value in differences), one)
+        second = (one, *(6 - 2 * value for value in differences), Fraction(2))
+        unit = Fraction(6, 5)
+    else:
+        first = (one, *(4 + value for value in differences), one)
+        second = (one, *(4 - value for value in differences), one)
+        unit = Fraction(4, 5)
+    rows = (first, second, (Fraction(0),) * 65)
     lower = [Fraction(0), Fraction(0), Fraction(1, 5)]
     upper = [Fraction(3, 4), Fraction(3, 4), Fraction(1, 5)]
 
@@ -2519,10 +2526,10 @@ def test_chart_family_cut_combines_wide_columns_before_charging_products(monkeyp
     monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
     n = 1000
     assert minimum_chart_box_profile_counts(
-        rows, [1] * 65, lower, upper, Fraction(4, 5) * Fraction(128, n), 128 * n - 65
+        rows, [1] * 65, lower, upper, unit * Fraction(128, n), 128 * n - 65
     ) == (n, *([2 * n] * 63), n)
     assert len(cuts) == 2
-    assert cuts[1] == (Fraction(4, 5), *([Fraction(16, 5)] * 63), Fraction(4, 5))
+    assert cuts[1] == (unit, *([4 * unit] * 63), unit)
 
 
 def test_chart_family_uses_a_simple_rational_mass_on_a_narrow_maximizing_interval(monkeypatch):

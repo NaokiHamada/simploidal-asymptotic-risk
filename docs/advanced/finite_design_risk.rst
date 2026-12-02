@@ -4146,9 +4146,10 @@ the assumptions of any one solver.
    admissible even when approximation with a smaller denominator leaves
    the interval. The exact midpoint is another candidate. The arithmetic
    budget bounds the products considered for each cut. Identical pairs
-   of directional coefficients share one expansion. Equal weights let
-   the directional coefficients be added before the shared product. The
-   storage budget applies to the reduced coefficients, so it retains exact cancellations
+   of directional coefficients share one expansion. Weights in a small
+   rational ratio share a factor, so the remaining small integer multiples
+   of the directional coefficients can be added before the shared product.
+   The storage budget applies to the reduced coefficients. It retains exact cancellations
    and excludes coefficients that retain wide denominator factors.
    If a cut would exceed that budget, dividing its coefficients and
    target by the first nonzero cut coefficient can yield an equivalent

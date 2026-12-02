@@ -1238,14 +1238,24 @@ def _chart_family_candidate_cuts(
         other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
         first_nonzero = Fraction(0)
         expanded: dict[tuple[Fraction, Fraction], Fraction] = {}
-        equal_weights = weight == other
+        ratio = None
+        if weight == other:
+            ratio = Fraction(1)
+        elif weight and other and first_bits + other_bits <= arithmetic:
+            quotient = weight / other
+            if max(quotient.numerator.bit_length(), quotient.denominator.bit_length()) <= 64:
+                ratio = quotient
+        if ratio is not None:
+            weight = other / ratio.denominator
+            other = Fraction(0)
+            first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
         cut = []
         for ca, cb in zip(first, second, strict=True):
             pair = ca, cb
             value = expanded.get(pair)
             if value is None:
-                if equal_weights:
-                    ca, cb = ca + cb, Fraction(0)
+                if ratio is not None:
+                    ca, cb = ratio.numerator * ca + ratio.denominator * cb, Fraction(0)
                 if ca and weight:
                     arithmetic -= first_bits + max(ca.numerator.bit_length(), ca.denominator.bit_length())
                 if cb and other:
