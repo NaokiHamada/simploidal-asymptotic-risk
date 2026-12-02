@@ -4119,6 +4119,11 @@ the assumptions of any one solver.
    Adding the same fixed mass to that curve's knots and to the combined
    mass preserves both moment values and can keep the other curve's
    reflected knots on its original narrow grid.
+   The solver checks the total denominator width of the shifted curve
+   before keeping it. When trying absolute coordinates to cancel a
+   fixed floor, it charges the extra width over the optional prefixes.
+   Late cancellation can therefore leave the curve in optional
+   coordinates if too many earlier prefixes would be widened.
    The merged knots retain their original coordinates. To compare a
    first-family knot with a reflected second-family knot, compare
    their sum with the available mass. This orders the knots exactly

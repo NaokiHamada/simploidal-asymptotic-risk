@@ -2654,6 +2654,39 @@ def test_chart_family_expansion_keeps_wide_zero_mass_out_of_stored_knots(monkeyp
     assert expansions == [770]
 
 
+def test_chart_family_skips_a_reflection_shift_that_widens_the_source_grid():
+    from tools.risk_research import overlapping_chart_budgets
+
+    count = 128
+    unit = 2**16_000
+    zero = Fraction(0)
+    floor = Fraction(1, unit)
+    charts = [(Fraction(unit), floor, zero)] + [(Fraction(1), zero, Fraction(1, 3**190))] * count
+    other_charts = [(Fraction(1), zero, Fraction(1, 2 * count))] * (3 * count)
+    curve = overlapping_chart_budgets._chart_family_mass_curve(charts, True, True)
+    other = overlapping_chart_budgets._chart_family_mass_curve(other_charts, True, True)
+    assert curve is not None and other is not None
+    assert sum((mass + floor).denominator.bit_length() for mass in curve[0]) == 2_102_539
+    shifted, available = overlapping_chart_budgets._chart_family_reflection_shift(curve, other, charts, 1 - floor, True)
+    assert shifted is curve
+    assert available == 1 - floor
+
+
+def test_chart_family_late_mass_cancellation_does_not_retain_a_wide_fixed_grid():
+    from tools.risk_research import overlapping_chart_budgets
+
+    unit = 2**16_000
+    zero = Fraction(0)
+    floor = Fraction(1, unit)
+    capacity = Fraction(1, 3**120)
+    charts = [(Fraction(unit), floor, zero), *[(Fraction(1), zero, capacity)] * 128]
+    charts.append((Fraction(1, 2), zero, Fraction(1, 4) - floor))
+    curve = overlapping_chart_budgets._chart_family_mass_curve(charts, True, True)
+    assert curve is not None
+    assert curve[0] == [*(i * capacity for i in range(129)), 128 * capacity + Fraction(1, 4) - floor]
+    assert curve[1][-1] == 1 + 128 * capacity + (Fraction(1, 4) - floor) / 2
+
+
 def test_chart_family_checks_actual_mass_cancellation_before_building_weighted_prefixes():
     from tools.risk_research import overlapping_chart_budgets
 

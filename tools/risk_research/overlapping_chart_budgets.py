@@ -730,6 +730,25 @@ def _check_widened_chart_prefix(denominator: int, local_bits: int, terms: int) -
         raise _ChartFamilyArithmeticLimit("the widened chart prefix exceeds the probe budget")
 
 
+def _chart_family_shifted_masses(
+    masses: Iterable[Fraction], floor: Fraction, *, mass_bits: int | None = None, added_only: bool = False
+) -> list[Fraction] | None:
+    remaining = _CHART_FAMILY_PREFIX_BIT_BUDGET
+    shifted = []
+    for mass in masses:
+        absolute = mass + floor
+        bits = absolute.denominator.bit_length()
+        if mass_bits is not None and bits > mass_bits:
+            return None
+        # An existing wide optional grid is not a cost of choosing the
+        # fixed origin. The optional reflection shift charges its full copy.
+        remaining -= max(0, bits - mass.denominator.bit_length()) if added_only else bits
+        if remaining < 0:
+            return None
+        shifted.append(absolute)
+    return shifted
+
+
 def _chart_family_mass_curve(
     charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool, check_growth: bool, zero_grid: int = 1
 ) -> _ChartMassCurve | None:
@@ -762,6 +781,14 @@ def _chart_family_fixed_prefix_curve(
         )
     if require_cancellation and not _chart_family_mass_prefix_cancels(mass, changes, mass_bits):
         return None
+    masses = _chart_family_shifted_masses(
+        accumulate((capacity for _, capacity in changes), initial=Fraction(0)),
+        mass,
+        mass_bits=mass_bits,
+        added_only=True,
+    )
+    if masses is None:
+        return None
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
     if moment is None:
         return None
@@ -769,17 +796,13 @@ def _chart_family_fixed_prefix_curve(
     if check_prefixes:
         gain_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains)
         moment_bits = max(moment.denominator.bit_length() + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS, gain_bits)
-    masses, moments = [mass], [moment]
-    for (_, capacity), gain in zip(changes, gains, strict=True):
-        mass += capacity
+    moments = [moment]
+    for gain in gains:
         moment += gain
-        if mass_bits is not None and mass.denominator.bit_length() > mass_bits:
-            return None
         if check_prefixes:
             if moment.denominator.bit_length() > moment_bits:
                 return None
             _check_widened_chart_prefix(moment.denominator, gain_bits, len(changes))
-        masses.append(mass)
         moments.append(moment)
     return masses, moments, [scale for scale, _ in changes]
 
@@ -796,9 +819,17 @@ def _chart_family_mass_prefix_cancels(
     else:
         return False
     limit = denominator.bit_length() - _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
+    optional = Fraction(0)
+    remaining = _CHART_FAMILY_PREFIX_BIT_BUDGET - denominator.bit_length() + 1
+    if remaining < 0:
+        return False
     for _, capacity in changes:
         mass += capacity
+        optional += capacity
         bits = mass.denominator.bit_length()
+        remaining -= max(0, bits - optional.denominator.bit_length())
+        if remaining < 0:
+            return False
         if mass_bits is not None and bits > mass_bits:
             return False
         if bits < limit:
@@ -1013,13 +1044,23 @@ def _chart_family_reflection_shift(
     floor = _chart_family_starting_sum((lo for _, lo, _ in charts if lo), check_start)
     if not floor:
         return curve, available
+    floor_bits = floor.denominator.bit_length()
     shifted = available + floor
     savings = bits - shifted.denominator.bit_length()
     # Only move the short curve when doing so avoids more replicated
     # denominator bits than adding its fixed mass to its own knots.
-    if savings * len(other[0]) <= floor.denominator.bit_length() * len(masses):
+    if savings * len(other[0]) <= floor_bits * len(masses):
         return curve, available
-    return ([mass + floor for mass in masses], moments, slopes), shifted
+    # The denominator after adding the floor must contain at least its
+    # denominator divided by the gcd with the input mass denominator.
+    if floor_bits > _CHART_FAMILY_PREFIX_BIT_BUDGET or sum(
+        max(1, floor_bits - mass.denominator.bit_length()) for mass in masses
+    ) > _CHART_FAMILY_PREFIX_BIT_BUDGET:
+        return curve, available
+    shifted_masses = _chart_family_shifted_masses(masses, floor)
+    if shifted_masses is None:
+        return curve, available
+    return (shifted_masses, moments, slopes), shifted
 
 
 def _chart_family_knots(
