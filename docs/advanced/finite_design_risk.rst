@@ -5933,7 +5933,7 @@ optimum of the real cover.
    A one-edge path imposes its demand directly on
    :math:`t+u`. If there are :math:`p` paths and
    :math:`E` total edges, an exact integer cover can be
-   found with :math:`O(E+p\log(2+D))` arithmetic
+   found with :math:`O(E+p\log(2+\min\{D,p\}))` arithmetic
    operations, where :math:`D` is the largest incident
    demand at the left endpoint.
 
@@ -5971,8 +5971,35 @@ optimum of the real cover.
    The integer objective in :math:`t` is therefore
    discretely convex. Counts larger than :math:`D` at
    the left endpoint can be reduced to :math:`D`.
-   Binary search of adjacent costs proves the bound,
-   and the paths reconstruct the interior counts.
+   Binary search of adjacent costs takes
+   :math:`O(p\log(2+D))` arithmetic operations.
+
+   There is also a search over at most two breakpoints per
+   path. Write its four-term cost as
+   :math:`\max\{B(t),C(t)-u\}`, with
+   :math:`B(t)=\max\{A_{00},A_{10}-t\}` and
+   :math:`C(t)=\max\{A_{01},A_{11}-t\}` (omit a missing term).
+   Include the breakpoints of :math:`B,C` in :math:`[0,D]`
+   and the two endpoints. Test the sign of the adjacent
+   cost difference at each queried breakpoint. By discrete
+   convexity, the first breakpoint with nonnegative
+   difference and its predecessor bracket the smallest
+   integer minimizer. If every tested difference is
+   negative, the last interval contains it. A nonnegative
+   difference at zero gives the minimum there.
+
+   On the bracketed interval the sum of the :math:`B(t)`
+   terms is affine. The maximizing right threshold is an
+   envelope of affine terms of slopes :math:`-1,0,1`
+   from :math:`C(t)-B(t)`, the direct edge, and zero.
+   Retain the largest intercept for each slope. The
+   objective is affine between the pairwise crossings of
+   these at most three lines. The two interval endpoints
+   and the adjacent integers at each crossing therefore
+   include an integer minimizer. Sorting and testing the
+   breakpoints takes :math:`O(p\log(2+p))` arithmetic
+   operations. Either search returns the endpoint counts
+   from which the paths reconstruct the interiors.
 
 ``tools.risk_research.robust_bipartite_evaluation.minimum_theta_row_cover``
 returns both common endpoint counts and exact interior

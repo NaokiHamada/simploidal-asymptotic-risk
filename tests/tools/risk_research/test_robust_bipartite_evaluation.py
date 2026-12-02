@@ -207,3 +207,13 @@ def test_theta_row_cover_accounts_for_both_common_endpoint_counts():
     assert left + right >= 5
     assert interiors[0] == ()
     assert left + right + sum(map(sum, interiors)) == 8
+
+
+def test_theta_row_cover_checks_integers_beside_a_half_integral_envelope_crossing():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_theta_row_cover
+
+    scale = 10**180
+    paths = ((2 * scale + 1,), (2 * scale, 2 * scale))
+    left, right, interiors = minimum_theta_row_cover(paths, work_limit=300)
+    assert (left, right, interiors) == (scale, scale + 1, ((), (scale,)))
+    assert left + right + sum(map(sum, interiors)) == 3 * scale + 1

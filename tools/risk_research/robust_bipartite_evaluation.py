@@ -2,6 +2,7 @@
 
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from itertools import combinations
 
 
 class _NonBipartiteSupport(ValueError):
@@ -555,7 +556,9 @@ def minimum_theta_row_cover(
         raise ValueError("edge demands must be nonnegative integers")
 
     lower, upper = 0, max(path[0] for path in weights)
-    if len(paths) + 16 * edges + 6 * len(paths) * (1 + 2 * upper.bit_length()) > work_limit:
+    breakpoint_steps = (2 * len(paths) + 1).bit_length() + 5
+    steps = min(upper.bit_length(), breakpoint_steps)
+    if len(paths) + 16 * edges + 6 * len(paths) * (1 + 2 * steps) > work_limit:
         raise ArithmeticError("the exact shared-path cover exceeds its work limit")
     direct = max((path[0] for path in weights if len(path) == 1), default=0)
     profiles = tuple(_theta_path_terms(path) for path in weights if len(path) > 1)
@@ -563,23 +566,71 @@ def minimum_theta_row_cover(
     def minimum(left: int) -> tuple[int, int]:
         right = max(0, direct - left)
         total = left
-        for constant, a, b, both in profiles:
-            without_right = max(constant, a - left)
-            with_right = b if both is None else max(b, both - left)
+        for profile in profiles:
+            without_right, with_right = _theta_path_hinges(profile, left)
             total += without_right
             right = max(right, with_right - without_right)
         return total + right, right
 
-    while lower < upper:
-        middle = (lower + upper) // 2
-        if minimum(middle)[0] <= minimum(middle + 1)[0]:
-            upper = middle
-        else:
-            lower = middle + 1
-    left = lower
+    if breakpoint_steps < upper.bit_length():
+        left = _theta_breakpoint_minimum(profiles, direct, upper, minimum)
+    else:
+        while lower < upper:
+            middle = (lower + upper) // 2
+            if minimum(middle)[0] <= minimum(middle + 1)[0]:
+                upper = middle
+            else:
+                lower = middle + 1
+        left = lower
     _, right = minimum(left)
     interiors = tuple(_theta_path_interior(path, left, right) for path in weights)
     return left, right, interiors
+
+
+def _theta_path_hinges(profile: tuple[int, int, int, int | None], left: int) -> tuple[int, int]:
+    constant, a, b, both = profile
+    return max(constant, a - left), b if both is None else max(b, both - left)
+
+
+def _theta_breakpoint_minimum(
+    profiles: Sequence[tuple[int, int, int, int | None]],
+    direct: int,
+    upper: int,
+    minimum: Callable[[int], tuple[int, int]],
+) -> int:
+    knots = {0, upper}
+    for constant, a, b, both in profiles:
+        if 0 < a - constant < upper:
+            knots.add(a - constant)
+        if both is not None and 0 < both - b < upper:
+            knots.add(both - b)
+    order = sorted(knots)
+    low, high = 0, len(order) - 1
+    while low < high:
+        middle = (low + high) // 2
+        left = order[middle]
+        if minimum(left)[0] <= minimum(left + 1)[0]:
+            high = middle
+        else:
+            low = middle + 1
+    if low == 0:
+        return 0
+
+    start, stop = order[low - 1], order[low]
+    # Each threshold is affine on this interval. For each slope, only
+    # its largest value at the start can contribute to the envelope.
+    heights = {0: 0, -1: direct - start}
+    for profile in profiles:
+        base, shifted = _theta_path_hinges(profile, start)
+        next_base, next_shifted = _theta_path_hinges(profile, start + 1)
+        height = shifted - base
+        slope = next_shifted - next_base - height
+        heights[slope] = max(height, heights.get(slope, height))
+    candidates = {start, stop}
+    for (slope_a, height_a), (slope_b, height_b) in combinations(heights.items(), 2):
+        cross = (height_b - height_a) // (slope_a - slope_b)
+        candidates.update(start + offset for offset in (cross, cross + 1) if 0 < offset < stop - start)
+    return min(candidates, key=lambda left: (minimum(left)[0], left))
 
 
 def _theta_path_terms(weights: tuple[int, ...]) -> tuple[int, int, int, int | None]:
