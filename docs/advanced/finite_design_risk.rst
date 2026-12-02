@@ -5580,7 +5580,53 @@ The constraints and objective separate over connected components of
 the positive-demand graph. Each component can use its own common
 factor and choose between its reduced threshold cut and another exact
 solver. Restore the original demand scale before any integer rounding
-in that component. Isolated blocks contribute zero increments.
+in that component. Components with an even scale have integral counts
+and contribute no edges to the tight rounding graph. Isolated blocks
+contribute zero increments.
+
+
+.. prf:proposition:: Reserving work for independent component solves
+   :label: prop-finite-design-component-work-reserve
+
+   Consider exact half-integral covering solves on the connected
+   components of the positive-demand graph. Suppose work is
+   counted in additive integer units and an allowance for later
+   steps has already been set aside. First solve the components
+   without a certified fallback and subtract their actual work.
+   Assume these solves succeed within the available
+   allowance. For each remaining component :math:`i`, suppose an
+   exact fallback is guaranteed to complete within :math:`f_i`
+   units. Write :math:`R` for the remaining allowance and
+   :math:`F=\sum_i f_i` for the total fallback bound.
+
+   If :math:`R\geq F`, all remaining components can be solved
+   within the allowance. An alternative exact route on component
+   :math:`i`, such as a threshold cut, may be tried with a cap
+   :math:`0\leq t_i\leq\min(f_i,R-F)` using the current values
+   of :math:`R` and :math:`F`. Abort before a charge would
+   exceed the cap and subtract all work already spent. Use the
+   fallback if the trial returns no exact solution.
+
+.. prf:proof::
+
+   On a successful trial, at most :math:`f_i` is spent and the
+   remaining fallback bound is :math:`F-f_i`. On an unsuccessful
+   trial, the trial and fallback spend at most :math:`t_i+f_i`,
+   leaving at least :math:`R-t_i-f_i\geq F-f_i`. In either case
+   the new allowance covers every unprocessed fallback. Induction
+   proves completion and preserves the allowance set aside for
+   later steps. By component separation and
+   :prf:ref:`cor-finite-design-common-chart-demand-factor`,
+   restoring each scale yields a global half-integral optimum.
+   Integer rounding then uses the original demands as in
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`.
+
+In particular, the cap :math:`\min(f_i,\lfloor(R-F)/2
+floor)`
+spends at most half the current slack on a failed trial. The
+completion guarantee uses the actual work of the required solves.
+It can apply even when their upper bounds would have exhausted
+the allowance during planning.
 
 
 .. prf:corollary:: A matching certificate for the half-integral bound
