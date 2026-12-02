@@ -119,3 +119,16 @@ def test_bipartite_chart_blocks_skip_long_subtotal_plateaus():
     target = Fraction(1, size)
     assert minimum_bipartite_chart_block_subtotals(costs, floors, charts, target, size + 3) is None
     assert minimum_bipartite_chart_block_subtotals(costs, floors, charts, target, 4 * size) == (size + 1, 1, 1, 1)
+
+
+
+def test_bipartite_chart_blocks_check_all_caps_before_enumerating_plateaus(monkeypatch):
+    from tools.risk_research.robust_bipartite_cut import _RiskBlock, minimum_bipartite_chart_block_subtotals
+
+    def unexpected(*args):
+        raise AssertionError("The infeasible chart at the caps rules out every design.")
+
+    monkeypatch.setattr(_RiskBlock, "budget", unexpected)
+    one = Fraction(1)
+    charts = [{0: one, 1: one}, {2: Fraction(10), 3: one}]
+    assert minimum_bipartite_chart_block_subtotals([[one]] * 4, [[1]] * 4, charts, Fraction(1, 100_000), 400_004) is None

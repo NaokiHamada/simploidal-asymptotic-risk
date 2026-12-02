@@ -286,12 +286,18 @@ def _minimum_block_cut_totals(
             return caps[j] + 1
         return max(floors[j], blocks[j].budget(residual, caps[j]))
 
+    cap_scores = {i: score(i, caps[i]) for i, row in enumerate(links) if row}
+    if any(
+        first * cap_scores[i] + second * cap_scores[j] > target
+        for i in left
+        for j, first, second in links[i]
+    ):
+        return None
+
     labels = []
     for i, row in enumerate(links):
         breaks = {floors[i]}
         for j, first, second in row:
-            if first * score(i, caps[i]) + second * score(j, caps[j]) > target:
-                return None
             total = floors[i]
             while total < caps[i]:
                 need = required(i, j, first, second, total)
