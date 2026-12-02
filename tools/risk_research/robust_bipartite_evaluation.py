@@ -598,12 +598,12 @@ def _theta_breakpoint_minimum(
     upper: int,
     minimum: Callable[[int], tuple[int, int]],
 ) -> int:
-    knots = {0, upper}
+    knots = [0, upper]
     for constant, a, b, both in profiles:
         if 0 < a - constant < upper:
-            knots.add(a - constant)
+            knots.append(a - constant)
         if both is not None and 0 < both - b < upper:
-            knots.add(both - b)
+            knots.append(both - b)
     order = sorted(knots)
     low, high = 0, len(order) - 1
     while low < high:
