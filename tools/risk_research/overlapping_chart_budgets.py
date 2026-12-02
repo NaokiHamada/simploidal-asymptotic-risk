@@ -1116,19 +1116,19 @@ def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[in
         yield tuple(compact_weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
 
     # On the maximizing interval, one scalar determines the other.
-    # Average distinct weights without storing the expanded profiles.
+    # Each positive family has positive slopes, so distinct knots in
+    # this interval give distinct weights. Pair opposite knots before
+    # testing the accumulated width to retain exact cancellations.
     total = Fraction(0)
-    previous = None
-    count = 0
-    for i in range(left, right + 1):
-        value = _chart_family_moment(search.first, search.knots[i])
-        if value == previous:
-            continue
+    count = right - left + 1
+    for offset in range((count + 1) // 2):
+        first_index, last_index = left + offset, right - offset
+        value = _chart_family_moment(search.first, search.knots[first_index])
+        if first_index < last_index:
+            value += _chart_family_moment(search.first, search.knots[last_index])
         total += value
         if total.numerator.bit_length() + total.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
             return
-        previous = value
-        count += 1
     average = total / count
     if average != compact_weight:
         other = (score(low) - first_risk * average) / second_risk

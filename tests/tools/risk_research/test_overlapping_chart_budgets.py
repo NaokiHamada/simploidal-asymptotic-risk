@@ -2446,6 +2446,33 @@ def test_chart_family_uses_a_simple_rational_mass_on_a_narrow_maximizing_interva
     ) == (2 * n, 5 * n, 5 * n, 2 * n)
 
 
+def test_chart_family_mean_combines_opposite_wide_ties_before_checking_its_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    center = Fraction(32_768, 65_537)
+    gap = Fraction(1, 10**11) + Fraction(1, 2**4000)
+    rows = ((3, 15, 10, 1), (1, 10, 15, 3), (0, 0, 0, 0))
+    lower = (0, 0, 1 - 2 * center)
+    upper = (center + gap, center + gap, lower[-1])
+    for name in ("_CHART_FAMILY_FRONTIER_BIT_BUDGET", "_CHART_FAMILY_PREFIX_BIT_BUDGET"):
+        monkeypatch.setattr(overlapping_chart_budgets, name, 4096)
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    widths = []
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        widths.append(max(value.denominator.bit_length() for value in profiles[0]))
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 10**12
+    assert minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, 14 * center / n, 14 * n - 4
+    ) == (2 * n, 5 * n, 5 * n, 2 * n)
+    assert widths[0] > 4000
+    assert widths[1:] == [17]
+
+
 def test_chart_family_frontier_can_pool_zero_floors_with_either_positive_family():
     from tools.risk_research import overlapping_chart_budgets
 
