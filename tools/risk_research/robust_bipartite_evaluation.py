@@ -101,3 +101,20 @@ def minimum_bipartite_evaluation_counts(size: int, edges: Iterable[tuple[int, in
     mate = [-1] * size
     cover = _matching_cover(left, neighbors, mate)
     return tuple(1 + (vertex in cover) for vertex in range(size))
+
+
+
+def minimum_two_row_cover_increments(size: int, edges: Iterable[tuple[int, int]]) -> tuple[int, ...]:
+    """Minimize integer increments subject to a sum of at least two on each edge."""
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+
+    def double_edges() -> Iterator[tuple[int, int]]:
+        for u, v in edges:
+            if type(u) is not int or type(v) is not int or not 0 <= u < size or not 0 <= v < size or u == v:
+                raise ValueError("edges must join two distinct vertex indices")
+            yield u, size + v
+            yield v, size + u
+
+    counts = minimum_bipartite_evaluation_counts(2 * size, double_edges())
+    return tuple(counts[i] + counts[size + i] - 2 for i in range(size))
