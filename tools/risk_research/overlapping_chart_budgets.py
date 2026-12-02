@@ -810,28 +810,38 @@ def _chart_family_optional_curve(
     if moment is None:
         return None
     scaled = [(scale / unit, capacity) for scale, capacity in changes]
-    moments = _chart_family_curve_moments(scaled, moment, budget)
-    if moments is None:
-        return None
     if budget is None:
-        restored = [unit * value for value in moments]
+        moments = _chart_family_curve_moments(scaled, moment, None)
+        if moments is not None:
+            moments = [unit * value for value in moments]
     else:
         local_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
             (scale * capacity).denominator.bit_length() for scale, capacity in changes
         )
-        restored = [unit * moments[0]]
-        for value in moments[1:]:
-            current = unit * value
-            _check_widened_chart_prefix(current.denominator, local_bits, len(changes))
-            restored.append(current)
+        moments = _chart_family_curve_moments(scaled, moment, budget, restore=(unit, local_bits))
+    if moments is None:
+        return None
     if not masses:
         masses = list(accumulate((capacity for _, capacity in changes), initial=Fraction(0)))
-    return masses, restored, slopes
+    return masses, moments, slopes
 
 
 def _chart_family_curve_moments(
-    changes: Sequence[tuple[Fraction, Fraction]], moment: Fraction, budget: tuple[int, tuple[int, int]] | None
+    changes: Sequence[tuple[Fraction, Fraction]],
+    moment: Fraction,
+    budget: tuple[int, tuple[int, int]] | None,
+    *,
+    restore: tuple[Fraction, int] | None = None,
 ) -> list[Fraction] | None:
+    def retained(value: Fraction, *, prefix: bool = True) -> Fraction:
+        if restore is None:
+            return value
+        unit, original_bits = restore
+        current = unit * value
+        if prefix:
+            _check_widened_chart_prefix(current.denominator, original_bits, len(changes))
+        return current
+
     gains = [scale * capacity for scale, capacity in changes]
     fixed_wide = moment.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
     if budget is not None:
@@ -841,13 +851,13 @@ def _chart_family_curve_moments(
         if fixed_wide and _chart_family_can_combine_moments(
             gains, moment.denominator, moment_bits, shared_credit
         ):
-            combined = [moment]
+            combined = [retained(moment, prefix=False)]
             for gain in gains:
                 moment += gain
                 if moment.denominator.bit_length() > fixed_bits:
                     return None
                 _check_widened_chart_prefix(moment.denominator, moment_bits, len(changes))
-                combined.append(moment)
+                combined.append(retained(moment))
             return combined
     else:
         combined = [moment]
@@ -855,7 +865,8 @@ def _chart_family_curve_moments(
             moment += gain
             combined.append(moment)
         return combined
-    moments = [moment if fixed_wide else Fraction(0)]
+    combine_now = fixed_wide or restore is not None
+    moments = [retained(moment, prefix=False) if combine_now else Fraction(0)]
     added_moment = Fraction(0)
     widened = False
     for gain in gains:
@@ -869,13 +880,13 @@ def _chart_family_curve_moments(
             widened = True
         # With a wide baseline, validate and retain each combined prefix
         # as it is formed. The optional sum is needed only for validation.
-        current = moment + added_moment if fixed_wide else added_moment
-        if fixed_wide:
+        current = moment + added_moment if combine_now else added_moment
+        if combine_now:
             if current.denominator.bit_length() > fixed_bits:
                 return None
             _check_widened_chart_prefix(current.denominator, moment_bits, len(changes))
-        moments.append(current)
-    if fixed_wide or not moment:
+        moments.append(retained(current))
+    if combine_now or not moment:
         return moments
     combined = [moment]
     for value in moments[1:]:
