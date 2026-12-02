@@ -2490,6 +2490,24 @@ def test_chart_family_cut_measures_the_reduced_coefficients_after_cancellation(m
     assert cuts == (((1, 4, 4, 4, 1), Fraction(1)),)
 
 
+def test_chart_family_rounds_reflected_knots_on_their_native_grids():
+    from tools.risk_research import overlapping_chart_budgets
+
+    t = Fraction(1, (1 << 20_000) - 3)
+    available = Fraction(3, 4) + t
+    grid = 1 << 130
+    knot = overlapping_chart_budgets._ChartFamilyKnot
+    knots = (
+        knot(Fraction(1, 5), False),
+        knot(Fraction(1, 4), True),
+        knot(Fraction(1, 4) + t, True),
+        knot(Fraction(1, 4) + 4 * t, True),
+        knot(Fraction(2, 7), True),
+    )
+    expected = sum((item.first_mass(available) * grid) // 1 for item in knots)
+    assert overlapping_chart_budgets._chart_family_grid_total(iter(knots), available, grid) == expected
+
+
 def test_chart_family_cut_bounds_wide_arithmetic_before_exact_cancellation(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

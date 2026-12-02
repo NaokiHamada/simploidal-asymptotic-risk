@@ -1212,6 +1212,23 @@ def _small_chart_weight_ratio(first: Fraction, second: Fraction) -> Fraction | N
     return None
 
 
+def _chart_family_grid_total(
+    knots: Iterable[_ChartFamilyKnot], available: Fraction, grid: int
+) -> int:
+    available_den = available.denominator
+    available_steps, available_rem = divmod(available.numerator * grid, available_den)
+    total = 0
+    for knot in knots:
+        den = knot.mass.denominator
+        steps, remainder = divmod(knot.mass.numerator * grid, den)
+        if knot.reflected:
+            # floor(grid * (available - mass)) subtracts one more step
+            # exactly when the difference of the two remainders is negative.
+            steps = available_steps - steps - (available_rem * den < remainder * available_den)
+        total += steps
+    return total
+
+
 def _chart_family_candidate_cuts(
     search: _ChartFamilyCurves, floors: Sequence[int], maximum_rows: int
 ) -> Iterator[_ChartFamilyCut]:
@@ -1378,10 +1395,7 @@ def _chart_family_candidate_cuts(
     grid_mean = midpoint
     if bits >= 1:
         grid = 1 << (2 * bits + 2)
-        rounded_mass = 0
-        for i in range(left, right + 1):
-            value = search.knots[i].first_mass(search.available)
-            rounded_mass += (value.numerator * grid) // value.denominator
+        rounded_mass = _chart_family_grid_total((search.knots[i] for i in range(left, right + 1)), search.available, grid)
         grid_mean = Fraction(rounded_mass, count * grid)
         near_mean = grid_mean.limit_denominator((1 << bits) - 1)
         cut = compact_cut(near_mean)

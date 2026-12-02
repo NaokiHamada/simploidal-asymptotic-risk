@@ -4133,7 +4133,10 @@ the assumptions of any one solver.
    positive. The coefficient vector at the mean tied mass is therefore
    the mean of the corresponding coefficient vectors. To estimate this
    mean without multiplying the knot denominators, round each mass down
-   to a common dyadic grid and average the integer numerators. The
+   to a common dyadic grid and average the integer numerators. For a
+   reflected knot, subtract the integer parts of the scaled available
+   mass and scaled native knot. Subtract one further step exactly when
+   the first fractional remainder is smaller than the second. The
    result differs from the true mean by less than the grid spacing.
    For denominators below :math:`2^b`, distinct reduced rationals
    differ by more than :math:`2^{-2b}`. A grid with spacing
