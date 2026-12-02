@@ -7256,6 +7256,40 @@ gains at that vertex. This uses just a small precheck before
 the general search.
 
 
+.. prf:corollary:: Reading the complete three-chart budget curve
+   :label: cor-finite-design-three-chart-budget-curve
+
+   Keeping the selected-row frontier at each count from
+   zero to an allowance :math:`A` gives the exact
+   three-chart worst-risk curve at all those counts.
+   A vertex :math:`v` may be omitted for the whole curve if
+   :math:`B_v-B_u` is at most the sum of up to :math:`A`
+   smallest negative differences :math:`g_{vj}-g_{uj}`
+   for another vertex :math:`u`.
+
+.. prf:proof::
+
+   Updates at each count use only that count and smaller
+   counts from the preceding prefix, so tracking all counts
+   through :math:`A` preserves their separate optima. To
+   remove a vertex for the whole curve, maximize the risk
+   difference over subsets of size at most :math:`A`.
+   The smallest possible sum of differences takes all
+   negative terms if fewer than :math:`A` are available
+   and the :math:`A` smallest terms otherwise. Once that
+   maximum difference is at most zero, every exact count
+   in the curve can omit the vertex. The mean-order
+   comparison can use the distribution that first chooses
+   a count uniformly and then a uniform subset of that count.
+
+The function
+`tools.risk_research.robust_box_charts.three_chart_rounding_risk_curve`
+returns this curve from a single bounded search.
+The curve is nonincreasing because every row gain is
+nonnegative. The first value at most a prescribed target
+gives the least row allowance within the curve.
+
+
 .. prf:proposition:: The fractional bound for three charts
    :label: prop-finite-design-three-chart-fractional-arrangement
 

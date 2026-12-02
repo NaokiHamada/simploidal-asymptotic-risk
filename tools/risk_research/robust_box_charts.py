@@ -1621,16 +1621,18 @@ def _three_chart_probability_vertices(
 
 
 def _undominated_chart_vertices(
-    base: tuple[Fraction, ...], gains: Sequence[tuple[Fraction, ...]], count: int
+    base: tuple[Fraction, ...], gains: Sequence[tuple[Fraction, ...]], count: int, *, all_allowances: bool
 ) -> tuple[int, ...]:
     size = len(gains)
-    ratio = Fraction(count, size)
+    ratio = Fraction(count, 2 * size if all_allowances else size)
     means = [value - ratio * sum(gain[i] for gain in gains) for i, value in enumerate(base)]
     ordered = sorted(range(len(base)), key=means.__getitem__, reverse=True)
     retained: list[int] = []
     for vertex in ordered:
         for other in retained:
             least = nsmallest(count, (gain[vertex] - gain[other] for gain in gains))
+            if all_allowances:
+                least = [gain for gain in least if gain < 0]
             if base[vertex] - base[other] <= sum(least):
                 break
         else:
@@ -1654,6 +1656,40 @@ def minimum_three_chart_rounding_risk(
     the conservative work allowance raises ArithmeticError.
     Opt into fixed-count vertex pruning with prune_vertices.
     """
+    risks, chosen = _three_chart_rounding_endpoints(
+        baseline_scores, gains, lower, upper, allowance, work_limit=work_limit, all_allowances=False, prune_vertices=prune_vertices
+    )
+    return risks[0], chosen
+
+
+def three_chart_rounding_risk_curve(
+    baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
+    lower: tuple[Fraction | int, Fraction | int, Fraction | int],
+    upper: tuple[Fraction | int, Fraction | int, Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int = 65_536,
+    prune_vertices: bool = False,
+) -> tuple[Fraction, ...]:
+    """Return exact worst risks for every row budget from zero to allowance."""
+    risks, _ = _three_chart_rounding_endpoints(
+        baseline_scores, gains, lower, upper, allowance, work_limit=work_limit, all_allowances=True, prune_vertices=prune_vertices
+    )
+    return risks
+
+
+def _three_chart_rounding_endpoints(
+    baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
+    lower: tuple[Fraction | int, Fraction | int, Fraction | int],
+    upper: tuple[Fraction | int, Fraction | int, Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int,
+    all_allowances: bool,
+    prune_vertices: bool,
+) -> tuple[tuple[Fraction, ...], tuple[int, ...]]:
     def charge(units: int) -> None:
         nonlocal work_limit
         work_limit -= units
@@ -1664,7 +1700,7 @@ def minimum_three_chart_rounding_risk(
         baseline_scores, gains, lower, upper, allowance, work_limit, charge
     )
     size = len(reductions[0])
-    omitted = 2 * allowance > size
+    omitted = not all_allowances and 2 * allowance > size
     count = size - allowance if omitted else allowance
     charge(count)
 
@@ -1680,7 +1716,7 @@ def minimum_three_chart_rounding_risk(
         return max(value - gain for value, gain in zip(base, vector, strict=True))
 
     if not count:
-        return max(base), tuple(range(allowance))
+        return (max(base),), tuple(range(allowance))
     charge(4 * size * width)
     sign = -1 if omitted else 1
     vertex_gains = [
@@ -1691,32 +1727,40 @@ def minimum_three_chart_rounding_risk(
         charge(size * (width + 1))
         index = min(range(size), key=lambda row: risk(vertex_gains[row]))
         chosen = tuple(i for i in range(size) if i != index) if omitted else (index,)
-        return risk(vertex_gains[index]), chosen
+        optimum = risk(vertex_gains[index])
+        if all_allowances:
+            return (max(base), optimum), ()
+        return (optimum,), chosen
 
     selection_work = size * (1 + count.bit_length())
     probe_work = 2 * width * size + width * width.bit_length() + comb(width, 2) * selection_work
     if prune_vertices and width > 1 and probe_work <= min(4_096, work_limit - selection_work):
         charge(probe_work)
-        active = _undominated_chart_vertices(base, vertex_gains, count)
+        active = _undominated_chart_vertices(base, vertex_gains, count, all_allowances=all_allowances)
         if len(active) < width:
             base = tuple(base[i] for i in active)
             vertex_gains = [tuple(gain[i] for i in active) for gain in vertex_gains]
             width = len(active)
     if width == 1:
         charge(selection_work)
-        selected_rows = set(nlargest(count, range(size), key=lambda row: vertex_gains[row][0]))
+        ranked = nlargest(count, range(size), key=lambda row: vertex_gains[row][0])
+        if all_allowances:
+            totals = accumulate((vertex_gains[i][0] for i in ranked), initial=Fraction(0))
+            return tuple(base[0] - total for total in totals), ()
+        selected_rows = set(ranked)
         chosen = tuple(i for i in range(size) if (i in selected_rows) != omitted)
-        return base[0] - sum(vertex_gains[i][0] for i in selected_rows), chosen
+        return (base[0] - sum(vertex_gains[i][0] for i in selected_rows),), chosen
 
     fronts: list[list[tuple[tuple[Fraction, ...], int]]] = [
         [((Fraction(0),) * width, 0)], *([] for _ in range(count))
     ]
-    mask_cost = 1 + (size + 31) // 32
+    # Risk-only states use a constant sentinel instead of growing masks.
+    mask_cost = 1 if all_allowances else 1 + (size + 31) // 32
     for i, gain in enumerate(vertex_gains):
         for rows in range(min(i + 1, count), 0, -1):
             existing, previous = fronts[rows], fronts[rows - 1]
             charge((width + mask_cost) * (1 + len(existing) + len(previous)))
-            selected = 1 << i
+            selected = 0 if all_allowances else 1 << i
             added = (
                 (tuple(a + b for a, b in zip(vector, gain, strict=True)), mask | selected)
                 for vector, mask in previous
@@ -1735,11 +1779,14 @@ def minimum_three_chart_rounding_risk(
                     retained.append((vector, mask))
             fronts[rows] = retained
 
+    if all_allowances:
+        charge(width * sum(map(len, fronts)))
+        return tuple(min(risk(vector) for vector, _ in front) for front in fronts), ()
     charge(size + width * len(fronts[count]))
     vector, mask = min(fronts[count], key=lambda item: risk(item[0]))
     bits = mask.to_bytes((size + 7) // 8, byteorder="little")
     chosen = tuple(i for i in range(size) if bool(bits[i // 8] & (1 << (i % 8))) != omitted)
-    return risk(vector), chosen
+    return (risk(vector),), chosen
 
 def _ordered_distinct_probabilities(
     candidates: Iterable[tuple[Fraction, Fraction, Fraction]], charge: Callable[[int], None]

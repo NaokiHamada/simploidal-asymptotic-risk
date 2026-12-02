@@ -1547,3 +1547,23 @@ def test_three_chart_vertex_dominance_handles_complementary_row_selections():
     )
     assert risk == 72 - sum(first[3:])
     assert rows == (3, 4, 5, 6, 7)
+
+
+def test_three_chart_budget_curve_retains_zero_rows_before_vertex_pruning():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_risk_curve
+
+    curve = three_chart_rounding_risk_curve
+    scores = (8, 8, 8)
+    gains = ((6, 0, 0, 2), (0, 6, 0, 2), (0, 0, 6, 2))
+    lower, upper = (Fraction(1, 6),) * 3, (Fraction(1, 2),) * 3
+    assert curve(scores, gains, lower, upper, 4) == (8, 6, 5, 2, 0)
+    assert curve(scores, gains, lower, upper, 1) == (8, 6)
+    assert curve((9, 4, 0), ((8, 1), (0, 0), (0, 0)), (0, 0, 0), (1, 1, 1), 2, prune_vertices=True) == (9, 4, 4)
+    assert curve(scores, gains, (1, 0, 0), (1, 0, 0), 4) == (8, 2, 0, 0, 0)
+
+
+def test_three_chart_budget_curve_uses_no_row_masks_for_wide_cells():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_risk_curve
+
+    gains = (1, 0) * 250, (0, 1) * 250, (0,) * 500
+    assert three_chart_rounding_risk_curve((250, 250, 0), gains, (0, 0, 0), (1, 1, 1), 2) == (250, 250, 249)
