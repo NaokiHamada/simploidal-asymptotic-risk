@@ -6098,6 +6098,45 @@ Its work limit covers the dominance comparisons because the
 number of retained vectors can grow with the cell width.
 
 
+.. prf:proposition:: The fractional bound for three charts
+   :label: prop-finite-design-three-chart-fractional-arrangement
+
+   In a fixed three-chart rounding cell, the fractional
+   row bound of :prf:ref:`cor-finite-design-chart-box-rounding-minimax`
+   is attained at a vertex of the subdivision of the
+   probability box by pairwise weighted-gain equalities.
+   After eliminating the third chart probability, a sufficient
+   candidate set is the feasible intersections of independent
+   pairs of lines drawn from the coordinate bounds and the
+   weighted-gain equalities.
+
+.. prf:proof::
+
+   In the two independent probability coordinates, every
+   weighted gain is affine. A gain equality either holds
+   everywhere, never holds, or defines a line. On each cell
+   cut out by the nontrivial lines, the gain order is fixed
+   up to ties. The sum of the largest gains for the chosen
+   row allowance is therefore affine on the cell and its
+   closure. The floor risk is also affine, so their difference
+   has a maximum at a vertex of that cell.
+
+   Each vertex is determined by two independent line
+   constraints, including constraints from the probability
+   bounds. The same conclusion holds in a box reduced to a
+   segment, because the segment lies on a bound line and
+   its subdivision endpoints lie on independent lines.
+   For a point the coordinate bounds already fix its
+   vertex. Gain ties give equal sums for every allowed
+   choice of the tied gains.
+
+``tools.risk_research.robust_box_charts.three_chart_rounding_relaxation``
+returns the exact value and one maximizing probability from
+this finite search. The candidate count can grow quartically
+in the number of optional rows. The search charges this
+work before evaluating the intersections.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
