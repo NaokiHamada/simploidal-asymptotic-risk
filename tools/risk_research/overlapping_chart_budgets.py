@@ -1237,15 +1237,20 @@ def _chart_family_candidate_cuts(
         first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
         other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
         first_nonzero = Fraction(0)
+        expanded: dict[tuple[Fraction, Fraction], Fraction] = {}
         cut = []
         for ca, cb in zip(first, second, strict=True):
-            if ca and weight:
-                arithmetic -= first_bits + max(ca.numerator.bit_length(), ca.denominator.bit_length())
-            if cb and other:
-                arithmetic -= other_bits + max(cb.numerator.bit_length(), cb.denominator.bit_length())
-            if arithmetic < 0:
-                return None, first_nonzero
-            value = weight * ca + other * cb
+            pair = ca, cb
+            value = expanded.get(pair)
+            if value is None:
+                if ca and weight:
+                    arithmetic -= first_bits + max(ca.numerator.bit_length(), ca.denominator.bit_length())
+                if cb and other:
+                    arithmetic -= other_bits + max(cb.numerator.bit_length(), cb.denominator.bit_length())
+                if arithmetic < 0:
+                    return None, first_nonzero
+                value = weight * ca + other * cb
+                expanded[pair] = value
             if not first_nonzero:
                 first_nonzero = value
             remaining -= value.numerator.bit_length() + value.denominator.bit_length()
