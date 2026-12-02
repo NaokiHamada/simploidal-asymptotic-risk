@@ -4032,8 +4032,10 @@ the assumptions of any one solver.
    Bisection on consecutive differences finds the least risk in the
    residue class. Taking the least across classes gives the optimum at
    total :math:`T`. This optimum is nonincreasing in :math:`T`
-   because increasing any count never raises a chart's risk. A second
-   bisection gives the minimum feasible total within the cap.
+   because increasing any count never raises a chart's risk. Starting
+   from the floors, double the extra-row range up to the cap until a
+   feasible total is bracketed. Bisection in the bracket gives the
+   minimum feasible total.
 
 
 Interior interpolation and replication

@@ -435,9 +435,14 @@ def _minimum_symmetric_shared_chart_counts(
             for_residue(residue) for residue in range(min(size, total - minimum + 1))
         )
 
-    if optimum(maximum)[0] > target:
-        return None
-    total = _first_true(minimum, maximum, lambda n: optimum(n)[0] <= target)
+    first = last = minimum
+    step = 1
+    while optimum(last)[0] > target:
+        if last == maximum:
+            return None
+        first, last = last + 1, min(maximum, last + step)
+        step *= 2
+    total = _first_true(first, last, lambda n: optimum(n)[0] <= target)
     _, shared = optimum(total)
     smaller, raised = divmod(total - shared, size)
     counts = list(floors)

@@ -795,3 +795,41 @@ def test_symmetric_chart_blocks_accept_the_fitting_floors_immediately(monkeypatc
         )
         == floors
     )
+
+
+def test_symmetric_chart_blocks_bracket_one_extra_row_below_a_loose_cap(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets.minimum_marginal_allocation
+
+    def small_subtotal(costs, floors, total):
+        assert total <= sum(floors) + 2
+        return original(costs, floors, total)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_marginal_allocation", small_subtotal
+    )
+    size, n = 32, 10**12
+    private = Fraction(1, n**2)
+    rows = tuple(
+        (
+            n,
+            n,
+            *(
+                cost
+                for j in range(size)
+                for cost in ((private, private) if j == i else (0, 0))
+            ),
+        )
+        for i in range(size)
+    )
+    floors = (n, n) + (1,) * (2 * size)
+    target = 1 + Fraction(n, n + 1) + 2 * private
+    counts = minimum_chart_box_profile_counts(
+        rows, floors, (0,) * size, (Fraction(1, 2),) * size, target, 10**18
+    )
+    assert counts is not None and sum(counts) == sum(floors) + 1
+    assert all(
+        sum(cost / count for cost, count in zip(row, counts, strict=True)) <= target
+        for row in rows
+    )
