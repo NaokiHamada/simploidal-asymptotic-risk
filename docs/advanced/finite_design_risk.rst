@@ -5501,6 +5501,55 @@ vertex-cover problem on the tight fractional edges.
 It uses maximum matching on each bipartite component.
 
 
+.. prf:corollary:: Assignment certificates for arbitrary chart demands
+   :label: cor-finite-design-chart-demand-assignment
+
+   On the bipartite double of a simple graph, give each
+   doubled edge its original nonnegative integer demand
+   as weight. Complete the bipartite graph by assigning
+   weight zero to all missing pairs. A maximum-weight
+   perfect assignment gives a maximum-weight matching
+   certificate for the original doubled edges. Integral
+   dual potentials for the assignment give a half-integral
+   optimum of the original fractional cover after averaging
+   each block's two copy potentials.
+
+.. prf:proof::
+
+   Restrict any perfect assignment to its positive-weight
+   edges. This is a matching of the same weight in the
+   doubled graph. Conversely, the unmatched left and right
+   vertices of a maximum-weight matching have equal size.
+   Every pair joining them has weight zero, since adding a
+   positive edge would increase the matching weight.
+   Matching these vertices arbitrarily therefore completes
+   the matching to a perfect assignment of the same weight.
+
+   Let :math:`a_i,b_j` be integral optimal assignment dual
+   potentials, so each sum :math:`a_i+b_j` is at least the
+   completed edge weight. All diagonal pairs have weight
+   zero. Thus :math:`a_i+b_i\ge0` for every original block.
+   For an original edge :math:`ij`, adding the constraints
+   for its two orientations gives
+   :math:`(a_i+b_i)+(a_j+b_j)\ge 2d_{ij}`.
+   The vector with entries :math:`(a_i+b_i)/2` is therefore
+   a feasible half-integral cover. Its objective is half the
+   assignment weight and meets the lower bound from
+   :prf:ref:`cor-finite-design-half-integral-cover-matching-certificate`.
+
+The exact augmenting assignment search in
+``tools.risk_research.robust_bipartite_evaluation.minimum_half_integral_row_cover``
+computes both parts of this certificate within its work allowance.
+Raise its ``work_limit`` argument when the default allowance is
+insufficient. Scanning the supplied demands and returning all block
+counts add linear work. The assignment uses a cubic number of
+arithmetic operations in the number of vertices incident to a
+positive demand, independent of the demand magnitudes.
+The bit lengths of the arithmetic still depend on those
+magnitudes. The integer optimum uses the same tight-edge
+rounding as :prf:ref:`prop-finite-design-mixed-cover-rounding`.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of

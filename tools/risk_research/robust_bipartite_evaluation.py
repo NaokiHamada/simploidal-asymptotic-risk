@@ -1,7 +1,7 @@
 """Minimum vertex-cover witnesses for bipartite robust evaluation profiles."""
 
 from collections import deque
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 
 
 class _NonBipartiteSupport(ValueError):
@@ -156,3 +156,94 @@ def verify_half_integral_cover_budget(
         used_right.add(v)
         weight += demands[edge]
     return weight == sum(increments_twice)
+
+def minimum_half_integral_row_cover(
+    size: int, demands: Mapping[tuple[int, int], int], *, work_limit: int = 65_536
+) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...]]:
+    """Return doubled half-integral increments and a matching certificate.
+
+    Complete the bipartite double with zero-weight edges and solve an
+    integer assignment problem. The work allowance is independent of the
+    magnitudes of the edge demands. Exhausting it raises ArithmeticError.
+    """
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if size + 2 * len(demands) > work_limit:
+        raise ArithmeticError("the exact doubled assignment exceeds its work limit")
+    active_set: set[int] = set()
+    largest = 0
+    for (u, v), demand in demands.items():
+        if type(u) is not int or type(v) is not int or not 0 <= u < v < size:
+            raise ValueError("demands must join ascending distinct vertex indices")
+        if type(demand) is not int or demand < 0:
+            raise ValueError("edge demands must be nonnegative integers")
+        if demand:
+            active_set.update((u, v))
+            largest = max(largest, demand)
+    if not active_set:
+        return (0,) * size, ()
+
+    active = sorted(active_set)
+    width = len(active)
+    if size + 2 * len(demands) + width * (width + 1)**2 > work_limit:
+        raise ArithmeticError("the exact doubled assignment exceeds its work limit")
+
+    def weight(row: int, column: int) -> int:
+        i, j = active[row - 1], active[column - 1]
+        return demands.get((min(i, j), max(i, j)), 0)
+
+    left, right, mate = _minimum_doubled_assignment(width, lambda row, column: largest - weight(row, column))
+    increments_twice = [0] * size
+    for i, vertex in enumerate(active, start=1):
+        increments_twice[vertex] = largest - left[i] - right[i]
+    matching = tuple(
+        (active[row - 1], active[column - 1])
+        for column, row in enumerate(mate[1:], start=1)
+        if weight(row, column)
+    )
+    result = tuple(increments_twice)
+    assert verify_half_integral_cover_budget(result, demands, matching)
+    return result, matching
+
+
+def _minimum_doubled_assignment(
+    width: int, cost: Callable[[int, int], int]
+) -> tuple[list[int], list[int], list[int]]:
+    # The dummy column is the unmatched root of each augmenting search.
+    left, right, mate = [0] * (width + 1), [0] * (width + 1), [0] * (width + 1)
+    for root in range(1, width + 1):
+        mate[0] = root
+        predecessor = [0] * (width + 1)
+        slack: list[int | None] = [None] * (width + 1)
+        reached = [False] * (width + 1)
+        column = 0
+        while mate[column]:
+            reached[column] = True
+            row = mate[column]
+            delta = None
+            next_column = 0
+            for j in range(1, width + 1):
+                if reached[j]:
+                    continue
+                reduced = cost(row, j) - left[row] - right[j]
+                value = slack[j]
+                if value is None or reduced < value:
+                    value = slack[j] = reduced
+                    predecessor[j] = column
+                if delta is None or value < delta:
+                    delta, next_column = value, j
+            assert delta is not None
+            for j, value in enumerate(slack):
+                if reached[j]:
+                    left[mate[j]] += delta
+                    right[j] -= delta
+                elif value is not None:
+                    slack[j] = value - delta
+            column = next_column
+        while column:
+            previous = predecessor[column]
+            mate[column] = mate[previous]
+            column = previous
+    return left, right, mate
