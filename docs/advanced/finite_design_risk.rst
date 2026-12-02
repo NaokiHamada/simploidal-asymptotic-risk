@@ -4603,6 +4603,26 @@ can improve its first value.
    This identifies the minimum with the private relaxation.
 
 
+Identifying an optional common block from chart supports
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When a common block can have zero scale in some charts, chart
+widths alone may vary with both the common block and the private
+block. Compare the fitted faces by their chart incidence instead.
+All faces within a block with positive coefficients have identical
+chart memberships. Refining the face classes once for each chart
+partitions the active fitting faces by these memberships while
+storing one class label per face.
+
+Each chart containing common and private faces joins their two
+classes. The private classes have disjoint chart memberships, so
+every such pair contains the class of the common faces. If two
+distinct pairs appear, they identify its class uniquely. If only
+one pair appears, the common class can be identified when all
+charts in that class belong to the pair and the other class also
+appears alone. The recovered supports still require a check of
+coefficient proportionality within each block.
+
 Interior interpolation and replication
 --------------------------------------
 
