@@ -1034,3 +1034,108 @@ def test_overlapping_chart_dominance_skips_designs_feasible_at_the_floors(monkey
     caps = [Fraction(j + 10, 100) for j in range(15)]
     floors = (1,) * 40
     assert minimum_chart_box_profile_counts(rows, floors, [0] * 15, caps, 3000, 0) == floors
+
+
+
+def test_two_proportional_chart_families_keep_the_interior_split_breakpoints():
+    from tools.risk_research.overlapping_chart_budgets import _two_chart_family_frontier
+
+    rows = tuple(tuple(map(Fraction, row)) for row in ((1, 0), (3, 0), (0, 1), (0, 3)))
+    lower = (Fraction(0),) * 4
+    upper = (Fraction(1), Fraction(1, 4)) * 2
+    assert _two_chart_family_frontier(rows, lower, upper) == (
+        (0, Fraction(3, 2)),
+        (Fraction(3, 4), Fraction(5, 4)),
+        (Fraction(5, 4), Fraction(3, 4)),
+        (Fraction(3, 2), 0),
+    )
+    n = 10**24
+    args = rows, (1, 1), lower, upper, Fraction(2, n)
+    assert minimum_chart_box_profile_counts(*args, 2 * n - 2) == (n, n)
+    assert minimum_chart_box_profile_counts(*args, 2 * n - 3) is None
+
+
+def test_two_chart_family_frontier_matches_probability_grid_vertices_with_mandatory_weights():
+    from tools.risk_research.overlapping_chart_budgets import _two_chart_family_frontier
+
+    rng = Random(906)
+    grid = [weights for weights in product(range(5), repeat=5) if sum(weights) == 4]
+    for _ in range(100):
+        anchor = rng.choice(grid)
+        lo = [Fraction(rng.randint(0, w), 4) for w in anchor]
+        hi = [Fraction(rng.randint(w, 4), 4) for w in anchor]
+        scales = rng.sample(range(1, 10), 4)
+        rows = [tuple(map(Fraction, row)) for row in ((1, 2), (1, 2), (2, 1), (2, 1), (0, 0))]
+        for i, scale in enumerate(scales):
+            rows[i] = tuple(scale * cost for cost in rows[i])
+        frontier = _two_chart_family_frontier(rows, lo, hi)
+        assert frontier is not None and len(frontier) <= len(rows) + 2
+        points = [
+            tuple(Fraction(w, 4) for w in candidate)
+            for candidate in grid
+            if all(a <= Fraction(w, 4) <= b for a, w, b in zip(lo, candidate, hi, strict=True))
+        ]
+        for x, y in product((1, 2, 5), repeat=2):
+            scores = [a / x + b / y for a, b in rows]
+            expected = max(sum(w * risk for w, risk in zip(weights, scores, strict=True)) for weights in points)
+            assert max(a / x + b / y for a, b in frontier) == expected
+
+
+
+def test_overlapping_family_frontier_keeps_cuts_incremental_if_the_mean_fails(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def bounded(profiles, *args, **kwargs):
+        assert len(profiles) < 3
+        return original(profiles, *args, **kwargs)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_bounded_robust_counts", bounded)
+    exact = overlapping_chart_budgets._minimum_separated_profile_counts
+    cuts = []
+
+    def count_first_cut(profiles, *args):
+        cuts.append(tuple(profiles))
+        return exact(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", count_first_cut)
+    n = 10**24
+    rows = ((55, Fraction(11, 20), Fraction(11, 20)), (45, Fraction(9, 20), Fraction(9, 20)), (36, 4, 4))
+    lower, upper = (0, 0, 0), (Fraction(1, 2), 1, 1)
+    args = rows, (1, 1, 1), lower, upper, Fraction(10, n)
+    assert minimum_chart_box_profile_counts(*args, 10 * n - 3) == (6 * n, 2 * n, 2 * n)
+    assert cuts.count(cuts[0]) == 1
+    assert minimum_chart_box_profile_counts(*args, 10 * n - 4) is None
+
+
+
+def test_proportional_family_floor_ties_keep_the_original_separating_cut(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets._minimum_separated_profile_counts
+    seen = []
+
+    def trace(profiles, *args):
+        seen.append(profiles)
+        return original(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", trace)
+    n = 10**24
+    a, b = (2, 0, 12), (0, 8, 6)
+    scaled = tuple(Fraction(999, 1000) * c for c in a)
+    args = (a, b, scaled), (1, 1, 1), (0, 0, 0), (Fraction(1, 2), Fraction(3, 4), 1), Fraction(6, n)
+    assert minimum_chart_box_profile_counts(*args, 6 * n - 3) == (n, 2 * n, 3 * n)
+    assert seen == [((Fraction(1), Fraction(4), Fraction(9)),)]
+
+
+
+def test_dominant_chart_box_resolves_before_constructing_family_breakpoints(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Dominance leaves only one worst-case profile.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", unexpected)
+    rows = ((4, 4), (3, 3), (1, 2))
+    assert minimum_chart_box_profile_counts(rows, (1, 1), (0, 0, 0), (1, 1, Fraction(1, 3)), 4, 1) is None
