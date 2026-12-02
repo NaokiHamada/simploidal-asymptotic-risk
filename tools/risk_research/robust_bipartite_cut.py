@@ -8,6 +8,7 @@ from functools import lru_cache
 from itertools import accumulate
 from math import ceil
 
+from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_bipartite_evaluation import _left_vertices
 from tools.risk_research.unrestricted_chart_families import _RiskBlock
 
@@ -316,3 +317,64 @@ def _minimum_block_cut_totals(
     )
     result = _minimum_threshold_cut(labels, left, requirements)
     return result if sum(result) <= total_cap else None
+
+
+
+def minimum_proportional_bipartite_chart_counts(
+    coefficient_profiles: Sequence[Mapping[int, Fraction]],
+    floors: Sequence[int],
+    target: Fraction,
+    total_cap: int,
+) -> tuple[int, ...] | None:
+    """Recover proportional blocks and certify the least allocation within the cap.
+
+    Chart probabilities are unrestricted. Each chart must meet the target
+    with the returned per-face counts. The recovered chart support graph
+    must be bipartite, and each chart may meet at most two recovered blocks.
+    """
+    if not floors or any(type(floor) is not int or floor < 1 for floor in floors):
+        raise ValueError("the floors must be positive integers")
+    if not isinstance(target, Fraction) or target <= 0:
+        raise ValueError("target must be a positive fraction")
+    if type(total_cap) is not int or total_cap < 0:
+        raise ValueError("the total cap must be a nonnegative integer")
+
+    columns: list[list[tuple[int, Fraction]]] = [[] for _ in floors]
+    for chart, coefficients in enumerate(coefficient_profiles):
+        for face, cost in coefficients.items():
+            if type(face) is not int or not 0 <= face < len(floors) or not isinstance(cost, Fraction) or cost < 0:
+                raise ValueError("profiles must map valid face indices to nonnegative fractions")
+            if cost:
+                columns[face].append((chart, cost))
+
+    groups: dict[tuple[tuple[int, Fraction], ...], list[tuple[int, Fraction]]] = {}
+    unused = 0
+    for face, column in enumerate(columns):
+        if not column:
+            unused += floors[face]
+            continue
+        pivot = column[0][1]
+        direction = tuple((chart, cost / pivot) for chart, cost in column)
+        groups.setdefault(direction, []).append((face, pivot))
+    if not groups:
+        return tuple(floors) if unused <= total_cap else None
+    if unused > total_cap:
+        return None
+
+    block_faces, block_costs, block_floors = [], [], []
+    chart_scales: list[dict[int, Fraction]] = [{} for _ in coefficient_profiles]
+    for block, (direction, group) in enumerate(groups.items()):
+        block_faces.append([face for face, _ in group])
+        block_costs.append([cost for _, cost in group])
+        block_floors.append([floors[face] for face, _ in group])
+        for chart, scale in direction:
+            chart_scales[chart][block] = scale
+
+    subtotals = minimum_bipartite_chart_block_subtotals(block_costs, block_floors, chart_scales, target, total_cap - unused)
+    if subtotals is None:
+        return None
+    counts = list(floors)
+    for faces, costs, minima, total in zip(block_faces, block_costs, block_floors, subtotals, strict=True):
+        for face, count in zip(faces, minimum_marginal_allocation(costs, minima, total), strict=True):
+            counts[face] = count
+    return tuple(counts)

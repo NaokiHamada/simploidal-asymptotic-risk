@@ -4910,6 +4910,47 @@ The exact reference function
 accepts a supplied proportional block partition and a finite cap.
 
 
+.. prf:corollary:: Recovering bipartite chart blocks from proportional columns
+   :label: cor-finite-design-bipartite-chart-column-blocks
+
+   Form the matrix with one row per chart and one column per fitting
+   face. Set aside zero columns and their fitting floors. Group the
+   remaining faces by equality of the columns after dividing each by
+   its first positive entry. The resulting blocks have proportional
+   directions. They satisfy the two-block and bipartite conditions of
+   :prf:ref:`prop-finite-design-bipartite-chart-block-cut` if and only
+   if some partition of the active faces does.
+
+.. prf:proof::
+
+   Within any block of an admissible partition the columns equal the
+   column of chart scales multiplied by the respective positive
+   entries of the fixed block direction. Therefore each such block is
+   contained in one normalized-column class. Conversely, in a class,
+   use each face's first positive entry as its direction coefficient
+   and the shared normalized column as its chart scales. This recovers
+   every original coefficient.
+
+   Coarsening a partition by merging blocks cannot increase the number
+   of blocks used by a chart. To check the graph condition, consider a
+   class containing several blocks of an admissible partition. These
+   blocks are used in exactly the same nonempty set of charts. Any
+   chart using one of them uses them all, so there are at most two
+   blocks in the class. If there are two, each chart using either one
+   uses both and cannot use a third block. The two blocks thus form an
+   isolated edge component in the original support graph. Merging
+   them replaces that component by one vertex with unary charts.
+   Every other component keeps its bipartition. This proves that the
+   normalized-column partition works whenever an admissible partition
+   exists. In the other direction it is itself such a partition.
+
+The exact reference function
+``tools.risk_research.robust_bipartite_cut.minimum_proportional_bipartite_chart_counts``
+recovers the partition, applies the subtotal cut, and lifts the
+subtotals to optimal face counts using local marginal allocation.
+Faces with zero columns keep their fitting floors.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
