@@ -1795,3 +1795,53 @@ def three_chart_rounding_relaxation(
                     best = value, weight
     assert best is not None  # Every nonempty probability box has a vertex.
     return best
+
+def three_chart_rounding_integral_witness(
+    baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
+    lower: tuple[Fraction | int, Fraction | int, Fraction | int],
+    upper: tuple[Fraction | int, Fraction | int, Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int = 65_536,
+    tie_work_limit: int = 65_536,
+) -> tuple[int, ...] | None:
+    """Return an integer allocation attaining the fractional three-chart bound.
+
+    Search only the rows tied at the cutoff gain at a maximizing probability.
+    A completed search without a witness returns None. Exhausting either
+    work allowance raises ArithmeticError.
+    """
+    if type(tie_work_limit) is not int or tie_work_limit < 0:
+        raise ValueError("the tie work allowance must be a nonnegative integer")
+    bound, weights = three_chart_rounding_relaxation(
+        baseline_scores, gains, lower, upper, allowance, work_limit=work_limit
+    )
+    size = len(gains[0])
+    if allowance in (0, size):
+        return tuple(range(allowance))
+
+    tie_work_limit -= size * (1 + size.bit_length())
+    if tie_work_limit < 0:
+        raise ArithmeticError("the exact three-chart rounding ties exceed their work limit")
+    effective = [
+        sum((w * value for w, value in zip(weights, column, strict=True)), Fraction(0))
+        for column in zip(*gains, strict=True)
+    ]
+    ranked = sorted(range(size), key=effective.__getitem__, reverse=True)
+    cutoff = effective[ranked[allowance - 1]]
+    fixed = [i for i in ranked if effective[i] > cutoff]
+    tied = [i for i in ranked if effective[i] == cutoff]
+    needed = allowance - len(fixed)
+    reduced_scores = tuple(
+        _rational(score) - sum(row[i] for i in fixed)
+        for score, row in zip(baseline_scores, gains, strict=True)
+    )
+    first, second, third = (tuple(row[i] for i in tied) for row in gains)
+    a, b, c = reduced_scores
+    optimum, chosen = minimum_three_chart_rounding_risk(
+        (a, b, c), (first, second, third), lower, upper, needed, work_limit=tie_work_limit
+    )
+    if optimum != bound:
+        return None
+    return tuple(sorted([*fixed, *(tied[i] for i in chosen)]))

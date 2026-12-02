@@ -6137,6 +6137,40 @@ in the number of optional rows. The search charges this
 work before evaluating the intersections.
 
 
+.. prf:corollary:: Three-chart integer witnesses use only the cutoff tie
+   :label: cor-finite-design-three-chart-cutoff-tie
+
+   Fix any maximizing probability in
+   :prf:ref:`prop-finite-design-three-chart-fractional-arrangement`
+   and an allowance strictly between zero and the number of
+   optional rows. Every integer selection attaining the
+   fractional bound can be extended to the full allowance.
+   A full-size witness selects all rows whose weighted gains
+   strictly exceed the cutoff gain and completes its selection
+   using only rows tied at the cutoff. Minimizing the worst
+   risk in this reduced cell decides whether such a witness exists.
+
+.. prf:proof::
+
+   At the maximizing probability, the weighted risk of any
+   full-size selection is at least the fractional bound. Its
+   worst risk over the box is at least its risk at that
+   probability. For a witness the two inequalities must be
+   equalities. The first equality requires a maximum-gain
+   selection at that probability, which gives the stated
+   cutoff rule. Among selections satisfying this rule, a
+   witness exists exactly when the minimum worst-case risk
+   of the reduced cell equals the fractional bound. Row gains
+   are nonnegative, so adding rows up to the full allowance
+   preserves any witness.
+
+``tools.risk_research.robust_box_charts.three_chart_rounding_integral_witness``
+uses the maximizing probability to fix the rows above the
+cutoff, then calls the exact vertex search on the remaining tied
+rows. If the reduced optimum exceeds the lower bound, no
+integer allocation in the cell attains the fractional bound.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

@@ -1404,3 +1404,18 @@ def test_three_chart_relaxation_ignores_gains_that_never_tie_in_the_box():
         Fraction(6_084),
         (Fraction(0), Fraction(0), Fraction(1)),
     )
+
+
+def test_three_chart_integer_witness_checks_only_the_tied_cutoff():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_integral_witness
+
+    solve = three_chart_rounding_integral_witness
+    scores, lower, upper = (4, 4, 4), (0, 0, 0), (1, 1, 1)
+    pure = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+    assert solve(scores, pure, lower, upper, 1) is None
+    gains = (2, *pure[0], Fraction(1, 3)), (2, *pure[1], Fraction(1, 3)), (2, *pure[2], Fraction(1, 3))
+    assert solve(scores, gains, lower, upper, 2) == (0, 4)
+    assert solve(scores, gains, lower, upper, 0) == ()
+    assert solve(scores, gains, lower, upper, 5) == tuple(range(5))
+    with pytest.raises(ArithmeticError, match="ties exceed"):
+        solve(scores, gains, lower, upper, 2, tie_work_limit=0)
