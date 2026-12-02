@@ -30,6 +30,40 @@ def _left_vertices(neighbors: Sequence[Sequence[int]]) -> list[int]:
 
 def bipartite_remainder_vertices(size: int, edges: Iterable[tuple[int, int]]) -> tuple[int, ...]:
     """Return every vertex whose deletion makes the undirected graph bipartite."""
+    candidates, _ = _bipartite_remainder_scan(_bipartite_remainder_adjacency(size, edges))
+    return candidates
+
+
+def bipartite_deletion_up_to_two(
+    size: int, edges: Sequence[tuple[int, int]], *, work_limit: int = 65_536
+) -> tuple[int, ...] | None:
+    """Return a smallest deletion set of size at most two, if one exists."""
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    scan_work = size + 2 * len(edges)
+    work = work_limit - scan_work
+    if work < 0:
+        raise ArithmeticError("the exact two-vertex deletion search exceeds its work limit")
+    neighbors = _bipartite_remainder_adjacency(size, edges)
+    candidates, odd_cycle = _bipartite_remainder_scan(neighbors)
+    if not odd_cycle:
+        return ()
+    if candidates:
+        return candidates[:1]
+    for first in odd_cycle:
+        work -= scan_work
+        if work < 0:
+            raise ArithmeticError("the exact two-vertex deletion search exceeds its work limit")
+        remainder = [() if i == first else tuple(v for v in row if v != first) for i, row in enumerate(neighbors)]
+        others, _ = _bipartite_remainder_scan(remainder)
+        if others:
+            return tuple(sorted((first, others[0])))
+    return None
+
+
+def _bipartite_remainder_adjacency(size: int, edges: Iterable[tuple[int, int]]) -> list[set[int]]:
     if type(size) is not int or size < 1:
         raise ValueError("the number of vertices must be a positive integer")
     neighbors: list[set[int]] = [set() for _ in range(size)]
@@ -38,21 +72,24 @@ def bipartite_remainder_vertices(size: int, edges: Iterable[tuple[int, int]]) ->
             raise ValueError("edges must join two distinct vertex indices")
         neighbors[u].add(v)
         neighbors[v].add(u)
-    return _bipartite_remainder_vertices(neighbors)
+    return neighbors
 
 
-def _bipartite_remainder_vertices(neighbors: Sequence[Iterable[int]]) -> tuple[int, ...]:
+def _bipartite_remainder_scan(neighbors: Sequence[Iterable[int]]) -> tuple[tuple[int, ...], tuple[int, ...]]:
     size = len(neighbors)
     parent, depth = [-1] * size, [-1] * size
     order: list[int] = []
     across = [[0] * size, [0] * size]
     ending_at_parent = [[0] * size, [0] * size]
     odd_at_ancestor = [0] * size
+    shortest_odd: tuple[int, int, int] | None = None
     for seed in range(size):
         if depth[seed] < 0:
-            _count_fundamental_cycles(
+            cycle = _count_fundamental_cycles(
                 neighbors, seed, parent, depth, order, across, ending_at_parent, odd_at_ancestor
             )
+            if cycle is not None and (shortest_odd is None or cycle[0] < shortest_odd[0]):
+                shortest_odd = cycle
     total_odd = sum(odd_at_ancestor)
     mixed_children = [False] * size
     for child in reversed(order):
@@ -65,11 +102,19 @@ def _bipartite_remainder_vertices(neighbors: Sequence[Iterable[int]]) -> tuple[i
             mixed_children[vertex] = True
         across[0][vertex] += across[0][child]
         across[1][vertex] += across[1][child]
-    return tuple(
+    candidates = tuple(
         vertex
         for vertex in range(size)
         if not mixed_children[vertex] and across[1][vertex] + odd_at_ancestor[vertex] == total_odd
     )
+    if shortest_odd is None:
+        return candidates, ()
+    _, ancestor, vertex = shortest_odd
+    cycle_vertices = [vertex]
+    while vertex != ancestor:
+        vertex = parent[vertex]
+        cycle_vertices.append(vertex)
+    return candidates, tuple(cycle_vertices)
 
 
 def _count_fundamental_cycles(
@@ -81,10 +126,11 @@ def _count_fundamental_cycles(
     across: list[list[int]],
     ending_at_parent: list[list[int]],
     odd_at_ancestor: list[int],
-) -> None:
+) -> tuple[int, int, int] | None:
     depth[seed] = 0
     order.append(seed)
     stack = [(seed, iter(neighbors[seed]))]
+    shortest_odd: tuple[int, int, int] | None = None
     while stack:
         vertex, adjacent = stack[-1]
         other = next(adjacent, None)
@@ -96,12 +142,16 @@ def _count_fundamental_cycles(
             order.append(other)
             stack.append((other, iter(neighbors[other])))
         elif other != parent[vertex] and depth[other] < depth[vertex]:
-            parity = (depth[vertex] - depth[other] + 1) % 2
+            length = depth[vertex] - depth[other] + 1
+            parity = length % 2
             across[parity][vertex] += 1
             across[parity][other] -= 1
             first_child = stack[depth[other] + 1][0]
             ending_at_parent[parity][first_child] += 1
             odd_at_ancestor[other] += parity
+            if parity and (shortest_odd is None or length < shortest_odd[0]):
+                shortest_odd = length, other, vertex
+    return shortest_odd
 
 
 def _alternating_layers(

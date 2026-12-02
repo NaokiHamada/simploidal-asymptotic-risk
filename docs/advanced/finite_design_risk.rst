@@ -6260,6 +6260,34 @@ The unit-price method is implemented in
 ``tools.risk_research.robust_bipartite_evaluation.bipartite_remainder_vertices``
 returns the vertices in numerical order.
 
+.. prf:corollary:: Finding a pair of vertices that meets every odd cycle
+   :label: cor-finite-design-chart-demand-find-two-odd-cycle-vertices
+
+   A minimum set of at most two vertices whose deletion
+   leaves a bipartite graph can be found in
+   :math:`O(g(V+E))` time, where :math:`g` is the length
+   of the shortest odd fundamental cycle in a selected
+   depth-first search forest. The bipartite case takes
+   :math:`O(V+E)` time.
+
+.. prf:proof::
+
+   If the forest has no odd fundamental cycle, the
+   depth coloring proves bipartiteness. Otherwise apply
+   the preceding linear test for a single vertex. If
+   none works, any valid pair must meet the recorded
+   odd fundamental cycle. Remove each vertex of that
+   cycle in turn and apply the single-vertex test to
+   the rest. A success gives a pair, and exhausting the
+   recorded cycle rules out every pair. During the
+   initial scan it is enough to record the endpoints
+   of the shortest odd fundamental edge and reconstruct
+   its tree path once.
+
+``tools.risk_research.robust_bipartite_evaluation.bipartite_deletion_up_to_two``
+returns a minimum witness or reports that no set of at
+most two vertices works.
+
 .. prf:corollary:: Exact rounding with a small set meeting every odd cycle
    :label: cor-finite-design-chart-demand-small-odd-cycle-transversal
 

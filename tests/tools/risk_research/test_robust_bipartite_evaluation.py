@@ -359,3 +359,18 @@ def test_vertex_cover_with_bipartite_remainder_branches_on_two_vertices():
         minimum_vertex_cover_with_bipartite_remainder(6, edges, (2,))
     with pytest.raises(ArithmeticError, match="work limit"):
         minimum_vertex_cover_with_bipartite_remainder(6, edges, (2, 3), work_limit=30)
+
+
+def test_find_two_vertices_meeting_all_odd_cycles_without_a_triangle():
+    from tools.risk_research.robust_bipartite_evaluation import bipartite_deletion_up_to_two
+
+    first = [(i, (i + 1) % 5) for i in range(5)]
+    second = [(i + 5, (i + 1) % 5 + 5) for i in range(5)]
+    assert bipartite_deletion_up_to_two(10, first[:-1]) == ()
+    assert len(bipartite_deletion_up_to_two(10, first) or ()) == 1
+    edges = [*first, *second, (0, 5)]
+    result = bipartite_deletion_up_to_two(10, edges)
+    assert result is not None and len(result) == 2 and result[0] < 5 <= result[1]
+    assert bipartite_deletion_up_to_two(5, list(combinations(range(5), 2))) is None
+    with pytest.raises(ArithmeticError, match="work limit"):
+        bipartite_deletion_up_to_two(10, edges, work_limit=10 + 2 * len(edges))
