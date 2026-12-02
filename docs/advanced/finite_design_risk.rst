@@ -5836,12 +5836,59 @@ is constant and the objective is affine. Endpoints and
 in-range pairwise crossings suffice to compute the bound.
 
 With :math:`m\geq2` charts, unrestricted probabilities,
-baseline risks one, and one private unit gain per chart,
+baseline risks two, and one private unit gain per chart,
 the fractional allocation with total one has worst risk
-:math:`1-1/m`. Uniform probabilities certify that bound.
+:math:`2-1/m`. Uniform probabilities certify that bound.
 Every integer allocation leaving a chart uncovered has
-worst risk one. Thus the target :math:`1-1/m` needs
-all :math:`m` increases in the integer problem.
+worst risk two. Thus the target :math:`2-1/m` needs
+all :math:`m` increases in the integer problem. Each
+chart can realize these values by the reciprocal term
+:math:`2/n` on its one private block with counts one or two.
+
+
+.. prf:corollary:: Exact rounding can encode subset sum with two charts
+   :label: cor-finite-design-two-chart-rounding-subset-sum
+
+   Deciding whether a fixed rounding cell has a feasible
+   subset of increases within a row allowance is NP-complete
+   even with two charts, unrestricted chart probabilities,
+   and nonnegative integer gains. The reduction also admits
+   a representation as reciprocal block terms at counts one
+   and two, with chart-specific constant terms.
+
+.. prf:proof::
+
+   Take a subset-sum instance with :math:`ngeq1` positive
+   integers and target :math:`T` between zero and their
+   sum. Append :math:`n` zeros to the input list
+   :math:`(a_i)`. A subset of the original numbers with
+   sum :math:`T` exists exactly when :math:`n` entries
+   of the padded list have that sum.
+
+   Fix an integer :math:`M>max_i a_i`. On block
+   :math:`i` give the two charts gains
+   :math:`a_i` and :math:`M-a_i` respectively.
+   Let the allowance be :math:`n`, the common risk target
+   be :math:`\tau=4nM`, and the baseline risks be
+   :math:`\tau+T` and :math:`\tau+nM-T`.
+   Unrestricted probabilities require both individual
+   charts to meet the target. A feasible selection must
+   therefore produce gains of at least :math:`T` and
+   :math:`nM-T` respectively. Each selected block
+   contributes exactly :math:`M` to the two gains
+   combined. The allowance forces exactly :math:`n`
+   selected blocks and equality in both gain inequalities.
+   Conversely such a selection meets the common target.
+
+   For reciprocal block terms, use coefficient twice the
+   corresponding gain and let each count increase from
+   one to two. The difference in those terms equals the
+   prescribed gain. In either chart the sum of these
+   coefficients is at most :math:`4nM`. The baseline
+   can therefore be completed by a nonnegative constant.
+   The reduction uses polynomially many bits, and a
+   proposed subset is verified by summing its two gains.
+
 
 
 Identifying an optional common block from chart supports
