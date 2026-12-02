@@ -4817,6 +4817,50 @@ Each rejection or acceptance is verified with rational arithmetic.
    adds :math:`1/2`, so the strengthened bound rules out target
    :math:`7/4`.
 
+.. prf:corollary:: Refining the marginal risk certificate
+   :label: cor-finite-design-chart-box-segmented-certificate
+
+   In :prf:ref:`prop-finite-design-chart-box-deficit-certificate`,
+   keep the weight vector :math:`p` fixed. For each variable block
+   define its increase on the :math:`v`-th missing row by
+
+   .. math::
+
+      \delta_i(v)=\bigl(\textstyle\sum_j p_jb_{ji}\bigr)
+          \bigl(g_i(u_i-v)-g_i(u_i-v+1)\bigr),
+      \qquad 1\leq v\leq u_i-\ell_i.
+
+   Partition this integer range into contiguous segments. For each
+   segment :math:`[a,b]`, reserve capacity :math:`b-a+1` and charge
+   the rate :math:`\delta_i(a)` per missing row assigned there.
+   Assign the total deficit :math:`D` to segments in order of
+   increasing rate, subject to their capacities. The upper-corner
+   risk plus this penalty is a lower bound and reduces to the
+   previous certificate with one segment per variable block.
+   Refinement can only raise the bound. With singleton segments
+   the bound is the exact minimum risk at the fixed weights
+   :math:`p` within the box and row cap.
+
+.. prf:proof::
+
+   Each block's backward differences are nonnegative and
+   nondecreasing. Replacing the differences in a segment by its
+   first difference gives a lower marginal cost at each position.
+   Every feasible design removes a prefix of rows from each
+   block and removes at least :math:`D` rows in total. The
+   smallest :math:`D` replacement costs therefore give a lower
+   penalty. This sum is computed by the stated assignment.
+   Each refinement increases or preserves the replacement cost
+   at every position. Taking the smallest :math:`D` costs
+   preserves this ordering of the penalties.
+
+   For singleton segments the costs are exact. Break ties so
+   that earlier positions of the same block appear first. The
+   first :math:`D` positions of the resulting sorted list then
+   remove a prefix from every block. The corresponding design
+   attains the bound and respects all private subtotals and
+   the total cap.
+
 Interior interpolation and replication
 --------------------------------------
 
