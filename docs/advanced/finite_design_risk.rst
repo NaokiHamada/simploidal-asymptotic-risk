@@ -4407,6 +4407,88 @@ the assumptions of any one solver.
    at :math:`a=5` sends the search away from the smallest value
    at :math:`a=1`.
 
+.. prf:proposition:: Unrestricted weights reduce heterogeneous shared blocks to one subtotal
+   :label: prop-finite-design-unrestricted-heterogeneous-blocks
+
+   Suppose that every evaluation chart uses a common fitting block
+   and at most one private fitting block, where the private blocks
+   are pairwise disjoint. The chart scores on private block :math:`i`
+   have the form :math:`a_{ij}U(s)+b_{ij}V_i(n_i)`, with
+   :math:`a_{ij}\geq0` and :math:`b_{ij}>0`. Here :math:`U`
+   and :math:`V_i` are the minimum reciprocal risks for the
+   corresponding blocks at their fixed row subtotals. Let
+   :math:`s_0,f_i` be their floor subtotals, let :math:`K` be
+   the number of private blocks, and let :math:`\tau>0`.
+   A chart using only the common block gives a lower bound on the
+   common subtotal, which can be incorporated into :math:`s_0`.
+
+   Extend the block risks between integer subtotals by linear
+   interpolation. For a real :math:`s\geq s_0`, let
+   :math:`h_i(s)` be the smallest real :math:`y\geq f_i` with
+   :math:`a_{ij}U(s)+b_{ij}V_i(y)\leq\tau` for every chart
+   :math:`j` of block :math:`i`, with value infinity on an empty
+   slice. Then :math:`G(s)=s+\sum_i h_i(s)` is convex, and the
+   exact minimum row budget is
+
+   .. math::
+
+      N_*=\min_{\substack{s\in\mathbb Z\\s\geq s_0}}
+          \left(s+\sum_i \left\lceil h_i(s)\right\rceil\right).
+
+   For :math:`M=\left\lceil\min_{s\in\mathbb Z,\,s\geq s_0}G(s)\right\rceil`,
+   the sharp bound is :math:`M\leq N_*\leq M+K-1`.
+
+.. prf:proof::
+
+   With unrestricted probabilities the worst risk is the maximum
+   chart score. Positive private scales make the exact block
+   minimizers simultaneously optimal for all charts with that
+   support. For each integer common subtotal, the private minimum
+   budgets are independent, and monotonicity gives
+   :math:`\lceil h_i(s)\rceil` for each of them. This proves the
+   integer formula.
+
+   Selecting the largest available reciprocal marginal decreases
+   gives nonincreasing gains, so the linearly interpolated block
+   risks are decreasing and convex. The epigraph of :math:`h_i`
+   is the intersection of the floor half-space with the convex
+   sublevel sets of :math:`a_{ij}U(s)+b_{ij}V_i(y)`. Hence
+   :math:`h_i` and :math:`G` are convex on their finite domains.
+   At an integer minimizer of :math:`G`, rounding the private
+   subtotals adds strictly fewer than :math:`K` rows. Taking
+   ceilings proves the claimed bound.
+
+   For sharpness, take one common face and :math:`K` private
+   singletons with every floor equal to one and target one.
+   Give each chart coefficients :math:`a=1/(4K)` and
+   :math:`b=1+1/(4K)`. Then every private subtotal is two,
+   since the interpolation of :math:`V_i` from one to two rows gives
+   :math:`1<h_i(s)=3-2(1-a/s)/b<2` for all :math:`s\geq1`.
+   Also :math:`G(1)=K+1+4K/(4K+1)<K+2` while
+   :math:`G(s)>K+2` for all integer :math:`s\geq2`.
+   Thus :math:`M=K+2` and :math:`N_*=2K+1`.
+
+At any candidate total :math:`B`, the integer common subtotals
+with :math:`G(s)\leq B` form an interval. Its ends can be found on the finite
+domain of the relaxed objective using first differences and bisection. Within the interval, evaluate
+the first subtotal and then the subtotals at which some integer
+private requirement falls. If block :math:`i` currently needs
+:math:`n_i>f_i`, its next drop occurs at the first :math:`s`
+for which
+
+.. math::
+
+   a_{ij}U(s)+b_{ij}V_i(n_i-1)\leq\tau
+   \qquad\text{for every chart }j\text{ in block }i.
+
+For positive common scales this gives one upper threshold for
+:math:`U(s)` by taking the smallest bound from these inequalities.
+Charts with zero common scale give constant feasibility checks.
+Between successive drops the exact objective increases by one for
+each extra common row, so no interior subtotal in such a stretch
+can improve its first value.
+
+
 Interior interpolation and replication
 --------------------------------------
 
