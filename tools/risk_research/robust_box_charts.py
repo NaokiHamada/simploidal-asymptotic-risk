@@ -1403,14 +1403,22 @@ def two_chart_rounding_integral_witness(
         order = sorted(range(len(ties)), key=differences.__getitem__, reverse=weight == lower)
         chosen = fixed + [ties[i] for i in order[:needed]]
     else:
-        budget = tie_work_limit - len(ties) - needed
+        omitted = 2 * needed > len(ties)
+        count = len(ties) - needed if omitted else needed
+        budget = tie_work_limit - len(ties) - count
         if budget < 0:
             raise ArithmeticError("the exact two-chart rounding ties exceed their work limit")
         target = b0 - b1 - sum(first[i] - second[i] for i in fixed)
-        selection = _choose_tied_differences(differences, needed, target, budget)
+        if omitted:
+            target = sum(differences) - target
+        selection = _choose_tied_differences(differences, count, target, budget)
         if selection is None:
             return None
-        chosen = fixed + [ties[i] for i in selection]
+        if omitted:
+            skipped = set(selection)
+            chosen = fixed + [i for j, i in enumerate(ties) if j not in skipped]
+        else:
+            chosen = fixed + [ties[i] for i in selection]
 
     r0 = b0 - sum(first[i] for i in chosen)
     r1 = b1 - sum(second[i] for i in chosen)

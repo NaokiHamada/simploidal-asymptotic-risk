@@ -1258,3 +1258,12 @@ def test_two_chart_integer_witness_resolves_interior_and_endpoint_ties():
     assert solve(*args, (0, 1), 2) == (0, 1)
     with pytest.raises(ArithmeticError, match="ties exceed"):
         solve(*args, (0, 1), 1, tie_work_limit=0)
+
+
+def test_two_chart_integer_witness_searches_for_a_shorter_omission():
+    from tools.risk_research.robust_box_charts import two_chart_rounding_integral_witness
+
+    first = [2**i for i in range(18)]
+    second = [2**18 - value for value in first]
+    witness = two_chart_rounding_integral_witness((524_285, 4_456_451), (first, second), (0, 1), 17)
+    assert witness == (0, *range(2, 18))

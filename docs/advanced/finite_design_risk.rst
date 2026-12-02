@@ -5936,8 +5936,10 @@ probability endpoint, take the largest available differences
 to minimize :math:`D`. At the right endpoint, take the
 smallest to maximize it. At an interior probability, the
 ties give a cardinality-constrained subset-sum problem in
-the gain differences. The integer witness finder checks these
-sums with a bounded exact search and verifies the returned
+the gain differences. If fewer rows are omitted than selected,
+subtract the desired sum from the total tied difference and
+search for the omitted rows. The integer witness finder checks
+these sums with a bounded exact search and verifies the returned
 set at both probability endpoints.
 
 
