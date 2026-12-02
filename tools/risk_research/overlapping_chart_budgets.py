@@ -648,7 +648,10 @@ def _minimum_chart_family_counts(
     witness = _minimum_separated_profile_counts((mean,), floors, target, allowance)
     if witness is None or all(risk(row, witness) <= target for row in profiles):
         return witness
-    return _minimum_separated_profile_counts(profiles, floors, target, allowance)
+    return _minimum_separated_chart_counts(
+        profiles, floors, [Fraction(0)] * len(profiles), [Fraction(1)] * len(profiles), target, allowance,
+        try_reductions=False,
+    )
 
 
 def _minimum_separated_chart_counts(
@@ -658,11 +661,14 @@ def _minimum_separated_chart_counts(
     upper: Sequence[Fraction],
     target: Fraction,
     allowance: int,
+    *,
+    try_reductions: bool = True,
 ) -> tuple[int, ...] | None:
     counts = tuple(floors)
     profiles: list[tuple[Fraction, ...]] = []
     probe_dominance = (
-        len(rows) > 2
+        try_reductions
+        and len(rows) > 2
         and len(rows) * len(floors) <= 65_536
         and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
     )

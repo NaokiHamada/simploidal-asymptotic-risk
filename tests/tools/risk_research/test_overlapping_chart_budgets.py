@@ -1079,3 +1079,22 @@ def test_two_chart_family_frontier_matches_probability_grid_vertices_with_mandat
             scores = [a / x + b / y for a, b in rows]
             expected = max(sum(w * risk for w, risk in zip(weights, scores, strict=True)) for weights in points)
             assert max(a / x + b / y for a, b in frontier) == expected
+
+
+
+def test_overlapping_family_frontier_keeps_cuts_incremental_if_the_mean_fails(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def bounded(profiles, *args, **kwargs):
+        assert len(profiles) < 3
+        return original(profiles, *args, **kwargs)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_bounded_robust_counts", bounded)
+    n = 10**24
+    rows = ((55, Fraction(11, 20), Fraction(11, 20)), (45, Fraction(9, 20), Fraction(9, 20)), (36, 4, 4))
+    lower, upper = (0, 0, 0), (Fraction(1, 2), 1, 1)
+    args = rows, (1, 1, 1), lower, upper, Fraction(10, n)
+    assert minimum_chart_box_profile_counts(*args, 10 * n - 3) == (6 * n, 2 * n, 2 * n)
+    assert minimum_chart_box_profile_counts(*args, 10 * n - 4) is None
