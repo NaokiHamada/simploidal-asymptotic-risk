@@ -4194,6 +4194,63 @@ the assumptions of any one solver.
    infeasible.
 
 
+.. prf:corollary:: A shared fitting block in repeated chart families
+   :label: cor-finite-design-shared-chart-families
+
+   The preceding balancing result extends to repeated families whose
+   fitted supports share one common block and otherwise are disjoint.
+   Assume all normalized directions agree on the common block, and the
+   private directions, fitting floors, coefficient scales, and probability
+   intervals agree up to permutation within the respective blocks.
+
+   Fix the total row count and first fix the subtotal on the common
+   block. Local marginal allocation minimizes the common-block risk
+   for all charts at once. The private subtotals can be balanced by
+   the same symmetry and convexity argument.
+
+   If the common subtotal changes by the number of families, the
+   remainder in the balanced private subtotals stays fixed. Along
+   each such residue class the common-block risk and each local
+   private risk are convex functions of the common subtotal.
+   Each chart risk is a nonnegative sum of these risks. Maximizing
+   over the probability box preserves convexity on that residue
+   class, even when the order of chart risks changes. Bisection
+   of the successive differences finds the minimum in each class.
+   The least of those class minima gives the minimax risk at the
+   fixed row total, and bisection of the total gives the least feasible
+   row budget.
+
+
+.. prf:corollary:: An integer budget bracket from the averaged profile
+   :label: cor-finite-design-chart-family-integer-budget
+
+   For a positive target in the repeated-family setting, average a
+   probability vector attaining the largest weighted chart scale over
+   all permutations of whole families. The averaged profile is
+   admissible, has the same weighted scale, and gives every normalized
+   private block the same weight. Let :math:`M` be its minimum
+   feasible row total under the fitting floors. The robust minimum
+   belongs to :math:`[M,M+k-1]`, where :math:`k` is the number of
+   families.
+
+   Admissibility gives the lower bound. If an averaged optimum
+   satisfies the full probability box, it certifies the exact total.
+   For the upper bound in general, fix the common subtotal from
+   a minimizing design for the averaged profile. Its equal private
+   weights allow the private subtotals to be balanced without
+   increasing risk. Raising the smaller subtotals to the larger
+   one adds at most :math:`k-1` rows. After local minimization the
+   resulting private risks are equal, so the worst admissible scale
+   is attained by the averaged profile. Its score has only
+   decreased, proving the upper bound.
+
+   The bound can be attained. Give each private family one unit
+   coefficient, floor :math:`n-1` for :math:`n\geq2`, and allow
+   arbitrary probabilities on the families. With an empty common
+   block and target :math:`(1/n+(k-1)/(n-1))/k`, the averaged
+   profile meets the target after raising one count to :math:`n`.
+   The robust design must raise all :math:`k` counts.
+
 Interior interpolation and replication
 --------------------------------------
 

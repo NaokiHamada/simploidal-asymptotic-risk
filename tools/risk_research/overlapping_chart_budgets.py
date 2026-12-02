@@ -724,7 +724,7 @@ def _minimum_separated_chart_counts(
                 original_support, original_lower, original_upper = untrimmed
                 families = symmetric_chart_families(original_support, floors, original_lower, original_upper)
             if families is not None:
-                if len(families.costs) == 1 and not any(lower) and all(cap == 1 for cap in upper):
+                if not families.common and len(families.costs) == 1 and not any(lower) and all(cap == 1 for cap in upper):
                     return _minimum_separated_profile_counts(rows, floors, target, allowance)
                 balanced = minimum_symmetric_chart_family_counts(
                     families, floors, target, allowance,
