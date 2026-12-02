@@ -2560,6 +2560,35 @@ def test_chart_family_frontier_retains_absolute_masses_after_later_cancellation(
     assert all(mass.denominator <= 160 for mass in curve[0][2:])
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_chart_family_frontier_does_not_copy_a_wide_floor_to_the_opposite_grid(monkeypatch, reverse):
+    from tools.risk_research import overlapping_chart_budgets
+
+    count = 80
+    floor = Fraction(1, 2**10_000)
+    rows = [tuple(map(Fraction, (3, 18, 4, 0)))]
+    rows.extend(tuple(map(Fraction, (0, 4 * i, 18 * i, 3 * i))) for i in range(1, count + 1))
+    lower = [floor, *[Fraction(0)] * count]
+    upper = [floor + Fraction(3, 4), *[Fraction(1, 2 * count)] * count]
+    if reverse:
+        rows.reverse()
+        lower.reverse()
+        upper.reverse()
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_FRONTIER_BIT_BUDGET", 0)
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyExpansionLimit) as caught:
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    search = caught.value.search
+    assert search is not None
+    assert search.available == 1
+    expected = [Fraction(i, 2 * count) for i in range(count, 3 * count // 2 + 1)]
+    expected.append(Fraction(3, 4) + floor)
+    if reverse:
+        expected = [1 - mass for mass in reversed(expected)]
+    assert search.knots == expected
+    assert sum(mass.denominator.bit_length() > 256 for mass in search.knots) == 1
+
+
 def test_chart_family_checks_actual_mass_cancellation_before_building_weighted_prefixes():
     from tools.risk_research import overlapping_chart_budgets
 

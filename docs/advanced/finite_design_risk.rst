@@ -4114,6 +4114,11 @@ the assumptions of any one solver.
    in the family's lower mass, the solver can keep that curve
    in absolute coordinates and remove its lower mass from the
    reserved sum. The two curves can choose coordinates independently.
+   The solver can also move the shorter curve to absolute coordinates
+   when this reduces the denominator of the combined available mass.
+   Adding the same fixed mass to that curve's knots and to the combined
+   mass preserves both moment values and can keep the other curve's
+   reflected knots on its original narrow grid.
    The optional curves accumulate only capacities and their
    weighted gains. If the least common multiple of the individual
    gain denominators fits the arithmetic budget, every optional
