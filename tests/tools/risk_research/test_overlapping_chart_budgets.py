@@ -2393,7 +2393,7 @@ def test_chart_family_frontier_shares_a_capacity_grid_with_zero_risk_charts():
     assert frontier(rows, lower, upper) == exact
 
 
-def test_chart_family_frontier_keeps_capacity_factors_already_in_fixed_mass():
+def test_chart_family_frontier_keeps_capacity_factors_already_in_fixed_mass(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
     first, second = 2**300, 3**190
@@ -2405,6 +2405,13 @@ def test_chart_family_frontier_keeps_capacity_factors_already_in_fixed_mass():
     frontier = overlapping_chart_budgets._two_chart_family_frontier
     exact = frontier(rows, lower, upper, check_growth=False)
     assert exact is not None
+    starting_sum = overlapping_chart_budgets._chart_family_starting_sum
+
+    def checked_sum(terms, guarded):
+        assert guarded
+        return starting_sum(terms, guarded)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_starting_sum", checked_sum)
     assert frontier(rows, lower, upper) == exact
 
 
