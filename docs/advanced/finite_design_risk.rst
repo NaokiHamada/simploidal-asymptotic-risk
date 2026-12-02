@@ -4174,8 +4174,10 @@ the assumptions of any one solver.
    to a common dyadic grid and average the integer numerators. For a
    reflected knot, subtract the integer parts of the scaled available
    mass and scaled native knot. Subtract one further step exactly when
-   the first fractional remainder is smaller than the second. The
-   result differs from the true mean by less than the grid spacing.
+   the first fractional remainder is smaller than the second. A shared
+   denominator permits a direct comparison of the remainders.
+   For unequal denominators, the solver bounds the work of the cross-products.
+   The result differs from the true mean by less than the grid spacing.
    For denominators below :math:`2^b`, distinct reduced rationals
    differ by more than :math:`2^{-2b}`. A grid with spacing
    :math:`2^{-(2b+2)}` therefore identifies the exact mean as the
@@ -4200,7 +4202,10 @@ the assumptions of any one solver.
    inequality with small coefficient ratios. The scale is stored once
    and the final allocation is still verified against the original box.
    If the compact candidates fail, a separate storage budget allows
-   one exact mean cut before the solver tries multiple wide constraints.
+   one exact cut before the solver tries multiple wide constraints.
+   For at most two tied knots, the midpoint is the exact mean and
+   can be evaluated directly. When more knots exceed the accumulation
+   budget, the midpoint still gives a valid cut.
    If a wide integer divides every nonzero coefficient denominator,
    the solver multiplies the coefficients and target by that integer
    when the fitting floors fail the first feasibility check. This

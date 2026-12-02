@@ -2508,6 +2508,53 @@ def test_chart_family_rounds_reflected_knots_on_their_native_grids():
     assert overlapping_chart_budgets._chart_family_grid_total(iter(knots), available, grid) == expected
 
 
+def test_chart_family_rounding_compares_remainders_directly_on_one_grid(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    den = 1 << 20_000
+    available = Fraction(den - 1, den)
+    grid = 1 << 130
+    knot = overlapping_chart_budgets._ChartFamilyKnot
+    reflected = [knot(Fraction(den // 2 + i, den), True) for i in (1, 3, 5)]
+    expected = sum((item.first_mass(available) * grid) // 1 for item in reflected)
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_GRID_COMPARISON_WORK", 0)
+    rounded = overlapping_chart_budgets._chart_family_grid_total
+    assert rounded(reflected, available, grid) == expected
+    assert rounded([knot(Fraction(1, 3), True)], available, grid) is None
+
+
+def test_chart_family_two_ties_keep_one_wide_exact_midpoint_cut(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    t = Fraction(1, 2**540_000)
+    direction = (3 + t, 15 + 25 * t, Fraction(10), 1 + 4 * t)
+    rows = [
+        tuple(Fraction(100 - i, 100) * coefficient for coefficient in side)
+        for side in (direction, direction[::-1])
+        for i in range(20)
+    ]
+    rows.append((Fraction(0),) * 4)
+    center, gap = Fraction(3, 8), Fraction(1, 10**4)
+    lower = [Fraction(0)] * 40 + [1 - 2 * center]
+    upper = ([center + gap] + [gap / 10] * 19) * 2 + [lower[-1]]
+    n = 10**6
+    counts = (2 * n, 5 * n, 5 * n, 2 * n)
+    midpoint = tuple(center * (a + b) for a, b in zip(direction, direction[::-1], strict=True))
+    target = sum(a / k for a, k in zip(midpoint, counts, strict=True))
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    calls = []
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        calls.append(profiles[0])
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    assert minimum_chart_box_profile_counts(rows, [1] * 4, lower, upper, target, 14 * n - 4) == counts
+    assert len(calls) == 2
+    assert calls[-1] == midpoint
+
+
 def test_chart_family_cut_bounds_wide_arithmetic_before_exact_cancellation(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

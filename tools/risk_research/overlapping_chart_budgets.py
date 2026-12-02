@@ -994,6 +994,7 @@ _CHART_FAMILY_FRONTIER_BIT_BUDGET = 8 << 20
 _CHART_FAMILY_COMPACT_WORK_LIMIT = 16_384
 _CHART_FAMILY_COMPACT_ARITHMETIC_BITS = 8 << 20
 _CHART_FAMILY_PRECOMBINATION_BITS = 32 << 20
+_CHART_FAMILY_GRID_COMPARISON_WORK = 1 << 30
 _CHART_FAMILY_EXACT_CUT_STORAGE_BITS = 8 << 20
 
 
@@ -1214,9 +1215,12 @@ def _small_chart_weight_ratio(first: Fraction, second: Fraction) -> Fraction | N
 
 def _chart_family_grid_total(
     knots: Iterable[_ChartFamilyKnot], available: Fraction, grid: int
-) -> int:
+) -> int | None:
     available_den = available.denominator
     available_steps, available_rem = divmod(available.numerator * grid, available_den)
+    available_words = (available_den.bit_length() + 63) // 64
+    remainder_words = (available_rem.bit_length() + 63) // 64
+    comparison_work = _CHART_FAMILY_GRID_COMPARISON_WORK
     total = 0
     for knot in knots:
         den = knot.mass.denominator
@@ -1224,7 +1228,15 @@ def _chart_family_grid_total(
         if knot.reflected:
             # floor(grid * (available - mass)) subtracts one more step
             # exactly when the difference of the two remainders is negative.
-            steps = available_steps - steps - (available_rem * den < remainder * available_den)
+            if den == available_den or not available_rem or not remainder:
+                borrow = available_rem < remainder
+            else:
+                comparison_work -= remainder_words * ((den.bit_length() + 63) // 64)
+                comparison_work -= available_words * ((remainder.bit_length() + 63) // 64)
+                if comparison_work < 0:
+                    return None
+                borrow = available_rem * den < remainder * available_den
+            steps = available_steps - steps - borrow
         total += steps
     return total
 
@@ -1341,12 +1353,16 @@ def _chart_family_candidate_cuts(
         tried[weight] = cut is not None
         return cut
 
+    def weights_at(mass: Fraction) -> tuple[Fraction, Fraction]:
+        return (
+            _chart_family_moment(search.first, mass),
+            _chart_family_moment(search.second, search.available - mass),
+        )
+
     def compact_cut(mass: Fraction) -> _ChartFamilyCut | None:
         if not low <= mass <= high:
             return None
-        weight = _chart_family_moment(search.first, mass)
-        other = _chart_family_moment(search.second, search.available - mass)
-        return form_cut(weight, other)
+        return form_cut(*weights_at(mass))
 
     limit = 65_536
     simple = _simplest_chart_family_mass(low, high, limit)
@@ -1356,30 +1372,35 @@ def _chart_family_candidate_cuts(
         if cut is not None:
             yield cut
 
-    # On the maximizing interval, one scalar determines the other.
-    # Each positive family has positive slopes, so distinct knots in
-    # this interval give distinct weights. Pair opposite knots before
-    # testing the accumulated width to retain exact cancellations.
     wide_exact = None
-    total = Fraction(0)
+    exact_mean = None
     count = right - left + 1
-    for offset in range((count + 1) // 2):
-        first_index, last_index = left + offset, right - offset
-        value = _chart_family_moment(search.first, search.knots[first_index].first_mass(search.available))
-        if first_index < last_index:
-            value += _chart_family_moment(search.first, search.knots[last_index].first_mass(search.available))
-        total += value
-        if total.numerator.bit_length() + total.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
-            break
+    if count <= 2:
+        # The midpoint is already the mean. Evaluate it on the two
+        # curves without forming a sum of the endpoint moments.
+        exact_mean = weights_at(midpoint)
     else:
-        average = total / count
-        if not tried.get(average, False):
+        # The common floor risk determines one moment from the other.
+        # Pair opposite knots before testing the accumulated width.
+        total = Fraction(0)
+        for offset in range((count + 1) // 2):
+            first_index, last_index = left + offset, right - offset
+            value = _chart_family_moment(search.first, search.knots[first_index].first_mass(search.available))
+            if first_index < last_index:
+                value += _chart_family_moment(search.first, search.knots[last_index].first_mass(search.available))
+            total += value
+            if total.numerator.bit_length() + total.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
+                break
+        else:
+            average = total / count
             other = (score(search.knots[left]) - first_risk * average) / second_risk
-            cut = form_cut(average, other)
-            if cut is not None:
-                yield cut
-            else:
-                wide_exact = average, other
+            exact_mean = average, other
+    if exact_mean is not None and not tried.get(exact_mean[0], False):
+        cut = form_cut(*exact_mean)
+        if cut is not None:
+            yield cut
+        else:
+            wide_exact = exact_mean
 
     if simple is not None:
         cut = compact_cut(simple)
@@ -1396,11 +1417,12 @@ def _chart_family_candidate_cuts(
     if bits >= 1:
         grid = 1 << (2 * bits + 2)
         rounded_mass = _chart_family_grid_total((search.knots[i] for i in range(left, right + 1)), search.available, grid)
-        grid_mean = Fraction(rounded_mass, count * grid)
-        near_mean = grid_mean.limit_denominator((1 << bits) - 1)
-        cut = compact_cut(near_mean)
-        if cut is not None:
-            yield cut
+        if rounded_mass is not None:
+            grid_mean = Fraction(rounded_mass, count * grid)
+            near_mean = grid_mean.limit_denominator((1 << bits) - 1)
+            cut = compact_cut(near_mean)
+            if cut is not None:
+                yield cut
 
     # Keep an admissible grid point even when denominator rounding
     # moves it outside the tie.
@@ -1409,12 +1431,16 @@ def _chart_family_candidate_cuts(
         if cut is not None:
             yield cut
 
-    # A single exact mean can still be cheaper to solve than a pair of
-    # wide separating constraints. Its storage budget covers only this cut.
+    # One exact cut can be cheaper than a pair of wide constraints.
+    # If the exact mean was too wide to accumulate, retain the midpoint.
+    if wide_exact is None and exact_mean is None:
+        midpoint_weights = weights_at(midpoint)
+        if not tried.get(midpoint_weights[0], False):
+            wide_exact = midpoint_weights
     if wide_exact is not None:
-        mean, _ = expand(*wide_exact, Fraction(1), _CHART_FAMILY_EXACT_CUT_STORAGE_BITS)
-        if mean is not None:
-            yield mean
+        cut, _ = expand(*wide_exact, Fraction(1), _CHART_FAMILY_EXACT_CUT_STORAGE_BITS)
+        if cut is not None:
+            yield cut
 
 
 def _try_chart_family_certificate(
