@@ -5595,6 +5595,55 @@ rounding as :prf:ref:`prop-finite-design-mixed-cover-rounding`.
    :prf:ref:`cor-finite-design-half-integral-cover-matching-certificate`.
 
 
+.. prf:corollary:: Removing a leaf from a mixed row-demand cover
+   :label: cor-finite-design-chart-demand-leaf-reduction
+
+   Assume unit row prices and nonnegative integer edge
+   demands. If :math:`i` is a leaf of the positive-demand graph
+   with neighbor :math:`j` and demand :math:`d`, delete :math:`i`
+   and replace every other demand :math:`d_{jk}` incident
+   to :math:`j` by :math:`\max(0,d_{jk}-d)`. The original
+   minimum is :math:`d` plus the reduced minimum, for both
+   the integer and the real problem. Restore a solution by
+   adding :math:`d` at :math:`j` and zero at :math:`i`.
+
+   A maximum-weight matching certificate on positive edges
+   of the reduced bipartite double also extends to the
+   original cover. Retain its edges and their original
+   weights. Match an unmatched left copy of :math:`j` to the
+   right copy of :math:`i` and an unmatched right copy of
+   :math:`j` to the left copy of :math:`i`. The new weight
+   is exactly :math:`2d` more than the reduced weight.
+
+.. prf:proof::
+
+   If a feasible vector has :math:`x_j<d`, then
+   :math:`x_i\ge d-x_j`. Replace these two values by
+   :math:`x_j=d` and :math:`x_i=0`. This weakly decreases
+   cost, preserves the leaf edge, and increases the value
+   available on every other incident edge. When
+   :math:`x_j\ge d`, the leaf can be set to zero without
+   increasing cost. These changes preserve integrality.
+   Subtracting the now mandatory :math:`d` at :math:`j`
+   leaves precisely the reduced constraints, which proves
+   the optimum identity.
+
+   In the doubled matching each copy of :math:`j` is either
+   already matched to a positive reduced edge, or is
+   unmatched. In the former case restoring the original
+   weight increases that edge's contribution by :math:`d`.
+   In the latter case the available opposite copy of the
+   deleted leaf contributes the same :math:`d`. The two
+   new leaf edges use distinct copies. Thus the doubled
+   increase is exactly :math:`2d`, matching the restored
+   cover's doubled objective.
+
+Demands that have fallen to zero can be removed before
+finding the next leaf. A recorded sequence of reductions
+can be restored in reverse, including the matching
+certificate when one is needed.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of
