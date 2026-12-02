@@ -4678,10 +4678,11 @@ Subtotals arranged on a tree
 
 
 Linearly interpolating the block risks also gives a convex
-optimization problem once the root subtotal is fixed. If its
-minimum over integer root subtotals and real nonroot subtotals
-is :math:`L`, then :math:`\lceil L\rceil` bounds the integer
-budget from below. For a tree of :math:`K\geq2` blocks, rounding
+optimization problem once the root subtotal is fixed. Keep the
+per-block upper limits derived from the cap. If the minimum over
+integer root subtotals and real nonroot subtotals is :math:`L`, then
+:math:`\lceil L\rceil` is a lower bound for integer designs within
+:math:`C`. For a tree of :math:`K\geq2` blocks, rounding
 up all nonroot subtotals preserves the chart constraints and
 the integer upper limits. It gives a design with at most
 :math:`\lceil L\rceil+K-2` rows. This design certifies feasibility
@@ -4793,7 +4794,8 @@ within :math:`C` whenever that row bound is at most :math:`C`.
 
    For the suffix minima in
    :prf:ref:`prop-finite-design-tree-chart-subtotals`,
-   if both :math:`M_i(t)` and :math:`M_i(t+1)` are finite,
+   for integer :math:`t` such that :math:`M_i(t)` and
+   :math:`M_i(t+1)` are finite,
 
    .. math::
 
