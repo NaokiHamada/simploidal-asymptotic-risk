@@ -6593,7 +6593,7 @@ number of retained vectors can grow with the cell width.
    in descending order of that mean, retaining one
    representative per undominated class.
 
-If the three-chart search finds that a single vertex
+If fixed-count pruning is enabled and the search finds that a single vertex
 dominates the others, the integer optimum takes the largest
 gains at that vertex. This uses just a small precheck before
 the general search.

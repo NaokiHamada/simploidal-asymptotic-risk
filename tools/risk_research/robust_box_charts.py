@@ -1646,11 +1646,13 @@ def minimum_three_chart_rounding_risk(
     allowance: int,
     *,
     work_limit: int = 65_536,
+    prune_vertices: bool = False,
 ) -> tuple[Fraction, tuple[int, ...]]:
     """Return the exact three-chart worst risk and a minimizing set of rows.
 
     Search a finite cell with one optional increase per block. Exhausting
     the conservative work allowance raises ArithmeticError.
+    Opt into fixed-count vertex pruning with prune_vertices.
     """
     def charge(units: int) -> None:
         nonlocal work_limit
@@ -1693,7 +1695,7 @@ def minimum_three_chart_rounding_risk(
 
     selection_work = size * (1 + count.bit_length())
     probe_work = 2 * width * size + width * width.bit_length() + comb(width, 2) * selection_work
-    if width > 1 and probe_work <= min(4_096, work_limit - selection_work):
+    if prune_vertices and width > 1 and probe_work <= min(4_096, work_limit - selection_work):
         charge(probe_work)
         active = _undominated_chart_vertices(base, vertex_gains, count)
         if len(active) < width:
