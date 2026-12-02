@@ -5200,6 +5200,58 @@ The reduction uses equal pair weights and holds on arbitrary
 support graphs.
 
 
+.. prf:corollary:: Exact doubled programs for varying even demands
+   :label: cor-finite-design-varying-even-chart-demands
+
+   Let each edge :math:`ij` require :math:`x_i+x_j\geq2d_{ij}`,
+   with integer :math:`d_{ij}\geq0`. On the bipartite double,
+   use nonnegative variables :math:`y_{i_L},y_{i_R}` and impose
+
+   .. math::
+
+      y_{i_L}+y_{j_R}\geq d_{ij},\qquad
+      y_{j_L}+y_{i_R}\geq d_{ij}.
+
+   The minimum sum of the :math:`y` variables has an integer
+   optimum. Summing the two copies for each block recovers
+   minimum-total integer increments on the original graph.
+
+.. prf:proof::
+
+   Any feasible original vector gives a feasible doubled
+   vector by setting each copy to half its original value.
+   The total is unchanged. The doubled minimum therefore
+   gives a lower bound for the integer budget.
+
+   At an extreme point of the doubled feasible polyhedron,
+   keep the edges whose inequalities are tight. If a component
+   of these edges has no variable equal to zero, add a small
+   common amount to its left variables and subtract the same
+   amount from its right variables. The reverse perturbation
+   also preserves the tight constraints. Both perturbations
+   respect the slack constraints for a small enough amount,
+   so the point cannot be extreme. This includes an isolated
+   variable as a one-vertex component. Every component at
+   an extreme point thus has a zero variable. Propagating along
+   the tight edges gives integers because their right-hand
+   sides are integers.
+
+   The optimum is attained at an extreme point. Indeed, the
+   optimal face is nonempty and bounded by the finite sum of
+   its nonnegative entries, so one of its extreme points is
+   extreme in the feasible polyhedron. At this integer optimum,
+   add the constraints for the two orientations of each edge.
+   Their sum shows that :math:`x_i=y_{i_L}+y_{i_R}` is feasible
+   on the original graph and has the same total, proving
+   equality with the lower bound.
+
+The doubled linear program has twice as many variables and
+twice as many edge constraints. The reciprocal construction in
+:prf:ref:`cor-finite-design-uniform-chart-cover-parity` also
+realizes different even demands by using one sufficiently large
+fitting floor and choosing the risk target of each edge separately.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
