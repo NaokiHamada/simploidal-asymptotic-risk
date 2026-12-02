@@ -496,14 +496,28 @@ def _chart_threshold_probe_work(
     bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
     if bounds is None:
         return 0
-    work = 0
-    for j, (cap, width) in enumerate(zip(capacities, widths, strict=True)):
+    streams: dict[tuple[tuple[tuple[Fraction, int], ...], int, int], int] = {}
+    for j, (costs, local_floors, extra, cap, width) in enumerate(
+        zip(groups, floors, first, capacities, widths, strict=True)
+    ):
         if cap:
-            start, stop = _chart_threshold_range(score, j, width, *bounds)
-            work += len(groups) * (stop - start)
-            if work > _CHART_TRIAL_THRESHOLD_WORK_LIMIT:
-                break
-    return work
+            key = tuple(sorted(zip(costs, local_floors, strict=True))), extra, width
+            streams.setdefault(key, j)
+    max_thresholds = _CHART_TRIAL_THRESHOLD_WORK_LIMIT // len(groups)
+    thresholds: set[Fraction] = set()
+    for (_, _, width), j in streams.items():
+        start, stop = _chart_threshold_range(score, j, width, *bounds)
+        if stop - start > max_thresholds and any(groups[j]):
+            # A positive coefficient gives strictly decreasing scores at
+            # every subtotal, so this stream already exceeds the cutoff.
+            return len(groups) * (max_thresholds + 1)
+        if start < stop and not any(groups[j]):
+            stop = start + 1
+        for extra in range(start, stop):
+            thresholds.add(score(j, extra))
+            if len(thresholds) > max_thresholds:
+                return len(groups) * len(thresholds)
+    return len(groups) * len(thresholds)
 
 
 def _minimum_streamed_chart_thresholds(

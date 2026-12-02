@@ -1020,5 +1020,32 @@ def test_chart_refinement_work_ignores_thresholds_outside_the_exact_hinge_range(
             Fraction(5),
             2000,
         )
-        == 72
+        == 69
     )
+
+
+def test_equal_threshold_streams_do_not_trigger_continuation(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    original = robust_box_charts.floor_chart_weight_trials
+
+    def first_trial_only(*args):
+        yield next(original(*args))
+        raise AssertionError("Repeated exact thresholds should be counted only once.")
+
+    monkeypatch.setattr(
+        robust_box_charts, "floor_chart_weight_trials", first_trial_only
+    )
+    n, copies = 16, 4
+    chart = (Fraction(1), Fraction(1), *(Fraction(i, n**5) for i in range(1, 6)))
+    costs = (chart,) * (3 * copies)
+    floors = tuple((x * n, 1, *([1] * 5)) for x in (4, 5, 1) for _ in range(copies))
+    counts = robust_box_charts.minimum_box_chart_counts(
+        costs,
+        floors,
+        (Fraction(1, 20),) * len(costs),
+        (Fraction(1, 8),) * len(costs),
+        Fraction(1, n),
+        640,
+    )
+    assert counts is not None and sum(map(sum, counts)) == 1057

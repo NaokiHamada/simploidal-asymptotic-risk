@@ -2967,7 +2967,7 @@ is chosen in each component.
    breakpoints at the smallest available chart risks. Its sublevel
    interval can be found in one sorted pass and intersected with
    the chart threshold streams before requesting their scores.
-   If the number of remaining candidate thresholds times the number
+   If the number of distinct remaining thresholds times the number
    of charts exceeds a separate search-work cutoff, continue refining
    the trial weights from the saved bisection interval. This cutoff
    also applies when the local score tables fit in memory.
