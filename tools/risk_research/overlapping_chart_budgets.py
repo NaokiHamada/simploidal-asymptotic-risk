@@ -630,13 +630,13 @@ def _common_chart_family_scale(charts: Sequence[tuple[Fraction, Fraction, Fracti
 
 
 def _chart_family_moment_factors_fit(
-    changes: Sequence[tuple[Fraction, Fraction, Fraction]], mass_bits: int, shared_credit: tuple[int, int]
+    changes: Sequence[tuple[Fraction, Fraction]], mass_bits: int, shared_credit: tuple[int, int]
 ) -> bool:
     # The exact moment denominator divides the product of the capacity
     # and scale grids, even when individual moments cancel some factors.
-    scale_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(scale.denominator.bit_length() for scale, _, _ in changes)
+    scale_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(scale.denominator.bit_length() for scale, _ in changes)
     mass_grid = scale_grid = 1
-    for scale, capacity, _ in changes:
+    for scale, capacity in changes:
         mass_grid = lcm(mass_grid, capacity.denominator)
         scale_grid = lcm(scale_grid, scale.denominator)
         if not _chart_family_denominator_fits(mass_grid, mass_bits, shared_credit) or scale_grid.bit_length() > scale_bits:
@@ -655,13 +655,13 @@ def _chart_zero_capacity_grid(denominators: Sequence[int]) -> int:
 
 
 def _chart_family_capacity_budget(
-    changes: Sequence[tuple[Fraction, Fraction, Fraction]], zero_grid: int
+    changes: Sequence[tuple[Fraction, Fraction]], zero_grid: int
 ) -> tuple[int, tuple[int, int]]:
-    mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(capacity.denominator.bit_length() for _, capacity, _ in changes)
+    mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(capacity.denominator.bit_length() for _, capacity in changes)
     if zero_grid == 1:
         return mass_bits, (1, 0)
     shared = 1
-    for _, capacity, _ in changes:
+    for _, capacity in changes:
         shared = lcm(shared, gcd(zero_grid, capacity.denominator))
     if shared == 1:
         return mass_bits, (1, 0)
@@ -682,89 +682,95 @@ def _chart_family_mass_curve(
     charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool, check_growth: bool, zero_grid: int = 1
 ) -> _ChartMassCurve | None:
     curve = _chart_family_optional_curve(charts, check_start, check_growth, zero_grid)
-    if curve is None and check_growth and _chart_family_fixed_prefixes_fit(charts, check_start):
-        return _chart_family_optional_curve(charts, False, False, 1)
+    if curve is None and check_growth:
+        return _chart_family_fixed_prefix_curve(charts, check_start)
     return curve
 
 
-def _chart_family_fixed_prefixes_fit(
+def _chart_family_fixed_prefix_curve(
     charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool
-) -> bool:
+) -> _ChartMassCurve | None:
     mass = _chart_family_starting_sum((lo for _, lo, _ in charts if lo), check_start)
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
     if mass is None or moment is None:
-        return False
-    changes = [(capacity, scale * capacity) for scale, _, capacity in sorted(charts, reverse=True) if capacity]
-    if len(changes) <= _CHART_FAMILY_UNGUARDED_CHARTS:
-        return True
-    mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
-        mass.denominator.bit_length(), max(capacity.denominator.bit_length() for capacity, _ in changes)
-    )
-    moment_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
-        moment.denominator.bit_length(), max(gain.denominator.bit_length() for _, gain in changes)
-    )
-    for capacity, gain in changes:
+        return None
+    changes = [(scale, capacity, scale * capacity) for scale, _, capacity in sorted(charts, reverse=True) if capacity]
+    check_prefixes = len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS
+    if check_prefixes:
+        mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
+            mass.denominator.bit_length(), max(capacity.denominator.bit_length() for _, capacity, _ in changes)
+        )
+        moment_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
+            moment.denominator.bit_length(), max(gain.denominator.bit_length() for _, _, gain in changes)
+        )
+    fixed_mass = mass
+    masses, moments, slopes = [Fraction(0)], [moment], []
+    for scale, capacity, gain in changes:
         mass += capacity
         moment += gain
-        if mass.denominator.bit_length() > mass_bits or moment.denominator.bit_length() > moment_bits:
-            return False
-    return True
+        if check_prefixes and (mass.denominator.bit_length() > mass_bits or moment.denominator.bit_length() > moment_bits):
+            return None
+        masses.append(mass - fixed_mass)
+        moments.append(moment)
+        slopes.append(scale)
+    return masses, moments, slopes
 
 
 def _chart_family_optional_curve(
     charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool, check_growth: bool, zero_grid: int
 ) -> _ChartMassCurve | None:
+    changes = [(scale, capacity) for scale, _, capacity in sorted(charts, reverse=True) if capacity]
+    budget = _chart_family_capacity_budget(changes, zero_grid) if check_growth and len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS else None
+    masses = [Fraction(0)]
+    for _, capacity in changes:
+        mass = masses[-1] + capacity
+        if budget is not None and not _chart_family_denominator_fits(mass.denominator, *budget):
+            return None
+        masses.append(mass)
+    slopes = [scale for scale, _ in changes]
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
     if moment is not None:
-        raw = _chart_family_curve(charts, moment, check_growth, zero_grid)
+        raw = _chart_family_curve_moments(changes, moment, budget)
         if raw is not None:
-            return raw
+            return masses, raw, slopes
     # A tiny common scale can make ordinary coefficients much larger.
     # Keep the input units whenever the guarded curve already fits.
     unit = _common_chart_family_scale(charts)
     if unit == 1:
         return None
-    scaled = [(scale / unit, lo, capacity) for scale, lo, capacity in charts]
     if moment is None:
-        moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in scaled if lo), check_start)
+        moment = _chart_family_starting_sum((scale / unit * lo for scale, lo, _ in charts if lo), check_start)
     else:
         moment /= unit
     if moment is None:
         return None
-    curve = _chart_family_curve(scaled, moment, check_growth, zero_grid)
-    if curve is None:
+    scaled = [(scale / unit, capacity) for scale, capacity in changes]
+    moments = _chart_family_curve_moments(scaled, moment, budget)
+    if moments is None:
         return None
-    masses, moments, slopes = curve
-    return masses, [unit * value for value in moments], [unit * scale for scale in slopes]
+    return masses, [unit * value for value in moments], slopes
 
 
-def _chart_family_curve(
-    charts: Sequence[tuple[Fraction, Fraction, Fraction]], moment: Fraction, check_growth: bool, zero_grid: int
-) -> _ChartMassCurve | None:
-    changes = [(scale, capacity, scale * capacity) for scale, _, capacity in sorted(charts, reverse=True) if capacity]
-    check_prefixes = check_growth and len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS
-    if check_prefixes:
-        mass_bits, shared_credit = _chart_family_capacity_budget(changes, zero_grid)
+def _chart_family_curve_moments(
+    changes: Sequence[tuple[Fraction, Fraction]], moment: Fraction, budget: tuple[int, tuple[int, int]] | None
+) -> list[Fraction] | None:
+    gains = [scale * capacity for scale, capacity in changes]
+    if budget is not None:
+        mass_bits, shared_credit = budget
         moment_bits = max(
             mass_bits,
-            _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for _, _, gain in changes),
+            _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains),
         )
-    masses, moments, slopes = [Fraction(0)], [moment], []
-    added_mass = added_moment = Fraction(0)
-    check_moments = check_prefixes
-    for scale, capacity, gain in changes:
-        added_mass += capacity
+    moments = [moment]
+    added_moment = Fraction(0)
+    for gain in gains:
         added_moment += gain
-        if check_prefixes and not _chart_family_denominator_fits(added_mass.denominator, mass_bits, shared_credit):
-            return None
-        if check_moments and not _chart_family_denominator_fits(added_moment.denominator, moment_bits, shared_credit):
+        if budget is not None and not _chart_family_denominator_fits(added_moment.denominator, moment_bits, shared_credit):
             if not _chart_family_moment_factors_fit(changes, mass_bits, shared_credit):
                 return None
-            check_moments = False
-        masses.append(added_mass)
+            budget = None
         moments.append(moment + added_moment)
-        slopes.append(scale)
-    return masses, moments, slopes
+    return moments
 
 
 def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:

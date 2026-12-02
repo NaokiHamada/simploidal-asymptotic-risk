@@ -2433,3 +2433,16 @@ def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypat
     masses, moments, _ = curve
     assert masses[-1] == Fraction(1, 2)
     assert moments[-1] == capacity * sum(scales)
+
+
+def test_chart_family_mass_curve_checks_capacities_before_rescaling_costs(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("Rescaling costs cannot help the capacity grid.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_common_chart_family_scale", unexpected)
+    zero = Fraction(0)
+    charts = [(Fraction(4), zero, Fraction(1, 2**300)), (Fraction(1, 2**100_000), zero, zero)]
+    charts.extend([(Fraction(2), zero, Fraction(1, 3**190))] * 32)
+    assert overlapping_chart_budgets._chart_family_mass_curve(charts, True, True) is None
