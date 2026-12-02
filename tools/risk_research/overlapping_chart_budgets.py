@@ -692,7 +692,7 @@ def _two_chart_family_frontier(
     for row, chart in zip(rows, charts, strict=True):
         scale, _, _ = chart
         if not scale:
-            zero.append(chart)
+            zero.append(chart[1])
             continue
         direction = tuple(c / scale for c in row)
         families.setdefault(direction, []).append(chart)
@@ -701,23 +701,24 @@ def _two_chart_family_frontier(
     if len(families) != 2:
         return None
     ((first, a), (second, b)) = families.items()
-    a.extend(zero)
     check_start = len(rows) > _CHART_FAMILY_UNGUARDED_CHARTS
     curve_a = _chart_family_mass_curve(a, check_start)
     if curve_a is None:
         return None
     curve_b = _chart_family_mass_curve(b, check_start)
-    if curve_b is None:
+    fixed_zero = _chart_family_starting_sum(zero, check_start)
+    if curve_b is None or fixed_zero is None:
         return None
-    low = max(curve_a[0][0], 1 - curve_b[0][-1])
-    high = min(curve_a[0][-1], 1 - curve_b[0][0])
+    available = min(1 - fixed_zero, curve_a[0][-1] + curve_b[0][-1])
+    low = max(curve_a[0][0], available - curve_b[0][-1])
+    high = min(curve_a[0][-1], available - curve_b[0][0])
     knots = sorted(
         {low, high}
         | {x for x in curve_a[0] if low < x < high}
-        | {1 - x for x in curve_b[0] if low < 1 - x < high}
+        | {available - x for x in curve_b[0] if low < available - x < high}
     )
     weights = [
-        (_chart_family_moment(curve_a, x), _chart_family_moment(curve_b, 1 - x))
+        (_chart_family_moment(curve_a, x), _chart_family_moment(curve_b, available - x))
         for x in knots
     ]
     return tuple(

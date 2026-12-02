@@ -2265,3 +2265,23 @@ def test_chart_family_frontier_declines_growth_in_a_weighted_prefix():
     lower = [zero] * len(rows)
     upper = [Fraction(1, 2), *[Fraction(1, 3**1893)] * 32, one]
     assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is None
+
+
+def test_chart_family_frontier_keeps_fixed_zero_mass_outside_both_families():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second = (3, 18, 4, 1), (1, 4, 18, 3)
+    rows = [tuple(Fraction(scale * cost) for cost in direction) for direction in (first, second) for scale in (25, 22)]
+    rows.extend(tuple(Fraction(scale * cost) for cost in first) for scale in range(26, 56))
+    rows.append((Fraction(0),) * 4)
+    fixed = [Fraction(1, 2**300)] * 30 + [Fraction(1, 3**190)]
+    lower = [Fraction(0)] * 4 + fixed
+    upper = [Fraction(7, 10), Fraction(1, 2)] * 2 + fixed
+    frontier = overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    other = overlapping_chart_budgets._two_chart_family_frontier(rows[::-1], lower[::-1], upper[::-1])
+    assert frontier is not None and other is not None
+    assert set(frontier) == set(other)
+    n = 10**12
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(17_950, 1219 * n), 160 * n
+    ) == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
