@@ -2448,19 +2448,24 @@ def test_chart_family_candidate_cuts_keep_both_midpoint_and_simplest_mass():
         directions, linear, linear, Fraction(1), [knot(Fraction(1, 3), False), knot(Fraction(7, 12), True)]
     )
     cuts = tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1, 1], 10))
-    assert cuts[:2] == ((Fraction(3, 8), Fraction(5, 8)), (Fraction(1, 3), Fraction(2, 3)))
-    assert all(Fraction(1, 3) <= a <= Fraction(5, 12) and a + b == 1 for a, b in cuts)
+    profiles = tuple(cut.profile for cut in cuts)
+    assert profiles[:2] == ((Fraction(3, 8), Fraction(5, 8)), (Fraction(1, 3), Fraction(2, 3)))
+    assert all(cut.unit == 1 for cut in cuts)
+    assert all(Fraction(1, 3) <= a <= Fraction(5, 12) and a + b == 1 for a, b in profiles)
 
 
 def test_chart_family_candidate_cut_bounds_hold_even_for_small_denominator_masses(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
-    baseline = Fraction(1, 2**4096)
-    curve = ([Fraction(0), Fraction(1)], [baseline, baseline + 1], [Fraction(1)])
+    first, second = [Fraction(1, denominator) for denominator in (2**4096, 3**2600)]
+    capacities = [Fraction(0), Fraction(1)]
+    slopes = [Fraction(1)]
+    curve_a = (capacities, [first, first + 1], slopes)
+    curve_b = (capacities, [second, second + 1], slopes)
     directions = ((Fraction(1), Fraction(0)), (Fraction(0), Fraction(1)))
     knot = overlapping_chart_budgets._ChartFamilyKnot
     search = overlapping_chart_budgets._ChartFamilyCurves(
-        directions, curve, curve, Fraction(1), [knot(Fraction(1, 3), False), knot(Fraction(1, 3), True)]
+        directions, curve_a, curve_b, Fraction(1), [knot(Fraction(1, 3), False), knot(Fraction(1, 3), True)]
     )
     monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_COMPACT_WORK_LIMIT", 64)
     assert tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1, 1], 10)) == ()
@@ -2480,7 +2485,8 @@ def test_chart_family_cut_measures_the_reduced_coefficients_after_cancellation(m
         overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
     search = oversized.value.search
     assert search is not None
-    assert tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1] * 5, 1000)) == ((1, 4, 4, 4, 1),)
+    cuts = tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1] * 5, 1000))
+    assert cuts == (((1, 4, 4, 4, 1), Fraction(1)),)
 
 
 def test_chart_family_uses_a_simple_rational_mass_on_a_narrow_maximizing_interval(monkeypatch):
@@ -2609,7 +2615,8 @@ def test_chart_family_mean_precision_tracks_a_narrow_tie_and_large_budget(monkey
         search = oversized.value.search
         assert search is not None
         cuts = tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1] * 4, 6 * n))
-        cut = cuts[-1]
+        cut, unit = cuts[-1]
+        assert unit == 1
         assert 12_000 < max(value.denominator.bit_length() for value in cut) < 25_000
         assert sum(value / count for value, count in zip(cut, expected, strict=True)) == target
         # Decreasing marginal gains certify optimality at this total.
@@ -2674,6 +2681,7 @@ def test_chart_family_retains_an_admissible_grid_mean_on_an_off_center_tie(monke
     counts = (n, 2 * n, 2 * n, n)
     target = (Fraction(7, 16) + shift) * 24 / n
     grid_cut, midpoint_cut = overlapping_chart_budgets._chart_family_candidate_cuts(search, [1] * 4, 6 * n)
+    assert grid_cut.unit == midpoint_cut.unit == 1
 
     def optimal_for_cut(cut):
         assert sum(value / count for value, count in zip(cut, counts, strict=True)) == target
@@ -2681,8 +2689,8 @@ def test_chart_family_retains_an_admissible_grid_mean_on_an_off_center_tie(monke
         added = max(value / (count * (count + 1)) for value, count in zip(cut, counts, strict=True))
         return added <= removed
 
-    assert optimal_for_cut(grid_cut)
-    assert not optimal_for_cut(midpoint_cut)
+    assert optimal_for_cut(grid_cut.profile)
+    assert not optimal_for_cut(midpoint_cut.profile)
     assert overlapping_chart_budgets._meets_chart_box(rows, counts, lower, upper, target)
 
 
@@ -2713,6 +2721,35 @@ def test_chart_family_search_removes_a_wide_common_coefficient_unit(monkeypatch)
         2 * n, 5 * n, 5 * n, 2 * n
     )
     assert len(widths) == 2 and max(widths) < 128
+
+
+def test_chart_family_normalizes_a_wide_cut_even_when_the_box_has_no_common_denominator(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    t = Fraction(1, 2**132_000)
+    direction = (Fraction(3), 15 + 25 * t, Fraction(10), 1 + 4 * t)
+    rows = [tuple(Fraction(100 - i, 100) * cost for cost in family)
+            for family in (direction, direction[::-1]) for i in range(20)]
+    rows.append((Fraction(0),) * 4)
+    center = Fraction(32_768, 65_537)
+    lower = [Fraction(0)] * 40 + [1 - 2 * center]
+    upper = ([center + Fraction(1, 10**11)] + [Fraction(1, 10**12)] * 19) * 2 + [lower[-1]]
+
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    cuts = []
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        cuts.append(profiles[0])
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 10**12
+    assert minimum_chart_box_profile_counts(rows, [1] * 4, lower, upper, 14 * center * (1 + t) / n, 14 * n - 4) == (
+        2 * n, 5 * n, 5 * n, 2 * n
+    )
+    assert len(cuts) == 2
+    assert cuts[1] == (1, Fraction(25, 4), Fraction(25, 4), 1)
 
 
 def test_chart_family_frontier_can_pool_zero_floors_with_either_positive_family():

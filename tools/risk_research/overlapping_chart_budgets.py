@@ -1183,9 +1183,14 @@ def _simplest_chart_family_mass(lower: Fraction, upper: Fraction, limit: int) ->
             return None
 
 
+class _ChartFamilyCut(NamedTuple):
+    profile: tuple[Fraction, ...]
+    unit: Fraction
+
+
 def _chart_family_candidate_cuts(
     search: _ChartFamilyCurves, floors: Sequence[int], maximum_rows: int
-) -> Iterator[tuple[Fraction, ...]]:
+) -> Iterator[_ChartFamilyCut]:
     first, second = search.directions
     first_risk, second_risk = _chart_risks(search.directions, floors)
 
@@ -1213,14 +1218,23 @@ def _chart_family_candidate_cuts(
     high = search.knots[right].first_mass(search.available)
     tried = set()
 
-    def form_cut(weight: Fraction, other: Fraction) -> tuple[Fraction, ...] | None:
-        if weight in tried:
-            return None
-        tried.add(weight)
+    def expand(weight: Fraction, other: Fraction, unit: Fraction) -> tuple[_ChartFamilyCut | None, Fraction]:
         remaining = 64 * _CHART_FAMILY_COMPACT_WORK_LIMIT
+        if unit != 1:
+            unit_bits = unit.numerator.bit_length() + unit.denominator.bit_length()
+            remaining -= unit_bits
+            operand_bits = max(
+                weight.numerator.bit_length(), weight.denominator.bit_length(),
+                other.numerator.bit_length(), other.denominator.bit_length(),
+            )
+            if remaining <= 0 or unit_bits + operand_bits > _CHART_FAMILY_COMPACT_ARITHMETIC_BITS:
+                return None, Fraction(0)
+            weight /= unit
+            other /= unit
         arithmetic = _CHART_FAMILY_COMPACT_ARITHMETIC_BITS
         first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
         other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
+        first_nonzero = Fraction(0)
         cut = []
         for ca, cb in zip(first, second, strict=True):
             if ca and weight:
@@ -1228,17 +1242,28 @@ def _chart_family_candidate_cuts(
             if cb and other:
                 arithmetic -= other_bits + max(cb.numerator.bit_length(), cb.denominator.bit_length())
             if arithmetic < 0:
-                return None
-            # Bound retained storage after reduction so cancellation of
-            # wide products can produce a small exact coefficient.
+                return None, first_nonzero
             value = weight * ca + other * cb
+            if not first_nonzero:
+                first_nonzero = value
             remaining -= value.numerator.bit_length() + value.denominator.bit_length()
             if remaining < 0:
-                return None
+                return None, first_nonzero
             cut.append(value)
-        return tuple(cut)
+        return _ChartFamilyCut(tuple(cut), unit), first_nonzero
 
-    def compact_cut(mass: Fraction) -> tuple[Fraction, ...] | None:
+    def form_cut(weight: Fraction, other: Fraction) -> _ChartFamilyCut | None:
+        if weight in tried:
+            return None
+        tried.add(weight)
+        cut, unit = expand(weight, other, Fraction(1))
+        if cut is None and unit and unit != 1:
+            # Store a common risk scale once when the reduced ratios
+            # fit the budget. The caller scales the cut target as well.
+            cut, _ = expand(weight, other, unit)
+        return cut
+
+    def compact_cut(mass: Fraction) -> _ChartFamilyCut | None:
         if not low <= mass <= high:
             return None
         weight = _chart_family_moment(search.first, mass)
@@ -1249,10 +1274,9 @@ def _chart_family_candidate_cuts(
     simple = _simplest_chart_family_mass(low, high, limit)
     midpoint = (low + high) / 2
     if simple is not None:
-        for mass in (midpoint.limit_denominator(limit), simple):
-            cut = compact_cut(mass)
-            if cut is not None:
-                yield cut
+        cut = compact_cut(midpoint.limit_denominator(limit))
+        if cut is not None:
+            yield cut
 
     # On the maximizing interval, one scalar determines the other.
     # Each positive family has positive slopes, so distinct knots in
@@ -1275,6 +1299,11 @@ def _chart_family_candidate_cuts(
             cut = form_cut(average, other)
             if cut is not None:
                 yield cut
+
+    if simple is not None:
+        cut = compact_cut(simple)
+        if cut is not None:
+            yield cut
 
     # Use more precision for narrower ties and larger row counts, while
     # allowing a word-squared charge per knot on the fixed grid.
@@ -1535,10 +1564,10 @@ def _minimum_separated_chart_counts(
                         except _ChartFamilyExpansionLimit as error:
                             search = error.search
                     if search is not None:
-                        for cut in _chart_family_candidate_cuts(search, floors, sum(floors) + allowance):
-                            if cut == violated:
+                        for cut, scale in _chart_family_candidate_cuts(search, floors, sum(floors) + allowance):
+                            if scale == 1 and cut == violated:
                                 continue
-                            refined = _minimum_separated_profile_counts((cut,), floors, target, allowance)
+                            refined = _minimum_separated_profile_counts((cut,), floors, target / scale, allowance)
                             if refined is None or _meets_chart_box(rows, refined, lower, frontier_upper, target):
                                 return refined
                         del search

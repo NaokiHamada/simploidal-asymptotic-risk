@@ -4148,6 +4148,10 @@ the assumptions of any one solver.
    budget bounds the products considered for each cut. The storage budget
    applies to the reduced coefficients, so it retains exact cancellations
    and excludes coefficients that retain wide denominator factors.
+   If a cut would exceed that budget, dividing its coefficients and
+   target by the first nonzero cut coefficient can yield an equivalent
+   inequality with small coefficient ratios. The scale is stored once
+   and the final allocation is still verified against the original box.
    If a wide integer divides every nonzero coefficient denominator,
    the solver multiplies the coefficients and target by that integer
    before separating the box. This preserves every feasible allocation
