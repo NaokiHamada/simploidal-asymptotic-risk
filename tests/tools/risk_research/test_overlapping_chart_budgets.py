@@ -1818,6 +1818,63 @@ def test_sparse_dominance_keeps_the_original_candidate_order():
     assert minimum_chart_box_profile_counts(*args, 25_327) is None
 
 
+def test_uniform_two_face_capacities_use_integer_prefix_counts(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("The equal capacities allow an integer prefix calculation.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_indexed_dominance_upper", unexpected)
+    size = 3000
+    rows = [(Fraction(9), Fraction(5)), (Fraction(8), Fraction(7)), (Fraction(6), Fraction(8))]
+    rows.extend((Fraction(i, size + 1), Fraction(1)) for i in range(1, size + 1))
+    profiles = [tuple(enumerate(row)) for row in rows]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(3, 4)] * len(rows)
+    caps = overlapping_chart_budgets._dominance_restricted_chart_upper(profiles, lower, upper)
+    assert caps == (Fraction(3, 4),) * 3 + (Fraction(0),) * size
+
+
+def test_two_face_prefix_scales_variable_capacities_on_one_grid(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("The probability grid gives integer prefix updates.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_indexed_dominance_upper", unexpected)
+    size = 3200
+    rows = [(Fraction(9), Fraction(5)), (Fraction(8), Fraction(7)), (Fraction(6), Fraction(8))]
+    rows.extend((Fraction(i, size + 1), Fraction(1)) for i in range(1, size + 1))
+    profiles = [tuple(enumerate(row)) for row in rows]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(1, 4), Fraction(1, 6), Fraction(2, 3)]
+    upper.extend(Fraction(1, k) for k in (4, 6) * (size // 2))
+    caps = overlapping_chart_budgets._dominance_restricted_chart_upper(profiles, lower, upper)
+    assert caps == tuple(upper[:3]) + (Fraction(0),) * size
+
+
+@pytest.mark.parametrize("divisors", [(2**64, 3), (2**40, 3**26)])
+def test_two_face_prefix_retains_fractional_updates_for_a_large_grid(divisors):
+    from tools.risk_research import overlapping_chart_budgets
+
+    capacities = [Fraction(1, d) for d in divisors]
+    scale, increments = overlapping_chart_budgets._dominance_capacity_units(capacities, range(2))
+    assert scale == 1
+    assert increments is capacities
+
+
+def test_equal_totals_skip_two_face_prefix_before_capacity_scaling(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("Equal totals rule out dominance among distinct profiles.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_dominance_capacity_units", unexpected)
+    profiles = [tuple(enumerate(map(Fraction, row))) for row in ((2, 3), (3, 2), (1, 4))]
+    lower, upper = [Fraction(0)] * 3, [Fraction(3, 4)] * 3
+    assert overlapping_chart_budgets._dominance_restricted_chart_upper(profiles, lower, upper) == tuple(upper)
+
+
 def test_chart_dominance_preserves_two_face_profiles_with_opposite_orders():
     from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
 

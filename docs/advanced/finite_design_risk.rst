@@ -4039,7 +4039,13 @@ the assumptions of any one solver.
    by whether the second coefficient is at least the current one.
    A Fenwick tree over the sorted second coefficients maintains
    sums of original optional capacities and evaluates this query
-   in logarithmic time per chart.
+   in logarithmic time per chart. When optional capacities are all
+   equal, the tree can store integer counts instead of rational
+   capacities. Multiplying a query by the common capacity recovers
+   the exact mass. The same idea uses integer increments
+   :math:`D d_j` when all capacities lie on a grid with denominator
+   :math:`D`. Dividing a prefix sum by :math:`D` then gives the
+   exact optional mass.
 
    Suppose the nonzero profiles lie on two proportional families,
    with coefficients :math:`c_j=a_jv_g` for a direction :math:`v_g`
