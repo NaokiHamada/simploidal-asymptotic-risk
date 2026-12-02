@@ -809,21 +809,37 @@ def _chart_family_curve_moments(
     fixed_bits = None
     if budget is not None:
         mass_bits, shared_credit = budget
-        gain_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains)
-        moment_bits = gain_bits
-        fixed_bits = max(moment.denominator.bit_length() + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS, gain_bits)
+        moment_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains)
+        fixed_bits = max(moment.denominator.bit_length() + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS, moment_bits)
+        if moment.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS and _chart_family_gain_grid_fits(
+            gains, moment_bits, shared_credit
+        ):
+            combined = [moment]
+            for gain in gains:
+                moment += gain
+                if moment.denominator.bit_length() > fixed_bits:
+                    return None
+                combined.append(moment)
+            return combined
+    else:
+        combined = [moment]
+        for gain in gains:
+            moment += gain
+            combined.append(moment)
+        return combined
     moments = [Fraction(0)]
     added_moment = Fraction(0)
+    widened = False
     for gain in gains:
         added_moment += gain
-        if budget is not None and not _chart_family_denominator_fits(added_moment.denominator, moment_bits, shared_credit):
+        if widened or not _chart_family_denominator_fits(added_moment.denominator, moment_bits, shared_credit):
             # A widened grid would retain the larger denominator across
             # the curve. Give the single-cut certificate a chance first.
             if len(changes) * added_moment.denominator.bit_length() > 1 << 20:
                 raise _ChartFamilyArithmeticLimit("the widened chart-moment grid exceeds the probe budget")
-            if not _chart_family_moment_factors_fit(changes, mass_bits, shared_credit):
+            if not widened and not _chart_family_moment_factors_fit(changes, mass_bits, shared_credit):
                 return None
-            budget = None
+            widened = True
         moments.append(added_moment)
     # Apply the fixed baseline only after validating the optional grid.
     if not moment:
@@ -835,6 +851,17 @@ def _chart_family_curve_moments(
             return None
         combined.append(current)
     return combined
+
+
+def _chart_family_gain_grid_fits(gains: Sequence[Fraction], bits: int, shared_credit: tuple[int, int]) -> bool:
+    # Every optional prefix denominator divides this grid. Validate
+    # it before accumulating combined moments through cancellation.
+    grid = 1
+    for gain in gains:
+        grid = lcm(grid, gain.denominator)
+        if not _chart_family_denominator_fits(grid, bits, shared_credit):
+            return False
+    return True
 
 
 def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:

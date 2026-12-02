@@ -4100,7 +4100,11 @@ the assumptions of any one solver.
    in absolute coordinates and remove its lower mass from the
    reserved sum. The two curves can choose coordinates independently.
    The optional curves accumulate only capacities and their
-   weighted gains. Fixed lower masses can
+   weighted gains. If the least common multiple of the individual
+   gain denominators fits the arithmetic budget, every optional
+   prefix denominator divides it. The solver can then add gains
+   directly to the fixed moment and retain early cancellations.
+   Fixed lower masses can
    be combined across zero-risk and either positive family to
    preserve arithmetic cancellations in either chart order.
    A common positive scale can be factored out of a family's

@@ -2481,6 +2481,36 @@ def test_chart_family_tries_a_single_cut_before_materializing_a_large_widened_gr
     ) == (1, 2)
 
 
+def test_chart_family_keeps_metering_after_the_first_grid_widening():
+    from tools.risk_research import overlapping_chart_budgets
+
+    size = 512
+    scales = [Fraction(4), 3 + Fraction(1, 3**180), 2 + Fraction(1, 3**940)]
+    scales.extend(1 + Fraction(i, 1024) for i in range(1, size - 2))
+    capacities = [Fraction(1, 2**1500), *[Fraction(1, 1024)] * (size - 1)]
+    changes = list(zip(scales, capacities, strict=True))
+    budget = overlapping_chart_budgets._chart_family_capacity_budget(changes, 1)
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
+        overlapping_chart_budgets._chart_family_curve_moments(changes, Fraction(0), budget)
+
+
+def test_chart_family_moments_accumulate_compact_prefixes_from_the_fixed_baseline():
+    from tools.risk_research import overlapping_chart_budgets
+
+    class FixedBaseline(Fraction):
+        def __add__(self, other):
+            assert other == first_gain
+            return super().__add__(other)
+
+    tiny = Fraction(1, 2**10_000)
+    first_gain = (2 + tiny) / 4
+    baseline = FixedBaseline((2 - tiny) / 4)
+    changes = [(2 + tiny, Fraction(1, 4))] + [(Fraction(1), Fraction(1, 1024))] * 40
+    budget = overlapping_chart_budgets._chart_family_capacity_budget(changes, 1)
+    moments = overlapping_chart_budgets._chart_family_curve_moments(changes, baseline, budget)
+    assert moments == [baseline, *(1 + Fraction(i, 1024) for i in range(41))]
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
