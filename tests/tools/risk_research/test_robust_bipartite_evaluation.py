@@ -195,3 +195,25 @@ def test_cactus_cover_optimum_is_independent_of_the_attachment_order():
         counts = minimum_cactus_cover_from_blocks(7, demands, blocks)
         assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
         assert sum(counts) == optimum
+
+
+def test_theta_row_cover_accounts_for_both_common_endpoint_counts():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_theta_row_cover
+
+    assert minimum_theta_row_cover(((1, 1),) * 3) == (1, 1, ((0,),) * 3)
+    demand = 10**70
+    assert minimum_theta_row_cover(((demand, demand),) * 3) == (demand, demand, ((0,),) * 3)
+    left, right, interiors = minimum_theta_row_cover(((5,), (2, 2), (1, 3, 4)))
+    assert left + right >= 5
+    assert interiors[0] == ()
+    assert left + right + sum(map(sum, interiors)) == 8
+
+
+def test_theta_row_cover_checks_integers_beside_a_half_integral_envelope_crossing():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_theta_row_cover
+
+    scale = 10**180
+    paths = ((2 * scale + 1,), (2 * scale, 2 * scale))
+    left, right, interiors = minimum_theta_row_cover(paths, work_limit=300)
+    assert (left, right, interiors) == (scale, scale + 1, ((), (scale,)))
+    assert left + right + sum(map(sum, interiors)) == 3 * scale + 1
