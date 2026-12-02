@@ -1456,25 +1456,29 @@ def minimum_two_chart_rounding_risk(
         if work_limit < 0:
             raise ArithmeticError("the exact two-chart endpoint search exceeds its work limit")
 
-    charge(4 * size + allowance + 1)
+    omitted = 2 * allowance > size
+    search_size = size - allowance if omitted else allowance
+    charge(4 * size + search_size + 1)
     first, second = (tuple(map(_rational, row)) for row in gains)
     b0, b1 = map(_rational, baseline_scores)
     if b0 < sum(first) or b1 < sum(second) or any(gain < 0 for row in (first, second) for gain in row):
         raise ValueError("chart risks and gains must remain nonnegative")
-    if allowance == size:
+    if omitted:
         b0, b1 = b0 - sum(first), b1 - sum(second)
     base_low, base_high = (b1 + weight * (b0 - b1) for weight in (lower, upper))
     if allowance in (0, size):
         return max(base_low, base_high), tuple(range(allowance))
     fronts: list[list[tuple[Fraction, Fraction, int]]] = [
-        [(Fraction(0), Fraction(0), 0)], *([] for _ in range(allowance))
+        [(Fraction(0), Fraction(0), 0)], *([] for _ in range(search_size))
     ]
     mask_cost = 1 + (size + 31) // 32
     for i, (g0, g1) in enumerate(zip(first, second, strict=True)):
         low_gain = g1 + lower * (g0 - g1)
         high_gain = g1 + upper * (g0 - g1)
+        if omitted:
+            low_gain, high_gain = -low_gain, -high_gain
         bit = 1 << i
-        for count in range(min(i + 1, allowance), 0, -1):
+        for count in range(min(i + 1, search_size), 0, -1):
             existing, previous = fronts[count], fronts[count - 1]
             charge(mask_cost * (len(existing) + len(previous)))
             added = ((low + low_gain, high + high_gain, mask | bit) for low, high, mask in previous)
@@ -1484,11 +1488,12 @@ def minimum_two_chart_rounding_risk(
                     retained.append((low, high, mask))
             fronts[count] = retained
 
-    charge(len(fronts[allowance]))
+    charge(len(fronts[search_size]))
 
     def risk(pair: tuple[Fraction, Fraction, int]) -> Fraction:
         low, high, _ = pair
         return max(base_low - low, base_high - high)
 
-    best = min(fronts[allowance], key=risk)
-    return risk(best), tuple(i for i in range(size) if (best[2] >> i) & 1)
+    best = min(fronts[search_size], key=risk)
+    chosen = tuple(i for i in range(size) if bool((best[2] >> i) & 1) != omitted)
+    return risk(best), chosen

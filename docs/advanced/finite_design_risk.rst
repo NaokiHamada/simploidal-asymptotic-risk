@@ -5993,9 +5993,13 @@ To add a block, merge the old list and the translated list
 of the previous size, preferring the larger second gain
 at a tie in the first. Keep a pair only if its second gain
 exceeds the best already seen. This scans each pair of
-lists once. The number of retained pairs can still grow
-with the instance, so the reference search has an explicit
-work allowance.
+lists once. If the allowance selects more than half the
+blocks, start from the all-increased risks and enumerate the
+smaller set of omissions. In that form, an omission adds
+risk at both endpoints, so retain the smallest pairs under
+the same componentwise comparison. The number of retained
+pairs can still grow with the instance, so the reference
+search has an explicit work allowance.
 
 
 Identifying an optional common block from chart supports

@@ -1280,3 +1280,13 @@ def test_two_chart_endpoint_search_finds_an_integer_minimum_above_its_relaxation
     assert solve(scores, gains, (Fraction(1, 4), Fraction(3, 4)), 1) == (Fraction(3, 4), (0,))
     with pytest.raises(ArithmeticError, match="endpoint search exceeds"):
         solve(scores, gains, (0, 1), 1, work_limit=12)
+
+
+def test_two_chart_endpoint_search_enumerates_fewer_omissions():
+    from tools.risk_research.robust_box_charts import minimum_two_chart_rounding_risk
+
+    first = [2**i for i in range(18)]
+    second = [2**18 - value for value in first]
+    risk, chosen = minimum_two_chart_rounding_risk((524_285, 4_456_451), (first, second), (0, 1), 17, work_limit=500)
+    assert risk == 262_144
+    assert chosen == (0, *range(2, 18))
