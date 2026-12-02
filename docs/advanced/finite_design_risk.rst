@@ -5035,6 +5035,17 @@ vertices on the source side. Each edge is covered because an
 uncovered edge crosses a prohibitive arc. A cover defines a cut
 with the same weight. The usual final total-cap test then applies.
 
+On a bipartite graph with different thresholds at the same block,
+retain the floor and every incident chart's first feasible
+subtotal for that block. Rounding down to the preceding retained
+subtotal preserves every alternative. Each chart contributes a
+single implication from the right subtotal being below its
+required threshold to the left subtotal reaching its required
+threshold. Threshold chains and adjacent count increments give
+the same minimum-cut objective as the general block cut.
+The reference solver uses this specialization when both
+alternatives on each binding chart fit their individual block caps.
+
 For example, with unit floors the constraint
 :math:`3/s+1/t\leq13/4` holds exactly when :math:`s\geq2`
 or :math:`t\geq4`. The two costs above the floors are one
