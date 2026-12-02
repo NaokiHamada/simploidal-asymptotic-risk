@@ -1,6 +1,6 @@
 """Bounded exact vertex covers for robust edge-profile budgets."""
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from fractions import Fraction
 from math import ceil, floor
 
@@ -208,3 +208,46 @@ def minimum_chart_cell_rounding(
     remaining = [(i, j) for i, j in edges if i not in forced and j not in forced]
     forced.update(_minimum_rounding_cover(remaining))
     return tuple(hi if i in forced else lo for i, (lo, hi) in enumerate(zip(lower, upper, strict=True)))
+
+
+
+def rounding_single_hit_set(
+    size: int, feasible: Callable[[frozenset[int]], bool]
+) -> tuple[tuple[int, ...] | None, tuple[int, ...] | None]:
+    """Return an exact nontrivial hit set or a minimal feasible exception.
+
+    The evaluator must be monotone and the empty and full subsets must
+    respectively be infeasible and feasible. The second item, when
+    present, is a feasible set disjoint from every eligible singleton.
+    """
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of rounding choices must be a positive integer")
+    all_choices = frozenset(range(size))
+    if feasible(frozenset()) or not feasible(all_choices):
+        raise ValueError("require an infeasible empty set and a feasible full set")
+    eligible = frozenset(i for i in range(size) if feasible(frozenset((i,))))
+    witness = all_choices - eligible
+    if not feasible(witness):
+        return tuple(sorted(eligible)), None
+    for i in sorted(witness):
+        smaller = witness - {i}
+        if feasible(smaller):
+            witness = smaller
+    return None, tuple(sorted(witness))
+
+
+def maximal_infeasible_rounding_cut(
+    size: int, failed: Iterable[int], feasible: Callable[[frozenset[int]], bool]
+) -> tuple[int, ...]:
+    """Extend a failed subset and return the complement as a valid hit."""
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of rounding choices must be a positive integer")
+    blocked = frozenset(failed)
+    if any(type(i) is not int or not 0 <= i < size for i in blocked) or feasible(blocked):
+        raise ValueError("require a valid infeasible subset")
+    for i in range(size):
+        if i not in blocked:
+            larger = blocked | {i}
+            if not feasible(larger):
+                blocked = larger
+    return tuple(i for i in range(size) if i not in blocked)

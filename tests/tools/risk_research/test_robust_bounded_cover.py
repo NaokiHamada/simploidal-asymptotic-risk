@@ -113,3 +113,25 @@ def test_chart_cell_rounding_combines_forced_increases_and_a_remaining_cover():
     assert result[:4] == (2, 2, 2, 1)
     assert sum(result) == 12
     assert all(sum(a / result[i] for i, a in chart.items()) <= target for chart in charts)
+
+
+
+def test_rounding_hit_sets_and_cuts_for_an_exact_chart_probability_box():
+    from fractions import Fraction
+    from tools.risk_research.robust_bounded_cover import maximal_infeasible_rounding_cut, rounding_single_hit_set
+    from tools.risk_research.robust_box_charts import _maximizing_chart_weights
+
+    one, third = Fraction(1), Fraction(1, 3)
+
+    def feasible(chosen, private_gain=one):
+        scores = [
+            2 - (0 in chosen) - private_gain * (i in chosen)
+            for i in (1, 2)
+        ]
+        weights = _maximizing_chart_weights(scores, [third] * 2, [third] * 2, third)
+        return sum(a * b for a, b in zip(scores, weights, strict=True)) <= Fraction(4, 3)
+
+    assert rounding_single_hit_set(3, feasible) == (None, (1, 2))
+    assert rounding_single_hit_set(3, lambda chosen: feasible(chosen, Fraction(1, 4))) == ((0,), None)
+    assert maximal_infeasible_rounding_cut(3, (), feasible) == (0, 2)
+    assert maximal_infeasible_rounding_cut(3, (2,), feasible) == (0, 1)

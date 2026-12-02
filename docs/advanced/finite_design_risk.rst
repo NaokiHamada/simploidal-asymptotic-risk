@@ -5539,6 +5539,66 @@ increases. With positive row prices, choose the cheapest
 block in each minimal set.
 
 
+.. prf:corollary:: Hitting cuts from exact chart-box evaluations
+   :label: cor-finite-design-chart-box-rounding-hitting-cuts
+
+   Within a fixed rounding cell, let :math:`F(S)` say that
+   increasing precisely the blocks of :math:`S` meets a
+   worst-case risk target over a feasible chart probability box.
+   Assume the all-lower allocation fails and the all-upper
+   allocation is feasible. Write :math:`I` for the blocks
+   allowed to increase. Define
+   :math:`E=\{i\in I:F(\{i\})\}`. The feasible subsets are
+   exactly those meeting :math:`E` if and only if
+   :math:`F(I\setminus E)` is false. This check uses the greedy
+   chart-box evaluation on the singleton increases and their
+   ineligible complement.
+
+.. prf:proof::
+
+   Adding any allowed increase weakly lowers each chart risk.
+   Since all admissible probabilities are nonnegative, it
+   also weakly lowers the worst risk. Feasibility is therefore
+   preserved by adding blocks to a feasible subset. Any subset
+   meeting :math:`E` is feasible. Every subset disjoint from
+   :math:`E` lies in the complement, so all of them fail
+   exactly when the complement itself fails.
+
+If the complement is feasible, deleting increases that can
+be dropped while retaining feasibility gives an inclusion-minimal
+feasible witness that avoids every eligible singleton. One pass
+suffices since a deletion that fails earlier also fails after
+any further deletions.
+
+A general exact representation uses more hitting constraints.
+Starting with any infeasible set :math:`S`, test additional
+blocks one by one and keep additions that remain infeasible.
+The resulting set is inclusion-maximal infeasible. Every
+feasible allocation must contain a block outside it. The
+complements of all maximal infeasible sets give an exact
+hitting-set description. Indeed, every infeasible set is
+contained in a maximal one. Each cut is necessary since its
+own maximal infeasible set meets the complement of every
+other maximal infeasible set.
+
+This also gives a finite separation procedure. Minimize the
+number of increases subject to the current hitting constraints
+and evaluate the resulting allocation against the probability
+box. If it passes, its objective reaches the lower bound
+from the current constraints. If it fails, add a hit on the
+complement of a maximal infeasible set containing that
+allocation. The new constraint excludes the failed allocation.
+The same procedure can check several boxes at each step.
+No enumeration of the extreme probability vectors is needed
+for an individual feasibility check.
+
+The research helpers
+``rounding_single_hit_set`` and ``maximal_infeasible_rounding_cut``
+in ``tools.risk_research.robust_bounded_cover``
+take a monotone feasibility evaluator and return the appropriate
+constraint or an explicit counterexample to the singleton rule.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
