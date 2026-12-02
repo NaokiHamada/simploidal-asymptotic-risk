@@ -6002,6 +6002,19 @@ pairs can still grow with the instance, so the reference
 search has an explicit work allowance.
 
 
+Equal endpoint-gain pairs can be processed as a group.
+Only the number selected from such a group changes its
+total pair. Consider at most as many members of a group
+as rows sought. Divide those members into disjoint bundles
+of sizes one, two, four, and successive powers of two,
+with the last bundle truncated to the remainder. Each
+integer from zero to the considered group size is a sum
+of bundle sizes, since each new bundle is at most one
+more than the sum of its predecessors. Processing a bundle adds its total pair
+at its full row count. The same argument applies when
+the search enumerates omissions.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

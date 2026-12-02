@@ -1428,6 +1428,25 @@ def two_chart_rounding_integral_witness(
 
 
 
+def _two_chart_gain_bundles(
+    pairs: Sequence[tuple[Fraction, Fraction]], allowance: int, charge: Callable[[int], None], mask_cost: int
+) -> Iterator[tuple[Fraction, Fraction, int, int]]:
+    groups: dict[tuple[Fraction, Fraction], list[int]] = {}
+    for index, pair in enumerate(pairs):
+        groups.setdefault(pair, []).append(index)
+    for (low, high), indices in groups.items():
+        remaining = min(len(indices), allowance)
+        offset, step = 0, 1
+        while remaining:
+            take = min(step, remaining)
+            charge(mask_cost * take)
+            mask = sum(1 << index for index in indices[offset : offset + take])
+            yield low * take, high * take, take, mask
+            offset += take
+            remaining -= take
+            step *= 2
+
+
 def minimum_two_chart_rounding_risk(
     baseline_scores: tuple[Fraction | int, Fraction | int],
     gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int]],
@@ -1472,16 +1491,20 @@ def minimum_two_chart_rounding_risk(
         [(Fraction(0), Fraction(0), 0)], *([] for _ in range(search_size))
     ]
     mask_cost = 1 + (size + 31) // 32
-    for i, (g0, g1) in enumerate(zip(first, second, strict=True)):
-        low_gain = g1 + lower * (g0 - g1)
-        high_gain = g1 + upper * (g0 - g1)
-        if omitted:
-            low_gain, high_gain = -low_gain, -high_gain
-        bit = 1 << i
-        for count in range(min(i + 1, search_size), 0, -1):
-            existing, previous = fronts[count], fronts[count - 1]
+    sign = -1 if omitted else 1
+    endpoint_gains = [
+        (sign * (g1 + lower * (g0 - g1)), sign * (g1 + upper * (g0 - g1)))
+        for g0, g1 in zip(first, second, strict=True)
+    ]
+    processed = 0
+    for low_gain, high_gain, rows, bundle in _two_chart_gain_bundles(
+        endpoint_gains, search_size, charge, mask_cost
+    ):
+        processed += rows
+        for count in range(min(processed, search_size), rows - 1, -1):
+            existing, previous = fronts[count], fronts[count - rows]
             charge(mask_cost * (len(existing) + len(previous)))
-            added = ((low + low_gain, high + high_gain, mask | bit) for low, high, mask in previous)
+            added = ((low + low_gain, high + high_gain, mask | bundle) for low, high, mask in previous)
             retained: list[tuple[Fraction, Fraction, int]] = []
             for low, high, mask in merge(existing, added, reverse=True):
                 if not retained or high > retained[-1][1]:

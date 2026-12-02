@@ -1290,3 +1290,12 @@ def test_two_chart_endpoint_search_enumerates_fewer_omissions():
     risk, chosen = minimum_two_chart_rounding_risk((524_285, 4_456_451), (first, second), (0, 1), 17, work_limit=500)
     assert risk == 262_144
     assert chosen == (0, *range(2, 18))
+
+
+def test_two_chart_endpoint_search_compresses_identical_gain_pairs():
+    from tools.risk_research.robust_box_charts import minimum_two_chart_rounding_risk
+
+    gains = ((1,) * 200, (1,) * 200)
+    risk, chosen = minimum_two_chart_rounding_risk((200, 200), gains, (0, 1), 100, work_limit=10_000)
+    assert risk == 100
+    assert len(set(chosen)) == 100
