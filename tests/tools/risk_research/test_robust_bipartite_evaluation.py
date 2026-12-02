@@ -274,3 +274,145 @@ def test_theta_row_cover_checks_integers_beside_a_half_integral_envelope_crossin
     left, right, interiors = minimum_theta_row_cover(paths, work_limit=300)
     assert (left, right, interiors) == (scale, scale + 1, ((), (scale,)))
     assert left + right + sum(map(sum, interiors)) == 3 * scale + 1
+
+
+def test_root_and_forest_cover_solves_a_fan_with_large_demands():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_forest_without_root
+
+    width, demand = 17, 10**50
+    demands = {(0, i): demand + 1 for i in range(1, width)}
+    demands.update({(i, i + 1): demand for i in range(1, width - 1)})
+    assert minimum_row_cover_with_forest_without_root(width, demands, 0, work_limit=19_000) == (
+        demand // 2 + 1,
+        *((demand // 2,) * (width - 1)),
+    )
+    with pytest.raises(ValueError, match="forest without the root"):
+        minimum_row_cover_with_forest_without_root(4, {(1, 2): 1, (1, 3): 1, (2, 3): 1}, 0)
+    assert minimum_row_cover_with_forest_without_root(4, {(1, 2): 1, (1, 3): 1, (2, 3): 0}, 0) == (0, 1, 0, 0)
+
+
+def test_integer_root_cover_can_leave_an_even_cycle():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
+
+    scale = 10**20
+    edges = [(0, i) for i in range(1, 5)] + [(1, 2), (2, 3), (3, 4), (1, 4)]
+    demands = dict.fromkeys(edges, 2 * scale + 1)
+    counts = minimum_row_cover_with_bipartite_remainder(5, demands, 0)
+    assert counts[0] == scale + 1
+    assert sum(counts) == 5 * scale + 3
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+    with pytest.raises(ValueError, match="must be bipartite"):
+        minimum_row_cover_with_bipartite_remainder(5, {**demands, (1, 3): 1}, 0)
+
+
+def test_bipartite_remainder_budgets_tree_components_at_the_linear_rate():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
+
+    edges = [(0, 1), (0, 5), (1, 2), (2, 3), (3, 4), (1, 4)]
+    edges.extend((i, i + 1) for i in range(5, 44))
+    demands = dict.fromkeys(edges, 1)
+    counts = minimum_row_cover_with_bipartite_remainder(45, demands, 0)
+    assert sum(counts) == 22
+    assert all(counts[i] + counts[j] >= 1 for i, j in edges)
+
+
+def test_bipartite_remainder_charges_the_graph_after_subtracting_root_floors():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
+
+    demands = {(i, i + 1): 1 for i in range(1, 40)}
+    demands.update({(1, 40): 1, (0, 1): 3})
+    counts = minimum_row_cover_with_bipartite_remainder(41, demands, 0, work_limit=3300)
+    # The root edge and 19 disjoint unit edges give the matching lower bound.
+    assert sum(counts) == 22
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+    with pytest.raises(ArithmeticError, match="exact root-and-bipartite cover exceeds its work limit"):
+        minimum_row_cover_with_bipartite_remainder(41, demands, 0, work_limit=1500)
+
+
+def test_bipartite_remainder_rounds_a_real_optimum_independently_of_demand_magnitude():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
+
+    scale = 10**180
+    edges = [(0, i) for i in range(1, 5)] + [(1, 2), (2, 3), (3, 4), (1, 4)]
+    demands = dict.fromkeys(edges, 2 * scale + 1)
+    counts = minimum_row_cover_with_bipartite_remainder(5, demands, 0, work_limit=300)
+    assert counts[0] == scale + 1
+    assert sum(counts) == 5 * scale + 3
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+
+
+def test_bipartite_remainder_does_not_charge_an_assignment_for_isolates():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
+
+    scale = 10**180
+    demands = {(0, 1): 2 * scale + 1, (0, 2): 2 * scale + 1, (1, 2): 2 * scale + 1}
+    counts = minimum_row_cover_with_bipartite_remainder(45, demands, 0, work_limit=400)
+    assert sum(counts) == 3 * scale + 2
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+    assert not any(counts[3:])
+
+
+def test_bipartite_remainder_vertices_checks_both_crossing_parities():
+    from tools.risk_research.robust_bipartite_evaluation import bipartite_remainder_vertices
+
+    edges = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 3), (0, 4)]
+    assert bipartite_remainder_vertices(6, edges) == (0, 3, 4)
+    assert bipartite_remainder_vertices(6, edges[:-1]) == tuple(range(6))
+    assert bipartite_remainder_vertices(8, [*edges, (5, 6), (6, 7), (5, 7)]) == ()
+
+
+def test_vertex_cover_with_bipartite_remainder_accepts_an_empty_tight_graph():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_vertex_cover_with_bipartite_remainder
+
+    assert minimum_vertex_cover_with_bipartite_remainder(0, (), (), work_limit=0) == ()
+    with pytest.raises(ValueError, match="edges must join"):
+        minimum_vertex_cover_with_bipartite_remainder(0, [(0, 1)], ())
+    with pytest.raises(ValueError, match="removed vertices"):
+        minimum_vertex_cover_with_bipartite_remainder(0, (), (0,))
+
+def test_vertex_cover_with_bipartite_remainder_branches_on_two_vertices():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_vertex_cover_with_bipartite_remainder
+
+    edges = [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5), (2, 3)]
+    cover = minimum_vertex_cover_with_bipartite_remainder(6, edges, (2, 3))
+    assert len(cover) == 4
+    assert all(i in cover or j in cover for i, j in edges)
+    with pytest.raises(ValueError, match="must be bipartite"):
+        minimum_vertex_cover_with_bipartite_remainder(6, edges, (2,))
+    with pytest.raises(ArithmeticError, match="work limit"):
+        minimum_vertex_cover_with_bipartite_remainder(6, edges, (2, 3), work_limit=30)
+
+
+def test_vertex_cover_with_bipartite_remainder_budgets_isolated_vertices_linearly():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_vertex_cover_with_bipartite_remainder
+
+    edges = [(0, 1), (0, 2), (1, 2)]
+    cover = minimum_vertex_cover_with_bipartite_remainder(200, edges, (0,))
+    assert len(cover) == 2
+    assert all(i in cover or j in cover for i, j in edges)
+
+
+def test_vertex_cover_with_bipartite_remainder_meters_disjoint_augmentations_as_a_batch():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_vertex_cover_with_bipartite_remainder
+
+    edges = [(0, 1), (0, 2), (1, 2)] + [(i, i + 1) for i in range(3, 201, 2)]
+    cover = minimum_vertex_cover_with_bipartite_remainder(201, edges, (0,))
+    assert len(cover) == 101
+    assert all(i in cover or j in cover for i, j in edges)
+
+
+def test_find_two_vertices_meeting_all_odd_cycles_without_a_triangle():
+    from tools.risk_research.robust_bipartite_evaluation import bipartite_deletion_up_to_two, bipartite_remainder_vertices
+
+    assert bipartite_deletion_up_to_two(0, (), work_limit=0) == ()
+    assert bipartite_remainder_vertices(0, ()) == ()
+    first = [(i, (i + 1) % 5) for i in range(5)]
+    second = [(i + 5, (i + 1) % 5 + 5) for i in range(5)]
+    assert bipartite_deletion_up_to_two(10, first[:-1]) == ()
+    assert len(bipartite_deletion_up_to_two(10, first) or ()) == 1
+    edges = [*first, *second, (0, 5)]
+    result = bipartite_deletion_up_to_two(10, edges)
+    assert result is not None and len(result) == 2 and result[0] < 5 <= result[1]
+    assert bipartite_deletion_up_to_two(5, list(combinations(range(5), 2))) is None
+    with pytest.raises(ArithmeticError, match="work limit"):
+        bipartite_deletion_up_to_two(10, edges, work_limit=10 + 2 * len(edges))
