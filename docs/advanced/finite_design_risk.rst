@@ -5646,8 +5646,9 @@ certificate when one is needed.
 .. prf:corollary:: Removing several leaves at the same attachment
    :label: cor-finite-design-chart-demand-sibling-leaves
 
-   If several positive-demand leaves share an attachment
-   vertex, remove them all and let :math:`D` be their
+   With unit row prices and nonnegative integer edge
+   demands, suppose several positive-demand leaves share
+   an attachment vertex. Remove them and let :math:`D` be their
    largest demand. Shift the attachment by :math:`D`
    and reduce its remaining incident demands by :math:`D`,
    truncating at zero. The original minimum is the
