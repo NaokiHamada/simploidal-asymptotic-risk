@@ -4049,8 +4049,8 @@ the assumptions of any one solver.
 
    Suppose the nonzero profiles lie on two proportional families,
    with coefficients :math:`c_j=a_jv_g` for a direction :math:`v_g`
-   and a positive scale :math:`a_j`. A zero profile can join either
-   family at scale zero. For any prescribed family mass :math:`x`,
+   and a positive scale :math:`a_j`. For any prescribed family
+   mass :math:`x`,
    the largest effective coefficient on :math:`v_g` is found by
    starting at the lower bounds and filling the optional mass in
    descending order of :math:`a_j`. Call this effective coefficient
@@ -4058,18 +4058,32 @@ the assumptions of any one solver.
    of the family mass and its breakpoints are cumulative capacities
    added to the sum of the lower bounds.
 
+   For fixed counts, each direction has nonnegative reciprocal risk.
+   A maximizing probability can therefore use the largest feasible
+   combined mass :math:`U` in the two positive families. If zero-risk
+   charts have total lower mass :math:`L_0` and the positive families
+   have upper masses :math:`U_1,U_2`, then
+   :math:`U=\min(1-L_0,U_1+U_2)`. Any feasible probability
+   with smaller positive mass can transfer mass from zero-risk
+   charts to positive charts until it attains :math:`U`.
    Let :math:`x` be the mass of the first family. Its admissible
    interval is the intersection of the first family's mass interval
-   with one minus the second family's mass interval. For fixed counts,
-   each direction has nonnegative reciprocal risk. The worst weighted
-   risk for each :math:`x` therefore uses :math:`A_1(x)`
-   and :math:`A_2(1-x)` simultaneously. Their weighted sum is affine
+   with :math:`U` minus the second family's mass interval. The
+   worst weighted risk for each :math:`x` uses :math:`A_1(x)`
+   and :math:`A_2(U-x)` simultaneously. Their weighted sum is affine
    between successive breakpoints of these two functions. Taking the
    maximum over the endpoints of the admissible interval and the
    intervening breakpoints gives the exact worst risk. Each checked
    point corresponds to an admissible original weight profile, so
    the resulting coefficient vectors can be used as the finite
    robust constraints directly.
+
+   The reference solver probes the curve construction with a
+   rational arithmetic growth budget. If the probe reaches its
+   limit, it first tests a minimum allocation for one necessary
+   chart profile. A passing allocation certifies the full box
+   optimum. If the single profile cannot certify the optimum,
+   the solver retains the complete exact curve construction.
 
    At target zero, the original floors are optimal if every chart
    that can receive positive mass has zero coefficients. Otherwise
