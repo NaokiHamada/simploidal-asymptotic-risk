@@ -4861,6 +4861,39 @@ Each rejection or acceptance is verified with rational arithmetic.
    attains the bound and respects all private subtotals and
    the total cap.
 
+.. prf:corollary:: Optimizing the certificate for two charts
+   :label: cor-finite-design-chart-box-two-weight-certificate
+
+   In :prf:ref:`cor-finite-design-chart-box-segmented-certificate`,
+   the weight vector may be any admissible vector. For two charts
+   write their weights as :math:`(q,1-q)` and let :math:`[L,H]`
+   be the resulting feasible interval for :math:`q`.
+   The certificate is concave and piecewise affine in :math:`q`.
+   A maximum can be found by evaluating the certificate at
+   :math:`L`, :math:`H`, and at the intersections in :math:`(L,H)`
+   of pairs of distinct affine segment rates.
+
+.. prf:proof::
+
+   The base risk :math:`q r_1(u)+(1-q)r_2(u)` is affine in
+   :math:`q`. The penalty minimizes an affine function of
+   :math:`q` over feasible assignments of the fixed deficit, so
+   the combined certificate is concave. On any interval between
+   intersections, the order of the segment rates is constant.
+   The greedy allocation then uses the same segment capacities in
+   the same order, making the bound affine throughout that
+   interval. Identical rate functions can keep the same tie order
+   everywhere. The certificate is continuous, so some interval
+   endpoint attains the maximum.
+
+   For example, take two charts with scores :math:`2/n_1` and
+   :math:`2/n_2`, bounds :math:`1\leq n_i\leq2`, private cap
+   three, and unrestricted weights. Both charts score one at
+   the upper corner. A pure chart weight gives certificate one
+   because one row can be removed from the other block. At
+   :math:`q=1/2`, one missing row costs :math:`1/2` in either
+   block and the certificate is :math:`3/2`.
+
 Interior interpolation and replication
 --------------------------------------
 
