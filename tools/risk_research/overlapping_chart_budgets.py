@@ -852,6 +852,15 @@ def _minimum_separated_chart_counts(
         counts = result
 
 
+def _dominance_capacity_units(
+    capacities: Sequence[Fraction], active: Sequence[int]
+) -> tuple[Fraction, Sequence[int | Fraction]]:
+    capacity = capacities[active[0]]
+    if all(capacities[i] == capacity for i in active):
+        return capacity, (1,) * len(capacities)
+    return Fraction(1), capacities
+
+
 def _two_face_dominance_upper(
     profiles: Sequence[Sequence[tuple[int, Fraction]]],
     lower: Sequence[Fraction],
@@ -861,7 +870,12 @@ def _two_face_dominance_upper(
     active: Sequence[int],
     work_limit: int,
 ) -> tuple[Fraction, ...] | None:
-    if 2 * len(active) * (1 + len(active).bit_length()) > work_limit:
+    size = len(active)
+    if 2 * size > work_limit:
+        return None
+    scale, increments = _dominance_capacity_units(capacities, active)
+    # Uniform capacities need only integer counts in the prefix index.
+    if increments is capacities and 2 * size * (1 + size.bit_length()) > work_limit:
         return None
     support = tuple(face for face, _ in profiles[active[0]])
     if len(support) != 2 or any(tuple(face for face, _ in profiles[i]) != support for i in active):
@@ -875,20 +889,20 @@ def _two_face_dominance_upper(
         return tuple(upper)
     levels = sorted({profiles[i][1][1] for i in active}, reverse=True)
     positions = {cost: j for j, cost in enumerate(levels, 1)}
-    mass = [Fraction(0)] * (len(levels) + 1)
+    mass: list[int | Fraction] = [0] * (len(levels) + 1)
     capped = list(upper)
     for i in order:
         position = positions[profiles[i][1][1]]
-        occupied = Fraction(0)
+        occupied: int | Fraction = 0
         # Each prefix queries previously seen charts with second cost at least this large.
         j = position
         while j:
             occupied += mass[j]
             j -= j & -j
-        capped[i] = min(upper[i], lower[i] + max(Fraction(0), remaining - occupied))
+        capped[i] = min(upper[i], lower[i] + max(Fraction(0), remaining - scale * occupied))
         j = position
         while j < len(mass):
-            mass[j] += capacities[i]
+            mass[j] += increments[i]
             j += j & -j
     return tuple(capped)
 
@@ -906,13 +920,15 @@ def _dominance_restricted_chart_upper(
     if not remaining:
         return tuple(upper)
     active = [i for i, capacity in enumerate(capacities) if capacity]
-    totals = [sum((cost for _, cost in profile), Fraction(0)) for profile in profiles]
-    # Distinct nonnegative profiles with the same total cannot dominate each other.
-    if len({totals[i] for i in active}) <= 1:
+    if len(active) < 2:
         return tuple(upper)
     two_face = _two_face_dominance_upper(profiles, lower, upper, capacities, remaining, active, work_limit)
     if two_face is not None:
         return two_face
+    totals = [sum((cost for _, cost in profile), Fraction(0)) for profile in profiles]
+    # Distinct nonnegative profiles with the same total cannot dominate each other.
+    if len({totals[i] for i in active}) == 1:
+        return tuple(upper)
     priority = [(total, -i) for i, total in enumerate(totals)]
     return _indexed_dominance_upper(profiles, lower, upper, capacities, remaining, active, priority, work_limit)
 

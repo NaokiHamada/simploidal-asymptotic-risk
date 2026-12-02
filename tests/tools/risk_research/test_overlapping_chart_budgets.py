@@ -1818,6 +1818,23 @@ def test_sparse_dominance_keeps_the_original_candidate_order():
     assert minimum_chart_box_profile_counts(*args, 25_327) is None
 
 
+def test_uniform_two_face_capacities_use_integer_prefix_counts(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("The equal capacities allow an integer prefix calculation.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_indexed_dominance_upper", unexpected)
+    size = 3000
+    rows = [(Fraction(9), Fraction(5)), (Fraction(8), Fraction(7)), (Fraction(6), Fraction(8))]
+    rows.extend((Fraction(i, size + 1), Fraction(1)) for i in range(1, size + 1))
+    profiles = [tuple(enumerate(row)) for row in rows]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(3, 4)] * len(rows)
+    caps = overlapping_chart_budgets._dominance_restricted_chart_upper(profiles, lower, upper)
+    assert caps == (Fraction(3, 4),) * 3 + (Fraction(0),) * size
+
+
 def test_chart_dominance_preserves_two_face_profiles_with_opposite_orders():
     from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
 
