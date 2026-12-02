@@ -753,13 +753,65 @@ def minimum_row_cover_with_forest_without_root(
     Edges with zero demand can be omitted when determining the forest.
     A search over the root's count needs only linear work per evaluation.
     """
+    message = "the exact root-and-forest cover exceeds its work limit"
+    neighbors, incident = _demands_without_root(size, demands, root, work_limit, message)
+    upper = max(incident)
+    if 3 * size + 4 * len(demands) + 3 * size * (1 + 2 * upper.bit_length()) > work_limit:
+        raise ArithmeticError(message)
+    forest = _ordered_forest_edges(neighbors, root)
+
+    def evaluate(count: int) -> list[int]:
+        counts = [max(0, demand - count) for demand in incident]
+        counts[root] = count
+        for parent, child, demand in forest:
+            counts[parent] = max(counts[parent], demand - counts[child])
+        return counts
+
+    return _minimum_root_counts(upper, evaluate)
+
+
+def minimum_row_cover_with_bipartite_remainder(
+    size: int, demands: Mapping[tuple[int, int], int], root: int, *, work_limit: int = 65_536
+) -> tuple[int, ...]:
+    """Find an exact integer cover when deleting the specified root leaves a bipartite graph."""
+    message = "the exact root-and-bipartite cover exceeds its work limit"
+    neighbors, incident = _demands_without_root(size, demands, root, work_limit, message)
+    left = set(_left_vertices([[vertex for vertex, _ in row] for row in neighbors]))
+    edges = [(u, v, demand) for u, row in enumerate(neighbors) for v, demand in row if u < v]
+    matching_work = size + 2 * len(edges)
+    for component in _edge_components([(u, v) for u, v, _ in edges]):
+        width = len({vertex for edge in component for vertex in edge})
+        matching_work += width * (width + 1) ** 2
+    upper = max(incident)
+    evaluations = 1 + 2 * upper.bit_length()
+    if 3 * size + 4 * len(demands) + evaluations * (3 * size + len(edges) + matching_work) > work_limit:
+        raise ArithmeticError(message)
+
+    def evaluate(count: int) -> list[int]:
+        floors = [max(0, demand - count) for demand in incident]
+        residual = {(u, v): max(0, demand - floors[u] - floors[v]) for u, v, demand in edges}
+        doubled, _ = minimum_half_integral_row_cover(size, residual, work_limit=matching_work)
+        # Round one side up and the other down. Both choices are
+        # feasible and their average objective is the real minimum.
+        counts = [
+            floor + (value + (i in left)) // 2
+            for i, (floor, value) in enumerate(zip(floors, doubled, strict=True))
+        ]
+        counts[root] = count
+        return counts
+
+    return _minimum_root_counts(upper, evaluate)
+
+
+def _demands_without_root(
+    size: int, demands: Mapping[tuple[int, int], int], root: int, work_limit: int, message: str
+) -> tuple[list[list[tuple[int, int]]], list[int]]:
     if type(size) is not int or size < 1 or type(root) is not int or not 0 <= root < size:
         raise ValueError("the root must be a vertex in a nonempty graph")
     if type(work_limit) is not int or work_limit < 0:
         raise ValueError("the work allowance must be a nonnegative integer")
     if 3 * size + 4 * len(demands) > work_limit:
-        raise ArithmeticError("the exact root-and-forest cover exceeds its work limit")
-
+        raise ArithmeticError(message)
     neighbors: list[list[tuple[int, int]]] = [[] for _ in range(size)]
     incident = [0] * size
     for (u, v), demand in demands.items():
@@ -774,19 +826,11 @@ def minimum_row_cover_with_forest_without_root(
         else:
             neighbors[u].append((v, demand))
             neighbors[v].append((u, demand))
+    return neighbors, incident
 
-    lower, upper = 0, max(incident)
-    if 3 * size + 4 * len(demands) + 3 * size * (1 + 2 * upper.bit_length()) > work_limit:
-        raise ArithmeticError("the exact root-and-forest cover exceeds its work limit")
-    forest = _ordered_forest_edges(neighbors, root)
 
-    def evaluate(count: int) -> list[int]:
-        counts = [max(0, demand - count) for demand in incident]
-        counts[root] = count
-        for parent, child, demand in forest:
-            counts[parent] = max(counts[parent], demand - counts[child])
-        return counts
-
+def _minimum_root_counts(upper: int, evaluate: Callable[[int], list[int]]) -> tuple[int, ...]:
+    lower = 0
     while lower < upper:
         middle = (lower + upper) // 2
         if sum(evaluate(middle)) <= sum(evaluate(middle + 1)):

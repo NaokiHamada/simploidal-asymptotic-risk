@@ -289,3 +289,17 @@ def test_root_and_forest_cover_solves_a_fan_with_large_demands():
     with pytest.raises(ValueError, match="forest without the root"):
         minimum_row_cover_with_forest_without_root(4, {(1, 2): 1, (1, 3): 1, (2, 3): 1}, 0)
     assert minimum_row_cover_with_forest_without_root(4, {(1, 2): 1, (1, 3): 1, (2, 3): 0}, 0) == (0, 1, 0, 0)
+
+
+def test_integer_root_cover_can_leave_an_even_cycle():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
+
+    scale = 10**20
+    edges = [(0, i) for i in range(1, 5)] + [(1, 2), (2, 3), (3, 4), (1, 4)]
+    demands = dict.fromkeys(edges, 2 * scale + 1)
+    counts = minimum_row_cover_with_bipartite_remainder(5, demands, 0)
+    assert counts[0] == scale + 1
+    assert sum(counts) == 5 * scale + 3
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+    with pytest.raises(ValueError, match="must be bipartite"):
+        minimum_row_cover_with_bipartite_remainder(5, {**demands, (1, 3): 1}, 0)

@@ -6132,6 +6132,46 @@ each of which can be tested by a traversal of the core.
 also gives a doubled half-integral optimum when applied
 to doubled demands.
 
+.. prf:corollary:: An exact integer cover when one vertex meets every odd cycle
+   :label: cor-finite-design-chart-demand-root-bipartite-cover
+
+   Suppose deleting the specified vertex :math:`v` leaves a
+   bipartite graph of positive-demand edges. With positive
+   row prices, an exact integer minimum can be found by
+   :math:`O(\log(2+D))` solves of the conditional real
+   bipartite cover, where :math:`D` is the largest demand
+   incident to :math:`v`.
+
+.. prf:proof::
+
+   Fix the count of :math:`v` to an integer :math:`t\in[0,D]`.
+   Subtract the integer floors :math:`(d_{vi}-t)_+` they
+   impose. Reduce each remaining edge demand by its two
+   floors and truncate the result at zero. Let :math:`x`
+   minimize the remaining real cover cost. For
+   :math:`s\in[0,1)`, round each left count to
+   :math:`\lfloor x_i+s\rfloor` and each right count to
+   :math:`\lceil x_j-s\rceil`. The pair sum is at least
+   :math:`\lfloor x_i+x_j\rfloor`, so the rounded vector
+   obeys every integer demand. Its average over :math:`s`
+   is :math:`x`, and the average cost equals the real
+   minimum. Some rounding therefore attains that minimum.
+
+   The conditional value including the price of the fixed
+   count is convex on the real interval by interpolation
+   of feasible solutions. At integer counts the conditional
+   real and integer optima agree by the rounding argument.
+   Searching adjacent costs on :math:`[0,D]` thus finds
+   an integer minimum. Reducing a larger count to
+   :math:`D` preserves feasibility and decreases cost.
+
+At unit row prices the bipartite real solve can use a
+doubled assignment. Its half-integral solution gives two
+complementary rounding choices, with one side rounded up
+and the other down. Both attain the conditional minimum.
+This is the method in
+``tools.risk_research.robust_bipartite_evaluation.minimum_row_cover_with_bipartite_remainder``.
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of
