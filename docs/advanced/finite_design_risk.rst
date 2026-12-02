@@ -4106,6 +4106,21 @@ the assumptions of any one solver.
    knots by binary search. A rational mass inside that interval
    gives an exact candidate cut without expanding every profile.
 
+   The least denominator of a rational in a closed nonnegative interval
+   can be found from its endpoints alone. If the interval contains an
+   integer, its first integer minimizes both the reduced numerator and
+   the denominator. Otherwise the endpoints share an integer part
+   :math:`k`. Subtract :math:`k`, take the reciprocals, and exchange
+   the endpoints. The inverse map sends coprime numerator and denominator
+   :math:`(p,q)` to :math:`(kp+q,p)`. It preserves coprimality and is
+   componentwise nondecreasing, so the two minima are recovered together
+   by reversing the steps. Each inversion replaces an endpoint's
+   denominator by a smaller remainder, so the process terminates.
+   With a fixed denominator limit, one can stop
+   once the denominator of the inverse map would exceed it even at
+   :math:`p=q=1`. The midpoint approximation and the least-denominator
+   point can give different cuts on the same maximizing interval.
+
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.
    This shifts the two axes by the fixed positive-family masses,

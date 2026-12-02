@@ -1157,6 +1157,30 @@ def _two_chart_family_frontier(
     return tuple(frontier)
 
 
+def _simplest_chart_family_mass(lower: Fraction, upper: Fraction, limit: int) -> Fraction | None:
+    # Each reciprocal step shares one continued-fraction term. The
+    # accumulated map sends a reduced p/q back to (ap+bq)/(cp+dq).
+    low_num, low_den = lower.as_integer_ratio()
+    high_num, high_den = upper.as_integer_ratio()
+    a, b, c, d = 1, 0, 0, 1
+    while True:
+        part, low_remainder = divmod(low_num, low_den)
+        high_part, high_remainder = divmod(high_num, high_den)
+        integer = part + bool(low_remainder)
+        if integer <= high_part:
+            denominator = c * integer + d
+            if denominator <= limit:
+                return Fraction(a * integer + b, denominator)
+            return None
+
+        low_num, low_den, high_num, high_den = high_den, high_remainder, low_den, low_remainder
+        a, b, c, d = part * a + b, a, part * c + d, c
+        # After inversion both the numerator and denominator are at
+        # least one. The map preserves reducedness, so cp+dq is exact.
+        if c + d > limit:
+            return None
+
+
 def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[int]) -> Iterator[tuple[Fraction, ...]]:
     first, second = search.directions
     first_risk, second_risk = _chart_risks(search.directions, floors)
@@ -1183,12 +1207,20 @@ def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[in
         return
     low = search.knots[left].first_mass(search.available)
     high = search.knots[right].first_mass(search.available)
-    mass = ((low + high) / 2).limit_denominator(65_536)
-    compact_weight = None
-    if low <= mass <= high:
-        compact_weight = _chart_family_moment(search.first, mass)
-        other = _chart_family_moment(search.second, search.available - mass)
-        yield tuple(compact_weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
+    tried = set()
+    limit = 65_536
+    simple = _simplest_chart_family_mass(low, high, limit)
+    if simple is not None:
+        midpoint = ((low + high) / 2).limit_denominator(limit)
+        for mass in (midpoint, simple):
+            if not low <= mass <= high:
+                continue
+            weight = _chart_family_moment(search.first, mass)
+            if weight in tried:
+                continue
+            tried.add(weight)
+            other = _chart_family_moment(search.second, search.available - mass)
+            yield tuple(weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
 
     # On the maximizing interval, one scalar determines the other.
     # Each positive family has positive slopes, so distinct knots in
@@ -1205,7 +1237,7 @@ def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[in
         if total.numerator.bit_length() + total.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
             return
     average = total / count
-    if average != compact_weight:
+    if average not in tried:
         other = (score(search.knots[left]) - first_risk * average) / second_risk
         yield tuple(average * ca + other * cb for ca, cb in zip(first, second, strict=True))
 

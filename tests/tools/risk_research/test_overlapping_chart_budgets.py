@@ -2421,6 +2421,38 @@ def test_chart_family_uses_a_compact_cut_when_the_large_frontier_does_not_fit(mo
     assert calls == [1, 1]
 
 
+@pytest.mark.parametrize(
+    ("lower", "upper", "limit", "expected"),
+    [
+        (Fraction(2, 5), Fraction(3, 5), 2, Fraction(1, 2)),
+        (Fraction(1, 3), Fraction(2, 5), 3, Fraction(1, 3)),
+        (Fraction(3, 5), Fraction(2, 3), 3, Fraction(2, 3)),
+        (Fraction(3, 11), Fraction(3, 11), 10, None),
+        (Fraction(3, 11), Fraction(3, 11), 11, Fraction(3, 11)),
+    ],
+)
+def test_simplest_chart_family_mass_includes_endpoints(lower, upper, limit, expected):
+    from tools.risk_research import overlapping_chart_budgets
+
+    assert overlapping_chart_budgets._simplest_chart_family_mass(lower, upper, limit) == expected
+
+
+def test_chart_family_candidate_cuts_keep_both_midpoint_and_simplest_mass():
+    from tools.risk_research import overlapping_chart_budgets
+
+    endpoints = [Fraction(0), Fraction(1)]
+    linear = (endpoints, endpoints, [Fraction(1)])
+    directions = ((Fraction(1), Fraction(0)), (Fraction(0), Fraction(1)))
+    knot = overlapping_chart_budgets._ChartFamilyKnot
+    search = overlapping_chart_budgets._ChartFamilyCurves(
+        directions, linear, linear, Fraction(1), [knot(Fraction(1, 3), False), knot(Fraction(7, 12), True)]
+    )
+    assert tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1, 1])) == (
+        (Fraction(3, 8), Fraction(5, 8)),
+        (Fraction(1, 3), Fraction(2, 3)),
+    )
+
+
 def test_chart_family_uses_a_simple_rational_mass_on_a_narrow_maximizing_interval(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
