@@ -716,6 +716,8 @@ def _minimum_separated_chart_counts(
                 lower = [lower[i] for i in active]
                 upper = [tightened[i] for i in active]
                 support = [support[i] for i in active]
+            if not any(lower) and all(cap == 1 for cap in upper) and all(len(row) <= 1 for row in support):
+                return _minimum_separated_profile_counts(rows, floors, target, allowance)
             families = symmetric_chart_families(support, floors, lower, upper)
             if families is not None:
                 balanced = minimum_symmetric_chart_family_counts(

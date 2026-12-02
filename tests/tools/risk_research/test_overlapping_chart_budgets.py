@@ -1207,5 +1207,20 @@ def test_repeated_chart_families_bracket_near_the_optimum_under_a_loose_cap(monk
         return original(coefficients, floors, total)
 
     monkeypatch.setattr(overlapping_chart_budgets, "minimum_marginal_allocation", allocate)
-    args = ((1, 0, 0), (0, 1, 0), (0, 0, 1)), (1, 1, 1), (0, 0, 0), (1, 1, 1), Fraction(1, 2)
+    rows = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+    args = rows, (1, 1, 1), (0, 0, 0), (Fraction(3, 4),) * 3, Fraction(1, 2)
     assert minimum_chart_box_profile_counts(*args, 10**300) == (2, 2, 2)
+
+
+
+def test_unrestricted_unary_chart_families_use_direct_count_bounds(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("Unary constraints with unrestricted weights invert directly.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_symmetric_chart_family_counts", unexpected)
+    n = 10**100
+    args = ((1, 0, 0), (0, 1, 0), (0, 0, 1)), (1, 1, 1), (0, 0, 0), (1, 1, 1), Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 3 * n - 3) == (n,) * 3
+    assert minimum_chart_box_profile_counts(*args, 3 * n - 4) is None

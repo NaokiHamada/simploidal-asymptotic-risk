@@ -4148,9 +4148,11 @@ the assumptions of any one solver.
 
    Suppose the evaluated charts fall into families with disjoint fitted
    supports. Within a family, all coefficient vectors are proportional
-   to a common positive direction, normalized to sum to one. Assume the directions and fitting
-   floors agree up to permutation, and each family has the same
-   multiset of coefficient scales and probability intervals.
+   to a common positive direction, normalized to sum to one. Assume
+   the directions and fitting floors agree up to permutation, and
+   each family has the same multiset of triples
+   :math:`(s,\ell,u)`, where :math:`s` is the coefficient scale
+   of a chart and :math:`[\ell,u]` is that same chart's weight interval.
 
    At a fixed row total, there is a minimax allocation whose family
    subtotals differ by at most one. Faces outside all evaluated supports
