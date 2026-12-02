@@ -709,3 +709,183 @@ def test_unary_cut_leaves_a_large_two_endpoint_problem(monkeypatch):
         10 * n,
     )
     assert minimum_chart_box_profile_counts(*args, 28 * n - 5) is None
+
+
+def test_symmetric_chart_boxes_balance_subtotals_of_multiple_faces(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected_separation(*args):
+        raise AssertionError("Identical private blocks admit the symmetric inverse.")
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets,
+        "_minimum_separated_chart_counts",
+        unexpected_separation,
+    )
+    size = 4
+    rows = tuple(
+        (4, 16, *(cost for j in range(size) for cost in ((1, 4) if j == i else (0, 0))))
+        for i in range(size)
+    )
+    floors = (1, 2) + (2, 1) * size
+    n = 10**8
+    args = (
+        rows,
+        floors,
+        (Fraction(1, 8),) * size,
+        (Fraction(1, 2),) * size,
+        Fraction(6, n),
+    )
+    extra = 24 * n - sum(floors)
+    assert (
+        minimum_chart_box_profile_counts(*args, extra)
+        == (4 * n, 8 * n) + (n, 2 * n) * size
+    )
+    assert minimum_chart_box_profile_counts(*args, extra - 1) is None
+
+
+@pytest.mark.parametrize("interval", [(Fraction(1, 4), 1), (0, Fraction(1, 4))])
+def test_symmetric_chart_blocks_with_fixed_weights_use_one_profile(
+    monkeypatch, interval
+):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected_residue_search(*args):
+        raise AssertionError(
+            "A singleton weight box has just one combined risk profile."
+        )
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets,
+        "_minimum_symmetric_shared_chart_counts",
+        unexpected_residue_search,
+    )
+    size = 4
+    rows = tuple(
+        (4, 16, *(cost for j in range(size) for cost in ((1, 4) if j == i else (0, 0))))
+        for i in range(size)
+    )
+    lo, hi = interval
+    n = 10**8
+    floors = (1,) * 10
+    assert minimum_chart_box_profile_counts(
+        rows, floors, (lo,) * size, (hi,) * size, Fraction(6, n), 24 * n - 10
+    ) == (4 * n, 8 * n, *((n, 2 * n) * size))
+
+
+def test_symmetric_chart_blocks_accept_the_fitting_floors_immediately(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected_allocation(*args):
+        raise AssertionError("The fitting floors already meet the risk target.")
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_marginal_allocation", unexpected_allocation
+    )
+    size = 32
+    n = 10**8
+    rows = tuple(
+        (1, n, *(cost for j in range(size) for cost in ((1, n) if j == i else (0, 0))))
+        for i in range(size)
+    )
+    floors = (1, n) * (size + 1)
+    assert (
+        minimum_chart_box_profile_counts(
+            rows, floors, (0,) * size, (Fraction(1, 2),) * size, 4, 10**18
+        )
+        == floors
+    )
+
+
+def test_symmetric_chart_blocks_bracket_one_extra_row_below_a_loose_cap(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets.minimum_marginal_allocation
+
+    def small_subtotal(costs, floors, total):
+        assert total <= sum(floors) + 2
+        return original(costs, floors, total)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_marginal_allocation", small_subtotal
+    )
+    size, n = 32, 10**12
+    private = Fraction(1, n**2)
+    rows = tuple(
+        (
+            n,
+            n,
+            *(
+                cost
+                for j in range(size)
+                for cost in ((private, private) if j == i else (0, 0))
+            ),
+        )
+        for i in range(size)
+    )
+    floors = (n, n) + (1,) * (2 * size)
+    target = 1 + Fraction(n, n + 1) + 2 * private
+    counts = minimum_chart_box_profile_counts(
+        rows, floors, (0,) * size, (Fraction(1, 2),) * size, target, 10**18
+    )
+    assert counts is not None and sum(counts) == sum(floors) + 1
+    assert all(
+        sum(cost / count for cost, count in zip(row, counts, strict=True)) <= target
+        for row in rows
+    )
+
+
+def test_uniform_chart_budget_rejects_a_large_infeasible_symmetric_cap(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets._first_true
+
+    def short_residue(left, right, condition):
+        assert right <= 1, "The uniform lower bound should exclude all large subtotals."
+        return original(left, right, condition)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_first_true", short_residue)
+    size, n = 32, 10**18
+    rows = tuple((size, *(int(i == j) for j in range(size))) for i in range(size))
+    floors = (1,) * (size + 1)
+    cap = 2 * size * n - 1
+    assert (
+        minimum_chart_box_profile_counts(
+            rows,
+            floors,
+            (0,) * size,
+            (Fraction(1, 2),) * size,
+            Fraction(2, n),
+            cap - sum(floors),
+        )
+        is None
+    )
+
+
+def test_symmetric_uniform_budget_ignores_unused_fitting_faces(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    inverse = overlapping_chart_budgets._minimum_one_chart_profile
+
+    def require_active_support(costs, floors, *args):
+        assert len(costs) == len(floors) == 4
+        return inverse(costs, floors, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "_minimum_one_chart_profile", require_active_support
+    )
+    size, n, padding = 3, 10**8, 5000
+    rows = tuple(
+        (size, *(int(i == j) for j in range(size)), *([0] * padding))
+        for i in range(size)
+    )
+    floors = (1,) * (size + 1 + padding)
+    counts = minimum_chart_box_profile_counts(
+        rows,
+        floors,
+        (0,) * size,
+        (Fraction(1, 2),) * size,
+        Fraction(2, n),
+        2 * size * n - size - 1,
+    )
+    assert counts == (size * n, *([n] * size), *([1] * padding))
