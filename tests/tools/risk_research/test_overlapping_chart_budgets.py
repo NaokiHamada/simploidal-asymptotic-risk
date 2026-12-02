@@ -1364,3 +1364,15 @@ def test_repeated_families_with_shared_blocks_agree_with_exhaustive_counts():
         )
         result = minimum_chart_box_profile_counts(rows, floors, lower, upper, target, allowance)
         assert result is not None and sum(result) == exact and risk(result) <= target
+
+
+
+def test_shared_chart_family_support_rejects_inconsistent_intersections_early():
+    from tools.risk_research.symmetric_chart_families import symmetric_chart_families
+
+    def profiles():
+        for support in ((0, 1), (0, 2), (1, 2)):
+            yield tuple((i, Fraction(1)) for i in support)
+        raise AssertionError("A later support cannot restore a common intersection.")
+
+    assert symmetric_chart_families(profiles(), [1] * 4, [Fraction(0)] * 4, [Fraction(1)] * 4) is None

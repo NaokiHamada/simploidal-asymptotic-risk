@@ -10,6 +10,7 @@ from tools.risk_research.target_risk_budget import _minimum_target_risk_budget
 
 _Profile = tuple[tuple[int, Fraction], ...]
 _WeightInterval = tuple[Fraction, Fraction, Fraction]
+_GroupedChartRows = dict[tuple[int, ...], tuple[tuple[Fraction, ...], list[_WeightInterval]]]
 
 
 @dataclass(frozen=True)
@@ -22,44 +23,59 @@ class SymmetricChartFamilies:
     common_costs: tuple[Fraction, ...]
 
 
-def symmetric_chart_families(
+def _group_proportional_family_rows(
     profiles: Iterable[_Profile],
-    floors: Sequence[int],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
-) -> SymmetricChartFamilies | None:
-    directions: dict[tuple[int, ...], tuple[Fraction, ...]] = {}
-    intervals: dict[tuple[int, ...], list[_WeightInterval]] = {}
+) -> tuple[set[int], _GroupedChartRows] | None:
+    groups: _GroupedChartRows = {}
+    covered: set[int] = set()
+    common: set[int] | None = None
     for row, lo, hi in zip(profiles, lower, upper, strict=True):
         if not row:
             return None
         faces, costs = zip(*row, strict=True)
         scale = sum(costs, Fraction(0))
         direction = tuple(cost / scale for cost in costs)
-        if faces in directions:
-            if directions[faces] != direction:
+        if faces in groups:
+            if groups[faces][0] != direction:
                 return None
         else:
-            directions[faces] = direction
-            intervals[faces] = []
-        intervals[faces].append((scale, lo, hi))
-    if len(directions) < 3:
+            overlap = covered.intersection(faces)
+            if len(groups) == 1:
+                common = overlap
+            if common is not None and overlap != common:
+                return None
+            covered.update(faces)
+            groups[faces] = direction, []
+        groups[faces][1].append((scale, lo, hi))
+    if len(groups) < 3:
         return None
+    assert common is not None
+    return common, groups
 
-    common = set.intersection(*(set(faces) for faces in directions))
+
+def symmetric_chart_families(
+    profiles: Iterable[_Profile],
+    floors: Sequence[int],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+) -> SymmetricChartFamilies | None:
+    matched = _group_proportional_family_rows(profiles, lower, upper)
+    if matched is None:
+        return None
+    common, chart_rows = matched
     shared_faces = tuple(sorted(common))
     groups = []
-    used: set[int] = set()
     reference = weights = shared_costs = None
-    for faces, direction in directions.items():
+    for faces, (direction, intervals) in chart_rows.items():
         private = [face for face in faces if face not in common]
-        if not private or not used.isdisjoint(private):
+        if not private:
             return None
-        used.update(private)
         entries = dict(zip(faces, direction, strict=True))
         ordered = sorted((entries[face], floors[face], face) for face in private)
         shape = tuple((cost, floor) for cost, floor, _ in ordered)
-        chart_weights = tuple(sorted(intervals[faces]))
+        chart_weights = tuple(sorted(intervals))
         family_common = tuple(entries[face] for face in shared_faces)
         if reference is None:
             reference, weights, shared_costs = shape, chart_weights, family_common
