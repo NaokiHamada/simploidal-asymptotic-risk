@@ -2083,3 +2083,17 @@ def test_chart_family_frontier_keeps_mass_and_scale_denominators_separate():
         rows, [1] * 4, lower, upper, Fraction(17950, 1219), 148
     )
     assert counts == (23, 53, 53, 23)
+
+
+def test_chart_family_frontier_reference_uses_row_pivots():
+    from tools.risk_research import overlapping_chart_budgets
+
+    small = Fraction(1, 2**130)
+    rows = [
+        tuple(Fraction(multiplier * cost) for cost in row)
+        for row in ((4, 14, 2, 0, small), (0, 2, 14, 4, small))
+        for multiplier in (1, small)
+    ]
+    lower = [Fraction(0)] * 4
+    upper = [Fraction(7, 10), Fraction(1, 2)] * 2
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is not None

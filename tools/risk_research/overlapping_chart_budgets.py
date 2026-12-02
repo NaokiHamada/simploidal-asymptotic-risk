@@ -620,9 +620,9 @@ def _two_chart_family_frontier(
     families: dict[tuple[Fraction, ...], list[tuple[Fraction, Fraction, Fraction]]] = {}
     zero = []
     mass_denominator = scale_denominator = 1
-    reference = min((cost for row in rows for cost in row if cost), default=Fraction(1))
-    for row, lo, hi in zip(rows, lower, upper, strict=True):
-        scale = next((c for c in row if c), Fraction(0))
+    scales = [next((cost for cost in row if cost), Fraction(0)) for row in rows]
+    reference = min((scale for scale in scales if scale), default=Fraction(1))
+    for row, scale, lo, hi in zip(rows, scales, lower, upper, strict=True):
         relative = scale / reference
         divisors = (relative.denominator, lo.denominator, hi.denominator)
         if any(d.bit_length() > _CHART_FAMILY_ARITHMETIC_BITS for d in divisors):
