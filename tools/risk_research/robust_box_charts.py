@@ -1217,9 +1217,9 @@ def minimum_box_rounding_increases(
     reductions = tuple(tuple(map(_rational, row)) for row in gains)
     minimum, maximum = tuple(map(_rational, lower)), tuple(map(_rational, upper))
     goal = _rational(target)
-    if goal < 0 or any(
-        any(gain < 0 for gain in row) or sum(row) > score
-        for score, row in zip(scores, reductions, strict=True)
+    full_scores = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
+    if goal < 0 or any(score < 0 for score in full_scores) or any(
+        gain < 0 for row in reductions for gain in row
     ):
         raise ValueError("chart risks and gains must remain nonnegative")
     if any(not 0 <= lo <= hi <= 1 for lo, hi in zip(minimum, maximum, strict=True)) or not sum(minimum) <= 1 <= sum(maximum):
@@ -1244,7 +1244,10 @@ def minimum_box_rounding_increases(
 
     if feasible(frozenset()):
         return ()
-    if not allowance or not feasible(frozenset(range(size))):
+    if not allowance:
+        return None
+    charge(len(scores) * (size + len(scores).bit_length()))
+    if _box_risk(full_scores, minimum, capacity, remaining) > goal:
         return None
     cuts: list[frozenset[int]] = []
     while True:
@@ -1253,6 +1256,7 @@ def minimum_box_rounding_increases(
             return None
         if feasible(candidate):
             return tuple(sorted(candidate))
-        cut = frozenset(maximal_infeasible_rounding_cut(size, candidate, feasible))
+        charge(size)
+        cut = frozenset(maximal_infeasible_rounding_cut(size, candidate, feasible, charge=charge))
         cuts = [prior for prior in cuts if not cut <= prior]
         cuts.append(cut)

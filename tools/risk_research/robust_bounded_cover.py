@@ -237,7 +237,11 @@ def rounding_single_hit_set(
 
 
 def maximal_infeasible_rounding_cut(
-    size: int, failed: Iterable[int], feasible: Callable[[frozenset[int]], bool]
+    size: int,
+    failed: Iterable[int],
+    feasible: Callable[[frozenset[int]], bool],
+    *,
+    charge: Callable[[int], None] | None = None,
 ) -> tuple[int, ...]:
     """Extend a failed subset and return the complement as a valid hit."""
     if type(size) is not int or size < 1:
@@ -250,6 +254,8 @@ def maximal_infeasible_rounding_cut(
         raise ValueError("require a valid infeasible subset")
     for i in range(size):
         if i not in blocked:
+            if charge is not None:
+                charge(len(blocked) + 1)
             larger = blocked | {i}
             if not feasible(larger):
                 blocked = larger

@@ -1173,3 +1173,18 @@ def test_box_cell_rounding_certifies_minimal_increases_under_a_probability_box()
     assert minimum_box_rounding_increases(*args, 1) is None
     with pytest.raises(ArithmeticError, match="rounding search exceeds its work limit"):
         minimum_box_rounding_increases(*args, 2, work_limit=0)
+
+
+def test_box_cell_rounding_checks_full_risk_without_materializing_all_choices(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    class EmptyRoundingSet(frozenset):
+        def __new__(cls, *values):
+            assert not values
+            return super().__new__(cls)
+
+    monkeypatch.setattr(robust_box_charts, "frozenset", EmptyRoundingSet, raising=False)
+    with pytest.raises(ArithmeticError, match="work limit"):
+        robust_box_charts.minimum_box_rounding_increases(
+            (3,), ((1, 1, 1),), (0,), (1,), 2, 1, work_limit=1
+        )
