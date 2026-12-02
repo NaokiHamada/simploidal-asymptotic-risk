@@ -918,3 +918,19 @@ def test_proportional_endpoint_profiles_share_a_weighted_subtotal(monkeypatch):
     assert all(
         sum(c / a for c, a in zip(row, counts, strict=True)) <= target for row in rows
     )
+
+
+def test_overlapping_chart_separation_splits_disconnected_active_profiles(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected_joint_search(*args):
+        raise AssertionError("Disjoint active profiles use separate inverses.")
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "_minimum_endpoint_counts", unexpected_joint_search
+    )
+    rows = ((1, 2, 0, 0), (0, 0, 2, 1), (1, 0, 0, 0))
+    args = rows, (1,) * 4, (0,) * 3, (1, 1, Fraction(1, 2)), Fraction(1, 10)
+    counts = minimum_chart_box_profile_counts(*args, 114)
+    assert counts is not None and sum(counts) == 118
+    assert minimum_chart_box_profile_counts(*args, 113) is None
