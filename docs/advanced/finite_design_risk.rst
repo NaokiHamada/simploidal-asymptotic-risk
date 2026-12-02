@@ -4489,6 +4489,45 @@ each extra common row, so no interior subtotal in such a stretch
 can improve its first value.
 
 
+.. prf:corollary:: The private-rounding bound also holds for capped probabilities
+   :label: cor-finite-design-heterogeneous-block-box-rounding
+
+   In the same block layout, take any nonempty probability box.
+   At integer common subtotal :math:`s`, let :math:`H(s)` be
+   the minimum sum of the real private subtotals with all
+   interpolated block risks evaluated against the worst admissible
+   weights. Extend :math:`H` to real common subtotals using the
+   same interpolated risks. For
+   :math:`M=\lceil\min_{s\in\mathbb Z,\ s\geq s_0}(s+H(s))\rceil`,
+   the exact optimum again satisfies :math:`M\leq N_*\leq M+K-1`.
+   The function :math:`s+H(s)` is convex.
+
+.. prf:proof::
+
+   For each fixed admissible weight vector the weighted chart risk
+   is a nonnegative sum of convex block risks. The full constraint
+   is the intersection of their convex sublevel sets, together with
+   the block floors. Projecting the feasible set with the extra
+   constraint :math:`\sum_i n_i\leq h` onto :math:`(s,h)`
+   gives the epigraph of :math:`H`. At an integer minimizer
+   of :math:`s+H(s)`, rounding each private subtotal up
+   preserves the target and adds strictly fewer than :math:`K` rows.
+
+   The bound is attained by boxes with positive lower bounds and
+   upper bounds strictly below one. For :math:`K\geq2`, keep the
+   singleton example from the proposition and set every upper
+   bound to :math:`u=1-1/(8K+2)` and every lower bound to
+   :math:`\ell=(1-u)/(2(K-1))`. A private count of one would
+   permit a score at least :math:`ub>1`, by assigning mass
+   :math:`u` to that chart and dividing the remaining mass
+   equally. Thus :math:`N_*=2K+1`. The box contains the
+   uniform distribution, so convexity of the interpolated private
+   risk and Jensen's inequality give :math:`H(s)\geq Kh_i(s)`.
+   Equality holds when all private subtotals equal :math:`h_i(s)`,
+   since the chart scores then all equal the target. The relaxed
+   minimum therefore remains :math:`M=K+2`.
+
+
 Interior interpolation and replication
 --------------------------------------
 

@@ -1668,3 +1668,24 @@ def test_disjoint_orbit_solver_can_use_separation_when_residues_are_too_wide(mon
     assert minimum_chart_box_profile_counts(*args, 1) is None
     actual = minimum_chart_box_profile_counts(*args, 2)
     assert actual is not None and sum(actual) == 7
+
+
+def test_unrestricted_heterogeneous_shared_chart_budgets_follow_private_row_drops():
+    rows: list[tuple[int | Fraction, ...]] = [
+        (Fraction(3, 2), 2, 0, 0),
+        (Fraction(3, 2), 0, 1, 0),
+        (Fraction(1, 4), 0, 0, Fraction(1, 2)),
+    ]
+    # Rounding the relaxed minimum costs nine rows. At the next
+    # private budget drop, four common rows give an eight-row design.
+    args = rows, (1,) * 4, (0,) * 3, (1,) * 3, Fraction(7, 5)
+    assert minimum_chart_box_profile_counts(*args, 4) == (4, 2, 1, 1)
+    assert minimum_chart_box_profile_counts(*args, 3) is None
+
+
+def test_unrestricted_heterogeneous_shared_chart_budgets_certify_large_totals():
+    n = 3 * 10**35
+    rows = [(1, 1, 0, 0), (1, 0, 3, 0), (1, 0, 0, 5)]
+    args = rows, (1,) * 4, (0,) * 3, (1,) * 3, Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 16 * n - 4) == (4 * n, 4 * n // 3, 4 * n, 20 * n // 3)
+    assert minimum_chart_box_profile_counts(*args, 16 * n - 5) is None

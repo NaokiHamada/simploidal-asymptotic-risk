@@ -35,6 +35,11 @@ from tools.risk_research.target_risk_budget import (
     _first_true,
     _minimum_target_risk_budget,
 )
+from tools.risk_research.unrestricted_chart_families import (
+    _UnrestrictedChartWorkExhausted,
+    minimum_unrestricted_shared_chart_counts,
+    unrestricted_shared_chart_layout,
+)
 
 
 def _endpoint_mixture_candidates(
@@ -805,6 +810,15 @@ def _minimum_separated_chart_counts(
                     else:
                         return tuple(balanced) if balanced is not None else None
             if use_dense_reductions:
+                layout = unrestricted_shared_chart_layout(support, lower, upper)
+                if layout is not None:
+                    witness = _minimum_single_separating_cut(violated, floors, target, allowance)
+                    if witness is None or _meets_chart_box(rows, witness, lower, upper, target):
+                        return witness
+                    try:
+                        return minimum_unrestricted_shared_chart_counts(layout, floors, target, allowance, work_limit=65_536)
+                    except _UnrestrictedChartWorkExhausted:
+                        pass
                 frontier = _two_chart_family_frontier(rows, lower, upper)
                 if frontier is not None:
                     certified, witness = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
