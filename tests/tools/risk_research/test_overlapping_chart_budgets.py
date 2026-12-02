@@ -2458,6 +2458,29 @@ def test_chart_family_frontier_retains_absolute_masses_after_later_cancellation(
     assert all(mass.denominator <= 160 for mass in curve[0][2:])
 
 
+def test_chart_family_tries_a_single_cut_before_materializing_a_large_widened_grid(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    size = 128
+    divisor = 3**20_000
+    scales = [Fraction(2), *(Fraction(divisor + i, divisor) for i in range(1, size + 1))]
+    rows = [(3 * scale, scale) for scale in scales] + [(Fraction(1), Fraction(4))]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(1, 2**32_000), *[Fraction(1, 2 * size)] * size, Fraction(3, 4)]
+    frontier = overlapping_chart_budgets._two_chart_family_frontier
+
+    def guarded_only(*args, check_growth=True):
+        assert check_growth
+        return frontier(*args, check_growth=check_growth)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", guarded_only)
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit):
+        frontier(rows, lower, upper)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1, 1], lower, upper, Fraction(4), 1
+    ) == (1, 2)
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

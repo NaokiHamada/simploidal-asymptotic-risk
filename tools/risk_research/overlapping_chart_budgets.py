@@ -817,6 +817,10 @@ def _chart_family_curve_moments(
     for gain in gains:
         added_moment += gain
         if budget is not None and not _chart_family_denominator_fits(added_moment.denominator, moment_bits, shared_credit):
+            # A widened grid would retain the larger denominator across
+            # the curve. Give the single-cut certificate a chance first.
+            if len(changes) * added_moment.denominator.bit_length() > 1 << 20:
+                raise _ChartFamilyArithmeticLimit("the widened chart-moment grid exceeds the probe budget")
             if not _chart_family_moment_factors_fit(changes, mass_bits, shared_credit):
                 return None
             budget = None
