@@ -1511,12 +1511,13 @@ def minimum_two_chart_rounding_risk(
                     retained.append((low, high, mask))
             fronts[count] = retained
 
-    charge(len(fronts[search_size]))
+    charge(size + len(fronts[search_size]))
 
     def risk(pair: tuple[Fraction, Fraction, int]) -> Fraction:
         low, high, _ = pair
         return max(base_low - low, base_high - high)
 
     best = min(fronts[search_size], key=risk)
-    chosen = tuple(i for i in range(size) if bool((best[2] >> i) & 1) != omitted)
+    bits = best[2].to_bytes((size + 7) // 8, byteorder="little")
+    chosen = tuple(i for i in range(size) if bool(bits[i // 8] & (1 << (i % 8))) != omitted)
     return risk(best), chosen

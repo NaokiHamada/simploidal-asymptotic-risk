@@ -1299,3 +1299,12 @@ def test_two_chart_endpoint_search_compresses_identical_gain_pairs():
     risk, chosen = minimum_two_chart_rounding_risk((200, 200), gains, (0, 1), 100, work_limit=10_000)
     assert risk == 100
     assert len(set(chosen)) == 100
+
+
+def test_two_chart_endpoint_search_recovers_the_last_row_in_a_wide_cell():
+    from tools.risk_research.robust_box_charts import minimum_two_chart_rounding_risk
+
+    size = 2_000
+    gains = (0,) * (size - 1) + (1,)
+    risk, chosen = minimum_two_chart_rounding_risk((1, 1), (gains, gains), (0, 1), 1)
+    assert (risk, chosen) == (Fraction(0), (size - 1,))
