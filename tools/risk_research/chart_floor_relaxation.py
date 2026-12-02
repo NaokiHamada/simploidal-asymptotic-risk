@@ -44,7 +44,9 @@ def _continuous_chart_scores(
     )
     active = [i for i, (_, _, _, _, base) in enumerate(faces) if base]
     level = zero
-    for _ in range(2):
+    # Use cheap linear clamping until the number of passes reaches the
+    # comparison depth of sorting the original active set.
+    for _ in range(max(2, (len(active) - 1).bit_length())):
         if not active:
             break
         charge(len(active))

@@ -1066,7 +1066,11 @@ def test_continuous_chart_breakpoints_match_the_decimal_floor_equation():
             groups, [Decimal(1)], total, Decimal(0), Decimal.sqrt, work.append
         )
         assert risk == 3 / Decimal(5) + sum(1 / floor for floor in floors[3:])
-        assert len(work) == 3 and work[0] == 80 and work[1] < 80
+        scans, sweep = work[:-1], work[-1]
+        assert len(scans) == (len(floors) - 1).bit_length()
+        assert scans[0] == len(floors)
+        assert all(a > b for a, b in zip(scans, scans[1:]))
+        assert sweep > scans[-1]
 
 
 def test_continuous_chart_scoring_needs_no_breakpoint_sweep_if_floors_are_inactive():
@@ -1093,3 +1097,18 @@ def test_continuous_chart_scoring_clamps_one_binding_floor_without_sorting():
         1.125
     ]
     assert work == [2, 1]
+
+
+
+def test_continuous_chart_scoring_clamps_two_floors_before_sorting_a_wide_tail():
+    from math import sqrt
+
+    from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
+
+    group = {(1.0 + i / 10**8, 1.0): 1 for i in range(20_000)}
+    group[1.0, 16_000.0] = group[1.0, 2.0] = 1
+    charged: list[int] = []
+    result = _continuous_chart_scores([group], [1.0], 45_000.0, 0.0, sqrt, charged.append)
+    base = sum(sqrt(cost) for cost, floor in group if floor == 1.0)
+    assert result == pytest.approx([base**2 / 28_998 + 1 / 16_000 + 1 / 2])
+    assert charged == [20_002, 20_001, 20_000]
