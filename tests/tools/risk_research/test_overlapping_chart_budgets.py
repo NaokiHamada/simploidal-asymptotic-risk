@@ -604,5 +604,60 @@ def test_separated_two_face_profiles_use_the_exact_row_inverse_at_large_scale():
 def test_zero_target_allows_only_zero_risk_on_charts_with_possible_mass():
     rows, floors = ((3, 1), (0, 0), (0, 0)), (2, 3)
     lower = (0, 0, 0)
-    assert minimum_chart_box_profile_counts(rows, floors, lower, (0, 1, 1), 0, 0) == floors
-    assert minimum_chart_box_profile_counts(rows, floors, lower, (1, 1, 1), 0, 100) is None
+    assert (
+        minimum_chart_box_profile_counts(rows, floors, lower, (0, 1, 1), 0, 0) == floors
+    )
+    assert (
+        minimum_chart_box_profile_counts(rows, floors, lower, (1, 1, 1), 0, 100) is None
+    )
+
+
+def test_separated_profiles_use_the_capped_single_shared_face_solver(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    generic = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def unexpected_generic_solver(profiles, *args):
+        assert len(profiles) < 3, "The three profiles share only one fitted face."
+        return generic(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets,
+        "minimum_bounded_robust_counts",
+        unexpected_generic_solver,
+    )
+    rows = ((1, 1, 0, 0), (1, 0, 1, 0), (2, 0, 0, 1))
+    args = rows, (1,) * 4, (0,) * 3, (1,) * 3, Fraction(1, 32)
+    from math import ceil
+
+    expected = min(
+        x
+        + 2 * ceil(1 / (args[-1] - Fraction(1, x)))
+        + ceil(1 / (args[-1] - Fraction(2, x)))
+        for x in range(65, 401)
+    )
+    counts = minimum_chart_box_profile_counts(*args, 400)
+    assert counts is not None
+    assert sum(counts) == expected
+    assert all(
+        sum(Fraction(cost, count) for cost, count in zip(row, counts, strict=True))
+        <= args[-1]
+        for row in rows
+    )
+    assert minimum_chart_box_profile_counts(*args, expected - 5) is None
+
+
+def test_symmetric_shared_chart_counts_certify_a_large_cap():
+    size = 6
+    rows = tuple((size, *(int(j == i) for j in range(size))) for i in range(size))
+    n = 10**10
+    args = (
+        rows,
+        (1,) * (size + 1),
+        (Fraction(1, 12),) * size,
+        (Fraction(1, 3),) * size,
+        Fraction(2, n),
+    )
+    extra = 2 * size * n - size - 1
+    assert minimum_chart_box_profile_counts(*args, extra) == (size * n, *([n] * size))
+    assert minimum_chart_box_profile_counts(*args, extra - 1) is None

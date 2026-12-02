@@ -22,6 +22,7 @@ from tools.risk_research.robust_dual_budget import (
     _validate_profiles,
 )
 from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
+from tools.risk_research.target_risk_budget import _first_true
 
 
 def _endpoint_mixture_candidates(
@@ -319,6 +320,91 @@ def minimum_shared_chart_box_counts(
     )
 
 
+def _symmetric_shared_chart_support(
+    profiles: Sequence[Sequence[tuple[int, Fraction]]], floors: Sequence[int]
+) -> tuple[int, Fraction, Fraction, list[int]] | None:
+    if len(profiles) < 3 or any(len(profile) != 2 for profile in profiles):
+        return None
+    for shared, common_cost in profiles[0]:
+        leaves = [
+            (face, cost)
+            for profile in profiles
+            for face, cost in profile
+            if face != shared
+        ]
+        if len(leaves) != len(profiles) or any(
+            (shared, common_cost) not in profile for profile in profiles
+        ):
+            continue
+        private_faces = [face for face, _ in leaves]
+        private_cost = leaves[0][1]
+        private_floor = floors[private_faces[0]]
+        if len(set(private_faces)) == len(private_faces) and all(
+            cost == private_cost and floors[face] == private_floor
+            for face, cost in leaves
+        ):
+            return shared, common_cost, private_cost, private_faces
+    return None
+
+
+def _minimum_symmetric_shared_chart_counts(
+    support: tuple[int, Fraction, Fraction, list[int]],
+    floors: Sequence[int],
+    lower: Fraction,
+    upper: Fraction,
+    target: Fraction,
+    allowance: int,
+) -> list[int] | None:
+    shared, common_cost, private_cost, leaves = support
+    size = len(leaves)
+    shared_floor, private_floor = floors[shared], floors[leaves[0]]
+    minimum = shared_floor + size * private_floor
+    balanced = ceil((common_cost + private_cost) / target)
+    maximum = min(
+        minimum + allowance,
+        max(shared_floor, balanced) + size * max(private_floor, balanced),
+    )
+
+    def optimum(total: int) -> tuple[Fraction, int]:
+        best = None
+        for residue in range(min(size, total - minimum + 1)):
+            first = shared_floor + residue
+            smaller, raised = divmod(total - first, size)
+            mass = min((size - raised) * upper, 1 - raised * lower)
+
+            def risk(
+                step: int,
+                first: int = first,
+                smaller: int = smaller,
+                mass: Fraction = mass,
+            ) -> Fraction:
+                leaf = smaller - step
+                return common_cost / (first + step * size) + private_cost * (
+                    mass / leaf + (1 - mass) / (leaf + 1)
+                )
+
+            # Fixing the residue fixes the count of raised leaves. The three
+            # reciprocals are convex functions of the lattice index.
+            last = smaller - private_floor
+            step = _first_true(0, last, lambda k: risk(k) <= risk(k + 1))
+            candidate = risk(step), first + step * size
+            if best is None or candidate < best:
+                best = candidate
+        assert best is not None
+        return best
+
+    if optimum(maximum)[0] > target:
+        return None
+    total = _first_true(minimum, maximum, lambda n: optimum(n)[0] <= target)
+    _, center = optimum(total)
+    leaf, raised = divmod(total - center, size)
+    counts = list(floors)
+    counts[shared] = center
+    for i, face in enumerate(leaves):
+        counts[face] = leaf + (i < raised)
+    return counts
+
+
 def _separating_chart_weights(
     risks: Sequence[Fraction], lower: Sequence[Fraction], upper: Sequence[Fraction]
 ) -> tuple[Fraction, ...]:
@@ -348,9 +434,19 @@ def _minimum_separated_profile_counts(
         return _minimum_restricted_two_face_counts(
             profiles, floors, target, allowance, support
         )
-    return minimum_bounded_robust_counts(
-        profiles, floors, (target,) * len(profiles), allowance
-    )
+    targets = (target,) * len(profiles)
+    _, binding = _fold_unary_profiles(profiles, floors, targets)
+    occurrences = Counter(i for row, _ in binding for i, cost in enumerate(row) if cost)
+    shared = [i for i, count in occurrences.items() if count > 1]
+    if len(shared) <= 1:
+        return minimum_capped_shared_face_robust_counts(
+            profiles,
+            floors,
+            targets,
+            shared[0] if shared else 0,
+            sum(floors) + allowance,
+        )
+    return minimum_bounded_robust_counts(profiles, floors, targets, allowance)
 
 
 def _minimum_separated_chart_counts(
@@ -424,4 +520,14 @@ def minimum_chart_box_profile_counts(
         lo
     ) <= 1 <= sum(hi):
         raise ValueError("The chart intervals must admit a probability vector.")
+    if goal and lo.count(lo[0]) == hi.count(hi[0]) == len(rows):
+        sparse = [
+            tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows
+        ]
+        support = _symmetric_shared_chart_support(sparse, floors)
+        if support is not None:
+            counts = _minimum_symmetric_shared_chart_counts(
+                support, floors, lo[0], hi[0], goal, allowance
+            )
+            return tuple(counts) if counts is not None else None
     return _minimum_separated_chart_counts(rows, floors, lo, hi, goal, allowance)
