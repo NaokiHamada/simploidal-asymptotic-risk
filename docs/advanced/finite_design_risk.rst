@@ -4094,7 +4094,10 @@ the assumptions of any one solver.
    :math:`n_jG'/d_j`. Every prime factor of :math:`G'`
    reaches its full exponent in some :math:`d_j`, so that
    integer is coprime to the prime. Thus :math:`g/G'` is
-   reduced. Each primitive coefficient is the product
+   reduced. For primes outside :math:`G'`, multiplying
+   :math:`n_j` by :math:`G'/d_j` preserves its valuation,
+   so :math:`g` is also the greatest common divisor of the
+   original numerators. Each primitive coefficient is the product
    :math:`(n_j/g)(G'/d_j)`. The bit lengths of the two
    integer quotients bound the size of this product before
    the solver builds the normalized coefficients.

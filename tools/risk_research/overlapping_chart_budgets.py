@@ -631,7 +631,7 @@ def _common_chart_family_scale(charts: Sequence[tuple[Fraction, Fraction, Fracti
             return Fraction(1)
     divisor = 0
     for scale, _, _ in charts:
-        divisor = gcd(divisor, scale.numerator * (grid // scale.denominator))
+        divisor = gcd(divisor, scale.numerator)
         if divisor == 1:
             break
     return Fraction(divisor, grid)
@@ -784,7 +784,7 @@ def _chart_family_curve_moments(
     if budget is not None:
         mass_bits, shared_credit = budget
         gain_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains)
-        moment_bits = max(mass_bits, gain_bits)
+        moment_bits = gain_bits
         fixed_bits = max(moment.denominator.bit_length() + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS, gain_bits)
     moments = [Fraction(0)]
     added_moment = Fraction(0)
