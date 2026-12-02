@@ -1623,12 +1623,10 @@ def _three_chart_probability_vertices(
 def _undominated_chart_vertices(
     base: tuple[Fraction, ...], gains: Sequence[tuple[Fraction, ...]], count: int
 ) -> tuple[int, ...]:
-    width, size = len(base), len(gains)
-    if width * size + comb(width, 2) * size * (1 + count.bit_length()) > 4_096:
-        return tuple(range(width))
+    size = len(gains)
     ratio = Fraction(count, size)
     means = [value - ratio * sum(gain[i] for gain in gains) for i, value in enumerate(base)]
-    ordered = sorted(range(width), key=means.__getitem__, reverse=True)
+    ordered = sorted(range(len(base)), key=means.__getitem__, reverse=True)
     retained: list[int] = []
     for vertex in ordered:
         for other in retained:
@@ -1693,13 +1691,17 @@ def minimum_three_chart_rounding_risk(
         chosen = tuple(i for i in range(size) if i != index) if omitted else (index,)
         return risk(vertex_gains[index]), chosen
 
-    active = _undominated_chart_vertices(base, vertex_gains, count)
-    if len(active) < width:
-        base = tuple(base[i] for i in active)
-        vertex_gains = [tuple(gain[i] for i in active) for gain in vertex_gains]
-        width = len(active)
+    selection_work = size * (1 + count.bit_length())
+    probe_work = 2 * width * size + width * width.bit_length() + comb(width, 2) * selection_work
+    if width > 1 and probe_work <= min(4_096, work_limit - selection_work):
+        charge(probe_work)
+        active = _undominated_chart_vertices(base, vertex_gains, count)
+        if len(active) < width:
+            base = tuple(base[i] for i in active)
+            vertex_gains = [tuple(gain[i] for i in active) for gain in vertex_gains]
+            width = len(active)
     if width == 1:
-        charge(size * (1 + count.bit_length()))
+        charge(selection_work)
         selected_rows = set(nlargest(count, range(size), key=lambda row: vertex_gains[row][0]))
         chosen = tuple(i for i in range(size) if (i in selected_rows) != omitted)
         return base[0] - sum(vertex_gains[i][0] for i in selected_rows), chosen
