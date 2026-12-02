@@ -3406,27 +3406,31 @@ and one at each leaf.
    the arcs joining nonterminal nodes and take their connected
    components. Give each component a copy of the two terminals
    and retain the initial capacities, including any prohibitive
-   arcs to those terminals. The union of the source-reachable
-   nodes after a maximum flow in each component equals the
-   source-reachable side after a maximum flow in the whole network.
-   Decoding it therefore gives the same count vector with the
-   original labels and orientation.
+   arcs to those terminals. The source-reachable side after a
+   maximum flow in the whole network consists of the source and
+   the union of the reachable nonterminal nodes after a maximum
+   flow in each component. This includes the case of zero
+   nonterminal components. Decoding this side gives the same
+   count vector with the original labels and orientation.
 
 .. prf:proof::
 
    Each arc involving a nonterminal is charged within its
-   component. A direct source-to-sink arc has constant cost and
-   can be assigned to one component. The total cut cost is
-   additive, so a cut is optimal exactly when its restriction to
-   each component is optimal.
+   component. The total cut cost is the sum of these component
+   costs plus the capacity of any direct source-to-sink arc,
+   which is constant over all cuts. Thus a cut is optimal exactly
+   when its restriction to each component is optimal. If there
+   are no nonterminal nodes, the source alone is the only
+   possible source side.
 
    For any maximum flow, every minimum cut has zero residual
    capacity from its source side to its sink side. Consequently
    each minimum source side contains the residual nodes reachable
    from the source. The reachable side is itself a minimum cut,
    so it is the unique inclusion-minimal minimum source side.
-   Taking the union of those least sides in the components thus
-   gives the least side in the whole network.
+   Adding the source to the union of the reachable nonterminals
+   in those least component sides therefore gives the least side
+   in the whole network.
 
 The implementation splits the constructed graph after fixing
 labels, threshold orientations and capacities. It partitions

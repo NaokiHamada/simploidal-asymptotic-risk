@@ -61,6 +61,16 @@ def test_split_cut_keeps_terminal_implications_and_the_canonical_tie():
     assert split.component_source_side() == original.source_side() == {0, 2, 3}
 
 
+def test_split_cut_keeps_the_source_when_all_thresholds_are_fixed():
+    from tools.risk_research.robust_bipartite_cut import _Cut
+
+    assert minimum_bipartite_edge_target_counts(2, [(0, 1)], Fraction(1)) == (1, 1)
+    terminals = _Cut(2)
+    assert terminals.component_source_side() == {0}
+    terminals.add(0, 1, 40)
+    assert terminals.component_source_side() == {0}
+
+
 def test_disconnected_weighted_cuts_preserve_the_exact_global_witness(monkeypatch):
     from tools.risk_research.robust_bipartite_cut import _Cut
 
