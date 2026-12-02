@@ -4078,7 +4078,18 @@ the assumptions of any one solver.
    the resulting coefficient vectors can be used as the finite
    robust constraints directly.
 
-   The reference solver probes the curve construction with a
+   The reference solver first reserves the sum of all lower
+   bounds and parameterizes each curve by its added mass.
+   This shifts the two axes by the fixed positive-family masses,
+   so it preserves the same admissible interval and effective
+   coefficients. The optional curves then accumulate only
+   capacities and their weighted gains. Fixed lower masses can
+   be combined across zero-risk and either positive family to
+   preserve arithmetic cancellations in either chart order.
+   A common positive scale can be factored out of a family's
+   coefficients and restored to its risk curve at the end.
+
+   The solver probes the curve construction with a
    rational arithmetic growth budget. If the probe reaches its
    limit, it first tests a minimum allocation for one necessary
    chart profile. A passing allocation certifies the full box

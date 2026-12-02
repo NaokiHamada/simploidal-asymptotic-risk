@@ -2264,9 +2264,10 @@ def test_chart_family_frontier_declines_growth_in_a_weighted_prefix():
     from tools.risk_research import overlapping_chart_budgets
 
     one, zero = Fraction(1), Fraction(0)
-    rows = [(2 + Fraction(1, 2**3000), zero)] + [(one, zero)] * 32 + [(zero, one)]
+    rows = [(2 + Fraction(1, 2**3000), zero), (one + Fraction(1, 5**1295), zero)]
+    rows += [(one, zero)] * 32 + [(zero, one)]
     lower = [zero] * len(rows)
-    upper = [Fraction(1, 2), *[Fraction(1, 3**1893)] * 32, one]
+    upper = [Fraction(1, 2), *[Fraction(1, 3**1893)] * 33, one]
     with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit):
         overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
 
@@ -2301,14 +2302,8 @@ def test_wide_chart_family_keeps_complete_search_when_one_cut_cannot_certify():
         if all(prime % divisor for divisor in range(3, isqrt(prime) + 1, 2))
     ][:70]
     unit = 10**30
-    fixed = [
-        scale
-        for prime in primes
-        for scale in (
-            Fraction(unit, prime ** (320 // prime.bit_length() + 1)),
-            1 - Fraction(unit, prime ** (320 // prime.bit_length() + 1)),
-        )
-    ]
+    fixed = [Fraction(unit, prime ** (320 // prime.bit_length() + 1)) for prime in primes]
+    fixed += [1 - scale for scale in fixed]
     scales = [Fraction(25), Fraction(22), *fixed]
     rows = [
         tuple(scale * cost for cost in direction)
@@ -2347,3 +2342,67 @@ def test_wide_chart_family_accepts_a_single_cut_witness_before_rebuilding(monkey
         rows, [1] * 3, lower, upper, Fraction(11, 3), 12
     ) == (3, 3, 2)
     assert calls == [True]
+
+
+def test_chart_family_frontier_can_pool_zero_floors_with_either_positive_family():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first_grid, zero_grid, second_grid = 3**190, 5**135, 2**290
+    first_floor = Fraction(first_grid - 2, 32 * first_grid)
+    second_floor = Fraction(1, second_grid)
+    first, second = (3, 18, 4, 1), (1, 4, 18, 3)
+    zero = Fraction(0)
+    rows = [
+        tuple(Fraction(scale) * coefficient for coefficient in direction)
+        for direction, scale in (
+            (first, 25),
+            (second, 25),
+            (first, 22),
+            (second, 22),
+            (first, 1),
+            (second, first_floor / second_floor),
+        )
+    ] + [(zero,) * 4] * 28
+    lower = [zero] * 4 + [
+        first_floor,
+        second_floor,
+        Fraction(1, 16 * zero_grid),
+        Fraction(1, 16 * first_grid),
+    ] + [zero] * 26
+    upper = [Fraction(7, 10)] * 2 + [Fraction(1, 2)] * 2 + lower[4:]
+    frontier = overlapping_chart_budgets._two_chart_family_frontier
+    exact = frontier(rows, lower, upper, check_growth=False)
+    assert exact is not None
+    for profiles, lo, hi in ((rows, lower, upper), (rows[::-1], lower[::-1], upper[::-1])):
+        guarded = frontier(profiles, lo, hi)
+        assert guarded is not None
+        assert set(guarded) == set(exact)
+
+
+def test_chart_family_frontier_shares_a_capacity_grid_with_zero_risk_charts():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second = 2**300, 3**190
+    zero, one = Fraction(0), Fraction(1)
+    rows = [(one, zero)] * 34 + [(zero, one), (zero, zero)]
+    lower = [zero] * len(rows)
+    upper = [Fraction(7, 8), *[Fraction(1, first)] * 16, *[Fraction(1, second)] * 17, one, Fraction(1, first * second)]
+    frontier = overlapping_chart_budgets._two_chart_family_frontier
+    exact = frontier(rows, lower, upper, check_growth=False)
+    assert exact is not None
+    assert frontier(rows, lower, upper) == exact
+
+
+def test_chart_family_frontier_keeps_capacity_factors_already_in_fixed_mass():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second = 2**300, 3**190
+    zero, one = Fraction(0), Fraction(1)
+    fixed = Fraction(1, first * second)
+    rows = [(one, zero)] * 35 + [(zero, one)]
+    lower = [zero] * 34 + [fixed, zero]
+    upper = [Fraction(7, 8), *[Fraction(1, first)] * 16, *[Fraction(1, second)] * 17, fixed, one]
+    frontier = overlapping_chart_budgets._two_chart_family_frontier
+    exact = frontier(rows, lower, upper, check_growth=False)
+    assert exact is not None
+    assert frontier(rows, lower, upper) == exact
