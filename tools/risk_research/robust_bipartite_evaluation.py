@@ -28,6 +28,132 @@ def _left_vertices(neighbors: Sequence[Sequence[int]]) -> list[int]:
     return [vertex for vertex, side in enumerate(sides) if side == 1]
 
 
+def bipartite_remainder_vertices(size: int, edges: Iterable[tuple[int, int]]) -> tuple[int, ...]:
+    """Return every vertex whose deletion makes the undirected graph bipartite."""
+    candidates, _ = _bipartite_remainder_scan(_bipartite_remainder_adjacency(size, edges))
+    return candidates
+
+
+def bipartite_deletion_up_to_two(
+    size: int, edges: Sequence[tuple[int, int]], *, work_limit: int = 65_536
+) -> tuple[int, ...] | None:
+    """Return a smallest deletion set of size at most two, if one exists."""
+    if type(size) is not int or size < 0:
+        raise ValueError("the number of vertices must be a nonnegative integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    scan_work = size + 2 * len(edges)
+    work = work_limit - scan_work
+    if work < 0:
+        raise ArithmeticError("the exact two-vertex deletion search exceeds its work limit")
+    neighbors = _bipartite_remainder_adjacency(size, edges)
+    candidates, odd_cycle = _bipartite_remainder_scan(neighbors)
+    if not odd_cycle:
+        return ()
+    if candidates:
+        return candidates[:1]
+    for first in odd_cycle:
+        work -= scan_work
+        if work < 0:
+            raise ArithmeticError("the exact two-vertex deletion search exceeds its work limit")
+        remainder = [() if i == first else tuple(v for v in row if v != first) for i, row in enumerate(neighbors)]
+        others, _ = _bipartite_remainder_scan(remainder)
+        if others:
+            return tuple(sorted((first, others[0])))
+    return None
+
+
+def _bipartite_remainder_adjacency(size: int, edges: Iterable[tuple[int, int]]) -> list[set[int]]:
+    if type(size) is not int or size < 0:
+        raise ValueError("the number of vertices must be a nonnegative integer")
+    neighbors: list[set[int]] = [set() for _ in range(size)]
+    for u, v in edges:
+        if type(u) is not int or type(v) is not int or not 0 <= u < size or not 0 <= v < size or u == v:
+            raise ValueError("edges must join two distinct vertex indices")
+        neighbors[u].add(v)
+        neighbors[v].add(u)
+    return neighbors
+
+
+def _bipartite_remainder_scan(neighbors: Sequence[Iterable[int]]) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    size = len(neighbors)
+    parent, depth = [-1] * size, [-1] * size
+    order: list[int] = []
+    across = [[0] * size, [0] * size]
+    ending_at_parent = [[0] * size, [0] * size]
+    odd_at_ancestor = [0] * size
+    shortest_odd: tuple[int, int, int] | None = None
+    for seed in range(size):
+        if depth[seed] < 0:
+            cycle = _count_fundamental_cycles(
+                neighbors, seed, parent, depth, order, across, ending_at_parent, odd_at_ancestor
+            )
+            if cycle is not None and (shortest_odd is None or cycle[0] < shortest_odd[0]):
+                shortest_odd = cycle
+    total_odd = sum(odd_at_ancestor)
+    mixed_children = [False] * size
+    for child in reversed(order):
+        vertex = parent[child]
+        if vertex < 0:
+            continue
+        even = across[0][child] - ending_at_parent[0][child]
+        odd = across[1][child] - ending_at_parent[1][child]
+        if even and odd:
+            mixed_children[vertex] = True
+        across[0][vertex] += across[0][child]
+        across[1][vertex] += across[1][child]
+    candidates = tuple(
+        vertex
+        for vertex in range(size)
+        if not mixed_children[vertex] and across[1][vertex] + odd_at_ancestor[vertex] == total_odd
+    )
+    if shortest_odd is None:
+        return candidates, ()
+    _, ancestor, vertex = shortest_odd
+    cycle_vertices = [vertex]
+    while vertex != ancestor:
+        vertex = parent[vertex]
+        cycle_vertices.append(vertex)
+    return candidates, tuple(cycle_vertices)
+
+
+def _count_fundamental_cycles(
+    neighbors: Sequence[Iterable[int]],
+    seed: int,
+    parent: list[int],
+    depth: list[int],
+    order: list[int],
+    across: list[list[int]],
+    ending_at_parent: list[list[int]],
+    odd_at_ancestor: list[int],
+) -> tuple[int, int, int] | None:
+    depth[seed] = 0
+    order.append(seed)
+    stack = [(seed, iter(neighbors[seed]))]
+    shortest_odd: tuple[int, int, int] | None = None
+    while stack:
+        vertex, adjacent = stack[-1]
+        other = next(adjacent, None)
+        if other is None:
+            stack.pop()
+        elif depth[other] < 0:
+            parent[other] = vertex
+            depth[other] = len(stack)
+            order.append(other)
+            stack.append((other, iter(neighbors[other])))
+        elif other != parent[vertex] and depth[other] < depth[vertex]:
+            length = depth[vertex] - depth[other] + 1
+            parity = length % 2
+            across[parity][vertex] += 1
+            across[parity][other] -= 1
+            first_child = stack[depth[other] + 1][0]
+            ending_at_parent[parity][first_child] += 1
+            odd_at_ancestor[other] += parity
+            if parity and (shortest_odd is None or length < shortest_odd[0]):
+                shortest_odd = length, other, vertex
+    return shortest_odd
+
+
 def _alternating_layers(
     roots: Sequence[int], neighbors: Sequence[Sequence[int]], mate: Sequence[int]
 ) -> tuple[list[int], int | None, set[int]]:
@@ -80,9 +206,17 @@ def _augment_layer(root: int, terminal: int, distance: list[int], remaining: Seq
                 right_path.pop()
 
 
-def _matching_cover(left: Sequence[int], neighbors: Sequence[Sequence[int]], mate: list[int]) -> set[int]:
+def _matching_cover(
+    left: Sequence[int],
+    neighbors: Sequence[Sequence[int]],
+    mate: list[int],
+    charge: Callable[[int], None] | None = None,
+) -> set[int]:
     """Augment vertex-disjoint shortest paths in batches, then extract a cover."""
+    batch_work = len(neighbors) + sum(map(len, neighbors)) if charge is not None else 0
     while True:
+        if charge is not None:
+            charge(batch_work)
         roots = [vertex for vertex in left if mate[vertex] < 0]
         distance, terminal, reached_right = _alternating_layers(roots, neighbors, mate)
         if terminal is None:
@@ -107,6 +241,78 @@ def minimum_bipartite_evaluation_counts(size: int, edges: Iterable[tuple[int, in
     mate = [-1] * size
     cover = _matching_cover(left, neighbors, mate)
     return tuple(1 + (vertex in cover) for vertex in range(size))
+
+
+def minimum_vertex_cover_with_bipartite_remainder(
+    size: int,
+    edges: Iterable[tuple[int, int]],
+    removed: Sequence[int],
+    *,
+    work_limit: int = 65_536,
+) -> tuple[int, ...]:
+    """Find a minimum vertex cover given a set whose removal leaves a bipartite graph."""
+    if type(size) is not int or size < 0:
+        raise ValueError("the number of vertices must be a nonnegative integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    message = "the exact bipartite remainder cover exceeds its work limit"
+    work = work_limit - size - len(removed)
+    if work < 0:
+        raise ArithmeticError(message)
+    if any(type(vertex) is not int or not 0 <= vertex < size for vertex in removed):
+        raise ValueError("removed vertices must belong to the graph")
+    roots = set(removed)
+    across: list[set[int]] = [set() for _ in range(size)]
+    remainder: list[set[int]] = [set() for _ in range(size)]
+    inside: set[tuple[int, int]] = set()
+    for u, v in edges:
+        work -= 1
+        if work < 0:
+            raise ArithmeticError(message)
+        if type(u) is not int or type(v) is not int or not 0 <= u < size or not 0 <= v < size or u == v:
+            raise ValueError("edges must join two distinct vertex indices")
+        if u in roots and v in roots:
+            inside.add((min(u, v), max(u, v)))
+        elif u in roots:
+            across[u].add(v)
+        elif v in roots:
+            across[v].add(u)
+        else:
+            remainder[u].add(v)
+            remainder[v].add(u)
+    if size == 0:
+        return ()
+    active = sorted({vertex for edge in inside for vertex in edge} | {v for v in roots if across[v]})
+    if len(active) >= work.bit_length():
+        raise ArithmeticError(message)
+    degree_sum = sum(map(len, remainder))
+    trial_work = 4 * size + len(inside) + sum(map(len, across)) + degree_sum
+    if (1 << len(active)) * trial_work > work:
+        raise ArithmeticError(message)
+    left = _left_vertices([tuple(row) for row in remainder])
+
+    def charge(units: int) -> None:
+        nonlocal work
+        work -= units
+        if work < 0:
+            raise ArithmeticError(message)
+
+    best = set(range(size))
+    for count in range(len(active) + 1):
+        for chosen in combinations(active, count):
+            charge(trial_work)
+            fixed = set(chosen)
+            if any(u not in fixed and v not in fixed for u, v in inside):
+                continue
+            fixed.update(vertex for root in active if root not in fixed for vertex in across[root])
+            if len(fixed) >= len(best):
+                continue
+            subgraph = [() if u in fixed else tuple(v for v in row if v not in fixed) for u, row in enumerate(remainder)]
+            cover = _matching_cover(left, subgraph, [-1] * size, charge)
+            candidate = fixed | cover
+            if len(candidate) < len(best):
+                best = candidate
+    return tuple(sorted(best))
 
 
 
@@ -743,3 +949,148 @@ def _theta_path_interior(weights: tuple[int, ...], left: int, right: int) -> tup
         return (max(first, last),)
     adjusted = (first, *weights[1:-1], last)
     return tuple(_cycle_path_cover(adjusted, 0)[1:])
+
+
+def minimum_row_cover_with_forest_without_root(
+    size: int, demands: Mapping[tuple[int, int], int], root: int, *, work_limit: int = 65_536
+) -> tuple[int, ...]:
+    """Find an exact integer cover when deleting the specified root leaves a forest.
+
+    Edges with zero demand can be omitted when determining the forest.
+    A search over the root's count needs only linear work per evaluation.
+    """
+    message = "the exact root-and-forest cover exceeds its work limit"
+    neighbors, incident = _demands_without_root(size, demands, root, work_limit, message)
+    upper = max(incident)
+    if 3 * size + 4 * len(demands) + 3 * size * (1 + 2 * upper.bit_length()) > work_limit:
+        raise ArithmeticError(message)
+    forest = _ordered_forest_edges(neighbors, root)
+
+    def evaluate(count: int) -> list[int]:
+        counts = [max(0, demand - count) for demand in incident]
+        counts[root] = count
+        for parent, child, demand in forest:
+            counts[parent] = max(counts[parent], demand - counts[child])
+        return counts
+
+    return _minimum_root_counts(upper, evaluate)
+
+
+def minimum_row_cover_with_bipartite_remainder(
+    size: int, demands: Mapping[tuple[int, int], int], root: int, *, work_limit: int = 65_536
+) -> tuple[int, ...]:
+    """Find an exact integer cover when deleting the specified root leaves a bipartite graph."""
+    message = "the exact root-and-bipartite cover exceeds its work limit"
+    neighbors, incident = _demands_without_root(size, demands, root, work_limit, message)
+    left = set(_left_vertices([[vertex for vertex, _ in row] for row in neighbors]))
+    edges = [(u, v, demand) for u, row in enumerate(neighbors) for v, demand in row if u < v]
+    positive = [(u, v) for u, v, _ in edges]
+    matching_work = _row_cover_assignment_work(size, len(edges), positive)
+    upper = max(incident)
+    evaluations = 1 + 2 * upper.bit_length()
+    evaluation_overhead = 3 * size + len(edges)
+    # Use the unreduced graph to choose a cheap rounding path. The search
+    # itself can remove edges after subtracting the root floors.
+    search_work = evaluations * (evaluation_overhead + matching_work)
+    positive.extend((min(i, root), max(i, root)) for i, demand in enumerate(incident) if demand)
+    whole_matching_work = _row_cover_assignment_work(size, len(demands), positive)
+    rounding_work = 3 * size + whole_matching_work
+    remaining_work = work_limit - 3 * size - 4 * len(demands)
+    if rounding_work <= remaining_work and rounding_work < search_work:
+        doubled, _ = minimum_half_integral_row_cover(size, demands, work_limit=whole_matching_work)
+        odd_left = sum(value % 2 for i, value in enumerate(doubled) if i != root and i in left)
+        odd_right = sum(value % 2 for i, value in enumerate(doubled) if i != root and i not in left)
+        raise_left = odd_left <= odd_right
+        return tuple((value + (i == root or (i in left) == raise_left)) // 2 for i, value in enumerate(doubled))
+
+    def evaluate(count: int) -> list[int]:
+        nonlocal remaining_work
+        if evaluation_overhead > remaining_work:
+            raise ArithmeticError(message)
+        remaining_work -= evaluation_overhead
+        floors = [max(0, demand - count) for demand in incident]
+        residual = {(u, v): reduced for u, v, demand in edges if (reduced := demand - floors[u] - floors[v]) > 0}
+        residual_work = _row_cover_assignment_work(size, len(residual), tuple(residual))
+        if residual_work > remaining_work:
+            raise ArithmeticError(message)
+        remaining_work -= residual_work
+        doubled, _ = minimum_half_integral_row_cover(size, residual, work_limit=residual_work)
+        # Round one side up and the other down. Both choices are
+        # feasible and their average objective is the real minimum.
+        counts = [
+            floor + (value + (i in left)) // 2
+            for i, (floor, value) in enumerate(zip(floors, doubled, strict=True))
+        ]
+        counts[root] = count
+        return counts
+
+    return _minimum_root_counts(upper, evaluate)
+
+
+def _row_cover_assignment_work(size: int, terms: int, positive: Sequence[tuple[int, int]]) -> int:
+    work = size + 2 * terms
+    for component in _edge_components(positive):
+        width = len({vertex for edge in component for vertex in edge})
+        work += 8 * width if len(component) == width - 1 else width * (width + 1) ** 2
+    return work
+
+
+def _demands_without_root(
+    size: int, demands: Mapping[tuple[int, int], int], root: int, work_limit: int, message: str
+) -> tuple[list[list[tuple[int, int]]], list[int]]:
+    if type(size) is not int or size < 1 or type(root) is not int or not 0 <= root < size:
+        raise ValueError("the root must be a vertex in a nonempty graph")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if 3 * size + 4 * len(demands) > work_limit:
+        raise ArithmeticError(message)
+    neighbors: list[list[tuple[int, int]]] = [[] for _ in range(size)]
+    incident = [0] * size
+    for (u, v), demand in demands.items():
+        if type(u) is not int or type(v) is not int or not 0 <= u < v < size:
+            raise ValueError("demands must join ascending distinct vertex indices")
+        if type(demand) is not int or demand < 0:
+            raise ValueError("edge demands must be nonnegative integers")
+        if not demand:
+            continue
+        if root in (u, v):
+            incident[v if u == root else u] = demand
+        else:
+            neighbors[u].append((v, demand))
+            neighbors[v].append((u, demand))
+    return neighbors, incident
+
+
+def _minimum_root_counts(upper: int, evaluate: Callable[[int], list[int]]) -> tuple[int, ...]:
+    lower = 0
+    while lower < upper:
+        middle = (lower + upper) // 2
+        if sum(evaluate(middle)) <= sum(evaluate(middle + 1)):
+            upper = middle
+        else:
+            lower = middle + 1
+    return tuple(evaluate(lower))
+
+
+def _ordered_forest_edges(
+    neighbors: Sequence[Sequence[tuple[int, int]]], root: int
+) -> list[tuple[int, int, int]]:
+    parent = [-2] * len(neighbors)
+    parent[root] = -1
+    forest: list[tuple[int, int, int]] = []
+    for seed in range(len(neighbors)):
+        if parent[seed] != -2:
+            continue
+        parent[seed] = -1
+        order = [seed]
+        for vertex in order:
+            for child, demand in neighbors[vertex]:
+                if child == parent[vertex]:
+                    continue
+                if parent[child] != -2:
+                    raise ValueError("positive-demand edges must form a forest without the root")
+                parent[child] = vertex
+                forest.append((vertex, child, demand))
+                order.append(child)
+    forest.reverse()
+    return forest

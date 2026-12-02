@@ -6150,6 +6150,285 @@ counts. The same search with doubled demands gives
 twice a half-integral optimum of the real cover.
 
 
+.. prf:corollary:: Exact row-demand covers when one vertex meets every cycle
+   :label: cor-finite-design-chart-demand-root-forest-cover
+
+   Suppose deleting the specified vertex :math:`v` leaves a
+   forest of positive-demand edges. Let :math:`D` be the maximum
+   demand incident to :math:`v`, or zero if it has no such edge.
+   An exact integer minimum with unit row prices takes
+   :math:`O((V+E)\log(2+D))` arithmetic operations.
+
+.. prf:proof::
+
+   Fix the count of :math:`v` to :math:`t\in[0,D]`. This puts
+   a floor :math:`(d_{vi}-t)_+` on each neighbor's count. In
+   each tree choose a root and visit children first.
+   A leaf can be assigned its floor. Moving the leaf's
+   excess to its parent maintains all edge constraints
+   at the same cost, and the parent then inherits the
+   floor given by that edge demand minus the leaf's count.
+   This argument also works when a leaf inherited floors
+   from previously processed children. An optimum assigns
+   each vertex the maximum of its initial floor and the
+   floors its children impose.
+
+   For real :math:`t`, the conditional optimum, including
+   the count of :math:`v`, is convex because convex
+   combinations of feasible count vectors remain feasible.
+   At integer :math:`t` the forest construction is integral.
+   Its integer cost differences are therefore monotone,
+   and a binary search of adjacent costs finds a minimum
+   on :math:`[0,D]`. Larger counts of :math:`v` can be
+   reduced to :math:`D` while preserving feasibility.
+   The forest traversal can be built once and reused.
+
+For an unknown root in a connected graph, first remove
+vertices of degree at most one, since they lie on no
+cycle. If the core is empty, any original vertex is
+valid. In the nonempty connected core with :math:`n`
+vertices and :math:`m` edges, write :math:`k=m-n+1`.
+The case :math:`k=1` is a single cycle.
+For :math:`k\geq2`, removing a vertex of degree :math:`d`
+can leave a forest only if :math:`m-d\leq n-2`, or
+:math:`d\geq k+1`. The minimum core degree is two and
+the sum of all degree excesses over two is
+:math:`2(k-1)`. Hence there are at most two candidates,
+each of which can be tested by a traversal of the core.
+
+``tools.risk_research.robust_bipartite_evaluation.minimum_row_cover_with_forest_without_root``
+also gives a doubled half-integral optimum when applied
+to doubled demands.
+
+.. prf:corollary:: An exact integer cover when one vertex meets every odd cycle
+   :label: cor-finite-design-chart-demand-root-bipartite-cover
+
+   Suppose deleting the specified vertex :math:`v` leaves a
+   bipartite graph of positive-demand edges. With positive
+   row prices, an exact integer minimum can be found by
+   :math:`O(\log(2+D))` solves of the conditional real
+   bipartite cover, where :math:`D` is the largest demand
+   incident to :math:`v`, or zero if it has no such edge.
+
+.. prf:proof::
+
+   Fix the count of :math:`v` to an integer :math:`t\in[0,D]`.
+   Subtract the integer floors :math:`(d_{vi}-t)_+` they
+   impose. Reduce each remaining edge demand by its two
+   floors and truncate the result at zero. Let :math:`x`
+   minimize the remaining real cover cost. For
+   :math:`s\in[0,1)`, round each left count to
+   :math:`\lfloor x_i+s\rfloor` and each right count to
+   :math:`\lceil x_j-s\rceil`. The pair sum is at least
+   :math:`\lfloor x_i+x_j\rfloor`, so the rounded vector
+   obeys every integer demand. Its average over :math:`s`
+   is :math:`x`, and the average cost equals the real
+   minimum. Some rounding therefore attains that minimum.
+
+   The conditional value including the price of the fixed
+   count is convex on the real interval by interpolation
+   of feasible solutions. At integer counts the conditional
+   real and integer optima agree by the rounding argument.
+   Searching adjacent costs on :math:`[0,D]` thus finds
+   an integer minimum. Reducing a larger count to
+   :math:`D` preserves feasibility and decreases cost.
+
+At unit row prices the bipartite real solve can use a
+doubled assignment. Its half-integral solution gives two
+complementary rounding choices, with one side rounded up
+and the other down. Both attain the conditional minimum.
+The conditional search charges each solve for the connected components
+of the positive demands after subtracting the root-imposed floors.
+Removing edges can split a cycle into components solved by the
+linear tree recurrence. The following bound permits using one real
+solve of the full graph when the demand interval is large.
+
+.. prf:corollary:: Rounding the real optimum at a common odd-cycle vertex
+   :label: cor-finite-design-chart-demand-round-root-bipartite
+
+   Under the preceding bipartite-remainder hypothesis,
+   let :math:`t_*` be the root count of a real optimum.
+   An integer optimum occurs at one of the two nearest
+   integers bracketing :math:`t_*`. At unit row prices the
+   integer minimum is exactly the ceiling of the real
+   minimum. From a half-integral optimum, raise the root
+   count to its ceiling and use the cheaper complementary
+   rounding of the bipartite remainder.
+
+.. prf:proof::
+
+   The conditional real cost is convex and attains a
+   global minimum at :math:`t_*`. On either side,
+   monotonicity away from the minimum rules out a lower
+   conditional cost at any more distant integer.
+   The conditional real and integer minima agree at
+   the two neighboring integers.
+
+   For unit prices let :math:`L` be the cost of a
+   half-integral optimum. Raising its root costs at most
+   :math:`1/2` and leaves all root edges feasible.
+   The two complementary roundings of the remaining
+   vertices preserve feasibility on the bipartite
+   edges. Each neighbor of the root can be rounded
+   down because the integer root count gives it an
+   integer lower bound. The cheaper rounding therefore
+   gives an integer solution of cost at most
+   :math:`L+1/2`. Since :math:`L` is half-integral
+   and lower-bounds the integer cost, this cost is
+   exactly :math:`\lceil L\rceil`.
+
+The unit-price method is implemented in
+``tools.risk_research.robust_bipartite_evaluation.minimum_row_cover_with_bipartite_remainder``.
+
+.. prf:corollary:: Finding the vertices that meet every odd cycle
+   :label: cor-finite-design-chart-demand-common-odd-cycle-vertices
+
+   In a simple undirected graph, all vertices whose
+   deletion leaves a bipartite graph can be found in
+   :math:`O(V+E)` time.
+
+.. prf:proof::
+
+   Take a depth-first search forest. Every non-tree edge
+   joins a descendant to an ancestor. Label it by the
+   parity of its fundamental cycle, which is the edge
+   together with the tree path between its endpoints.
+   A candidate vertex :math:`v` must lie on every odd
+   fundamental cycle.
+
+   Deleting :math:`v` splits its search tree into the
+   upper tree and one tree for each child. Under the
+   preceding condition all edges internal to a tree
+   piece agree with the depth coloring. Surviving edges
+   across pieces go from one child subtree to a proper
+   ancestor of :math:`v`, since depth-first search has
+   no edges between distinct child subtrees. The color
+   of an entire piece can be flipped. An even crossing
+   edge requires a child piece to keep its relative
+   coloring, whereas an odd crossing edge requires a
+   flip. Thus a candidate works if and only if each
+   child subtree has at most one crossing parity after
+   ignoring edges incident to :math:`v`.
+
+   Count the backedges crossing each tree edge by
+   parity. For a backedge from :math:`u` to its ancestor
+   :math:`a`, add one at :math:`u` and subtract one
+   at :math:`a`. Subtree summation gives the number
+   crossing each parent edge. Also count backedges
+   separately at their ancestor and at the first child
+   below their ancestor, which is available on the
+   depth-first search stack. For a vertex :math:`v`,
+   the odd count crossing its parent edge plus the odd
+   count ending at :math:`v` counts all odd fundamental
+   cycles containing it. For a child of :math:`v`, remove
+   the recorded edges ending at its parent from each
+   crossing count. The two remaining counts test the
+   crossing parity condition. All counters can be
+   maintained with one depth-first traversal and one
+   pass over the vertices in reverse discovery order.
+
+``tools.risk_research.robust_bipartite_evaluation.bipartite_remainder_vertices``
+returns the vertices in numerical order.
+
+.. prf:corollary:: Finding a pair of vertices that meets every odd cycle
+   :label: cor-finite-design-chart-demand-find-two-odd-cycle-vertices
+
+   A minimum set of at most two vertices whose deletion
+   leaves a bipartite graph can be found in
+   :math:`O(g(V+E))` time, where :math:`g` is the length
+   of the shortest odd fundamental cycle in a selected
+   depth-first search forest. The bipartite case takes
+   :math:`O(V+E)` time.
+
+.. prf:proof::
+
+   If the forest has no odd fundamental cycle, the
+   depth coloring proves bipartiteness. Otherwise apply
+   the preceding linear test for a single vertex. If
+   none works, any valid pair must meet the recorded
+   odd fundamental cycle. Remove each vertex of that
+   cycle in turn and apply the single-vertex test to
+   the rest. A success gives a pair, and exhausting the
+   recorded cycle rules out every pair. During the
+   initial scan it is enough to record the endpoints
+   of the shortest odd fundamental edge and reconstruct
+   its tree path once.
+
+``tools.risk_research.robust_bipartite_evaluation.bipartite_deletion_up_to_two``
+returns a minimum witness, or ``None`` after ruling out
+every set of at most two vertices. If the work allowance
+runs out, it raises ``ArithmeticError``. A larger allowance can complete
+the search.
+
+.. prf:corollary:: Exact rounding with a small set meeting every odd cycle
+   :label: cor-finite-design-chart-demand-small-odd-cycle-transversal
+
+   Let :math:`H` be the tight rounding graph from
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`, with
+   positive row prices. If deleting a supplied set of
+   :math:`k` vertices makes :math:`H` bipartite, the integer
+   minimum can be found using at most :math:`2^k` weighted
+   bipartite vertex covers.
+
+.. prf:proof::
+
+   Enumerate the subsets of supplied vertices that
+   will increase. Discard a decision if it omits
+   both endpoints of an edge within the supplied
+   set. Force an increase at every remaining
+   neighbor of an omitted vertex. These decisions
+   meet or remove all edges incident to the supplied
+   set or to a forced neighbor. What remains is an
+   induced subgraph of the bipartite remainder, so
+   its minimum weighted cover complements the
+   chosen and forced increases. Taking the least
+   cost over all feasible decisions gives the
+   minimum cover of :math:`H`.
+
+   At unit row prices each remaining cover follows
+   from bipartite matching. With differing prices,
+   give arcs from the source to the left side and
+   from the right side to the sink the corresponding
+   vertex prices. Add an arc from left to right for
+   each edge with capacity larger than the total
+   price. An optimal cut crosses no such arc. Its
+   left vertices on the sink side and right vertices
+   on the source side form a cover of the same cost.
+
+``tools.risk_research.robust_bipartite_evaluation.minimum_vertex_cover_with_bipartite_remainder``
+implements the unit-price cover step.
+
+With unit prices, let :math:`L` be the value of a
+half-integral optimum before rounding. Increasing
+every fractional count in the supplied set, then
+taking the cheaper complementary rounding on the
+remainder, costs at most :math:`L+k/2`. Edges meeting
+the supplied set retain feasibility even when the
+other endpoint is rounded down. Consequently the
+integer optimum lies between :math:`\lceil L\rceil`
+and :math:`\lfloor L+k/2\rfloor`. For two supplied
+vertices and nonintegral :math:`L`, both bounds
+equal :math:`\lceil L\rceil`.
+
+The bound also applies to each tight component
+independently. An optimal fractional dual assigns
+nonnegative weight to the demand edges, with total
+incident weight at most one per vertex. Each
+fractional vertex has a positive count, so its
+total incident dual weight is one. An edge with
+positive dual weight is tight. Since the demands
+are integers, a tight edge from a fractional vertex
+joins another fractional vertex. The dual weights
+on a tight component of size :math:`n` therefore sum to
+:math:`n/2` and lower-bound the size of its vertex cover.
+If deleting :math:`k` vertices leaves a bipartite
+graph, taking all :math:`k` and a smaller color
+class uses at most :math:`k+\lfloor(n-k)/2\rfloor`
+vertices. This meets the lower bound after integer
+rounding for :math:`k=1`, and for :math:`k=2` when
+:math:`n` is odd. The construction only needs a
+bipartite coloring in these cases.
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of
