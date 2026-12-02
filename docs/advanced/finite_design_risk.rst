@@ -4765,7 +4765,7 @@ Each rejection or acceptance is verified with rational arithmetic.
    :label: prop-finite-design-chart-box-deficit-certificate
 
    Fix the common subtotal and a private integer box
-   :math:`\ell_i\leq n_i\leq u_i` with private row cap
+   :math:`\ell_i\leq n_i\leq u_i` with integer private row cap
    :math:`C\geq\sum_i\ell_i`. Write the chart scores as
    :math:`r_j(n)=d_j+\sum_i b_{ji}g_i(n_i)`, where :math:`d_j`
    includes its fixed common contribution, :math:`b_{ji}\geq0`,
