@@ -2,7 +2,7 @@
 
 from collections import Counter
 from fractions import Fraction
-from itertools import combinations_with_replacement, product
+from itertools import combinations, combinations_with_replacement, product
 from random import Random
 
 import pytest
@@ -1567,3 +1567,69 @@ def test_three_chart_budget_curve_uses_no_row_masks_for_wide_cells():
 
     gains = (1, 0) * 250, (0, 1) * 250, (0,) * 500
     assert three_chart_rounding_risk_curve((250, 250, 0), gains, (0, 0, 0), (1, 1, 1), 2) == (250, 250, 249)
+
+
+def test_two_vertex_rounding_scans_a_wide_frontier_within_budget():
+    from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk, three_chart_rounding_risk_curve
+
+    size, count, limit = 36, 3, 35_000
+    first = tuple(range(1, size + 1))
+    second = first[::-1]
+    baseline = sum(first)
+    scores, gains = (baseline, baseline, 0), (first, second, (0,) * size)
+    lo, hi = (0, 0, 0), (1, 1, 0)
+
+    # For p processed rows, distinct sums at count k form a full
+    # antichain of size k(p-k)+1. Count only the old comparisons
+    # made while retaining the vectors, ignoring duplicate candidates.
+    retained_sizes = (count * (p - count) + 1 for p in range(count, size + 1))
+    assert sum(length * (length - 1) for length in retained_sizes) > limit
+
+    for omitted in (False, True):
+        def rank(rows):
+            a = sum(first[i] for i in rows)
+            b = sum(second[i] for i in rows)
+            risk = max(a, b) if omitted else baseline - min(a, b)
+            # The second chart is the first sorted probability vertex.
+            # Equal gains keep the smallest mask in the stable merge.
+            return risk, b if omitted else -b, sum(1 << i for i in rows)
+
+        subset = min(combinations(range(size), count), key=rank)
+        chosen = tuple(i for i in range(size) if (i in subset) != omitted)
+        allowance = size - count if omitted else count
+        assert minimum_three_chart_rounding_risk(scores, gains, lo, hi, allowance, work_limit=limit) == (
+            rank(subset)[0], chosen
+        )
+    expected_curve = tuple(baseline - k * (size + 1) // 2 for k in range(count + 1))
+    assert three_chart_rounding_risk_curve(scores, gains, lo, hi, count, work_limit=limit) == expected_curve
+    assert three_chart_rounding_risk_curve(
+        scores, gains, lo, (1, 1, 1), count, work_limit=limit, prune_vertices=True
+    ) == expected_curve
+
+
+def test_two_vertex_rounding_curve_and_complements_match_subset_enumeration():
+    from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk, three_chart_rounding_risk_curve
+
+    rng = Random(85463)
+    lo, hi = (Fraction(1, 8), 0, Fraction(1, 4)), (Fraction(5, 8), Fraction(3, 4), Fraction(1, 4))
+    probabilities = (
+        (Fraction(1, 8), Fraction(5, 8), Fraction(1, 4)),
+        (Fraction(5, 8), Fraction(1, 8), Fraction(1, 4)),
+    )
+    for _ in range(24):
+        size = rng.randrange(3, 8)
+        vectors = [tuple(Fraction(rng.randrange(6), rng.randrange(1, 4)) for _ in range(size)) for _ in range(3)]
+        gains = vectors[0], vectors[1], vectors[2]
+        scores = tuple(sum(row) + rng.randrange(2) for row in gains)
+        baseline = scores[0], scores[1], scores[2]
+
+        def risk(rows):
+            values = [score - sum(row[i] for i in rows) for score, row in zip(baseline, gains, strict=True)]
+            return max(sum(w * r for w, r in zip(probability, values, strict=True)) for probability in probabilities)
+
+        expected = tuple(min(map(risk, combinations(range(size), count))) for count in range(size + 1))
+        assert three_chart_rounding_risk_curve(baseline, gains, lo, hi, size) == expected
+        for count, optimum in enumerate(expected):
+            found, rows = minimum_three_chart_rounding_risk(baseline, gains, lo, hi, count)
+            assert found == optimum == risk(rows)
+            assert len(rows) == len(set(rows)) == count
