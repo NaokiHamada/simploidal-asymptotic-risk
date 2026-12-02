@@ -2352,6 +2352,9 @@ def test_chart_family_continues_separating_without_rebuilding_an_oversized_front
     class TrackedList(list[Fraction]):
         pass
 
+    class TrackedKnots(list[overlapping_chart_budgets._ChartFamilyKnot]):
+        pass
+
     calls = []
     discarded_frontiers = []
     discarded_knots = []
@@ -2365,7 +2368,7 @@ def test_chart_family_continues_separating_without_rebuilding_an_oversized_front
         discarded_frontiers.append(ref(frontier))
         if check_growth and retry:
             raise overlapping_chart_budgets._ChartFamilyArithmeticLimit
-        knots = TrackedList()
+        knots = TrackedKnots()
         discarded_knots.append(ref(knots))
         curve: overlapping_chart_budgets._ChartMassCurve = ([], [], [])
         search = overlapping_chart_budgets._ChartFamilyCurves((first, second), curve, curve, Fraction(1), knots)
@@ -2612,8 +2615,43 @@ def test_chart_family_frontier_does_not_copy_a_wide_floor_to_the_opposite_grid(m
     expected.append(Fraction(3, 4) + floor)
     if reverse:
         expected = [1 - mass for mass in reversed(expected)]
-    assert search.knots == expected
-    assert sum(mass.denominator.bit_length() > 256 for mass in search.knots) == 1
+    assert [knot.first_mass(search.available) for knot in search.knots] == expected
+    assert sum(knot.mass.denominator.bit_length() > 256 for knot in search.knots) == 1
+
+
+def test_chart_family_expansion_keeps_wide_zero_mass_out_of_stored_knots(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    count = 1024
+    fixed_zero = Fraction(1, 2**65_536)
+    first = tuple(map(Fraction, (3, 18, 4, 1)))
+    second = (1, 4, 18, 3)
+    rows = [first, *(tuple(Fraction(count + i, count) * cost for cost in second) for i in range(count))]
+    rows.append((Fraction(0),) * 4)
+    lower = [*[Fraction(0)] * (count + 1), fixed_zero]
+    upper = [Fraction(3, 4), *[Fraction(1, count)] * count, fixed_zero]
+    original = overlapping_chart_budgets._two_chart_family_frontier
+    expansions = []
+
+    def check_storage(*args, **kwargs):
+        try:
+            return original(*args, **kwargs)
+        except overlapping_chart_budgets._ChartFamilyExpansionLimit as error:
+            search = error.search
+            assert search is not None
+            expansions.append(len(search.knots))
+            assert search.available == 1 - fixed_zero
+            assert search.knots[0] == (Fraction(0), False)
+            assert search.knots[-1] == (Fraction(3, 4), False)
+            assert search.knots[1:-1] == [(Fraction(i, count), True) for i in range(count - 1, count // 4 - 1, -1)]
+            # Even when no positive family floor can cancel the wide offset,
+            # the exception retains the narrow source grid for the cut checks.
+            assert max(knot.mass.denominator for knot in search.knots) == count
+            raise
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", check_storage)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(rows, [1] * 4, lower, upper, 10, 16) == (2, 3, 6, 2)
+    assert expansions == [770]
 
 
 def test_chart_family_checks_actual_mass_cancellation_before_building_weighted_prefixes():

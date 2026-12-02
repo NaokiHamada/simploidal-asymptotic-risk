@@ -4119,6 +4119,11 @@ the assumptions of any one solver.
    Adding the same fixed mass to that curve's knots and to the combined
    mass preserves both moment values and can keep the other curve's
    reflected knots on its original narrow grid.
+   The merged knots retain their original coordinates. To compare a
+   first-family knot with a reflected second-family knot, compare
+   their sum with the available mass. This orders the knots exactly
+   and removes duplicates without storing a separate wide reflected
+   grid when a large denominator persists in the available mass.
    The optional curves accumulate only capacities and their
    weighted gains. If the least common multiple of the individual
    gain denominators fits the arithmetic budget, every optional

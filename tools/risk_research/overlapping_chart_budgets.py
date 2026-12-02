@@ -1,6 +1,6 @@
 """Exact row budgets for tractable probability boxes on overlapping charts."""
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Sequence
 from fractions import Fraction
@@ -586,12 +586,24 @@ def _minimum_separated_profile_counts(
 _ChartMassCurve = tuple[list[Fraction], list[Fraction], list[Fraction]]
 
 
+class _ChartFamilyKnot(NamedTuple):
+    mass: Fraction
+    reflected: bool
+
+    def first_mass(self, available: Fraction) -> Fraction:
+        return available - self.mass if self.reflected else self.mass
+
+    def coordinates(self, available: Fraction) -> tuple[Fraction, Fraction]:
+        complement = available - self.mass
+        return (complement, self.mass) if self.reflected else (self.mass, complement)
+
+
 class _ChartFamilyCurves(NamedTuple):
     directions: tuple[tuple[Fraction, ...], tuple[Fraction, ...]]
     first: _ChartMassCurve
     second: _ChartMassCurve
     available: Fraction
-    knots: list[Fraction]
+    knots: list[_ChartFamilyKnot]
 
 
 def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fraction | None:
@@ -1010,6 +1022,33 @@ def _chart_family_reflection_shift(
     return ([mass + floor for mass in masses], moments, slopes), shifted
 
 
+def _chart_family_knots(
+    first: Sequence[Fraction], second: Sequence[Fraction], available: Fraction, low: Fraction, high: Fraction
+) -> list[_ChartFamilyKnot]:
+    knots = [_ChartFamilyKnot(low, False)]
+    if low == high:
+        return knots
+
+    # Merge the first grid forward and the second backward. Comparing the
+    # sum to the available mass avoids retaining any reflected fractions.
+    i, first_end = bisect_right(first, low), bisect_left(first, high)
+    j, second_end = bisect_left(second, available - low) - 1, bisect_right(second, available - high)
+    while i < first_end and j >= second_end:
+        total = first[i] + second[j]
+        if total <= available:
+            knots.append(_ChartFamilyKnot(first[i], False))
+            i += 1
+            if total == available:
+                j -= 1
+        else:
+            knots.append(_ChartFamilyKnot(second[j], True))
+            j -= 1
+    knots.extend(_ChartFamilyKnot(first[i], False) for i in range(i, first_end))
+    knots.extend(_ChartFamilyKnot(second[j], True) for j in range(j, second_end - 1, -1))
+    knots.append(_ChartFamilyKnot(high, False))
+    return knots
+
+
 def _two_chart_family_frontier(
     rows: Sequence[Sequence[Fraction]],
     lower: Sequence[Fraction],
@@ -1052,18 +1091,14 @@ def _two_chart_family_frontier(
     curve_b, available = _chart_family_reflection_shift(curve_b, curve_a, b, available, check_start)
     low = max(curve_a[0][0], available - curve_b[0][-1])
     high = min(curve_a[0][-1], available - curve_b[0][0])
-    reflected_low, reflected_high = available - high, available - low
-    knots = sorted(
-        {low, high}
-        | {x for x in curve_a[0] if low < x < high}
-        | {available - x for x in curve_b[0] if reflected_low < x < reflected_high}
-    )
+    knots = _chart_family_knots(curve_a[0], curve_b[0], available, low, high)
     remaining = _CHART_FAMILY_FRONTIER_BIT_BUDGET
     frontier = []
     previous = None
-    for x in knots:
+    for knot in knots:
+        x, y = knot.coordinates(available)
         first_moment = _chart_family_moment(curve_a, x)
-        second_moment = _chart_family_moment(curve_b, available - x)
+        second_moment = _chart_family_moment(curve_b, y)
         # The two distinct directions are linearly independent, and
         # monotone moments can repeat a pair only at consecutive knots.
         weights = first_moment, second_moment
@@ -1085,11 +1120,9 @@ def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[in
     first, second = search.directions
     first_risk, second_risk = _chart_risks(search.directions, floors)
 
-    def score(x: Fraction) -> Fraction:
-        return (
-            first_risk * _chart_family_moment(search.first, x)
-            + second_risk * _chart_family_moment(search.second, search.available - x)
-        )
+    def score(knot: _ChartFamilyKnot) -> Fraction:
+        x, y = knot.coordinates(search.available)
+        return first_risk * _chart_family_moment(search.first, x) + second_risk * _chart_family_moment(search.second, y)
 
     def extreme(*, rightmost: bool) -> int:
         left, right = 0, len(search.knots) - 1
@@ -1107,7 +1140,8 @@ def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[in
     left, right = extreme(rightmost=False), extreme(rightmost=True)
     if left == right:
         return
-    low, high = search.knots[left], search.knots[right]
+    low = search.knots[left].first_mass(search.available)
+    high = search.knots[right].first_mass(search.available)
     mass = ((low + high) / 2).limit_denominator(65_536)
     compact_weight = None
     if low <= mass <= high:
@@ -1123,15 +1157,15 @@ def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[in
     count = right - left + 1
     for offset in range((count + 1) // 2):
         first_index, last_index = left + offset, right - offset
-        value = _chart_family_moment(search.first, search.knots[first_index])
+        value = _chart_family_moment(search.first, search.knots[first_index].first_mass(search.available))
         if first_index < last_index:
-            value += _chart_family_moment(search.first, search.knots[last_index])
+            value += _chart_family_moment(search.first, search.knots[last_index].first_mass(search.available))
         total += value
         if total.numerator.bit_length() + total.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
             return
     average = total / count
     if average != compact_weight:
-        other = (score(low) - first_risk * average) / second_risk
+        other = (score(search.knots[left]) - first_risk * average) / second_risk
         yield tuple(average * ca + other * cb for ca, cb in zip(first, second, strict=True))
 
 
