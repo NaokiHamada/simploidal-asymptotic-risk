@@ -1493,3 +1493,17 @@ def test_multichart_fractional_cutoff_handles_fixed_probabilities():
         Fraction(1, 4),
         (Fraction(1, 4),) * 4,
     )
+
+
+def test_multichart_fractional_cutoff_groups_gains_equal_on_the_feasible_box():
+    from tools.risk_research.robust_box_charts import box_rounding_relaxation
+
+    width = 32
+    ascending = tuple(range(width))
+    descending = tuple(3 * (width - 1 - i) for i in ascending)
+    gains = (ascending, ascending, ascending, descending)
+    scores = tuple(map(sum, gains))
+    fixed = Fraction(1, 4)
+    risk, weights = box_rounding_relaxation(scores, gains, (0, 0, 0, fixed), (1, 1, 1, fixed), 1)
+    assert risk == Fraction(2_883, 4)
+    assert weights[3] == fixed

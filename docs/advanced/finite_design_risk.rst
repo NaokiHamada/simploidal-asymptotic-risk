@@ -6355,8 +6355,9 @@ integer allocation in the cell attains the fractional bound.
    at that point suffices. The unit-sum condition precludes
    exactly one variable probability.
 
-If :math:`h` gain functions remain after deduplicating, the
-candidate count is at most
+A singleton box has one candidate. For :math:`v\ge2`, if
+:math:`h` affine gain functions remain after deduplicating
+on the feasible probability box, the candidate count is at most
 
 .. math::
 

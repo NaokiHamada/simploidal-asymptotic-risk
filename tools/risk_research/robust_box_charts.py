@@ -1975,12 +1975,14 @@ def box_rounding_relaxation(
     def dot(weights: Sequence[Fraction], values: Sequence[Fraction]) -> Fraction:
         return sum((w * value for w, value in zip(weights, values, strict=True)), Fraction(0))
 
-    if allowance in (0, size):
+    def maximize_affine(residual: Sequence[Fraction]) -> tuple[Fraction, tuple[Fraction, ...]]:
         charge(charts * (1 + charts.bit_length()))
-        residual = final if allowance else scores
         capacity = tuple(b - a for a, b in zip(lo, hi, strict=True))
         weight = _maximizing_chart_weights(residual, lo, capacity, 1 - sum(lo, Fraction(0)))
         return dot(weight, residual), weight
+
+    if allowance in (0, size):
+        return maximize_affine(final if allowance else scores)
 
     columns = list(zip(*reductions, strict=True))
     bound_work = charts + size * (charts + allowance.bit_length())
@@ -1994,11 +1996,24 @@ def box_rounding_relaxation(
     varying = tuple(i for i, (a, b) in enumerate(zip(lo, hi, strict=True)) if a < b)
     if not varying:
         return bound(lo), lo
+    fixed = tuple(i for i in range(charts) if lo[i] == hi[i])
+    reference = varying[-1]
+    residual_mass = 1 - sum((lo[i] for i in fixed), Fraction(0))
+
+    def affine_key(gain: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        anchor = gain[reference]
+        offset = residual_mass * anchor + sum((lo[i] * gain[i] for i in fixed), Fraction(0))
+        return (offset, *(gain[i] - anchor for i in varying[:-1]))
+
     charge(charts * size * (1 + size.bit_length()))
-    distinct = [gain for gain, _ in groupby(sorted(columns))]
+    forms = sorted((affine_key(gain), gain) for gain in columns)
+    distinct = [next(group)[1] for _, group in groupby(forms, key=lambda entry: entry[0])]
+    if len(distinct) == 1:
+        residual = tuple(score - allowance * gain for score, gain in zip(scores, distinct[0], strict=True))
+        return maximize_affine(residual)
+
     dimension = len(varying) - 1
     best: tuple[Fraction, tuple[Fraction, ...]] | None = None
-    fixed = tuple(i for i in range(charts) if lo[i] == hi[i])
 
     for ties in range(min(dimension, len(distinct) - 1) + 1):
         order = ties + 1
