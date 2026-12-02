@@ -612,6 +612,45 @@ def _minimum_separated_chart_counts(
         counts = result
 
 
+def _dominance_restricted_chart_upper(
+    profiles: Sequence[Sequence[tuple[int, Fraction]]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    *,
+    work_limit: int = 65_536,
+) -> tuple[Fraction, ...]:
+    """Restrict optional chart mass using coefficientwise larger profiles."""
+    capacities = [hi - lo for lo, hi in zip(lower, upper, strict=True)]
+    remaining = 1 - sum(lower, Fraction(0))
+    if not remaining:
+        return tuple(upper)
+    members: dict[int, list[int]] = defaultdict(list)
+    rows = [dict(profile) for profile in profiles]
+    priority = [(sum(row.values(), Fraction(0)), -i) for i, row in enumerate(rows)]
+    active = [i for i, capacity in enumerate(capacities) if capacity]
+    for i in active:
+        for face in rows[i]:
+            members[face].append(i)
+
+    trimmed = list(upper)
+    for i in active:
+        row = rows[i]
+        # A dominating row must contain every face in this row.
+        candidates = min((members[face] for face in row), key=len) if row else active
+        occupied = Fraction(0)
+        for j in candidates:
+            precedes = priority[j] > priority[i]
+            work_limit -= 1 + (len(row) if precedes else 0)
+            if work_limit < 0:
+                return tuple(trimmed)
+            if precedes and all(rows[j].get(face, 0) >= cost for face, cost in row.items()):
+                occupied += capacities[j]
+            if occupied >= remaining:
+                break
+        trimmed[i] = min(upper[i], lower[i] + max(Fraction(0), remaining - occupied))
+    return tuple(trimmed)
+
+
 def minimum_chart_box_profile_counts(
     coefficients: Sequence[Sequence[int | Fraction]],
     floors: Sequence[int],
@@ -642,14 +681,13 @@ def minimum_chart_box_profile_counts(
             aggregated[row] = previous_lo + a, min(Fraction(1), previous_hi + b)
     rows = list(aggregated)
     lo, hi = map(tuple, zip(*aggregated.values(), strict=True))
+    sparse = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
+    hi = _dominance_restricted_chart_upper(sparse, lo, hi)
     if (
         goal
         and lo.count(lo[0]) == hi.count(hi[0]) == len(rows)
         and len(rows) * lo[0] < 1 < len(rows) * hi[0]
     ):
-        sparse = [
-            tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows
-        ]
         support = _symmetric_shared_chart_support(sparse, floors)
         if support is not None:
             counts = _minimum_symmetric_shared_chart_counts(
