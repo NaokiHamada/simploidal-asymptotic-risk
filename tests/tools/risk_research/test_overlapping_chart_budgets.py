@@ -1034,3 +1034,48 @@ def test_overlapping_chart_dominance_skips_designs_feasible_at_the_floors(monkey
     caps = [Fraction(j + 10, 100) for j in range(15)]
     floors = (1,) * 40
     assert minimum_chart_box_profile_counts(rows, floors, [0] * 15, caps, 3000, 0) == floors
+
+
+
+def test_two_proportional_chart_families_keep_the_interior_split_breakpoints():
+    from tools.risk_research.overlapping_chart_budgets import _two_chart_family_frontier
+
+    rows = tuple(tuple(map(Fraction, row)) for row in ((1, 0), (3, 0), (0, 1), (0, 3)))
+    lower = (Fraction(0),) * 4
+    upper = (Fraction(1), Fraction(1, 4)) * 2
+    assert _two_chart_family_frontier(rows, lower, upper) == (
+        (0, Fraction(3, 2)),
+        (Fraction(3, 4), Fraction(5, 4)),
+        (Fraction(5, 4), Fraction(3, 4)),
+        (Fraction(3, 2), 0),
+    )
+    n = 10**24
+    args = rows, (1, 1), lower, upper, Fraction(2, n)
+    assert minimum_chart_box_profile_counts(*args, 2 * n - 2) == (n, n)
+    assert minimum_chart_box_profile_counts(*args, 2 * n - 3) is None
+
+
+def test_two_chart_family_frontier_matches_probability_grid_vertices_with_mandatory_weights():
+    from tools.risk_research.overlapping_chart_budgets import _two_chart_family_frontier
+
+    rng = Random(906)
+    grid = [weights for weights in product(range(5), repeat=5) if sum(weights) == 4]
+    for _ in range(100):
+        anchor = rng.choice(grid)
+        lo = [Fraction(rng.randint(0, w), 4) for w in anchor]
+        hi = [Fraction(rng.randint(w, 4), 4) for w in anchor]
+        scales = rng.sample(range(1, 10), 4)
+        rows = [tuple(map(Fraction, row)) for row in ((1, 2), (1, 2), (2, 1), (2, 1), (0, 0))]
+        for i, scale in enumerate(scales):
+            rows[i] = tuple(scale * cost for cost in rows[i])
+        frontier = _two_chart_family_frontier(rows, lo, hi)
+        assert frontier is not None and len(frontier) <= len(rows) + 2
+        points = [
+            tuple(Fraction(w, 4) for w in candidate)
+            for candidate in grid
+            if all(a <= Fraction(w, 4) <= b for a, w, b in zip(lo, candidate, hi, strict=True))
+        ]
+        for x, y in product((1, 2, 5), repeat=2):
+            scores = [a / x + b / y for a, b in rows]
+            expected = max(sum(w * risk for w, risk in zip(weights, scores, strict=True)) for weights in points)
+            assert max(a / x + b / y for a, b in frontier) == expected

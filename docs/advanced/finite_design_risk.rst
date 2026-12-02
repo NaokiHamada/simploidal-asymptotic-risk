@@ -4031,6 +4031,30 @@ the assumptions of any one solver.
    agree at every allocation. Using any subset of :math:`D_j` in
    the sum also gives a valid tightening.
 
+   Suppose the nonzero profiles lie on two proportional families,
+   with coefficients :math:`c_j=a_jv_g` for a direction :math:`v_g`
+   and a positive scale :math:`a_j`. A zero profile can join either
+   family at scale zero. For any prescribed family mass :math:`x`,
+   the largest effective coefficient on :math:`v_g` is found by
+   starting at the lower bounds and filling the optional mass in
+   descending order of :math:`a_j`. Call this effective coefficient
+   :math:`A_g(x)`. It is a nondecreasing piecewise-affine function
+   of the family mass and its breakpoints are cumulative capacities
+   added to the sum of the lower bounds.
+
+   Let :math:`x` be the mass of the first family. Its admissible
+   interval is the intersection of the first family's mass interval
+   with one minus the second family's mass interval. For fixed counts,
+   each direction has nonnegative reciprocal risk. The worst weighted
+   risk for each :math:`x` therefore uses :math:`A_1(x)`
+   and :math:`A_2(1-x)` simultaneously. Their weighted sum is affine
+   between successive breakpoints of these two functions. Taking the
+   maximum over the endpoints of the admissible interval and the
+   intervening breakpoints gives the exact worst risk. Each checked
+   point corresponds to an admissible original weight profile, so
+   the resulting coefficient vectors can be used as the finite
+   robust constraints directly.
+
    At target zero, the original floors are optimal if every chart
    that can receive positive mass has zero coefficients. Otherwise
    a positive reciprocal term persists for every finite allocation.

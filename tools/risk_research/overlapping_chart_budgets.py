@@ -1,5 +1,6 @@
 """Exact row budgets for tractable probability boxes on overlapping charts."""
 
+from bisect import bisect_right
 from collections import Counter, defaultdict
 from collections.abc import Iterator, Sequence
 from fractions import Fraction
@@ -564,6 +565,73 @@ def _minimum_separated_profile_counts(
     return tuple(raised)
 
 
+_ChartMassCurve = tuple[list[Fraction], list[Fraction], list[Fraction]]
+
+
+def _chart_family_mass_curve(
+    charts: Sequence[tuple[Fraction, Fraction, Fraction]],
+) -> _ChartMassCurve:
+    mass = sum((lo for _, lo, _ in charts), Fraction(0))
+    moment = sum((scale * lo for scale, lo, _ in charts), Fraction(0))
+    masses, moments, slopes = [mass], [moment], []
+    for scale, lo, hi in sorted(charts, reverse=True):
+        if hi > lo:
+            mass += hi - lo
+            moment += scale * (hi - lo)
+            masses.append(mass)
+            moments.append(moment)
+            slopes.append(scale)
+    return masses, moments, slopes
+
+
+def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:
+    masses, moments, slopes = curve
+    index = bisect_right(masses, mass) - 1
+    if index == len(slopes):
+        return moments[index]
+    return moments[index] + slopes[index] * (mass - masses[index])
+
+
+def _two_chart_family_frontier(
+    rows: Sequence[Sequence[Fraction]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+) -> tuple[tuple[Fraction, ...], ...] | None:
+    families: dict[tuple[Fraction, ...], list[tuple[Fraction, Fraction, Fraction]]] = {}
+    zero = []
+    for row, lo, hi in zip(rows, lower, upper, strict=True):
+        scale = next((c for c in row if c), Fraction(0))
+        if not scale:
+            zero.append((scale, lo, hi))
+            continue
+        direction = tuple(c / scale for c in row)
+        families.setdefault(direction, []).append((scale, lo, hi))
+        if len(families) > 2:
+            return None
+    if len(families) != 2:
+        return None
+    ((first, a), (second, b)) = families.items()
+    curve_a = _chart_family_mass_curve([*a, *zero])
+    curve_b = _chart_family_mass_curve(b)
+    low = max(curve_a[0][0], 1 - curve_b[0][-1])
+    high = min(curve_a[0][-1], 1 - curve_b[0][0])
+    knots = sorted(
+        {low, high}
+        | {x for x in curve_a[0] if low < x < high}
+        | {1 - x for x in curve_b[0] if low < 1 - x < high}
+    )
+    weights = [
+        (_chart_family_moment(curve_a, x), _chart_family_moment(curve_b, 1 - x))
+        for x in knots
+    ]
+    return tuple(
+        dict.fromkeys(
+            tuple(weight_a * ca + weight_b * cb for ca, cb in zip(first, second, strict=True))
+            for weight_a, weight_b in weights
+        )
+    )
+
+
 def _minimum_separated_chart_counts(
     rows: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -607,6 +675,9 @@ def _minimum_separated_chart_counts(
         )
         if probe_dominance:
             probe_dominance = False
+            frontier = _two_chart_family_frontier(rows, lower, upper)
+            if frontier is not None:
+                return _minimum_separated_profile_counts(frontier, floors, target, allowance)
             support = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
             tightened = _dominance_restricted_chart_upper(support, lower, upper)
             if sum(tightened, Fraction(0)) == 1:
