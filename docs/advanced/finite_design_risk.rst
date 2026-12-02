@@ -6044,6 +6044,60 @@ number of rows at each count, so the curve uses selected-row
 states throughout.
 
 
+.. prf:proposition:: Vertex gains in a three-chart rounding cell
+   :label: prop-finite-design-three-chart-vertex-gains
+
+   Let :math:`\Lambda=\{\lambda\in\mathbb{R}^3: \ell\le\lambda\le u,\ \sum_{c=1}^3\lambda_c=1\}`
+   be a nonempty probability box. In a fixed cell let :math:`F` be
+   the three floor risks and :math:`g_j\ge0` the risk reduction
+   vector for selecting optional row :math:`j`. The set :math:`V` of
+   vertices of :math:`\Lambda` has at most six elements. It is
+   obtained by fixing two coordinates at bounds, using the
+   unit-sum condition for the third, and discarding infeasible
+   or duplicate results. For a selected set :math:`S`, the worst
+   risk is
+
+   .. math::
+
+      \max_{v\in V}\left(v^\mathsf{T}F
+         -\sum_{j\in S}v^\mathsf{T}g_j\right).
+
+   For any fixed cardinality, retaining just the componentwise
+   nondominated sums of the vertex-gain vectors after each
+   processed row preserves the exact optimum. When enumerating
+   omitted rows, start with the risks after all increases and
+   negate each vertex-gain vector.
+
+.. prf:proof::
+
+   If two coordinates are strictly within their intervals, equal
+   and opposite perturbations in those coordinates express the
+   point as the midpoint of two distinct feasible vectors.
+   Conversely, if two coordinates are at bounds, every feasible
+   convex decomposition fixes both at those same values and the
+   sum condition forces the third. This also enumerates the
+   vertices of a segment or a singleton. In the two-dimensional
+   case the six coordinate bounds give at most six polygon
+   edges, hence at most six vertices. A linear functional
+   attains its maximum at a vertex.
+
+   At every processed prefix and selected count, two
+   attainable gain vectors have the same available
+   continuations. A componentwise larger vector weakly
+   improves all vertex scores under each continuation.
+   Keeping the undominated sums therefore suffices by
+   induction, including when some omitted-row reductions
+   have negative signs. Nonnegative chart reductions in the
+   original selection ensure that an optimum under an upper
+   row allowance can always use the full allowance.
+
+The function
+``tools.risk_research.robust_box_charts.minimum_three_chart_rounding_risk``
+implements the fixed-budget search with exact coefficients.
+Its work limit covers the dominance comparisons because the
+number of retained vectors can grow with the cell width.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

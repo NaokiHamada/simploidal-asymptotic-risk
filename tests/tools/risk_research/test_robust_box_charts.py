@@ -1331,3 +1331,29 @@ def test_two_chart_budget_curve_returns_every_exact_target_crossing():
     assert curve((7, 7), gains, (0, 1), 3) == (Fraction(7), Fraction(5), Fraction(2), Fraction(0))
     with pytest.raises(ArithmeticError, match="endpoint search exceeds"):
         curve((7, 7), gains, (0, 1), 3, work_limit=20)
+
+def test_three_chart_vertex_search_uses_the_probability_box_geometry():
+    from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk
+
+    solve = minimum_three_chart_rounding_risk
+    scores = (8, 8, 8)
+    gains = ((6, 0, 0, 2), (0, 6, 0, 2), (0, 0, 6, 2))
+    lower, upper = (Fraction(1, 6),) * 3, (Fraction(1, 2),) * 3
+    assert solve(scores, gains, lower, upper, 0) == (8, ())
+    assert solve(scores, gains, lower, upper, 1) == (6, (3,))
+    assert solve(scores, gains, lower, upper, 2)[0] == 5
+    assert solve(scores, gains, lower, upper, 3) == (2, (0, 1, 2))
+    assert solve(scores, gains, lower, upper, 4) == (0, (0, 1, 2, 3))
+    with pytest.raises(ArithmeticError, match="vertex search exceeds"):
+        solve(scores, gains, lower, upper, 2, work_limit=125)
+
+
+def test_three_chart_vertex_search_accepts_a_degenerate_box_and_shorter_omission():
+    from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk
+
+    scores = (10, 10, 8)
+    gains = ((0, 1, 2, 3, 4), (0, 1, 2, 3, 4), (4, 3, 0, 0, 1))
+    weight = (0, 0, 1)
+    assert minimum_three_chart_rounding_risk(scores, gains, weight, weight, 3) == (0, (0, 1, 4))
+    with pytest.raises(ValueError, match="probability vector"):
+        minimum_three_chart_rounding_risk(scores, gains, (0, 0, 0), (0, 0, 0), 2)
