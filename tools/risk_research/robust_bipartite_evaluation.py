@@ -329,3 +329,42 @@ def _minimum_doubled_assignment(
             mate[column] = mate[previous]
             column = previous
     return left, right, mate
+
+
+def minimum_cycle_row_cover(demands: Sequence[int], *, work_limit: int = 65_536) -> tuple[int, ...]:
+    """Minimize integer counts on a cycle with consecutive pair demands.
+
+    Entry i constrains the sum of vertices i and i+1, with the last
+    edge wrapping to the first vertex. Exhausting the work allowance
+    raises ArithmeticError.
+    """
+    width = len(demands)
+    if width < 3:
+        raise ValueError("a simple cycle needs at least three demands")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if width > work_limit:
+        raise ArithmeticError("the exact cycle cover exceeds its work limit")
+    if any(type(demand) is not int or demand < 0 for demand in demands):
+        raise ValueError("cycle demands must be nonnegative integers")
+
+    lower, upper = 0, max(demands[0], demands[-1])
+    if width * (1 + 3 * (2 * upper.bit_length() + 1)) > work_limit:
+        raise ArithmeticError("the exact cycle cover exceeds its work limit")
+
+    def path_cover(first: int) -> list[int]:
+        floors = [first, max(0, demands[0] - first), *([0] * (width - 3)), max(0, demands[-1] - first)]
+        counts = floors.copy()
+        child = 0
+        for i in range(width - 2, 0, -1):
+            child = max(0, demands[i] - floors[i] - floors[i + 1] - child)
+            counts[i] += child
+        return counts
+
+    while lower < upper:
+        middle = (lower + upper) // 2
+        if sum(path_cover(middle)) <= sum(path_cover(middle + 1)):
+            upper = middle
+        else:
+            lower = middle + 1
+    return tuple(path_cover(lower))

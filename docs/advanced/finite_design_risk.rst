@@ -5644,6 +5644,50 @@ can be restored in reverse, including the matching
 certificate when one is needed.
 
 
+.. prf:corollary:: Exact cycle covers by conditioning one row count
+   :label: cor-finite-design-chart-demand-cycle-search
+
+   In a simple cycle with unit row prices and
+   nonnegative integer edge demands, fix one vertex's
+   increment to :math:`t`. The remaining problem is a
+   path with lower bounds on its endpoints. The minimum
+   total as a function of integer :math:`t` is discretely
+   convex. An exact integer cover is found with
+   :math:`O(n\log(2+D))` arithmetic operations, where
+   :math:`n` is the cycle size and :math:`D` is the
+   larger demand incident to the fixed vertex.
+
+.. prf:proof::
+
+   For integer :math:`t`, subtract the minimum increments
+   required at the path endpoints and decrease affected
+   demands by those increments, truncating at zero.
+   Apply :prf:ref:`cor-finite-design-chart-demand-tree-recurrence`
+   to the resulting path. Its integer minimum equals its
+   real minimum because the same matching certifies both.
+
+   As a function of real :math:`t`, the minimum total is
+   convex. Convex combinations of feasible cover vectors
+   at two values of :math:`t` remain feasible at the
+   interpolated value and have the interpolated cost.
+   Its values at integer :math:`t` are also the integer
+   minima, which proves discrete convexity.
+
+   Values of :math:`t` greater than :math:`D` can be
+   decreased to :math:`D` while respecting both incident
+   demands. Search the integers from zero to :math:`D`
+   by comparing adjacent objective values. Each comparison
+   takes linear work in the cycle size, proving the bound.
+
+Doubling all edge demands and solving the resulting integer
+cycle yields twice an optimal half-integral cover of the
+original cycle, by the half-integral optimum in
+:prf:ref:`prop-finite-design-mixed-cover-rounding`.
+The function
+``tools.risk_research.robust_bipartite_evaluation.minimum_cycle_row_cover``
+implements the bounded integer search.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of

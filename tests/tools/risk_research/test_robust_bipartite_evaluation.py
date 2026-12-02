@@ -109,3 +109,25 @@ def test_half_integral_cover_uses_the_tree_recurrence_on_a_long_path():
     assert sum(counts) == 6_800
     assert all(value % 2 == 0 for value in counts)
     assert verify_half_integral_cover_budget(counts, demands, matching)
+
+
+def test_cycle_row_cover_finds_the_exact_integer_and_scaled_real_optima():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover
+
+    demands = (17, 19, 21)
+    integer = minimum_cycle_row_cover(demands)
+    twice_real = minimum_cycle_row_cover(tuple(2 * d for d in demands))
+    assert sum(integer) == 29
+    assert sum(twice_real) == 57
+    assert all(integer[i] + integer[(i + 1) % 3] >= demand for i, demand in enumerate(demands))
+
+
+def test_cycle_row_cover_handles_a_large_demand_on_a_long_odd_cycle():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover
+
+    width, demand = 101, 10**22 + 1
+    increments = minimum_cycle_row_cover((demand,) * width)
+    assert sum(increments) == (width * demand + 1) // 2
+    assert all(increments[i] + increments[(i + 1) % width] >= demand for i in range(width))
+    with pytest.raises(ArithmeticError, match="cycle cover exceeds"):
+        minimum_cycle_row_cover((demand,) * width, work_limit=width)
