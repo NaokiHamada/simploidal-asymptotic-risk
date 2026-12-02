@@ -1328,8 +1328,6 @@ def _chart_family_candidate_cuts(
             other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
             directions = references
         ratio = _small_chart_weight_ratio(weight, other) if overlap else None
-        if original and overlap and ratio is None:
-            return None, first_nonzero
         if ratio is not None:
             weight = other / ratio.denominator
             other = Fraction(0)

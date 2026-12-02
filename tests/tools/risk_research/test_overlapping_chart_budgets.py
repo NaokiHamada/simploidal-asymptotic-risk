@@ -2680,6 +2680,30 @@ def test_chart_family_cut_tries_original_directions_when_both_weight_ratios_are_
     assert compact.profile == (Fraction(4, 5) * pivot, *([Fraction(16, 5)] * len(deviations)))
 
 
+def test_chart_family_cut_retries_original_coefficients_without_a_small_weight_ratio():
+    from tools.risk_research import overlapping_chart_budgets
+
+    pivot = Fraction(1, 2**66_000)
+    rising = tuple(map(Fraction, range(1, 100)))
+    a, b = (pivot,) * 65 + rising, (pivot,) * 65 + rising[::-1]
+    rows = a, b, (Fraction(0),) * len(a)
+    available = Fraction(4, 5)
+    center = Fraction(1, 3) + Fraction(1, 2**100)
+    gap = Fraction(1, 2**102)
+    lower = Fraction(0), Fraction(0), 1 - available
+    upper = center + gap, available - center + gap, lower[-1]
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyExpansionLimit) as oversized:
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    search = oversized.value.search
+    assert search is not None
+    assert overlapping_chart_budgets._small_chart_weight_ratio(center, available - center) is None
+    cuts = overlapping_chart_budgets._chart_family_candidate_cuts
+    assert tuple(cuts(search._replace(references=None), [1] * len(a), 10_000)) == ()
+    cut = next(cuts(search, [1] * len(a), 10_000))
+    assert cut.unit == 1
+    assert cut.profile == tuple(center * x + (available - center) * y for x, y in zip(a, b, strict=True))
+
+
 def test_chart_family_cut_preserves_cancellation_on_the_original_direction_scales(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
