@@ -751,15 +751,16 @@ def _chart_family_fixed_prefix_curve(
         return None
     gains = [scale * capacity for scale, capacity in changes]
     if check_prefixes:
-        moment_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
-            moment.denominator.bit_length(), max(gain.denominator.bit_length() for gain in gains)
-        )
+        gain_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains)
+        moment_bits = max(moment.denominator.bit_length() + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS, gain_bits)
     masses, moments = [mass], [moment]
     for (_, capacity), gain in zip(changes, gains, strict=True):
         mass += capacity
         moment += gain
         if check_prefixes and (mass.denominator.bit_length() > mass_bits or moment.denominator.bit_length() > moment_bits):
             return None
+        if check_prefixes:
+            _check_widened_chart_prefix(moment.denominator, gain_bits, len(changes))
         masses.append(mass)
         moments.append(moment)
     if require_cancellation:
@@ -816,11 +817,10 @@ def _chart_family_optional_curve(
         restored = [unit * value for value in moments]
     else:
         local_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
-            (unit * moments[0]).denominator.bit_length(),
-            max((scale * capacity).denominator.bit_length() for scale, capacity in changes),
+            (scale * capacity).denominator.bit_length() for scale, capacity in changes
         )
-        restored = []
-        for value in moments:
+        restored = [unit * moments[0]]
+        for value in moments[1:]:
             current = unit * value
             _check_widened_chart_prefix(current.denominator, local_bits, len(changes))
             restored.append(current)
@@ -846,6 +846,7 @@ def _chart_family_curve_moments(
                 moment += gain
                 if moment.denominator.bit_length() > fixed_bits:
                     return None
+                _check_widened_chart_prefix(moment.denominator, moment_bits, len(changes))
                 combined.append(moment)
             return combined
     else:
@@ -869,16 +870,19 @@ def _chart_family_curve_moments(
         # With a wide baseline, validate and retain each combined prefix
         # as it is formed. The optional sum is needed only for validation.
         current = moment + added_moment if fixed_wide else added_moment
-        if fixed_wide and current.denominator.bit_length() > fixed_bits:
-            return None
+        if fixed_wide:
+            if current.denominator.bit_length() > fixed_bits:
+                return None
+            _check_widened_chart_prefix(current.denominator, moment_bits, len(changes))
         moments.append(current)
     if fixed_wide or not moment:
         return moments
-    combined = []
-    for value in moments:
+    combined = [moment]
+    for value in moments[1:]:
         current = moment + value
         if current.denominator.bit_length() > fixed_bits:
             return None
+        _check_widened_chart_prefix(current.denominator, moment_bits, len(changes))
         combined.append(current)
     return combined
 

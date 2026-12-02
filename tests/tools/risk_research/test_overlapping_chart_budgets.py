@@ -2578,6 +2578,24 @@ def test_chart_family_checks_wide_moments_after_restoring_original_units():
     ) == (1, 2)
 
 
+def test_chart_family_checks_the_retained_moment_when_the_gain_grid_shares_factors():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second, size = 2**300, 3**190, 512
+    fixed_denominator = 2**3000 * second
+    scales = [Fraction(2), *(1 + Fraction(i, 2 * size) for i in range(size, 0, -1)), Fraction(1, fixed_denominator)]
+    rows = [tuple(coefficient * scale for coefficient in (3, 1, 3, 1)) for scale in scales]
+    rows.extend([tuple(map(Fraction, (4, 1, 2, 1))), (Fraction(0),) * 4])
+    lower = [*[Fraction(0)] * (size + 1), Fraction(1, 16), Fraction(0), Fraction(0)]
+    upper = [Fraction(3, 4), *(Fraction(1, (first, second)[i % 2]) for i in range(size))]
+    upper.extend([Fraction(1, 16), Fraction(3, 4), Fraction(1, first * second)])
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(25, 2), 1
+    ) == (2, 1, 1, 1)
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
@@ -2626,7 +2644,7 @@ def test_chart_family_mass_curve_bounds_numerator_growth_on_a_primitive_grid(mon
     charts = [(Fraction(1), zero, capacity)] * 130 + [
         (Fraction(1, first), zero, capacity),
         (Fraction(1, second), zero, capacity),
-        (Fraction(1, first * second * 2**50_000), Fraction(1, 4096), zero),
+        (Fraction(1, first * second * 2**4096), Fraction(1, 4096), zero),
     ]
     assert overlapping_chart_budgets._chart_family_optional_curve(charts, True, True, 1) is None
     assert calls == 1
