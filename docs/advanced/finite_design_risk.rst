@@ -4349,8 +4349,10 @@ the assumptions of any one solver.
    Suppose there are :math:`g` exchangeable types with
    :math:`k_t\geq1` families in type :math:`t`. Allow common fitted
    faces in addition to all the disjoint private supports. Once the
-   common counts are fixed, each type has identical private risk
-   directions and fitting floors up to permutation. The common
+   common counts are fixed, require all charts in each family to
+   have proportional private coefficients in one fixed ordering of
+   that family's faces. Each type has identical private directions
+   and fitting floors up to permutations between families. The common
    coefficients, private scales, and probability intervals are
    paired identically for the permuted chart types.
    For a positive target, let :math:`M` be the minimum row total

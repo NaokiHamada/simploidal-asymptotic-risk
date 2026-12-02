@@ -286,6 +286,13 @@ def _proportional_family_search_bounds(
     return max(0, size * (extra - 1) + 1), min(allowance, size * extra), None
 
 
+def _optimistic_private_family_risk(families: SymmetricChartFamilies, allowance: int) -> Fraction:
+    return sum(
+        (cost / (floor + allowance) for cost, floor in zip(families.costs, families.floors, strict=True)),
+        Fraction(0),
+    )
+
+
 def _optimistic_mixed_family_risk(
     families: SymmetricChartFamilies, common_floors: list[int], allowance: int
 ) -> Fraction:
@@ -293,10 +300,7 @@ def _optimistic_mixed_family_risk(
         (cost / (floor + allowance) for cost, floor in zip(families.common_costs, common_floors, strict=True)),
         Fraction(0),
     )
-    private = sum(
-        (cost / (floor + allowance) for cost, floor in zip(families.costs, families.floors, strict=True)),
-        Fraction(0),
-    )
+    private = _optimistic_private_family_risk(families, allowance)
     return _family_box_risk(common, ((len(families.faces), private),), families.weights)
 
 
@@ -433,6 +437,13 @@ def minimum_two_orbit_chart_counts(
     allowance: int,
     allocate: _AllocateRows,
 ) -> list[int] | None:
+    optimism = [
+        (((len(orbit.faces), _optimistic_private_family_risk(orbit, allowance)),), orbit.weights)
+        for orbit in orbits
+    ]
+    if _joint_family_box_risk(Fraction(0), optimism) > target:
+        return None
+
     first, second = orbits
     first_size, second_size = len(first.faces), len(second.faces)
     first_risk = _family_risk_inverse(first.costs, list(first.floors), sum(first.floors), allocate)

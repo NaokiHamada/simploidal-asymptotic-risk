@@ -778,6 +778,8 @@ def _minimum_separated_chart_counts(
                     original_support, original_lower, original_upper = untrimmed
                     orbits = two_disjoint_chart_orbits(original_support, floors, original_lower, original_upper)
                 if orbits is not None:
+                    if all(len(orbit.costs) == 1 for orbit in orbits) and not any(lower) and all(cap == 1 for cap in upper):
+                        return _minimum_separated_profile_counts(rows, floors, target, allowance)
                     balanced = minimum_two_orbit_chart_counts(
                         orbits, floors, target, allowance,
                         lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),

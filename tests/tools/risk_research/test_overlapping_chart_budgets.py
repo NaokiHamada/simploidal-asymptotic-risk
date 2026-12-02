@@ -1580,3 +1580,30 @@ def test_disjoint_orbits_can_need_more_rows_than_the_averaged_budget(monkeypatch
     assert answer is not None and sum(answer) == 7
     assert sorted(answer[2:]) == [1, 2, 2]
     assert searched and set(searched) == {6}
+
+
+def test_unrestricted_unary_chart_orbits_keep_the_direct_inverse(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("Unrestricted single-face profiles invert directly.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_two_orbit_chart_counts", unexpected)
+    n = 10**30
+    rows = [(1, 0, 0), (0, 2, 0), (0, 0, 2)]
+    args = rows, (1,) * 3, (0,) * 3, (1,) * 3, Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 5 * n - 3) == (n, 2 * n, 2 * n)
+    assert minimum_chart_box_profile_counts(*args, 5 * n - 4) is None
+
+
+def test_disjoint_chart_orbits_reject_an_impossible_cap_before_bisection(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("The optimistic score already proves this cap infeasible.")
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_averaged_family_budget", unexpected)
+    rows = [(1, 0, 0), (0, 2, 0), (0, 0, 2)]
+    cap = 10**20
+    args = rows, (1,) * 3, (0,) * 3, (Fraction(2, 3),) * 3, Fraction(1, cap**2)
+    assert minimum_chart_box_profile_counts(*args, cap) is None
