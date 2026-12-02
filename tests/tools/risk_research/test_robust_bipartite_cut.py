@@ -199,3 +199,26 @@ def test_one_row_chart_block_cover_skips_matching_at_the_floor_cap(monkeypatch):
     solve = robust_bipartite_cut.minimum_bipartite_chart_block_subtotals
     assert solve([[one], [one]], [[1], [1]], [{0: one, 1: one}], Fraction(3, 2), 2) is None
     assert solve([[one], [one]], [[1], [1]], [{0: one, 1: one}], Fraction(2), 2) == (1, 1)
+
+
+
+def test_asymmetric_chart_cut_keeps_different_thresholds_at_one_block(monkeypatch):
+    from tools.risk_research import robust_bipartite_cut
+
+    cut = robust_bipartite_cut._minimum_threshold_cut
+
+    def with_one_arc_per_chart(labels, left, requirements):
+        requirements = list(requirements)
+        assert labels[0] == expected_labels
+        assert len(requirements) == 4
+        return cut(labels, left, requirements)
+
+    monkeypatch.setattr(robust_bipartite_cut, "_minimum_threshold_cut", with_one_arc_per_chart)
+    one = Fraction(1)
+    charts = [{0: one, 1: Fraction(3)}, *({0: one, j: Fraction(11, 4)} for j in (2, 3, 4))]
+    solve = robust_bipartite_cut.minimum_bipartite_chart_block_subtotals
+    expected_labels = [1, 2, 4]
+    assert solve([[one]] * 5, [[1]] * 5, charts, Fraction(13, 4), 10) == (2, 2, 1, 1, 1)
+    expected_labels = [1, 2]
+    assert solve([[one]] * 5, [[1]] * 5, charts, Fraction(13, 4), 7) == (2, 2, 1, 1, 1)
+    assert solve([[one]] * 5, [[1]] * 5, charts, Fraction(13, 4), 6) is None

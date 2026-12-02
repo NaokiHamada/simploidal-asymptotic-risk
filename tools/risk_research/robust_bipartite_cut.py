@@ -288,6 +288,41 @@ def _one_row_chart_block_cover(
     return tuple(floor + count - 1 for floor, count in zip(floors, increments, strict=True))
 
 
+def _asymmetric_chart_block_cut(
+    links: Sequence[Sequence[_Link]],
+    floors: Sequence[int],
+    caps: Sequence[int],
+    left: set[int],
+    score: Callable[[int, int], Fraction],
+    required: Callable[[int, int, Fraction, Fraction, int], int],
+    target: Fraction,
+) -> tuple[int, ...] | None:
+    levels = [{floor} for floor in floors]
+    alternatives = []
+    for i in left:
+        for j, a, b in links[i]:
+            first, second = a * score(i, floors[i]), b * score(j, floors[j])
+            if first + second <= target:
+                continue
+            first_one = a * score(i, floors[i] + 1) + second <= target
+            second_one = first + b * score(j, floors[j] + 1) <= target
+            if not (first_one or second_one):
+                return None
+            first_level = floors[i] + 1 if first_one else required(j, i, b, a, floors[j])
+            second_level = floors[j] + 1 if second_one else required(i, j, a, b, floors[i])
+            if first_level <= caps[i]:
+                levels[i].add(first_level)
+            if second_level <= caps[j]:
+                levels[j].add(second_level)
+            alternatives.append((i, first_level, j, second_level))
+    labels = [sorted(values) for values in levels]
+    requirements = (
+        (i, bisect_left(labels[i], first_level) - 1, j, second_level)
+        for i, first_level, j, second_level in alternatives
+    )
+    return _minimum_threshold_cut(labels, left, requirements)
+
+
 def _minimum_block_cut_totals(
     blocks: Sequence[_RiskBlock],
     links: Sequence[Sequence[_Link]],
@@ -323,6 +358,10 @@ def _minimum_block_cut_totals(
         for j, first, second in links[i]
     ):
         return None
+
+    asymmetric = _asymmetric_chart_block_cut(links, floors, caps, left, score, required, target)
+    if asymmetric is not None:
+        return asymmetric if sum(asymmetric) <= total_cap else None
 
     labels = []
     for i, row in enumerate(links):
