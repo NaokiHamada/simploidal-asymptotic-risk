@@ -1577,7 +1577,11 @@ def _prepare_three_chart_rounding(
     work_limit: int,
     charge: Callable[[int], None],
 ) -> tuple[
-    tuple[Fraction, ...], tuple[tuple[Fraction, ...], ...], tuple[Fraction, ...], tuple[Fraction, ...]
+    tuple[Fraction, ...],
+    tuple[tuple[Fraction, ...], ...],
+    tuple[Fraction, ...],
+    tuple[Fraction, ...],
+    tuple[Fraction, ...],
 ]:
     if not (len(baseline_scores) == len(gains) == len(lower) == len(upper) == 3):
         raise ValueError("supply exactly three charts")
@@ -1592,11 +1596,12 @@ def _prepare_three_chart_rounding(
     charge(6 * size + 1)
     scores = tuple(map(_rational, baseline_scores))
     reductions = tuple(tuple(map(_rational, row)) for row in gains)
-    if any(score < sum(row) for score, row in zip(scores, reductions, strict=True)) or any(
+    final = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
+    if any(score < 0 for score in final) or any(
         gain < 0 for row in reductions for gain in row
     ):
         raise ValueError("chart risks and gains must remain nonnegative")
-    return scores, reductions, lo, hi
+    return scores, reductions, lo, hi, final
 
 
 def _three_chart_probability_vertices(
@@ -1635,14 +1640,13 @@ def minimum_three_chart_rounding_risk(
         if work_limit < 0:
             raise ArithmeticError("the exact three-chart vertex search exceeds its work limit")
 
-    scores, reductions, lo, hi = _prepare_three_chart_rounding(
+    scores, reductions, lo, hi, final = _prepare_three_chart_rounding(
         baseline_scores, gains, lower, upper, allowance, work_limit, charge
     )
     size = len(reductions[0])
     omitted = 2 * allowance > size
     count = size - allowance if omitted else allowance
     charge(count)
-    final = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
 
     weights = _three_chart_probability_vertices(lo, hi)
     width = len(weights)
@@ -1722,16 +1726,14 @@ def three_chart_rounding_relaxation(
         if work_limit < 0:
             raise ArithmeticError("the exact three-chart rounding relaxation exceeds its work limit")
 
-    scores, reductions, lo, hi = _prepare_three_chart_rounding(
+    scores, reductions, lo, hi, final = _prepare_three_chart_rounding(
         baseline_scores, gains, lower, upper, allowance, work_limit, charge
     )
     size = len(reductions[0])
 
     vertices = _three_chart_probability_vertices(lo, hi)
     if allowance in (0, size):
-        residual = scores if not allowance else tuple(
-            score - sum(row) for score, row in zip(scores, reductions, strict=True)
-        )
+        residual = final if allowance else scores
 
         def affine_risk(weight: tuple[Fraction, Fraction, Fraction]) -> Fraction:
             return sum((w * r for w, r in zip(weight, residual, strict=True)), Fraction(0))
@@ -1762,14 +1764,17 @@ def three_chart_rounding_relaxation(
     lines = [(one, zero, x) for x in (lo[0], hi[0])]
     lines.extend((zero, one, y) for y in (lo[1], hi[1]))
     lines.extend((one, one, 1 - z) for z in (lo[2], hi[2]))
-    charge(size * (size - 1) // 2)
+    charge(len(vertices) * size + (1 + len(vertices)) * size * (size - 1) // 2)
+    vertex_gains = [tuple(a * x + b * y + c for x, y, _ in vertices) for a, b, c in forms]
     for i, (a, b, c) in enumerate(forms):
         for j in range(i):
             d, e, f = forms[j]
             da, db, dc = a - d, b - e, f - c
             unit = da or db
             if unit:
-                lines.append((da / unit, db / unit, dc / unit))
+                differences = [u - v for u, v in zip(vertex_gains[i], vertex_gains[j], strict=True)]
+                if min(differences) <= 0 <= max(differences):
+                    lines.append((da / unit, db / unit, dc / unit))
     charge(len(lines) * len(lines).bit_length())
     distinct = [line for line, _ in groupby(sorted(lines))]
     charge(len(distinct) * (len(distinct) - 1) // 2 * bound_work)
