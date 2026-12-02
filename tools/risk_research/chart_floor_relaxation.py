@@ -168,6 +168,7 @@ def _numeric_floor_chart_weights(
     work_limit: int | None,
 ) -> Iterator[tuple[list[_Real], bool]]:
     work = work_limit
+    resumed = False
     distinct = [
         Counter(zip(group, floors, strict=True))
         for group, floors in zip(costs, minima, strict=True)
@@ -183,7 +184,7 @@ def _numeric_floor_chart_weights(
 
     def score_at(weights: Sequence[_Real], total: _Real) -> list[_Real]:
         charge(faces)
-        return _continuous_chart_scores(distinct, weights, total, zero, root, charge, sort_breakpoints=work is None)
+        return _continuous_chart_scores(distinct, weights, total, zero, root, charge, sort_breakpoints=resumed or work is None)
 
     last = one
     remaining = steps
@@ -196,8 +197,14 @@ def _numeric_floor_chart_weights(
                 score_at, initial, lower, upper, total, zero, one, tolerance, steps
             )
         except _ChartRelaxationWorkExhausted:
+            if resumed:
+                break
             yield initial.copy(), True
-            work = None
+            assert work_limit is not None
+            # A continuation may narrow exact windows without spending the
+            # entire numerical iteration budget on a wide Decimal instance.
+            work = 4 * work_limit
+            resumed = True
             continue
         remaining -= 1
         if _worst_continuous_risk(scores, lower, upper, zero, one) > goal:

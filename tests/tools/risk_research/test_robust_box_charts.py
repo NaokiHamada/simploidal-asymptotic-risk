@@ -1142,3 +1142,24 @@ def test_chart_threshold_probe_advances_adjacent_exact_scores_with_one_heap(monk
     )
     assert result == 3 * min(len(feasible), 401)
     assert len(calls) < 75
+
+
+
+def test_chart_relaxation_stops_after_the_continuation_work_budget(monkeypatch):
+    from math import sqrt
+
+    from tools.risk_research import chart_floor_relaxation as relaxation
+
+    original = relaxation._continuous_chart_scores
+    visits: list[bool] = []
+
+    def traced(groups, weights, total, zero, root, charge, *, sort_breakpoints):
+        visits.append(sort_breakpoints)
+        return original(groups, weights, total, zero, root, charge, sort_breakpoints=sort_breakpoints)
+
+    monkeypatch.setattr(relaxation, "_continuous_chart_scores", traced)
+    trials = relaxation._numeric_floor_chart_weights(
+        [[1.0]], [[0.25]], [1.0], [1.0], [1.0], 2.0, 0.25, 0.0, 1.0, 1e-14, 100, sqrt, 1
+    )
+    assert list(trials) == [([1.0], True), ([1.0], False)]
+    assert visits == [False, True, True]
