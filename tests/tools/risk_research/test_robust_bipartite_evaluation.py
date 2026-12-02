@@ -164,3 +164,15 @@ def test_cycle_attachment_cost_recovers_both_integer_marginal_thresholds():
     assert cycle_attachment_cost((0, 2, 0, 0)) == (2, 0, 0)
     with pytest.raises(ArithmeticError, match="cycle attachment exceeds"):
         cycle_attachment_cost((5, 1, 3), work_limit=71)
+
+
+def test_cactus_cover_composes_bridges_and_cycles_with_distinct_attachments():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cactus_cover_from_blocks
+
+    blocks = [(0, 1, 2), (1, 3), (3, 4, 5), (0, 6)]
+    demands = {(0, 1): 3, (1, 2): 3, (0, 2): 3, (1, 3): 2, (3, 4): 2, (4, 5): 3, (3, 5): 2, (0, 6): 1}
+    counts = minimum_cactus_cover_from_blocks(7, demands, blocks)
+    assert sum(counts) == 9
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+    with pytest.raises(ValueError, match="share only"):
+        minimum_cactus_cover_from_blocks(7, demands, [*blocks, (2, 4)])
