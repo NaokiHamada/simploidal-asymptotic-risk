@@ -934,3 +934,24 @@ def test_overlapping_chart_separation_splits_disconnected_active_profiles(monkey
     counts = minimum_chart_box_profile_counts(*args, 114)
     assert counts is not None and sum(counts) == 118
     assert minimum_chart_box_profile_counts(*args, 113) is None
+
+
+def test_overlapping_chart_separation_combines_duplicate_weight_intervals(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    separate = overlapping_chart_budgets._separating_chart_weights
+
+    def grouped(risks, lower, upper):
+        assert len(risks) == 2
+        assert lower == (Fraction(1, 8),) * 2
+        assert upper == (Fraction(3, 4),) * 2
+        return separate(risks, lower, upper)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_separating_chart_weights", grouped)
+    rows = ((1, 3), (1, 3), (3, 1), (3, 1))
+    lower = (Fraction(1, 8), 0, 0, Fraction(1, 8))
+    upper = (Fraction(1, 4), Fraction(1, 2), Fraction(1, 2), Fraction(1, 4))
+    n = 10**12
+    args = rows, (1, 1), lower, upper, Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 8 * n - 2) == (4 * n, 4 * n)
+    assert minimum_chart_box_profile_counts(*args, 8 * n - 3) is None

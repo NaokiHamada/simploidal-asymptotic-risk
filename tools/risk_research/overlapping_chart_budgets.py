@@ -635,6 +635,13 @@ def minimum_chart_box_profile_counts(
         lo
     ) <= 1 <= sum(hi):
         raise ValueError("The chart intervals must admit a probability vector.")
+    aggregated: dict[tuple[Fraction, ...], tuple[Fraction, Fraction]] = {}
+    for row, a, b in zip(rows, lo, hi, strict=True):
+        if b:
+            previous_lo, previous_hi = aggregated.get(row, (Fraction(0), Fraction(0)))
+            aggregated[row] = previous_lo + a, min(Fraction(1), previous_hi + b)
+    rows = list(aggregated)
+    lo, hi = map(tuple, zip(*aggregated.values(), strict=True))
     if (
         goal
         and lo.count(lo[0]) == hi.count(hi[0]) == len(rows)
