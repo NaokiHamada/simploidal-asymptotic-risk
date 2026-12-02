@@ -1092,11 +1092,20 @@ def test_overlapping_family_frontier_keeps_cuts_incremental_if_the_mean_fails(mo
         return original(profiles, *args, **kwargs)
 
     monkeypatch.setattr(overlapping_chart_budgets, "minimum_bounded_robust_counts", bounded)
+    exact = overlapping_chart_budgets._minimum_separated_profile_counts
+    cuts = []
+
+    def count_first_cut(profiles, *args):
+        cuts.append(tuple(profiles))
+        return exact(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", count_first_cut)
     n = 10**24
     rows = ((55, Fraction(11, 20), Fraction(11, 20)), (45, Fraction(9, 20), Fraction(9, 20)), (36, 4, 4))
     lower, upper = (0, 0, 0), (Fraction(1, 2), 1, 1)
     args = rows, (1, 1, 1), lower, upper, Fraction(10, n)
     assert minimum_chart_box_profile_counts(*args, 10 * n - 3) == (6 * n, 2 * n, 2 * n)
+    assert cuts.count(cuts[0]) == 1
     assert minimum_chart_box_profile_counts(*args, 10 * n - 4) is None
 
 

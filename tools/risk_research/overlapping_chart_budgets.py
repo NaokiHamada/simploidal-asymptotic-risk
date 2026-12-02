@@ -654,7 +654,7 @@ def _try_chart_family_certificate(
         refined = _minimum_separated_profile_counts((mean,), floors, target, allowance)
         if refined is None or all(risk(row, refined) <= target for row in profiles):
             return True, refined
-    return False, None
+    return False, witness
 
 
 def _minimum_separated_chart_counts(
@@ -698,6 +698,7 @@ def _minimum_separated_chart_counts(
             )
             for column in zip(*rows, strict=True)
         )
+        witness = None
         if probe_dominance:
             probe_dominance = False
             support = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
@@ -712,16 +713,16 @@ def _minimum_separated_chart_counts(
                 upper = [tightened[i] for i in active]
             frontier = _two_chart_family_frontier(rows, lower, upper)
             if frontier is not None:
-                certified, result = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
+                certified, witness = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
                 if certified:
-                    return result
+                    return witness
         profiles = [
             row
             for row in profiles
             if not all(a <= b for a, b in zip(row, violated, strict=True))
         ]
         profiles.append(violated)
-        result = _minimum_separated_profile_counts(profiles, floors, target, allowance)
+        result = witness if witness is not None else _minimum_separated_profile_counts(profiles, floors, target, allowance)
         if result is None:
             return None
         counts = result
