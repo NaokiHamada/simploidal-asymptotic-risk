@@ -4151,8 +4151,9 @@ the assumptions of any one solver.
    of the directional coefficients can be added before the shared product.
    The original chart directions and their corresponding weights can
    expose a small ratio even when direction normalization hides it.
-   The storage budget applies to the reduced coefficients. It retains exact cancellations
-   and excludes coefficients that retain wide denominator factors.
+   A separate arithmetic budget bounds the widths of the operands before these additions.
+   The storage budget measures the reduced coefficients, so exact cancellations
+   can yield a small cut even when the input directions are wide.
    If a cut would exceed that budget, dividing its coefficients and
    target by the first nonzero cut coefficient can yield an equivalent
    inequality with small coefficient ratios. The scale is stored once

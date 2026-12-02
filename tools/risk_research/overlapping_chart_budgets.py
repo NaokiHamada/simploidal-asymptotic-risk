@@ -993,6 +993,7 @@ _CHART_FAMILY_PREFIX_BIT_BUDGET = 1 << 20
 _CHART_FAMILY_FRONTIER_BIT_BUDGET = 8 << 20
 _CHART_FAMILY_COMPACT_WORK_LIMIT = 16_384
 _CHART_FAMILY_COMPACT_ARITHMETIC_BITS = 8 << 20
+_CHART_FAMILY_PRECOMBINATION_BITS = 32 << 20
 _CHART_FAMILY_EXACT_CUT_STORAGE_BITS = 8 << 20
 
 
@@ -1256,6 +1257,7 @@ def _chart_family_candidate_cuts(
             weight /= unit
             other /= unit
         arithmetic = _CHART_FAMILY_COMPACT_ARITHMETIC_BITS
+        precombination = _CHART_FAMILY_PRECOMBINATION_BITS
         first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
         other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
         first_nonzero = Fraction(0)
@@ -1285,6 +1287,14 @@ def _chart_family_candidate_cuts(
             value = expanded.get(pair)
             if value is None:
                 if ratio is not None:
+                    # The product charge below sees only the reduced sum.
+                    # Meter the input widths separately before combining.
+                    precombination -= (
+                        ratio.numerator.bit_length() + max(ca.numerator.bit_length(), ca.denominator.bit_length())
+                        + ratio.denominator.bit_length() + max(cb.numerator.bit_length(), cb.denominator.bit_length())
+                    )
+                    if precombination < 0:
+                        return None, first_nonzero
                     ca, cb = ratio.numerator * ca + ratio.denominator * cb, Fraction(0)
                 if ca and weight:
                     arithmetic -= first_bits + max(ca.numerator.bit_length(), ca.denominator.bit_length())

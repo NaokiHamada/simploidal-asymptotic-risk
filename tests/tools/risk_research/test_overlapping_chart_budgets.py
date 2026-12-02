@@ -2490,6 +2490,24 @@ def test_chart_family_cut_measures_the_reduced_coefficients_after_cancellation(m
     assert cuts == (((1, 4, 4, 4, 1), Fraction(1)),)
 
 
+def test_chart_family_cut_bounds_wide_arithmetic_before_exact_cancellation(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    t = Fraction(1, (1 << 150_000) - 3)
+    one = Fraction(1)
+    endpoints = [Fraction(0), one]
+    linear = (endpoints, endpoints, [one])
+    directions = ((one, 4 + t, 4 - t), (one, 4 - t, 4 + t))
+    knot = overlapping_chart_budgets._ChartFamilyKnot
+    search = overlapping_chart_budgets._ChartFamilyCurves(
+        directions, linear, linear, one, [knot(Fraction(1, 4), False), knot(Fraction(1, 4), True)]
+    )
+    cuts = overlapping_chart_budgets._chart_family_candidate_cuts
+    assert next(cuts(search, [1, 1, 1], 12)).profile == (1, 4, 4)
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_PRECOMBINATION_BITS", 64)
+    assert tuple(cuts(search, [1, 1, 1], 12)) == ()
+
+
 @pytest.mark.parametrize("columns", ["repeated", "distinct", "unequal"])
 def test_chart_family_cut_combines_wide_columns_before_charging_products(monkeypatch, columns):
     from tools.risk_research import overlapping_chart_budgets
