@@ -2,7 +2,7 @@
 
 from bisect import bisect_right
 from collections import Counter, defaultdict
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import lru_cache
 from math import ceil
@@ -702,9 +702,12 @@ def _minimum_separated_chart_counts(
         witness = None
         if probe_structure:
             probe_structure = False
-            support = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
+            sparse_rows = (tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows)
+            support: Iterable[tuple[tuple[int, Fraction], ...]] = sparse_rows
             if use_dense_reductions:
-                tightened = _dominance_restricted_chart_upper(support, lower, upper)
+                dense_support = list(sparse_rows)
+                support = dense_support
+                tightened = _dominance_restricted_chart_upper(dense_support, lower, upper)
                 if sum(tightened, Fraction(0)) == 1:
                     # The first separating profile is the fixed worst case.
                     return _minimum_separated_profile_counts((violated,), floors, target, allowance)
@@ -713,11 +716,11 @@ def _minimum_separated_chart_counts(
                     rows = [rows[i] for i in active]
                     lower = [lower[i] for i in active]
                     upper = [tightened[i] for i in active]
-                    support = [support[i] for i in active]
-            if not any(lower) and all(cap == 1 for cap in upper) and all(len(row) <= 1 for row in support):
-                return _minimum_separated_profile_counts(rows, floors, target, allowance)
+                    support = [dense_support[i] for i in active]
             families = symmetric_chart_families(support, floors, lower, upper)
             if families is not None:
+                if len(families.costs) == 1 and not any(lower) and all(cap == 1 for cap in upper):
+                    return _minimum_separated_profile_counts(rows, floors, target, allowance)
                 balanced = minimum_symmetric_chart_family_counts(
                     families, floors, target, allowance,
                     lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),

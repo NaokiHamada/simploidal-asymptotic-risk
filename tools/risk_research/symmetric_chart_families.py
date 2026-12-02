@@ -1,6 +1,6 @@
 """Exact row budgets for repeated disjoint families of chart profiles."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from functools import lru_cache
@@ -20,7 +20,7 @@ class SymmetricChartFamilies:
 
 
 def symmetric_chart_families(
-    profiles: Sequence[_Profile],
+    profiles: Iterable[_Profile],
     floors: Sequence[int],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
