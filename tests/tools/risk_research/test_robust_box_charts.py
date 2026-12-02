@@ -1533,3 +1533,17 @@ def test_three_chart_rounding_preserves_the_default_frontier_work_allowance():
     )
     result = minimum_three_chart_rounding_risk((20, 20, 19), gains, (0, 0, 0), (1, 1, 1), 4)
     assert result[0] == 19
+
+
+def test_three_chart_vertex_dominance_handles_complementary_row_selections():
+    from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk
+
+    first = tuple(range(1, 9))
+    gains = first, first[::-1], (0,) * len(first)
+    # With five selected rows it is cheaper to iterate the three
+    # omissions. The first chart dominates every five-row selection.
+    risk, rows = minimum_three_chart_rounding_risk(
+        (72, 36, 1), gains, (0, 0, 0), (1, 1, 1), 5, prune_vertices=True
+    )
+    assert risk == 72 - sum(first[3:])
+    assert rows == (3, 4, 5, 6, 7)
