@@ -2368,6 +2368,32 @@ def test_chart_family_continues_separating_without_rebuilding_an_oversized_front
     assert calls == ([True, False] if retry else [True])
 
 
+def test_chart_family_uses_a_compact_cut_when_the_large_frontier_does_not_fit(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second = (3, 18, 4, 1), (1, 4, 18, 3)
+    rows = [tuple(Fraction(scale * cost) for cost in direction) for direction in (first, second) for scale in (25, 22)]
+    rows.extend(tuple((26 + Fraction(i, 100)) * cost for cost in first) for i in range(32))
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(7, 10), Fraction(1, 2)] * 2 + [Fraction(1, 2**34_000)] * 32
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyExpansionLimit):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    calls = []
+
+    def checked(profiles, *args):
+        calls.append(len(profiles))
+        assert len(profiles) == 1
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 10**12
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(17_950, 1219 * n), 160 * n
+    ) == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
+    assert calls == [1, 1]
+
+
 def test_chart_family_frontier_can_pool_zero_floors_with_either_positive_family():
     from tools.risk_research import overlapping_chart_budgets
 

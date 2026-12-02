@@ -7,6 +7,7 @@ from fractions import Fraction
 from functools import lru_cache
 from itertools import accumulate, chain, pairwise
 from math import ceil, gcd, lcm
+from typing import NamedTuple
 
 from tools.risk_research.endpoint_marginals import (
     _endpoint_transfer_counts,
@@ -585,6 +586,14 @@ def _minimum_separated_profile_counts(
 _ChartMassCurve = tuple[list[Fraction], list[Fraction], list[Fraction]]
 
 
+class _ChartFamilyCurves(NamedTuple):
+    directions: tuple[tuple[Fraction, ...], tuple[Fraction, ...]]
+    first: _ChartMassCurve
+    second: _ChartMassCurve
+    available: Fraction
+    knots: list[Fraction]
+
+
 def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fraction | None:
     if not check:
         return sum(terms, Fraction(0))
@@ -947,6 +956,10 @@ class _ChartFamilyArithmeticLimit(ArithmeticError):
 class _ChartFamilyExpansionLimit(_ChartFamilyArithmeticLimit):
     """The full frontier would require too many large coefficients."""
 
+    def __init__(self, search: _ChartFamilyCurves | None = None) -> None:
+        super().__init__("the expanded chart frontier exceeds the probe budget")
+        self.search = search
+
 
 def _chart_family_mandatory_mass(
     lower: Sequence[Fraction],
@@ -1036,10 +1049,48 @@ def _two_chart_family_frontier(
             value = first_moment * ca + second_moment * cb
             remaining -= value.numerator.bit_length() + value.denominator.bit_length()
             if remaining < 0:
-                raise _ChartFamilyExpansionLimit("the expanded chart frontier exceeds the probe budget")
+                raise _ChartFamilyExpansionLimit(_ChartFamilyCurves((first, second), curve_a, curve_b, available, knots))
             profile.append(value)
         frontier.append(tuple(profile))
     return tuple(frontier)
+
+
+def _compact_chart_family_cut(search: _ChartFamilyCurves, floors: Sequence[int]) -> tuple[Fraction, ...] | None:
+    first, second = search.directions
+    first_risk, second_risk = _chart_risks(search.directions, floors)
+
+    def score(x: Fraction) -> Fraction:
+        return (
+            first_risk * _chart_family_moment(search.first, x)
+            + second_risk * _chart_family_moment(search.second, search.available - x)
+        )
+
+    def extreme(*, rightmost: bool) -> int:
+        left, right = 0, len(search.knots) - 1
+        # The signs of successive differences can only go from
+        # positive to zero to negative, even on uneven knots.
+        while left < right:
+            middle = (left + right) // 2
+            first_score, second_score = score(search.knots[middle]), score(search.knots[middle + 1])
+            if first_score < second_score or (rightmost and first_score == second_score):
+                left = middle + 1
+            else:
+                right = middle
+        return left
+
+    low = search.knots[extreme(rightmost=False)]
+    high = search.knots[extreme(rightmost=True)]
+    if low == high:
+        return None
+    grid = 1
+    while grid <= 65_536:
+        mass = Fraction(ceil(low * grid), grid)
+        if mass <= high:
+            a = _chart_family_moment(search.first, mass)
+            b = _chart_family_moment(search.second, search.available - mass)
+            return tuple(a * ca + b * cb for ca, cb in zip(first, second, strict=True))
+        grid *= 2
+    return None
 
 
 def _try_chart_family_certificate(
@@ -1240,14 +1291,22 @@ def _minimum_separated_chart_counts(
                     first_witness = _minimum_separated_profile_counts((violated,), floors, target, allowance)
                     if first_witness is None or _meets_chart_box(rows, first_witness, lower, frontier_upper, target):
                         return first_witness
+                    expansion = error if isinstance(error, _ChartFamilyExpansionLimit) else None
                     if isinstance(error, _ChartFamilyExpansionLimit):
                         frontier = None
                     else:
                         try:
                             frontier = _two_chart_family_frontier(rows, lower, frontier_upper, check_growth=False)
-                        except _ChartFamilyExpansionLimit:
+                        except _ChartFamilyExpansionLimit as oversized:
+                            expansion = oversized
                             frontier = None
                     if frontier is None:
+                        if expansion is not None and expansion.search is not None:
+                            cut = _compact_chart_family_cut(expansion.search, floors)
+                            if cut is not None and cut != violated:
+                                refined = _minimum_separated_profile_counts((cut,), floors, target, allowance)
+                                if refined is None or _meets_chart_box(rows, refined, lower, frontier_upper, target):
+                                    return refined
                         witness = first_witness
                 if frontier is not None:
                     certified, witness = _try_chart_family_certificate(

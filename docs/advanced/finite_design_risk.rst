@@ -4098,6 +4098,13 @@ the assumptions of any one solver.
    coefficient from the first. Choosing a first coefficient
    between the extremes of the tied profiles therefore supplies
    another exact convex combination.
+   Each family fills capacities in descending scale order, so its
+   moment curve is concave. The sum of the two floor risks is
+   concave in the mass of the first family, even though the second
+   family uses the remaining mass. The signs of successive knot
+   differences therefore locate the first and last maximizing
+   knots by binary search. A dyadic mass inside that interval
+   gives an exact candidate cut without expanding every profile.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.
@@ -4150,8 +4157,10 @@ the assumptions of any one solver.
    optimum. If the single profile cannot certify the optimum,
    the solver retains the complete exact curve construction
    when the probe stops on curve arithmetic. When expanding the
-   frontier would exceed its storage budget, the solver continues
-   with exact separation from the first necessary profile.
+   frontier would exceed its storage budget, the solver tries a
+   compact cut from the maximizing mass interval. If the cut
+   does not certify the full box optimum, exact separation
+   continues from the first necessary profile.
 
    At target zero, the original floors are optimal if every chart
    that can receive positive mass has zero coefficients. Otherwise
