@@ -4955,10 +4955,11 @@ Each rejection or acceptance is verified with rational arithmetic.
 
    In :prf:ref:`cor-finite-design-chart-box-segmented-lp`, use
    singleton segments and maximize over all feasible chart weights.
-   The result equals the minimum worst-chart risk at the fixed
-   common subtotal when each private subtotal is real and each
-   block risk is linearly interpolated between successive counts.
-   The private box and row cap remain in force.
+   The result equals the minimum, over real private subtotals,
+   of the maximum weighted risk over the admissible probability
+   box. Keep the common subtotal fixed and linearly interpolate
+   each private block risk between successive counts. The private
+   box and row cap remain in force.
 
 .. prf:proof::
 
