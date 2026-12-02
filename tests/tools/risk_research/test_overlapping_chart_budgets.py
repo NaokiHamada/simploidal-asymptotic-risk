@@ -2452,6 +2452,20 @@ def test_chart_family_candidate_cuts_keep_both_midpoint_and_simplest_mass():
     assert all(Fraction(1, 3) <= a <= Fraction(5, 12) and a + b == 1 for a, b in cuts)
 
 
+def test_chart_family_candidate_cut_bounds_hold_even_for_small_denominator_masses(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    baseline = Fraction(1, 2**4096)
+    curve = ([Fraction(0), Fraction(1)], [baseline, baseline + 1], [Fraction(1)])
+    directions = ((Fraction(1), Fraction(0)), (Fraction(0), Fraction(1)))
+    knot = overlapping_chart_budgets._ChartFamilyKnot
+    search = overlapping_chart_budgets._ChartFamilyCurves(
+        directions, curve, curve, Fraction(1), [knot(Fraction(1, 3), False), knot(Fraction(1, 3), True)]
+    )
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_COMPACT_WORK_LIMIT", 64)
+    assert tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1, 1], 10)) == ()
+
+
 def test_chart_family_uses_a_simple_rational_mass_on_a_narrow_maximizing_interval(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

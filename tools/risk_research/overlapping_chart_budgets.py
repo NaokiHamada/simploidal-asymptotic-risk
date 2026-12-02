@@ -1212,25 +1212,29 @@ def _chart_family_candidate_cuts(
     high = search.knots[right].first_mass(search.available)
     tried = set()
 
-    def compact_cut(mass: Fraction, *, check_size: bool = False) -> tuple[Fraction, ...] | None:
+    def form_cut(weight: Fraction, other: Fraction) -> tuple[Fraction, ...] | None:
+        if weight in tried:
+            return None
+        tried.add(weight)
+        remaining = 64 * _CHART_FAMILY_COMPACT_WORK_LIMIT
+        # A small mass denominator does not bound the family moments
+        # when fixed lower chart probabilities use a different grid.
+        for direction, moment in ((first, weight), (second, other)):
+            moment_bits = max(moment.numerator.bit_length(), moment.denominator.bit_length())
+            remaining -= sum(
+                1 + moment_bits + max(cost.numerator.bit_length(), cost.denominator.bit_length())
+                for cost in direction if cost
+            )
+            if remaining < 0:
+                return None
+        return tuple(weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
+
+    def compact_cut(mass: Fraction) -> tuple[Fraction, ...] | None:
         if not low <= mass <= high:
             return None
         weight = _chart_family_moment(search.first, mass)
-        if weight in tried:
-            return None
         other = _chart_family_moment(search.second, search.available - mass)
-        if check_size:
-            remaining = 64 * _CHART_FAMILY_COMPACT_WORK_LIMIT
-            for direction, moment in ((first, weight), (second, other)):
-                moment_bits = max(moment.numerator.bit_length(), moment.denominator.bit_length())
-                remaining -= sum(
-                    1 + moment_bits + max(cost.numerator.bit_length(), cost.denominator.bit_length())
-                    for cost in direction if cost
-                )
-                if remaining < 0:
-                    return None
-        tried.add(weight)
-        return tuple(weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
+        return form_cut(weight, other)
 
     limit = 65_536
     simple = _simplest_chart_family_mass(low, high, limit)
@@ -1258,9 +1262,10 @@ def _chart_family_candidate_cuts(
     else:
         average = total / count
         if average not in tried:
-            tried.add(average)
             other = (score(search.knots[left]) - first_risk * average) / second_risk
-            yield tuple(average * ca + other * cb for ca, cb in zip(first, second, strict=True))
+            cut = form_cut(average, other)
+            if cut is not None:
+                yield cut
 
     # Use more precision for narrower ties and larger row counts, while
     # allowing a word-squared charge per knot on the fixed grid.
@@ -1284,7 +1289,7 @@ def _chart_family_candidate_cuts(
     # Keep an admissible grid point even when denominator rounding
     # moves it outside the tie.
     for mass in dict.fromkeys((grid_mean, midpoint)):
-        cut = compact_cut(mass, check_size=True)
+        cut = compact_cut(mass)
         if cut is not None:
             yield cut
 

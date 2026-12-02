@@ -4138,9 +4138,9 @@ the assumptions of any one solver.
    denominator, the approximation still gives a valid cut if it belongs
    to the maximizing interval. The original grid estimate can remain
    admissible even when approximation with a smaller denominator leaves
-   the interval. The exact midpoint is another candidate. The grid
-   estimate and exact midpoint are tried when their coefficient products
-   fit the storage budget.
+   the interval. The exact midpoint is another candidate. Every cut
+   in this fallback must fit the storage budget for its coefficient
+   products, since fixed chart probabilities can retain wide denominators.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.
