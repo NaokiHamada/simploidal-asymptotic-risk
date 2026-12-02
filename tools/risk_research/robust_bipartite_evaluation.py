@@ -52,7 +52,16 @@ def bipartite_deletion_up_to_two(
         return ()
     if candidates:
         return candidates[:1]
-    for first in odd_cycle:
+    # Every cycle that contains one vertex in a degree-two run contains the run.
+    end = len(odd_cycle)
+    if len(neighbors[odd_cycle[0]]) == 2:
+        while end > 1 and len(neighbors[odd_cycle[end - 1]]) == 2:
+            end -= 1
+    representatives = [
+        v for i, v in enumerate(odd_cycle[:end])
+        if i == 0 or len(neighbors[v]) != 2 or len(neighbors[odd_cycle[i - 1]]) != 2
+    ]
+    for first in representatives:
         work -= scan_work
         if work < 0:
             raise ArithmeticError("the exact two-vertex deletion search exceeds its work limit")

@@ -6364,6 +6364,16 @@ returns the vertices in numerical order.
    of the shortest odd fundamental edge and reconstruct
    its tree path once.
 
+   Consecutive degree-two vertices on the recorded cycle
+   occur together in every cycle that contains either one,
+   since a cycle through a degree-two vertex uses both of
+   its incident edges. Therefore a maximal run of such
+   vertices has the same effect on odd cycles no matter
+   which representative is deleted. Examine each vertex of
+   degree greater than two and one representative from each
+   cyclic run of degree-two vertices. If the recorded cycle
+   consists entirely of degree-two vertices, one test suffices.
+
 ``tools.risk_research.robust_bipartite_evaluation.bipartite_deletion_up_to_two``
 returns a minimum witness, or ``None`` after ruling out
 every set of at most two vertices. If the work allowance
