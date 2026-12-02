@@ -5837,8 +5837,9 @@ in-range pairwise crossings suffice to compute the bound.
 
 With :math:`m\geq2` charts, unrestricted probabilities,
 baseline risks two, and one private unit gain per chart,
-the fractional allocation with total one has worst risk
-:math:`2-1/m`. Uniform probabilities certify that bound.
+giving each block a fractional increase of :math:`1/m`
+uses total one and has worst risk :math:`2-1/m`.
+Uniform probabilities certify that bound.
 Every integer allocation leaving a chart uncovered has
 worst risk two. Thus the target :math:`2-1/m` needs
 all :math:`m` increases in the integer problem. Each
@@ -5859,14 +5860,14 @@ chart can realize these values by the reciprocal term
 
 .. prf:proof::
 
-   Take a subset-sum instance with :math:`ngeq1` positive
+   Take a subset-sum instance with :math:`n\geq 1` positive
    integers and target :math:`T` between zero and their
    sum. Append :math:`n` zeros to the input list
    :math:`(a_i)`. A subset of the original numbers with
    sum :math:`T` exists exactly when :math:`n` entries
    of the padded list have that sum.
 
-   Fix an integer :math:`M>max_i a_i`. On block
+   Fix an integer :math:`M>\max_i a_i`. On block
    :math:`i` give the two charts gains
    :math:`a_i` and :math:`M-a_i` respectively.
    Let the allowance be :math:`n`, the common risk target
