@@ -1406,6 +1406,28 @@ def test_three_chart_relaxation_ignores_gains_that_never_tie_in_the_box():
     )
 
 
+def test_three_chart_relaxation_groups_repeated_cutoff_candidates():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    levels = tuple(range(1, 8))
+    zero = (0,) * len(levels)
+    gains = (levels + zero + zero, zero + levels + zero, zero + zero + levels)
+    # Symmetry and concavity give a uniform maximizing probability.
+    risk, weights = three_chart_rounding_relaxation((28, 28, 28), gains, (0, 0, 0), (1, 1, 1), 5)
+    assert risk == 17
+    assert weights == (Fraction(1, 3),) * 3
+
+
+def test_three_chart_relaxation_keeps_one_line_for_coincident_gain_ties():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    gains = tuple(range(70)), tuple(reversed(range(70))), tuple(reversed(range(70)))
+    scores = (2415, 2415, 2415)
+    risk, probabilities = three_chart_rounding_relaxation(scores, gains, (0, 0, 0), (1, 1, 1), 1)
+    assert risk == Fraction(4761, 2)
+    assert probabilities[0] == Fraction(1, 2)
+
+
 def test_three_chart_integer_witness_checks_only_the_tied_cutoff():
     from tools.risk_research.robust_box_charts import three_chart_rounding_integral_witness
 
@@ -1419,3 +1441,27 @@ def test_three_chart_integer_witness_checks_only_the_tied_cutoff():
     assert solve(scores, gains, lower, upper, 5) == tuple(range(5))
     with pytest.raises(ArithmeticError, match="ties exceed"):
         solve(scores, gains, lower, upper, 2, tie_work_limit=0)
+
+
+def test_three_chart_relaxation_avoids_intersections_of_unrelated_ties():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    columns = []
+    for group in range(8):
+        for i in range(9):
+            base = 1000 * group + 400 - i - i**2 + Fraction(i**3, 1_000_000)
+            columns.append((base + 3 * i, base + 3 * i**2, base))
+    first, second, third = zip(*columns)
+    scores = (sum(first), sum(second), sum(third))
+    result = three_chart_rounding_relaxation(scores, (first, second, third), (0, 0, 0), (1, 1, 1), 1)
+    assert result == (Fraction(4_316_500_154, 15_625), (0, 1, 0))
+
+
+def test_three_chart_relaxation_deduplicates_concurrent_gain_intersections():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    first, second, third = zip(*((10 + i, 10 + j, 50 - i - j) for i in range(4) for j in range(14)))
+    scores = (sum(first), sum(second), sum(third))
+    assert three_chart_rounding_relaxation(scores, (first, second, third), (0, 0, 0), (1, 1, 1), 1) == (
+        2302, (0, 0, 1)
+    )

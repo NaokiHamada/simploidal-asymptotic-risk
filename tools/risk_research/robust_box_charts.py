@@ -5,8 +5,8 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import cache, lru_cache
 from heapq import heapify, heapreplace, merge, nlargest, nsmallest
-from itertools import accumulate, groupby, pairwise
-from math import ceil, isqrt, lcm
+from itertools import accumulate, combinations, groupby, pairwise
+from math import ceil, comb, isqrt, lcm
 
 from tools.risk_research.chart_floor_relaxation import floor_chart_weight_trials
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
@@ -1706,6 +1706,39 @@ def minimum_three_chart_rounding_risk(
     chosen = tuple(i for i in range(size) if bool(bits[i // 8] & (1 << (i % 8))) != omitted)
     return risk(vector), chosen
 
+def _ordered_distinct_probabilities(
+    candidates: Iterable[tuple[Fraction, Fraction, Fraction]], charge: Callable[[int], None]
+) -> list[tuple[Fraction, Fraction, Fraction]]:
+    # Merge small sorted runs so repeated intersections shrink before a
+    # large sort. Using comparisons keeps the cost independent of hashes.
+    runs: dict[int, list[tuple[Fraction, Fraction, Fraction]]] = {}
+    pending: list[tuple[Fraction, Fraction, Fraction]] = []
+
+    def add_run() -> None:
+        charge(len(pending) * len(pending).bit_length())
+        current = [value for value, _ in groupby(sorted(pending))]
+        pending.clear()
+        level = 0
+        while level in runs:
+            prior = runs.pop(level)
+            charge(len(prior) + len(current))
+            current = [value for value, _ in groupby(merge(prior, current))]
+            level += 1
+        runs[level] = current
+
+    previous = None
+    for candidate in candidates:
+        if candidate != previous:
+            pending.append(candidate)
+            previous = candidate
+            if len(pending) == 64:
+                add_run()
+    if pending:
+        add_run()
+    charge(sum(map(len, runs.values())) * (1 + len(runs).bit_length()))
+    return [value for value, _ in groupby(merge(*runs.values()))]
+
+
 def three_chart_rounding_relaxation(
     baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
     gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
@@ -1758,43 +1791,76 @@ def three_chart_rounding_relaxation(
         x, y, z = vertices[0]
         return bound(x, y), (x, y, z)
 
-    # A line (a, b, c) denotes a*x + b*y = c. Normalize by the
-    # first nonzero slope to collapse coincident lines by sorting.
+    # A line (a, b, c) denotes a*x + b*y = c.
     zero, one = Fraction(0), Fraction(1)
-    lines = [(one, zero, x) for x in (lo[0], hi[0])]
-    lines.extend((zero, one, y) for y in (lo[1], hi[1]))
-    lines.extend((one, one, 1 - z) for z in (lo[2], hi[2]))
-    charge(len(vertices) * size + (1 + len(vertices)) * size * (size - 1) // 2)
-    vertex_gains = [tuple(a * x + b * y + c for x, y, _ in vertices) for a, b, c in forms]
-    for i, (a, b, c) in enumerate(forms):
-        for j in range(i):
-            d, e, f = forms[j]
-            da, db, dc = a - d, b - e, f - c
-            unit = da or db
-            if unit:
-                differences = [u - v for u, v in zip(vertex_gains[i], vertex_gains[j], strict=True)]
-                if min(differences) <= 0 <= max(differences):
-                    lines.append((da / unit, db / unit, dc / unit))
-    charge(len(lines) * len(lines).bit_length())
-    distinct = [line for line, _ in groupby(sorted(lines))]
-    charge(len(distinct) * (len(distinct) - 1) // 2 * bound_work)
-
-    best: tuple[Fraction, tuple[Fraction, Fraction, Fraction]] | None = None
+    walls = [(one, zero, x) for x in (lo[0], hi[0])]
+    walls.extend((zero, one, y) for y in (lo[1], hi[1]))
+    walls.extend((one, one, 1 - z) for z in (lo[2], hi[2]))
+    charge(size * (1 + size.bit_length()))
+    distinct = [form for form, _ in groupby(sorted(forms))]
+    width = len(distinct)
+    charge(len(vertices) * width + (1 + len(vertices)) * comb(width, 2))
+    vertex_gains = [tuple(a * x + b * y + c for x, y, _ in vertices) for a, b, c in distinct]
+    incident: list[list[tuple[Fraction, Fraction, Fraction]]] = [[] for _ in distinct]
+    tie_lines: list[tuple[Fraction, Fraction, Fraction]] = []
     for i, (a, b, c) in enumerate(distinct):
         for j in range(i):
             d, e, f = distinct[j]
-            det = a * e - b * d
-            if not det:
+            da, db, dc = a - d, b - e, f - c
+            unit = da or db
+            if not unit:
                 continue
+            differences = [u - v for u, v in zip(vertex_gains[i], vertex_gains[j], strict=True)]
+            if min(differences) <= 0 <= max(differences):
+                line = da / unit, db / unit, dc / unit
+                # At a triple intersection the earliest tied row is
+                # enough to span both independent tie lines.
+                for lines in (tie_lines, incident[j]):
+                    if not lines or lines[-1] != line:
+                        lines.append(line)
+
+    def unique_lines(
+        lines: list[tuple[Fraction, Fraction, Fraction]],
+    ) -> list[tuple[Fraction, Fraction, Fraction]]:
+        charge(len(lines) * len(lines).bit_length())
+        return [line for line, _ in groupby(sorted(lines))]
+
+    tie_lines = unique_lines(tie_lines)
+    line_groups = [unique_lines(lines) for lines in incident if len(lines) > 1]
+    charge(len(walls) * len(tie_lines) + sum(comb(len(lines), 2) for lines in line_groups))
+
+    def intersect(
+        first: tuple[Fraction, Fraction, Fraction],
+        second: tuple[Fraction, Fraction, Fraction],
+    ) -> tuple[Fraction, Fraction, Fraction] | None:
+        a, b, c = first
+        d, e, f = second
+        det = a * e - b * d
+        if det:
             x, y = (c * e - b * f) / det, (a * f - c * d) / det
             z = 1 - x - y
             if lo[0] <= x <= hi[0] and lo[1] <= y <= hi[1] and lo[2] <= z <= hi[2]:
-                weight = (x, y, z)
-                value = bound(x, y)
-                if best is None or value > best[0] or (value == best[0] and weight < best[1]):
-                    best = value, weight
-    assert best is not None  # Every nonempty probability box has a vertex.
-    return best
+                return x, y, z
+        return None
+
+    def intersections() -> Iterator[tuple[Fraction, Fraction, Fraction]]:
+        yield from vertices
+        for line in tie_lines:
+            for wall in walls:
+                weight = intersect(line, wall)
+                if weight is not None:
+                    yield weight
+        for lines in line_groups:
+            for first, second in combinations(lines, 2):
+                weight = intersect(first, second)
+                if weight is not None:
+                    yield weight
+
+    unique_weights = _ordered_distinct_probabilities(intersections(), charge)
+    charge((len(unique_weights) + 1) * bound_work)
+    optimum = max(unique_weights, key=lambda weight: bound(weight[0], weight[1]))
+    return bound(optimum[0], optimum[1]), optimum
+
 
 def three_chart_rounding_integral_witness(
     baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
