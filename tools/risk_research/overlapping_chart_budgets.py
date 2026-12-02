@@ -812,9 +812,21 @@ def _chart_family_optional_curve(
     moments = _chart_family_curve_moments(scaled, moment, budget)
     if moments is None:
         return None
+    if budget is None:
+        restored = [unit * value for value in moments]
+    else:
+        local_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
+            (unit * moments[0]).denominator.bit_length(),
+            max((scale * capacity).denominator.bit_length() for scale, capacity in changes),
+        )
+        restored = []
+        for value in moments:
+            current = unit * value
+            _check_widened_chart_prefix(current.denominator, local_bits, len(changes))
+            restored.append(current)
     if not masses:
         masses = list(accumulate((capacity for _, capacity in changes), initial=Fraction(0)))
-    return masses, [unit * value for value in moments], slopes
+    return masses, restored, slopes
 
 
 def _chart_family_curve_moments(

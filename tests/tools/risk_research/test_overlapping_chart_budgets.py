@@ -2562,6 +2562,22 @@ def test_chart_family_checks_fixed_moment_even_after_the_first_wide_prefix_fits(
     assert overlapping_chart_budgets._chart_family_curve_moments(changes, fixed, budget) is None
 
 
+def test_chart_family_checks_wide_moments_after_restoring_original_units():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second, size = 2**3000, 3**1900, 256
+    rows = [(Fraction(3, first), Fraction(1, first))]
+    rows.extend((Fraction(3 * i, second), Fraction(i, second)) for i in range(1, size + 1))
+    rows.append((Fraction(1, first * second), Fraction(4)))
+    lower = [Fraction(1, 16), *[Fraction(0)] * (size + 1)]
+    upper = [lower[0], *[Fraction(1, 4 * size)] * size, Fraction(15, 16)]
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1, 1], lower, upper, Fraction(3), 1
+    ) == (1, 2)
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
