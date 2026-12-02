@@ -5779,6 +5779,71 @@ hits: omitting one leaves its failed set feasible for the
 remaining hits.
 
 
+.. prf:corollary:: Optimizing the probability witness for a fixed row allowance
+   :label: cor-finite-design-chart-box-rounding-minimax
+
+   In a fixed rounding cell, use baseline risks :math:`b_j`
+   and nonnegative gains :math:`g_{ji}` from increasing
+   block :math:`i`. Let :math:`Q` be the probability box with
+   the unit-sum constraint and let :math:`k` be an integer
+   row allowance between zero and the number of blocks.
+   For :math:`q\in Q` write :math:`g_{(1)}(q)\geq
+   g_{(2)}(q)\geq\cdots` for the sorted values of
+   :math:`g_i(q)=\sum_jq_jg_{ji}`. The minimum worst risk
+   with fractional increments between zero and one and total
+   at most :math:`k` is
+
+   .. math::
+
+      \max_{q\in Q}
+      \left\{\sum_jq_jb_j-\sum_{r=1}^k g_{(r)}(q)\right\}.
+
+   This is a lower bound for the minimum risk with integer
+   increments. If a size-:math:`k` subset that takes the
+   largest gains at a maximizing probability attains this
+   bound in the full box, the subset is optimal among integer
+   allocations within the allowance.
+
+.. prf:proof::
+
+   The loss :math:`\sum_jq_j(b_j-\sum_i g_{ji}x_i)` is
+   bilinear on the probability polytope and the fractional
+   allocation polytope. Finite-dimensional linear programming
+   duality exchanges the minimum over allocations with the
+   maximum over probabilities. For fixed probabilities, the
+   largest gain under the allowance is attained by taking
+   the :math:`k` largest gains in full. Moving mass from a
+   smaller gain to a larger gain proves that claim, and
+   nonnegative gains allow filling unused allowance.
+   Restricting the minimum to integer allocations can only
+   raise it. A feasible subset attaining the lower bound
+   proves equality.
+
+The bound can also be written as a linear program in
+:math:`q,\lambda,z`. Maximize
+:math:`\sum_j q_j b_j-k\lambda-\sum_i z_i` over
+:math:`q\in Q`, :math:`\lambda\geq0`, and
+:math:`z_i\geq\max(0,g_i(q)-\lambda)`. At fixed
+:math:`q`, a threshold between the :math:`k`-th and
+:math:`(k+1)`-st gains gives the sum of the :math:`k`
+largest gains. At allowance zero use a threshold at least
+as large as every gain. At full allowance use threshold zero.
+
+In the two-chart case, :math:`q=(t,1-t)` ranges over an
+interval. Each gain is affine in :math:`t`. Between
+crossings of distinct gain lines, the top :math:`k` set
+is constant and the objective is affine. Endpoints and
+in-range pairwise crossings suffice to compute the bound.
+
+With :math:`m\geq2` charts, unrestricted probabilities,
+baseline risks one, and one private unit gain per chart,
+the fractional allocation with total one has worst risk
+:math:`1-1/m`. Uniform probabilities certify that bound.
+Every integer allocation leaving a chart uncovered has
+worst risk one. Thus the target :math:`1-1/m` needs
+all :math:`m` increases in the integer problem.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
