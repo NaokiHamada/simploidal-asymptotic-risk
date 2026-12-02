@@ -1217,10 +1217,7 @@ def minimum_box_rounding_increases(
     reductions = tuple(tuple(map(_rational, row)) for row in gains)
     minimum, maximum = tuple(map(_rational, lower)), tuple(map(_rational, upper))
     goal = _rational(target)
-    full_scores = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
-    if goal < 0 or any(score < 0 for score in full_scores) or any(
-        gain < 0 for row in reductions for gain in row
-    ):
+    if goal < 0 or any(gain < 0 for row in reductions for gain in row):
         raise ValueError("chart risks and gains must remain nonnegative")
     if any(not 0 <= lo <= hi <= 1 for lo, hi in zip(minimum, maximum, strict=True)) or not sum(minimum) <= 1 <= sum(maximum):
         raise ValueError("weight intervals must admit a probability vector")
@@ -1232,6 +1229,11 @@ def minimum_box_rounding_increases(
         work_limit -= units
         if work_limit < 0:
             raise ArithmeticError("the exact chart-box rounding search exceeds its work limit")
+
+    charge(len(scores) * size)
+    full_scores = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
+    if any(score < 0 for score in full_scores):
+        raise ValueError("chart risks and gains must remain nonnegative")
 
     @cache
     def feasible(chosen: frozenset[int]) -> bool:
@@ -1246,7 +1248,7 @@ def minimum_box_rounding_increases(
         return ()
     if not allowance:
         return None
-    charge(len(scores) * (size + len(scores).bit_length()))
+    charge(len(scores) * len(scores).bit_length())
     if _box_risk(full_scores, minimum, capacity, remaining) > goal:
         return None
     cuts: list[frozenset[int]] = []

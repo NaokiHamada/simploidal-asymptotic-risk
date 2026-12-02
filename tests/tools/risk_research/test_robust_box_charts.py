@@ -1188,3 +1188,6 @@ def test_box_cell_rounding_checks_full_risk_without_materializing_all_choices(mo
         robust_box_charts.minimum_box_rounding_increases(
             (3,), ((1, 1, 1),), (0,), (1,), 2, 1, work_limit=1
         )
+    assert robust_box_charts.minimum_box_rounding_increases(
+        (4,), ((1, 1, 1),), (0,), (1,), 0, 1, work_limit=5
+    ) is None
