@@ -303,3 +303,14 @@ def test_integer_root_cover_can_leave_an_even_cycle():
     assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
     with pytest.raises(ValueError, match="must be bipartite"):
         minimum_row_cover_with_bipartite_remainder(5, {**demands, (1, 3): 1}, 0)
+
+
+def test_bipartite_remainder_budgets_tree_components_at_the_linear_rate():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
+
+    edges = [(0, 1), (0, 5), (1, 2), (2, 3), (3, 4), (1, 4)]
+    edges.extend((i, i + 1) for i in range(5, 44))
+    demands = dict.fromkeys(edges, 1)
+    counts = minimum_row_cover_with_bipartite_remainder(45, demands, 0)
+    assert sum(counts) == 22
+    assert all(counts[i] + counts[j] >= 1 for i, j in edges)

@@ -781,7 +781,7 @@ def minimum_row_cover_with_bipartite_remainder(
     matching_work = size + 2 * len(edges)
     for component in _edge_components([(u, v) for u, v, _ in edges]):
         width = len({vertex for edge in component for vertex in edge})
-        matching_work += width * (width + 1) ** 2
+        matching_work += 8 * width if len(component) == width - 1 else width * (width + 1) ** 2
     upper = max(incident)
     evaluations = 1 + 2 * upper.bit_length()
     if 3 * size + 4 * len(demands) + evaluations * (3 * size + len(edges) + matching_work) > work_limit:

@@ -6140,7 +6140,7 @@ to doubled demands.
    row prices, an exact integer minimum can be found by
    :math:`O(\log(2+D))` solves of the conditional real
    bipartite cover, where :math:`D` is the largest demand
-   incident to :math:`v`.
+   incident to :math:`v`, or zero if it has no such edge.
 
 .. prf:proof::
 
