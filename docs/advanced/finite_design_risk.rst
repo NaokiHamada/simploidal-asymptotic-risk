@@ -4136,7 +4136,8 @@ the assumptions of any one solver.
    The solver increases :math:`b` for narrower ties and larger row
    budgets, up to its arithmetic limit. For a mean with a larger
    denominator, the approximation still gives a valid cut if it belongs
-   to the maximizing interval.
+   to the maximizing interval. The exact midpoint remains available
+   when its coefficient products fit the storage budget.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.

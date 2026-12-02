@@ -1212,21 +1212,31 @@ def _chart_family_candidate_cuts(
     high = search.knots[right].first_mass(search.available)
     tried = set()
 
-    def compact_cut(mass: Fraction) -> tuple[Fraction, ...] | None:
+    def compact_cut(mass: Fraction, *, check_size: bool = False) -> tuple[Fraction, ...] | None:
         if not low <= mass <= high:
             return None
         weight = _chart_family_moment(search.first, mass)
         if weight in tried:
             return None
-        tried.add(weight)
         other = _chart_family_moment(search.second, search.available - mass)
+        if check_size:
+            remaining = 64 * _CHART_FAMILY_COMPACT_WORK_LIMIT
+            for direction, moment in ((first, weight), (second, other)):
+                moment_bits = max(moment.numerator.bit_length(), moment.denominator.bit_length())
+                remaining -= sum(
+                    1 + moment_bits + max(cost.numerator.bit_length(), cost.denominator.bit_length())
+                    for cost in direction if cost
+                )
+                if remaining < 0:
+                    return None
+        tried.add(weight)
         return tuple(weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
 
     limit = 65_536
     simple = _simplest_chart_family_mass(low, high, limit)
+    midpoint = (low + high) / 2
     if simple is not None:
-        midpoint = ((low + high) / 2).limit_denominator(limit)
-        for mass in (midpoint, simple):
+        for mass in (midpoint.limit_denominator(limit), simple):
             cut = compact_cut(mass)
             if cut is not None:
                 yield cut
@@ -1258,15 +1268,18 @@ def _chart_family_candidate_cuts(
     budget_bits = 64 * isqrt(_CHART_FAMILY_COMPACT_WORK_LIMIT // count)
     width_bits = width.denominator.bit_length() - width.numerator.bit_length()
     bits = min((budget_bits - 3) // 2, max(64, width_bits + maximum_rows.bit_length() + 1))
-    if bits < 1:
-        return
-    grid = 1 << (2 * bits + 2)
-    rounded_mass = 0
-    for i in range(left, right + 1):
-        value = search.knots[i].first_mass(search.available)
-        rounded_mass += (value.numerator * grid) // value.denominator
-    near_mean = Fraction(rounded_mass, count * grid).limit_denominator((1 << bits) - 1)
-    cut = compact_cut(near_mean)
+    if bits >= 1:
+        grid = 1 << (2 * bits + 2)
+        rounded_mass = 0
+        for i in range(left, right + 1):
+            value = search.knots[i].first_mass(search.available)
+            rounded_mass += (value.numerator * grid) // value.denominator
+        near_mean = Fraction(rounded_mass, count * grid).limit_denominator((1 << bits) - 1)
+        cut = compact_cut(near_mean)
+        if cut is not None:
+            yield cut
+
+    cut = compact_cut(midpoint, check_size=True)
     if cut is not None:
         yield cut
 

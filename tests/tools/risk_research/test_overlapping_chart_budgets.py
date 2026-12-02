@@ -2548,10 +2548,11 @@ def test_chart_family_recovers_a_bounded_bit_mean_mass_after_the_exact_sum_excee
     assert widths[1] <= 64
 
 
-def test_chart_family_mean_precision_tracks_a_narrow_tie_and_large_budget(monkeypatch):
+@pytest.mark.parametrize("power", [78, 200])
+def test_chart_family_mean_precision_tracks_a_narrow_tie_and_large_budget(monkeypatch, power):
     from tools.risk_research import overlapping_chart_budgets
 
-    shift = Fraction(1, 10**78)
+    shift = Fraction(1, 10**power)
     width = shift / 10
     directions = (3, 13, 3, 1), (1, 3, 13, 3)
     rows, lower, upper = [], [], []
@@ -2569,6 +2570,24 @@ def test_chart_family_mean_precision_tracks_a_narrow_tie_and_large_budget(monkey
     for name in ("_CHART_FAMILY_FRONTIER_BIT_BUDGET", "_CHART_FAMILY_PREFIX_BIT_BUDGET"):
         monkeypatch.setattr(overlapping_chart_budgets, name, 4096)
 
+    n = 10 ** (power + 3)
+    expected = (n, 2 * n, 2 * n, n)
+    target = (Fraction(7, 16) + shift) * 24 / n
+    if power == 200:
+        with pytest.raises(overlapping_chart_budgets._ChartFamilyExpansionLimit) as oversized:
+            overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper, check_growth=False)
+        search = oversized.value.search
+        assert search is not None
+        cut, = overlapping_chart_budgets._chart_family_candidate_cuts(search, [1] * 4, 6 * n)
+        assert 12_000 < max(value.denominator.bit_length() for value in cut) < 25_000
+        assert sum(value / count for value, count in zip(cut, expected, strict=True)) == target
+        # Decreasing marginal gains certify optimality at this total.
+        last = min(value / ((count - 1) * count) for value, count in zip(cut, expected, strict=True))
+        following = max(value / (count * (count + 1)) for value, count in zip(cut, expected, strict=True))
+        assert following <= last
+        assert overlapping_chart_budgets._meets_chart_box(rows, expected, lower, upper, target)
+        return
+
     solve = overlapping_chart_budgets._minimum_separated_profile_counts
     widths = []
 
@@ -2578,10 +2597,9 @@ def test_chart_family_mean_precision_tracks_a_narrow_tie_and_large_budget(monkey
         return solve(profiles, *args)
 
     monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
-    n = 10**81
     assert overlapping_chart_budgets._minimum_separated_chart_counts(
-        rows, [1] * 4, lower, upper, (Fraction(7, 16) + shift) * 24 / n, 6 * n - 4
-    ) == (n, 2 * n, 2 * n, n)
+        rows, [1] * 4, lower, upper, target, 6 * n - 4
+    ) == expected
     assert len(widths) == 2
     assert widths[0] > 12_000
     assert 256 < widths[1] < 300
