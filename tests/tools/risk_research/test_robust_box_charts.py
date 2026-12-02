@@ -782,3 +782,36 @@ def test_continuous_chart_trial_can_end_before_its_first_score(monkeypatch):
     assert chart_floor_relaxation.relaxed_floor_chart_weights(
         groups, floors, lower, upper, initial, Fraction(1), 2, 10**14
     ) == tuple(initial)
+
+
+def test_streamed_thresholds_keep_the_optimistic_minimizer_as_the_floor(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    rank = robust_box_charts._minimum_chart_threshold_by_prefixes
+    thresholds = []
+
+    def check_threshold(
+        score, widths, lower, capacities, remaining, threshold, target, allowance
+    ):
+        thresholds.append(threshold)
+        return rank(
+            score, widths, lower, capacities, remaining, threshold, target, allowance
+        )
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_chart_threshold_by_prefixes", check_threshold
+    )
+    n = 200
+    best = robust_box_charts._minimum_streamed_chart_thresholds(
+        ((Fraction(n),), (Fraction(1),), (Fraction(1),)),
+        ((1,),) * 3,
+        (2 * n, 0, 0),
+        (Fraction(0),) * 3,
+        (Fraction(3, 4),) * 3,
+        Fraction(1),
+        Fraction(5, 4),
+        2 * n,
+        minimum_total=3 * n // 4 - 1,
+    )
+    assert best == (3 * n // 4 - 1, 0, 0)
+    assert thresholds == [1]

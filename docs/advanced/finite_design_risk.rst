@@ -2967,6 +2967,10 @@ is chosen in each component.
    breakpoints at the smallest available chart risks. Its sublevel
    interval can be found in one sorted pass and intersected with
    the chart threshold streams before requesting their scores.
+   Keep the smallest minimizer of the optimistic hinge as the lower
+   threshold. Below it, every attainable hinge objective is
+   nonincreasing because chart risks are at least their optimistic
+   minima.
    At target zero, finite counts are
    feasible exactly when all charts that can receive positive
    probability have zero risk.

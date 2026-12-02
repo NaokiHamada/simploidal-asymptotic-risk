@@ -294,6 +294,20 @@ def _minimum_two_class_increments(
     return split_counts(total, best_split(total)[1])
 
 
+def _optimistic_threshold_floor(
+    smallest_scores: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+) -> Fraction:
+    for i in sorted(
+        range(len(smallest_scores)), key=smallest_scores.__getitem__, reverse=True
+    ):
+        remaining -= capacities[i]
+        if remaining <= 0:
+            return smallest_scores[i]
+    raise AssertionError("Residual capacities must cover their remaining mass.")
+
+
 def _optimistic_threshold_range(
     smallest: Sequence[Fraction],
     lower: Sequence[Fraction],
@@ -408,7 +422,8 @@ def _search_chart_thresholds(
     bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
     if bounds is None:
         return None
-    first, last = bounds
+    _, last = bounds
+    first = _optimistic_threshold_floor(smallest, capacities, remaining)
 
     def attainable_thresholds() -> Iterator[Fraction]:
         for threshold in thresholds:
@@ -471,7 +486,8 @@ def _minimum_streamed_chart_thresholds(
     bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
     if bounds is None:
         return None
-    first_threshold, last_threshold = bounds
+    _, last_threshold = bounds
+    first_threshold = _optimistic_threshold_floor(smallest, capacities, remaining)
 
     def chart_thresholds(chart: int) -> Iterator[Fraction]:
         width = widths[chart]
