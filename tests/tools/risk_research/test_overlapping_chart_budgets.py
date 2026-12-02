@@ -1755,6 +1755,22 @@ def test_unrestricted_shared_layout_handles_ambiguous_common_only_support():
     assert minimum_chart_box_profile_counts(*args, 27 * n // 2 - 4) is None
 
 
+def test_chart_dominance_tries_the_highest_priorities_before_the_work_cutoff():
+    from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
+
+    rows: list[tuple[int | Fraction, ...]] = [
+        *((Fraction(i, 204), Fraction(51 - i, 204), 0, 0, 0) for i in range(1, 51)),
+        (Fraction(1, 4), Fraction(1, 4), 1, 0, 0),
+        (Fraction(1, 4), Fraction(1, 4), 0, 3, 0),
+        (Fraction(1, 4), Fraction(1, 4), 0, 0, 5),
+    ]
+    profiles = [tuple((i, Fraction(cost)) for i, cost in enumerate(row) if cost) for row in rows]
+    lower, upper = [Fraction(0)] * len(rows), [Fraction(1)] * len(rows)
+    assert _dominance_restricted_chart_upper(profiles, lower, upper) == (Fraction(0),) * 50 + (Fraction(1),) * 3
+    args = rows, (1,) * 5, lower, upper, Fraction(1, 3000)
+    assert minimum_chart_box_profile_counts(*args, 47_995) == (6000, 6000, 4000, 12000, 20000)
+
+
 def test_chart_dominance_preserves_two_face_profiles_with_opposite_orders():
     from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
 
@@ -1803,7 +1819,7 @@ def test_unrestricted_interior_search_keeps_its_original_work_allowance():
     floors = [[1, 1], *([1] for _ in range(size))]
     scales = [[(Fraction(1), Fraction(1))] for _ in range(size)]
     args = coefficients, floors, scales, Fraction(1, 24), 30_000 - sum(map(sum, floors))
-    result = minimum_unrestricted_block_subtotals(*args, work_limit=65_536)
+    result = minimum_unrestricted_block_subtotals(*args, work_limit=65_536, common_only_scale=Fraction(1))
     assert result == (1200, (25,) * size)
 
 

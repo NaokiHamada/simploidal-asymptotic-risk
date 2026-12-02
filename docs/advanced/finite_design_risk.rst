@@ -4031,8 +4031,9 @@ the assumptions of any one solver.
    agree at every allocation. Using any subset of :math:`D_j` in
    the sum also gives a valid tightening.
 
-   When the active charts share two fitting faces, sort their
-   distinct coefficient pairs by decreasing first coefficient and
+   When every active chart has the same support consisting of
+   exactly two fitting faces, sort the distinct coefficient pairs
+   by decreasing first coefficient and
    then decreasing second coefficient. Every dominating chart has
    already been visited. Among visited charts, dominance is decided
    by whether the second coefficient is at least the current one.
