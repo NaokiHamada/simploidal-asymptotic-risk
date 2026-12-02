@@ -4949,6 +4949,55 @@ Each rejection or acceptance is verified with rational arithmetic.
    A rational feasible candidate gives a lower bound
    regardless of whether it maximizes the linear objective.
 
+.. prf:corollary:: Full refinement recovers the interpolated risk
+   :label: cor-finite-design-chart-box-interpolated-risk
+
+   In :prf:ref:`cor-finite-design-chart-box-segmented-lp`, use
+   singleton segments and maximize over all feasible chart weights.
+   The result equals the minimum worst-chart risk at the fixed
+   common subtotal when each private subtotal is real and each
+   block risk is linearly interpolated between successive counts.
+   The private box and row cap remain in force.
+
+.. prf:proof::
+
+   Let :math:`Z` contain the real segment allocations with the
+   stated capacities and total deficit :math:`D`.
+   Let :math:`P` be the weight polytope. The weighted corner
+   risk plus the weighted cost of an assignment is affine in
+   each of :math:`z` and :math:`p` with the other fixed.
+   Linear-programming duality gives
+
+   .. math::
+
+      \max_{p\in P}\min_{z\in Z} F(z,p)
+       =\min_{z\in Z}\max_{p\in P} F(z,p),
+      \qquad
+      F(z,p)=\sum_j p_j r_j(u)+\sum_\nu \eta_\nu(p)z_\nu.
+
+   In the right-hand optimization one may introduce a worst-risk
+   variable with one constraint per vertex of :math:`P`.
+   The dual multipliers for those constraints sum to one, and
+   their weighted average of the vertices is a vector in
+   :math:`P`, giving the left-hand optimization.
+
+   For any assignment, move its removals within each block
+   toward the upper count, filling the first steps before the
+   later steps. Discrete convexity and nonnegative chart
+   coefficients make every chart's loss weakly decrease,
+   while the resulting private subtotal is preserved. Thus
+   a minimizer can remove a prefix and a fraction of at most
+   one additional row per block. With singleton segments these
+   are exactly the interpolated block risks at those subtotals.
+   Monotone risk allows the relaxed design to use the available
+   rows up to the upper corner, so total deficit :math:`D`
+   suffices for the full capped relaxation.
+
+   For the preceding two-chart example with target risk between
+   :math:`3/2` and :math:`2`, the interpolated design at
+   :math:`(3/2,3/2)` meets the target, while the minimum
+   worst-chart risk with integer counts is two.
+
 Interior interpolation and replication
 --------------------------------------
 
