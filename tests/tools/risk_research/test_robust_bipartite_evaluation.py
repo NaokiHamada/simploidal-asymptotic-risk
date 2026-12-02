@@ -67,3 +67,35 @@ def test_half_integral_cover_budget_checks_primal_feasibility_and_matching():
     assert not verify_half_integral_cover_budget([4, 3, 3], demands, matching)
     assert not verify_half_integral_cover_budget([3, 3, 3], demands, [(0, 1), (0, 2), (2, 0)])
     assert not verify_half_integral_cover_budget([3, 3, 3], demands, [(0, 1), (1, 1), (2, 0)])
+
+
+def test_half_integral_cover_assignment_certifies_large_mixed_demands():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_half_integral_row_cover, verify_half_integral_cover_budget
+
+    base = 10**80
+    demands = {(0, 1): base + 17, (0, 2): base + 21, (1, 2): base + 19}
+    counts, matching = minimum_half_integral_row_cover(3, demands)
+    assert counts == (base + 19, base + 15, base + 23)
+    assert verify_half_integral_cover_budget(counts, demands, matching)
+
+
+def test_half_integral_cover_assignment_skips_isolated_blocks():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_half_integral_row_cover
+
+    counts, matching = minimum_half_integral_row_cover(400, {(37, 182): 17})
+    assert sum(counts) == 34
+    assert all(count == 0 for i, count in enumerate(counts) if i not in (37, 182))
+    assert set(matching) == {(37, 182), (182, 37)}
+
+
+def test_half_integral_cover_assignment_uses_separate_connected_components():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_half_integral_row_cover, verify_half_integral_cover_budget
+
+    demands = {
+        edge: demand
+        for i in range(0, 360, 3)
+        for edge, demand in (((i, i + 1), 17), ((i, i + 2), 21), ((i + 1, i + 2), 19))
+    }
+    counts, matching = minimum_half_integral_row_cover(360, demands)
+    assert counts == (19, 15, 23) * 120
+    assert verify_half_integral_cover_budget(counts, demands, matching)

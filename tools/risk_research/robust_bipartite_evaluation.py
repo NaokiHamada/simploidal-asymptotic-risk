@@ -1,7 +1,7 @@
 """Minimum vertex-cover witnesses for bipartite robust evaluation profiles."""
 
 from collections import deque
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 
 
 class _NonBipartiteSupport(ValueError):
@@ -156,3 +156,135 @@ def verify_half_integral_cover_budget(
         used_right.add(v)
         weight += demands[edge]
     return weight == sum(increments_twice)
+
+def _adjacency(edges: Sequence[tuple[int, int]]) -> dict[int, set[int]]:
+    neighbors: dict[int, set[int]] = {}
+    for u, v in edges:
+        neighbors.setdefault(u, set()).add(v)
+        neighbors.setdefault(v, set()).add(u)
+    return neighbors
+
+
+def _edge_components(edges: Sequence[tuple[int, int]]) -> Iterator[tuple[tuple[int, int], ...]]:
+    neighbors = _adjacency(edges)
+    unseen = set(neighbors)
+    for seed in neighbors:
+        if seed not in unseen:
+            continue
+        unseen.remove(seed)
+        pending = [seed]
+        connected = []
+        while pending:
+            v = pending.pop()
+            for other in neighbors[v]:
+                if v < other:
+                    connected.append((v, other))
+                if other in unseen:
+                    unseen.remove(other)
+                    pending.append(other)
+        yield tuple(sorted(connected))
+
+
+def minimum_half_integral_row_cover(
+    size: int, demands: Mapping[tuple[int, int], int], *, work_limit: int = 65_536
+) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...]]:
+    """Return doubled half-integral increments and a matching certificate.
+
+    Complete the bipartite double with zero-weight edges and solve an
+    integer assignment problem. The work allowance is independent of the
+    magnitudes of the edge demands. Exhausting it raises ArithmeticError.
+    """
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if size + 2 * len(demands) > work_limit:
+        raise ArithmeticError("the exact doubled assignment exceeds its work limit")
+    positive: list[tuple[int, int]] = []
+    for (u, v), demand in demands.items():
+        if type(u) is not int or type(v) is not int or not 0 <= u < v < size:
+            raise ValueError("demands must join ascending distinct vertex indices")
+        if type(demand) is not int or demand < 0:
+            raise ValueError("edge demands must be nonnegative integers")
+        if demand:
+            positive.append((u, v))
+    if not positive:
+        return (0,) * size, ()
+
+    increments_twice = [0] * size
+    matching: list[tuple[int, int]] = []
+    work = size + 2 * len(demands)
+    for component in _edge_components(positive):
+        active = sorted({vertex for edge in component for vertex in edge})
+        width = len(active)
+        work += width * (width + 1)**2
+        if work > work_limit:
+            raise ArithmeticError("the exact doubled assignment exceeds its work limit")
+        largest = max(demands[edge] for edge in component)
+        labels, edges = _doubled_assignment_certificate(active, demands, largest)
+        for vertex, value in zip(active, labels, strict=True):
+            increments_twice[vertex] = value
+        matching.extend(edges)
+    result, certificate = tuple(increments_twice), tuple(matching)
+    assert verify_half_integral_cover_budget(result, demands, certificate)
+    return result, certificate
+
+
+def _doubled_assignment_certificate(
+    active: Sequence[int], demands: Mapping[tuple[int, int], int], largest: int
+) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...]]:
+    width = len(active)
+
+    def weight(row: int, column: int) -> int:
+        i, j = active[row - 1], active[column - 1]
+        return demands.get((min(i, j), max(i, j)), 0)
+
+    left, right, mate = _minimum_doubled_assignment(width, lambda row, column: largest - weight(row, column))
+    increments_twice = tuple(largest - left[i] - right[i] for i in range(1, width + 1))
+    matching = tuple(
+        (active[row - 1], active[column - 1])
+        for column, row in enumerate(mate[1:], start=1)
+        if weight(row, column)
+    )
+    return increments_twice, matching
+
+
+def _minimum_doubled_assignment(
+    width: int, cost: Callable[[int, int], int]
+) -> tuple[list[int], list[int], list[int]]:
+    # The dummy column is the unmatched root of each augmenting search.
+    left, right, mate = [0] * (width + 1), [0] * (width + 1), [0] * (width + 1)
+    for root in range(1, width + 1):
+        mate[0] = root
+        predecessor = [0] * (width + 1)
+        slack: list[int | None] = [None] * (width + 1)
+        reached = [False] * (width + 1)
+        column = 0
+        while mate[column]:
+            reached[column] = True
+            row = mate[column]
+            delta = None
+            next_column = 0
+            for j in range(1, width + 1):
+                if reached[j]:
+                    continue
+                reduced = cost(row, j) - left[row] - right[j]
+                value = slack[j]
+                if value is None or reduced < value:
+                    value = slack[j] = reduced
+                    predecessor[j] = column
+                if delta is None or value < delta:
+                    delta, next_column = value, j
+            assert delta is not None
+            for j, value in enumerate(slack):
+                if reached[j]:
+                    left[mate[j]] += delta
+                    right[j] -= delta
+                elif value is not None:
+                    slack[j] = value - delta
+            column = next_column
+        while column:
+            previous = predecessor[column]
+            mate[column] = mate[previous]
+            column = previous
+    return left, right, mate
