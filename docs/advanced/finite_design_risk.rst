@@ -5323,6 +5323,22 @@ their thresholds can vary across edges and the mixed-demand
 rounding result below applies.
 
 
+The criterion also permits a search with only one evaluation
+of :math:`F`. Let :math:`d` be the first total at which both
+endpoint splits pass. The largest endpoint risk is
+nonincreasing in the total, so binary search finds this
+total, or certifies that no endpoint pair passes within the
+allowance. For :math:`d>0`, the constraint is a pure
+row-sum demand precisely when :math:`F(d-1)>\tau`.
+Indeed, all splits at :math:`d` pass by convexity, and
+every smaller total fails exactly when the preceding
+total fails. The case :math:`d=0` imposes no increase.
+A discrete convex search in the split coordinate evaluates
+:math:`F(d-1)` with logarithmically many risk evaluations.
+Together the two searches use :math:`O(\log(B+1))`
+evaluations for a positive outer allowance :math:`B`.
+
+
 .. prf:proposition:: Rounding exact mixed row demands by a tight-edge cover
    :label: prop-finite-design-mixed-cover-rounding
 
@@ -5396,6 +5412,38 @@ feasible direction comparison gives
 cost of the lower endpoints plus a minimum weighted cover
 of the tight graph on half-integral vertices, with vertex
 weights :math:`w_i`.
+
+
+.. prf:corollary:: Scaling a doubled chart cover by a common demand factor
+   :label: cor-finite-design-common-chart-demand-factor
+
+   Suppose every positive row-sum demand is divisible by
+   :math:`g\ge1`. Choose an integral optimum of the doubled
+   program with demands divided by :math:`g`. Such an
+   optimum exists by the integrality proof in
+   :prf:ref:`cor-finite-design-varying-even-chart-demands`.
+   Multiply the average of the two copies by :math:`g` to
+   obtain an optimal half-integral solution for the original
+   demands. Apply the tight-edge rounding from
+   :prf:ref:`prop-finite-design-mixed-cover-rounding` at the
+   original scale.
+
+.. prf:proof::
+
+   Multiplication by :math:`g` maps the reduced doubled
+   feasible set bijectively to the original one, with
+   objective multiplied by :math:`g`. Each copy is
+   integral before scaling, so their scaled average is
+   half-integral and minimizes the original relaxation.
+   The integer rounding result applies to this optimum
+   and the original right-hand sides. If :math:`g` is
+   even, the scaled average is already integral.
+
+In a threshold-cut implementation, each block therefore
+needs labels only through its largest reduced incident
+demand. In particular, a uniform positive demand of any
+size needs only labels zero and one on each nonisolated
+block in the doubled graph.
 
 
 .. prf:corollary:: A matching certificate for the half-integral bound
