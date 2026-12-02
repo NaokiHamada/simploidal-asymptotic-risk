@@ -217,21 +217,7 @@ def test_tied_mean_optima_can_need_several_row_exchanges(monkeypatch):
     assert minimum_shared_chart_box_counts(*args, 8 * n - 5, shared=0) is None
 
 
-def test_integer_endpoint_gap_search_starts_at_certified_large_floors(monkeypatch):
-    from tools.risk_research import overlapping_chart_budgets
-
-    exact = overlapping_chart_budgets.minimum_bounded_robust_counts
-
-    def only_short_robust_search(profiles, floors, targets, extra):
-        if len(profiles) == 2:
-            assert extra <= 3
-        return exact(profiles, floors, targets, extra)
-
-    monkeypatch.setattr(
-        overlapping_chart_budgets,
-        "minimum_bounded_robust_counts",
-        only_short_robust_search,
-    )
+def test_integer_endpoint_gap_checks_the_next_budget():
     n = 10**30
     target = Fraction(4, 2 * n) + Fraction(4, 2 * n + 1) + Fraction(1, n)
     args = (((5, 3, 1), (3, 5, 1)), (1, 1, 1), (0, 0), (1, 1), target)
@@ -356,7 +342,22 @@ def test_tied_endpoint_branch_residues_exclude_outliers():
     assert _select_tied_gains(gains, size, needed, needed) is None
 
 
-def test_grouped_endpoint_slices_certify_the_triangle_and_edge_budget():
+def test_grouped_endpoint_slices_certify_the_triangle_and_edge_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    exact_slice = overlapping_chart_budgets._mixture_slice_counts
+    examined = []
+
+    def narrowed_slice(fixed, profiles, floors, optimum, target):
+        extra = sum(optimum) - sum(floors)
+        assert extra < 100
+        examined.append(extra)
+        return exact_slice(fixed, profiles, floors, optimum, target)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "_mixture_slice_counts", narrowed_slice
+    )
+
     first = (
         Fraction(1, 240),
         Fraction(7, 60),
@@ -382,6 +383,7 @@ def test_grouped_endpoint_slices_certify_the_triangle_and_edge_budget():
         <= target
     )
     assert minimum_shared_chart_box_counts(*args, 5684 - sum(floors), shared=0) is None
+    assert examined
 
 
 def test_balanced_endpoint_groups_certify_a_large_one_row_gap():
@@ -396,3 +398,29 @@ def test_balanced_endpoint_groups_certify_a_large_one_row_gap():
     assert all(
         sum(c / a for c, a in zip(row, counts, strict=True)) <= target for row in rows
     )
+
+
+def test_three_endpoint_groups_can_require_changes_on_all_faces():
+    n = 10**30
+    rows = (
+        (Fraction(9, 14), Fraction(5, 14), Fraction(2)),
+        (Fraction(19, 14), Fraction(23, 14), Fraction(0)),
+    )
+    target = Fraction(3, n) - Fraction(99, 100 * n * n)
+    args = (rows, (1, 1, 1), (0, 0), (1, 1), target)
+    counts = minimum_shared_chart_box_counts(*args, 3 * n - 2, shared=0)
+    assert counts is not None and sum(counts) == 3 * n + 1
+    assert all(
+        sum(c / a for c, a in zip(row, counts, strict=True)) <= target for row in rows
+    )
+    assert minimum_shared_chart_box_counts(*args, 3 * n - 3, shared=0) is None
+
+
+def test_duplicate_unrestricted_chart_profiles_keep_the_two_endpoint_solver():
+    n = 10**30
+    first = (Fraction(3, 2), Fraction(1, 2), Fraction(1))
+    second = (Fraction(1, 2), Fraction(3, 2), Fraction(1))
+    target = Fraction(2, n) + Fraction(1, n + 1)
+    args = ((first, second, first), (1, 1, 1), (0, 0, 0), (1, 1, 1), target)
+    assert minimum_shared_chart_box_counts(*args, 3 * n - 2, shared=0) == (n, n, n + 1)
+    assert minimum_shared_chart_box_counts(*args, 3 * n - 3, shared=0) is None

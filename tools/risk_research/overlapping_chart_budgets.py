@@ -259,13 +259,16 @@ def minimum_shared_chart_box_counts(
     active = [i for i, cap in enumerate(hi) if cap]
     profiles = [rows[i] for i in active]
     unrestricted = not any(lo) and all(cap in (0, 1) for cap in hi)
-    if unrestricted and (
-        len(active) != 2 or _shares_only_one_face(profiles, floors, goal, shared)
-    ):
+    if unrestricted:
+        profiles = list(dict.fromkeys(profiles))
+        if len(profiles) == 2 and not _shares_only_one_face(
+            profiles, floors, goal, shared
+        ):
+            return _minimum_endpoint_counts(profiles, floors, goal, allowance)
         return minimum_capped_shared_face_robust_counts(
             profiles,
             floors,
-            (goal,) * len(active),
+            (goal,) * len(profiles),
             shared,
             sum(floors) + allowance,
         )

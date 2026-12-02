@@ -3903,6 +3903,9 @@ the assumptions of any one solver.
    subtotal windows is exact. Partial assignments can be discarded
    if their loss exceeds the slack or if even the largest remaining
    group counts cannot bring both endpoint risks within target.
+   The search visits counts near the mixture optimum first. Once two
+   group subtotals remain, their exact convex risk minimum decides
+   the rest of that slice by bisection.
 
 
 Interior interpolation and replication
