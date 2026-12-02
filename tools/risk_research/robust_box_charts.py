@@ -1754,12 +1754,13 @@ def _three_chart_rounding_endpoints(
     fronts: list[list[tuple[tuple[Fraction, ...], int]]] = [
         [((Fraction(0),) * width, 0)], *([] for _ in range(count))
     ]
-    mask_cost = 1 + (size + 31) // 32
+    # Risk-only states use a constant sentinel instead of growing masks.
+    mask_cost = 1 if all_allowances else 1 + (size + 31) // 32
     for i, gain in enumerate(vertex_gains):
         for rows in range(min(i + 1, count), 0, -1):
             existing, previous = fronts[rows], fronts[rows - 1]
             charge((width + mask_cost) * (1 + len(existing) + len(previous)))
-            selected = 1 << i
+            selected = 0 if all_allowances else 1 << i
             added = (
                 (tuple(a + b for a, b in zip(vector, gain, strict=True)), mask | selected)
                 for vector, mask in previous
