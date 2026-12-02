@@ -144,3 +144,16 @@ def test_rounding_cut_rejects_invalid_indices_before_deduplication(failed):
 
     with pytest.raises(ValueError, match="valid infeasible subset"):
         maximal_infeasible_rounding_cut(2, failed, lambda chosen: 0 in chosen)
+
+
+
+def test_rounding_hit_search_charges_before_copying_a_child():
+    from tools.risk_research.robust_bounded_cover import _minimum_rounding_hit
+
+    def charge(units):
+        if units == 3:
+            raise ArithmeticError("cannot allocate the three-item child")
+
+    cuts = [frozenset((0,)), frozenset((1,)), frozenset(range(2, 22))]
+    with pytest.raises(ArithmeticError, match="three-item child"):
+        _minimum_rounding_hit(cuts, 3, charge)

@@ -260,23 +260,35 @@ def maximal_infeasible_rounding_cut(
 def _minimum_rounding_hit(
     cuts: Sequence[frozenset[int]], allowance: int, charge: Callable[[int], None]
 ) -> frozenset[int] | None:
-    pending: list[frozenset[int]] = [frozenset()]
+    pending: list[tuple[int, Iterator[frozenset[int]]]] = [(0, iter((frozenset(),)))]
     seen: set[frozenset[int]] = set()
     ordered = sorted(cuts, key=len)
     best = None
     while pending:
-        chosen = pending.pop()
+        depth, children = pending[-1]
+        chosen = next(children, None) if depth <= allowance else None
+        if chosen is None:
+            pending.pop()
+            continue
         charge(1)
-        if len(chosen) > allowance or chosen in seen:
+        if chosen in seen:
             continue
         seen.add(chosen)
         for cut in ordered:
             charge(len(cut))
             if chosen.isdisjoint(cut):
-                if len(chosen) < allowance:
-                    pending.extend(chosen | {i} for i in sorted(cut, reverse=True))
+                if depth < allowance:
+                    pending.append((depth + 1, _rounding_hit_children(chosen, cut, charge)))
                 break
         else:
             best = chosen
-            allowance = len(chosen) - 1
+            allowance = depth - 1
     return best
+
+
+def _rounding_hit_children(
+    chosen: frozenset[int], cut: frozenset[int], charge: Callable[[int], None]
+) -> Iterator[frozenset[int]]:
+    for i in cut:
+        charge(len(chosen) + 1)
+        yield chosen | {i}
