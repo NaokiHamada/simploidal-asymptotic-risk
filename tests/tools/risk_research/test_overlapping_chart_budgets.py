@@ -2036,13 +2036,13 @@ def test_chart_family_frontier_skips_large_prefix_denominators(monkeypatch):
 
     monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_mass_curve", unexpected)
     one, zero = Fraction(1), Fraction(0)
-    rows = [(Fraction(2), zero), (one, zero), (zero, one)]
-    lower = [zero] * 3
-    upper = [Fraction(1, 11**410), Fraction(1, 13**400), one]
+    rows = [(Fraction(2), zero), (one, zero), (zero, one)] + [(one, zero)] * 32
+    lower = [zero] * 35
+    upper = [Fraction(1, 11**410), Fraction(1, 13**400), one] + [one] * 32
     assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is None
     scales = [one, one + Fraction(1, 11**130), one + Fraction(1, 13**130)]
     assert overlapping_chart_budgets._two_chart_family_frontier(
-        [(one, zero), (scales[1], zero), (zero, scales[2])], lower, [one] * 3
+        [(one, zero), (scales[1], zero), (zero, scales[2])] + [(one, zero)] * 32, lower, [one] * 35
     ) is None
 
 
@@ -2066,7 +2066,7 @@ def test_chart_family_frontier_preserves_a_large_common_cost_scale():
 def test_chart_family_frontier_keeps_mass_and_scale_denominators_separate():
     from tools.risk_research import overlapping_chart_budgets
 
-    rows = [
+    rows: list[tuple[Fraction, ...]] = [
         tuple(Fraction(factor * cost) for cost in direction)
         for direction in ((3, 18, 4, 1), (1, 4, 18, 3))
         for factor in (25, 22 - Fraction(1, 13**130))
@@ -2074,6 +2074,10 @@ def test_chart_family_frontier_keeps_mass_and_scale_denominators_separate():
     lower = [Fraction(0)] * 4
     cap = Fraction(7, 10) - Fraction(1, 11**130)
     upper = [cap, Fraction(1, 2)] * 2
+    zeros = [Fraction(0)] * 32
+    rows.extend([(Fraction(0),) * 4] * len(zeros))
+    lower += zeros
+    upper += zeros
     frontier = overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
     reversed_frontier = overlapping_chart_budgets._two_chart_family_frontier(rows[::-1], lower, upper[::-1])
     assert frontier is not None and reversed_frontier is not None
@@ -2125,8 +2129,8 @@ def test_chart_family_frontier_preserves_a_wide_input_denominator():
 
     rows = [
         tuple(multiplier * cost for cost in direction)
-        for direction in ((3, 18, 4, 1), (1, 4, 18, 3))
-        for multiplier in (Fraction(25), Fraction(22) - Fraction(1, 2**3000))
+        for direction, denominator in (((3, 18, 4, 1), 2**300), ((1, 4, 18, 3), 3**190))
+        for multiplier in (Fraction(25), Fraction(22) - Fraction(1, denominator))
     ]
     lower = [Fraction(0)] * 4
     upper = [Fraction(7, 10), Fraction(1, 2)] * 2
@@ -2163,15 +2167,19 @@ def test_chart_family_frontier_preserves_incommensurate_large_integer_scales():
 def test_chart_family_frontier_combines_fixed_mass_moments():
     from tools.risk_research import overlapping_chart_budgets
 
-    rows = [
+    rows: list[tuple[Fraction, ...]] = [
         tuple(scale * cost for cost in direction)
         for direction, epsilon in (((3, 18, 4, 1), Fraction(1, 2**300)), ((1, 4, 18, 3), Fraction(1, 3**200)))
         for scale in (Fraction(25), Fraction(22), 25 + epsilon, 25 - epsilon)
     ]
     lower = [Fraction(0)] * 2 + [Fraction(1, 100)] * 2
     upper = [Fraction(17, 25), Fraction(1, 2), *lower[2:]]
-    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower * 2, upper * 2) is not None
+    zeros = [Fraction(0)] * 32
+    rows.extend([(Fraction(0),) * 4] * len(zeros))
+    lower = lower * 2 + zeros
+    upper = upper * 2 + zeros
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is not None
     counts = overlapping_chart_budgets.minimum_chart_box_profile_counts(
-        rows, [1] * 4, lower * 2, upper * 2, Fraction(17_950, 1219), 160
+        rows, [1] * 4, lower, upper, Fraction(17_950, 1219), 160
     )
     assert counts == (23, 53, 53, 23)
