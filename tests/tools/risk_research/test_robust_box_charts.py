@@ -1279,7 +1279,7 @@ def test_two_chart_endpoint_search_finds_an_integer_minimum_above_its_relaxation
     assert solve(scores, gains, (0, 1), 2) == (Fraction(0), (0, 1))
     assert solve(scores, gains, (Fraction(1, 4), Fraction(3, 4)), 1) == (Fraction(3, 4), (0,))
     with pytest.raises(ArithmeticError, match="endpoint search exceeds"):
-        solve(scores, gains, (0, 1), 1, work_limit=12)
+        solve(scores, gains, (0, 1), 1, work_limit=11)
 
 
 def test_two_chart_endpoint_search_enumerates_fewer_omissions():
@@ -1308,3 +1308,14 @@ def test_two_chart_endpoint_search_recovers_the_last_row_in_a_wide_cell():
     gains = (0,) * (size - 1) + (1,)
     risk, chosen = minimum_two_chart_rounding_risk((1, 1), (gains, gains), (0, 1), 1)
     assert (risk, chosen) == (Fraction(0), (size - 1,))
+
+
+def test_two_chart_endpoint_search_charges_before_sorting_equal_hashes():
+    from sys import hash_info
+
+    from tools.risk_research.robust_box_charts import minimum_two_chart_rounding_risk
+
+    gains = tuple(hash_info.modulus * i for i in range(100))
+    baseline = sum(gains)
+    with pytest.raises(ArithmeticError, match="endpoint search exceeds"):
+        minimum_two_chart_rounding_risk((baseline, baseline), (gains, gains), (0, 1), 2, work_limit=500)
