@@ -1,6 +1,12 @@
 """Bounded exact vertex covers for robust edge-profile budgets."""
 
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+
+from tools.risk_research.robust_bipartite_evaluation import (
+    _NonBipartiteSupport,
+    minimum_bipartite_evaluation_counts,
+    verify_half_integral_cover_budget,
+)
 
 _Edge = tuple[int, int]
 
@@ -107,3 +113,38 @@ def _minimum_cover(graph: tuple[_Edge, ...]) -> set[int]:
             best = candidate
             upper = len(candidate)
     return best
+
+
+
+def minimum_rounded_cover_increments(
+    increments_twice: Sequence[int],
+    demands: Mapping[_Edge, int],
+    matching: Iterable[_Edge],
+) -> tuple[int, ...]:
+    """Round a certified half-integral optimum using an exact tight-edge cover."""
+    if not verify_half_integral_cover_budget(increments_twice, demands, matching):
+        raise ValueError("increments and matching must certify the half-integral optimum")
+    lower = tuple(n // 2 for n in increments_twice)
+    tight_edges = [
+        (u, v)
+        for (u, v), demand in demands.items()
+        if increments_twice[u] % 2 and increments_twice[v] % 2
+        and increments_twice[u] + increments_twice[v] == 2 * demand
+    ]
+    cover = _minimum_rounding_cover(tight_edges)
+    return tuple(n + (i in cover) for i, n in enumerate(lower))
+
+
+def _minimum_rounding_cover(edges: Sequence[_Edge]) -> set[int]:
+    selected: set[int] = set()
+    for component in _edge_components(edges):
+        vertices = sorted({vertex for edge in component for vertex in edge})
+        positions = {vertex: i for i, vertex in enumerate(vertices)}
+        local = ((positions[u], positions[v]) for u, v in component)
+        try:
+            cover = minimum_bipartite_evaluation_counts(len(vertices), local)
+        except _NonBipartiteSupport:
+            selected.update(_minimum_cover(component))
+        else:
+            selected.update(vertex for vertex, count in zip(vertices, cover, strict=True) if count > 1)
+    return selected

@@ -1,7 +1,11 @@
 """Minimum vertex-cover witnesses for bipartite robust evaluation profiles."""
 
 from collections import deque
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+
+
+class _NonBipartiteSupport(ValueError):
+    """A support graph contains an odd cycle."""
 
 
 def _left_vertices(neighbors: Sequence[Sequence[int]]) -> list[int]:
@@ -15,7 +19,7 @@ def _left_vertices(neighbors: Sequence[Sequence[int]]) -> list[int]:
             vertex = queue.popleft()
             for other in neighbors[vertex]:
                 if sides[other] == sides[vertex]:
-                    raise ValueError("the evaluation support graph must be bipartite")
+                    raise _NonBipartiteSupport("the evaluation support graph must be bipartite")
                 if not sides[other]:
                     sides[other] = -sides[vertex]
                     queue.append(other)
@@ -118,3 +122,37 @@ def minimum_two_row_cover_increments(size: int, edges: Iterable[tuple[int, int]]
 
     counts = minimum_bipartite_evaluation_counts(2 * size, double_edges())
     return tuple(counts[i] + counts[size + i] - 2 for i in range(size))
+
+
+
+def verify_half_integral_cover_budget(
+    increments_twice: Sequence[int],
+    demands: Mapping[tuple[int, int], int],
+    matching: Iterable[tuple[int, int]],
+) -> bool:
+    """Check a feasible half-integral budget and a tight matching lower bound.
+
+    Demands use ascending original vertex pairs. Matching pairs list the
+    original index of the left copy first and the right copy second.
+    """
+    size = len(increments_twice)
+    if any(type(n) is not int or n < 0 for n in increments_twice):
+        return False
+    for (u, v), demand in demands.items():
+        if type(u) is not int or type(v) is not int or not 0 <= u < v < size:
+            return False
+        if type(demand) is not int or demand < 0 or increments_twice[u] + increments_twice[v] < 2 * demand:
+            return False
+    used_left: set[int] = set()
+    used_right: set[int] = set()
+    weight = 0
+    for u, v in matching:
+        if type(u) is not int or type(v) is not int or u in used_left or v in used_right:
+            return False
+        edge = (min(u, v), max(u, v))
+        if edge not in demands:
+            return False
+        used_left.add(u)
+        used_right.add(v)
+        weight += demands[edge]
+    return weight == sum(increments_twice)

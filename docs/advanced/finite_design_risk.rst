@@ -5252,6 +5252,177 @@ realizes different even demands by using one sufficiently large
 fitting floor and choosing the risk target of each edge separately.
 
 
+.. prf:proposition:: Rounding exact mixed row demands by a tight-edge cover
+   :label: prop-finite-design-mixed-cover-rounding
+
+   For integer edge demands :math:`b_{ij}\geq0`, minimize
+   :math:`\sum_i x_i` subject to :math:`x_i+x_j\geq b_{ij}`
+   and :math:`x_i\geq0`. The real relaxation has a
+   half-integral optimum :math:`z`. Fix any such optimum.
+   The exact integer budget is
+
+   .. math::
+
+      \sum_i\lfloor z_i\rfloor+\operatorname{vc}(H),
+
+   where :math:`H` contains the fractional vertices of :math:`z`
+   and the edges between them that are tight at :math:`z`.
+   An optimal integer allocation rounds up the vertices of a
+   minimum cover of :math:`H` and rounds the others down.
+
+.. prf:proof::
+
+   The real optimum is attained at an extreme point, since its
+   nonempty optimal face is bounded by the sum of its nonnegative
+   coordinates. At an extreme point, consider the connected
+   components of tight edges. A component containing a zero
+   coordinate has integer values by propagation along its tight
+   edges. A bipartite component without a zero admits positive and
+   negative alternating perturbations, contradicting extremality.
+   Each remaining component contains an odd cycle. Following the
+   tight equalities along that cycle makes twice its starting
+   coordinate an integer. Propagation along the remaining tight
+   edges gives half-integers on the entire component.
+
+   Write :math:`l_i=\lfloor z_i\rfloor` and
+   :math:`u_i=\lceil z_i\rceil`. For any integer feasible vector
+   :math:`y`, clamp each coordinate to :math:`[l_i,u_i]` to get
+   :math:`w`. The only edges at which the lower endpoints
+   could violate the demand have two fractional endpoints and
+   are tight at :math:`z`. On such an edge,
+   :math:`b_{ij}=l_i+l_j+1`. If both clamped coordinates
+   equal their lower endpoints, the original coordinates were
+   at most those endpoints and would have violated the edge.
+   Hence :math:`w` is feasible.
+
+   To compare costs, let :math:`r=y-w`. The direction
+   :math:`r` preserves feasibility at :math:`z` for a
+   sufficiently small positive step. A tight nonnegativity
+   constraint is respected since :math:`z_i=0` implies :math:`w_i=0`.
+   On a tight edge with integer endpoints,
+   :math:`r_i+r_j=y_i+y_j-b_{ij}\geq0`.
+   A tight edge cannot have exactly one fractional endpoint.
+   When both endpoints are fractional, either both directions
+   are nonnegative, or one original coordinate is below its
+   lower endpoint. In the latter case, if
+   :math:`y_i=l_i-a` for :math:`a>0`, feasibility gives
+   :math:`y_j\geq u_j+a`, so :math:`r_i+r_j\geq0`.
+   The remaining inequalities have positive slack at :math:`z`.
+
+   Optimality of :math:`z` therefore gives
+   :math:`\sum_i r_i\geq0`. Clamping cannot increase the
+   cost. There is an integer optimum within the rounding
+   intervals, and it is feasible exactly when the rounded-up
+   vertices cover every edge of :math:`H`. Its cost is the
+   sum of the lower endpoints plus the number rounded up,
+   as claimed.
+
+
+The same rounding result holds for positive row prices
+:math:`w_i`. The optimal face remains bounded, and the
+feasible direction comparison gives
+:math:`\sum_i w_i r_i\geq0`. The integer optimum is the
+cost of the lower endpoints plus a minimum weighted cover
+of the tight graph on half-integral vertices, with vertex
+weights :math:`w_i`.
+
+
+.. prf:corollary:: A matching certificate for the half-integral bound
+   :label: cor-finite-design-half-integral-cover-matching-certificate
+
+   With unit row prices and integer edge demands :math:`b_{ij}`,
+   a maximum-weight matching on the bipartite double gives twice
+   the optimum of the real relaxation in
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`.
+   Both copies of an original edge have weight :math:`b_{ij}`.
+   Consequently twice a feasible original vector :math:`2z`
+   and a matching with total edge weight :math:`\sum_i 2z_i`
+   certify optimality of the half-integral allocation :math:`z`.
+
+.. prf:proof::
+
+   Impose demand :math:`b_{ij}` on each copied edge. Duplicating
+   any feasible original vector doubles its objective. Conversely,
+   averaging the left and right coordinates of each vertex in a
+   feasible doubled vector satisfies the original demands.
+   The objective of the average is half the doubled cost.
+
+   The dual of the doubled covering program assigns nonnegative
+   edge variables with total at most one at every copied vertex.
+   Its objective weights are the edge demands. Its extreme points
+   are matchings. Indeed, a cycle of fractional edges admits
+   alternating perturbations in both directions. A component of
+   fractional edges without a cycle has a path between two
+   leaves. The degree bounds are slack at its ends, and alternating
+   perturbations along the path give the same contradiction to
+   extremality. An integral edge of value one cannot meet a
+   fractional edge because of the degree bound. Thus strong
+   duality gives a matching attaining the doubled minimum.
+   The doubled primal has an integer optimum by the tight-edge
+   argument in
+   :prf:ref:`cor-finite-design-varying-even-chart-demands`,
+   which applies to arbitrary integer right-hand sides on the
+   bipartite double. Averaging that optimum produces a
+   half-integral original minimizer.
+
+   For verification, sum the original demand inequalities on
+   the edges of the proposed matching. Each original coordinate
+   occurs at most twice because each copy is matched at most
+   once. The matching weight is at most twice any feasible
+   real objective. Equality with the supplied feasible objective
+   therefore certifies optimality.
+
+The exact verifier
+``tools.risk_research.robust_bipartite_evaluation.verify_half_integral_cover_budget``
+checks feasibility and equality using integer arithmetic.
+The function
+``tools.risk_research.robust_bounded_cover.minimum_rounded_cover_increments``
+validates the certificate and solves the remaining exact
+vertex-cover problem on the tight fractional edges.
+It uses maximum matching on each bipartite component.
+
+
+Positive rational row prices also admit matching certificates.
+Multiply the prices by a common denominator so the resulting
+prices :math:`w_i` are positive integers. Give each copy of
+block :math:`i` a capacity of :math:`w_i` in the matching.
+An edge may be selected with an integer multiplicity. Its
+weight remains the original demand :math:`b_{ij}`. The
+maximum total matching weight equals twice the minimum
+real cost in the scaled prices.
+
+This follows from the same doubled linear programs. The dual
+now bounds the sum of a vertex's incident variables by its
+price. Along a cycle of fractional edge variables the alternating
+perturbations still preserve the constraints. At a leaf of a
+fractional-edge tree, the incident sum is nonintegral and its
+capacity is integral. The bound must therefore be slack.
+Alternating perturbations on a path between leaves rule out a
+fractional optimum at an extreme point. An integer matching
+with multiplicities attains the doubled bound.
+
+To check a proposed certificate, verify that every copy respects
+its capacity and compare the matching weight with
+:math:`\sum_i w_i(2z_i)` for the proposed feasible
+half-integral allocation. Equality proves optimality.
+The weighted rounding rule then applies with the original
+row prices.
+
+
+The all-half vector minimizes the continuous vertex-cover cost
+on the tight fractional graph with the inherited row prices.
+If a real cover on that
+graph has coordinates :math:`v_i`, move the original optimum
+a small positive distance in the direction
+:math:`v_i-\tfrac12` on fractional vertices and zero on the
+other vertices. Tight edge constraints are preserved and all
+other constraints stay feasible by slack. Optimality implies
+:math:`\sum_i w_i v_i\geq\tfrac12\sum_i w_i` on the fractional
+vertices. For unit prices, the bipartite double of the tight
+fractional graph therefore has a perfect matching by the
+matching certificate with demand one on every edge.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
