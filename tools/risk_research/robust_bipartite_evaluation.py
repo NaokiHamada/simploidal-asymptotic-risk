@@ -2,6 +2,7 @@
 
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from heapq import heapify, heappop, heappush
 
 
 class _NonBipartiteSupport(ValueError):
@@ -343,42 +344,81 @@ def peel_chart_demand_leaves(
     work = work_limit - size - 2 * len(demands)
     if work < 0:
         raise ArithmeticError(message)
-    remaining: dict[tuple[int, int], int] = {}
+    generations: dict[tuple[int, int], int] = {}
     for (i, j), demand in demands.items():
         if type(i) is not int or type(j) is not int or not 0 <= i < j < size:
             raise ValueError("demands must join ascending distinct vertex indices")
         if type(demand) is not int or demand < 0:
             raise ValueError("edge demands must be nonnegative integers")
         if demand:
-            remaining[i, j] = demand
-    neighbors = _adjacency(tuple(remaining))
+            generations[i, j] = 0
+
+    neighbors = _adjacency(tuple(generations))
     shifts = [0] * size
-    pending = deque(i for i, row in neighbors.items() if len(row) == 1)
-    while pending:
-        leaf = pending.popleft()
-        if len(neighbors[leaf]) != 1:
-            continue
+    alarms: list[list[tuple[int, tuple[int, int], int]]] = [[] for _ in range(size)]
+    for edge in generations:
+        threshold = (demands[edge] + 1) // 2
+        for vertex in edge:
+            alarms[vertex].append((threshold, edge, 0))
+    for heap in alarms:
+        heapify(heap)
+
+    pending: deque[int] = deque()
+    batches: dict[int, int] = {}
+
+    def register_leaf(leaf: int) -> None:
         parent = next(iter(neighbors[leaf]))
-        adjacent = tuple(neighbors[parent])
-        work -= 1 + len(adjacent)
+        edge = (min(parent, leaf), max(parent, leaf))
+        residual = demands[edge] - shifts[parent] - shifts[leaf]
+        if parent not in batches:
+            pending.append(parent)
+        batches[parent] = max(batches.get(parent, 0), residual)
+
+    for vertex, adjacent in neighbors.items():
+        if len(adjacent) == 1:
+            register_leaf(vertex)
+
+    while pending:
+        parent = pending.popleft()
+        amount = batches.pop(parent)
+        # Only an isolated edge can lose its leaf by a shift at the leaf.
+        if not neighbors[parent]:
+            continue
+        work -= 1
         if work < 0:
             raise ArithmeticError(message)
-        amount = max(
-            remaining[min(parent, child), max(parent, child)] for child in adjacent if len(neighbors[child]) == 1
-        )
         shifts[parent] += amount
-        for child in adjacent:
-            edge = (min(parent, child), max(parent, child))
-            if remaining[edge] > amount:
-                remaining[edge] -= amount
-            else:
-                del remaining[edge]
-                neighbors[parent].remove(child)
-                neighbors[child].remove(parent)
-                if len(neighbors[child]) == 1:
-                    pending.append(child)
-        if len(neighbors[parent]) == 1:
-            pending.append(parent)
+        exposed: list[int] = []
+        heap = alarms[parent]
+        while heap and heap[0][0] <= shifts[parent]:
+            work -= 1
+            if work < 0:
+                raise ArithmeticError(message)
+            _, edge, generation = heappop(heap)
+            if generations.get(edge) != generation:
+                continue
+            i, j = edge
+            residual = demands[edge] - shifts[i] - shifts[j]
+            if residual > 0:
+                work -= 2
+                if work < 0:
+                    raise ArithmeticError(message)
+                generations[edge] = generation + 1
+                step = (residual + 1) // 2
+                for vertex in edge:
+                    heappush(alarms[vertex], (shifts[vertex] + step, edge, generation + 1))
+                continue
+            del generations[edge]
+            neighbors[i].remove(j)
+            neighbors[j].remove(i)
+            for vertex in edge:
+                if len(neighbors[vertex]) == 1:
+                    exposed.append(vertex)
+        for leaf in exposed:
+            if len(neighbors[leaf]) == 1:
+                register_leaf(leaf)
+
+    remaining = {(i, j): demands[i, j] - shifts[i] - shifts[j] for i, j in generations}
     return remaining, tuple(shifts)
 
 
