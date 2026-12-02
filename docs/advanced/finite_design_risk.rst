@@ -4078,12 +4078,105 @@ the assumptions of any one solver.
    the resulting coefficient vectors can be used as the finite
    robust constraints directly.
 
-   The reference solver probes the curve construction with a
+   Any convex combination of these coefficient vectors also gives
+   a necessary risk inequality. In particular, the mean of the
+   distinct vectors attaining the largest risk at the fitting floors
+   yields a lower bound on the minimum feasible row count. If a
+   minimum allocation for that mean satisfies every frontier
+   inequality, it is optimal for the box. The exact mean can be
+   accumulated by summing separately over breakpoints of
+   :math:`A_1(x)`, breakpoints of :math:`A_2(U-x)`, and the two
+   endpoints. Assign each distinct vector to a single group before
+   summing. Adding the three subtotals and dividing by the total
+   number of vectors gives the same equal weights even when the
+   groups lie on independent rational grids.
+   Equivalently, average the two scalar family coefficients
+   separately and apply them to the two directions once, using
+   linearity of the coefficient vector in the family weights.
+   When the tied profiles have positive risk in both directions
+   at the floors, the common floor risk determines the second
+   coefficient from the first. Choosing a first coefficient
+   between the extremes of the tied profiles therefore supplies
+   another exact convex combination.
+   Each family fills capacities in descending scale order, so its
+   moment curve is concave. The sum of the two floor risks is
+   concave in the mass of the first family, even though the second
+   family uses the remaining mass. The signs of successive knot
+   differences therefore locate the first and last maximizing
+   knots by binary search. A rational mass inside that interval
+   gives an exact candidate cut without expanding every profile.
+
+   The reference solver initially reserves the sum of all lower
+   bounds and usually parameterizes each curve by its added mass.
+   This shifts the two axes by the fixed positive-family masses,
+   so it preserves the same admissible interval and effective
+   coefficients. If a capacity prefix cancels a large denominator
+   in the family's lower mass, the solver can keep that curve
+   in absolute coordinates and remove its lower mass from the
+   reserved sum. The two curves can choose coordinates independently.
+   The solver can also move the shorter curve to absolute coordinates
+   when this reduces the denominator of the combined available mass.
+   Adding the same fixed mass to that curve's knots and to the combined
+   mass preserves both moment values and can keep the other curve's
+   reflected knots on its original narrow grid.
+   The solver checks the total denominator width of the shifted curve
+   before keeping it. When trying absolute coordinates to cancel a
+   fixed floor, it charges the extra width over the optional prefixes.
+   Late cancellation can therefore leave the curve in optional
+   coordinates if too many earlier prefixes would be widened.
+   The merged knots retain their original coordinates. To compare a
+   first-family knot with a reflected second-family knot, compare
+   their sum with the available mass. This orders the knots exactly
+   and removes duplicates without storing a separate wide reflected
+   grid when a large denominator persists in the available mass.
+   The optional curves accumulate only capacities and their
+   weighted gains. If the least common multiple of the individual
+   gain denominators fits the arithmetic budget, every optional
+   prefix denominator divides it. The solver can then add gains
+   directly to the fixed moment and retain early cancellations.
+   Fixed lower masses can
+   be combined across zero-risk and either positive family to
+   preserve arithmetic cancellations in either chart order.
+   A common positive scale can be factored out of a family's
+   coefficients and restored to its risk curve at the end.
+   For reduced scales :math:`n_j/d_j`, let :math:`G'` be
+   the least common multiple of their denominators and
+   :math:`g` the greatest common divisor of the integers
+   :math:`n_jG'/d_j`. Every prime factor of :math:`G'`
+   reaches its full exponent in some :math:`d_j`, so that
+   integer is coprime to the prime. Thus :math:`g/G'` is
+   reduced. For primes outside :math:`G'`, multiplying
+   :math:`n_j` by :math:`G'/d_j` preserves its valuation,
+   so :math:`g` is also the greatest common divisor of the
+   original numerators. Each primitive coefficient is the product
+   :math:`(n_j/g)(G'/d_j)`. The bit lengths of the two
+   integer quotients bound the size of this product before
+   the solver builds the normalized coefficients.
+
+   Suppose the zero-risk capacities already have a grid
+   with denominator :math:`G`. For positive-family capacity
+   denominators :math:`d_j`, only the shared factor
+   :math:`S=\operatorname{lcm}_j\gcd(G,d_j)` can account for
+   existing factors of their prefixes. When :math:`S>1`,
+   a denominator :math:`d` fits the shared grid budget if
+   :math:`Gd/\gcd(S,d)<2^{B}`, where :math:`B` is the
+   permitted bit length. This compares an integer quotient
+   to :math:`\lfloor(2^B-1)/G\rfloor`, preserving the
+   rounding at the bit limit. The capacity prefixes are
+   checked before considering a change of coefficient units.
+
+   The solver probes the curve construction with a
    rational arithmetic growth budget. If the probe reaches its
    limit, it first tests a minimum allocation for one necessary
    chart profile. A passing allocation certifies the full box
    optimum. If the single profile cannot certify the optimum,
-   the solver retains the complete exact curve construction.
+   the solver retains the complete exact curve construction
+   when the probe stops on curve arithmetic. When expanding the
+   frontier would exceed its storage budget, the solver tries a
+   compact cut from the maximizing mass interval and can then
+   average tied scalar weights without storing the full profiles.
+   If neither cut certifies the full box optimum, exact separation
+   continues from the first necessary profile.
 
    At target zero, the original floors are optimal if every chart
    that can receive positive mass has zero coefficients. Otherwise

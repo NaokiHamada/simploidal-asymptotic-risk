@@ -3,6 +3,7 @@
 from fractions import Fraction
 from itertools import product
 from random import Random
+from weakref import ref
 
 import pytest
 
@@ -2264,9 +2265,10 @@ def test_chart_family_frontier_declines_growth_in_a_weighted_prefix():
     from tools.risk_research import overlapping_chart_budgets
 
     one, zero = Fraction(1), Fraction(0)
-    rows = [(2 + Fraction(1, 2**3000), zero)] + [(one, zero)] * 32 + [(zero, one)]
+    rows = [(2 + Fraction(1, 2**3000), zero), (one + Fraction(1, 5**1295), zero)]
+    rows += [(one, zero)] * 32 + [(zero, one)]
     lower = [zero] * len(rows)
-    upper = [Fraction(1, 2), *[Fraction(1, 3**1893)] * 32, one]
+    upper = [Fraction(1, 2), *[Fraction(1, 3**1893)] * 33, one]
     with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit):
         overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
 
@@ -2301,14 +2303,8 @@ def test_wide_chart_family_keeps_complete_search_when_one_cut_cannot_certify():
         if all(prime % divisor for divisor in range(3, isqrt(prime) + 1, 2))
     ][:70]
     unit = 10**30
-    fixed = [
-        scale
-        for prime in primes
-        for scale in (
-            Fraction(unit, prime ** (320 // prime.bit_length() + 1)),
-            1 - Fraction(unit, prime ** (320 // prime.bit_length() + 1)),
-        )
-    ]
+    fixed = [Fraction(unit, prime ** (320 // prime.bit_length() + 1)) for prime in primes]
+    fixed += [1 - scale for scale in fixed]
     scales = [Fraction(25), Fraction(22), *fixed]
     rows = [
         tuple(scale * cost for cost in direction)
@@ -2347,3 +2343,665 @@ def test_wide_chart_family_accepts_a_single_cut_witness_before_rebuilding(monkey
         rows, [1] * 3, lower, upper, Fraction(11, 3), 12
     ) == (3, 3, 2)
     assert calls == [True]
+
+
+@pytest.mark.parametrize("retry", [False, True])
+def test_chart_family_continues_separating_without_rebuilding_an_oversized_frontier(monkeypatch, retry):
+    from tools.risk_research import overlapping_chart_budgets
+
+    class TrackedList(list[Fraction]):
+        pass
+
+    class TrackedKnots(list[overlapping_chart_budgets._ChartFamilyKnot]):
+        pass
+
+    calls = []
+    discarded_frontiers = []
+    discarded_knots = []
+    profile_counts = []
+    first, second = [tuple(map(Fraction, direction)) for direction in ((3, 18, 4, 1), (1, 4, 18, 3))]
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+
+    def oversized(*args, check_growth=True):
+        calls.append(check_growth)
+        frontier = TrackedList()
+        discarded_frontiers.append(ref(frontier))
+        if check_growth and retry:
+            raise overlapping_chart_budgets._ChartFamilyArithmeticLimit
+        knots = TrackedKnots()
+        discarded_knots.append(ref(knots))
+        curve: overlapping_chart_budgets._ChartMassCurve = ([], [], [])
+        search = overlapping_chart_budgets._ChartFamilyCurves((first, second), curve, curve, Fraction(1), knots)
+        raise overlapping_chart_budgets._ChartFamilyExpansionLimit(search)
+
+    def checked(profiles, *args):
+        profile_counts.append(len(profiles))
+        assert all(frontier() is None for frontier in discarded_frontiers)
+        if len(profiles) > 1:
+            assert all(knots() is None for knots in discarded_knots)
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", oversized)
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_candidate_cuts", lambda *_: iter(()))
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    rows = [first, tuple(Fraction(9, 10) * value for value in first),
+            second, tuple(Fraction(4, 5) * value for value in second)]
+    lower = [Fraction(0)] * 4
+    upper = [Fraction(3, 4), Fraction(1, 2)] * 2
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(5), 20
+    ) == (3, 6, 6, 3)
+    assert calls == ([True, False] if retry else [True])
+    assert profile_counts == [1, 2]
+
+
+def test_chart_family_uses_a_compact_cut_when_the_large_frontier_does_not_fit(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second = (3, 18, 4, 1), (1, 4, 18, 3)
+    rows = [tuple(Fraction(scale * cost) for cost in direction) for direction in (first, second) for scale in (25, 22)]
+    rows.extend(tuple((26 + Fraction(i, 100)) * cost for cost in first) for i in range(32))
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(7, 10), Fraction(1, 2)] * 2 + [Fraction(1, 2**34_000)] * 32
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyExpansionLimit):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    calls = []
+
+    def checked(profiles, *args):
+        calls.append(len(profiles))
+        assert len(profiles) == 1
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 10**12
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(17_950, 1219 * n), 160 * n
+    ) == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
+    assert calls == [1, 1]
+
+
+def test_chart_family_uses_a_simple_rational_mass_on_a_narrow_maximizing_interval(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    directions = ((3, 15, 10, 1), (1, 10, 15, 3))
+    rows = [tuple(map(Fraction, direction)) for direction in directions]
+    rows.extend(
+        tuple((1 - Fraction(1, 10**8) - Fraction(i, 2**40_000)) * cost for cost in direction)
+        for direction in directions for i in range(1, 35)
+    )
+    rows.append((Fraction(0),) * 4)
+    cap = Fraction(1, 3) + Fraction(1, 2**20)
+    lower = [*[Fraction(0)] * 70, Fraction(1, 3)]
+    upper = [cap, cap, *[Fraction(1, 128)] * 68, Fraction(1, 3)]
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyExpansionLimit):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 10**16
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(14, 3 * n), 14 * n - 4
+    ) == (2 * n, 5 * n, 5 * n, 2 * n)
+
+
+def test_chart_family_mean_combines_opposite_wide_ties_before_checking_its_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    center = Fraction(32_768, 65_537)
+    gap = Fraction(1, 10**11) + Fraction(1, 2**4000)
+    rows = ((3, 15, 10, 1), (1, 10, 15, 3), (0, 0, 0, 0))
+    lower = (0, 0, 1 - 2 * center)
+    upper = (center + gap, center + gap, lower[-1])
+    for name in ("_CHART_FAMILY_FRONTIER_BIT_BUDGET", "_CHART_FAMILY_PREFIX_BIT_BUDGET"):
+        monkeypatch.setattr(overlapping_chart_budgets, name, 4096)
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    widths = []
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        widths.append(max(value.denominator.bit_length() for value in profiles[0]))
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 10**12
+    assert minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, 14 * center / n, 14 * n - 4
+    ) == (2 * n, 5 * n, 5 * n, 2 * n)
+    assert widths[0] > 4000
+    assert widths[1:] == [17]
+
+
+def test_chart_family_frontier_can_pool_zero_floors_with_either_positive_family():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first_grid, zero_grid, second_grid = 3**190, 5**135, 2**290
+    first_floor = Fraction(first_grid - 2, 32 * first_grid)
+    second_floor = Fraction(1, second_grid)
+    first, second = (3, 18, 4, 1), (1, 4, 18, 3)
+    zero = Fraction(0)
+    rows = [
+        tuple(Fraction(scale) * coefficient for coefficient in direction)
+        for direction, scale in (
+            (first, 25),
+            (second, 25),
+            (first, 22),
+            (second, 22),
+            (first, 1),
+            (second, first_floor / second_floor),
+        )
+    ] + [(zero,) * 4] * 28
+    lower = [zero] * 4 + [
+        first_floor,
+        second_floor,
+        Fraction(1, 16 * zero_grid),
+        Fraction(1, 16 * first_grid),
+    ] + [zero] * 26
+    upper = [Fraction(7, 10)] * 2 + [Fraction(1, 2)] * 2 + lower[4:]
+    frontier = overlapping_chart_budgets._two_chart_family_frontier
+    exact = frontier(rows, lower, upper, check_growth=False)
+    assert exact is not None
+    for profiles, lo, hi in ((rows, lower, upper), (rows[::-1], lower[::-1], upper[::-1])):
+        guarded = frontier(profiles, lo, hi)
+        assert guarded is not None
+        assert set(guarded) == set(exact)
+
+
+def test_chart_family_frontier_shares_a_capacity_grid_with_zero_risk_charts():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second = 2**300, 3**190
+    zero, one = Fraction(0), Fraction(1)
+    rows = [(one, zero)] * 34 + [(zero, one), (zero, zero)]
+    lower = [zero] * len(rows)
+    upper = [Fraction(7, 8), *[Fraction(1, first)] * 16, *[Fraction(1, second)] * 17, one, Fraction(1, first * second)]
+    frontier = overlapping_chart_budgets._two_chart_family_frontier
+    exact = frontier(rows, lower, upper, check_growth=False)
+    assert exact is not None
+    assert frontier(rows, lower, upper) == exact
+
+
+def test_chart_family_frontier_keeps_capacity_factors_already_in_fixed_mass(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second = 2**300, 3**190
+    zero, one = Fraction(0), Fraction(1)
+    fixed = Fraction(1, first * second)
+    rows = [(one, zero)] * 35 + [(zero, one)]
+    lower = [zero] * 34 + [fixed, zero]
+    upper = [Fraction(7, 8), *[Fraction(1, first)] * 16, *[Fraction(1, second)] * 17, fixed, one]
+    frontier = overlapping_chart_budgets._two_chart_family_frontier
+    exact = frontier(rows, lower, upper, check_growth=False)
+    assert exact is not None
+    starting_sum = overlapping_chart_budgets._chart_family_starting_sum
+
+    def checked_sum(terms, guarded):
+        assert guarded
+        return starting_sum(terms, guarded)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_starting_sum", checked_sum)
+    assert frontier(rows, lower, upper) == exact
+
+
+def test_chart_family_starting_sum_keeps_the_original_group_order_candidate():
+    from tools.risk_research import overlapping_chart_budgets
+
+    denominators = (2**300 - 1, 7 * 2**298 - 1)
+    terms = [Fraction(1, 12 * denominator) for denominator in denominators for _ in range(3)]
+    terms.extend(Fraction(denominator - 2, 8 * denominator) for denominator in denominators)
+    terms.extend(Fraction(1, 2**i) for i in range(10, 40))
+    assert overlapping_chart_budgets._chart_family_starting_sum(terms, True) == sum(terms)
+
+
+def test_chart_family_frontier_retains_absolute_masses_after_floor_cancellation():
+    from tools.risk_research import overlapping_chart_budgets
+
+    floor = Fraction(1, 2**10_000)
+    capacities = [Fraction(1, 2) - floor, *[Fraction(1, 4096)] * 40]
+    scales = [Fraction(2), *(Fraction(4096 + i, 4096) for i in range(40))]
+    charts = list(zip(scales, [floor, *[Fraction(0)] * 40], capacities, strict=True))
+    curve = overlapping_chart_budgets._chart_family_mass_curve(charts, True, True)
+    assert curve is not None
+    assert curve[0][0] == floor
+    assert all(mass.denominator <= 4096 for mass in curve[0][1:])
+    rows = [(3 * s, s) for s in scales] + [(Fraction(1), Fraction(4))]
+    lower = [floor, *[Fraction(0)] * 41]
+    upper = [Fraction(1, 2), *capacities[1:], Fraction(3, 4)]
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1, 1], lower, upper, Fraction(6), 10
+    ) == (2, 1)
+
+
+def test_chart_family_frontier_retains_absolute_masses_after_later_cancellation():
+    from tools.risk_research import overlapping_chart_budgets
+
+    tiny = Fraction(1, 2**10_000)
+    floor = Fraction(1, 4) - tiny
+    scales = [Fraction(3), Fraction(2), *(Fraction(1) + Fraction(i, 80) for i in range(40))]
+    capacities = [Fraction(1, 4), tiny, *[Fraction(1, 160)] * 40]
+    lower = [Fraction(0), floor, *[Fraction(0)] * 40]
+    curve = overlapping_chart_budgets._chart_family_mass_curve(list(zip(scales, lower, capacities, strict=True)), True, True)
+    assert curve is not None
+    assert curve[0][:3] == [floor, floor + Fraction(1, 4), Fraction(1, 2)]
+    assert all(mass.denominator <= 160 for mass in curve[0][2:])
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_chart_family_frontier_does_not_copy_a_wide_floor_to_the_opposite_grid(monkeypatch, reverse):
+    from tools.risk_research import overlapping_chart_budgets
+
+    count = 80
+    floor = Fraction(1, 2**10_000)
+    rows = [tuple(map(Fraction, (3, 18, 4, 0)))]
+    rows.extend(tuple(map(Fraction, (0, 4 * i, 18 * i, 3 * i))) for i in range(1, count + 1))
+    lower = [floor, *[Fraction(0)] * count]
+    upper = [floor + Fraction(3, 4), *[Fraction(1, 2 * count)] * count]
+    if reverse:
+        rows.reverse()
+        lower.reverse()
+        upper.reverse()
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_FRONTIER_BIT_BUDGET", 0)
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyExpansionLimit) as caught:
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    search = caught.value.search
+    assert search is not None
+    assert search.available == 1
+    expected = [Fraction(i, 2 * count) for i in range(count, 3 * count // 2 + 1)]
+    expected.append(Fraction(3, 4) + floor)
+    if reverse:
+        expected = [1 - mass for mass in reversed(expected)]
+    assert [knot.first_mass(search.available) for knot in search.knots] == expected
+    assert sum(knot.mass.denominator.bit_length() > 256 for knot in search.knots) == 1
+
+
+def test_chart_family_expansion_keeps_wide_zero_mass_out_of_stored_knots(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    count = 1024
+    fixed_zero = Fraction(1, 2**65_536)
+    first = tuple(map(Fraction, (3, 18, 4, 1)))
+    second = (1, 4, 18, 3)
+    rows = [first, *(tuple(Fraction(count + i, count) * cost for cost in second) for i in range(count))]
+    rows.append((Fraction(0),) * 4)
+    lower = [*[Fraction(0)] * (count + 1), fixed_zero]
+    upper = [Fraction(3, 4), *[Fraction(1, count)] * count, fixed_zero]
+    original = overlapping_chart_budgets._two_chart_family_frontier
+    expansions = []
+
+    def check_storage(*args, **kwargs):
+        try:
+            return original(*args, **kwargs)
+        except overlapping_chart_budgets._ChartFamilyExpansionLimit as error:
+            search = error.search
+            assert search is not None
+            expansions.append(len(search.knots))
+            assert search.available == 1 - fixed_zero
+            assert search.knots[0] == (Fraction(0), False)
+            assert search.knots[-1] == (Fraction(3, 4), False)
+            assert search.knots[1:-1] == [(Fraction(i, count), True) for i in range(count - 1, count // 4 - 1, -1)]
+            # Even when no positive family floor can cancel the wide offset,
+            # the exception retains the narrow source grid for the cut checks.
+            assert max(knot.mass.denominator for knot in search.knots) == count
+            raise
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", check_storage)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(rows, [1] * 4, lower, upper, 10, 16) == (2, 3, 6, 2)
+    assert expansions == [770]
+
+
+def test_chart_family_skips_a_reflection_shift_that_widens_the_source_grid():
+    from tools.risk_research import overlapping_chart_budgets
+
+    count = 128
+    unit = 2**16_000
+    zero = Fraction(0)
+    floor = Fraction(1, unit)
+    charts = [(Fraction(unit), floor, zero)] + [(Fraction(1), zero, Fraction(1, 3**190))] * count
+    other_charts = [(Fraction(1), zero, Fraction(1, 2 * count))] * (3 * count)
+    curve = overlapping_chart_budgets._chart_family_mass_curve(charts, True, True)
+    other = overlapping_chart_budgets._chart_family_mass_curve(other_charts, True, True)
+    assert curve is not None and other is not None
+    assert sum((mass + floor).denominator.bit_length() for mass in curve[0]) == 2_102_539
+    shifted, available = overlapping_chart_budgets._chart_family_reflection_shift(curve, other, charts, 1 - floor, True)
+    assert shifted is curve
+    assert available == 1 - floor
+
+
+def test_chart_family_late_mass_cancellation_does_not_retain_a_wide_fixed_grid():
+    from tools.risk_research import overlapping_chart_budgets
+
+    unit = 2**16_000
+    zero = Fraction(0)
+    floor = Fraction(1, unit)
+    capacity = Fraction(1, 3**120)
+    charts = [(Fraction(unit), floor, zero), *[(Fraction(1), zero, capacity)] * 128]
+    charts.append((Fraction(1, 2), zero, Fraction(1, 4) - floor))
+    curve = overlapping_chart_budgets._chart_family_mass_curve(charts, True, True)
+    assert curve is not None
+    assert curve[0] == [*(i * capacity for i in range(129)), 128 * capacity + Fraction(1, 4) - floor]
+    assert curve[1][-1] == 1 + 128 * capacity + (Fraction(1, 4) - floor) / 2
+
+
+def test_chart_family_checks_actual_mass_cancellation_before_building_weighted_prefixes():
+    from tools.risk_research import overlapping_chart_budgets
+
+    class Scale(Fraction):
+        def __mul__(self, other):
+            raise AssertionError("A wide fixed mass persists through all capacity prefixes.")
+
+    floor = Fraction(1, 2**10_000)
+    zero = Fraction(0)
+    charts = [(Scale(2), floor, zero)] + [(Scale(1), zero, Fraction(1, 1024))] * 64
+    charts.append((Scale(Fraction(1, 2)), zero, floor))
+    curve = overlapping_chart_budgets._chart_family_fixed_prefix_curve
+    assert curve(charts, True, True, require_cancellation=True) is None
+
+
+def test_chart_family_bounds_mass_growth_during_the_cancellation_probe():
+    from tools.risk_research import overlapping_chart_budgets
+
+    added = []
+
+    class Mass(Fraction):
+        def __add__(self, other):
+            added.append(other)
+            return Mass(super().__add__(other))
+
+    floor = Mass(1, 2**300)
+    early = Fraction(1, 3**190)
+    changes = [(Fraction(1), cap) for cap in (early, Fraction(1, 5**130), Fraction(floor))]
+    assert not overlapping_chart_budgets._chart_family_mass_prefix_cancels(floor, changes, 557)
+    assert added == [early]
+
+
+def test_chart_family_tries_a_single_cut_before_materializing_a_large_widened_grid(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    size = 128
+    divisor = 3**20_000
+    scales = [Fraction(2), *(Fraction(divisor + i, divisor) for i in range(1, size + 1))]
+    rows = [(3 * scale, scale) for scale in scales] + [(Fraction(1), Fraction(4))]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(1, 2**32_000), *[Fraction(1, 2 * size)] * size, Fraction(3, 4)]
+    frontier = overlapping_chart_budgets._two_chart_family_frontier
+
+    def guarded_only(*args, check_growth=True):
+        assert check_growth
+        return frontier(*args, check_growth=check_growth)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", guarded_only)
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit):
+        frontier(rows, lower, upper)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1, 1], lower, upper, Fraction(4), 1
+    ) == (1, 2)
+
+
+def test_chart_family_keeps_metering_after_the_first_grid_widening():
+    from tools.risk_research import overlapping_chart_budgets
+
+    size = 512
+    scales = [Fraction(4), 3 + Fraction(1, 3**180), 2 + Fraction(1, 3**940)]
+    scales.extend(1 + Fraction(i, 1024) for i in range(1, size - 2))
+    capacities = [Fraction(1, 2**1500), *[Fraction(1, 1024)] * (size - 1)]
+    changes = list(zip(scales, capacities, strict=True))
+    budget = overlapping_chart_budgets._chart_family_capacity_budget(changes, 1)
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
+        overlapping_chart_budgets._chart_family_curve_moments(changes, Fraction(0), budget)
+
+
+def test_chart_family_meters_wide_prefixes_on_a_shared_zero_risk_grid():
+    from tools.risk_research import overlapping_chart_budgets
+
+    size = 128
+    first = 2**6000
+    second = first - 1
+    scales = [Fraction(2), *(1 + Fraction(i, 2 * size) for i in range(size, 0, -1))]
+    rows = [(3 * scale, scale) for scale in scales] + [(Fraction(1), Fraction(4)), (Fraction(0), Fraction(0))]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(7, 8), *(Fraction(1, (first, second)[i % 2]) for i in range(size))]
+    upper.extend([Fraction(3, 4), Fraction(1, first * second)])
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1, 1], lower, upper, Fraction(5), 1
+    ) == (2, 1)
+
+
+def test_chart_family_moments_accumulate_compact_prefixes_from_the_fixed_baseline():
+    from tools.risk_research import overlapping_chart_budgets
+
+    class FixedBaseline(Fraction):
+        def __add__(self, other):
+            assert other == first_gain
+            return super().__add__(other)
+
+    tiny = Fraction(1, 2**10_000)
+    first_gain = (2 + tiny) / 4
+    baseline = FixedBaseline((2 - tiny) / 4)
+    changes = [(2 + tiny, Fraction(1, 4))] + [(Fraction(1), Fraction(1, 1024))] * 40
+    budget = overlapping_chart_budgets._chart_family_capacity_budget(changes, 1)
+    moments = overlapping_chart_budgets._chart_family_curve_moments(changes, baseline, budget)
+    assert moments == [baseline, *(1 + Fraction(i, 1024) for i in range(41))]
+
+
+def test_chart_family_materializes_wide_masses_after_the_moment_probe():
+    from tools.risk_research import overlapping_chart_budgets
+
+    zero, first, step = Fraction(0), Fraction(1, 2**10_000), Fraction(1, 1024)
+    charts = [(Fraction(2), zero, first)] + [(Fraction(1), zero, step)] * 127
+    curve = overlapping_chart_budgets._chart_family_mass_curve(charts, True, True)
+    assert curve is not None
+    assert curve[0] == [zero, *(first + i * step for i in range(128))]
+    assert curve[1] == [zero, *(2 * first + i * step for i in range(128))]
+
+
+def test_chart_family_rejects_wide_optional_moments_incompatible_with_the_fixed_term():
+    from tools.risk_research import overlapping_chart_budgets
+
+    fixed = Fraction(1, 3**6300)
+    changes = [(2 + Fraction(1, 2**10_000), Fraction(1, 2))] + [(Fraction(1), Fraction(1, 1024))] * 127
+    budget = overlapping_chart_budgets._chart_family_capacity_budget(changes, 1)
+    assert overlapping_chart_budgets._chart_family_curve_moments(changes, fixed, budget) is None
+
+
+def test_chart_family_checks_fixed_moment_even_after_the_first_wide_prefix_fits():
+    from tools.risk_research import overlapping_chart_budgets
+
+    fixed = Fraction(1, 16 * 3**125 * 5**107)
+    first = (2 + Fraction(1, 3**6300), Fraction(1, 2))
+    later = (1 + Fraction(1, 1024), Fraction(1, 1024))
+    changes = [first, *[later] * 127]
+    budget = overlapping_chart_budgets._chart_family_capacity_budget(changes, 1)
+    first_gain = first[0] * first[1]
+    assert (fixed + first_gain).denominator.bit_length() <= first_gain.denominator.bit_length() + 256
+    assert overlapping_chart_budgets._chart_family_curve_moments(changes, fixed, budget) is None
+
+
+def test_chart_family_checks_wide_moments_after_restoring_original_units():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second, size = 2**3000, 3**1900, 256
+    rows = [(Fraction(3, first), Fraction(1, first))]
+    rows.extend((Fraction(3 * i, second), Fraction(i, second)) for i in range(1, size + 1))
+    rows.append((Fraction(1, first * second), Fraction(4)))
+    lower = [Fraction(1, 16), *[Fraction(0)] * (size + 1)]
+    upper = [lower[0], *[Fraction(1, 4 * size)] * size, Fraction(15, 16)]
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1, 1], lower, upper, Fraction(3), 1
+    ) == (1, 2)
+
+
+def test_chart_family_checks_the_retained_moment_when_the_gain_grid_shares_factors():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first, second, size = 2**300, 3**190, 512
+    fixed_denominator = 2**3000 * second
+    scales = [Fraction(2), *(1 + Fraction(i, 2 * size) for i in range(size, 0, -1)), Fraction(1, fixed_denominator)]
+    rows = [tuple(coefficient * scale for coefficient in (3, 1, 3, 1)) for scale in scales]
+    rows.extend([tuple(map(Fraction, (4, 1, 2, 1))), (Fraction(0),) * 4])
+    lower = [*[Fraction(0)] * (size + 1), Fraction(1, 16), Fraction(0), Fraction(0)]
+    upper = [Fraction(3, 4), *(Fraction(1, (first, second)[i % 2]) for i in range(size))]
+    upper.extend([Fraction(1, 16), Fraction(3, 4), Fraction(1, first * second)])
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(25, 2), 1
+    ) == (2, 1, 1, 1)
+
+
+def test_chart_family_checks_the_cost_of_expanding_wide_directions(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    width = 96
+    first, second = 2**3000, 3**1900
+    direction_a = tuple(map(Fraction, [12, 1, *[2] * (width - 2)]))
+    direction_b = tuple(map(Fraction, [10, 3, *[1] * (width - 2)]))
+    rows = [direction_a] * 33 + [direction_b, (Fraction(0),) * width]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(7, 8), *(Fraction(1, (first, second)[i % 2]) for i in range(32))]
+    upper.extend([Fraction(3, 4), Fraction(1, first * second)])
+    moment = overlapping_chart_budgets._chart_family_moment
+    evaluations = 0
+
+    def count_moment(*args):
+        nonlocal evaluations
+        evaluations += 1
+        return moment(*args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_moment", count_moment)
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="expanded chart frontier"):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    assert evaluations < 2 * 34
+
+
+def test_chart_family_charges_reduced_coefficients_after_direction_cancellation():
+    from tools.risk_research import overlapping_chart_budgets
+
+    tiny = Fraction(1, 2**100_000)
+    first = (tiny, Fraction(3), Fraction(18), Fraction(4), Fraction(1))
+    second = (tiny, Fraction(1), Fraction(4), Fraction(18), Fraction(3))
+    scales = [Fraction(2), *(Fraction(128 - i, 64) for i in range(1, 34))]
+    rows = [tuple(scale * value for value in first) for scale in scales]
+    rows.append(tuple(2 * value for value in second))
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(7, 8), *[Fraction(1, 1024)] * 33, Fraction(3, 4)]
+    frontier = overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    assert frontier is not None and len(frontier) == 35
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 5, lower, upper, Fraction(7), 30
+    ) == (1, 4, 9, 9, 4)
+
+
+def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("The input units already fit the arithmetic budget.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_common_chart_family_scale", unexpected)
+    scales = [Fraction(i) for i in range(1, 128)] + [Fraction(1, 2**100_000)]
+    capacity = Fraction(1, 256)
+    charts = [(scale, Fraction(0), capacity) for scale in scales]
+    curve = overlapping_chart_budgets._chart_family_mass_curve(charts, True, True)
+    assert curve is not None
+    masses, moments, _ = curve
+    assert masses[-1] == Fraction(1, 2)
+    assert moments[-1] == capacity * sum(scales)
+
+
+def test_chart_family_mass_curve_checks_capacities_before_rescaling_costs(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("Rescaling costs cannot help the capacity grid.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_common_chart_family_scale", unexpected)
+    zero = Fraction(0)
+    charts = [(Fraction(4), zero, Fraction(1, 2**300)), (Fraction(1, 2**100_000), zero, zero)]
+    charts.extend([(Fraction(2), zero, Fraction(1, 3**190))] * 32)
+    assert overlapping_chart_budgets._chart_family_mass_curve(charts, True, True) is None
+
+
+def test_chart_family_mass_curve_bounds_numerator_growth_on_a_primitive_grid(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets._chart_family_curve_moments
+    calls = 0
+
+    def one_pass(*args):
+        nonlocal calls
+        calls += 1
+        assert calls == 1
+        return original(*args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_curve_moments", one_pass)
+    first, second = 3**190, 5**130
+    zero, capacity = Fraction(0), Fraction(1, 256)
+    charts = [(Fraction(1), zero, capacity)] * 130 + [
+        (Fraction(1, first), zero, capacity),
+        (Fraction(1, second), zero, capacity),
+        (Fraction(1, first * second * 2**4096), Fraction(1, 4096), zero),
+    ]
+    assert overlapping_chart_budgets._chart_family_optional_curve(charts, True, True, 1) is None
+    assert calls == 1
+
+
+def test_chart_family_curve_defers_the_fixed_baseline_when_optional_moments_fail():
+    from tools.risk_research import overlapping_chart_budgets
+
+    class FixedBaseline(Fraction):
+        def __add__(self, other):
+            raise AssertionError("The optional moments exceeded their arithmetic allowance.")
+
+    capacity = Fraction(1, 4)
+    changes = [(Fraction(1, 3**190), capacity), (Fraction(1, 5**130), capacity)]
+    assert overlapping_chart_budgets._chart_family_curve_moments(changes, FixedBaseline(1), (560, (1, 0))) is None
+
+
+def test_chart_family_moment_budget_measures_gains_after_capacity_cancellation():
+    from tools.risk_research import overlapping_chart_budgets
+
+    zero = Fraction(0)
+    charts = [(Fraction(2**100_000), zero, Fraction(1, 2**100_000))]
+    charts.extend(
+        (Fraction(1, denominator), zero, Fraction(1, 1024))
+        for denominator in (3**192, 5**132, 7**112)
+        for _ in range(11)
+    )
+    assert overlapping_chart_budgets._chart_family_mass_curve(charts, True, True) is None
+
+
+def test_chart_family_mass_curve_bounds_the_combined_fixed_and_optional_moments():
+    from tools.risk_research import overlapping_chart_budgets
+
+    zero, capacity = Fraction(0), Fraction(1, 5**130)
+    floor, fixed_scale = Fraction(1, 32), Fraction(1, 3**190)
+    charts = [(fixed_scale, floor, zero)] + [(Fraction(1), zero, capacity)] * 33
+    curve = overlapping_chart_budgets._chart_family_mass_curve
+    assert curve(charts, True, True) is None
+    exact = curve(charts, False, False)
+    assert exact is not None
+    assert exact[1][-1] == fixed_scale * floor + 33 * capacity
+
+
+def test_chart_family_mass_curve_accepts_a_two_factor_primitive_grid():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first = 2**300
+    second = first - 1
+    unit = Fraction(1, first * second)
+    scales = [i * first for i in range(1, 20)] + [i * second for i in range(1, 20)]
+    charts = [(Fraction(scale), Fraction(0), Fraction(1, 128)) for scale in scales]
+    curve = overlapping_chart_budgets._chart_family_mass_curve
+    raw = curve(charts, True, True)
+    assert raw is not None
+    scaled = [(scale * unit, floor, capacity) for scale, floor, capacity in charts]
+    assert curve(scaled, True, True) == (raw[0], [unit * value for value in raw[1]], [unit * scale for scale in raw[2]])
