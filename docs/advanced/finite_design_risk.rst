@@ -4032,10 +4032,12 @@ the assumptions of any one solver.
    Bisection on consecutive differences finds the least risk in the
    residue class. Taking the least across classes gives the optimum at
    total :math:`T`. This optimum is nonincreasing in :math:`T`
-   because increasing any count never raises a chart's risk. Starting
-   from the floors, double the extra-row range up to the cap until a
-   feasible total is bracketed. Bisection in the bracket gives the
-   minimum feasible total.
+   because increasing any count never raises a chart's risk. Check the
+   floors and the first available extra row directly. For higher totals,
+   the fixed uniform-weight problem gives a necessary budget because
+   uniform weights belong to the box. Start from that budget and double
+   the search range up to the cap until a feasible total is bracketed.
+   Bisection in the bracket gives the minimum feasible total.
 
 
 Interior interpolation and replication

@@ -435,7 +435,17 @@ def _minimum_symmetric_shared_chart_counts(
             for_residue(residue) for residue in range(min(size, total - minimum + 1))
         )
 
-    first = last = minimum
+    initial = min(maximum, minimum + 1)
+    if initial < maximum and optimum(initial)[0] > target:
+        uniform = dict(common)
+        uniform.update((i, cost / size) for group in private for i, cost in group)
+        costs = [uniform.get(i, Fraction(0)) for i in range(len(floors))]
+        total_floors = sum(floors)
+        necessary = _minimum_one_chart_profile(costs, floors, target, maximum - minimum)
+        if necessary is None:
+            return None
+        initial = max(initial, minimum + sum(necessary) - total_floors)
+    first = last = initial
     step = 1
     while optimum(last)[0] > target:
         if last == maximum:

@@ -833,3 +833,30 @@ def test_symmetric_chart_blocks_bracket_one_extra_row_below_a_loose_cap(monkeypa
         sum(cost / count for cost, count in zip(row, counts, strict=True)) <= target
         for row in rows
     )
+
+
+def test_uniform_chart_budget_rejects_a_large_infeasible_symmetric_cap(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets._first_true
+
+    def short_residue(left, right, condition):
+        assert right <= 1, "The uniform lower bound should exclude all large subtotals."
+        return original(left, right, condition)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_first_true", short_residue)
+    size, n = 32, 10**18
+    rows = tuple((size, *(int(i == j) for j in range(size))) for i in range(size))
+    floors = (1,) * (size + 1)
+    cap = 2 * size * n - 1
+    assert (
+        minimum_chart_box_profile_counts(
+            rows,
+            floors,
+            (0,) * size,
+            (Fraction(1, 2),) * size,
+            Fraction(2, n),
+            cap - sum(floors),
+        )
+        is None
+    )
