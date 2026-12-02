@@ -10,6 +10,7 @@ from math import ceil, isqrt, lcm
 
 from tools.risk_research.chart_floor_relaxation import floor_chart_weight_trials
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
+from tools.risk_research.robust_bounded_cover import _minimum_rounding_hit, maximal_infeasible_rounding_cut
 from tools.risk_research.robust_box_continuous import continuous_box_saddle_weights
 from tools.risk_research.robust_box_weights import (
     _allowance_limits,
@@ -1186,3 +1187,78 @@ def minimum_box_chart_counts(
         if increments is not None:
             return realize(increments)
     return None
+
+
+
+def minimum_box_rounding_increases(
+    baseline_scores: Sequence[Fraction | int],
+    gains: Sequence[Sequence[Fraction | int]],
+    lower: Sequence[Fraction | int],
+    upper: Sequence[Fraction | int],
+    target: Fraction | int,
+    allowance: int,
+    *,
+    work_limit: int = 65_536,
+) -> tuple[int, ...] | None:
+    """Find a least set of one-row increases within a chart probability box.
+
+    Each row of gains gives one chart's exact decreases from increasing
+    each block separately. Return None if no set meets the target under
+    the row allowance. Exhausting the work limit raises ArithmeticError.
+    """
+    if not baseline_scores or not (len(baseline_scores) == len(gains) == len(lower) == len(upper)):
+        raise ValueError("supply one baseline, gain row, and probability interval per chart")
+    if type(allowance) is not int or allowance < 0 or type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the row and work allowances must be nonnegative integers")
+    def charge(units: int) -> None:
+        nonlocal work_limit
+        work_limit -= units
+        if work_limit < 0:
+            raise ArithmeticError("the exact chart-box rounding search exceeds its work limit")
+
+    charge(len(gains))
+    size = len(gains[0])
+    charge(2 * len(gains) * size)
+    if any(len(row) != size for row in gains):
+        raise ValueError("every chart needs one gain per block")
+    scores = tuple(map(_rational, baseline_scores))
+    reductions = tuple(tuple(map(_rational, row)) for row in gains)
+    minimum, maximum = tuple(map(_rational, lower)), tuple(map(_rational, upper))
+    goal = _rational(target)
+    if goal < 0 or any(gain < 0 for row in reductions for gain in row):
+        raise ValueError("chart risks and gains must remain nonnegative")
+    if any(not 0 <= lo <= hi <= 1 for lo, hi in zip(minimum, maximum, strict=True)) or not sum(minimum) <= 1 <= sum(maximum):
+        raise ValueError("weight intervals must admit a probability vector")
+    capacity = [hi - lo for lo, hi in zip(minimum, maximum, strict=True)]
+    remaining = 1 - sum(minimum, Fraction(0))
+    full_scores = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
+    if any(score < 0 for score in full_scores):
+        raise ValueError("chart risks and gains must remain nonnegative")
+
+    @cache
+    def feasible(chosen: frozenset[int]) -> bool:
+        charge(len(scores) * (len(chosen) + len(scores).bit_length()))
+        current = [
+            score - sum(row[i] for i in chosen)
+            for score, row in zip(scores, reductions, strict=True)
+        ]
+        return _box_risk(current, minimum, capacity, remaining) <= goal
+
+    if feasible(frozenset()):
+        return ()
+    if not allowance:
+        return None
+    charge(len(scores) * len(scores).bit_length())
+    if _box_risk(full_scores, minimum, capacity, remaining) > goal:
+        return None
+    cuts: list[frozenset[int]] = []
+    while True:
+        candidate = _minimum_rounding_hit(cuts, min(size, allowance), charge)
+        if candidate is None:
+            return None
+        if feasible(candidate):
+            return tuple(sorted(candidate))
+        charge(size)
+        cut = frozenset(maximal_infeasible_rounding_cut(size, candidate, feasible, charge=charge))
+        cuts = [prior for prior in cuts if not cut <= prior]
+        cuts.append(cut)

@@ -237,7 +237,11 @@ def rounding_single_hit_set(
 
 
 def maximal_infeasible_rounding_cut(
-    size: int, failed: Iterable[int], feasible: Callable[[frozenset[int]], bool]
+    size: int,
+    failed: Iterable[int],
+    feasible: Callable[[frozenset[int]], bool],
+    *,
+    charge: Callable[[int], None] | None = None,
 ) -> tuple[int, ...]:
     """Extend a failed subset and return the complement as a valid hit."""
     if type(size) is not int or size < 1:
@@ -250,7 +254,47 @@ def maximal_infeasible_rounding_cut(
         raise ValueError("require a valid infeasible subset")
     for i in range(size):
         if i not in blocked:
+            if charge is not None:
+                charge(len(blocked) + 1)
             larger = blocked | {i}
             if not feasible(larger):
                 blocked = larger
     return tuple(i for i in range(size) if i not in blocked)
+
+
+
+def _minimum_rounding_hit(
+    cuts: Sequence[frozenset[int]], allowance: int, charge: Callable[[int], None]
+) -> frozenset[int] | None:
+    pending: list[tuple[int, Iterator[frozenset[int]]]] = [(0, iter((frozenset(),)))]
+    seen: set[frozenset[int]] = set()
+    ordered = sorted(cuts, key=len)
+    best = None
+    while pending:
+        depth, children = pending[-1]
+        chosen = next(children, None) if depth <= allowance else None
+        if chosen is None:
+            pending.pop()
+            continue
+        charge(1)
+        if chosen in seen:
+            continue
+        seen.add(chosen)
+        for cut in ordered:
+            charge(len(cut))
+            if chosen.isdisjoint(cut):
+                if depth < allowance:
+                    pending.append((depth + 1, _rounding_hit_children(chosen, cut, charge)))
+                break
+        else:
+            best = chosen
+            allowance = depth - 1
+    return best
+
+
+def _rounding_hit_children(
+    chosen: frozenset[int], cut: frozenset[int], charge: Callable[[int], None]
+) -> Iterator[frozenset[int]]:
+    for i in cut:
+        charge(len(chosen) + 1)
+        yield chosen | {i}

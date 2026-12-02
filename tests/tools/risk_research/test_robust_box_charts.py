@@ -1161,3 +1161,52 @@ def test_chart_threshold_probe_respects_the_joint_row_budget_floor():
         Fraction(1), Fraction(1, 1950), width,
     )
     assert result == 462
+
+
+
+def test_box_cell_rounding_certifies_minimal_increases_under_a_probability_box():
+    from tools.risk_research.robust_box_charts import minimum_box_rounding_increases
+
+    third = Fraction(1, 3)
+    args = ([2, 2], [[1, 0], [0, 1]], [third] * 2, [2 * third] * 2, 4 * third)
+    assert minimum_box_rounding_increases(*args, 2) == (0, 1)
+    assert minimum_box_rounding_increases(*args, 1) is None
+    with pytest.raises(ArithmeticError, match="rounding search exceeds its work limit"):
+        minimum_box_rounding_increases(*args, 2, work_limit=0)
+
+
+def test_box_cell_rounding_checks_full_risk_without_materializing_all_choices(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    class EmptyRoundingSet(frozenset[int]):
+        def __new__(cls, *values: object) -> "EmptyRoundingSet":
+            assert not values
+            return super().__new__(cls)
+
+    monkeypatch.setattr(robust_box_charts, "frozenset", EmptyRoundingSet, raising=False)
+    with pytest.raises(ArithmeticError, match="work limit"):
+        robust_box_charts.minimum_box_rounding_increases(
+            (3,), ((1, 1, 1),), (0,), (1,), 2, 1, work_limit=1
+        )
+    assert robust_box_charts.minimum_box_rounding_increases(
+        (4,), ((1, 1, 1),), (0,), (1,), 0, 1, work_limit=9
+    ) is None
+
+
+def test_box_cell_rounding_charges_for_normalization_before_reading_gains():
+    from collections.abc import Iterator
+
+    from tools.risk_research.robust_box_charts import minimum_box_rounding_increases
+
+    class UnvisitedGains(list[int]):
+        def __iter__(self) -> Iterator[int]:
+            raise AssertionError("The gain row was normalized after the work limit was exhausted.")
+
+    class UnvisitedCharts(list[list[int]]):
+        def __iter__(self) -> Iterator[list[int]]:
+            raise AssertionError("The chart rows were scanned after the work limit was exhausted.")
+
+    with pytest.raises(ArithmeticError, match="work limit"):
+        minimum_box_rounding_increases((3,), UnvisitedCharts([[1, 1, 1]]), (0,), (1,), 2, 1, work_limit=0)
+    with pytest.raises(ArithmeticError, match="work limit"):
+        minimum_box_rounding_increases((3,), (UnvisitedGains([1, 1, 1]),), (0,), (1,), 2, 1, work_limit=1)
