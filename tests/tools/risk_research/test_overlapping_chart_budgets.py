@@ -2069,10 +2069,10 @@ def test_chart_family_frontier_keeps_mass_and_scale_denominators_separate():
     rows = [
         tuple(Fraction(factor * cost) for cost in direction)
         for direction in ((3, 18, 4, 1), (1, 4, 18, 3))
-        for factor in (25, 22)
+        for factor in (25, 22 - Fraction(1, 13**130))
     ]
     lower = [Fraction(0)] * 4
-    cap = Fraction(7, 10) - Fraction(1, 10 * 2**2043)
+    cap = Fraction(7, 10) - Fraction(1, 11**130)
     upper = [cap, Fraction(1, 2)] * 2
     frontier = overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
     reversed_frontier = overlapping_chart_budgets._two_chart_family_frontier(rows[::-1], lower, upper[::-1])
@@ -2084,7 +2084,7 @@ def test_chart_family_frontier_keeps_mass_and_scale_denominators_separate():
     assert counts == (23, 53, 53, 23)
 
 
-def test_chart_family_frontier_reference_uses_row_pivots():
+def test_chart_family_frontier_accepts_small_direction_coordinates():
     from tools.risk_research import overlapping_chart_budgets
 
     small = Fraction(1, 2**130)
@@ -2134,5 +2134,27 @@ def test_chart_family_frontier_preserves_a_wide_input_denominator():
     n = 10**12
     counts = overlapping_chart_budgets.minimum_chart_box_profile_counts(
         rows, [1] * 4, lower, upper, Fraction(17_950, 1219 * n), 160 * n
+    )
+    assert counts == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
+
+
+def test_chart_family_frontier_preserves_incommensurate_large_integer_scales():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first = 2**300
+    second = first - 1
+    common = first * second
+    scales = (25 * common + first, 25 * common + second, 22 * common)
+    rows = [
+        tuple(Fraction(scale * cost) for cost in direction)
+        for direction in ((3, 18, 4, 1), (1, 4, 18, 3))
+        for scale in scales
+    ]
+    lower = [Fraction(0)] * 6
+    upper = [Fraction(7, 10), Fraction(1, 5), Fraction(1, 2)] * 2
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is not None
+    n = 10**12
+    counts = overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(718 * scales[0], 1219 * n), 160 * n
     )
     assert counts == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
