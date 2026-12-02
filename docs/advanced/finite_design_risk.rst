@@ -4951,6 +4951,32 @@ subtotals to optimal face counts using local marginal allocation.
 Faces with zero columns keep their fitting floors.
 
 
+.. prf:corollary:: A one-row cover certificate for proportional chart blocks
+   :label: cor-finite-design-proportional-block-cover
+
+   Use the proportional block model of
+   :prf:ref:`prop-finite-design-bipartite-chart-block-cut`.
+   After imposing the unary charts' raised floors, keep the pair
+   charts whose target fails at those floors. Suppose adding one row
+   to either incident block alone makes each of these charts feasible.
+   The least additional budget equals the minimum vertex-cover size
+   in the graph of the remaining pair charts. The claim holds on
+   arbitrary pair-support graphs. For bipartite graphs, maximum
+   matching gives the cover size and an optimal allocation.
+
+.. prf:proof::
+
+   Any feasible design raises at least one block subtotal for each
+   remaining pair chart. The set of raised blocks is therefore a
+   vertex cover, and each raised block costs at least one row.
+   Conversely, add one row to every block in a minimum cover
+   and realize the local risk minima. Every remaining pair chart
+   has an endpoint with the required increase. Monotonicity keeps
+   all other charts feasible. The budget meets the finite cap
+   exactly when the raised floors plus the cover size fit after
+   deducting unused fitting floors.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

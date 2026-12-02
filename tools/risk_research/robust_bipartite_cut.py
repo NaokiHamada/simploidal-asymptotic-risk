@@ -2,14 +2,14 @@
 
 from bisect import bisect_left
 from collections import deque
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from fractions import Fraction
 from functools import lru_cache
 from itertools import accumulate
 from math import ceil
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
-from tools.risk_research.robust_bipartite_evaluation import _left_vertices
+from tools.risk_research.robust_bipartite_evaluation import _left_vertices, minimum_bipartite_evaluation_counts
 from tools.risk_research.unrestricted_chart_families import _RiskBlock
 
 
@@ -268,6 +268,26 @@ def minimum_bipartite_chart_block_subtotals(
     return _minimum_block_cut_totals(blocks, links, minima_totals, caps, left, target, total_cap)
 
 
+def _one_row_chart_block_cover(
+    links: Sequence[Sequence[_Link]],
+    floors: Sequence[int],
+    left: set[int],
+    score: Callable[[int, int], Fraction],
+    target: Fraction,
+) -> tuple[int, ...] | None:
+    edges = []
+    for i in left:
+        for j, a, b in links[i]:
+            first, second = a * score(i, floors[i]), b * score(j, floors[j])
+            if first + second <= target:
+                continue
+            if a * score(i, floors[i] + 1) + second > target or first + b * score(j, floors[j] + 1) > target:
+                return None
+            edges.append((i, j))
+    increments = minimum_bipartite_evaluation_counts(len(floors), edges)
+    return tuple(floor + count - 1 for floor, count in zip(floors, increments, strict=True))
+
+
 def _minimum_block_cut_totals(
     blocks: Sequence[_RiskBlock],
     links: Sequence[Sequence[_Link]],
@@ -286,6 +306,15 @@ def _minimum_block_cut_totals(
         if residual <= 0:
             return caps[j] + 1
         return max(floors[j], blocks[j].budget(residual, caps[j]))
+
+    if total_cap == sum(floors):
+        if any(a * score(i, floors[i]) + b * score(j, floors[j]) > target for i in left for j, a, b in links[i]):
+            return None
+        return tuple(floors)
+
+    cover = _one_row_chart_block_cover(links, floors, left, score, target)
+    if cover is not None:
+        return cover if sum(cover) <= total_cap else None
 
     cap_scores = {i: score(i, caps[i]) for i, row in enumerate(links) if row}
     if any(
