@@ -1189,5 +1189,18 @@ def test_box_cell_rounding_checks_full_risk_without_materializing_all_choices(mo
             (3,), ((1, 1, 1),), (0,), (1,), 2, 1, work_limit=1
         )
     assert robust_box_charts.minimum_box_rounding_increases(
-        (4,), ((1, 1, 1),), (0,), (1,), 0, 1, work_limit=5
+        (4,), ((1, 1, 1),), (0,), (1,), 0, 1, work_limit=9
     ) is None
+
+
+def test_box_cell_rounding_charges_for_normalization_before_reading_gains():
+    from collections.abc import Iterator
+
+    from tools.risk_research.robust_box_charts import minimum_box_rounding_increases
+
+    class UnvisitedGains(list[int]):
+        def __iter__(self) -> Iterator[int]:
+            raise AssertionError("The gain row was normalized after the work limit was exhausted.")
+
+    with pytest.raises(ArithmeticError, match="work limit"):
+        minimum_box_rounding_increases((3,), (UnvisitedGains([1, 1, 1]),), (0,), (1,), 2, 1, work_limit=0)

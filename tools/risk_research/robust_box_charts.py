@@ -1213,6 +1213,13 @@ def minimum_box_rounding_increases(
     size = len(gains[0])
     if any(len(row) != size for row in gains):
         raise ValueError("every chart needs one gain per block")
+    def charge(units: int) -> None:
+        nonlocal work_limit
+        work_limit -= units
+        if work_limit < 0:
+            raise ArithmeticError("the exact chart-box rounding search exceeds its work limit")
+
+    charge(len(gains) * (2 * size + 1))
     scores = tuple(map(_rational, baseline_scores))
     reductions = tuple(tuple(map(_rational, row)) for row in gains)
     minimum, maximum = tuple(map(_rational, lower)), tuple(map(_rational, upper))
@@ -1223,14 +1230,6 @@ def minimum_box_rounding_increases(
         raise ValueError("weight intervals must admit a probability vector")
     capacity = [hi - lo for lo, hi in zip(minimum, maximum, strict=True)]
     remaining = 1 - sum(minimum, Fraction(0))
-
-    def charge(units: int) -> None:
-        nonlocal work_limit
-        work_limit -= units
-        if work_limit < 0:
-            raise ArithmeticError("the exact chart-box rounding search exceeds its work limit")
-
-    charge(len(scores) * size)
     full_scores = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
     if any(score < 0 for score in full_scores):
         raise ValueError("chart risks and gains must remain nonnegative")
