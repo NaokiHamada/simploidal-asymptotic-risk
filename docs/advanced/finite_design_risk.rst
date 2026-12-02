@@ -5915,6 +5915,71 @@ and applying the same solver gives twice a half-integral
 optimum of the real cover.
 
 
+.. prf:corollary:: Exact row-demand covers on internally disjoint paths
+   :label: cor-finite-design-chart-demand-theta-cover
+
+   Consider internally disjoint paths between two common
+   endpoints, with unit row prices and nonnegative integer
+   edge demands. Suppose the paths are given in order.
+   For each path with an interior vertex, its least
+   interior cost conditional on endpoint counts
+   :math:`t,u` is the maximum of up to four terms,
+
+   .. math::
+
+      A_{00},\quad A_{10}-t,\quad A_{01}-u,\quad
+      A_{11}-t-u.
+
+   A one-edge path imposes its demand directly on
+   :math:`t+u`. If there are :math:`p` paths and
+   :math:`E` total edges, an exact integer cover can be
+   found with :math:`O(E+p\log(2+D))` arithmetic
+   operations, where :math:`D` is the largest incident
+   demand at the left endpoint.
+
+.. prf:proof::
+
+   Each interior path has lower bounds from the two
+   endpoint counts. Replace these by terminal leaf edges
+   as in
+   :prf:ref:`cor-finite-design-chart-demand-cycle-attachment`.
+   A matching on the resulting path can use neither
+   terminal edge, only the left, only the right, or both.
+   When there is one interior vertex, the last case is
+   unavailable. In each case maximize the contribution
+   of the remaining path segment. The terminal weights
+   account for its dependence on :math:`t,u`. This yields
+   the stated maximum in linear preparation work.
+
+   At a fixed :math:`t`, each interior cost is a constant
+   plus a hinge in :math:`u` with threshold given by the
+   difference between the best intercepts with and
+   without the right edge. The one-edge paths give lower
+   bounds on :math:`u`. Including the unit cost of
+   :math:`u`, an optimum is the maximum of zero, the
+   lower bounds, and the hinge thresholds. Raising
+   :math:`u` to this maximum cannot increase the cost
+   from any smaller feasible count, and all hinges
+   vanish at the maximum. For integer :math:`t`,
+   the resulting :math:`u` is integer.
+
+   The minimized cost over real :math:`u` and path
+   interiors is convex in :math:`t` by interpolating
+   feasible vectors. At integer :math:`t`,
+   the maximizing thresholds are integral and the
+   remaining path optima have integer witnesses.
+   The integer objective in :math:`t` is therefore
+   discretely convex. Counts larger than :math:`D` at
+   the left endpoint can be reduced to :math:`D`.
+   Binary search of adjacent costs proves the bound,
+   and the paths reconstruct the interior counts.
+
+``tools.risk_research.robust_bipartite_evaluation.minimum_theta_row_cover``
+returns both common endpoint counts and exact interior
+counts. The same search with doubled demands gives
+twice a half-integral optimum of the real cover.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of

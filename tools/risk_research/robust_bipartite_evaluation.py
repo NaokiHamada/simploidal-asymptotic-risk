@@ -528,3 +528,76 @@ def minimum_cactus_cover_from_blocks(
             for i, value in zip(order[1:], above[1:], strict=True):
                 counts[i] += value
     return tuple(counts)
+
+
+def minimum_theta_row_cover(
+    paths: Sequence[Sequence[int]], *, work_limit: int = 65_536
+) -> tuple[int, int, tuple[tuple[int, ...], ...]]:
+    """Find an exact integer cover for paths with two common endpoints.
+
+    Each input is the sequence of edge demands from the left endpoint to
+    the right endpoint. The interiors of the paths must be disjoint.
+    Return both endpoint counts and the interior counts of each path.
+    """
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if not paths:
+        raise ValueError("supply at least one path")
+    if len(paths) > work_limit:
+        raise ArithmeticError("the exact shared-path cover exceeds its work limit")
+    edges = sum(map(len, paths))
+    if len(paths) + 16 * edges > work_limit:
+        raise ArithmeticError("the exact shared-path cover exceeds its work limit")
+    weights = tuple(tuple(path) for path in paths)
+    if any(not path for path in weights):
+        raise ValueError("each path needs at least one edge")
+    if any(type(demand) is not int or demand < 0 for path in weights for demand in path):
+        raise ValueError("edge demands must be nonnegative integers")
+
+    lower, upper = 0, max(path[0] for path in weights)
+    if len(paths) + 16 * edges + 6 * len(paths) * (1 + 2 * upper.bit_length()) > work_limit:
+        raise ArithmeticError("the exact shared-path cover exceeds its work limit")
+    direct = max((path[0] for path in weights if len(path) == 1), default=0)
+    profiles = tuple(_theta_path_terms(path) for path in weights if len(path) > 1)
+
+    def minimum(left: int) -> tuple[int, int]:
+        right = max(0, direct - left)
+        total = left
+        for constant, a, b, both in profiles:
+            without_right = max(constant, a - left)
+            with_right = b if both is None else max(b, both - left)
+            total += without_right
+            right = max(right, with_right - without_right)
+        return total + right, right
+
+    while lower < upper:
+        middle = (lower + upper) // 2
+        if minimum(middle)[0] <= minimum(middle + 1)[0]:
+            upper = middle
+        else:
+            lower = middle + 1
+    left = lower
+    _, right = minimum(left)
+    interiors = tuple(_theta_path_interior(path, left, right) for path in weights)
+    return left, right, interiors
+
+
+def _theta_path_terms(weights: tuple[int, ...]) -> tuple[int, int, int, int | None]:
+    if len(weights) == 2:
+        return 0, weights[0], weights[1], None
+    return (
+        _maximum_path_matching(weights[1:-1])[0],
+        weights[0] + _maximum_path_matching(weights[2:-1])[0],
+        weights[-1] + _maximum_path_matching(weights[1:-2])[0],
+        weights[0] + weights[-1] + _maximum_path_matching(weights[2:-2])[0],
+    )
+
+
+def _theta_path_interior(weights: tuple[int, ...], left: int, right: int) -> tuple[int, ...]:
+    if len(weights) == 1:
+        return ()
+    first, last = max(0, weights[0] - left), max(0, weights[-1] - right)
+    if len(weights) == 2:
+        return (max(first, last),)
+    adjusted = (first, *weights[1:-1], last)
+    return tuple(_cycle_path_cover(adjusted, 0)[1:])
