@@ -424,3 +424,22 @@ def test_duplicate_unrestricted_chart_profiles_keep_the_two_endpoint_solver():
     args = ((first, second, first), (1, 1, 1), (0, 0, 0), (1, 1, 1), target)
     assert minimum_shared_chart_box_counts(*args, 3 * n - 2, shared=0) == (n, n, n + 1)
     assert minimum_shared_chart_box_counts(*args, 3 * n - 3, shared=0) is None
+
+
+def test_endpoint_tangent_lattice_rejects_a_large_cap_before_slice_search(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected_slice(*args):
+        raise AssertionError("The tangent lattice excludes the entire budget.")
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "_mixture_slice_counts", unexpected_slice
+    )
+    n = 10**30
+    deviations = (-5, 1, 4)
+    rows = tuple(
+        tuple(1 + Fraction(sign * a, 6) for a in deviations) for sign in (-1, 1)
+    )
+    target = Fraction(3, n) - Fraction(11, 12 * n * n)
+    args = (rows, (1, 1, 1), (0, 0), (1, 1), target)
+    assert minimum_shared_chart_box_counts(*args, 3 * n - 2, shared=0) is None

@@ -180,9 +180,13 @@ def _minimum_endpoint_counts(
                 )
                 return None if neighbor is None else tuple(neighbor)
 
+            tangent_reference = minimum_marginal_allocation(
+                fixed, floors, max(sum(floors), budget - 1)
+            )
             return _minimum_counts_near_mixture_bound(
                 fixed,
                 (before, after),
+                tangent_reference,
                 floors,
                 witness,
                 target,
