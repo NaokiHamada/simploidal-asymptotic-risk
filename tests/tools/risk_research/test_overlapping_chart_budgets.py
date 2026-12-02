@@ -2502,3 +2502,18 @@ def test_chart_family_mass_curve_bounds_the_combined_fixed_and_optional_moments(
     exact = curve(charts, False, False)
     assert exact is not None
     assert exact[1][-1] == fixed_scale * floor + 33 * capacity
+
+
+def test_chart_family_mass_curve_accepts_a_two_factor_primitive_grid():
+    from tools.risk_research import overlapping_chart_budgets
+
+    first = 2**300
+    second = first - 1
+    unit = Fraction(1, first * second)
+    scales = [i * first for i in range(1, 20)] + [i * second for i in range(1, 20)]
+    charts = [(Fraction(scale), Fraction(0), Fraction(1, 128)) for scale in scales]
+    curve = overlapping_chart_budgets._chart_family_mass_curve
+    raw = curve(charts, True, True)
+    assert raw is not None
+    scaled = [(scale * unit, floor, capacity) for scale, floor, capacity in charts]
+    assert curve(scaled, True, True) == (raw[0], [unit * value for value in raw[1]], [unit * scale for scale in raw[2]])

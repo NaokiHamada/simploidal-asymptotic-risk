@@ -4088,6 +4088,16 @@ the assumptions of any one solver.
    preserve arithmetic cancellations in either chart order.
    A common positive scale can be factored out of a family's
    coefficients and restored to its risk curve at the end.
+   For reduced scales :math:`n_j/d_j`, let :math:`G'` be
+   the least common multiple of their denominators and
+   :math:`g` the greatest common divisor of the integers
+   :math:`n_jG'/d_j`. Every prime factor of :math:`G'`
+   reaches its full exponent in some :math:`d_j`, so that
+   integer is coprime to the prime. Thus :math:`g/G'` is
+   reduced. Each primitive coefficient is the product
+   :math:`(n_j/g)(G'/d_j)`. The bit lengths of the two
+   integer quotients bound the size of this product before
+   the solver builds the normalized coefficients.
 
    Suppose the zero-risk capacities already have a grid
    with denominator :math:`G`. For positive-family capacity
