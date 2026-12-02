@@ -580,7 +580,7 @@ def test_wide_chart_windows_start_threshold_search_without_eager_tables(monkeypa
         robust_box_charts, "_minimum_chart_threshold_by_prefixes", inspect_threshold
     )
     monkeypatch.setattr(
-        robust_box_charts, "relaxed_floor_chart_weights", lambda *args: None
+        robust_box_charts, "floor_chart_weight_trials", lambda *args: iter(())
     )
     n = 10**10
     with pytest.raises(ThresholdSearchStarted):
@@ -863,3 +863,45 @@ def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch)
     )
     assert counts is not None
     assert sum(map(sum, counts)) == 1557038583260387553601158393906336427
+
+
+def test_chart_tilt_limits_exclude_the_recipient_from_the_donor_minimum():
+    from tools.risk_research import robust_box_charts as chart_budgets
+
+    weights = [Fraction(1, 2), Fraction(1, 4), Fraction(1, 4)]
+    lower = [Fraction(1, 2), Fraction(1, 8), Fraction(0)]
+    upper = [Fraction(1)] * 3
+    assert chart_budgets._chart_tilt_masses(weights, lower, upper) == [
+        Fraction(1, 2),
+        0,
+        0,
+    ]
+
+    size = 2000
+    fixed = [Fraction(1, 2 * size)] * size
+    weights = [*fixed, Fraction(1, 6), Fraction(1, 6), Fraction(1, 6)]
+    lower = [*fixed, Fraction(0), Fraction(0), Fraction(0)]
+    upper = [*fixed, Fraction(1, 2), Fraction(1, 2), Fraction(1, 2)]
+    assert chart_budgets._chart_tilt_masses(weights, lower, upper) == [0] * len(weights)
+
+
+def test_continuous_chart_trial_resumes_at_the_saved_budget_bracket(monkeypatch):
+    from math import sqrt
+
+    from tools.risk_research import chart_floor_relaxation
+
+    original = chart_floor_relaxation._continuous_chart_scores
+    visited = []
+
+    def record(groups, weights, total, zero, root):
+        visited.append(total)
+        return original(groups, weights, total, zero, root)
+
+    monkeypatch.setattr(chart_floor_relaxation, "_continuous_chart_scores", record)
+    trials = chart_floor_relaxation._numeric_floor_chart_weights(
+        [[1.0]], [[0.25]], [1.0], [1.0], [1.0], 2.0, 0.25, 0.0, 1.0, 1e-14, 4, sqrt, 2
+    )
+    assert next(trials) == [1.0]
+    assert visited == [0.625, 0.4375]
+    assert next(trials) == [1.0]
+    assert visited == [0.625, 0.4375, 0.53125, 0.484375]

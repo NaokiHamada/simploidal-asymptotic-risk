@@ -2968,7 +2968,8 @@ is chosen in each component.
    interval can be found in one sorted pass and intersected with
    the chart threshold streams before requesting their scores.
    If the first continuous trial leaves a wide budget interval,
-   continue refining the trial weights before streaming thresholds.
+   continue refining the trial weights from the saved bisection
+   interval before streaming thresholds.
    Each candidate still needs an exact integer budget check and
    an exact worst-case risk check.
    Keep the largest minimizer of the optimistic hinge as the lower
