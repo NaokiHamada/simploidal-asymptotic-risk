@@ -2042,7 +2042,7 @@ def test_chart_family_frontier_skips_large_prefix_denominators(monkeypatch):
     assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is None
     scales = [one, one + Fraction(1, 11**130), one + Fraction(1, 13**130)]
     assert overlapping_chart_budgets._two_chart_family_frontier(
-        [(one, zero), (scales[1], zero), (zero, scales[2])] + [(one, zero)] * 32, lower, [one] * 35
+        [(zero, one), (scales[1], zero), (scales[2], zero)] + [(one, zero)] * 32, lower, [one] * 35
     ) is None
 
 
@@ -2201,3 +2201,21 @@ def test_chart_family_frontier_bounds_growth_in_the_reduced_fixed_moment():
     lower = [*fixed, Fraction(0)]
     upper = [*fixed, one]
     assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is None
+
+
+def test_chart_family_frontier_measures_prefix_growth_within_each_family():
+    from tools.risk_research import overlapping_chart_budgets
+
+    rows = [
+        tuple(scale * cost for cost in direction)
+        for direction, denominator in (((3, 18, 4, 1), 2**300), ((1, 4, 18, 3), 3**190))
+        for scale in (Fraction(25), *(22 - Fraction(i, denominator) for i in range(1, 18)))
+    ]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(7, 10), *[Fraction(3, 170)] * 17] * 2
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is not None
+    n = 10**12
+    counts = overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(17_950, 1219 * n), 160 * n
+    )
+    assert counts == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
