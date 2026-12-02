@@ -5542,9 +5542,11 @@ The exact augmenting assignment search in
 computes both parts of this certificate within its work allowance.
 Raise its ``work_limit`` argument when the default allowance is
 insufficient. Scanning the supplied demands and returning all block
-counts add linear work. The assignment uses a cubic number of
-arithmetic operations in the number of vertices incident to a
-positive demand, independent of the demand magnitudes.
+counts add linear work. The graph of positive demands can be
+split into connected components because neither the constraints
+nor the objective couple different components. The assignment
+uses a cubic number of arithmetic operations in each component
+size, independent of the demand magnitudes.
 The bit lengths of the arithmetic still depend on those
 magnitudes. The integer optimum uses the same tight-edge
 rounding as :prf:ref:`prop-finite-design-mixed-cover-rounding`.

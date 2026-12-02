@@ -5,6 +5,8 @@ from fractions import Fraction
 from math import ceil, floor
 
 from tools.risk_research.robust_bipartite_evaluation import (
+    _adjacency,
+    _edge_components,
     _NonBipartiteSupport,
     minimum_bipartite_evaluation_counts,
     verify_half_integral_cover_budget,
@@ -23,34 +25,6 @@ def _maximal_matching_vertices(edges: Sequence[_Edge]) -> set[int]:
         if u not in covered and v not in covered:
             covered.update((u, v))
     return covered
-
-
-def _adjacency(edges: Sequence[_Edge]) -> dict[int, set[int]]:
-    neighbors: dict[int, set[int]] = {}
-    for u, v in edges:
-        neighbors.setdefault(u, set()).add(v)
-        neighbors.setdefault(v, set()).add(u)
-    return neighbors
-
-
-def _edge_components(edges: Sequence[_Edge]) -> Iterator[tuple[_Edge, ...]]:
-    neighbors = _adjacency(edges)
-    unseen = set(neighbors)
-    for seed in neighbors:
-        if seed not in unseen:
-            continue
-        unseen.remove(seed)
-        pending = [seed]
-        connected = []
-        while pending:
-            v = pending.pop()
-            for other in neighbors[v]:
-                if v < other:
-                    connected.append((v, other))
-                if other in unseen:
-                    unseen.remove(other)
-                    pending.append(other)
-        yield tuple(sorted(connected))
 
 
 def _bounded_cover(edges: tuple[_Edge, ...], budget: int) -> set[int] | None:

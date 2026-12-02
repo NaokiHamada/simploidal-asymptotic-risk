@@ -86,3 +86,16 @@ def test_half_integral_cover_assignment_skips_isolated_blocks():
     assert sum(counts) == 34
     assert all(count == 0 for i, count in enumerate(counts) if i not in (37, 182))
     assert set(matching) == {(37, 182), (182, 37)}
+
+
+def test_half_integral_cover_assignment_uses_separate_connected_components():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_half_integral_row_cover, verify_half_integral_cover_budget
+
+    demands = {
+        edge: demand
+        for i in range(0, 360, 3)
+        for edge, demand in (((i, i + 1), 17), ((i, i + 2), 21), ((i + 1, i + 2), 19))
+    }
+    counts, matching = minimum_half_integral_row_cover(360, demands)
+    assert counts == (19, 15, 23) * 120
+    assert verify_half_integral_cover_budget(counts, demands, matching)

@@ -157,6 +157,34 @@ def verify_half_integral_cover_budget(
         weight += demands[edge]
     return weight == sum(increments_twice)
 
+def _adjacency(edges: Sequence[tuple[int, int]]) -> dict[int, set[int]]:
+    neighbors: dict[int, set[int]] = {}
+    for u, v in edges:
+        neighbors.setdefault(u, set()).add(v)
+        neighbors.setdefault(v, set()).add(u)
+    return neighbors
+
+
+def _edge_components(edges: Sequence[tuple[int, int]]) -> Iterator[tuple[tuple[int, int], ...]]:
+    neighbors = _adjacency(edges)
+    unseen = set(neighbors)
+    for seed in neighbors:
+        if seed not in unseen:
+            continue
+        unseen.remove(seed)
+        pending = [seed]
+        connected = []
+        while pending:
+            v = pending.pop()
+            for other in neighbors[v]:
+                if v < other:
+                    connected.append((v, other))
+                if other in unseen:
+                    unseen.remove(other)
+                    pending.append(other)
+        yield tuple(sorted(connected))
+
+
 def minimum_half_integral_row_cover(
     size: int, demands: Mapping[tuple[int, int], int], *, work_limit: int = 65_536
 ) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...]]:
@@ -172,40 +200,53 @@ def minimum_half_integral_row_cover(
         raise ValueError("the work allowance must be a nonnegative integer")
     if size + 2 * len(demands) > work_limit:
         raise ArithmeticError("the exact doubled assignment exceeds its work limit")
-    active_set: set[int] = set()
-    largest = 0
+    positive: list[tuple[int, int]] = []
     for (u, v), demand in demands.items():
         if type(u) is not int or type(v) is not int or not 0 <= u < v < size:
             raise ValueError("demands must join ascending distinct vertex indices")
         if type(demand) is not int or demand < 0:
             raise ValueError("edge demands must be nonnegative integers")
         if demand:
-            active_set.update((u, v))
-            largest = max(largest, demand)
-    if not active_set:
+            positive.append((u, v))
+    if not positive:
         return (0,) * size, ()
 
-    active = sorted(active_set)
+    increments_twice = [0] * size
+    matching: list[tuple[int, int]] = []
+    work = size + 2 * len(demands)
+    for component in _edge_components(positive):
+        active = sorted({vertex for edge in component for vertex in edge})
+        width = len(active)
+        work += width * (width + 1)**2
+        if work > work_limit:
+            raise ArithmeticError("the exact doubled assignment exceeds its work limit")
+        largest = max(demands[edge] for edge in component)
+        labels, edges = _doubled_assignment_certificate(active, demands, largest)
+        for vertex, value in zip(active, labels, strict=True):
+            increments_twice[vertex] = value
+        matching.extend(edges)
+    result, certificate = tuple(increments_twice), tuple(matching)
+    assert verify_half_integral_cover_budget(result, demands, certificate)
+    return result, certificate
+
+
+def _doubled_assignment_certificate(
+    active: Sequence[int], demands: Mapping[tuple[int, int], int], largest: int
+) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...]]:
     width = len(active)
-    if size + 2 * len(demands) + width * (width + 1)**2 > work_limit:
-        raise ArithmeticError("the exact doubled assignment exceeds its work limit")
 
     def weight(row: int, column: int) -> int:
         i, j = active[row - 1], active[column - 1]
         return demands.get((min(i, j), max(i, j)), 0)
 
     left, right, mate = _minimum_doubled_assignment(width, lambda row, column: largest - weight(row, column))
-    increments_twice = [0] * size
-    for i, vertex in enumerate(active, start=1):
-        increments_twice[vertex] = largest - left[i] - right[i]
+    increments_twice = tuple(largest - left[i] - right[i] for i in range(1, width + 1))
     matching = tuple(
         (active[row - 1], active[column - 1])
         for column, row in enumerate(mate[1:], start=1)
         if weight(row, column)
     )
-    result = tuple(increments_twice)
-    assert verify_half_integral_cover_budget(result, demands, matching)
-    return result, matching
+    return increments_twice, matching
 
 
 def _minimum_doubled_assignment(
