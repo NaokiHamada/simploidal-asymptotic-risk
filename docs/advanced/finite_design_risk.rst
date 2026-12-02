@@ -4078,6 +4078,19 @@ the assumptions of any one solver.
    the resulting coefficient vectors can be used as the finite
    robust constraints directly.
 
+   Any convex combination of these coefficient vectors also gives
+   a necessary risk inequality. In particular, the mean of the
+   distinct vectors attaining the largest risk at the fitting floors
+   yields a lower bound on the minimum feasible row count. If a
+   minimum allocation for that mean satisfies every frontier
+   inequality, it is optimal for the box. The exact mean can be
+   accumulated by summing separately over breakpoints of
+   :math:`A_1(x)`, breakpoints of :math:`A_2(U-x)`, and the two
+   endpoints. Assign each distinct vector to a single group before
+   summing. Adding the three subtotals and dividing by the total
+   number of vectors gives the same equal weights even when the
+   groups lie on independent rational grids.
+
    The reference solver first reserves the sum of all lower
    bounds and parameterizes each curve by its added mass.
    This shifts the two axes by the fixed positive-family masses,
