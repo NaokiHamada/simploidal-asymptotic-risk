@@ -574,6 +574,11 @@ def _minimum_separated_chart_counts(
 ) -> tuple[int, ...] | None:
     counts = tuple(floors)
     profiles: list[tuple[Fraction, ...]] = []
+    probe_dominance = (
+        len(rows) > 2
+        and len(rows) * len(floors) <= 65_536
+        and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
+    )
     while True:
         risks = [
             sum(
@@ -600,6 +605,18 @@ def _minimum_separated_chart_counts(
             )
             for column in zip(*rows, strict=True)
         )
+        if probe_dominance:
+            probe_dominance = False
+            support = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
+            tightened = _dominance_restricted_chart_upper(support, lower, upper)
+            if sum(tightened, Fraction(0)) == 1:
+                # The first separating profile is the fixed worst case.
+                return _minimum_separated_profile_counts((violated,), floors, target, allowance)
+            if any(not cap for cap in tightened):
+                active = [i for i, cap in enumerate(tightened) if cap]
+                rows = [rows[i] for i in active]
+                lower = [lower[i] for i in active]
+                upper = [tightened[i] for i in active]
         profiles = [
             row
             for row in profiles
@@ -610,6 +627,45 @@ def _minimum_separated_chart_counts(
         if result is None:
             return None
         counts = result
+
+
+def _dominance_restricted_chart_upper(
+    profiles: Sequence[Sequence[tuple[int, Fraction]]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    *,
+    work_limit: int = 65_536,
+) -> tuple[Fraction, ...]:
+    """Restrict optional chart mass using coefficientwise larger profiles."""
+    capacities = [hi - lo for lo, hi in zip(lower, upper, strict=True)]
+    remaining = 1 - sum(lower, Fraction(0))
+    if not remaining:
+        return tuple(upper)
+    members: dict[int, list[int]] = defaultdict(list)
+    rows = [dict(profile) for profile in profiles]
+    priority = [(sum(row.values(), Fraction(0)), -i) for i, row in enumerate(rows)]
+    active = [i for i, capacity in enumerate(capacities) if capacity]
+    for i in active:
+        for face in rows[i]:
+            members[face].append(i)
+
+    trimmed = list(upper)
+    for i in active:
+        row = rows[i]
+        # A dominating row must contain every face in this row.
+        candidates = min((members[face] for face in row), key=len) if row else active
+        occupied = Fraction(0)
+        for j in candidates:
+            precedes = priority[j] > priority[i]
+            work_limit -= 1 + (len(row) if precedes else 0)
+            if work_limit < 0:
+                return tuple(trimmed)
+            if precedes and all(rows[j].get(face, 0) >= cost for face, cost in row.items()):
+                occupied += capacities[j]
+            if occupied >= remaining:
+                break
+        trimmed[i] = min(upper[i], lower[i] + max(Fraction(0), remaining - occupied))
+    return tuple(trimmed)
 
 
 def minimum_chart_box_profile_counts(

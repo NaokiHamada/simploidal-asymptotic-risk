@@ -955,3 +955,82 @@ def test_overlapping_chart_separation_combines_duplicate_weight_intervals(monkey
     args = rows, (1, 1), lower, upper, Fraction(1, n)
     assert minimum_chart_box_profile_counts(*args, 8 * n - 2) == (4 * n, 4 * n)
     assert minimum_chart_box_profile_counts(*args, 8 * n - 3) is None
+
+
+
+def test_overlapping_chart_caps_tighten_simultaneously_under_dominance(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+    from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
+
+    active_sizes: list[int] = []
+    original = overlapping_chart_budgets._minimum_one_chart_profile
+
+    def single_profile(profile, floors, target, allowance):
+        active_sizes.append(len(profile))
+        return original(profile, floors, target, allowance)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_one_chart_profile", single_profile)
+
+    rows = ((8, 5), (4, 7), (4, 5), (4, 4))
+    sparse = [tuple((i, Fraction(c)) for i, c in enumerate(row)) for row in rows]
+    lower = (Fraction(0), Fraction(0), Fraction(1, 8), Fraction(0))
+    upper = (Fraction(3, 8), Fraction(1, 4), Fraction(1, 2), Fraction(1, 2))
+    assert _dominance_restricted_chart_upper(sparse, lower, upper) == (
+        Fraction(3, 8),
+        Fraction(1, 4),
+        Fraction(3, 8),
+        Fraction(0),
+    )
+    assert _dominance_restricted_chart_upper(sparse, lower, upper, work_limit=0) == upper
+
+    n = 10**25
+    gap = (0,) * 998
+    args = tuple(row + gap for row in rows), (1, 1) + (7,) * len(gap), lower, upper, Fraction(11, n)
+    assert minimum_chart_box_profile_counts(*args, 2 * n - 2) == (n, n) + (7,) * len(gap)
+    assert minimum_chart_box_profile_counts(*args, 2 * n - 3) is None
+    assert active_sizes == [2, 2]
+
+
+def test_dominance_restriction_preserves_exact_worst_chart_risk():
+    from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
+
+    rng = Random(438)
+    grid = [weights for weights in product(range(5), repeat=4) if sum(weights) == 4]
+    for _ in range(200):
+        anchor = rng.choice(grid)
+        lower = [Fraction(rng.randint(0, w), 4) for w in anchor]
+        upper = [Fraction(rng.randint(w, 4), 4) for w in anchor]
+        rows = [[Fraction(rng.randrange(5)) for _ in range(3)] for _ in range(4)]
+        sparse = [tuple((i, c) for i, c in enumerate(row) if c) for row in rows]
+        reduced = _dominance_restricted_chart_upper(sparse, lower, upper)
+        assert all(lo <= cap <= hi for lo, cap, hi in zip(lower, reduced, upper, strict=True))
+
+        def weights_in_box(bounds):
+            return [
+                tuple(Fraction(w, 4) for w in candidate)
+                for candidate in grid
+                if all(lo <= Fraction(w, 4) <= hi for lo, w, hi in zip(lower, candidate, bounds, strict=True))
+            ]
+
+        original, tightened = weights_in_box(upper), weights_in_box(reduced)
+        for counts in product((1, 3), repeat=3):
+            scores = [sum(c / n for c, n in zip(row, counts, strict=True)) for row in rows]
+
+            def weighted_risk(weights):
+                return sum(w * risk for w, risk in zip(weights, scores, strict=True))
+
+            assert max(map(weighted_risk, original)) == max(map(weighted_risk, tightened))
+
+
+
+def test_overlapping_chart_dominance_skips_designs_feasible_at_the_floors(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("The fitting floors already meet the worst-case target.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_dominance_restricted_chart_upper", unexpected)
+    rows = [tuple(Fraction(chart + face + 1) for face in range(40)) for chart in range(15)]
+    caps = [Fraction(j + 10, 100) for j in range(15)]
+    floors = (1,) * 40
+    assert minimum_chart_box_profile_counts(rows, floors, [0] * 15, caps, 3000, 0) == floors

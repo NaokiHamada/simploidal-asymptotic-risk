@@ -4000,6 +4000,27 @@ the assumptions of any one solver.
    total among the available capacities. This realizes every admissible
    group profile with the same weighted risk.
 
+   Put :math:`Q=1-\sum_j\ell_j` and :math:`d_j=u_j-\ell_j`.
+   After grouping identical profiles, let :math:`D_j` contain the
+   charts whose coefficients are at least those of chart :math:`j` on
+   every face, with a strict inequality on at least one face. The
+   upper bounds can simultaneously be reduced to
+
+   .. math::
+
+      \ell_j+\min\!\left(d_j,\left[Q-\sum_{i\in D_j}d_i\right]_+\right).
+
+   For any positive row counts, the risk of every chart in
+   :math:`D_j` is greater than that of chart :math:`j`. In the greedy
+   maximizer, these charts are processed before :math:`j`. If optional
+   mass remains when chart :math:`j` is processed, each of those
+   charts has used its full optional capacity. Thus the original
+   greedy maximizer satisfies all the reduced bounds at once.
+   The reduced box is a subset of the original box and contains
+   a maximizer for every allocation, so their worst-case risks
+   agree at every allocation. Using any subset of :math:`D_j` in
+   the sum also gives a valid tightening.
+
    At target zero, the original floors are optimal if every chart
    that can receive positive mass has zero coefficients. Otherwise
    a positive reciprocal term persists for every finite allocation.
