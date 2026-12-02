@@ -5043,8 +5043,13 @@ single implication from the right subtotal being below its
 required threshold to the left subtotal reaching its required
 threshold. Threshold chains and adjacent count increments give
 the same minimum-cut objective as the general block cut.
-The reference solver uses this specialization when both
-alternatives on each binding chart fit their individual block caps.
+An alternative above its individual cap is unavailable and
+forces the other block to reach its threshold. The same rule
+applies if that block can never meet the chart by itself. When
+the other block needs one row, keeping it at its floor makes
+the unavailable alternative the only possible way to meet the
+target. Use the source terminal for an unavailable right
+alternative or the sink terminal for an unavailable left one.
 
 For example, with unit floors the constraint
 :math:`3/s+1/t\leq13/4` holds exactly when :math:`s\geq2`

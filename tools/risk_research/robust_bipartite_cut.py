@@ -310,10 +310,10 @@ def _asymmetric_chart_block_cut(
                 return None
             first_level = floors[i] + 1 if first_one else required(j, i, b, a, floors[j])
             second_level = floors[j] + 1 if second_one else required(i, j, a, b, floors[i])
-            if first_level > caps[i] or second_level > caps[j]:
-                return None
-            levels[i].add(first_level)
-            levels[j].add(second_level)
+            if first_level <= caps[i]:
+                levels[i].add(first_level)
+            if second_level <= caps[j]:
+                levels[j].add(second_level)
             alternatives.append((i, first_level, j, second_level))
     labels = [sorted(values) for values in levels]
     requirements = (
