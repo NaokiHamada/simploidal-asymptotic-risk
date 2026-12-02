@@ -703,16 +703,19 @@ def test_streamed_thresholds_reject_an_infeasible_optimistic_minimum(monkeypatch
 
     monkeypatch.setattr(robust_box_charts, "minimum_marginal_allocation", count_calls)
     n = 10**10
-    assert robust_box_charts._minimum_streamed_chart_thresholds(
-        ((Fraction(1),),) * 2,
-        ((1,),) * 2,
-        (n, n),
-        (Fraction(1, 4),) * 2,
-        (Fraction(1, 2),) * 2,
-        Fraction(1, 2),
-        Fraction(3, 4 * (n + 1)),
-        n,
-    ) is None
+    assert (
+        robust_box_charts._minimum_streamed_chart_thresholds(
+            ((Fraction(1),),) * 2,
+            ((1,),) * 2,
+            (n, n),
+            (Fraction(1, 4),) * 2,
+            (Fraction(1, 2),) * 2,
+            Fraction(1, 2),
+            Fraction(3, 4 * (n + 1)),
+            n,
+        )
+        is None
+    )
     assert calls == 2
 
 
@@ -724,13 +727,58 @@ def test_sorted_chart_thresholds_stop_when_the_optimistic_risk_exceeds_target():
         yield Fraction(1, 5)
         raise AssertionError("Subsequent thresholds cannot meet the target.")
 
-    assert robust_box_charts._search_chart_thresholds(
-        lambda chart, extra: Fraction(1, extra + 1),
-        (9, 9),
-        thresholds(),
-        (Fraction(1, 4),) * 2,
-        (Fraction(1, 2),) * 2,
-        Fraction(1, 2),
-        Fraction(11, 100),
-        9,
-    ) is None
+    assert (
+        robust_box_charts._search_chart_thresholds(
+            lambda chart, extra: Fraction(1, extra + 1),
+            (9, 9),
+            thresholds(),
+            (Fraction(1, 4),) * 2,
+            (Fraction(1, 2),) * 2,
+            Fraction(1, 2),
+            Fraction(11, 100),
+            9,
+        )
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    "target, expected",
+    [
+        (2, None),
+        (Fraction(5, 2), (1, 1)),
+        (Fraction(11, 4), (Fraction(1, 2), 2)),
+        (Fraction(7, 2), (0, Fraction(7, 2))),
+    ],
+)
+def test_optimistic_hinge_range_inverts_both_sides(target, expected):
+    from tools.risk_research.robust_box_charts import _optimistic_threshold_range
+
+    assert (
+        _optimistic_threshold_range(
+            [Fraction(1), Fraction(3)],
+            [Fraction(0)] * 2,
+            [Fraction(3, 4)] * 2,
+            Fraction(1),
+            target,
+        )
+        == expected
+    )
+
+
+def test_continuous_chart_trial_can_end_before_its_first_score(monkeypatch):
+    from tools.risk_research import chart_floor_relaxation
+
+    def unexpected_score(*args):
+        raise AssertionError("The optional relaxation exhausted its allowance.")
+
+    monkeypatch.setattr(chart_floor_relaxation, "_CHART_RELAXATION_WORK_LIMIT", 0)
+    monkeypatch.setattr(
+        chart_floor_relaxation, "_continuous_chart_scores", unexpected_score
+    )
+    groups, floors = [[Fraction(1)], [Fraction(2)]], [[1], [1]]
+    lower, upper = [Fraction(0)] * 2, [Fraction(1)] * 2
+    initial = [Fraction(1, 2)] * 2
+    assert chart_floor_relaxation.relaxed_floor_chart_weights(
+        groups, floors, lower, upper, initial, Fraction(1), 2, 10**14
+    ) == tuple(initial)

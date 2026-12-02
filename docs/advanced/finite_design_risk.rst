@@ -2963,7 +2963,11 @@ is chosen in each component.
    across the remaining intervals gives a lower bound on each hinge
    objective. Above the smallest minimizer of that convex bound,
    the bound is nondecreasing. Stop the sorted threshold search when
-   the bound exceeds the target. At target zero, finite counts are
+   the bound exceeds the target. The bound is piecewise affine with
+   breakpoints at the smallest available chart risks. Its sublevel
+   interval can be found in one sorted pass and intersected with
+   the chart threshold streams before requesting their scores.
+   At target zero, finite counts are
    feasible exactly when all charts that can receive positive
    probability have zero risk.
    At any threshold the separable hinge risks have decreasing

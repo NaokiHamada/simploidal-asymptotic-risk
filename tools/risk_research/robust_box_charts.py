@@ -294,34 +294,36 @@ def _minimum_two_class_increments(
     return split_counts(total, best_split(total)[1])
 
 
-def _optimistic_threshold_floor(
-    smallest_scores: Sequence[Fraction],
-    capacities: Sequence[Fraction],
-    remaining: Fraction,
-) -> Fraction:
-    for i in sorted(
-        range(len(smallest_scores)), key=smallest_scores.__getitem__, reverse=True
-    ):
-        remaining -= capacities[i]
-        if remaining <= 0:
-            return smallest_scores[i]
-    raise AssertionError("Residual capacities must cover their remaining mass.")
-
-
-def _optimistic_threshold_risk(
+def _optimistic_threshold_range(
     smallest: Sequence[Fraction],
     lower: Sequence[Fraction],
     capacities: Sequence[Fraction],
     remaining: Fraction,
-    threshold: Fraction,
-) -> Fraction:
-    return remaining * threshold + sum(
+    target: Fraction,
+) -> tuple[Fraction, Fraction] | None:
+    """Invert the convex hinge lower bound by sweeping its breakpoints."""
+    current = Fraction(0)
+    risk = sum(
         (
-            a * risk + cap * max(Fraction(0), risk - threshold)
-            for a, cap, risk in zip(lower, capacities, smallest, strict=True)
+            (a + cap) * score
+            for a, cap, score in zip(lower, capacities, smallest, strict=True)
         ),
         Fraction(0),
     )
+    rate = remaining - sum(capacities, Fraction(0))
+    first = current if risk <= target else None
+    for value, capacity in sorted(zip(smallest, capacities, strict=True)):
+        following = risk + rate * (value - current)
+        if first is None:
+            if following <= target:
+                first = current + (target - risk) / rate
+        elif following > target:
+            return first, current + (target - risk) / rate
+        current, risk = value, following
+        rate += capacity
+    if first is None:
+        return None
+    return first, current + (target - risk) / remaining
 
 
 def _minimum_chart_threshold_by_prefixes(
@@ -403,16 +405,16 @@ def _search_chart_thresholds(
     minimum_total: int = 0,
 ) -> tuple[int, ...] | None:
     smallest = [score(i, width) for i, width in enumerate(widths)]
-    first = _optimistic_threshold_floor(smallest, capacities, remaining)
-    last = target / remaining
+    bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
+    if bounds is None:
+        return None
+    first, last = bounds
+
     def attainable_thresholds() -> Iterator[Fraction]:
         for threshold in thresholds:
             if threshold < first:
                 continue
-            # The optimistic hinge risk is nondecreasing from its smallest minimizer.
-            if threshold > last or _optimistic_threshold_risk(
-                smallest, lower, capacities, remaining, threshold
-            ) > target:
+            if threshold > last:
                 break
             yield threshold
 
@@ -466,12 +468,10 @@ def _minimum_streamed_chart_thresholds(
         return local_score(chart, min(extra, widths[chart]))
 
     smallest = [local_score(j, n) for j, n in enumerate(widths)]
-    first_threshold = _optimistic_threshold_floor(smallest, capacities, remaining)
-    last_threshold = target / remaining
-    if _optimistic_threshold_risk(
-        smallest, lower, capacities, remaining, first_threshold
-    ) > target:
+    bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
+    if bounds is None:
         return None
+    first_threshold, last_threshold = bounds
 
     def chart_thresholds(chart: int) -> Iterator[Fraction]:
         width = widths[chart]
