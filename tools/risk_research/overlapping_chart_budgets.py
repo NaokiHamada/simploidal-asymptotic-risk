@@ -6,7 +6,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import lru_cache
 from itertools import pairwise
-from math import ceil, lcm
+from math import ceil, gcd, lcm
 
 from tools.risk_research.endpoint_marginals import (
     _endpoint_transfer_counts,
@@ -597,11 +597,28 @@ def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fracti
     limit = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
         (denominator.bit_length() for denominator in grouped), default=0
     )
+    values = [Fraction(numerator, denominator) for denominator, numerator in grouped.items() if numerator]
+    consumed: set[int] = set()
     total = Fraction(0)
-    for denominator, numerator in grouped.items():
-        total += Fraction(numerator, denominator)
-        if total.denominator.bit_length() > limit:
-            return None
+    for i, value in enumerate(values):
+        if i in consumed:
+            continue
+        combined = total + value
+        if combined.denominator.bit_length() > limit:
+            # A bounded look-ahead groups contributions whose shared
+            # wide denominator factor can cancel before addition.
+            for j in range(i + 1, min(i + 65, len(values))):
+                companion = values[j]
+                if j in consumed or gcd(value.denominator, companion.denominator).bit_length() <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+                    continue
+                reduced = total + (value + companion)
+                if reduced.denominator.bit_length() <= limit:
+                    combined = reduced
+                    consumed.add(j)
+                    break
+            else:
+                return None
+        total = combined
     return total
 
 
@@ -637,24 +654,25 @@ _CHART_FAMILY_DENOMINATOR_GROWTH_BITS = 256
 _CHART_FAMILY_UNGUARDED_CHARTS = 32
 
 
+def _chart_family_denominators_fit(denominators: Sequence[int]) -> bool:
+    bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(d.bit_length() for d in denominators)
+    joint = 1
+    for denominator in denominators:
+        joint = lcm(joint, denominator)
+        if joint.bit_length() > bits:
+            return False
+    return True
+
+
 def _chart_family_prefixes_fit(charts: Sequence[tuple[Fraction, Fraction, Fraction]]) -> bool:
     variable = [(scale, capacity) for scale, _, capacity in charts if capacity]
-    # Only variable capacities create new prefixes. Fixed masses enter
-    # through the exact starting mass and moment of their family.
-    if len(variable) > _CHART_FAMILY_UNGUARDED_CHARTS:
-        mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
-            capacity.denominator.bit_length() for _, capacity in variable
-        )
-        scale_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
-            scale.denominator.bit_length() for scale, _ in variable
-        )
-        mass_denominator = scale_denominator = 1
-        for scale, capacity in variable:
-            mass_denominator = lcm(mass_denominator, capacity.denominator)
-            scale_denominator = lcm(scale_denominator, scale.denominator)
-            if mass_denominator.bit_length() > mass_bits or scale_denominator.bit_length() > scale_bits:
-                return False
-    return True
+    if len(variable) <= _CHART_FAMILY_UNGUARDED_CHARTS:
+        return True
+    if not _chart_family_denominators_fit([capacity.denominator for _, capacity in variable]):
+        return False
+    if _chart_family_denominators_fit([scale.denominator for scale, _ in variable]):
+        return True
+    return _chart_family_denominators_fit([(scale * capacity).denominator for scale, capacity in variable])
 
 
 def _two_chart_family_frontier(

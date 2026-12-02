@@ -2219,3 +2219,38 @@ def test_chart_family_frontier_measures_prefix_growth_within_each_family():
         rows, [1] * 4, lower, upper, Fraction(17_950, 1219 * n), 160 * n
     )
     assert counts == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
+
+
+def test_chart_family_frontier_checks_reduced_moment_increments():
+    from tools.risk_research import overlapping_chart_budgets
+
+    divisors = 2**316, 3**199
+    product = divisors[0] * divisors[1]
+    scales = (Fraction(25), *(22 - Fraction(i, divisors[i % 2]) for i in range(1, 35)))
+    rows = [tuple(scale * cost for cost in direction) for direction in ((3, 18, 4, 1), (1, 4, 18, 3)) for scale in scales]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(7, 10), *[Fraction(3 * product, 340 * product + 1)] * 34] * 2
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is not None
+    n = 10**12
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(17_950, 1219 * n), 160 * n
+    ) == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
+
+
+def test_chart_family_frontier_recovers_interleaved_fixed_cancellations():
+    from tools.risk_research import overlapping_chart_budgets
+
+    a, b = Fraction(1, 2**316), Fraction(1, 3**199)
+    scales = (
+        Fraction(25), Fraction(22), Fraction(8, 5) + a, Fraction(11, 5) + b,
+        Fraction(9, 7) - a, Fraction(13, 7) - b, *map(Fraction, range(26, 39)),
+    )
+    rows = [tuple(scale * cost for cost in direction) for direction in ((3, 18, 4, 1), (1, 4, 18, 3)) for scale in scales]
+    fixed = [Fraction(1, 10**30)] * 17
+    lower = ([Fraction(0), Fraction(0)] + fixed) * 2
+    upper = ([Fraction(7, 10), Fraction(1, 2)] + fixed) * 2
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is not None
+    n = 10**12
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(17_950, 1219 * n), 160 * n
+    ) == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
