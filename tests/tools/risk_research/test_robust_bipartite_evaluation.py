@@ -316,6 +316,19 @@ def test_bipartite_remainder_budgets_tree_components_at_the_linear_rate():
     assert all(counts[i] + counts[j] >= 1 for i, j in edges)
 
 
+def test_bipartite_remainder_charges_the_graph_after_subtracting_root_floors():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
+
+    demands = {(i, i + 1): 1 for i in range(1, 40)}
+    demands.update({(1, 40): 1, (0, 1): 3})
+    counts = minimum_row_cover_with_bipartite_remainder(41, demands, 0, work_limit=3300)
+    # The root edge and 19 disjoint unit edges give the matching lower bound.
+    assert sum(counts) == 22
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+    with pytest.raises(ArithmeticError, match="exact root-and-bipartite cover exceeds its work limit"):
+        minimum_row_cover_with_bipartite_remainder(41, demands, 0, work_limit=1500)
+
+
 def test_bipartite_remainder_rounds_a_real_optimum_independently_of_demand_magnitude():
     from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
 

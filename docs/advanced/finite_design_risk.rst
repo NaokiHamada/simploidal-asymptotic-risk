@@ -6169,9 +6169,11 @@ At unit row prices the bipartite real solve can use a
 doubled assignment. Its half-integral solution gives two
 complementary rounding choices, with one side rounded up
 and the other down. Both attain the conditional minimum.
-The implementation can use either search. The following
-bound permits using one real solve of the full graph when
-the demand interval is large.
+The conditional search charges each solve for the connected components
+of the positive demands after subtracting the root-imposed floors.
+Removing edges can split a cycle into components solved by the
+linear tree recurrence. The following bound permits using one real
+solve of the full graph when the demand interval is large.
 
 .. prf:corollary:: Rounding the real optimum at a common odd-cycle vertex
    :label: cor-finite-design-chart-demand-round-root-bipartite

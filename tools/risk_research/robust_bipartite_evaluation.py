@@ -988,13 +988,15 @@ def minimum_row_cover_with_bipartite_remainder(
     matching_work = _row_cover_assignment_work(size, len(edges), positive)
     upper = max(incident)
     evaluations = 1 + 2 * upper.bit_length()
-    search_work = evaluations * (3 * size + len(edges) + matching_work)
+    evaluation_overhead = 3 * size + len(edges)
+    # Use the unreduced graph to choose a cheap rounding path. The search
+    # itself can remove edges after subtracting the root floors.
+    search_work = evaluations * (evaluation_overhead + matching_work)
     positive.extend((min(i, root), max(i, root)) for i, demand in enumerate(incident) if demand)
     whole_matching_work = _row_cover_assignment_work(size, len(demands), positive)
     rounding_work = 3 * size + whole_matching_work
-    if 3 * size + 4 * len(demands) + min(search_work, rounding_work) > work_limit:
-        raise ArithmeticError(message)
-    if rounding_work < search_work:
+    remaining_work = work_limit - 3 * size - 4 * len(demands)
+    if rounding_work <= remaining_work and rounding_work < search_work:
         doubled, _ = minimum_half_integral_row_cover(size, demands, work_limit=whole_matching_work)
         odd_left = sum(value % 2 for i, value in enumerate(doubled) if i != root and i in left)
         odd_right = sum(value % 2 for i, value in enumerate(doubled) if i != root and i not in left)
@@ -1002,9 +1004,17 @@ def minimum_row_cover_with_bipartite_remainder(
         return tuple((value + (i == root or (i in left) == raise_left)) // 2 for i, value in enumerate(doubled))
 
     def evaluate(count: int) -> list[int]:
+        nonlocal remaining_work
+        if evaluation_overhead > remaining_work:
+            raise ArithmeticError(message)
+        remaining_work -= evaluation_overhead
         floors = [max(0, demand - count) for demand in incident]
-        residual = {(u, v): max(0, demand - floors[u] - floors[v]) for u, v, demand in edges}
-        doubled, _ = minimum_half_integral_row_cover(size, residual, work_limit=matching_work)
+        residual = {(u, v): reduced for u, v, demand in edges if (reduced := demand - floors[u] - floors[v]) > 0}
+        residual_work = _row_cover_assignment_work(size, len(residual), tuple(residual))
+        if residual_work > remaining_work:
+            raise ArithmeticError(message)
+        remaining_work -= residual_work
+        doubled, _ = minimum_half_integral_row_cover(size, residual, work_limit=residual_work)
         # Round one side up and the other down. Both choices are
         # feasible and their average objective is the real minimum.
         counts = [
