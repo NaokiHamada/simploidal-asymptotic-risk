@@ -632,26 +632,29 @@ def _two_chart_family_frontier(
     )
 
 
-def _minimum_chart_family_counts(
+def _try_chart_family_certificate(
     profiles: tuple[tuple[Fraction, ...], ...],
+    first_cut: tuple[Fraction, ...],
     floors: Sequence[int],
     target: Fraction,
     allowance: int,
-) -> tuple[int, ...] | None:
+) -> tuple[bool, tuple[int, ...] | None]:
     def risk(row: Sequence[Fraction], counts: Sequence[int]) -> Fraction:
         return sum((c / n for c, n in zip(row, counts, strict=True)), Fraction(0))
+
+    witness = _minimum_separated_profile_counts((first_cut,), floors, target, allowance)
+    if witness is None or all(risk(row, witness) <= target for row in profiles):
+        return True, witness
 
     scores = [risk(row, floors) for row in profiles]
     worst = max(scores)
     active = [row for row, score in zip(profiles, scores, strict=True) if score == worst]
     mean = tuple(sum(column, Fraction(0)) / len(active) for column in zip(*active, strict=True))
-    witness = _minimum_separated_profile_counts((mean,), floors, target, allowance)
-    if witness is None or all(risk(row, witness) <= target for row in profiles):
-        return witness
-    return _minimum_separated_chart_counts(
-        profiles, floors, [Fraction(0)] * len(profiles), [Fraction(1)] * len(profiles), target, allowance,
-        try_reductions=False,
-    )
+    if mean != first_cut:
+        refined = _minimum_separated_profile_counts((mean,), floors, target, allowance)
+        if refined is None or all(risk(row, refined) <= target for row in profiles):
+            return True, refined
+    return False, None
 
 
 def _minimum_separated_chart_counts(
@@ -661,14 +664,11 @@ def _minimum_separated_chart_counts(
     upper: Sequence[Fraction],
     target: Fraction,
     allowance: int,
-    *,
-    try_reductions: bool = True,
 ) -> tuple[int, ...] | None:
     counts = tuple(floors)
     profiles: list[tuple[Fraction, ...]] = []
     probe_dominance = (
-        try_reductions
-        and len(rows) > 2
+        len(rows) > 2
         and len(rows) * len(floors) <= 65_536
         and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
     )
@@ -702,7 +702,9 @@ def _minimum_separated_chart_counts(
             probe_dominance = False
             frontier = _two_chart_family_frontier(rows, lower, upper)
             if frontier is not None:
-                return _minimum_chart_family_counts(frontier, floors, target, allowance)
+                certified, result = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
+                if certified:
+                    return result
             support = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
             tightened = _dominance_restricted_chart_upper(support, lower, upper)
             if sum(tightened, Fraction(0)) == 1:

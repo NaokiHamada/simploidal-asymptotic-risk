@@ -1098,3 +1098,23 @@ def test_overlapping_family_frontier_keeps_cuts_incremental_if_the_mean_fails(mo
     args = rows, (1, 1, 1), lower, upper, Fraction(10, n)
     assert minimum_chart_box_profile_counts(*args, 10 * n - 3) == (6 * n, 2 * n, 2 * n)
     assert minimum_chart_box_profile_counts(*args, 10 * n - 4) is None
+
+
+
+def test_proportional_family_floor_ties_keep_the_original_separating_cut(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets._minimum_separated_profile_counts
+    seen = []
+
+    def trace(profiles, *args):
+        seen.append(profiles)
+        return original(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", trace)
+    n = 10**24
+    a, b = (2, 0, 12), (0, 8, 6)
+    scaled = tuple(Fraction(999, 1000) * c for c in a)
+    args = (a, b, scaled), (1, 1, 1), (0, 0, 0), (Fraction(1, 2), Fraction(3, 4), 1), Fraction(6, n)
+    assert minimum_chart_box_profile_counts(*args, 6 * n - 3) == (n, 2 * n, 3 * n)
+    assert seen == [((Fraction(1), Fraction(4), Fraction(9)),)]
