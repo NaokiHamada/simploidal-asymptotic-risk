@@ -706,21 +706,30 @@ def _chart_family_denominator_fits(denominator: int, bits: int, shared_credit: t
 def _chart_family_mass_curve(
     charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool, check_growth: bool, zero_grid: int = 1
 ) -> _ChartMassCurve | None:
+    if any(lo.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS for _, lo, _ in charts):
+        mass = _chart_family_starting_sum((lo for _, lo, _ in charts if lo), check_start)
+        first = max((chart for chart in charts if chart[2]), default=None)
+        if mass is not None and first is not None:
+            remaining_bits = (mass + first[2]).denominator.bit_length()
+            if remaining_bits + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS < mass.denominator.bit_length():
+                absolute = _chart_family_fixed_prefix_curve(charts, check_start, check_growth)
+                if absolute is not None:
+                    return absolute
     curve = _chart_family_optional_curve(charts, check_start, check_growth, zero_grid)
     if curve is None and check_growth:
-        return _chart_family_fixed_prefix_curve(charts, check_start)
+        return _chart_family_fixed_prefix_curve(charts, check_start, check_growth)
     return curve
 
 
 def _chart_family_fixed_prefix_curve(
-    charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool
+    charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool, check_growth: bool
 ) -> _ChartMassCurve | None:
     mass = _chart_family_starting_sum((lo for _, lo, _ in charts if lo), check_start)
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
     if mass is None or moment is None:
         return None
     changes = [(scale, capacity, scale * capacity) for scale, _, capacity in sorted(charts, reverse=True) if capacity]
-    check_prefixes = len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS
+    check_prefixes = check_growth and len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS
     if check_prefixes:
         mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
             mass.denominator.bit_length(), max(capacity.denominator.bit_length() for _, capacity, _ in changes)
@@ -728,14 +737,13 @@ def _chart_family_fixed_prefix_curve(
         moment_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
             moment.denominator.bit_length(), max(gain.denominator.bit_length() for _, _, gain in changes)
         )
-    fixed_mass = mass
-    masses, moments, slopes = [Fraction(0)], [moment], []
+    masses, moments, slopes = [mass], [moment], []
     for scale, capacity, gain in changes:
         mass += capacity
         moment += gain
         if check_prefixes and (mass.denominator.bit_length() > mass_bits or moment.denominator.bit_length() > moment_bits):
             return None
-        masses.append(mass - fixed_mass)
+        masses.append(mass)
         moments.append(moment)
         slopes.append(scale)
     return masses, moments, slopes
@@ -885,7 +893,8 @@ def _two_chart_family_frontier(
     curve_b = _chart_family_mass_curve(b, check_start, check_growth, zero_grid)
     if curve_b is None:
         raise _ChartFamilyArithmeticLimit("the chart family exceeds the arithmetic budget")
-    available = min(1 - mandatory, curve_a[0][-1] + curve_b[0][-1])
+    reserved = mandatory - curve_a[0][0] - curve_b[0][0]
+    available = min(1 - reserved, curve_a[0][-1] + curve_b[0][-1])
     low = max(curve_a[0][0], available - curve_b[0][-1])
     high = min(curve_a[0][-1], available - curve_b[0][0])
     knots = sorted(

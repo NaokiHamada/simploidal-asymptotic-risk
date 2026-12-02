@@ -2425,6 +2425,25 @@ def test_chart_family_starting_sum_keeps_the_original_group_order_candidate():
     assert overlapping_chart_budgets._chart_family_starting_sum(terms, True) == sum(terms)
 
 
+def test_chart_family_frontier_retains_absolute_masses_after_floor_cancellation():
+    from tools.risk_research import overlapping_chart_budgets
+
+    floor = Fraction(1, 2**10_000)
+    capacities = [Fraction(1, 2) - floor, *[Fraction(1, 4096)] * 40]
+    scales = [Fraction(2), *(Fraction(4096 + i, 4096) for i in range(40))]
+    charts = list(zip(scales, [floor, *[Fraction(0)] * 40], capacities, strict=True))
+    curve = overlapping_chart_budgets._chart_family_mass_curve(charts, True, True)
+    assert curve is not None
+    assert curve[0][0] == floor
+    assert all(mass.denominator <= 4096 for mass in curve[0][1:])
+    rows = [(3 * s, s) for s in scales] + [(Fraction(1), Fraction(4))]
+    lower = [floor, *[Fraction(0)] * 41]
+    upper = [Fraction(1, 2), *capacities[1:], Fraction(3, 4)]
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1, 1], lower, upper, Fraction(6), 10
+    ) == (2, 1)
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

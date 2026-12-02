@@ -4091,12 +4091,16 @@ the assumptions of any one solver.
    number of vectors gives the same equal weights even when the
    groups lie on independent rational grids.
 
-   The reference solver first reserves the sum of all lower
-   bounds and parameterizes each curve by its added mass.
+   The reference solver initially reserves the sum of all lower
+   bounds and usually parameterizes each curve by its added mass.
    This shifts the two axes by the fixed positive-family masses,
    so it preserves the same admissible interval and effective
-   coefficients. The optional curves then accumulate only
-   capacities and their weighted gains. Fixed lower masses can
+   coefficients. If the first capacity cancels a large denominator
+   in the family's lower mass, the solver can keep that curve
+   in absolute coordinates and remove its lower mass from the
+   reserved sum. The two curves can choose coordinates independently.
+   The optional curves accumulate only capacities and their
+   weighted gains. Fixed lower masses can
    be combined across zero-risk and either positive family to
    preserve arithmetic cancellations in either chart order.
    A common positive scale can be factored out of a family's
