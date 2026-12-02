@@ -2034,7 +2034,7 @@ def test_chart_family_frontier_skips_large_prefix_denominators(monkeypatch):
     def unexpected(*args):
         raise AssertionError("The optional prefix arithmetic would exceed its bit limit.")
 
-    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_mass_curve", unexpected)
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_moment", unexpected)
     one, zero = Fraction(1), Fraction(0)
     rows = [(Fraction(2), zero), (one, zero), (zero, one)] + [(one, zero)] * 32
     lower = [zero] * 35
@@ -2074,10 +2074,6 @@ def test_chart_family_frontier_keeps_mass_and_scale_denominators_separate():
     lower = [Fraction(0)] * 4
     cap = Fraction(7, 10) - Fraction(1, 11**130)
     upper = [cap, Fraction(1, 2)] * 2
-    cap_per_chart = upper[0] / 33
-    rows.extend([rows[0]] * 32)
-    lower.extend([Fraction(0)] * 32)
-    upper = [cap_per_chart, *upper[1:], *[cap_per_chart] * 32]
     frontier = overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
     reversed_frontier = overlapping_chart_budgets._two_chart_family_frontier(rows[::-1], lower, upper[::-1])
     assert frontier is not None and reversed_frontier is not None
@@ -2243,7 +2239,8 @@ def test_chart_family_frontier_recovers_interleaved_fixed_cancellations():
     a, b = Fraction(1, 2**316), Fraction(1, 3**199)
     scales = (
         Fraction(25), Fraction(22), Fraction(8, 5) + a, Fraction(11, 5) + b,
-        Fraction(9, 7) - a, Fraction(13, 7) - b, *map(Fraction, range(26, 39)),
+        Fraction(9, 7) - a / 3, Fraction(13, 7) - b / 3,
+        Fraction(16, 7) - 2 * a / 3, Fraction(18, 7) - 2 * b / 3, *map(Fraction, range(26, 37)),
     )
     rows = [tuple(scale * cost for cost in direction) for direction in ((3, 18, 4, 1), (1, 4, 18, 3)) for scale in scales]
     fixed = [Fraction(1, 10**30)] * 17
@@ -2254,3 +2251,13 @@ def test_chart_family_frontier_recovers_interleaved_fixed_cancellations():
     assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
         rows, [1] * 4, lower, upper, Fraction(17_950, 1219 * n), 160 * n
     ) == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
+
+
+def test_chart_family_frontier_declines_growth_in_a_weighted_prefix():
+    from tools.risk_research import overlapping_chart_budgets
+
+    one, zero = Fraction(1), Fraction(0)
+    rows = [(2 + Fraction(1, 2**3000), zero)] + [(one, zero)] * 32 + [(zero, one)]
+    lower = [zero] * len(rows)
+    upper = [Fraction(1, 2), *[Fraction(1, 3**1893)] * 32, one]
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is None

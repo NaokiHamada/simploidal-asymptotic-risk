@@ -607,14 +607,20 @@ def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fracti
         if combined.denominator.bit_length() > limit:
             # A bounded look-ahead groups contributions whose shared
             # wide denominator factor can cancel before addition.
+            related = value
+            merged = []
             for j in range(i + 1, min(i + 65, len(values))):
                 companion = values[j]
                 if j in consumed or gcd(value.denominator, companion.denominator).bit_length() <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
                     continue
-                reduced = total + (value + companion)
+                related += companion
+                merged.append(j)
+                if related.denominator.bit_length() > limit:
+                    return None
+                reduced = total + related
                 if reduced.denominator.bit_length() <= limit:
                     combined = reduced
-                    consumed.add(j)
+                    consumed.update(merged)
                     break
             else:
                 return None
@@ -631,14 +637,28 @@ def _chart_family_mass_curve(
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo and scale), check_start)
     if moment is None:
         return None
+    changes = [
+        (scale, capacity, scale * capacity)
+        for scale, _, capacity in sorted(charts, reverse=True)
+        if capacity
+    ]
+    check_prefixes = len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS
+    if check_prefixes:
+        mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
+            mass.denominator.bit_length(), max(capacity.denominator.bit_length() for _, capacity, _ in changes)
+        )
+        moment_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
+            moment.denominator.bit_length(), max(gain.denominator.bit_length() for _, _, gain in changes)
+        )
     masses, moments, slopes = [mass], [moment], []
-    for scale, _, capacity in sorted(charts, reverse=True):
-        if capacity:
-            mass += capacity
-            moment += scale * capacity
-            masses.append(mass)
-            moments.append(moment)
-            slopes.append(scale)
+    for scale, capacity, gain in changes:
+        mass += capacity
+        moment += gain
+        if check_prefixes and (mass.denominator.bit_length() > mass_bits or moment.denominator.bit_length() > moment_bits):
+            return None
+        masses.append(mass)
+        moments.append(moment)
+        slopes.append(scale)
     return masses, moments, slopes
 
 
@@ -652,27 +672,6 @@ def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:
 
 _CHART_FAMILY_DENOMINATOR_GROWTH_BITS = 256
 _CHART_FAMILY_UNGUARDED_CHARTS = 32
-
-
-def _chart_family_denominators_fit(denominators: Sequence[int]) -> bool:
-    bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(d.bit_length() for d in denominators)
-    joint = 1
-    for denominator in denominators:
-        joint = lcm(joint, denominator)
-        if joint.bit_length() > bits:
-            return False
-    return True
-
-
-def _chart_family_prefixes_fit(charts: Sequence[tuple[Fraction, Fraction, Fraction]]) -> bool:
-    variable = [(scale, capacity) for scale, _, capacity in charts if capacity]
-    if len(variable) <= _CHART_FAMILY_UNGUARDED_CHARTS:
-        return True
-    if not _chart_family_denominators_fit([capacity.denominator for _, capacity in variable]):
-        return False
-    if _chart_family_denominators_fit([scale.denominator for scale, _ in variable]):
-        return True
-    return _chart_family_denominators_fit([(scale * capacity).denominator for scale, capacity in variable])
 
 
 def _two_chart_family_frontier(
@@ -697,8 +696,6 @@ def _two_chart_family_frontier(
         return None
     ((first, a), (second, b)) = families.items()
     a.extend(zero)
-    if not _chart_family_prefixes_fit(a) or not _chart_family_prefixes_fit(b):
-        return None
     check_start = len(rows) > _CHART_FAMILY_UNGUARDED_CHARTS
     curve_a = _chart_family_mass_curve(a, check_start)
     if curve_a is None:
