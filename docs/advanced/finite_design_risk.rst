@@ -4828,6 +4828,88 @@ within :math:`C` whenever that row bound is at most :math:`C`.
    counterparts have the same increment. Summing the increments
    between two finite endpoints gives the stated interval tests.
 
+Bipartite chart blocks
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. prf:proposition:: Exact cuts for bipartite chart block budgets
+   :label: prop-finite-design-bipartite-chart-block-cut
+
+   Use the disjoint fitting blocks and proportional chart directions
+   of :prf:ref:`prop-finite-design-tree-chart-subtotals`, but allow
+   any bipartite graph of two-block supports. Chart probabilities are
+   unrestricted. For a finite total cap :math:`C`, the minimum
+   subtotal of a feasible design within the cap, or infeasibility
+   within the cap, is certified by a minimum cut. The cut can use
+   just the first subtotal on each plateau of each incident
+   required-subtotal function.
+
+.. prf:proof::
+
+   The local minima :math:`g_i(s)` are simultaneously attainable and
+   nonincreasing in the block subtotal. Consequently a unary chart
+   only raises its block floor. First deduct unused fitting floors,
+   then apply these raised floors and set the individual integer caps
+   as in :prf:ref:`prop-finite-design-tree-chart-subtotals`.
+   Reject if the raised floors already exceed the total cap.
+
+   For a two-block chart with positive scales :math:`a,b` on blocks
+   :math:`i,j`, write :math:`R_{ij}(s)` for the first subtotal
+   of :math:`j` in its allowed interval satisfying
+   :math:`a g_i(s)+b g_j(R_{ij}(s))\leq\tau`. If no such subtotal
+   exists, use one above the cap of :math:`j`. Define
+   :math:`R_{ji}` using the same chart with its blocks reversed.
+   Both functions are nonincreasing. For any allowed :math:`s` on
+   block :math:`i`, if :math:`r=R_{ij}(s)` is above the floor of
+   :math:`j`, the first later subtotal where the requirement drops
+   is :math:`R_{ji}(r-1)`, provided that it lies within the cap of
+   :math:`i`. This follows because the requirement drops precisely
+   when the chart becomes feasible with :math:`j` fixed at
+   :math:`r-1`. This also handles the sentinel because then
+   :math:`r-1` is the cap of :math:`j`. A requirement that has
+   reached the floor cannot drop further.
+
+   Retain each block's floor and the first subtotal of every new
+   plateau of every incident chart. For any feasible design in the
+   individual intervals, lowering each block in turn to its preceding
+   retained subtotal preserves feasibility against every allowed
+   subtotal of each neighbor. Thus minimization over retained
+   subtotals gives the same optimum as minimization over the full
+   intervals.
+
+   Use the two types of threshold variables and the chain arcs from
+   :prf:ref:`prop-finite-design-robust-bipartite-cut`. For each
+   retained subtotal :math:`s` on a left block, enforce the
+   implication that a right subtotal below :math:`R_{ij}(s)` requires
+   the left block to exceed :math:`s`. Map the right requirement
+   to its first permitted retained subtotal, and use the source or
+   sink for constant premises or consequences. At the actual left
+   subtotal this implication is exactly the chart constraint. A
+   smaller left subtotal generates a vacuous implication for that
+   design because it already exceeds the smaller subtotal. Larger
+   left subtotals require no more of the right block. Parallel
+   charts each supply their own implications.
+
+   The objective arcs have capacities equal to the differences of
+   adjacent retained subtotals, so their cut costs telescope to rows
+   above the raised floors. Give all other arcs a capacity larger
+   than the sum of the objective capacities. If the minimum cut
+   crosses one of these arcs the individual intervals contain no
+   feasible vector. Otherwise it decodes a minimum-cost subtotal
+   vector in those intervals. If its total exceeds :math:`C`, the
+   original capped problem is infeasible because every design
+   within :math:`C` lies in the intervals.
+
+Each required subtotal can be evaluated with an exact local
+budget inverse. A reverse inverse finds the next transition and
+skips the intervening subtotals. The graph has one
+node per retained subtotal above each floor and at most one
+implication per incident chart at each retained left subtotal.
+
+The exact reference function
+``tools.risk_research.robust_bipartite_cut.minimum_bipartite_chart_block_subtotals``
+accepts a supplied proportional block partition and a finite cap.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
