@@ -6285,8 +6285,10 @@ returns the vertices in numerical order.
    its tree path once.
 
 ``tools.risk_research.robust_bipartite_evaluation.bipartite_deletion_up_to_two``
-returns a minimum witness or reports that no set of at
-most two vertices works.
+returns a minimum witness, or ``None`` after ruling out
+every set of at most two vertices. If the work allowance
+runs out, it raises ``ArithmeticError``. A larger allowance can complete
+the search.
 
 .. prf:corollary:: Exact rounding with a small set meeting every odd cycle
    :label: cor-finite-design-chart-demand-small-odd-cycle-transversal
