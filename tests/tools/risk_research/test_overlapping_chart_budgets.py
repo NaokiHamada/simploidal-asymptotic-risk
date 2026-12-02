@@ -1440,6 +1440,23 @@ def test_mixed_scale_chart_families_certify_the_exact_row_budget(monkeypatch):
 
 
 
+def test_mixed_scale_families_keep_an_original_certifying_cut(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("The first separating cut certifies the exact budget.")
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_averaged_family_budget", unexpected)
+    rows = [(4, 1, 0, 0), (1, 4, 0, 0), (4, 0, 1, 0), (1, 0, 4, 0), (4, 0, 0, 1), (1, 0, 0, 4)]
+    floors = (1, 2, 2, 2)
+    lower = (0, Fraction(11, 36)) * 3
+    upper = (Fraction(1, 36), Fraction(1, 2)) * 3
+    n = 2**64
+    args = rows, floors, lower, upper, Fraction(5, n)
+    assert minimum_chart_box_profile_counts(*args, 4 * n - 7) == (n,) * 4
+    assert minimum_chart_box_profile_counts(*args, 4 * n - 8) is None
+
+
 def test_mixed_scale_chart_budgets_match_exhaustive_counts_with_paired_intervals():
     from itertools import combinations_with_replacement
 

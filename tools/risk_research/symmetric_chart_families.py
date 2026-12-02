@@ -26,6 +26,11 @@ class SymmetricChartFamilies:
     common_costs: tuple[Fraction, ...]
 
 
+    @property
+    def mixed_scales(self) -> bool:
+        return len({common / private for common, private, _, _ in self.weights}) > 1
+
+
 def _candidate_common_faces(profiles: Iterable[_Profile]) -> tuple[int, ...] | None:
     first = None
     for row in profiles:
@@ -198,6 +203,7 @@ def _minimum_averaged_family_budget(
     risk: Callable[[int, int], Fraction],
     target: Fraction,
     allowance: int,
+    lower_bound: int = 0,
 ) -> tuple[int, int] | None:
     @lru_cache(maxsize=2)
     def minimum(total: int) -> tuple[Fraction, int]:
@@ -210,7 +216,7 @@ def _minimum_averaged_family_budget(
                 low = middle + 1
         return risk(total, low), low
 
-    low, high = 0, min(1, allowance)
+    low, high = lower_bound, min(max(1, lower_bound), allowance)
     while minimum(high)[0] > target:
         if high == allowance:
             return None
@@ -279,20 +285,23 @@ def _family_search_bounds(
     allowance: int,
     risk: Callable[[int, int, bool], Fraction],
     allocate: _AllocateRows,
+    lower_bound: int,
 ) -> _BudgetBracket | None:
     size = len(families.faces)
-    ratios = {common / private for common, private, _, _ in families.weights}
-    if len(ratios) != 1:
+    if families.mixed_scales:
         if _optimistic_mixed_family_risk(families, common_floors, allowance) > target:
             return None
-        averaged = _minimum_averaged_family_budget(lambda total, shared: risk(total, shared, True), target, allowance)
+        averaged = _minimum_averaged_family_budget(
+            lambda total, shared: risk(total, shared, True), target, allowance, lower_bound
+        )
         if averaged is None:
             return None
         lower, shared = averaged
         return lower, min(allowance, lower + size - 1), shared
 
     scale = _family_box_risk(Fraction(0), ((size, Fraction(1)),), families.weights)
-    return _proportional_family_search_bounds(families, common_floors, target / scale, allowance, ratios.pop(), allocate)
+    common, private, _, _ = families.weights[0]
+    return _proportional_family_search_bounds(families, common_floors, target / scale, allowance, common / private, allocate)
 
 
 def minimum_symmetric_chart_family_counts(
@@ -301,6 +310,8 @@ def minimum_symmetric_chart_family_counts(
     target: Fraction,
     allowance: int,
     allocate: _AllocateRows,
+    *,
+    lower_bound: int = 0,
 ) -> list[int] | None:
     size = len(families.faces)
     base = sum(families.floors)
@@ -328,7 +339,7 @@ def minimum_symmetric_chart_family_counts(
     def best(total: int) -> tuple[Fraction, int]:
         return _minimum_shared_family_risk(total, size, risk) if families.common else (risk(total, 0), 0)
 
-    budget = _family_search_bounds(families, common_floors, target, allowance, risk, allocate)
+    budget = _family_search_bounds(families, common_floors, target, allowance, risk, allocate, lower_bound)
     if budget is None:
         return None
     low, high, shared_at_low = budget

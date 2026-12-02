@@ -28,7 +28,10 @@ from tools.risk_research.symmetric_chart_families import (
     minimum_symmetric_chart_family_counts,
     symmetric_chart_families,
 )
-from tools.risk_research.target_risk_budget import _first_true
+from tools.risk_research.target_risk_budget import (
+    _first_true,
+    _minimum_target_risk_budget,
+)
 
 
 def _endpoint_mixture_candidates(
@@ -661,6 +664,25 @@ def _try_chart_family_certificate(
     return False, witness
 
 
+def _chart_risks(rows: Sequence[Sequence[Fraction]], counts: Sequence[int]) -> list[Fraction]:
+    return [
+        sum((cost / count for cost, count in zip(row, counts, strict=True)), Fraction(0))
+        for row in rows
+    ]
+
+
+def _meets_chart_box(
+    rows: Sequence[Sequence[Fraction]],
+    counts: Sequence[int],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    target: Fraction,
+) -> bool:
+    risks = _chart_risks(rows, counts)
+    weights = _separating_chart_weights(risks, lower, upper)
+    return sum(w * risk for w, risk in zip(weights, risks, strict=True)) <= target
+
+
 def _minimum_separated_chart_counts(
     rows: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -677,13 +699,7 @@ def _minimum_separated_chart_counts(
         return (tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows)
 
     while True:
-        risks = [
-            sum(
-                (cost / count for cost, count in zip(row, counts, strict=True)),
-                Fraction(0),
-            )
-            for row in rows
-        ]
+        risks = _chart_risks(rows, counts)
         weights = _separating_chart_weights(risks, lower, upper)
         if (
             sum(
@@ -730,9 +746,28 @@ def _minimum_separated_chart_counts(
             if families is not None:
                 if not families.common and len(families.costs) == 1 and not any(lower) and all(cap == 1 for cap in upper):
                     return _minimum_separated_profile_counts(rows, floors, target, allowance)
+                lower_bound = 0
+                if families.mixed_scales:
+                    active = [i for i, cost in enumerate(violated) if cost]
+                    if sum(violated[i] / (floors[i] + allowance) for i in active) > target:
+                        return None
+                    costs = [violated[i] for i in active]
+                    minima = [floors[i] for i in active]
+                    base = sum(minima)
+                    budget = _minimum_target_risk_budget(costs, minima, target, total_cap=base + allowance)
+                    if budget > base + allowance:
+                        return None
+                    first_cut = list(floors)
+                    for i, count in zip(active, minimum_marginal_allocation(costs, minima, budget), strict=True):
+                        first_cut[i] = count
+                    if _meets_chart_box(rows, first_cut, lower, upper, target):
+                        return tuple(first_cut)
+                    # Some permutation of any averaged-feasible allocation meets this cut.
+                    lower_bound = budget - base
                 balanced = minimum_symmetric_chart_family_counts(
                     families, floors, target, allowance,
                     lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),
+                    lower_bound=lower_bound,
                 )
                 return tuple(balanced) if balanced is not None else None
             if use_dense_reductions:
