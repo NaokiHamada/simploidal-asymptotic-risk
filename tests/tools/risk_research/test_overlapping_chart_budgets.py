@@ -2074,10 +2074,10 @@ def test_chart_family_frontier_keeps_mass_and_scale_denominators_separate():
     lower = [Fraction(0)] * 4
     cap = Fraction(7, 10) - Fraction(1, 11**130)
     upper = [cap, Fraction(1, 2)] * 2
-    zeros = [Fraction(0)] * 32
-    rows.extend([(Fraction(0),) * 4] * len(zeros))
-    lower += zeros
-    upper += zeros
+    cap_per_chart = upper[0] / 33
+    rows.extend([rows[0]] * 32)
+    lower.extend([Fraction(0)] * 32)
+    upper = [cap_per_chart, *upper[1:], *[cap_per_chart] * 32]
     frontier = overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
     reversed_frontier = overlapping_chart_budgets._two_chart_family_frontier(rows[::-1], lower, upper[::-1])
     assert frontier is not None and reversed_frontier is not None
@@ -2132,8 +2132,14 @@ def test_chart_family_frontier_preserves_a_wide_input_denominator():
         for direction, denominator in (((3, 18, 4, 1), 2**300), ((1, 4, 18, 3), 3**190))
         for multiplier in (Fraction(25), Fraction(22) - Fraction(1, denominator))
     ]
-    lower = [Fraction(0)] * 4
-    upper = [Fraction(7, 10), Fraction(1, 2)] * 2
+    rows.extend(
+        tuple(Fraction(scale * cost) for cost in direction)
+        for direction in ((3, 18, 4, 1), (1, 4, 18, 3))
+        for scale in range(26, 41)
+    )
+    fixed = [Fraction(1, 10**30)] * 30
+    lower = [Fraction(0)] * 4 + fixed
+    upper = [Fraction(7, 10), Fraction(1, 2)] * 2 + fixed
     assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is not None
     n = 10**12
     counts = overlapping_chart_budgets.minimum_chart_box_profile_counts(
@@ -2183,3 +2189,15 @@ def test_chart_family_frontier_combines_fixed_mass_moments():
         rows, [1] * 4, lower, upper, Fraction(17_950, 1219), 160
     )
     assert counts == (23, 53, 53, 23)
+
+
+def test_chart_family_frontier_bounds_growth_in_the_reduced_fixed_moment():
+    from tools.risk_research import overlapping_chart_budgets
+
+    one, zero = Fraction(1), Fraction(0)
+    scales = [one + Fraction(1, 11**130), one + Fraction(1, 13**130), *[one] * 31]
+    rows = [(scale, zero) for scale in scales] + [(zero, one)]
+    fixed = [Fraction(1, 100)] * len(scales)
+    lower = [*fixed, Fraction(0)]
+    upper = [*fixed, one]
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is None
