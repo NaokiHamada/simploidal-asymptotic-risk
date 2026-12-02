@@ -1599,6 +1599,22 @@ def _prepare_three_chart_rounding(
     return scores, reductions, lo, hi
 
 
+def _three_chart_probability_vertices(
+    lo: Sequence[Fraction], hi: Sequence[Fraction]
+) -> list[tuple[Fraction, Fraction, Fraction]]:
+    vertices = set()
+    for free in range(3):
+        first, second = (j for j in range(3) if j != free)
+        for a in (lo[first], hi[first]):
+            for b in (lo[second], hi[second]):
+                c = 1 - a - b
+                if lo[free] <= c <= hi[free]:
+                    weight = [Fraction(0)] * 3
+                    weight[first], weight[second], weight[free] = a, b, c
+                    vertices.add((weight[0], weight[1], weight[2]))
+    return sorted(vertices)
+
+
 def minimum_three_chart_rounding_risk(
     baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
     gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
@@ -1628,17 +1644,7 @@ def minimum_three_chart_rounding_risk(
     charge(count)
     final = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
 
-    vertices = set()
-    for free in range(3):
-        first, second = (j for j in range(3) if j != free)
-        for a in (lo[first], hi[first]):
-            for b in (lo[second], hi[second]):
-                c = 1 - a - b
-                if lo[free] <= c <= hi[free]:
-                    weight = [Fraction(0)] * 3
-                    weight[first], weight[second], weight[free] = a, b, c
-                    vertices.add(tuple(weight))
-    weights = sorted(vertices)
+    weights = _three_chart_probability_vertices(lo, hi)
     width = len(weights)
 
     def project(values: Sequence[Fraction]) -> tuple[Fraction, ...]:
@@ -1721,6 +1727,18 @@ def three_chart_rounding_relaxation(
     )
     size = len(reductions[0])
 
+    vertices = _three_chart_probability_vertices(lo, hi)
+    if allowance in (0, size):
+        residual = scores if not allowance else tuple(
+            score - sum(row) for score, row in zip(scores, reductions, strict=True)
+        )
+
+        def affine_risk(weight: tuple[Fraction, Fraction, Fraction]) -> Fraction:
+            return sum((w * r for w, r in zip(weight, residual, strict=True)), Fraction(0))
+
+        weight = max(vertices, key=affine_risk)
+        return affine_risk(weight), weight
+
     # Write each affine form as a*x + b*y + c after substituting
     # the third probability 1 - x - y.
     a, b, c = scores
@@ -1733,9 +1751,9 @@ def three_chart_rounding_relaxation(
         return a * x + b * y + c - sum(nlargest(allowance, values), Fraction(0))
 
     bound_work = 1 + size * (1 + allowance.bit_length())
-    if sum(lo) == 1 or sum(hi) == 1:
+    if len(vertices) == 1:
         charge(bound_work)
-        x, y, z = lo if sum(lo) == 1 else hi
+        x, y, z = vertices[0]
         return bound(x, y), (x, y, z)
 
     # A line (a, b, c) denotes a*x + b*y = c. Normalize by the
@@ -1744,15 +1762,14 @@ def three_chart_rounding_relaxation(
     lines = [(one, zero, x) for x in (lo[0], hi[0])]
     lines.extend((zero, one, y) for y in (lo[1], hi[1]))
     lines.extend((one, one, 1 - z) for z in (lo[2], hi[2]))
-    if 0 < allowance < size:
-        charge(size * (size - 1) // 2)
-        for i, (a, b, c) in enumerate(forms):
-            for j in range(i):
-                d, e, f = forms[j]
-                da, db, dc = a - d, b - e, f - c
-                unit = da or db
-                if unit:
-                    lines.append((da / unit, db / unit, dc / unit))
+    charge(size * (size - 1) // 2)
+    for i, (a, b, c) in enumerate(forms):
+        for j in range(i):
+            d, e, f = forms[j]
+            da, db, dc = a - d, b - e, f - c
+            unit = da or db
+            if unit:
+                lines.append((da / unit, db / unit, dc / unit))
     charge(len(lines) * len(lines).bit_length())
     distinct = [line for line, _ in groupby(sorted(lines))]
     charge(len(distinct) * (len(distinct) - 1) // 2 * bound_work)

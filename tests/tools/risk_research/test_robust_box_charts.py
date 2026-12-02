@@ -1383,3 +1383,13 @@ def test_three_chart_relaxation_checks_crossings_on_a_degenerate_box():
         (Fraction(1, 2), Fraction(1, 2), Fraction(0)),
     )
     assert solve(scores, gains, (0, 0, 1), (1, 1, 1), 1) == (0, (0, 0, 1))
+
+
+def test_three_chart_relaxation_uses_affine_objectives_at_extreme_allowances():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    width = 500
+    scores = (width, width, width)
+    gains = ((1,) * width,) * 3
+    assert three_chart_rounding_relaxation(scores, gains, (0, 0, 0), (1, 1, 1), 0)[0] == width
+    assert three_chart_rounding_relaxation(scores, gains, (0, 0, 0), (1, 1, 1), width)[0] == 0
