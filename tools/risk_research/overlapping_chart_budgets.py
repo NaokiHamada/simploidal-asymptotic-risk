@@ -339,6 +339,8 @@ def _minimum_separated_profile_counts(
     target: Fraction,
     allowance: int,
 ) -> tuple[int, ...] | None:
+    if len(profiles) == 1:
+        return _minimum_one_chart_profile(profiles[0], floors, target, allowance)
     if len(profiles) == 2:
         return _minimum_endpoint_counts(profiles, floors, target, allowance)
     support = [i for i in range(len(floors)) if any(row[i] for row in profiles)]
