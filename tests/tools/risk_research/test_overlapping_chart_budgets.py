@@ -1540,3 +1540,131 @@ def test_mixed_scale_budget_rejects_obviously_impossible_caps_before_bisection(m
     cap = 10**30
     args = rows, [1] * 4, [0] * 6, [Fraction(2, 3)] * 6, Fraction(1, cap**2)
     assert minimum_chart_box_profile_counts(*args, cap) is None
+
+
+def test_two_disjoint_chart_orbits_have_an_exact_large_row_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("The two exchangeable types share one exact box inverse.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    rows = []
+    for family, cost in enumerate((1, 1, 4, 4, 4)):
+        row = [0] * 10
+        row[2 * family : 2 * family + 2] = [cost, cost]
+        rows.append(row)
+    n = 10**7
+    # Invariant weights (1/14, 1/14, 2/7, 2/7, 2/7) certify the
+    # exact total by Cauchy equality at (n within A, 4*n within B).
+    args = rows, (1,) * 10, (0,) * 5, (Fraction(1, 4),) * 2 + (Fraction(1, 2),) * 3, Fraction(2, n)
+    assert minimum_chart_box_profile_counts(*args, 28 * n - 10) == (n,) * 4 + (4 * n,) * 6
+    assert minimum_chart_box_profile_counts(*args, 28 * n - 11) is None
+
+
+def test_disjoint_orbits_can_need_more_rows_than_the_averaged_budget(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    searched = []
+    original = symmetric_chart_families._minimum_shared_family_risk
+
+    def trace(total, stride, risk):
+        searched.append(stride)
+        return original(total, stride, risk)
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_shared_family_risk", trace)
+    rows = [tuple(cost if j == i else 0 for j in range(5)) for i, cost in enumerate((1, 1, 2, 2, 2))]
+    args = rows, (1,) * 5, (0,) * 5, (Fraction(2, 3),) * 5, Fraction(5, 3)
+    assert minimum_chart_box_profile_counts(*args, 1) is None
+    answer = minimum_chart_box_profile_counts(*args, 2)
+    assert answer is not None and sum(answer) == 7
+    assert sorted(answer[2:]) == [1, 2, 2]
+    assert searched and set(searched) == {6}
+
+
+def test_unrestricted_unary_chart_orbits_keep_the_direct_inverse(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("Unrestricted disjoint profiles invert directly.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_two_orbit_chart_counts", unexpected)
+    n = 10**30
+    rows = [(1, 0, 0), (0, 2, 0), (0, 0, 2)]
+    args = rows, (1,) * 3, (0,) * 3, (1,) * 3, Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 5 * n - 3) == (n, 2 * n, 2 * n)
+    assert minimum_chart_box_profile_counts(*args, 5 * n - 4) is None
+
+
+def test_disjoint_chart_orbits_reject_an_impossible_cap_before_bisection(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("The optimistic score already proves this cap infeasible.")
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_averaged_family_budget", unexpected)
+    rows = [(1, 0, 0), (0, 2, 0), (0, 0, 2)]
+    cap = 10**20
+    args = rows, (1,) * 3, (0,) * 3, (Fraction(2, 3),) * 3, Fraction(1, cap**2)
+    assert minimum_chart_box_profile_counts(*args, cap) is None
+
+
+def test_unrestricted_multi_face_orbits_keep_the_direct_inverse(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Unrestricted disjoint components invert separately.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_two_orbit_chart_counts", unexpected)
+    small, large, n = 2, 89, 10**10
+    size = small + large
+    rows = [[int(i == f // 2) for f in range(2 * size)] for i in range(size)]
+    floors = (1,) * (2 * small) + (n,) * (2 * large)
+    target = Fraction(2, n) + Fraction(small - 1, small * n * (n - 1))
+    assert minimum_chart_box_profile_counts(
+        rows, floors, (0,) * size, (1,) * size, target, 2 * small * (n - 1)
+    ) == (n,) * (2 * size)
+
+
+def test_disjoint_chart_orbits_keep_the_first_cut_cap_certificate(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("The first separating profile already proves the cap infeasible.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_two_orbit_chart_counts", unexpected)
+    rows = [(1, 0, 0), (0, 2, 0), (0, 0, 2)]
+    cap = 10**30
+    assert minimum_chart_box_profile_counts(rows, (1,) * 3, (0,) * 3, (Fraction(2, 3),) * 3, Fraction(3, cap), cap) is None
+
+
+def test_capped_orbits_at_their_floors_leave_independent_direct_constraints(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("The upper-one charts are the only binding constraints.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_two_orbit_chart_counts", unexpected)
+    binding, inactive, n = 2, 251, 10**12
+    size = binding + inactive
+    costs = (Fraction(1),) * binding + (Fraction(1, binding * n + 1),) * inactive
+    rows = [[cost if i == j else Fraction(0) for j in range(size)] for i, cost in enumerate(costs)]
+    upper = (Fraction(1),) * binding + (Fraction(1, 2),) * inactive
+    target = (Fraction(binding - 1, n) + Fraction(1, n - 1)) / binding
+    assert minimum_chart_box_profile_counts(
+        rows, (1,) * size, (0,) * size, upper, target, binding * (n - 1)
+    ) == (n,) * binding + (1,) * inactive
+
+
+def test_disjoint_orbit_solver_can_use_separation_when_residues_are_too_wide(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def wide(*args):
+        raise symmetric_chart_families._TwoOrbitResidueWorkLimit
+
+    monkeypatch.setattr(symmetric_chart_families, "_check_two_orbit_residue_work", wide)
+    rows = [tuple(cost if j == i else 0 for j in range(5)) for i, cost in enumerate((1, 1, 2, 2, 2))]
+    args = rows, (1,) * 5, (0,) * 5, (Fraction(2, 3),) * 5, Fraction(5, 3)
+    assert minimum_chart_box_profile_counts(*args, 1) is None
+    actual = minimum_chart_box_profile_counts(*args, 2)
+    assert actual is not None and sum(actual) == 7

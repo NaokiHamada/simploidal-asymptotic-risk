@@ -4297,6 +4297,116 @@ the assumptions of any one solver.
    Since the added rows can only lower the risk, the resulting design
    meets the target for the original box.
 
+.. prf:corollary:: Two types of repeated chart families on disjoint fitting faces
+   :label: cor-finite-design-two-disjoint-chart-orbits
+
+   Suppose the chart families fall into two types with respectively
+   :math:`k_1` and :math:`k_2` families. Their fitting supports are
+   disjoint. Within each type, the normalized coefficients, fitting
+   floors, and pairs of chart scales and probability intervals agree
+   as in :prf:ref:`cor-finite-design-symmetric-chart-families`.
+   The two types may have different data.
+
+   For a fixed total number of additional rows, keep the split
+   between the types fixed and balance the family subtotals within
+   each type. The averaging argument applies to the permutations
+   within that type while leaving the other type fixed. Each type
+   then contributes at most two local-risk levels per chart scale.
+   Evaluate all levels in a single probability box, since their
+   weights must share the same total mass.
+
+   Regard the additional rows in the first type as the split
+   variable. In a fixed residue class modulo
+   :math:`\operatorname{lcm}(k_1,k_2)`, the two private subtotal
+   levels in each type are affine in the residue-class index, and
+   their multiplicities are fixed. Each weight vector therefore
+   defines a convex risk along the residue class. The maximum over
+   the weight vectors is convex there as well, so bisection of first
+   differences finds the best split in each residue class.
+
+   For a positive target let :math:`M` be the least row total
+   feasible for the box restricted to weights invariant under
+   permutations within each type. The best average risk within a
+   type is a discretely convex function of its total, because its
+   successive decreases are the combined marginal decreases sorted
+   in nonincreasing order. The restricted minimax risk is then
+   convex in the split over all integers, giving a single bisection
+   over the split at each trial total.
+
+   The full robust minimum lies between :math:`M` and
+   :math:`M+k_1+k_2-2`. The restricted box gives the lower bound.
+   At an optimum for that box, equalize the family subtotals within
+   each type by raising the smaller of the two levels. This uses
+   at most :math:`k_t-1` additional rows in type :math:`t`.
+   After local minimization, the chart risks are invariant within
+   each type. Averaging any maximizing weight vector over
+   permutations within each type leaves its score unchanged.
+   Consequently the increased design meets the full robust target.
+
+.. prf:proposition:: A sharp averaged-budget bound for multiple family types
+   :label: prop-finite-design-multiple-chart-orbits-average-budget
+
+   Suppose there are :math:`g` exchangeable types with
+   :math:`k_t\geq1` families in type :math:`t`. Allow common fitted
+   faces in addition to all the disjoint private supports. Once the
+   common counts are fixed, require all charts in each family to
+   have proportional private coefficients in one fixed ordering of
+   that family's faces. Each type has identical private directions
+   and fitting floors up to permutations between families. The common
+   coefficients, private scales, and probability intervals are
+   paired identically for the permuted chart types.
+   For a positive target, let :math:`M` be the minimum row total
+   in the box restricted to weights invariant under the within-type
+   permutations. The full robust minimum :math:`N_*` satisfies
+   :math:`M\leq N_*\leq M+\sum_{t=1}^g(k_t-1)`.
+
+   The averaged box is a subset of the original box. At an averaged
+   optimum, retain the common counts and balance each type's private
+   subtotals. This reduces or preserves the averaged risk because
+   the within-type weights are equal and the local minimum risks
+   are convex in the subtotal. Equalize the private subtotals
+   within type :math:`t` by adding at most :math:`k_t-1` rows.
+   At the resulting design the scores are constant under the
+   within-type permutations. Averaging any maximizing admissible
+   weight vector preserves its score, so the resulting design
+   satisfies the full robust target.
+
+   The difference can attain the upper bound. Use no common faces
+   and permit unrestricted weights. Give type :math:`t` a single
+   private face per family with floor :math:`n_t-1` and coefficient
+   :math:`k_t n_t(n_t-1)/(k_t n_t-1)`, with :math:`n_t\geq2`.
+   At target one, each type needs one additional row in the averaged
+   box. That box can concentrate its full mass on any one type,
+   whose averaged reciprocal count becomes feasible as soon as one
+   family has count :math:`n_t`. In the full box, any family can
+   receive all the mass, so each of the :math:`k_t` families needs
+   count :math:`n_t`.
+
+
+.. prf:example:: A common block can produce nonconvex optimal integer splits
+   :label: ex-finite-design-two-orbits-nonconvex-shared-split
+
+   Consider two types of two families each and a common fitted face.
+   Each chart gives that face coefficient :math:`1/20` and gives its
+   own private face coefficient :math:`1` in the first type or
+   :math:`2` in the second. Allow all probability vectors. Give the
+   common face floor one, and the private faces floors two and three
+   in the first and second types, respectively. Fix the total at
+   19 rows.
+
+   In the residue class where each type has an even private
+   subtotal, let :math:`a` be the common count and let :math:`b,c`
+   be the balanced private counts within the two types. At fixed
+   :math:`a`, the minimum is
+   :math:`1/(20a)+\min_{2(b+c)=19-a}\max(1/b,2/c)`, with
+   :math:`b\geq2` and :math:`c\geq3`. For
+   :math:`a=1,3,5,7,9`, these values are
+   :math:`23/60,\,5/12,\,51/100,\,71/140,\,121/180`.
+   They increase up to :math:`a=5`, then decrease at
+   :math:`a=7`, then increase again. A first-difference bisection
+   at :math:`a=5` sends the search away from the smallest value
+   at :math:`a=1`.
+
 Interior interpolation and replication
 --------------------------------------
 
