@@ -349,19 +349,12 @@ def minimum_cycle_row_cover(demands: Sequence[int], *, work_limit: int = 65_536)
     if any(type(demand) is not int or demand < 0 for demand in weights):
         raise ValueError("cycle demands must be nonnegative integers")
 
-    lower, upper = 0, max(weights[0], weights[-1])
-    search_work = 8 if width % 2 else 1 + 3 * (2 * upper.bit_length() + 1)
+    search_work = 8 if width % 2 else 16
     if width * search_work > work_limit:
         raise ArithmeticError("the exact cycle cover exceeds its work limit")
     if width % 2:
         return _odd_cycle_row_cover(weights)
-    while lower < upper:
-        middle = (lower + upper) // 2
-        if sum(_cycle_path_cover(weights, middle)) <= sum(_cycle_path_cover(weights, middle + 1)):
-            upper = middle
-        else:
-            lower = middle + 1
-    return tuple(_cycle_path_cover(weights, lower))
+    return _even_cycle_row_cover(weights)
 
 
 def _cycle_path_cover(weights: tuple[int, ...], first: int) -> list[int]:
@@ -385,3 +378,42 @@ def _odd_cycle_row_cover(weights: tuple[int, ...]) -> tuple[int, ...]:
         counts = _cycle_path_cover(cycle, 0)
         return tuple(counts[(i - root) % len(weights)] for i in range(len(weights)))
     return tuple(value // 2 + (value % 2 if i % 2 == 0 else 0) for i, value in enumerate(tight_twice))
+
+
+def _maximum_path_matching(weights: tuple[int, ...]) -> tuple[int, list[int]]:
+    prefix = [0, 0]
+    for weight in weights:
+        prefix.append(max(prefix[-1], prefix[-2] + weight))
+    selected: list[int] = []
+    end = len(weights)
+    while end > 0:
+        if prefix[end + 1] > prefix[end]:
+            selected.append(end - 1)
+            end -= 2
+        else:
+            end -= 1
+    return prefix[-1], selected
+
+
+def _even_cycle_row_cover(weights: tuple[int, ...]) -> tuple[int, ...]:
+    width = len(weights)
+    skip_last, selected = _maximum_path_matching(weights[:-1])
+    take_last, inside = _maximum_path_matching(weights[1:-2])
+    if take_last + weights[-1] > skip_last:
+        selected = [width - 1, *(i + 1 for i in inside)]
+
+    if 2 * len(selected) < width:
+        covered = {vertex for edge in selected for vertex in (edge, (edge + 1) % width)}
+        root = next(i for i in range(width) if i not in covered)
+        counts = _cycle_path_cover(weights[root:] + weights[:root], 0)
+    else:
+        root = selected[0] % 2
+        cycle = weights[root:] + weights[:root]
+        matched, other = cycle[::2], cycle[1::2]
+        size = width // 2
+        first = [0] * size
+        for i in range(2 * size):
+            j = i % size
+            first[(j + 1) % size] = max(0, first[j] + other[j] - matched[j])
+        counts = [value for a, x in zip(matched, first, strict=True) for value in (x, a - x)]
+    return tuple(counts[(i - root) % width] for i in range(width))

@@ -5685,7 +5685,7 @@ original cycle, by the half-integral optimum in
 :prf:ref:`prop-finite-design-mixed-cover-rounding`.
 The function
 ``tools.risk_research.robust_bipartite_evaluation.minimum_cycle_row_cover``
-implements the bounded integer search.
+computes the exact integer cover using the linear specializations below.
 
 
 .. prf:corollary:: Linear covers on odd demand cycles
@@ -5735,6 +5735,60 @@ implements the bounded integer search.
    The remaining path can be solved in linear work,
    after taking its endpoint floors, by
    :prf:ref:`cor-finite-design-chart-demand-tree-recurrence`.
+
+
+.. prf:corollary:: Linear covers on even demand cycles
+   :label: cor-finite-design-chart-demand-even-cycle-linear
+
+   An even cycle with unit row prices and nonnegative
+   integer demands also has a linear-work exact integer
+   cover. First find a maximum-weight matching, using
+   each edge demand as its weight. Condition on whether
+   the last edge is selected and solve the two resulting
+   path matching problems.
+
+.. prf:proof::
+
+   The even cycle is bipartite. Its real cover optimum is
+   the maximum matching weight, and that integer matching
+   certifies the optimum. If the chosen matching leaves a
+   vertex unmatched, the count at that vertex is zero in
+   every cover attaining the matching weight. Otherwise
+   there would be excess cost when summing the constraints
+   on matched edges. Fixing the unmatched vertex to zero
+   leaves a path, which has an integer optimum of the same
+   weight by the tree recurrence.
+
+   Otherwise the matching is perfect and occupies one
+   parity of the cycle. Index the matched edge demands as
+   :math:`a_i` and the following unmatched edge demands
+   as :math:`b_i` in cyclic order. Tightness of matched edges
+   gives counts :math:`s_i,a_i-s_i`. Feasibility is then
+
+   .. math::
+
+      0\le s_i\le a_i,\qquad s_{i+1}\ge s_i+b_i-a_i.
+
+   The opposite parity is a feasible matching, so the sum
+   of :math:`b_i-a_i` is nonpositive. Traverse the cycle
+   twice, applying
+   :math:`s_{i+1}=\max(0,s_i+b_i-a_i)`, starting at zero.
+   One full pass sends its initial value :math:`t` to the
+   maximum of :math:`t+\sum_i(b_i-a_i)` and a nonnegative
+   constant determined by the final segments of the cycle.
+   The first pass from zero reaches that constant, which is
+   fixed by a second pass. The resulting labels satisfy
+   the cyclic lower bounds. Each update starts from zero or
+   a lower bound that every feasible solution satisfies, so
+   the labels are no larger than any feasible labels. A real
+   optimum saturating the matching exists by duality and
+   provides such feasible labels. In particular the computed
+   labels satisfy the upper bounds. The updates are integer,
+   and the total is the matching weight.
+
+For even and odd cycles this gives a linear arithmetic
+operation count, with integer bit lengths determined by
+the demand magnitudes.
 
 
 Positive rational row prices also admit matching certificates.

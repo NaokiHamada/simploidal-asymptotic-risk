@@ -142,3 +142,15 @@ def test_cycle_row_cover_fixes_a_most_negative_tight_label_to_zero():
     assert sum(counts) == 9
     assert counts[2] == 0
     assert counts[0] >= 1 and counts[1] >= 1
+
+
+@pytest.mark.parametrize(
+    ("demands", "total"),
+    [((7, 10, 7, 10), 20), ((10, 1, 1, 10, 1, 1), 20)],
+)
+def test_even_cycle_row_cover_handles_perfect_and_partial_matching_certificates(demands, total):
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover
+
+    counts = minimum_cycle_row_cover(demands, work_limit=16 * len(demands))
+    assert sum(counts) == total
+    assert all(counts[i] + counts[(i + 1) % len(demands)] >= demand for i, demand in enumerate(demands))
