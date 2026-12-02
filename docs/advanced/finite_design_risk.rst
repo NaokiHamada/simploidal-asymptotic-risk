@@ -3885,6 +3885,22 @@ the assumptions of any one solver.
    sum to fewer rows than :math:`C`, infeasibility also follows because
    a feasible allocation can be extended to total :math:`C`.
 
+   At a fixed trial total, faces with identical pairs of endpoint
+   coefficients can share a subtotal. For any subtotal above their
+   fitting floors, transferring a row from a larger free count to
+   a smaller count reduces the sum of reciprocals whenever the
+   counts differ by at least two. Hence balancing above the floors
+   minimizes both endpoint risks within that group. Its remaining
+   one-row gains decrease because the local optimizer always takes
+   the largest available marginal decrease.
+   A mixture-optimal design at the trial total supplies a supporting
+   marginal and a nonnegative excess for each group. The sum of
+   these excesses must fit the target slack since the group totals
+   sum to the trial total. Enumerating only the corresponding
+   subtotal windows is exact. Partial assignments can be discarded
+   if their loss exceeds the slack or if even the largest remaining
+   group counts cannot bring both endpoint risks within target.
+
 
 Interior interpolation and replication
 --------------------------------------

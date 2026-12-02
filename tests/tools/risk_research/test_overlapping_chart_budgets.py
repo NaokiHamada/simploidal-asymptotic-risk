@@ -354,3 +354,31 @@ def test_tied_endpoint_branch_residues_exclude_outliers():
     ]
     needed = Fraction(mixed * size)
     assert _select_tied_gains(gains, size, needed, needed) is None
+
+
+def test_grouped_endpoint_slices_certify_the_triangle_and_edge_budget():
+    first = (
+        Fraction(1, 240),
+        Fraction(7, 60),
+        Fraction(7, 60),
+        Fraction(1, 30),
+        Fraction(1, 30),
+        Fraction(14, 15),
+    )
+    second = (
+        Fraction(3, 80),
+        Fraction(1, 20),
+        Fraction(1, 20),
+        Fraction(3, 10),
+        Fraction(3, 10),
+        Fraction(2, 5),
+    )
+    rows, floors, target = (first, second), (1,) * 6, Fraction(1, 1000)
+    args = (rows, floors, (0, 0), (1, 1), target)
+    result = minimum_shared_chart_box_counts(*args, 10_000, shared=0)
+    assert result is not None and sum(result) == 5685
+    assert (
+        max(sum(a / n for a, n in zip(row, result, strict=True)) for row in rows)
+        <= target
+    )
+    assert minimum_shared_chart_box_counts(*args, 5684 - sum(floors), shared=0) is None

@@ -1,13 +1,15 @@
 """Find robust allocations among the exact tied marginals of a mixture."""
 
 from bisect import bisect_left, bisect_right
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from fractions import Fraction
+from functools import lru_cache
 from itertools import accumulate
 from math import ceil, floor, gcd, lcm
 from typing import TypeVar
 
 _EndpointCounts = TypeVar("_EndpointCounts", bound=Sequence[int])
+_SliceChoice = tuple[int, int, int, Fraction, Fraction, Fraction]
 
 
 def _tied_residue_can_meet_targets(
@@ -326,4 +328,212 @@ def _endpoint_transfer_counts(
                 counts[i] -= rows
                 counts[j] += rows
                 return counts
+    return None
+
+
+def _endpoint_count_window(
+    excess: Callable[[int, int], Fraction],
+    i: int,
+    reference: int,
+    low: int,
+    high: int,
+    available: Fraction,
+) -> tuple[int, int]:
+    pivot = min(high, max(low, reference))
+    lo, hi = low, pivot
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if excess(i, mid) <= available:
+            hi = mid
+        else:
+            lo = mid + 1
+    first = lo
+    lo, hi = pivot, high
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if excess(i, mid) <= available:
+            lo = mid
+        else:
+            hi = mid - 1
+    return first, lo
+
+
+def _balanced_endpoint_group(floors: Sequence[int], total: int) -> list[int]:
+    low, high = min(floors), total // len(floors)
+    while low < high:
+        middle = (low + high + 1) // 2
+        if sum(max(n, middle) for n in floors) <= total:
+            low = middle
+        else:
+            high = middle - 1
+    counts = [max(n, low) for n in floors]
+    extra = total - sum(counts)
+    for i, count in enumerate(counts):
+        if not extra:
+            break
+        if count == low:
+            counts[i] += 1
+            extra -= 1
+    return counts
+
+
+def _mixture_slice_counts(
+    fixed: Sequence[Fraction],
+    profiles: tuple[Sequence[Fraction], Sequence[Fraction]],
+    floors: list[int],
+    optimum: list[int],
+    target: Fraction,
+) -> list[int] | None:
+    """Search fixed-total endpoint designs within the exact mixture loss."""
+    groups: dict[tuple[Fraction, Fraction, Fraction], list[int]] = {}
+    for i, key in enumerate(zip(fixed, *profiles, strict=True)):
+        groups.setdefault(key, []).append(i)
+    keys, positions = list(groups), list(groups.values())
+    group_floors = [[floors[i] for i in group] for group in positions]
+    mixture, first, second = tuple(zip(*keys, strict=True))
+    reference = [sum(optimum[i] for i in group) for group in positions]
+    price = max(cost / (n * (n + 1)) for cost, n in zip(fixed, optimum, strict=True))
+
+    @lru_cache(maxsize=4096)
+    def local_score(i: int, total: int) -> Fraction:
+        if len(positions[i]) == 1:
+            return Fraction(1, total)
+        return sum(
+            (Fraction(1, n) for n in _balanced_endpoint_group(group_floors[i], total)),
+            Fraction(0),
+        )
+
+    totals = _mixture_group_totals(
+        mixture,
+        (first, second),
+        list(map(sum, group_floors)),
+        reference,
+        target,
+        price,
+        local_score,
+    )
+    if totals is None:
+        return None
+    counts = optimum.copy()
+    for group, minimum, total in zip(positions, group_floors, totals, strict=True):
+        for i, count in zip(
+            group, _balanced_endpoint_group(minimum, total), strict=True
+        ):
+            counts[i] = count
+    return counts
+
+
+def _mixture_group_totals(
+    fixed: Sequence[Fraction],
+    profiles: tuple[Sequence[Fraction], Sequence[Fraction]],
+    floors: list[int],
+    optimum: list[int],
+    target: Fraction,
+    price: Fraction,
+    score: Callable[[int, int], Fraction],
+) -> list[int] | None:
+    budget = sum(optimum)
+    at_reference = [score(i, n) for i, n in enumerate(optimum)]
+    slack = target - sum(
+        (cost * value for cost, value in zip(fixed, at_reference, strict=True)),
+        Fraction(0),
+    )
+    if slack < 0:
+        return None
+
+    def excess(i: int, count: int) -> Fraction:
+        return fixed[i] * (score(i, count) - at_reference[i]) + price * (
+            count - optimum[i]
+        )
+
+    free = budget - sum(floors)
+    bounds = [
+        _endpoint_count_window(excess, i, optimum[i], n, n + free, slack)
+        for i, n in enumerate(floors)
+    ]
+    order = sorted(range(len(floors)), key=lambda i: bounds[i][1] - bounds[i][0])
+    lows = list(
+        reversed(list(accumulate((bounds[i][0] for i in reversed(order)), initial=0)))
+    )
+    highs = list(
+        reversed(list(accumulate((bounds[i][1] for i in reversed(order)), initial=0)))
+    )
+    first, second = profiles
+    zero = Fraction(0)
+    tail_first = list(
+        reversed(
+            list(
+                accumulate(
+                    (first[i] * score(i, bounds[i][1]) for i in reversed(order)),
+                    initial=zero,
+                )
+            )
+        )
+    )
+    tail_second = list(
+        reversed(
+            list(
+                accumulate(
+                    (second[i] * score(i, bounds[i][1]) for i in reversed(order)),
+                    initial=zero,
+                )
+            )
+        )
+    )
+
+    def choices(
+        depth: int,
+        remaining: int,
+        available: Fraction,
+        risk_a: Fraction,
+        risk_b: Fraction,
+    ) -> Iterator[_SliceChoice]:
+        i = order[depth]
+        tail = depth + 1
+        first_count = max(bounds[i][0], remaining - highs[tail])
+        last_count = min(bounds[i][1], remaining - lows[tail])
+        if first_count > last_count:
+            return
+        start, stop = _endpoint_count_window(
+            excess, i, optimum[i], first_count, last_count, available
+        )
+        for count in range(start, stop + 1):
+            loss = excess(i, count)
+            local = score(i, count)
+            a, b = risk_a + first[i] * local, risk_b + second[i] * local
+            yield i, count, remaining - count, available - loss, a, b
+
+    return _visit_endpoint_slices(
+        choices, optimum, slack, target, tail_first, tail_second
+    )
+
+
+def _visit_endpoint_slices(
+    choices: Callable[[int, int, Fraction, Fraction, Fraction], Iterator[_SliceChoice]],
+    optimum: list[int],
+    slack: Fraction,
+    target: Fraction,
+    tail_first: Sequence[Fraction],
+    tail_second: Sequence[Fraction],
+) -> list[int] | None:
+    counts = optimum.copy()
+    zero = Fraction(0)
+    pending = [choices(0, sum(optimum), slack, zero, zero)]
+    while pending:
+        choice = next(pending[-1], None)
+        if choice is None:
+            pending.pop()
+            continue
+        i, count, remaining, available, a, b = choice
+        tail = len(pending)
+        if (
+            available < 0
+            or a + tail_first[tail] > target
+            or b + tail_second[tail] > target
+        ):
+            continue
+        counts[i] = count
+        if tail == len(optimum):
+            return counts
+        pending.append(choices(tail, remaining, available, a, b))
     return None

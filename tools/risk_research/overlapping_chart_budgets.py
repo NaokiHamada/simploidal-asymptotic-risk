@@ -7,6 +7,7 @@ from fractions import Fraction
 from tools.risk_research.endpoint_marginals import (
     _endpoint_transfer_counts,
     _minimum_counts_near_mixture_bound,
+    _mixture_slice_counts,
     _tied_endpoint_counts,
 )
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
@@ -60,7 +61,9 @@ def _try_endpoint_certificates(
     floors: Sequence[int],
     target: Fraction,
     allowance: int,
-) -> tuple[bool, tuple[int, ...] | None, tuple[tuple[Fraction, ...], tuple[int, ...]] | None]:
+) -> tuple[
+    bool, tuple[int, ...] | None, tuple[tuple[Fraction, ...], tuple[int, ...]] | None
+]:
     tested: set[tuple[Fraction, ...]] = set()
     trials: tuple[tuple[Fraction, ...], ...] = (
         tuple(first),
@@ -81,16 +84,24 @@ def _try_endpoint_certificates(
             )
             if witness is None:
                 return True, None, None
-            risk_first = sum((cost / n for cost, n in zip(first, witness, strict=True)), Fraction(0))
-            risk_second = sum((cost / n for cost, n in zip(second, witness, strict=True)), Fraction(0))
+            risk_first = sum(
+                (cost / n for cost, n in zip(first, witness, strict=True)), Fraction(0)
+            )
+            risk_second = sum(
+                (cost / n for cost, n in zip(second, witness, strict=True)), Fraction(0)
+            )
             if max(risk_first, risk_second) <= target:
                 return True, witness, None
             tied = _tied_endpoint_counts(fixed, first, second, floors, witness, target)
             if tied is not None:
                 return True, tuple(tied), None
             total = sum(witness)
-            mixture_risk = sum((cost / n for cost, n in zip(fixed, witness, strict=True)), Fraction(0))
-            if total >= budget and (bound is None or total > budget or mixture_risk > best_risk):
+            mixture_risk = sum(
+                (cost / n for cost, n in zip(fixed, witness, strict=True)), Fraction(0)
+            )
+            if total >= budget and (
+                bound is None or total > budget or mixture_risk > best_risk
+            ):
                 budget = total
                 best_risk = mixture_risk
                 bound = fixed, witness
@@ -134,20 +145,50 @@ def _minimum_endpoint_counts(
         if bound is not None:
             fixed, witness = bound
 
+            budget = sum(witness)
+
             def solve(raised: list[int], remaining: int) -> tuple[int, ...] | None:
-                return minimum_bounded_robust_counts(
-                    profiles, raised, (target, target), remaining
-                )
+                start = sum(raised)
+                low, high = max(start, budget), start + remaining
+
+                def at(total: int) -> list[int] | None:
+                    optimum = list(minimum_marginal_allocation(fixed, raised, total))
+                    return _mixture_slice_counts(
+                        fixed, (before, after), raised, optimum, target
+                    )
+
+                counts = at(high)
+                if counts is None:
+                    return None
+                while low < high:
+                    middle = (low + high) // 2
+                    candidate = at(middle)
+                    if candidate is None:
+                        low = middle + 1
+                    else:
+                        counts, high = candidate, middle
+                return tuple(counts)
 
             def feasible_at(cap: int) -> tuple[int, ...] | None:
-                counts = list(witness) if cap == sum(witness) else list(
-                    minimum_marginal_allocation(fixed, floors, cap)
+                counts = (
+                    list(witness)
+                    if cap == sum(witness)
+                    else list(minimum_marginal_allocation(fixed, floors, cap))
                 )
-                neighbor = _endpoint_transfer_counts(before, after, floors, counts, target)
+                neighbor = _endpoint_transfer_counts(
+                    before, after, floors, counts, target
+                )
                 return None if neighbor is None else tuple(neighbor)
 
             return _minimum_counts_near_mixture_bound(
-                fixed, (before, after), floors, witness, target, allowance, solve, feasible_at
+                fixed,
+                (before, after),
+                floors,
+                witness,
+                target,
+                allowance,
+                solve,
+                feasible_at,
             )
     return minimum_bounded_robust_counts(
         profiles, floors, (target,) * len(profiles), allowance
