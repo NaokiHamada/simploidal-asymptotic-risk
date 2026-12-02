@@ -1767,16 +1767,23 @@ def _three_chart_rounding_endpoints(
             )
             # Translation preserves descending lexicographic order. Comparing
             # only vectors already retained suffices in that traversal order.
+            candidates = merge(existing, added, key=lambda item: item[0], reverse=True)
             retained: list[tuple[tuple[Fraction, ...], int]] = []
-            for vector, mask in merge(existing, added, key=lambda item: item[0], reverse=True):
-                dominated = False
-                for earlier, _ in retained:
-                    charge(width)
-                    if all(a >= b for a, b in zip(earlier, vector, strict=True)):
-                        dominated = True
-                        break
-                if not dominated:
+            if width == 2:
+                for vector, mask in candidates:
+                    if retained:
+                        charge(1)
+                        if retained[-1][0][1] >= vector[1]:
+                            continue
                     retained.append((vector, mask))
+            else:
+                for vector, mask in candidates:
+                    for earlier, _ in retained:
+                        charge(width)
+                        if all(a >= b for a, b in zip(earlier, vector, strict=True)):
+                            break
+                    else:
+                        retained.append((vector, mask))
             fronts[rows] = retained
 
     if all_allowances:
