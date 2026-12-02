@@ -5381,6 +5381,33 @@ validates the certificate and solves the remaining exact
 vertex-cover problem on the tight fractional edges.
 
 
+Positive rational row prices also admit matching certificates.
+Multiply the prices by a common denominator so the resulting
+prices :math:`w_i` are positive integers. Give each copy of
+block :math:`i` a capacity of :math:`w_i` in the matching.
+An edge may be selected with an integer multiplicity. Its
+weight remains the original demand :math:`b_{ij}`. The
+maximum total matching weight equals twice the minimum
+real cost in the scaled prices.
+
+This follows from the same doubled linear programs. The dual
+now bounds the sum of a vertex's incident variables by its
+price. Along a cycle of fractional edge variables the alternating
+perturbations still preserve the constraints. At a leaf of a
+fractional-edge tree, the incident sum is nonintegral and its
+capacity is integral. The bound must therefore be slack.
+Alternating perturbations on a path between leaves rule out a
+fractional optimum at an extreme point. An integer matching
+with multiplicities attains the doubled bound.
+
+To check a proposed certificate, verify that every copy respects
+its capacity and compare the matching weight with
+:math:`\sum_i w_i(2z_i)` for the proposed feasible
+half-integral allocation. Equality proves optimality.
+The weighted rounding rule then applies with the original
+row prices.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
