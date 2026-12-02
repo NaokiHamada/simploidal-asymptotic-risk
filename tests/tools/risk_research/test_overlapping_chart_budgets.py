@@ -1779,6 +1779,29 @@ def test_chart_dominance_tries_the_highest_priorities_before_the_work_cutoff():
     )
 
 
+def test_mixed_support_dominance_keeps_the_full_comparison_allowance():
+    from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
+
+    rows: list[tuple[int | Fraction, ...]] = [
+        *((Fraction(50 + i, 50), Fraction(99 - i, 50), 1, 0, 0) for i in range(50)),
+        *((Fraction(1, 4), Fraction(1, 4), 8 + Fraction(i, 10), 0, 0) for i in range(50)),
+        (Fraction(1, 4), Fraction(1, 4), 20, 0, 0),
+        (2, 2, 1, 0, 0),
+        (Fraction(1, 4), Fraction(1, 4), 0, 3, 0),
+        (Fraction(1, 4), Fraction(1, 4), 0, 0, 5),
+    ]
+    profiles = [tuple((i, Fraction(cost)) for i, cost in enumerate(row) if cost) for row in rows]
+    lower, upper = [Fraction(0)] * len(rows), [Fraction(1)] * len(rows)
+    caps = _dominance_restricted_chart_upper(profiles, lower, upper)
+    assert caps == (Fraction(0),) * 100 + (Fraction(1),) * 4
+    target = Fraction(1, 100)
+    args = rows, (1,) * 5, lower, upper, target
+    result = minimum_chart_box_profile_counts(*args, 4013)
+    assert result is not None and sum(result) == 4018
+    assert all(sum(Fraction(c, n) for c, n in zip(row, result, strict=True)) <= target for row in rows)
+    assert minimum_chart_box_profile_counts(*args, 4012) is None
+
+
 def test_chart_dominance_preserves_two_face_profiles_with_opposite_orders():
     from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
 

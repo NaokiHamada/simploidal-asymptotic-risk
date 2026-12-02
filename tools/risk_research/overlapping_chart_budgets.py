@@ -913,8 +913,6 @@ def _dominance_restricted_chart_upper(
     two_face = _two_face_dominance_upper(profiles, lower, upper, capacities, remaining, active, work_limit)
     if two_face is not None:
         return two_face
-    # Bound the optional sparse pairwise scan by the amount of input.
-    work_limit = min(work_limit, 8 * sum(1 + len(profiles[i]) for i in active))
     priority = [(total, -i) for i, total in enumerate(totals)]
     return _indexed_dominance_upper(profiles, lower, upper, capacities, remaining, active, priority, work_limit)
 
