@@ -1683,20 +1683,47 @@ def _three_vertex_rounding_front(
     candidates: Iterator[tuple[tuple[Fraction, ...], int]], size: int, charge: Callable[[int], None]
 ) -> list[tuple[tuple[Fraction, ...], int]]:
     retained: list[tuple[tuple[Fraction, ...], int]] = []
+    saved = 0
+    first_gain = None
+    group_start = 0
     for seen, (vector, mask) in enumerate(candidates, start=1):
-        for earlier, _ in retained:
+        if retained:
+            charge(1)
+            saved -= 1
+        if vector[0] != first_gain:
+            first_gain = vector[0]
+            group_start = len(retained)
+        for prior in range(group_start):
+            earlier = retained[prior][0]
             charge(2)
+            saved += 1
             if earlier[1] >= vector[1] and earlier[2] >= vector[2]:
                 break
         else:
-            retained.append((vector, mask))
-            # A wider skyline with a substantial suffix can amortize the
-            # index. Import the direct survivors in their original order.
-            remaining = size - seen
-            if len(retained) == 2 and remaining >= 32:
-                return _indexed_three_vertex_rounding_front(
-                    chain(retained, candidates), len(retained) + remaining, len(retained), charge
-                )
+            # Within a tied first-gain group the second gains already
+            # descend, so the retained third gains strictly increase.
+            group_count = len(retained) - group_start
+            if group_count:
+                charge(1)
+                if retained[-1][0][2] >= vector[2]:
+                    saved += 2  # The old scan checks at least one pair.
+                else:
+                    saved += 3 * group_count - 1
+                    retained.append((vector, mask))
+            else:
+                retained.append((vector, mask))
+
+        # The original direct scan charged all three coordinates per pair.
+        # It also has at least one pair to check per remaining candidate.
+        remaining = size - seen
+        if remaining >= 32:
+            indexed_size = len(retained) + remaining
+            depth = indexed_size.bit_length()
+            # Setup and updates can touch every indexed item, but the
+            # already-retained prefix needs no query.
+            upper = indexed_size * (2 + 2 * depth) + remaining * depth
+            if upper <= saved + 3 * remaining:
+                return _indexed_three_vertex_rounding_front(chain(retained, candidates), indexed_size, len(retained), charge)
     return retained
 
 
@@ -1841,7 +1868,7 @@ def _three_chart_rounding_endpoints(
                         if retained[-1][0][1] >= vector[1]:
                             continue
                     retained.append((vector, mask))
-            elif width == 3 and candidate_count >= 64:
+            elif width == 3:
                 retained = _three_vertex_rounding_front(candidates, candidate_count, charge)
             else:
                 for vector, mask in candidates:

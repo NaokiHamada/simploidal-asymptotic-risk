@@ -1658,6 +1658,34 @@ def test_three_vertex_rounding_has_the_same_curve_at_adjacent_work_limits():
         )
 
 
+@pytest.mark.parametrize(("padding", "limit"), ((0, 14_412), (1060, 65_536)))
+def test_three_vertex_rounding_preserves_the_direct_work_allowance_on_an_easy_suffix(padding, limit):
+    from tools.risk_research.robust_box_charts import three_chart_rounding_risk_curve
+
+    prefix = (0,) * padding
+    first = tuple(1 << i for i in range(11))
+    gains = (
+        prefix + first + (10_000,),
+        prefix + tuple(1025 - x for x in first) + (10_000,),
+        prefix + (1,) * 11 + (10_000,),
+    )
+    scores = sum(gains[0]), sum(gains[1]), sum(gains[2])
+    assert three_chart_rounding_risk_curve(scores, gains, (0, 0, 0), (1, 1, 1), 2, work_limit=limit) == (
+        19_228, 9_228, 8_204
+    )
+
+
+def test_three_vertex_scan_indexes_a_long_antichain_within_the_direct_comparison_bound():
+    from tools.risk_research.robust_box_charts import _three_vertex_rounding_front
+
+    size = 512
+    candidates = [((Fraction(size - i), Fraction(i), Fraction(1)), i) for i in range(size)]
+    charges: list[int] = []
+    assert _three_vertex_rounding_front(iter(candidates), size, charges.append) == candidates
+    # A direct scan must compare every pair, including when it skips the first coordinate.
+    assert sum(charges) < size * (size - 1) // 2
+
+
 def test_three_vertex_index_matches_direct_stable_dominance_on_signed_ties():
     from tools.risk_research.robust_box_charts import _three_vertex_rounding_front
 
@@ -1671,10 +1699,17 @@ def test_three_vertex_index_matches_direct_stable_dominance_on_signed_ties():
             vectors.extend(vectors[rng.randrange(size // 2)] for _ in range(size - len(vectors)))
             candidates = sorted(zip(vectors, range(size), strict=True), key=lambda item: item[0], reverse=True)
             expected: list[tuple[tuple[Fraction, ...], int]] = []
+            old_work = 0
             for vector, mask in candidates:
-                if not any(all(a >= b for a, b in zip(previous, vector, strict=True)) for previous, _ in expected):
+                for previous, _ in expected:
+                    old_work += 3
+                    if all(a >= b for a, b in zip(previous, vector, strict=True)):
+                        break
+                else:
                     expected.append((vector, mask))
-            assert _three_vertex_rounding_front(iter(candidates), size, lambda _: None) == expected
+            charges: list[int] = []
+            assert _three_vertex_rounding_front(iter(candidates), size, charges.append) == expected
+            assert sum(charges) <= old_work
 
 
 def test_two_vertex_rounding_curve_and_complements_match_subset_enumeration():

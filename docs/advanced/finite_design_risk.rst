@@ -7205,14 +7205,41 @@ number of retained vectors can grow with the cell width.
    The stable merge and identical retention decisions therefore
    preserve the first row witness at equality. The argument uses
    only order and applies also to signed omission gains and to
-   risk-only states. The implementation starts each merge with the
-   direct scan. On finding two incomparable survivors with a
-   substantial suffix remaining, it seeds the index with those
-   survivors and continues with the unprocessed candidates. Until
-   the second survivor appears, each candidate needs at most one
-   dominance check. A short suffix can finish with the direct scan.
-   The dominance scan and its charges depend only on the merged
-   candidates.
+   risk-only states.
+
+   The implementation first checks earlier groups of strictly
+   larger first gain using at most two coordinates per pair. Within
+   a tied group the second gains are already in descending order,
+   so the retained third gains are strictly increasing. One
+   comparison with their maximum decides whether that group
+   contains a dominator. When this comparison finds none, the
+   original scan would have checked the entire tied group. When it
+   finds one, the original scan would have checked at least one
+   pair there. These lower bounds and the original three-unit pair
+   charge give a running lower bound :math:`s` on the savings,
+   after paying for detecting changes in the first gain.
+
+   For :math:`r` unprocessed candidates the original scan would
+   charge at least another :math:`3r` units because a survivor
+   already exists. Writing :math:`n` for the number of survivors
+   plus :math:`r` and :math:`b` for the bit length of :math:`n`,
+   the indexed remainder costs at most :math:`n(2+2b)+rb` units.
+   This includes ranking and updating every indexed item and
+   querying only the unprocessed candidates. The solver seeds the
+   index with the stable survivors only when this bound fits
+   :math:`s+3r`. Consequently each merge charges at most the work
+   of the original direct scan. The decision depends on the candidates.
+
+   Each pair check in an earlier group earns one unit toward
+   :math:`s`, and the first-gain and tied-group checks together use
+   at most two comparisons per candidate. While at least 32
+   candidates remain, the index is admitted before the direct
+   prefix performs more than :math:`O(m\log(m+1))` earlier-group
+   checks. The candidate that first reaches this threshold uses at
+   most :math:`m` checks, and a suffix shorter than 32 contributes
+   at most :math:`31m` more. The hybrid therefore has the same
+   asymptotic comparison bound as the index.
+
 
 
 .. prf:corollary:: Removing probability vertices at a fixed row allowance
