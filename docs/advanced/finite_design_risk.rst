@@ -3018,8 +3018,11 @@ is chosen in each component.
    rows, with the sum including faces of zero weight. At :math:`D=0`,
    take the floors. If an unconstrained allocation on the
    positive-weight faces satisfies all their floors, it gives the
-   level directly. Otherwise seed the ordered prefix with a face of
-   smallest breakpoint. On a nonempty prefix :math:`I` of the
+   level directly. When a floor binds, fixing that face at its floor
+   lowers the level for the remaining faces, so the fixed face stays
+   at its floor. A second linear check handles a small number of
+   clamping passes. For further cascading floors, seed the ordered
+   prefix with a remaining face of smallest breakpoint. On a nonempty prefix :math:`I` of the
    ordered breakpoints
    :math:`f_i/b_i`, the candidate level is
    :math:`(D+\sum_{i\in I} f_i)/\sum_{i\in I} b_i`. The next face

@@ -1000,7 +1000,7 @@ def test_continuous_chart_score_charges_one_breakpoint_sweep():
         sqrt,
         charged.append,
     ) == pytest.approx([0.8])
-    assert charged == [3, 3]
+    assert charged == [3, 2, 1]
 
 
 def test_chart_refinement_work_ignores_thresholds_outside_the_exact_hinge_range():
@@ -1066,7 +1066,7 @@ def test_continuous_chart_breakpoints_match_the_decimal_floor_equation():
             groups, [Decimal(1)], total, Decimal(0), Decimal.sqrt, work.append
         )
         assert risk == 3 / Decimal(5) + sum(1 / floor for floor in floors[3:])
-        assert work == [80, 80]
+        assert len(work) == 3 and work[0] == 80 and work[1] < 80
 
 
 def test_continuous_chart_scoring_needs_no_breakpoint_sweep_if_floors_are_inactive():
@@ -1080,3 +1080,16 @@ def test_continuous_chart_scoring_needs_no_breakpoint_sweep_if_floors_are_inacti
         groups, [1.0, 0.0], 14.0, 0.0, sqrt, work.append
     ) == [0.75, 1.5]
     assert work == [2]
+
+
+def test_continuous_chart_scoring_clamps_one_binding_floor_without_sorting():
+    from math import sqrt
+
+    from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
+
+    work: list[int] = []
+    groups = [{(1.0, 1.0): 2, (1.0, 8.0): 1}]
+    assert _continuous_chart_scores(groups, [1.0], 12.0, 0.0, sqrt, work.append) == [
+        1.125
+    ]
+    assert work == [2, 1]
