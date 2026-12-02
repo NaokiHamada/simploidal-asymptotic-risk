@@ -4151,7 +4151,7 @@ the assumptions of any one solver.
    to a common positive direction, normalized to sum to one. Assume
    the directions and fitting floors agree up to permutation, and
    each family has the same multiset of triples
-   :math:`(s,\ell,u)`, where :math:`s` is the coefficient scale
+   :math:`(s,\ell,u)`, where :math:`s>0` is the coefficient scale
    of a chart and :math:`[\ell,u]` is that same chart's weight interval.
 
    At a fixed row total, there is a minimax allocation whose family
@@ -4186,9 +4186,12 @@ the assumptions of any one solver.
    total :math:`k B` is feasible on the evaluated support. At
    total at most :math:`k(B-1)`, a balanced allocation has every
    subtotal at most :math:`B-1` and hence fails the target.
-   Intersecting this interval with the fitting floors and row cap
-   leaves at most :math:`k` candidate totals. A zero target is
-   infeasible because every finite design has positive risk.
+   Add the sum of all unused-face fitting floors to both endpoints
+   to obtain a bracket for the full-design total. Intersecting
+   that bracket with the fitting floors and the full-design row cap
+   leaves at most :math:`k` candidate totals. For this positive-scale
+   case, every finite design has positive risk, so a zero target is
+   infeasible.
 
 
 Interior interpolation and replication
