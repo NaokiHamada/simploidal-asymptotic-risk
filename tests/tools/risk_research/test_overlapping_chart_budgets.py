@@ -1376,3 +1376,18 @@ def test_shared_chart_family_support_rejects_inconsistent_intersections_early():
         raise AssertionError("A later support cannot restore a common intersection.")
 
     assert symmetric_chart_families(profiles(), [1] * 4, [Fraction(0)] * 4, [Fraction(1)] * 4) is None
+
+
+
+def test_shared_chart_family_averaged_bracket_can_need_all_equalization_rows():
+    from tools.risk_research.target_risk_budget import minimum_target_risk_budget
+
+    common_floor = 10**6
+    rows = ((1, 1, 0, 0), (1, 0, 1, 0), (1, 0, 0, 1))
+    floors = (common_floor, 4, 4, 4)
+    target = Fraction(1, common_floor) + Fraction(7, 30)
+    averaged = [Fraction(1), *([Fraction(1, 3)] * 3)]
+    assert minimum_target_risk_budget(averaged, floors, target) == sum(floors) + 1
+    args = rows, floors, (0,) * 3, (Fraction(3, 4),) * 3, target
+    assert minimum_chart_box_profile_counts(*args, 3) == (common_floor, 5, 5, 5)
+    assert minimum_chart_box_profile_counts(*args, 2) is None

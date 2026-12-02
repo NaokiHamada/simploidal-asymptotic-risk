@@ -159,7 +159,8 @@ def minimum_symmetric_chart_family_counts(
     scale = _family_box_risk(((size, Fraction(1)),), families.weights)
     if families.common:
         reserved = common_base + size * base
-        averaged_costs = [*families.common_costs, *(list(cost / size for cost in families.costs) * size)]
+        averaged_private = [cost / size for cost in families.costs]
+        averaged_costs = [*families.common_costs, *(averaged_private * size)]
         averaged_floors = [*common_floors, *(local_floors * size)]
         average_budget = _minimum_target_risk_budget(
             averaged_costs, averaged_floors, target / scale, total_cap=reserved + allowance

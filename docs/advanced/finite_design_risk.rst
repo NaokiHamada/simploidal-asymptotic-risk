@@ -4221,6 +4221,34 @@ the assumptions of any one solver.
    row budget.
 
 
+.. prf:corollary:: An integer budget bracket from the averaged profile
+   :label: cor-finite-design-chart-family-integer-budget
+
+   For a positive target in the repeated-family setting, average a
+   probability vector attaining the largest weighted chart scale over
+   all permutations of whole families. The averaged profile is
+   admissible, has the same weighted scale, and gives every normalized
+   private block the same weight. Let :math:`M` be its minimum
+   feasible row total under the fitting floors. The robust minimum
+   belongs to :math:`[M,M+k-1]`, where :math:`k` is the number of
+   families.
+
+   Admissibility gives the lower bound. Fix the common subtotal from
+   a minimizing design for the averaged profile. Its equal private
+   weights allow the private subtotals to be balanced without
+   increasing risk. Raising the smaller subtotals to the larger
+   one adds at most :math:`k-1` rows. After local minimization the
+   resulting private risks are equal, so the worst admissible scale
+   is attained by the averaged profile. Its score has only
+   decreased, proving the upper bound.
+
+   The bound can be attained. Give each private family one unit
+   coefficient, floor :math:`n-1` for :math:`n\geq2`, and allow
+   arbitrary probabilities on the families. With an empty common
+   block and target :math:`(1/n+(k-1)/(n-1))/k`, the averaged
+   profile meets the target after raising one count to :math:`n`.
+   The robust design must raise all :math:`k` counts.
+
 Interior interpolation and replication
 --------------------------------------
 
