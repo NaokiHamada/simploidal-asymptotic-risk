@@ -4680,6 +4680,48 @@ Certifying capped block budgets
    needed in the certificate.
 
 
+.. prf:corollary:: A single multiplier bounds every common subtotal
+   :label: cor-finite-design-chart-lp-common-envelope
+
+   Use one finite row cap :math:`B` after deducting unused fitting
+   floors. In the linear program of
+   :prf:ref:`cor-finite-design-heterogeneous-block-box-lp`, give each
+   private subtotal the upper bound
+   :math:`B-f_0-\sum_{h\ne i}f_h`, which is independent of the
+   common subtotal. Bound the local scores by their floor values
+   and the threshold and slacks by the maximum chart score at
+   all floors. Keep the constraint :math:`\sum_i n_i\leq B-s`.
+
+   For any fixed nonnegative multiplier :math:`\lambda` in
+   :prf:ref:`prop-finite-design-chart-lp-weak-dual-certificate`,
+   the certificate for the total in the named blocks has the form
+
+   .. math::
+
+      s+L_s(\lambda)=\alpha_\lambda+
+          \beta_\lambda U(s)+(1+\gamma_\lambda)s,
+      \qquad \beta_\lambda,\gamma_\lambda\geq0.
+
+   This function is convex in the common subtotal. The pointwise
+   maximum of any finite set of these certificates is also convex,
+   so its minimum over admissible integer common subtotals is a
+   global lower certificate for the row budget in the named blocks.
+
+.. prf:proof::
+
+   With fixed variable bounds, the constraint matrix is independent
+   of :math:`s`. The right sides involving a chart's common score
+   contain :math:`-a_jU(s)` or
+   :math:`-\sum_j L_j a_jU(s)`. The row cap has right side
+   :math:`B-s`. All other right sides are constant. In
+   :math:`-b(s)^\top\lambda`, this gives nonnegative coefficients
+   of :math:`U(s)` and :math:`s`. The box part of the certificate
+   is constant since the bounds and the constraint matrix are fixed.
+   Adding the common subtotal gives the stated form. Taking a
+   maximum preserves convexity and preserves validity at every
+   feasible subtotal.
+
+
 Interior interpolation and replication
 --------------------------------------
 
