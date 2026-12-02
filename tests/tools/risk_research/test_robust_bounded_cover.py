@@ -36,3 +36,15 @@ def test_robust_cover_combines_disconnected_odd_components():
     counts = minimum_bounded_evaluation_counts(48, edges)
     assert sum(counts) == 80
     assert all(counts[u] + counts[v] >= 3 for u, v in edges)
+
+
+
+def test_round_certified_half_integral_budget_only_covers_tight_fractional_edges():
+    from tools.risk_research.robust_bounded_cover import minimum_rounded_cover_increments
+
+    demands = {(0, 1): 3, (0, 2): 3, (1, 2): 3, (2, 3): 2, (3, 4): 2}
+    matching = [(0, 1), (1, 2), (2, 0), (3, 4), (4, 3)]
+    counts = minimum_rounded_cover_increments([3, 3, 3, 2, 2], demands, matching)
+    assert sum(counts) == 7 and counts[3:] == (1, 1)
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+    assert minimum_rounded_cover_increments([2, 2], {(0, 1): 2}, [(0, 1), (1, 0)]) == (1, 1)

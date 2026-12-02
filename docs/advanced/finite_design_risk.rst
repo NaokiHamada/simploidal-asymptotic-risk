@@ -5375,8 +5375,10 @@ weights :math:`w_i`.
 The exact verifier
 ``tools.risk_research.robust_bipartite_evaluation.verify_half_integral_cover_budget``
 checks feasibility and equality using integer arithmetic.
-The rounding result then leaves an exact vertex-cover problem
-on the tight fractional edges.
+The function
+``tools.risk_research.robust_bounded_cover.minimum_rounded_cover_increments``
+validates the certificate and solves the remaining exact
+vertex-cover problem on the tight fractional edges.
 
 
 Identifying an optional common block from chart supports
