@@ -185,6 +185,69 @@ def minimum_bipartite_evaluation_counts(size: int, edges: Iterable[tuple[int, in
     return tuple(1 + (vertex in cover) for vertex in range(size))
 
 
+def minimum_vertex_cover_with_bipartite_remainder(
+    size: int,
+    edges: Iterable[tuple[int, int]],
+    removed: Sequence[int],
+    *,
+    work_limit: int = 65_536,
+) -> tuple[int, ...]:
+    """Find a minimum vertex cover given a set whose removal leaves a bipartite graph."""
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    message = "the exact bipartite remainder cover exceeds its work limit"
+    work = work_limit - size - len(removed)
+    if work < 0:
+        raise ArithmeticError(message)
+    if any(type(vertex) is not int or not 0 <= vertex < size for vertex in removed):
+        raise ValueError("removed vertices must belong to the graph")
+    roots = set(removed)
+    across: list[set[int]] = [set() for _ in range(size)]
+    remainder: list[set[int]] = [set() for _ in range(size)]
+    inside: set[tuple[int, int]] = set()
+    for u, v in edges:
+        work -= 1
+        if work < 0:
+            raise ArithmeticError(message)
+        if type(u) is not int or type(v) is not int or not 0 <= u < size or not 0 <= v < size or u == v:
+            raise ValueError("edges must join two distinct vertex indices")
+        if u in roots and v in roots:
+            inside.add((min(u, v), max(u, v)))
+        elif u in roots:
+            across[u].add(v)
+        elif v in roots:
+            across[v].add(u)
+        else:
+            remainder[u].add(v)
+            remainder[v].add(u)
+    active = sorted({vertex for edge in inside for vertex in edge} | {v for v in roots if across[v]})
+    if len(active) >= work.bit_length():
+        raise ArithmeticError(message)
+    degree_sum = sum(map(len, remainder))
+    trial_work = 4 * size + len(inside) + sum(map(len, across)) + (size + 1) * (size + degree_sum)
+    if (1 << len(active)) * trial_work > work:
+        raise ArithmeticError(message)
+    left = _left_vertices([tuple(row) for row in remainder])
+
+    best = set(range(size))
+    for count in range(len(active) + 1):
+        for chosen in combinations(active, count):
+            fixed = set(chosen)
+            if any(u not in fixed and v not in fixed for u, v in inside):
+                continue
+            fixed.update(vertex for root in active if root not in fixed for vertex in across[root])
+            if len(fixed) >= len(best):
+                continue
+            subgraph = [() if u in fixed else tuple(v for v in row if v not in fixed) for u, row in enumerate(remainder)]
+            cover = _matching_cover(left, subgraph, [-1] * size)
+            candidate = fixed | cover
+            if len(candidate) < len(best):
+                best = candidate
+    return tuple(sorted(best))
+
+
 
 def minimum_two_row_cover_increments(size: int, edges: Iterable[tuple[int, int]]) -> tuple[int, ...]:
     """Minimize integer increments subject to a sum of at least two on each edge."""

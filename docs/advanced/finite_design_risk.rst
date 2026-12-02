@@ -6260,6 +6260,56 @@ The unit-price method is implemented in
 ``tools.risk_research.robust_bipartite_evaluation.bipartite_remainder_vertices``
 returns the vertices in numerical order.
 
+.. prf:corollary:: Exact rounding with a small set meeting every odd cycle
+   :label: cor-finite-design-chart-demand-small-odd-cycle-transversal
+
+   Let :math:`H` be the tight rounding graph from
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`, with
+   positive row prices. If deleting a supplied set of
+   :math:`k` vertices makes :math:`H` bipartite, the integer
+   minimum can be found using at most :math:`2^k` weighted
+   bipartite vertex covers.
+
+.. prf:proof::
+
+   Enumerate the subsets of supplied vertices that
+   will increase. Discard a decision if it omits
+   both endpoints of an edge within the supplied
+   set. Force an increase at every remaining
+   neighbor of an omitted vertex. These decisions
+   meet or remove all edges incident to the supplied
+   set or to a forced neighbor. What remains is an
+   induced subgraph of the bipartite remainder, so
+   its minimum weighted cover complements the
+   chosen and forced increases. Taking the least
+   cost over all feasible decisions gives the
+   minimum cover of :math:`H`.
+
+   At unit row prices each remaining cover follows
+   from bipartite matching. With differing prices,
+   give arcs from the source to the left side and
+   from the right side to the sink the corresponding
+   vertex prices. Add an arc from left to right for
+   each edge with capacity larger than the total
+   price. An optimal cut crosses no such arc. Its
+   left vertices on the sink side and right vertices
+   on the source side form a cover of the same cost.
+
+``tools.risk_research.robust_bipartite_evaluation.minimum_vertex_cover_with_bipartite_remainder``
+implements the unit-price cover step.
+
+With unit prices, let :math:`L` be the value of a
+half-integral optimum before rounding. Increasing
+every fractional count in the supplied set, then
+taking the cheaper complementary rounding on the
+remainder, costs at most :math:`L+k/2`. Edges meeting
+the supplied set retain feasibility even when the
+other endpoint is rounded down. Consequently the
+integer optimum lies between :math:`\lceil L\rceil`
+and :math:`\lfloor L+k/2\rfloor`. For two supplied
+vertices and nonintegral :math:`L`, both bounds
+equal :math:`\lceil L\rceil`.
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of

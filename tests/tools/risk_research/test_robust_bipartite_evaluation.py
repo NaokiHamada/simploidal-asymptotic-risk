@@ -346,3 +346,16 @@ def test_bipartite_remainder_vertices_checks_both_crossing_parities():
     assert bipartite_remainder_vertices(6, edges) == (0, 3, 4)
     assert bipartite_remainder_vertices(6, edges[:-1]) == tuple(range(6))
     assert bipartite_remainder_vertices(8, [*edges, (5, 6), (6, 7), (5, 7)]) == ()
+
+
+def test_vertex_cover_with_bipartite_remainder_branches_on_two_vertices():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_vertex_cover_with_bipartite_remainder
+
+    edges = [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5), (2, 3)]
+    cover = minimum_vertex_cover_with_bipartite_remainder(6, edges, (2, 3))
+    assert len(cover) == 4
+    assert all(i in cover or j in cover for i, j in edges)
+    with pytest.raises(ValueError, match="must be bipartite"):
+        minimum_vertex_cover_with_bipartite_remainder(6, edges, (2,))
+    with pytest.raises(ArithmeticError, match="work limit"):
+        minimum_vertex_cover_with_bipartite_remainder(6, edges, (2, 3), work_limit=30)
