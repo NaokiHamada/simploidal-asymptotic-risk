@@ -1549,6 +1549,37 @@ def _wide_common_chart_denominator(rows: Sequence[Sequence[Fraction]]) -> int:
     return denominator or 1
 
 
+def _bounded_rescale_chart_rows(
+    rows: Sequence[Sequence[Fraction]], unit: int
+) -> list[tuple[Fraction, ...]] | None:
+    scaled: dict[int, Fraction] = {}
+    remaining = _CHART_FAMILY_FRONTIER_BIT_BUDGET
+    removed_bits = unit.bit_length() - 1
+    result = []
+    for row in rows:
+        values = []
+        for cost in row:
+            remaining -= 64
+            if remaining < 0:
+                return None
+            if not cost:
+                values.append(cost)
+                continue
+            key = id(cost)
+            value = scaled.get(key)
+            if value is None:
+                # Fraction normalization can allocate its own integer
+                # payload even when a quotient integer is shared.
+                remaining -= cost.numerator.bit_length() + cost.denominator.bit_length() - removed_bits
+                if remaining < 0:
+                    return None
+                value = Fraction(cost.numerator, cost.denominator // unit)
+                scaled[key] = value
+            values.append(value)
+        result.append(tuple(values))
+    return result
+
+
 def _minimum_separated_chart_counts(
     rows: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -1581,12 +1612,11 @@ def _minimum_separated_chart_counts(
         if probe_structure and use_dense_reductions:
             unit = _wide_common_chart_denominator(rows)
             if unit > 1:
-                rows = [
-                    tuple(Fraction(cost.numerator, cost.denominator // unit) if cost else cost for cost in row)
-                    for row in rows
-                ]
-                target *= unit
-                risks = [risk * unit for risk in risks]
+                rescaled = _bounded_rescale_chart_rows(rows, unit)
+                if rescaled is not None:
+                    rows = rescaled
+                    target *= unit
+                    risks = [risk * unit for risk in risks]
         violated = tuple(
             sum(
                 (weight * cost for weight, cost in zip(weights, column, strict=True)),
@@ -1885,7 +1915,7 @@ def minimum_chart_box_profile_counts(
         raise ValueError("Provide one pair of probability bounds per evaluation chart.")
     if type(allowance) is not int or allowance < 0:
         raise ValueError("The allowance must be a nonnegative integer.")
-    rows = [tuple(map(_rational, row)) for row in coefficients]
+    rows = [tuple(cost if type(cost) is Fraction else _rational(cost) for cost in row) for row in coefficients]
     goal = _rational(target)
     if goal < 0:
         raise ValueError("The target must be nonnegative.")

@@ -3003,8 +3003,11 @@ def test_chart_box_skips_denominator_search_when_fitting_floors_are_feasible(mon
         pytest.fail("there is no separating constraint to normalize")
 
     monkeypatch.setattr(overlapping_chart_budgets, "_wide_common_chart_denominator", unexpected)
-    rows = ((Fraction(1, 2**4096), Fraction(0)), (Fraction(0), Fraction(1, 3**2600)))
-    assert minimum_chart_box_profile_counts(rows, [1, 1], [0, 0], [1, 1], 1, 100) == (1, 1)
+    a, b, z = Fraction(1, 2**4096), Fraction(1, 3**2600), Fraction(0)
+    rows = ((a, z), (z, b), (a, b))
+    lower = (0, 0, 0)
+    upper = (Fraction(1, 2), Fraction(3, 4), 1)
+    assert minimum_chart_box_profile_counts(rows, [1, 1], lower, upper, 1, 100) == (1, 1)
 
 
 def test_two_chart_separation_skips_the_wide_common_denominator_probe(monkeypatch):
@@ -3028,6 +3031,35 @@ def test_common_chart_denominator_respects_its_work_budget(monkeypatch):
     assert common(rows) == unit
     monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_DENOMINATOR_WORK", 1)
     assert common(rows) == 1
+
+
+def test_chart_rescaling_preserves_shared_wide_coefficient_payloads(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    unit = 2**300 + 1
+    wide_den = unit * 2**64_000
+    q, d, zero = Fraction(1, wide_den), Fraction(1, unit), Fraction(0)
+    n = 3_000
+    rows = ((q,) * n, (zero,) * n, (zero,) * (n - 1) + (d,))
+    dominance = overlapping_chart_budgets._dominance_restricted_chart_upper
+    observed = []
+
+    def checked(support, *args):
+        values = [value for _, value in support[0]]
+        assert len(values) == n
+        assert values[0] == Fraction(1, 2**64_000)
+        assert all(value is values[0] for value in values)
+        observed.append(True)
+        return dominance(support, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_dominance_restricted_chart_upper", checked)
+    caps = (Fraction(1, 2), Fraction(1, 2), Fraction(1))
+    assert minimum_chart_box_profile_counts(rows, [1] * n, [0, 0, 0], caps, d / 4, 1) is None
+    assert observed == [True]
+
+    distinct = (tuple(Fraction(i, wide_den) for i in (1, 3, 5)),)
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_FRONTIER_BIT_BUDGET", 128_256)
+    assert overlapping_chart_budgets._bounded_rescale_chart_rows(distinct, unit) is None
 
 
 def test_chart_family_search_removes_a_wide_common_coefficient_unit(monkeypatch):

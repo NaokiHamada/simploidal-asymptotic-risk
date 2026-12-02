@@ -4214,8 +4214,10 @@ the assumptions of any one solver.
    the solver can multiply the coefficients and target by that integer
    for boxes eligible for the family-frontier search after the
    fitting floors fail the first feasibility check. The factor probe
-   has its own work bound. Rescaling preserves every feasible
-   allocation and removes the shared factor from each denominator. When the lower
+   has its own work bound. Rescaling shares the result for repeated
+   input coefficients and bounds the new payload before allocation.
+   It preserves every feasible allocation and removes the shared
+   factor from each denominator. When the lower
    or upper bounds sum to one, the resulting fixed weight vector gives
    a single profile directly.
 
