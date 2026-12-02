@@ -5603,8 +5603,9 @@ constraint or an explicit counterexample to the singleton rule.
    :label: cor-finite-design-chart-box-rounding-search
 
    Given the chart risks at the lower endpoints and the risk
-   reductions from individually increasing every eligible block,
-   the least number of increases within an allowance can be
+   additive reductions from individually increasing every block
+   allowed to increase in the fixed cell, the least number of
+   increases within an allowance can be
    found by the finite separation procedure in
    :prf:ref:`cor-finite-design-chart-box-rounding-hitting-cuts`.
    The reference function

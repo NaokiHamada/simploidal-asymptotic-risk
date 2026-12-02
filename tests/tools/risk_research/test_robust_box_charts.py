@@ -1202,5 +1202,11 @@ def test_box_cell_rounding_charges_for_normalization_before_reading_gains():
         def __iter__(self) -> Iterator[int]:
             raise AssertionError("The gain row was normalized after the work limit was exhausted.")
 
+    class UnvisitedCharts(list[list[int]]):
+        def __iter__(self) -> Iterator[list[int]]:
+            raise AssertionError("The chart rows were scanned after the work limit was exhausted.")
+
     with pytest.raises(ArithmeticError, match="work limit"):
-        minimum_box_rounding_increases((3,), (UnvisitedGains([1, 1, 1]),), (0,), (1,), 2, 1, work_limit=0)
+        minimum_box_rounding_increases((3,), UnvisitedCharts([[1, 1, 1]]), (0,), (1,), 2, 1, work_limit=0)
+    with pytest.raises(ArithmeticError, match="work limit"):
+        minimum_box_rounding_increases((3,), (UnvisitedGains([1, 1, 1]),), (0,), (1,), 2, 1, work_limit=1)

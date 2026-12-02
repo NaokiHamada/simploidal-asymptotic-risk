@@ -1210,16 +1210,17 @@ def minimum_box_rounding_increases(
         raise ValueError("supply one baseline, gain row, and probability interval per chart")
     if type(allowance) is not int or allowance < 0 or type(work_limit) is not int or work_limit < 0:
         raise ValueError("the row and work allowances must be nonnegative integers")
-    size = len(gains[0])
-    if any(len(row) != size for row in gains):
-        raise ValueError("every chart needs one gain per block")
     def charge(units: int) -> None:
         nonlocal work_limit
         work_limit -= units
         if work_limit < 0:
             raise ArithmeticError("the exact chart-box rounding search exceeds its work limit")
 
-    charge(len(gains) * (2 * size + 1))
+    charge(len(gains))
+    size = len(gains[0])
+    charge(2 * len(gains) * size)
+    if any(len(row) != size for row in gains):
+        raise ValueError("every chart needs one gain per block")
     scores = tuple(map(_rational, baseline_scores))
     reductions = tuple(tuple(map(_rational, row)) for row in gains)
     minimum, maximum = tuple(map(_rational, lower)), tuple(map(_rational, upper))
