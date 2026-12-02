@@ -1670,7 +1670,8 @@ def test_disjoint_orbit_solver_can_use_separation_when_residues_are_too_wide(mon
     assert actual is not None and sum(actual) == 7
 
 
-def test_unrestricted_heterogeneous_shared_chart_budgets_follow_private_row_drops():
+@pytest.mark.parametrize("unused", [(), (7, 9)])
+def test_unrestricted_heterogeneous_shared_chart_budgets_follow_private_row_drops(unused):
     rows: list[tuple[int | Fraction, ...]] = [
         (Fraction(3, 2), 2, 0, 0),
         (Fraction(3, 2), 0, 1, 0),
@@ -1678,8 +1679,9 @@ def test_unrestricted_heterogeneous_shared_chart_budgets_follow_private_row_drop
     ]
     # Rounding the relaxed minimum costs nine rows. At the next
     # private budget drop, four common rows give an eight-row design.
-    args = rows, (1,) * 4, (0,) * 3, (1,) * 3, Fraction(7, 5)
-    assert minimum_chart_box_profile_counts(*args, 4) == (4, 2, 1, 1)
+    profiles = [(*row, *(0,) * len(unused)) for row in rows]
+    args = profiles, (1,) * 4 + unused, (0,) * 3, (1,) * 3, Fraction(7, 5)
+    assert minimum_chart_box_profile_counts(*args, 4) == (4, 2, 1, 1) + unused
     assert minimum_chart_box_profile_counts(*args, 3) is None
 
 

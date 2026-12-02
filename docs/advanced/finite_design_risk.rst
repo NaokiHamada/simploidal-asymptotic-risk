@@ -4419,6 +4419,8 @@ the assumptions of any one solver.
    corresponding blocks at their fixed row subtotals. Let
    :math:`f_0,f_i` be their floor subtotals, let :math:`K\geq1`
    be the number of private blocks, and let :math:`\tau>0`.
+   Let :math:`F` be the sum of the fitting floors outside these
+   blocks. Those faces can stay at their floors.
    Require each common-only chart score to be :math:`a_jU(s)`
    with :math:`a_j\geq0`, using the same common coefficient
    direction as charts with private blocks.
@@ -4436,10 +4438,10 @@ the assumptions of any one solver.
 
    .. math::
 
-      N_*=\min_{\substack{s\in\mathbb Z\\s\geq s_0}}
+      N_*=F+\min_{\substack{s\in\mathbb Z\\s\geq s_0}}
           \left(s+\sum_i \left\lceil h_i(s)\right\rceil\right).
 
-   For :math:`M=\left\lceil\min_{s\in\mathbb Z,\,s\geq s_0}G(s)\right\rceil`,
+   For :math:`M=F+\left\lceil\min_{s\in\mathbb Z,\,s\geq s_0}G(s)\right\rceil`,
    the sharp bound is :math:`M\leq N_*\leq M+K-1`.
 
 .. prf:proof::
@@ -4503,7 +4505,7 @@ can improve its first value.
    weights. Extend :math:`H` to real common subtotals using the
    same interpolated risks. Use the actual common floor :math:`f_0`
    and keep common-only charts in the capped risk constraint.
-   For :math:`M=\lceil\min_{s\in\mathbb Z,\ s\geq f_0}(s+H(s))\rceil`,
+   For :math:`M=F+\lceil\min_{s\in\mathbb Z,\ s\geq f_0}(s+H(s))\rceil`,
    the exact optimum again satisfies :math:`M\leq N_*\leq M+K-1`.
    The function :math:`s+H(s)` is convex.
 
@@ -4545,7 +4547,8 @@ can improve its first value.
 .. prf:corollary:: An exact linear program for the private subtotal relaxation
    :label: cor-finite-design-heterogeneous-block-box-lp
 
-   Fix an integer common subtotal :math:`s` and a finite row cap.
+   Fix an integer common subtotal :math:`s` and a finite row cap. Deduct the
+   unused fitting floors from the cap before allocating rows.
    For every private block introduce a subtotal :math:`n_i` and
    a score variable :math:`z_i`. Constrain :math:`z_i` to lie
    above the affine extensions of the segments of :math:`V_i`
