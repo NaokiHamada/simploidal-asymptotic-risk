@@ -4867,8 +4867,10 @@ Each rejection or acceptance is verified with rational arithmetic.
    In :prf:ref:`cor-finite-design-chart-box-segmented-certificate`,
    the weight vector may be any admissible vector. For two charts
    write their weights as :math:`(q,1-q)` and let :math:`[L,H]`
-   be the resulting feasible interval for :math:`q`.
-   The certificate is concave and piecewise affine in :math:`q`.
+   be the resulting feasible interval for :math:`q`. Use the
+   weighted corner risk :math:`q r_1(u)+(1-q)r_2(u)` as the base,
+   with these same weights in the segment penalty. The resulting
+   certificate is concave and piecewise affine in :math:`q`.
    A maximum can be found by evaluating the certificate at
    :math:`L`, :math:`H`, and at the intersections in :math:`(L,H)`
    of pairs of distinct affine segment rates.
