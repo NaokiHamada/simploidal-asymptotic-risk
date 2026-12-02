@@ -919,18 +919,22 @@ def test_continuous_chart_trial_resumes_at_the_saved_budget_bracket(monkeypatch)
 
     original = chart_floor_relaxation._continuous_chart_scores
     visited = []
+    sorted_trials = []
 
-    def record(groups, weights, total, zero, root, charge):
+    def record(groups, weights, total, zero, root, charge, *, sort_breakpoints):
         visited.append(total)
-        return original(groups, weights, total, zero, root, charge)
+        sorted_trials.append(sort_breakpoints)
+        return original(groups, weights, total, zero, root, charge, sort_breakpoints=sort_breakpoints)
 
     monkeypatch.setattr(chart_floor_relaxation, "_continuous_chart_scores", record)
     trials = chart_floor_relaxation._numeric_floor_chart_weights(
         [[1.0]], [[0.25]], [1.0], [1.0], [1.0], 2.0, 0.25, 0.0, 1.0, 1e-14, 4, sqrt, 4
     )
     assert next(trials) == ([1.0], True)
+    assert sorted_trials and not any(sorted_trials)
     assert visited == [0.625, 0.4375]
     assert next(trials) == ([1.0], False)
+    assert sorted_trials[-1]
     assert visited == [0.625, 0.4375, 0.53125, 0.484375]
 
 
@@ -986,7 +990,7 @@ def test_chart_refinement_uses_a_search_cutoff_separate_from_table_size(monkeypa
     assert sum(map(sum, counts)) == 8_477_727
 
 
-def test_continuous_chart_score_charges_each_active_floor_scan():
+def test_continuous_chart_score_charges_one_breakpoint_sweep():
     from math import sqrt
 
     from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
@@ -1049,3 +1053,66 @@ def test_equal_threshold_streams_do_not_trigger_continuation(monkeypatch):
         640,
     )
     assert counts is not None and sum(map(sum, counts)) == 1057
+
+
+def test_continuous_chart_breakpoints_match_the_decimal_floor_equation():
+    from decimal import Decimal, localcontext
+
+    from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
+
+    with localcontext() as context:
+        context.prec = 70
+        floors = [Decimal(2) ** i for i in range(80)]
+        groups = [{(Decimal(1), floor): 1 for floor in floors}]
+        total = 3 * Decimal(5) + sum(floors[3:])
+        work: list[int] = []
+        (risk,) = _continuous_chart_scores(
+            groups, [Decimal(1)], total, Decimal(0), Decimal.sqrt, work.append
+        )
+        assert risk == 3 / Decimal(5) + sum(1 / floor for floor in floors[3:])
+        scans, sweep = work[:-1], work[-1]
+        assert len(scans) == (len(floors) - 1).bit_length()
+        assert scans[0] == len(floors)
+        assert all(a > b for a, b in zip(scans, scans[1:]))
+        assert sweep > scans[-1]
+
+
+def test_continuous_chart_scoring_needs_no_breakpoint_sweep_if_floors_are_inactive():
+    from math import sqrt
+
+    from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
+
+    work: list[int] = []
+    groups = [{(1.0, 1.0): 1, (4.0, 1.0): 1}, {(3.0, 2.0): 1}]
+    assert _continuous_chart_scores(
+        groups, [1.0, 0.0], 14.0, 0.0, sqrt, work.append
+    ) == [0.75, 1.5]
+    assert work == [2]
+
+
+def test_continuous_chart_scoring_clamps_one_binding_floor_without_sorting():
+    from math import sqrt
+
+    from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
+
+    work: list[int] = []
+    groups = [{(1.0, 1.0): 2, (1.0, 8.0): 1}]
+    assert _continuous_chart_scores(groups, [1.0], 12.0, 0.0, sqrt, work.append) == [
+        1.125
+    ]
+    assert work == [2, 1]
+
+
+
+def test_continuous_chart_scoring_clamps_two_floors_before_sorting_a_wide_tail():
+    from math import sqrt
+
+    from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
+
+    group = {(1.0 + i / 10**8, 1.0): 1 for i in range(20_000)}
+    group[1.0, 16_000.0] = group[1.0, 2.0] = 1
+    charged: list[int] = []
+    result = _continuous_chart_scores([group], [1.0], 45_000.0, 0.0, sqrt, charged.append)
+    base = sum(sqrt(cost) for cost, floor in group if floor == 1.0)
+    assert result == pytest.approx([base**2 / 28_998 + 1 / 16_000 + 1 / 2])
+    assert charged == [20_002, 20_001, 20_000]

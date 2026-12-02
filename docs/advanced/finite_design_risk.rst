@@ -3010,6 +3010,30 @@ is chosen in each component.
    worst-case risk test determine whether it certifies an optimum.
 
 
+   The scalar level for a trial allocation can be found in one sweep
+   through the sorted floor breakpoints. Write each positive-weight
+   face's continuous count as :math:`\max(f_i,\lambda b_i)`, where
+   :math:`f_i` is its floor and :math:`b_i>0` is its square-root
+   coefficient. Let :math:`D=T-\sum_i f_i` be the available extra
+   rows, with the sum including faces of zero weight. At :math:`D=0`,
+   take the floors. If an unconstrained allocation on the
+   positive-weight faces satisfies all their floors, it gives the
+   level directly. When a floor binds, fixing that face at its floor
+   lowers the level for the remaining faces, so the fixed face stays
+   at its floor. The bounded trial retains these linear checks.
+   When the refinement resumes, the checks can switch to a sorted
+   sweep for cascading floors. Seed its ordered prefix with a
+   remaining face of smallest breakpoint. On a nonempty prefix :math:`I` of the
+   ordered breakpoints
+   :math:`f_i/b_i`, the candidate level is
+   :math:`(D+\sum_{i\in I} f_i)/\sum_{i\in I} b_i`. The next face
+   enters the prefix exactly when that level exceeds its breakpoint.
+   After entry the new level is a weighted average of the old level
+   and the new breakpoint, so previous faces remain active. Faces
+   with :math:`b_i=0` retain their floors. Repeated floor and coefficient
+   pairs may be counted together with their multiplicity.
+
+
 .. prf:corollary:: Forced evaluation weights from chart risk ranges
    :label: cor-finite-design-chart-score-order-weights
 

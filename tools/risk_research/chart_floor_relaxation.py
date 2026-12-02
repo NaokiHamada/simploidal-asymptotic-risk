@@ -33,6 +33,8 @@ def _continuous_chart_scores(
     zero: _Real,
     root: Callable[[_Real], _Real],
     charge: Callable[[int], None],
+    *,
+    sort_breakpoints: bool = True,
 ) -> list[_Real]:
     faces = [
         (j, cost, floor, multiplicity, root(cost * max(zero, weight)))
@@ -42,25 +44,46 @@ def _continuous_chart_scores(
     remaining = total - sum(
         (floor * size for _, _, floor, size, base in faces if not base), zero
     )
-    active = [index for index, (_, _, _, _, base) in enumerate(faces) if base]
+    active = [i for i, (_, _, _, _, base) in enumerate(faces) if base]
     level = zero
-    while active:
+    # The bounded trial retains linear clamping and its existing work
+    # allowance. The continuation can sort after repeated clamping.
+    scans = max(2, (len(active) - 1).bit_length()) if sort_breakpoints else len(active)
+    for _ in range(scans):
+        if not active:
+            break
         charge(len(active))
-        level = remaining / sum(
-            (faces[index][3] * faces[index][4] for index in active), zero
-        )
-        keep = [index for index in active if level * faces[index][4] >= faces[index][2]]
+        level = remaining / sum((faces[i][3] * faces[i][4] for i in active), zero)
+        keep = [i for i in active if level * faces[i][4] >= faces[i][2]]
         if len(keep) == len(active):
             break
         remaining -= sum(
             (
-                faces[index][2] * faces[index][3]
-                for index in active
-                if level * faces[index][4] < faces[index][2]
+                faces[i][2] * faces[i][3]
+                for i in active
+                if level * faces[i][4] < faces[i][2]
             ),
             zero,
         )
         active = keep
+    else:
+        if active:
+            charge(len(active) * (1 + (len(active) - 1).bit_length()))
+            extra = remaining - sum((faces[i][2] * faces[i][3] for i in active), zero)
+            thresholds = sorted(
+                (
+                    (faces[i][2] / faces[i][4], faces[i][2], faces[i][3], faces[i][4])
+                    for i in active
+                ),
+                key=lambda entry: entry[0],
+            )
+            weight, active_floors = zero, zero
+            for threshold, floor, size, base in thresholds:
+                if weight and extra + active_floors <= threshold * weight:
+                    break
+                weight += size * base
+                active_floors += size * floor
+            level = (extra + active_floors) / weight
     scores = [zero] * len(weights)
     for chart, cost, floor, size, base in faces:
         scores[chart] += size * cost / max(floor, level * base)
@@ -160,7 +183,7 @@ def _numeric_floor_chart_weights(
 
     def score_at(weights: Sequence[_Real], total: _Real) -> list[_Real]:
         charge(faces)
-        return _continuous_chart_scores(distinct, weights, total, zero, root, charge)
+        return _continuous_chart_scores(distinct, weights, total, zero, root, charge, sort_breakpoints=work is None)
 
     last = one
     remaining = steps
