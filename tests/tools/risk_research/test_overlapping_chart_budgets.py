@@ -1312,3 +1312,55 @@ def test_fixed_budget_inverse_reports_infeasibility_before_unpermitted_allocatio
     monkeypatch.setattr(target_risk_budget, "minimum_marginal_allocation", allocate)
     assert target_risk_budget._minimum_target_risk_budget(costs, floors, target, total_cap=cap) == cap + 1
     assert target_risk_budget._minimum_target_risk_budget(costs, floors, Fraction(17, 15), total_cap=cap) == cap
+
+
+def test_repeated_proportional_families_can_share_a_common_fitting_block():
+    n = 10**12
+    rows = [
+        (3 * scale,) + tuple(scale if j == i else 0 for j in range(3))
+        for i in range(3)
+        for scale in (2, 1)
+    ]
+    floors = (1,) * 4
+    bounds = (0,) * 6, (Fraction(1, 5), Fraction(1)) * 3
+    args = rows, floors, *bounds, Fraction(16, 5 * n)
+    assert minimum_chart_box_profile_counts(*args, 6 * n - 4) == (3 * n, n, n, n)
+    assert minimum_chart_box_profile_counts(*args, 6 * n - 5) is None
+
+
+
+def test_repeated_families_with_shared_blocks_agree_with_exhaustive_counts():
+    rng = Random(1652)
+    lower = (Fraction(1, 24), Fraction(1, 12)) * 3
+    upper = (Fraction(1, 3), Fraction(1, 2)) * 3
+    allowance = 5
+    for _ in range(20):
+        common = (rng.randint(1, 5), rng.randint(1, 5))
+        private = rng.randint(1, 5)
+        floors = (rng.randint(1, 3), rng.randint(1, 3)) + (rng.randint(1, 3),) * 3
+        scales = (1, rng.randint(2, 5))
+        rows = [
+            tuple(scale * c for c in common) + tuple(scale * private if j == i else 0 for j in range(3))
+            for i in range(3)
+            for scale in scales
+        ]
+
+        def risk(counts):
+            scores = [sum(Fraction(c, n) for c, n in zip(row, counts, strict=True)) for row in rows]
+            weights = list(lower)
+            left = 1 - sum(lower)
+            for j in sorted(range(len(rows)), key=scores.__getitem__, reverse=True):
+                added = min(left, upper[j] - lower[j])
+                weights[j] += added
+                left -= added
+            return sum(w * value for w, value in zip(weights, scores, strict=True))
+
+        target = risk(tuple(floor + add for floor, add in zip(floors, (1, 1, 0, 1, 0), strict=True)))
+        exact = min(
+            sum(counts)
+            for extra in product(range(allowance + 1), repeat=5)
+            if sum(extra) <= allowance
+            if risk(counts := tuple(floor + d for floor, d in zip(floors, extra, strict=True))) <= target
+        )
+        result = minimum_chart_box_profile_counts(rows, floors, lower, upper, target, allowance)
+        assert result is not None and sum(result) == exact and risk(result) <= target
