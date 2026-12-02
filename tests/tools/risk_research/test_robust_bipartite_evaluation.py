@@ -99,3 +99,13 @@ def test_half_integral_cover_assignment_uses_separate_connected_components():
     counts, matching = minimum_half_integral_row_cover(360, demands)
     assert counts == (19, 15, 23) * 120
     assert verify_half_integral_cover_budget(counts, demands, matching)
+
+
+def test_half_integral_cover_uses_the_tree_recurrence_on_a_long_path():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_half_integral_row_cover, verify_half_integral_cover_budget
+
+    demands = {(i, i + 1): 17 for i in range(399)}
+    counts, matching = minimum_half_integral_row_cover(400, demands, work_limit=16_384)
+    assert sum(counts) == 6_800
+    assert all(value % 2 == 0 for value in counts)
+    assert verify_half_integral_cover_budget(counts, demands, matching)

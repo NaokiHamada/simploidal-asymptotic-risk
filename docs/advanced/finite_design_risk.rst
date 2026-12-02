@@ -5552,6 +5552,49 @@ magnitudes. The integer optimum uses the same tight-edge
 rounding as :prf:ref:`prop-finite-design-mixed-cover-rounding`.
 
 
+.. prf:corollary:: Linear tree covers for arbitrary row demands
+   :label: cor-finite-design-chart-demand-tree-recurrence
+
+   In a tree component, choose a root and let
+   :math:`\mathcal C(i)` be the children of vertex :math:`i`.
+   Compute the following integer labels in postorder.
+
+   .. math::
+
+      p_i = \max\!\left(0,\,
+                \max_{j\in\mathcal C(i)}(d_{ij}-p_j)\right).
+
+   For a leaf use :math:`p_i=0`. These labels give an
+   optimal integer allocation for the row-sum demands
+   in the component. A maximum-weight matching gives a
+   certificate of the same objective. The recurrence and
+   matching recovery take linear work after rooting.
+
+.. prf:proof::
+
+   Let :math:`M_i` be the maximum matching weight in the
+   subtree at :math:`i` and :math:`U_i` the maximum when
+   vertex :math:`i` cannot be matched to any of its children.
+   Thus :math:`U_i=\sum_{j\in\mathcal C(i)}M_j`.
+   Matching :math:`i` to child :math:`j` changes its
+   contribution by :math:`d_{ij}+U_j-M_j`. Choosing at
+   most one child gives :math:`p_i=M_i-U_i` and the stated
+   recurrence. Traversing from the root and selecting a
+   maximizing child whenever the parent edge is absent
+   recovers a matching of weight :math:`M_{\rm root}`.
+   A vertex with no positive maximizing gain can stay free.
+
+   On each parent--child edge the recurrence gives
+   :math:`p_i+p_j\ge d_{ij}`, so the labels are feasible.
+   The sum of :math:`M_i-U_i` over the component telescopes
+   to :math:`M_{\rm root}`. Summing row demands over any
+   matching gives a lower bound because each vertex occurs
+   at most once. Thus the labels are optimal. Including both
+   orientations of the chosen matching supplies the doubled
+   certificate of
+   :prf:ref:`cor-finite-design-half-integral-cover-matching-certificate`.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of
