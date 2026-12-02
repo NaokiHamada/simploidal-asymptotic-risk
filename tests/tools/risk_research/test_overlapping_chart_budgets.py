@@ -1244,3 +1244,39 @@ def test_repeated_chart_family_detection_ignores_unused_fitting_faces(monkeypatc
             rows.append(row)
     args = rows, (1,) * (6 + unused), (0,) * 6, (Fraction(1, 5), 1) * 3, Fraction(16, 25 * n)
     assert minimum_chart_box_profile_counts(*args, 6 * n - 6) == (n,) * 6 + (1,) * unused
+
+
+
+def test_repeated_chart_families_reject_impossible_caps_before_the_local_inverse(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("The normalized common profile already proves the cap is infeasible.")
+
+    monkeypatch.setattr(symmetric_chart_families, "minimum_target_risk_budget", unexpected)
+    rows = ((1, 1, 0, 0, 0, 0), (0, 0, 1, 1, 0, 0), (0, 0, 0, 0, 1, 1))
+    cap = 10**300
+    args = rows, (1,) * 6, (0,) * 3, (Fraction(3, 4),) * 3, Fraction(1, cap**2)
+    assert minimum_chart_box_profile_counts(*args, cap) is None
+
+
+def test_partial_dominance_trimming_preserves_the_original_family_symmetry(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def partial(*args):
+        return (Fraction(0),) + (Fraction(1),) * 5
+
+    def unexpected(*args):
+        raise AssertionError("The untrimmed chart box admits an exact balanced inverse.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_dominance_restricted_chart_upper", partial)
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    rows = []
+    for i in range(3):
+        for cost in (1, 2):
+            row = [0] * 6
+            row[2 * i : 2 * i + 2] = [cost, cost]
+            rows.append(row)
+    n = 10**20
+    args = rows, (1,) * 6, (0,) * 6, (1,) * 6, Fraction(4, n)
+    assert minimum_chart_box_profile_counts(*args, 6 * n - 6) == (n,) * 6

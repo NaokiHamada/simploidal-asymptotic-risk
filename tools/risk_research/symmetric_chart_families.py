@@ -6,6 +6,7 @@ from fractions import Fraction
 from functools import lru_cache
 
 from tools.risk_research.robust_box_weights import _box_risk
+from tools.risk_research.target_risk_budget import minimum_target_risk_budget
 
 _Profile = tuple[tuple[int, Fraction], ...]
 _WeightInterval = tuple[Fraction, Fraction, Fraction]
@@ -98,11 +99,15 @@ def minimum_symmetric_chart_family_counts(
             masses.append((raised, local_risk(extra + 1)))
         return _family_box_risk(masses, families.weights)
 
-    low, high = 0, min(1, allowance)
-    while risk(high) > target:
-        if high == allowance:
-            return None
-        low, high = high + 1, min(2 * high, allowance)
+    scale = _family_box_risk(((size, Fraction(1)),), families.weights)
+    if target * (size * base + allowance) < size * scale:
+        return None
+    local_budget = minimum_target_risk_budget(families.costs, local_floors, target / scale)
+    extra = local_budget - base
+    low = max(0, size * (extra - 1) + 1)
+    high = min(allowance, size * extra)
+    if high < low or risk(high) > target:
+        return None
     while low < high:
         middle = (low + high) // 2
         if risk(middle) <= target:

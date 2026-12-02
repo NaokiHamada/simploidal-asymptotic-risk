@@ -4173,11 +4173,20 @@ the assumptions of any one solver.
    show that this move cannot increase risk. Repeating the move gives
    the claimed balanced subtotals.
 
-   At a balanced design, the charts have at most two local-risk levels
+   After minimizing the reciprocal risk within each family at
+   balanced subtotals, charts have at most two local-risk levels
    per coefficient scale. Charts with the same level and scale can
    be grouped using their combined intervals. Greedy probability
-   allocation then gives the exact worst risk, and bisection over
-   the total finds the least feasible budget.
+   allocation then gives the exact worst risk.
+
+   Let :math:`W` be the largest admissible weighted sum of chart
+   scales and :math:`B` the least local subtotal with minimal
+   normalized risk at most :math:`\tau/W`. For :math:`k` families,
+   total :math:`k B` is feasible on the evaluated support. At
+   total at most :math:`k(B-1)`, a balanced allocation has every
+   subtotal at most :math:`B-1` and hence fails the target.
+   Intersecting this interval with the fitting floors and row cap
+   leaves at most :math:`k` candidate totals.
 
 
 Interior interpolation and replication

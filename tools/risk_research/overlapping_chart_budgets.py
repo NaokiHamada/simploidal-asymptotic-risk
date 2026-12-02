@@ -702,6 +702,7 @@ def _minimum_separated_chart_counts(
         witness = None
         if probe_structure:
             probe_structure = False
+            untrimmed = None
             sparse_rows = (tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows)
             support: Iterable[tuple[tuple[int, Fraction], ...]] = sparse_rows
             if use_dense_reductions:
@@ -712,12 +713,16 @@ def _minimum_separated_chart_counts(
                     # The first separating profile is the fixed worst case.
                     return _minimum_separated_profile_counts((violated,), floors, target, allowance)
                 if any(not cap for cap in tightened):
+                    untrimmed = dense_support, lower, upper
                     active = [i for i, cap in enumerate(tightened) if cap]
                     rows = [rows[i] for i in active]
                     lower = [lower[i] for i in active]
                     upper = [tightened[i] for i in active]
                     support = [dense_support[i] for i in active]
             families = symmetric_chart_families(support, floors, lower, upper)
+            if families is None and untrimmed is not None:
+                original_support, original_lower, original_upper = untrimmed
+                families = symmetric_chart_families(original_support, floors, original_lower, original_upper)
             if families is not None:
                 if len(families.costs) == 1 and not any(lower) and all(cap == 1 for cap in upper):
                     return _minimum_separated_profile_counts(rows, floors, target, allowance)
