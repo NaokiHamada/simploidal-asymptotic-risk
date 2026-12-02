@@ -778,14 +778,13 @@ def minimum_row_cover_with_bipartite_remainder(
     neighbors, incident = _demands_without_root(size, demands, root, work_limit, message)
     left = set(_left_vertices([[vertex for vertex, _ in row] for row in neighbors]))
     edges = [(u, v, demand) for u, row in enumerate(neighbors) for v, demand in row if u < v]
-    matching_work = size + 2 * len(edges)
-    for component in _edge_components([(u, v) for u, v, _ in edges]):
-        width = len({vertex for edge in component for vertex in edge})
-        matching_work += 8 * width if len(component) == width - 1 else width * (width + 1) ** 2
+    positive = [(u, v) for u, v, _ in edges]
+    matching_work = _row_cover_assignment_work(size, len(edges), positive)
     upper = max(incident)
     evaluations = 1 + 2 * upper.bit_length()
     search_work = evaluations * (3 * size + len(edges) + matching_work)
-    whole_matching_work = size + 2 * len(demands) + size * (size + 1) ** 2
+    positive.extend((min(i, root), max(i, root)) for i, demand in enumerate(incident) if demand)
+    whole_matching_work = _row_cover_assignment_work(size, len(demands), positive)
     rounding_work = 3 * size + whole_matching_work
     if 3 * size + 4 * len(demands) + min(search_work, rounding_work) > work_limit:
         raise ArithmeticError(message)
@@ -810,6 +809,14 @@ def minimum_row_cover_with_bipartite_remainder(
         return counts
 
     return _minimum_root_counts(upper, evaluate)
+
+
+def _row_cover_assignment_work(size: int, terms: int, positive: Sequence[tuple[int, int]]) -> int:
+    work = size + 2 * terms
+    for component in _edge_components(positive):
+        width = len({vertex for edge in component for vertex in edge})
+        work += 8 * width if len(component) == width - 1 else width * (width + 1) ** 2
+    return work
 
 
 def _demands_without_root(

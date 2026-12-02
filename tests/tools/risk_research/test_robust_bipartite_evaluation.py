@@ -326,3 +326,14 @@ def test_bipartite_remainder_rounds_a_real_optimum_independently_of_demand_magni
     assert counts[0] == scale + 1
     assert sum(counts) == 5 * scale + 3
     assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+
+
+def test_bipartite_remainder_does_not_charge_an_assignment_for_isolates():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_bipartite_remainder
+
+    scale = 10**180
+    demands = {(0, 1): 2 * scale + 1, (0, 2): 2 * scale + 1, (1, 2): 2 * scale + 1}
+    counts = minimum_row_cover_with_bipartite_remainder(45, demands, 0, work_limit=400)
+    assert sum(counts) == 3 * scale + 2
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+    assert not any(counts[3:])
