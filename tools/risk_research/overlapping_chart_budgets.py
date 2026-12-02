@@ -929,8 +929,7 @@ def _indexed_dominance_upper(
 ) -> tuple[Fraction, ...]:
     members: dict[int, list[int]] = defaultdict(list)
     rows = [dict(profile) for profile in profiles]
-    ordered = sorted(active, key=priority.__getitem__, reverse=True)
-    for i in ordered:
+    for i in active:
         for face in rows[i]:
             members[face].append(i)
 
@@ -938,15 +937,14 @@ def _indexed_dominance_upper(
     for i in active:
         row = rows[i]
         # A dominating row must contain every face in this row.
-        candidates = min((members[face] for face in row), key=len) if row else ordered
+        candidates = min((members[face] for face in row), key=len) if row else active
         occupied = Fraction(0)
         for j in candidates:
-            if priority[j] <= priority[i]:
-                break
-            work_limit -= 1 + len(row)
+            precedes = priority[j] > priority[i]
+            work_limit -= 1 + (len(row) if precedes else 0)
             if work_limit < 0:
                 return tuple(trimmed)
-            if all(rows[j].get(face, 0) >= cost for face, cost in row.items()):
+            if precedes and all(rows[j].get(face, 0) >= cost for face, cost in row.items()):
                 occupied += capacities[j]
             if occupied >= remaining:
                 break

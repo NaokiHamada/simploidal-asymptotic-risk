@@ -1802,6 +1802,22 @@ def test_mixed_support_dominance_keeps_the_full_comparison_allowance():
     assert minimum_chart_box_profile_counts(*args, 4012) is None
 
 
+def test_sparse_dominance_keeps_the_original_candidate_order():
+    rows: list[tuple[int | Fraction, ...]] = [
+        (1, 2, 2, 0, 0),
+        *((Fraction(1, 2), 1 + Fraction(i, 200), 0, 0, 0) for i in range(200)),
+        *((3 + Fraction(i, 100), 1 - Fraction(i, 400), 1 - Fraction(i, 400), 0, 0) for i in range(200)),
+        (1, 0, 0, 3, 0),
+        (1, 0, 0, 0, 5),
+    ]
+    target = Fraction(1, 1000)
+    args = rows, (1,) * 5, (0,) * len(rows), (1,) * len(rows), target
+    result = minimum_chart_box_profile_counts(*args, 25_328)
+    assert result is not None and sum(result) == 25_333
+    assert all(sum(Fraction(c, n) for c, n in zip(row, result, strict=True)) <= target for row in rows)
+    assert minimum_chart_box_profile_counts(*args, 25_327) is None
+
+
 def test_chart_dominance_preserves_two_face_profiles_with_opposite_orders():
     from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
 
