@@ -109,3 +109,48 @@ def test_half_integral_cover_uses_the_tree_recurrence_on_a_long_path():
     assert sum(counts) == 6_800
     assert all(value % 2 == 0 for value in counts)
     assert verify_half_integral_cover_budget(counts, demands, matching)
+
+
+def test_cycle_row_cover_finds_the_exact_integer_and_scaled_real_optima():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover
+
+    demands = (17, 19, 21)
+    integer = minimum_cycle_row_cover(demands)
+    twice_real = minimum_cycle_row_cover(tuple(2 * d for d in demands))
+    assert sum(integer) == 29
+    assert sum(twice_real) == 57
+    assert all(integer[i] + integer[(i + 1) % 3] >= demand for i, demand in enumerate(demands))
+
+
+def test_cycle_row_cover_handles_a_large_demand_on_a_long_odd_cycle():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover
+
+    width, demand = 101, 10**22 + 1
+    increments = minimum_cycle_row_cover((demand,) * width, work_limit=8 * width)
+    assert sum(increments) == (width * demand + 1) // 2
+    assert all(increments[i] + increments[(i + 1) % width] >= demand for i in range(width))
+    with pytest.raises(ArithmeticError, match="cycle cover exceeds"):
+        minimum_cycle_row_cover((demand,) * width, work_limit=width)
+
+
+def test_cycle_row_cover_fixes_a_most_negative_tight_label_to_zero():
+    from collections import deque
+
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover
+
+    counts = minimum_cycle_row_cover(deque((9, 1, 1)), work_limit=24)
+    assert sum(counts) == 9
+    assert counts[2] == 0
+    assert counts[0] >= 1 and counts[1] >= 1
+
+
+@pytest.mark.parametrize(
+    ("demands", "total"),
+    [((7, 10, 7, 10), 20), ((10, 1, 1, 10, 1, 1), 20)],
+)
+def test_even_cycle_row_cover_handles_perfect_and_partial_matching_certificates(demands, total):
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover
+
+    counts = minimum_cycle_row_cover(demands, work_limit=16 * len(demands))
+    assert sum(counts) == total
+    assert all(counts[i] + counts[(i + 1) % len(demands)] >= demand for i, demand in enumerate(demands))

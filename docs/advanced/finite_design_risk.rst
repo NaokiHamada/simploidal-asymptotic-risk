@@ -5644,6 +5644,153 @@ can be restored in reverse, including the matching
 certificate when one is needed.
 
 
+.. prf:corollary:: Exact cycle covers by conditioning one row count
+   :label: cor-finite-design-chart-demand-cycle-search
+
+   In a simple cycle with unit row prices and
+   nonnegative integer edge demands, fix one vertex's
+   increment to :math:`t`. The remaining problem is a
+   path with lower bounds on its endpoints. The minimum
+   total as a function of integer :math:`t` is discretely
+   convex. An exact integer cover is found with
+   :math:`O(n\log(2+D))` arithmetic operations, where
+   :math:`n` is the cycle size and :math:`D` is the
+   larger demand incident to the fixed vertex.
+
+.. prf:proof::
+
+   For integer :math:`t`, subtract the minimum increments
+   required at the path endpoints and decrease affected
+   demands by those increments, truncating at zero.
+   Apply :prf:ref:`cor-finite-design-chart-demand-tree-recurrence`
+   to the resulting path. Its integer minimum equals its
+   real minimum because the same matching certifies both.
+
+   As a function of real :math:`t`, the minimum total is
+   convex. Convex combinations of feasible cover vectors
+   at two values of :math:`t` remain feasible at the
+   interpolated value and have the interpolated cost.
+   Its values at integer :math:`t` are also the integer
+   minima, which proves discrete convexity.
+
+   Values of :math:`t` greater than :math:`D` can be
+   decreased to :math:`D` while respecting both incident
+   demands. Search the integers from zero to :math:`D`
+   by comparing adjacent objective values. Each comparison
+   takes linear work in the cycle size, proving the bound.
+
+Doubling all edge demands and solving the resulting integer
+cycle yields twice an optimal half-integral cover of the
+original cycle, by the half-integral optimum in
+:prf:ref:`prop-finite-design-mixed-cover-rounding`.
+The function
+``tools.risk_research.robust_bipartite_evaluation.minimum_cycle_row_cover``
+computes the exact integer cover using the linear specializations below.
+
+
+.. prf:corollary:: Linear covers on odd demand cycles
+   :label: cor-finite-design-chart-demand-odd-cycle-linear
+
+   In an odd cycle, solve the cyclic equalities
+   :math:`z_i+z_{i+1}=d_i` by alternating sums. If
+   all coordinates are nonnegative, these are real
+   optimal counts. If some coordinate is negative,
+   choose a vertex :math:`r` with minimum :math:`z_r`.
+   There is an optimal integer cover with :math:`x_r=0`,
+   and fixing that count leaves a path. Both the integer
+   optimum and a half-integral real optimum can thus be
+   found in a linear number of arithmetic operations.
+
+.. prf:proof::
+
+   Adding the edge inequalities lower bounds the total
+   by :math:`\sum_i d_i/2`. Nonnegative :math:`z`
+   attains it. The coordinates of :math:`z` are integers
+   or all have fractional part one half. In the latter
+   case round up alternating vertices starting and ending
+   at the first and last vertices in cyclic order.
+   The rounded total attains the ceiling of the lower
+   bound because the cycle has odd length.
+
+   Otherwise let :math:`\alpha=-z_r>0`. For any feasible
+   cover write :math:`y_i=x_i-z_i`. Then
+   :math:`y_i+y_{i+1}\ge0` and :math:`y_i\ge-z_i`.
+   Truncate every :math:`y_i` to :math:`[-\alpha,\alpha]`.
+   This operation is odd and nondecreasing, so it
+   preserves all edge inequalities. It also preserves
+   the coordinate lower bounds because
+   :math:`-z_i\le\alpha` throughout the cycle.
+   Truncation leaves :math:`y_r=\alpha`.
+
+   Any negative deviation below :math:`-\alpha` is
+   offset by a positive deviation at least as large
+   above :math:`\alpha` at its successor. The successors
+   are distinct. Truncation therefore cannot increase
+   the total. For an integer cover, truncating to either
+   endpoint preserves integrality after adding
+   :math:`z_i` back because every :math:`z_i` has the
+   same fractional part as :math:`\alpha`.
+   Thus an integer optimum exists with :math:`x_r=0`.
+   The same argument applies to real covers.
+   The remaining path can be solved in linear work,
+   after taking its endpoint floors, by
+   :prf:ref:`cor-finite-design-chart-demand-tree-recurrence`.
+
+
+.. prf:corollary:: Linear covers on even demand cycles
+   :label: cor-finite-design-chart-demand-even-cycle-linear
+
+   An even cycle with unit row prices and nonnegative
+   integer demands also has a linear-work exact integer
+   cover. First find a maximum-weight matching, using
+   each edge demand as its weight. Condition on whether
+   the last edge is selected and solve the two resulting
+   path matching problems.
+
+.. prf:proof::
+
+   The even cycle is bipartite. Its real cover optimum is
+   the maximum matching weight, and that integer matching
+   certifies the optimum. If the chosen matching leaves a
+   vertex unmatched, the count at that vertex is zero in
+   every cover attaining the matching weight. Otherwise
+   there would be excess cost when summing the constraints
+   on matched edges. Fixing the unmatched vertex to zero
+   leaves a path, which has an integer optimum of the same
+   weight by the tree recurrence.
+
+   Otherwise the matching is perfect and occupies one
+   parity of the cycle. Index the matched edge demands as
+   :math:`a_i` and the following unmatched edge demands
+   as :math:`b_i` in cyclic order. Tightness of matched edges
+   gives counts :math:`s_i,a_i-s_i`. Feasibility is then
+
+   .. math::
+
+      0\le s_i\le a_i,\qquad s_{i+1}\ge s_i+b_i-a_i.
+
+   The opposite parity is a feasible matching, so the sum
+   of :math:`b_i-a_i` is nonpositive. Traverse the cycle
+   twice, applying
+   :math:`s_{i+1}=\max(0,s_i+b_i-a_i)`, starting at zero.
+   One full pass sends its initial value :math:`t` to the
+   maximum of :math:`t+\sum_i(b_i-a_i)` and a nonnegative
+   constant determined by the final segments of the cycle.
+   The first pass from zero reaches that constant, which is
+   fixed by a second pass. The resulting labels satisfy
+   the cyclic lower bounds. Each update starts from zero or
+   a lower bound that every feasible solution satisfies, so
+   the labels are no larger than any feasible labels. A real
+   optimum saturating the matching exists by duality and
+   provides such feasible labels. In particular the computed
+   labels satisfy the upper bounds. The updates are integer,
+   and the total is the matching weight.
+
+For even and odd cycles this gives a linear arithmetic
+operation count, with integer bit lengths determined by
+the demand magnitudes.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of

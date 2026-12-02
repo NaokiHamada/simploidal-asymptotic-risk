@@ -329,3 +329,91 @@ def _minimum_doubled_assignment(
             mate[column] = mate[previous]
             column = previous
     return left, right, mate
+
+
+def minimum_cycle_row_cover(demands: Sequence[int], *, work_limit: int = 65_536) -> tuple[int, ...]:
+    """Minimize integer counts on a cycle with consecutive pair demands.
+
+    Entry i constrains the sum of vertices i and i+1, with the last
+    edge wrapping to the first vertex. Exhausting the work allowance
+    raises ArithmeticError.
+    """
+    width = len(demands)
+    if width < 3:
+        raise ValueError("a simple cycle needs at least three demands")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if width > work_limit:
+        raise ArithmeticError("the exact cycle cover exceeds its work limit")
+    weights = tuple(demands)
+    if any(type(demand) is not int or demand < 0 for demand in weights):
+        raise ValueError("cycle demands must be nonnegative integers")
+
+    search_work = 8 if width % 2 else 16
+    if width * search_work > work_limit:
+        raise ArithmeticError("the exact cycle cover exceeds its work limit")
+    if width % 2:
+        return _odd_cycle_row_cover(weights)
+    return _even_cycle_row_cover(weights)
+
+
+def _cycle_path_cover(weights: tuple[int, ...], first: int) -> list[int]:
+    width = len(weights)
+    floors = [first, max(0, weights[0] - first), *([0] * (width - 3)), max(0, weights[-1] - first)]
+    counts = floors.copy()
+    child = 0
+    for i in range(width - 2, 0, -1):
+        child = max(0, weights[i] - floors[i] - floors[i + 1] - child)
+        counts[i] += child
+    return counts
+
+
+def _odd_cycle_row_cover(weights: tuple[int, ...]) -> tuple[int, ...]:
+    tight_twice = [sum(weight if i % 2 == 0 else -weight for i, weight in enumerate(weights))]
+    for weight in weights[:-1]:
+        tight_twice.append(2 * weight - tight_twice[-1])
+    root = min(range(len(weights)), key=tight_twice.__getitem__)
+    if tight_twice[root] < 0:
+        cycle = weights[root:] + weights[:root]
+        counts = _cycle_path_cover(cycle, 0)
+        return tuple(counts[(i - root) % len(weights)] for i in range(len(weights)))
+    return tuple(value // 2 + (value % 2 if i % 2 == 0 else 0) for i, value in enumerate(tight_twice))
+
+
+def _maximum_path_matching(weights: tuple[int, ...]) -> tuple[int, list[int]]:
+    prefix = [0, 0]
+    for weight in weights:
+        prefix.append(max(prefix[-1], prefix[-2] + weight))
+    selected: list[int] = []
+    end = len(weights)
+    while end > 0:
+        if prefix[end + 1] > prefix[end]:
+            selected.append(end - 1)
+            end -= 2
+        else:
+            end -= 1
+    return prefix[-1], selected
+
+
+def _even_cycle_row_cover(weights: tuple[int, ...]) -> tuple[int, ...]:
+    width = len(weights)
+    skip_last, selected = _maximum_path_matching(weights[:-1])
+    take_last, inside = _maximum_path_matching(weights[1:-2])
+    if take_last + weights[-1] > skip_last:
+        selected = [width - 1, *(i + 1 for i in inside)]
+
+    if 2 * len(selected) < width:
+        covered = {vertex for edge in selected for vertex in (edge, (edge + 1) % width)}
+        root = next(i for i in range(width) if i not in covered)
+        counts = _cycle_path_cover(weights[root:] + weights[:root], 0)
+    else:
+        root = selected[0] % 2
+        cycle = weights[root:] + weights[:root]
+        matched, other = cycle[::2], cycle[1::2]
+        size = width // 2
+        first = [0] * size
+        for i in range(2 * size):
+            j = i % size
+            first[(j + 1) % size] = max(0, first[j] + other[j] - matched[j])
+        counts = [value for a, x in zip(matched, first, strict=True) for value in (x, a - x)]
+    return tuple(counts[(i - root) % width] for i in range(width))
