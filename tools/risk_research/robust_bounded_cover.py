@@ -242,8 +242,11 @@ def maximal_infeasible_rounding_cut(
     """Extend a failed subset and return the complement as a valid hit."""
     if type(size) is not int or size < 1:
         raise ValueError("the number of rounding choices must be a positive integer")
-    blocked = frozenset(failed)
-    if any(type(i) is not int or not 0 <= i < size for i in blocked) or feasible(blocked):
+    starting = tuple(failed)
+    if any(type(i) is not int or not 0 <= i < size for i in starting):
+        raise ValueError("require a valid infeasible subset")
+    blocked = frozenset(starting)
+    if feasible(blocked):
         raise ValueError("require a valid infeasible subset")
     for i in range(size):
         if i not in blocked:

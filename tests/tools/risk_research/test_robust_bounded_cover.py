@@ -135,3 +135,12 @@ def test_rounding_hit_sets_and_cuts_for_an_exact_chart_probability_box():
     assert rounding_single_hit_set(3, lambda chosen: feasible(chosen, Fraction(1, 4))) == ((0,), None)
     assert maximal_infeasible_rounding_cut(3, (), feasible) == (0, 2)
     assert maximal_infeasible_rounding_cut(3, (2,), feasible) == (0, 1)
+
+
+
+@pytest.mark.parametrize("failed", [(1, True), (True, 1)])
+def test_rounding_cut_rejects_invalid_indices_before_deduplication(failed):
+    from tools.risk_research.robust_bounded_cover import maximal_infeasible_rounding_cut
+
+    with pytest.raises(ValueError, match="valid infeasible subset"):
+        maximal_infeasible_rounding_cut(2, failed, lambda chosen: 0 in chosen)
