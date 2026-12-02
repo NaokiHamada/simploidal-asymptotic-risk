@@ -940,49 +940,55 @@ def minimum_box_chart_counts(
         if allowance < minimum_total:
             return incumbent
         reference_floors = sum(map(sum, floors))
-        relaxed = relaxed_floor_chart_weights(
-            groups,
-            floors,
-            lo,
-            hi,
-            selected_weights,
-            goal,
-            reference_floors + minimum_total,
-            reference_floors + allowance,
-        )
-        if relaxed is not None:
-            estimate = _minimum_fixed_chart_counts(
-                groups, floors, relaxed, goal, allowance
+        initial_weights = selected_weights
+        for bounded in (True, False):
+            if not bounded and allowance - minimum_total <= _CHART_SCORE_TABLE_LIMIT:
+                break
+            relaxed = relaxed_floor_chart_weights(
+                groups,
+                floors,
+                lo,
+                hi,
+                initial_weights,
+                goal,
+                reference_floors + minimum_total,
+                reference_floors + allowance,
+                bounded,
             )
-            if estimate is None:
-                return incumbent
-            minimum_total = max(
-                minimum_total, sum(map(sum, estimate)) - reference_floors
-            )
-            scores = [
-                _chart_risk(group, row)
-                for group, row in zip(groups, estimate, strict=True)
-            ]
-            estimate_risk = _box_risk(scores, lo, capacities, remaining)
-            if estimate_risk <= goal:
-                return estimate
-            if estimate_risk < robust_risk:
-                selected_weights, witness, risks, robust_risk = (
-                    relaxed,
-                    estimate,
-                    scores,
-                    estimate_risk,
+            if relaxed is not None:
+                initial_weights = relaxed
+                estimate = _minimum_fixed_chart_counts(
+                    groups, floors, relaxed, goal, allowance
                 )
-                improved = _minimum_independent_chart_counts(
-                    groups,
-                    floors,
-                    [estimate_risk / score for score in scores],
-                    goal,
-                    allowance,
+                if estimate is None:
+                    return incumbent
+                minimum_total = max(
+                    minimum_total, sum(map(sum, estimate)) - reference_floors
                 )
-                if improved is not None:
-                    incumbent = improved
-                    allowance = sum(map(sum, incumbent)) - reference_floors - 1
+                scores = [
+                    _chart_risk(group, row)
+                    for group, row in zip(groups, estimate, strict=True)
+                ]
+                estimate_risk = _box_risk(scores, lo, capacities, remaining)
+                if estimate_risk <= goal:
+                    return estimate
+                if estimate_risk < robust_risk:
+                    selected_weights, witness, risks, robust_risk = (
+                        relaxed,
+                        estimate,
+                        scores,
+                        estimate_risk,
+                    )
+                    improved = _minimum_independent_chart_counts(
+                        groups,
+                        floors,
+                        [estimate_risk / score for score in scores],
+                        goal,
+                        allowance,
+                    )
+                    if improved is not None:
+                        incumbent = improved
+                        allowance = sum(map(sum, incumbent)) - reference_floors - 1
         if allowance < minimum_total:
             return incumbent
         # The incumbent makes the optimistic score ranges sharper. A chart

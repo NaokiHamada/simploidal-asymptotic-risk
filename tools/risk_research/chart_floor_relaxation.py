@@ -129,7 +129,7 @@ def _numeric_floor_chart_weights(
     tolerance: _Real,
     steps: int,
     root: Callable[[_Real], _Real],
-    work_limit: int,
+    work_limit: int | None,
 ) -> list[_Real]:
     work = work_limit
     distinct = [
@@ -140,9 +140,10 @@ def _numeric_floor_chart_weights(
 
     def score_at(weights: Sequence[_Real], total: _Real) -> list[_Real]:
         nonlocal work
-        work -= faces
-        if work < 0:
-            raise _ChartRelaxationWorkExhausted
+        if work is not None:
+            work -= faces
+            if work < 0:
+                raise _ChartRelaxationWorkExhausted
         return _continuous_chart_scores(distinct, weights, total, zero, root)
 
     last = one
@@ -172,7 +173,7 @@ def _decimal_floor_chart_weights(
     target: Fraction,
     first: Fraction,
     digits: int,
-    work_limit: int,
+    work_limit: int | None,
 ) -> list[Decimal]:
     def decimal(value: Fraction) -> Decimal:
         return Decimal(value.numerator) / Decimal(value.denominator)
@@ -206,6 +207,7 @@ def relaxed_floor_chart_weights(
     target: Fraction,
     minimum_total: int,
     maximum_total: int,
+    bounded: bool = True,
 ) -> tuple[Fraction, ...] | None:
     """Select an admissible rational trial profile. Estimates supply no budget certificate."""
     if minimum_total > maximum_total:
@@ -215,9 +217,11 @@ def relaxed_floor_chart_weights(
     scaled = [[cost / scale for cost in row] for row in groups]
     floor_ratios = [[Fraction(floor, maximum_total) for floor in row] for row in floors]
     first = Fraction(minimum_total, maximum_total)
-    work_limit = _CHART_RELAXATION_WORK_LIMIT
-    if maximum_total - minimum_total > work_limit:
-        work_limit *= 4
+    work_limit: int | None = None
+    if bounded:
+        work_limit = _CHART_RELAXATION_WORK_LIMIT
+        if maximum_total - minimum_total > work_limit:
+            work_limit *= 4
     bit_size = maximum_total.bit_length()
     if bit_size > 42:
         digits = min(120, max(34, bit_size * 30103 // 100_000 + 20))

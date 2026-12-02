@@ -2967,6 +2967,10 @@ is chosen in each component.
    breakpoints at the smallest available chart risks. Its sublevel
    interval can be found in one sorted pass and intersected with
    the chart threshold streams before requesting their scores.
+   If the first continuous trial leaves a wide budget interval,
+   continue refining the trial weights before streaming thresholds.
+   Each candidate still needs an exact integer budget check and
+   an exact worst-case risk check.
    Keep the largest minimizer of the optimistic hinge as the lower
    threshold. Below it, every attainable hinge objective is
    nonincreasing because chart risks are at least their optimistic

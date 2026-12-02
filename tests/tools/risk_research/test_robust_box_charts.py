@@ -839,3 +839,27 @@ def test_duplicate_floor_rows_keep_decimal_certificates_at_large_scale(monkeypat
     )
     assert counts is not None
     assert sum(map(sum, counts)) == 3114077166520775107202316787812672734
+
+
+def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError("The continued trial should certify the exact budget.")
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
+    )
+    n = 10**35
+    costs = (Fraction(1), Fraction(1), *(Fraction(k, n**3) for k in range(1, 21)))
+    floors = tuple((x * n, 1, *([1] * 20)) for x in (4, 5, 1))
+    counts = robust_box_charts.minimum_box_chart_counts(
+        (costs,) * 3,
+        floors,
+        (Fraction(1, 5),) * 3,
+        (Fraction(1, 2),) * 3,
+        Fraction(1, n),
+        10 * n,
+    )
+    assert counts is not None
+    assert sum(map(sum, counts)) == 1557038583260387553601158393906336427
