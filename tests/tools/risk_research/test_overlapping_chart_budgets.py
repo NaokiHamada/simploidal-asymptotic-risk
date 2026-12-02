@@ -771,3 +771,27 @@ def test_symmetric_chart_blocks_with_fixed_weights_use_one_profile(
     assert minimum_chart_box_profile_counts(
         rows, floors, (lo,) * size, (hi,) * size, Fraction(6, n), 24 * n - 10
     ) == (4 * n, 8 * n, *((n, 2 * n) * size))
+
+
+def test_symmetric_chart_blocks_accept_the_fitting_floors_immediately(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected_allocation(*args):
+        raise AssertionError("The fitting floors already meet the risk target.")
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_marginal_allocation", unexpected_allocation
+    )
+    size = 32
+    n = 10**8
+    rows = tuple(
+        (1, n, *(cost for j in range(size) for cost in ((1, n) if j == i else (0, 0))))
+        for i in range(size)
+    )
+    floors = (1, n) * (size + 1)
+    assert (
+        minimum_chart_box_profile_counts(
+            rows, floors, (0,) * size, (Fraction(1, 2),) * size, 4, 10**18
+        )
+        == floors
+    )

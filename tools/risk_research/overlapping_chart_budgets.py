@@ -367,6 +367,11 @@ def _minimum_symmetric_shared_chart_counts(
     allowance: int,
 ) -> list[int] | None:
     common, private = support
+    floor_risk = sum(
+        (cost / floors[i] for i, cost in (*common, *private[0])), Fraction(0)
+    )
+    if floor_risk <= target:
+        return list(floors)
     size = len(private)
     common_costs, private_costs = (
         [cost for _, cost in group] for group in (common, private[0])
@@ -402,8 +407,7 @@ def _minimum_symmetric_shared_chart_counts(
         )
 
     def optimum(total: int) -> tuple[Fraction, int]:
-        best = None
-        for residue in range(min(size, total - minimum + 1)):
+        def for_residue(residue: int) -> tuple[Fraction, int]:
             first = shared_minimum + residue
             smaller, raised = divmod(total - first, size)
             mass = min((size - raised) * upper, 1 - raised * lower)
@@ -425,11 +429,11 @@ def _minimum_symmetric_shared_chart_counts(
             # and each optimal block score is discretely convex.
             last = smaller - private_minimum
             step = _first_true(0, last, lambda k: risk(k) <= risk(k + 1))
-            candidate = risk(step), first + step * size
-            if best is None or candidate < best:
-                best = candidate
-        assert best is not None
-        return best
+            return risk(step), first + step * size
+
+        return min(
+            for_residue(residue) for residue in range(min(size, total - minimum + 1))
+        )
 
     if optimum(maximum)[0] > target:
         return None
