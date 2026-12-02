@@ -6,7 +6,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import lru_cache
 from itertools import accumulate, chain, pairwise
-from math import ceil, gcd, lcm
+from math import ceil, gcd, isqrt, lcm
 from typing import NamedTuple
 
 from tools.risk_research.endpoint_marginals import (
@@ -990,6 +990,7 @@ _CHART_FAMILY_DENOMINATOR_GROWTH_BITS = 256
 _CHART_FAMILY_UNGUARDED_CHARTS = 32
 _CHART_FAMILY_PREFIX_BIT_BUDGET = 1 << 20
 _CHART_FAMILY_FRONTIER_BIT_BUDGET = 8 << 20
+_CHART_FAMILY_COMPACT_WORK_LIMIT = 16_384
 
 
 class _ChartFamilyArithmeticLimit(ArithmeticError):
@@ -1181,7 +1182,9 @@ def _simplest_chart_family_mass(lower: Fraction, upper: Fraction, limit: int) ->
             return None
 
 
-def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[int]) -> Iterator[tuple[Fraction, ...]]:
+def _chart_family_candidate_cuts(
+    search: _ChartFamilyCurves, floors: Sequence[int], maximum_rows: int
+) -> Iterator[tuple[Fraction, ...]]:
     first, second = search.directions
     first_risk, second_risk = _chart_risks(search.directions, floors)
 
@@ -1249,14 +1252,20 @@ def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[in
             other = (score(search.knots[left]) - first_risk * average) / second_risk
             yield tuple(average * ca + other * cb for ca, cb in zip(first, second, strict=True))
 
-    # Approximate the mean mass using a fixed integer grid. The error
-    # is below half the spacing between 64-bit-denominator fractions.
-    grid = 1 << 130
+    # Use more precision for narrower ties and larger row counts, while
+    # allowing a word-squared charge per knot on the fixed grid.
+    width = high - low
+    budget_bits = 64 * isqrt(_CHART_FAMILY_COMPACT_WORK_LIMIT // count)
+    width_bits = width.denominator.bit_length() - width.numerator.bit_length()
+    bits = min((budget_bits - 3) // 2, max(64, width_bits + maximum_rows.bit_length() + 1))
+    if bits < 1:
+        return
+    grid = 1 << (2 * bits + 2)
     rounded_mass = 0
     for i in range(left, right + 1):
         value = search.knots[i].first_mass(search.available)
         rounded_mass += (value.numerator * grid) // value.denominator
-    near_mean = Fraction(rounded_mass, count * grid).limit_denominator((1 << 64) - 1)
+    near_mean = Fraction(rounded_mass, count * grid).limit_denominator((1 << bits) - 1)
     cut = compact_cut(near_mean)
     if cut is not None:
         yield cut
@@ -1479,7 +1488,7 @@ def _minimum_separated_chart_counts(
                         except _ChartFamilyExpansionLimit as error:
                             search = error.search
                     if search is not None:
-                        for cut in _chart_family_candidate_cuts(search, floors):
+                        for cut in _chart_family_candidate_cuts(search, floors, sum(floors) + allowance):
                             if cut == violated:
                                 continue
                             refined = _minimum_separated_profile_counts((cut,), floors, target, allowance)

@@ -4129,12 +4129,14 @@ the assumptions of any one solver.
    mean without multiplying the knot denominators, round each mass down
    to a common dyadic grid and average the integer numerators. The
    result differs from the true mean by less than the grid spacing.
-   Distinct reduced rationals with denominators below :math:`2^{64}`
-   differ by more than :math:`2^{-128}`, so a grid of spacing
-   :math:`2^{-130}` identifies the exact mean as the nearest bounded-
-   denominator rational when the mean's reduced denominator falls in
-   this range. For any other mean, the resulting rational is
-   still a valid cut if it belongs to the maximizing interval.
+   For denominators below :math:`2^b`, distinct reduced rationals
+   differ by more than :math:`2^{-2b}`. A grid with spacing
+   :math:`2^{-(2b+2)}` therefore identifies the exact mean as the
+   nearest admissible rational whenever the mean has such a denominator.
+   The solver increases :math:`b` for narrower ties and larger row
+   budgets, up to its arithmetic limit. For a mean with a larger
+   denominator, the approximation still gives a valid cut if it belongs
+   to the maximizing interval.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.

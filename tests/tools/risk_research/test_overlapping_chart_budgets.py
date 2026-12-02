@@ -2447,7 +2447,7 @@ def test_chart_family_candidate_cuts_keep_both_midpoint_and_simplest_mass():
     search = overlapping_chart_budgets._ChartFamilyCurves(
         directions, linear, linear, Fraction(1), [knot(Fraction(1, 3), False), knot(Fraction(7, 12), True)]
     )
-    assert tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1, 1])) == (
+    assert tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1, 1], 10)) == (
         (Fraction(3, 8), Fraction(5, 8)),
         (Fraction(1, 3), Fraction(2, 3)),
     )
@@ -2546,6 +2546,45 @@ def test_chart_family_recovers_a_bounded_bit_mean_mass_after_the_exact_sum_excee
     assert len(widths) == 2
     assert widths[0] > 12_000
     assert widths[1] <= 64
+
+
+def test_chart_family_mean_precision_tracks_a_narrow_tie_and_large_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    shift = Fraction(1, 10**78)
+    width = shift / 10
+    directions = (3, 13, 3, 1), (1, 3, 13, 3)
+    rows, lower, upper = [], [], []
+    for sign, direction, denominator in zip((1, -1), directions, (2**12_000, 5**5168), strict=True):
+        capacities = (
+            (Fraction(1), Fraction(0), Fraction(3, 8) + sign * shift - width + Fraction(1, denominator)),
+            *[(Fraction(1), Fraction(0), width / 10)] * 20,
+            (Fraction(99, 100), Fraction(0), Fraction(1, 10)),
+            (Fraction(1, 2) + (16 * shift if sign < 0 else 0), Fraction(1, 8), Fraction(0)),
+        )
+        for scale, floor, optional in capacities:
+            rows.append(tuple(scale * cost for cost in direction))
+            lower.append(floor)
+            upper.append(floor + optional)
+    for name in ("_CHART_FAMILY_FRONTIER_BIT_BUDGET", "_CHART_FAMILY_PREFIX_BIT_BUDGET"):
+        monkeypatch.setattr(overlapping_chart_budgets, name, 4096)
+
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    widths = []
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        widths.append(max(value.denominator.bit_length() for value in profiles[0]))
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 10**81
+    assert overlapping_chart_budgets._minimum_separated_chart_counts(
+        rows, [1] * 4, lower, upper, (Fraction(7, 16) + shift) * 24 / n, 6 * n - 4
+    ) == (n, 2 * n, 2 * n, n)
+    assert len(widths) == 2
+    assert widths[0] > 12_000
+    assert 256 < widths[1] < 300
 
 
 def test_chart_family_frontier_can_pool_zero_floors_with_either_positive_family():
