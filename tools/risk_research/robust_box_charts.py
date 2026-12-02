@@ -1567,3 +1567,111 @@ def _two_chart_rounding_endpoints(
     bits = mask.to_bytes((size + 7) // 8, byteorder="little")
     chosen = tuple(i for i in range(size) if bool(bits[i // 8] & (1 << (i % 8))) != omitted)
     return (risk((low, high)),), chosen
+
+def minimum_three_chart_rounding_risk(
+    baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
+    lower: tuple[Fraction | int, Fraction | int, Fraction | int],
+    upper: tuple[Fraction | int, Fraction | int, Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int = 65_536,
+) -> tuple[Fraction, tuple[int, ...]]:
+    """Return the exact three-chart worst risk and a minimizing set of rows.
+
+    Search a finite cell with one optional increase per block. Exhausting
+    the conservative work allowance raises ArithmeticError.
+    """
+    if not (len(baseline_scores) == len(gains) == len(lower) == len(upper) == 3):
+        raise ValueError("supply exactly three charts")
+    if type(allowance) is not int or type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the row and work allowances must be integers and the work allowance nonnegative")
+    size = len(gains[0])
+    if any(len(row) != size for row in gains) or not 0 <= allowance <= size:
+        raise ValueError("gains must have equal width and the row allowance must fit that width")
+    lo, hi = tuple(map(_rational, lower)), tuple(map(_rational, upper))
+    if any(not 0 <= a <= b <= 1 for a, b in zip(lo, hi, strict=True)) or not sum(lo) <= 1 <= sum(hi):
+        raise ValueError("weight intervals must admit a probability vector")
+
+    def charge(units: int) -> None:
+        nonlocal work_limit
+        work_limit -= units
+        if work_limit < 0:
+            raise ArithmeticError("the exact three-chart vertex search exceeds its work limit")
+
+    omitted = 2 * allowance > size
+    count = size - allowance if omitted else allowance
+    charge(6 * size + count + 1)
+    scores = tuple(map(_rational, baseline_scores))
+    reductions = tuple(tuple(map(_rational, row)) for row in gains)
+    final = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
+    if any(score < 0 for score in final) or any(gain < 0 for row in reductions for gain in row):
+        raise ValueError("chart risks and gains must remain nonnegative")
+
+    vertices = set()
+    for free in range(3):
+        first, second = (j for j in range(3) if j != free)
+        for a in (lo[first], hi[first]):
+            for b in (lo[second], hi[second]):
+                c = 1 - a - b
+                if lo[free] <= c <= hi[free]:
+                    weight = [Fraction(0)] * 3
+                    weight[first], weight[second], weight[free] = a, b, c
+                    vertices.add(tuple(weight))
+    weights = sorted(vertices)
+    width = len(weights)
+
+    def project(values: Sequence[Fraction]) -> tuple[Fraction, ...]:
+        return tuple(sum((a * b for a, b in zip(weight, values, strict=True)), Fraction(0)) for weight in weights)
+
+    base = project(final if omitted else scores)
+
+    def risk(vector: tuple[Fraction, ...]) -> Fraction:
+        return max(value - gain for value, gain in zip(base, vector, strict=True))
+
+    if not count:
+        return max(base), tuple(range(allowance))
+    charge(4 * size * width)
+    sign = -1 if omitted else 1
+    vertex_gains = [
+        project(tuple(sign * gain for gain in column))
+        for column in zip(*reductions, strict=True)
+    ]
+    if count == 1:
+        charge(size * (width + 1))
+        index = min(range(size), key=lambda row: risk(vertex_gains[row]))
+        chosen = tuple(i for i in range(size) if i != index) if omitted else (index,)
+        return risk(vertex_gains[index]), chosen
+
+    fronts: list[list[tuple[tuple[Fraction, ...], int]]] = [
+        [((Fraction(0),) * width, 0)], *([] for _ in range(count))
+    ]
+    mask_cost = 1 + (size + 31) // 32
+    for i, gain in enumerate(vertex_gains):
+        for rows in range(min(i + 1, count), 0, -1):
+            existing, previous = fronts[rows], fronts[rows - 1]
+            charge((width + mask_cost) * (1 + len(existing) + len(previous)))
+            selected = 1 << i
+            added = (
+                (tuple(a + b for a, b in zip(vector, gain, strict=True)), mask | selected)
+                for vector, mask in previous
+            )
+            # Translation preserves descending lexicographic order. Comparing
+            # only vectors already retained suffices in that traversal order.
+            retained: list[tuple[tuple[Fraction, ...], int]] = []
+            for vector, mask in merge(existing, added, key=lambda item: item[0], reverse=True):
+                dominated = False
+                for earlier, _ in retained:
+                    charge(width)
+                    if all(a >= b for a, b in zip(earlier, vector, strict=True)):
+                        dominated = True
+                        break
+                if not dominated:
+                    retained.append((vector, mask))
+            fronts[rows] = retained
+
+    charge(size + width * len(fronts[count]))
+    vector, mask = min(fronts[count], key=lambda item: risk(item[0]))
+    bits = mask.to_bytes((size + 7) // 8, byteorder="little")
+    chosen = tuple(i for i in range(size) if bool(bits[i // 8] & (1 << (i % 8))) != omitted)
+    return risk(vector), chosen
