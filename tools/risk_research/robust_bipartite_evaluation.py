@@ -28,6 +28,82 @@ def _left_vertices(neighbors: Sequence[Sequence[int]]) -> list[int]:
     return [vertex for vertex, side in enumerate(sides) if side == 1]
 
 
+def bipartite_remainder_vertices(size: int, edges: Iterable[tuple[int, int]]) -> tuple[int, ...]:
+    """Return every vertex whose deletion makes the undirected graph bipartite."""
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    neighbors: list[set[int]] = [set() for _ in range(size)]
+    for u, v in edges:
+        if type(u) is not int or type(v) is not int or not 0 <= u < size or not 0 <= v < size or u == v:
+            raise ValueError("edges must join two distinct vertex indices")
+        neighbors[u].add(v)
+        neighbors[v].add(u)
+    return _bipartite_remainder_vertices(neighbors)
+
+
+def _bipartite_remainder_vertices(neighbors: Sequence[Iterable[int]]) -> tuple[int, ...]:
+    size = len(neighbors)
+    parent, depth = [-1] * size, [-1] * size
+    order: list[int] = []
+    across = [[0] * size, [0] * size]
+    ending_at_parent = [[0] * size, [0] * size]
+    odd_at_ancestor = [0] * size
+    for seed in range(size):
+        if depth[seed] < 0:
+            _count_fundamental_cycles(
+                neighbors, seed, parent, depth, order, across, ending_at_parent, odd_at_ancestor
+            )
+    total_odd = sum(odd_at_ancestor)
+    mixed_children = [False] * size
+    for child in reversed(order):
+        vertex = parent[child]
+        if vertex < 0:
+            continue
+        even = across[0][child] - ending_at_parent[0][child]
+        odd = across[1][child] - ending_at_parent[1][child]
+        if even and odd:
+            mixed_children[vertex] = True
+        across[0][vertex] += across[0][child]
+        across[1][vertex] += across[1][child]
+    return tuple(
+        vertex
+        for vertex in range(size)
+        if not mixed_children[vertex] and across[1][vertex] + odd_at_ancestor[vertex] == total_odd
+    )
+
+
+def _count_fundamental_cycles(
+    neighbors: Sequence[Iterable[int]],
+    seed: int,
+    parent: list[int],
+    depth: list[int],
+    order: list[int],
+    across: list[list[int]],
+    ending_at_parent: list[list[int]],
+    odd_at_ancestor: list[int],
+) -> None:
+    depth[seed] = 0
+    order.append(seed)
+    stack = [(seed, iter(neighbors[seed]))]
+    while stack:
+        vertex, adjacent = stack[-1]
+        other = next(adjacent, None)
+        if other is None:
+            stack.pop()
+        elif depth[other] < 0:
+            parent[other] = vertex
+            depth[other] = len(stack)
+            order.append(other)
+            stack.append((other, iter(neighbors[other])))
+        elif other != parent[vertex] and depth[other] < depth[vertex]:
+            parity = (depth[vertex] - depth[other] + 1) % 2
+            across[parity][vertex] += 1
+            across[parity][other] -= 1
+            first_child = stack[depth[other] + 1][0]
+            ending_at_parent[parity][first_child] += 1
+            odd_at_ancestor[other] += parity
+
+
 def _alternating_layers(
     roots: Sequence[int], neighbors: Sequence[Sequence[int]], mate: Sequence[int]
 ) -> tuple[list[int], int | None, set[int]]:

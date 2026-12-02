@@ -6210,6 +6210,56 @@ the demand interval is large.
 The unit-price method is implemented in
 ``tools.risk_research.robust_bipartite_evaluation.minimum_row_cover_with_bipartite_remainder``.
 
+.. prf:corollary:: Finding the vertices that meet every odd cycle
+   :label: cor-finite-design-chart-demand-common-odd-cycle-vertices
+
+   In a simple undirected graph, all vertices whose
+   deletion leaves a bipartite graph can be found in
+   :math:`O(V+E)` time.
+
+.. prf:proof::
+
+   Take a depth-first search forest. Every non-tree edge
+   joins a descendant to an ancestor. Label it by the
+   parity of its fundamental cycle, which is the edge
+   together with the tree path between its endpoints.
+   A candidate vertex :math:`v` must lie on every odd
+   fundamental cycle.
+
+   Deleting :math:`v` splits its search tree into the
+   upper tree and one tree for each child. Under the
+   preceding condition all edges internal to a tree
+   piece agree with the depth coloring. Surviving edges
+   across pieces go from one child subtree to a proper
+   ancestor of :math:`v`, since depth-first search has
+   no edges between distinct child subtrees. The color
+   of an entire piece can be flipped. An even crossing
+   edge requires a child piece to keep its relative
+   coloring, whereas an odd crossing edge requires a
+   flip. Thus a candidate works if and only if each
+   child subtree has at most one crossing parity after
+   ignoring edges incident to :math:`v`.
+
+   Count the backedges crossing each tree edge by
+   parity. For a backedge from :math:`u` to its ancestor
+   :math:`a`, add one at :math:`u` and subtract one
+   at :math:`a`. Subtree summation gives the number
+   crossing each parent edge. Also count backedges
+   separately at their ancestor and at the first child
+   below their ancestor, which is available on the
+   depth-first search stack. For a vertex :math:`v`,
+   the odd count crossing its parent edge plus the odd
+   count ending at :math:`v` counts all odd fundamental
+   cycles containing it. For a child of :math:`v`, remove
+   the recorded edges ending at its parent from each
+   crossing count. The two remaining counts test the
+   crossing parity condition. All counters can be
+   maintained with one depth-first traversal and one
+   pass over the vertices in reverse discovery order.
+
+``tools.risk_research.robust_bipartite_evaluation.bipartite_remainder_vertices``
+returns the vertices in numerical order.
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of

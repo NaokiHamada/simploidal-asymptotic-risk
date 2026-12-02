@@ -337,3 +337,12 @@ def test_bipartite_remainder_does_not_charge_an_assignment_for_isolates():
     assert sum(counts) == 3 * scale + 2
     assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
     assert not any(counts[3:])
+
+
+def test_bipartite_remainder_vertices_checks_both_crossing_parities():
+    from tools.risk_research.robust_bipartite_evaluation import bipartite_remainder_vertices
+
+    edges = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 3), (0, 4)]
+    assert bipartite_remainder_vertices(6, edges) == (0, 3, 4)
+    assert bipartite_remainder_vertices(6, edges[:-1]) == tuple(range(6))
+    assert bipartite_remainder_vertices(8, [*edges, (5, 6), (6, 7), (5, 7)]) == ()
