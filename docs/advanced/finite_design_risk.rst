@@ -5624,6 +5624,51 @@ rounding fits the allowance. An exhausted computational work
 limit leaves the outcome unresolved.
 
 
+.. prf:corollary:: Reusable target intervals from rounding cuts
+   :label: cor-finite-design-chart-box-rounding-target-interval
+
+   In a fixed rounding cell and chart probability box, let
+   :math:`W(S)` be the exact worst risk after increasing the
+   blocks in :math:`S`. A recorded failed set :math:`B`
+   gives the hit on :math:`I\setminus B` at every target
+   strictly below :math:`W(B)`.
+
+   Suppose :math:`S_\star` meets a collection of such cuts
+   and has the least number of increases among all sets meeting
+   them. Let :math:`\theta` be the smallest worst risk among
+   their failed sets. Then :math:`S_\star` is optimal for
+   every target in
+
+   .. math::
+
+      [W(S_\star),\theta).
+
+   With an empty collection, there is no upper endpoint.
+
+.. prf:proof::
+
+   For a target below :math:`W(B)`, monotonicity excludes
+   every subset of :math:`B`. Any feasible set therefore
+   meets its complement. Thus every feasible allocation at a
+   target below :math:`\theta` meets all recorded cuts and
+   costs at least :math:`|S_\star|` increases. Any target at
+   or above :math:`W(S_\star)` makes that allocation feasible.
+   The lower bound and the feasible witness coincide on the
+   stated interval.
+
+The same cuts can be carried to a tighter target or another
+row allowance in the same cell and probability box. For a
+looser target, retain cuts whose failed-set risks are still
+strictly above the target. In the capped two-chart example
+with risks :math:`(2,2)` at the floors and one private
+unit decrease per block, each chart has a probability between
+:math:`1/3` and :math:`2/3`. The two singleton failure
+sets have worst risk :math:`5/3`, and raising both blocks
+has risk one. Two increases are optimal throughout
+:math:`[1,5/3)`. At :math:`5/3` one increase meets the
+target.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
