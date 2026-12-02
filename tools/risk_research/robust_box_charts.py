@@ -1251,6 +1251,31 @@ def minimum_box_rounding_increases(
     charge(len(scores) * len(scores).bit_length())
     if _box_risk(full_scores, minimum, capacity, remaining) > goal:
         return None
+
+    # A probability vector fixed at the floors gives a lower bound on every
+    # feasible subset. Bound this probe separately if it cannot certify the budget.
+    probe_work = len(scores) * (size + len(scores).bit_length()) + size * size.bit_length()
+    if 2 * probe_work <= work_limit:
+        fallback_work = work_limit
+        charge(probe_work)
+        weights = _maximizing_chart_weights(scores, minimum, capacity, remaining)
+        deficit = sum(w * score for w, score in zip(weights, scores, strict=True)) - goal
+        effective = [
+            sum(w * gain for w, gain in zip(weights, column, strict=True))
+            for column in zip(*reductions, strict=True)
+        ]
+        ranked = sorted(range(size), key=effective.__getitem__, reverse=True)
+        for k, i in enumerate(ranked[:allowance], start=1):
+            deficit -= effective[i]
+            if deficit <= 0:
+                prefix = frozenset(ranked[:k])
+                if feasible(prefix):
+                    return tuple(sorted(prefix))
+                work_limit = fallback_work
+                break
+        else:
+            return None
+
     cuts: list[frozenset[int]] = []
     while True:
         candidate = _minimum_rounding_hit(cuts, min(size, allowance), charge)

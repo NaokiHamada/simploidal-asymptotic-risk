@@ -1210,3 +1210,20 @@ def test_box_cell_rounding_charges_for_normalization_before_reading_gains():
         minimum_box_rounding_increases((3,), UnvisitedCharts([[1, 1, 1]]), (0,), (1,), 2, 1, work_limit=0)
     with pytest.raises(ArithmeticError, match="work limit"):
         minimum_box_rounding_increases((3,), (UnvisitedGains([1, 1, 1]),), (0,), (1,), 2, 1, work_limit=1)
+
+
+def test_box_cell_rounding_uses_weighted_prefix_to_certify_many_increases():
+    from tools.risk_research.robust_box_charts import minimum_box_rounding_increases
+
+    width = 80
+    target = 40
+    args = (width,), ((1,) * width,), (0,), (1,), target
+    assert minimum_box_rounding_increases(*args, 40, work_limit=4_000) == tuple(range(40))
+    assert minimum_box_rounding_increases(*args, 39, work_limit=4_000) is None
+
+
+def test_box_cell_rounding_preserves_fallback_budget_when_weighted_prefix_fails():
+    from tools.risk_research.robust_box_charts import minimum_box_rounding_increases
+
+    args = (5, 4), ((3, 2), (0, 1)), (0, 0), (1, 1), 3, 1
+    assert minimum_box_rounding_increases(*args, work_limit=49) == (1,)
