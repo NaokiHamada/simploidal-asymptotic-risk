@@ -4143,6 +4143,57 @@ the assumptions of any one solver.
    Bisection in the bracket gives the minimum feasible total.
 
 
+.. prf:corollary:: Balanced budgets for repeated disjoint chart families
+   :label: cor-finite-design-symmetric-chart-families
+
+   Suppose the evaluated charts fall into families with disjoint fitted
+   supports. Within a family, all coefficient vectors are proportional
+   to a common positive direction, normalized to sum to one. Assume
+   the directions and fitting floors agree up to permutation, and
+   each family has the same multiset of triples
+   :math:`(s,\ell,u)`, where :math:`s>0` is the coefficient scale
+   of a chart and :math:`[\ell,u]` is that same chart's weight interval.
+
+   At a fixed row total, there is a minimax allocation whose family
+   subtotals differ by at most one. Faces outside all evaluated supports
+   can stay at their fitting floors because extra rows can be moved from
+   those faces to an evaluated support without increasing risk. The optimum at a given subtotal
+   is found within a family by selecting the largest remaining exact
+   reciprocal-risk decreases. The decrease from adding one more row
+   is nonincreasing, so the best local reciprocal risk has a convex
+   piecewise-affine extension in the subtotal.
+
+   At each admissible weight vector, the total risk is a nonnegative
+   sum of these convex local risks. The maximum over the probability
+   box is convex in the family subtotals. It is also symmetric because
+   the family data agree and the box is unchanged by permuting whole
+   families. If two integer subtotals differ by at least two, moving
+   one row from the larger to the smaller gives a point on the segment
+   joining the original subtotals and their swap. Convexity and symmetry
+   show that this move cannot increase risk. Repeating the move gives
+   the claimed balanced subtotals.
+
+   After minimizing the reciprocal risk within each family at
+   balanced subtotals, charts have at most two local-risk levels
+   per coefficient scale. Charts with the same level and scale can
+   be grouped using their combined intervals. Greedy probability
+   allocation then gives the exact worst risk.
+
+   For a positive target :math:`\tau`, let :math:`W` be the largest
+   admissible weighted sum of chart scales and :math:`B` the least
+   local subtotal with minimal
+   normalized risk at most :math:`\tau/W`. For :math:`k` families,
+   total :math:`k B` is feasible on the evaluated support. At
+   total at most :math:`k(B-1)`, a balanced allocation has every
+   subtotal at most :math:`B-1` and hence fails the target.
+   Add the sum of all unused-face fitting floors to both endpoints
+   to obtain a bracket for the full-design total. Intersecting
+   that bracket with the fitting floors and the full-design row cap
+   leaves at most :math:`k` candidate totals. For this positive-scale
+   case, every finite design has positive risk, so a zero target is
+   infeasible.
+
+
 Interior interpolation and replication
 --------------------------------------
 

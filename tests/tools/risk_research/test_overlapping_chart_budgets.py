@@ -1139,3 +1139,176 @@ def test_dominant_chart_box_resolves_before_constructing_family_breakpoints(monk
     monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", unexpected)
     rows = ((4, 4), (3, 3), (1, 2))
     assert minimum_chart_box_profile_counts(rows, (1, 1), (0, 0, 0), (1, 1, Fraction(1, 3)), 4, 1) is None
+
+
+def test_repeated_disjoint_proportional_families_balance_the_exact_row_budget():
+    scale = 10**24
+    rows = []
+    for i in range(3):
+        for coefficient in (Fraction(1, 3), Fraction(3, 10)):
+            row = [Fraction(0)] * 6
+            row[2 * i : 2 * i + 2] = [coefficient, coefficient]
+            rows.append(row)
+    lower = (0,) * 6
+    upper = (Fraction(1, 5), Fraction(1)) * 3
+    target = Fraction(16, 25 * scale)
+    args = rows, (1,) * 6, lower, upper, target
+    assert minimum_chart_box_profile_counts(*args, 6 * scale - 6) == (scale,) * 6
+    assert minimum_chart_box_profile_counts(*args, 6 * scale - 7) is None
+
+
+def test_balanced_family_allocation_agrees_with_exhaustive_counts():
+    rng = Random(5274)
+    for _ in range(20):
+        coefficients = (rng.randint(1, 5), rng.randint(1, 5))
+        local_floors = (rng.randint(1, 3), rng.randint(1, 3))
+        orders = ((0, 1), (1, 0), (0, 1))
+        floors = tuple(local_floors[i] for order in orders for i in order)
+        rows = []
+        scales = (1, rng.randint(2, 4))
+        for family, order in enumerate(orders):
+            for scale in scales:
+                row = [0] * 6
+                row[2 * family : 2 * family + 2] = [scale * coefficients[i] for i in order]
+                rows.append(row)
+        lower = (Fraction(1, 24), Fraction(1, 12)) * 3
+        upper = (Fraction(1, 3), Fraction(1, 2)) * 3
+
+        def risk(counts):
+            scores = [sum(Fraction(c, n) for c, n in zip(row, counts, strict=True)) for row in rows]
+            weights = list(lower)
+            left = 1 - sum(lower)
+            for j in sorted(range(len(rows)), key=scores.__getitem__, reverse=True):
+                added = min(left, upper[j] - lower[j])
+                weights[j] += added
+                left -= added
+            return sum(w * value for w, value in zip(weights, scores, strict=True))
+
+        allowance = 4
+        target = risk([floor + int(i % 2 == 0) for i, floor in enumerate(floors)])
+        exact = min(
+            sum(rows_used)
+            for extra in product(range(allowance + 1), repeat=6)
+            if sum(extra) <= allowance
+            if risk(rows_used := tuple(floor + add for floor, add in zip(floors, extra, strict=True))) <= target
+        )
+        actual = minimum_chart_box_profile_counts(rows, floors, lower, upper, target, allowance)
+        assert actual is not None and sum(actual) == exact and risk(actual) <= target
+
+
+
+def test_repeated_chart_families_bracket_near_the_optimum_under_a_loose_cap(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets.minimum_marginal_allocation
+
+    def allocate(coefficients, floors, total):
+        assert total <= 3
+        return original(coefficients, floors, total)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_marginal_allocation", allocate)
+    rows = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+    args = rows, (1, 1, 1), (0, 0, 0), (Fraction(3, 4),) * 3, Fraction(1, 2)
+    assert minimum_chart_box_profile_counts(*args, 10**300) == (2, 2, 2)
+
+
+
+def test_unrestricted_unary_chart_families_use_direct_count_bounds(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("Unary constraints with unrestricted weights invert directly.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_symmetric_chart_family_counts", unexpected)
+    n = 10**100
+    args = ((1, 0, 0), (0, 1, 0), (0, 0, 1)), (1, 1, 1), (0, 0, 0), (1, 1, 1), Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 3 * n - 3) == (n,) * 3
+    assert minimum_chart_box_profile_counts(*args, 3 * n - 4) is None
+
+
+
+def test_repeated_chart_family_detection_ignores_unused_fitting_faces(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Sparse symmetry applies without dense dominance probing.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_dominance_restricted_chart_upper", unexpected)
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    n, unused = 10**24, 11000
+    rows = []
+    for i in range(3):
+        for coefficient in (Fraction(1, 3), Fraction(3, 10)):
+            row = [Fraction(0)] * (6 + unused)
+            row[2 * i : 2 * i + 2] = [coefficient, coefficient]
+            rows.append(row)
+    args = rows, (1,) * (6 + unused), (0,) * 6, (Fraction(1, 5), 1) * 3, Fraction(16, 25 * n)
+    assert minimum_chart_box_profile_counts(*args, 6 * n - 6) == (n,) * 6 + (1,) * unused
+
+
+
+def test_repeated_chart_families_reject_impossible_caps_before_the_local_inverse(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("The normalized common profile already proves the cap is infeasible.")
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_target_risk_budget", unexpected)
+    rows = ((1, 1, 0, 0, 0, 0), (0, 0, 1, 1, 0, 0), (0, 0, 0, 0, 1, 1))
+    cap = 10**300
+    args = rows, (1,) * 6, (0,) * 3, (Fraction(3, 4),) * 3, Fraction(1, cap**2)
+    assert minimum_chart_box_profile_counts(*args, cap) is None
+
+
+def test_partial_dominance_trimming_preserves_the_original_family_symmetry(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def partial(*args):
+        return (Fraction(0),) + (Fraction(1),) * 5
+
+    def unexpected(*args):
+        raise AssertionError("The untrimmed chart box admits an exact balanced inverse.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_dominance_restricted_chart_upper", partial)
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    rows = []
+    for i in range(3):
+        for cost in (1, 2):
+            row = [0] * 6
+            row[2 * i : 2 * i + 2] = [cost, cost]
+            rows.append(row)
+    n = 10**20
+    args = rows, (1,) * 6, (0,) * 6, (1,) * 6, Fraction(4, n)
+    assert minimum_chart_box_profile_counts(*args, 6 * n - 6) == (n,) * 6
+
+
+
+def test_repeated_chart_families_respect_a_tight_cap_above_huge_floors(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Even raising every face by one row cannot pass the target.")
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_target_risk_budget", unexpected)
+    floor = 2**8192
+    rows = ((1, 2, 3, 0, 0, 0, 0, 0, 0), (0, 0, 0, 1, 2, 3, 0, 0, 0), (0, 0, 0, 0, 0, 0, 1, 2, 3))
+    args = rows, (floor,) * 9, (0,) * 3, (Fraction(3, 4),) * 3, Fraction(3, floor)
+    assert minimum_chart_box_profile_counts(*args, 1) is None
+
+
+def test_fixed_budget_inverse_reports_infeasibility_before_unpermitted_allocations(monkeypatch):
+    from tools.risk_research import target_risk_budget
+
+    original = target_risk_budget.minimum_marginal_allocation
+    floors = [1, 3]
+    costs = [Fraction(1), Fraction(4)]
+    target = Fraction(11, 10)
+    cap = 8
+
+    def allocate(coefficients, lower, total):
+        assert total <= cap
+        return original(coefficients, lower, total)
+
+    monkeypatch.setattr(target_risk_budget, "minimum_marginal_allocation", allocate)
+    assert target_risk_budget._minimum_target_risk_budget(costs, floors, target, total_cap=cap) == cap + 1
+    assert target_risk_budget._minimum_target_risk_budget(costs, floors, Fraction(17, 15), total_cap=cap) == cap

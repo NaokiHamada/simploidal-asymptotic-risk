@@ -2,7 +2,7 @@
 
 from bisect import bisect_right
 from collections import Counter, defaultdict
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import lru_cache
 from math import ceil
@@ -24,6 +24,10 @@ from tools.risk_research.robust_dual_budget import (
     _validate_profiles,
 )
 from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
+from tools.risk_research.symmetric_chart_families import (
+    minimum_symmetric_chart_family_counts,
+    symmetric_chart_families,
+)
 from tools.risk_research.target_risk_budget import _first_true
 
 
@@ -667,11 +671,8 @@ def _minimum_separated_chart_counts(
 ) -> tuple[int, ...] | None:
     counts = tuple(floors)
     profiles: list[tuple[Fraction, ...]] = []
-    probe_dominance = (
-        len(rows) > 2
-        and len(rows) * len(floors) <= 65_536
-        and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
-    )
+    probe_structure = len(rows) > 2 and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
+    use_dense_reductions = len(rows) * len(floors) <= 65_536
     while True:
         risks = [
             sum(
@@ -699,23 +700,43 @@ def _minimum_separated_chart_counts(
             for column in zip(*rows, strict=True)
         )
         witness = None
-        if probe_dominance:
-            probe_dominance = False
-            support = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
-            tightened = _dominance_restricted_chart_upper(support, lower, upper)
-            if sum(tightened, Fraction(0)) == 1:
-                # The first separating profile is the fixed worst case.
-                return _minimum_separated_profile_counts((violated,), floors, target, allowance)
-            if any(not cap for cap in tightened):
-                active = [i for i, cap in enumerate(tightened) if cap]
-                rows = [rows[i] for i in active]
-                lower = [lower[i] for i in active]
-                upper = [tightened[i] for i in active]
-            frontier = _two_chart_family_frontier(rows, lower, upper)
-            if frontier is not None:
-                certified, witness = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
-                if certified:
-                    return witness
+        if probe_structure:
+            probe_structure = False
+            untrimmed = None
+            sparse_rows = (tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows)
+            support: Iterable[tuple[tuple[int, Fraction], ...]] = sparse_rows
+            if use_dense_reductions:
+                dense_support = list(sparse_rows)
+                support = dense_support
+                tightened = _dominance_restricted_chart_upper(dense_support, lower, upper)
+                if sum(tightened, Fraction(0)) == 1:
+                    # The first separating profile is the fixed worst case.
+                    return _minimum_separated_profile_counts((violated,), floors, target, allowance)
+                if any(not cap for cap in tightened):
+                    untrimmed = dense_support, lower, upper
+                    active = [i for i, cap in enumerate(tightened) if cap]
+                    rows = [rows[i] for i in active]
+                    lower = [lower[i] for i in active]
+                    upper = [tightened[i] for i in active]
+                    support = [dense_support[i] for i in active]
+            families = symmetric_chart_families(support, floors, lower, upper)
+            if families is None and untrimmed is not None:
+                original_support, original_lower, original_upper = untrimmed
+                families = symmetric_chart_families(original_support, floors, original_lower, original_upper)
+            if families is not None:
+                if len(families.costs) == 1 and not any(lower) and all(cap == 1 for cap in upper):
+                    return _minimum_separated_profile_counts(rows, floors, target, allowance)
+                balanced = minimum_symmetric_chart_family_counts(
+                    families, floors, target, allowance,
+                    lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),
+                )
+                return tuple(balanced) if balanced is not None else None
+            if use_dense_reductions:
+                frontier = _two_chart_family_frontier(rows, lower, upper)
+                if frontier is not None:
+                    certified, witness = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
+                    if certified:
+                        return witness
         profiles = [
             row
             for row in profiles
