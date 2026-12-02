@@ -2508,6 +2508,46 @@ def test_chart_family_mean_combines_opposite_wide_ties_before_checking_its_budge
     assert widths[1:] == [17]
 
 
+def test_chart_family_recovers_a_bounded_bit_mean_mass_after_the_exact_sum_exceeds_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    available = Fraction(6, 10**6)
+    center = available / 2 + Fraction(1, 2**40)
+    half_width = available / 3
+    rows, lower, upper = [], [], []
+    first, second = (3, 18, 4, 1), (1, 4, 18, 3)
+    for direction, denominator, start in (
+        (first, 2**12_000, center - half_width),
+        (second, 5**5168, available - center - half_width),
+    ):
+        rows.extend([tuple(map(Fraction, direction))] * 41)
+        rows.append(tuple(Fraction(99 * cost, 100) for cost in direction))
+        upper.extend([start + Fraction(1, denominator), *[half_width / 20] * 41])
+        lower.extend([Fraction(0)] * 42)
+    rows.append(tuple((2 * center - available) / (1 - available) * cost for cost in second))
+    lower.append(1 - available)
+    upper.append(1 - available)
+    for name in ("_CHART_FAMILY_FRONTIER_BIT_BUDGET", "_CHART_FAMILY_PREFIX_BIT_BUDGET"):
+        monkeypatch.setattr(overlapping_chart_budgets, name, 4096)
+
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    widths = []
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        widths.append(max(value.denominator.bit_length() for value in profiles[0]))
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 10**12
+    assert overlapping_chart_budgets._minimum_separated_chart_counts(
+        rows, [1] * 4, lower, upper, 2 * center * Fraction(718, 1219 * n), 160 * n
+    ) == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
+    assert len(widths) == 2
+    assert widths[0] > 12_000
+    assert widths[1] <= 64
+
+
 def test_chart_family_frontier_can_pool_zero_floors_with_either_positive_family():
     from tools.risk_research import overlapping_chart_budgets
 

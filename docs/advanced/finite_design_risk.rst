@@ -4121,6 +4121,21 @@ the assumptions of any one solver.
    :math:`p=q=1`. The midpoint approximation and the least-denominator
    point can give different cuts on the same maximizing interval.
 
+   Each family moment is affine over the whole maximizing interval.
+   Indeed, a slope drop in either concave term would strictly decrease
+   the slope of the sum because both directional floor risks are
+   positive. The coefficient vector at the mean tied mass is therefore
+   the mean of the corresponding coefficient vectors. To estimate this
+   mean without multiplying the knot denominators, round each mass down
+   to a common dyadic grid and average the integer numerators. The
+   result differs from the true mean by less than the grid spacing.
+   Distinct reduced rationals with denominators below :math:`2^{64}`
+   differ by more than :math:`2^{-128}`, so a grid of spacing
+   :math:`2^{-130}` identifies the exact mean as the nearest bounded-
+   denominator rational when the mean's reduced denominator falls in
+   this range. For any other mean, the resulting rational is
+   still a valid cut if it belongs to the maximizing interval.
+
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.
    This shifts the two axes by the fixed positive-family masses,

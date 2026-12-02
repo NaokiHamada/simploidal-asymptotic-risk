@@ -1208,19 +1208,25 @@ def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[in
     low = search.knots[left].first_mass(search.available)
     high = search.knots[right].first_mass(search.available)
     tried = set()
+
+    def compact_cut(mass: Fraction) -> tuple[Fraction, ...] | None:
+        if not low <= mass <= high:
+            return None
+        weight = _chart_family_moment(search.first, mass)
+        if weight in tried:
+            return None
+        tried.add(weight)
+        other = _chart_family_moment(search.second, search.available - mass)
+        return tuple(weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
+
     limit = 65_536
     simple = _simplest_chart_family_mass(low, high, limit)
     if simple is not None:
         midpoint = ((low + high) / 2).limit_denominator(limit)
         for mass in (midpoint, simple):
-            if not low <= mass <= high:
-                continue
-            weight = _chart_family_moment(search.first, mass)
-            if weight in tried:
-                continue
-            tried.add(weight)
-            other = _chart_family_moment(search.second, search.available - mass)
-            yield tuple(weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
+            cut = compact_cut(mass)
+            if cut is not None:
+                yield cut
 
     # On the maximizing interval, one scalar determines the other.
     # Each positive family has positive slopes, so distinct knots in
@@ -1235,11 +1241,25 @@ def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[in
             value += _chart_family_moment(search.first, search.knots[last_index].first_mass(search.available))
         total += value
         if total.numerator.bit_length() + total.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
-            return
-    average = total / count
-    if average not in tried:
-        other = (score(search.knots[left]) - first_risk * average) / second_risk
-        yield tuple(average * ca + other * cb for ca, cb in zip(first, second, strict=True))
+            break
+    else:
+        average = total / count
+        if average not in tried:
+            tried.add(average)
+            other = (score(search.knots[left]) - first_risk * average) / second_risk
+            yield tuple(average * ca + other * cb for ca, cb in zip(first, second, strict=True))
+
+    # Approximate the mean mass using a fixed integer grid. The error
+    # is below half the spacing between 64-bit-denominator fractions.
+    grid = 1 << 130
+    rounded_mass = 0
+    for i in range(left, right + 1):
+        value = search.knots[i].first_mass(search.available)
+        rounded_mass += (value.numerator * grid) // value.denominator
+    near_mean = Fraction(rounded_mass, count * grid).limit_denominator((1 << 64) - 1)
+    cut = compact_cut(near_mean)
+    if cut is not None:
+        yield cut
 
 
 def _try_chart_family_certificate(
