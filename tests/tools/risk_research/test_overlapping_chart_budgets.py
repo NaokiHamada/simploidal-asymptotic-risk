@@ -2490,11 +2490,17 @@ def test_chart_family_cut_measures_the_reduced_coefficients_after_cancellation(m
     assert cuts == (((1, 4, 4, 4, 1), Fraction(1)),)
 
 
-def test_chart_family_cut_reuses_reduced_values_on_repeated_wide_columns(monkeypatch):
+@pytest.mark.parametrize("repeated", [True, False], ids=["repeated", "distinct"])
+def test_chart_family_cut_combines_wide_columns_before_charging_products(monkeypatch, repeated):
     from tools.risk_research import overlapping_chart_budgets
 
-    t = Fraction(1, 2**68_000)
-    differences = (1 + t, 2 + 2 * t, -3 - 3 * t) * 21
+    if repeated:
+        t = Fraction(1, 2**68_000)
+        differences = [1 + t, 2 + 2 * t, -3 - 3 * t] * 21
+    else:
+        t = Fraction(1, 2**150_000)
+        differences = [Fraction(j, 651) + j * t for j in range(1, 63)]
+        differences.append(-sum(differences, Fraction(0)))
     one = Fraction(1)
     rows = [(one, *(4 + value for value in differences), one),
             (one, *(4 - value for value in differences), one),
@@ -2722,6 +2728,17 @@ def test_chart_family_retains_an_admissible_grid_mean_on_an_off_center_tie(monke
     assert optimal_for_cut(grid_cut.profile)
     assert not optimal_for_cut(midpoint_cut.profile)
     assert overlapping_chart_budgets._meets_chart_box(rows, counts, lower, upper, target)
+
+
+def test_chart_box_skips_denominator_search_when_fitting_floors_are_feasible(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        pytest.fail("there is no separating constraint to normalize")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_wide_common_chart_denominator", unexpected)
+    rows = ((Fraction(1, 2**4096), Fraction(0)), (Fraction(0), Fraction(1, 3**2600)))
+    assert minimum_chart_box_profile_counts(rows, [1, 1], [0, 0], [1, 1], 1, 100) == (1, 1)
 
 
 def test_chart_family_search_removes_a_wide_common_coefficient_unit(monkeypatch):

@@ -1238,11 +1238,14 @@ def _chart_family_candidate_cuts(
         other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
         first_nonzero = Fraction(0)
         expanded: dict[tuple[Fraction, Fraction], Fraction] = {}
+        equal_weights = weight == other
         cut = []
         for ca, cb in zip(first, second, strict=True):
             pair = ca, cb
             value = expanded.get(pair)
             if value is None:
+                if equal_weights:
+                    ca, cb = ca + cb, Fraction(0)
                 if ca and weight:
                     arithmetic -= first_bits + max(ca.numerator.bit_length(), ca.denominator.bit_length())
                 if cb and other:
@@ -1434,10 +1437,6 @@ def _minimum_separated_chart_counts(
     target: Fraction,
     allowance: int,
 ) -> tuple[int, ...] | None:
-    unit = _wide_common_chart_denominator(rows)
-    if unit > 1:
-        rows = [tuple(Fraction(cost.numerator, cost.denominator // unit) if cost else cost for cost in row) for row in rows]
-        target *= unit
     counts = tuple(floors)
     profiles: list[tuple[Fraction, ...]] = []
     probe_structure = len(rows) > 2 and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
@@ -1458,6 +1457,15 @@ def _minimum_separated_chart_counts(
             return counts
         if not target or not allowance:
             return None
+        if not profiles:
+            unit = _wide_common_chart_denominator(rows)
+            if unit > 1:
+                rows = [
+                    tuple(Fraction(cost.numerator, cost.denominator // unit) if cost else cost for cost in row)
+                    for row in rows
+                ]
+                target *= unit
+                risks = [risk * unit for risk in risks]
         violated = tuple(
             sum(
                 (weight * cost for weight, cost in zip(weights, column, strict=True)),

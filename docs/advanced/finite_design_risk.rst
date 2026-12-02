@@ -4146,8 +4146,9 @@ the assumptions of any one solver.
    admissible even when approximation with a smaller denominator leaves
    the interval. The exact midpoint is another candidate. The arithmetic
    budget bounds the products considered for each cut. Identical pairs
-   of directional coefficients share one expansion. The storage budget
-   applies to the reduced coefficients, so it retains exact cancellations
+   of directional coefficients share one expansion. Equal weights let
+   the directional coefficients be added before the shared product. The
+   storage budget applies to the reduced coefficients, so it retains exact cancellations
    and excludes coefficients that retain wide denominator factors.
    If a cut would exceed that budget, dividing its coefficients and
    target by the first nonzero cut coefficient can yield an equivalent
@@ -4157,8 +4158,9 @@ the assumptions of any one solver.
    one exact mean cut before the solver tries multiple wide constraints.
    If a wide integer divides every nonzero coefficient denominator,
    the solver multiplies the coefficients and target by that integer
-   before separating the box. This preserves every feasible allocation
-   and removes the shared factor from each denominator.
+   when the fitting floors fail the first feasibility check. This
+   preserves every feasible allocation and removes the shared factor
+   from each denominator.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.
