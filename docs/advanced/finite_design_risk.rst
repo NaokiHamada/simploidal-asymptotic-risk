@@ -5643,6 +5643,29 @@ finding the next leaf. A recorded sequence of reductions
 can be restored in reverse, including the matching
 certificate when one is needed.
 
+.. prf:corollary:: Removing several leaves at the same attachment
+   :label: cor-finite-design-chart-demand-sibling-leaves
+
+   If several positive-demand leaves share an attachment
+   vertex, remove them all and let :math:`D` be their
+   largest demand. Shift the attachment by :math:`D`
+   and reduce its remaining incident demands by :math:`D`,
+   truncating at zero. The original minimum is the
+   resulting minimum plus :math:`D`, over either the
+   nonnegative reals or the nonnegative integers.
+
+.. prf:proof::
+
+   Apply the single-leaf reduction first to a leaf with
+   demand :math:`D`. Every other leaf at that attachment
+   now has zero demand and can be discarded with no
+   further shift. All updates for the batch therefore
+   require one pass over the incident demands once the
+   largest leaf has been identified.
+
+``tools.risk_research.robust_bipartite_evaluation.peel_chart_demand_leaves``
+records these shifts and the remaining positive demands.
+
 
 .. prf:corollary:: Exact cycle covers by conditioning one row count
    :label: cor-finite-design-chart-demand-cycle-search

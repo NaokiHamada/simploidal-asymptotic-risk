@@ -331,6 +331,57 @@ def _minimum_doubled_assignment(
     return left, right, mate
 
 
+def peel_chart_demand_leaves(
+    size: int, demands: Mapping[tuple[int, int], int], *, work_limit: int = 65_536
+) -> tuple[dict[tuple[int, int], int], tuple[int, ...]]:
+    """Return the remaining positive demands and the row shifts for restoring the cover."""
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    message = "the chart leaf reduction exceeds its work limit"
+    work = work_limit - size - 2 * len(demands)
+    if work < 0:
+        raise ArithmeticError(message)
+    remaining: dict[tuple[int, int], int] = {}
+    for (i, j), demand in demands.items():
+        if type(i) is not int or type(j) is not int or not 0 <= i < j < size:
+            raise ValueError("demands must join ascending distinct vertex indices")
+        if type(demand) is not int or demand < 0:
+            raise ValueError("edge demands must be nonnegative integers")
+        if demand:
+            remaining[i, j] = demand
+    neighbors = _adjacency(tuple(remaining))
+    shifts = [0] * size
+    pending = deque(i for i, row in neighbors.items() if len(row) == 1)
+    while pending:
+        leaf = pending.popleft()
+        if len(neighbors[leaf]) != 1:
+            continue
+        parent = next(iter(neighbors[leaf]))
+        adjacent = tuple(neighbors[parent])
+        work -= 1 + len(adjacent)
+        if work < 0:
+            raise ArithmeticError(message)
+        amount = max(
+            remaining[min(parent, child), max(parent, child)] for child in adjacent if len(neighbors[child]) == 1
+        )
+        shifts[parent] += amount
+        for child in adjacent:
+            edge = (min(parent, child), max(parent, child))
+            if remaining[edge] > amount:
+                remaining[edge] -= amount
+            else:
+                del remaining[edge]
+                neighbors[parent].remove(child)
+                neighbors[child].remove(parent)
+                if len(neighbors[child]) == 1:
+                    pending.append(child)
+        if len(neighbors[parent]) == 1:
+            pending.append(parent)
+    return remaining, tuple(shifts)
+
+
 def minimum_cycle_row_cover(demands: Sequence[int], *, work_limit: int = 65_536) -> tuple[int, ...]:
     """Minimize integer counts on a cycle with consecutive pair demands.
 

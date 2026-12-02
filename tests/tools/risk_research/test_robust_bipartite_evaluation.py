@@ -195,3 +195,21 @@ def test_cactus_cover_optimum_is_independent_of_the_attachment_order():
         counts = minimum_cactus_cover_from_blocks(7, demands, blocks)
         assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
         assert sum(counts) == optimum
+
+
+def test_many_sibling_leaf_demands_are_reduced_in_one_batch():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover, peel_chart_demand_leaves
+
+    width, demand = 303, 10**5
+    triangle = {(0, 1): demand + 1, (1, 2): demand + 5, (0, 2): demand + 3}
+    demands = {**triangle, **{(0, i): i + 17 for i in range(3, width)}}
+    remaining, shifts = peel_chart_demand_leaves(width, demands, work_limit=1500)
+    assert shifts[0] == width + 16
+    assert not any(shifts[1:])
+    assert remaining == {
+        (i, j): amount - shifts[i] - shifts[j] for (i, j), amount in triangle.items()
+    }
+    counts = minimum_cycle_row_cover(tuple(remaining[edge] for edge in triangle))
+    restored = tuple(shifts[i] + (counts[i] if i < 3 else 0) for i in range(width))
+    assert sum(restored) == (3 * demand + 10) // 2
+    assert all(restored[i] + restored[j] >= value for (i, j), value in demands.items())
