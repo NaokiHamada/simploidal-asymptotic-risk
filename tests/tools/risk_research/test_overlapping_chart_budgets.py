@@ -2477,3 +2477,15 @@ def test_chart_family_mass_curve_bounds_numerator_growth_on_a_primitive_grid(mon
     ]
     assert overlapping_chart_budgets._chart_family_optional_curve(charts, True, True, 1) is None
     assert calls == 1
+
+
+def test_chart_family_curve_defers_the_fixed_baseline_when_optional_moments_fail():
+    from tools.risk_research import overlapping_chart_budgets
+
+    class FixedBaseline(Fraction):
+        def __add__(self, other):
+            raise AssertionError("The optional moments exceeded their arithmetic allowance.")
+
+    capacity = Fraction(1, 4)
+    changes = [(Fraction(1, 3**190), capacity), (Fraction(1, 5**130), capacity)]
+    assert overlapping_chart_budgets._chart_family_curve_moments(changes, FixedBaseline(1), (560, (1, 0))) is None
