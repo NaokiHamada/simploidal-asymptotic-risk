@@ -4616,6 +4616,107 @@ can improve its first value.
    This identifies the minimum with the private relaxation.
 
 
+Subtotals arranged on a tree
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. prf:proposition:: Exact subtree budgets for unrestricted chart weights
+   :label: prop-finite-design-tree-chart-subtotals
+
+   Partition the active fitting faces into disjoint blocks indexed
+   by a rooted tree. Each chart uses a single block or the two
+   blocks on one edge. On each block all charts share the same
+   coefficient direction, with nonnegative, chart-specific scales.
+   Write :math:`g_i(s)` for the least local risk in that direction at
+   block subtotal :math:`s` and :math:`\ell_i` for the block floor.
+
+   After deducting unused fitting floors, fix an integer cap
+   :math:`C\geq\sum_i\ell_i` and set
+   :math:`u_i=C-\sum_{h\ne i}\ell_h`.
+   At parent subtotal :math:`s`, let :math:`T_{ij}(s)` be the least
+   allowed subtotal of child :math:`j` in :math:`[\ell_j,u_j]`
+   that makes every chart on edge :math:`ij` meet the target.
+   Set this threshold to infinity if no child subtotal suffices.
+
+   Set :math:`G_i(s)=\infty` if a chart using only block :math:`i`
+   fails its target. On the other allowed subtotals define
+
+   .. math::
+
+      G_i(s)=s+\sum_{j\text{ child of }i} M_j(T_{ij}(s)),
+      \qquad
+      M_i(t)=\min_{\substack{\ell_i\leq s\leq u_i\\s\geq t,\;s\in\mathbb Z}}G_i(s).
+
+   The minimum over an empty set is infinity. At root :math:`r`,
+   the least subtotal of a design within the cap is
+   :math:`M_r(\ell_r)` if this value is at most :math:`C`.
+   A larger value proves infeasibility within :math:`C`.
+
+.. prf:proof::
+
+   At fixed subtotals one can simultaneously realize each block's
+   least local risk by an exact local allocation. The charts
+   depend on that risk through nonnegative scale factors.
+   With unrestricted evaluation weights the target must hold for
+   each chart. Fixing the parent subtotal leaves each child
+   subject to a lower bound :math:`T_{ij}(s)` because its local
+   risk is nonincreasing. The remaining chart constraints in
+   different child subtrees use disjoint blocks. The sum of
+   their independent minima plus the parent subtotal is therefore
+   optimal for the fixed parent subtotal. Induction from the
+   leaves proves the recurrence. The per-block upper limits hold
+   for every design within the cap, and the root test enforces
+   the cap on the resulting total.
+
+   Each child threshold is nonincreasing in the parent's
+   subtotal, while each suffix minimum :math:`M_j(t)` is
+   nondecreasing in :math:`t`. After the first subtotal with
+   finite :math:`G_i`, the sum of the child terms is nonincreasing.
+   Between consecutive drops of this sum, the objective increases
+   by one per extra parent row. A minimizer can therefore occur
+   only at the first finite subtotal or at a drop.
+
+
+Linearly interpolating the block risks also gives a convex
+optimization problem once the root subtotal is fixed. If its
+minimum over integer root subtotals and real nonroot subtotals
+is :math:`L`, then :math:`\lceil L\rceil` bounds the integer
+budget from below. For a tree of :math:`K\geq2` blocks, rounding
+up all nonroot subtotals preserves the chart constraints and
+the integer upper limits. It gives a design with at most
+:math:`\lceil L\rceil+K-2` rows. This design certifies feasibility
+within :math:`C` whenever that row bound is at most :math:`C`.
+
+.. prf:corollary:: Recovering the blocks of a tree from chart incidence
+   :label: cor-finite-design-tree-chart-incidence
+
+   Suppose the tree in
+   :prf:ref:`prop-finite-design-tree-chart-subtotals`
+   is connected and contains at least three blocks. Assume each
+   common coefficient direction has positive entries and each
+   edge carries a chart with positive scale on both endpoints.
+   The partition of active faces by chart membership recovers
+   the blocks exactly. The two-class chart supports then recover
+   the tree edges.
+
+.. prf:proof::
+
+   All faces of a block occur in the same charts because every
+   chart using the block has a positive coefficient on each face.
+   Two nonadjacent blocks have different memberships since a chart
+   on an edge incident to one cannot use the other. For two
+   adjacent blocks, at least one endpoint has another incident
+   edge in a connected tree of at least three vertices. A chart
+   on that other edge distinguishes the two blocks.
+   Thus the incidence classes separate every pair of blocks.
+   Every two-block chart spans an edge and every edge has such a
+   chart, giving the graph. A proposed layout can be checked by
+   verifying proportionality within each recovered class and
+   that the resulting graph is a tree.
+
+   Two blocks may have identical memberships if every chart
+   uses both of them. In that case the incidence alone does not
+   determine their partition.
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
