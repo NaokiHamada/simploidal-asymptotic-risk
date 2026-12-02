@@ -988,6 +988,7 @@ def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:
 
 
 _CHART_FAMILY_DENOMINATOR_GROWTH_BITS = 256
+_CHART_FAMILY_DENOMINATOR_WORK = 1 << 20
 _CHART_FAMILY_UNGUARDED_CHARTS = 32
 _CHART_FAMILY_PREFIX_BIT_BUDGET = 1 << 20
 _CHART_FAMILY_FRONTIER_BIT_BUDGET = 8 << 20
@@ -1265,6 +1266,7 @@ def _chart_family_candidate_cuts(
     search: _ChartFamilyCurves, floors: Sequence[int], maximum_rows: int
 ) -> Iterator[_ChartFamilyCut]:
     first, second = search.directions
+    overlap = any(a and b for a, b in zip(first, second, strict=True))
     first_risk, second_risk = _chart_risks(search.directions, floors)
 
     def score(knot: _ChartFamilyKnot) -> Fraction:
@@ -1322,9 +1324,11 @@ def _chart_family_candidate_cuts(
                 return None, first_nonzero
             weight /= first_scale
             other /= second_scale
+            first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
+            other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
             directions = references
-        ratio = _small_chart_weight_ratio(weight, other)
-        if original and ratio is None:
+        ratio = _small_chart_weight_ratio(weight, other) if overlap else None
+        if original and overlap and ratio is None:
             return None, first_nonzero
         if ratio is not None:
             weight = other / ratio.denominator
@@ -1521,12 +1525,29 @@ def _meets_chart_box(
 
 def _wide_common_chart_denominator(rows: Sequence[Sequence[Fraction]]) -> int:
     denominator = 0
+    work = _CHART_FAMILY_DENOMINATOR_WORK
     for row in rows:
         for cost in row:
-            if cost:
-                denominator = gcd(denominator, cost.denominator)
-                if denominator.bit_length() <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+            if not cost or cost.denominator == denominator:
+                continue
+            candidate = cost.denominator
+            if candidate.bit_length() <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+                return 1
+            if not denominator:
+                denominator = candidate
+                continue
+            larger, smaller = max(denominator, candidate), min(denominator, candidate)
+            while smaller:
+                bits = smaller.bit_length()
+                if bits <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
                     return 1
+                # Meter Euclidean steps before dividing unrelated large
+                # denominators. A refused probe leaves the original units.
+                work -= (1 + (larger.bit_length() - bits) // 64) * ((bits + 63) // 64)
+                if work < 0:
+                    return 1
+                larger, smaller = smaller, larger % smaller
+            denominator = larger
     return denominator or 1
 
 
@@ -1559,7 +1580,7 @@ def _minimum_separated_chart_counts(
             return counts
         if not target or not allowance:
             return None
-        if not profiles and fixed is None:
+        if probe_structure and use_dense_reductions:
             unit = _wide_common_chart_denominator(rows)
             if unit > 1:
                 rows = [

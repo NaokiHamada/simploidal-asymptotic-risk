@@ -4195,9 +4195,9 @@ the assumptions of any one solver.
    groups identical directional coefficient pairs by ordering their
    reduced numerators and denominators. Each group shares one expansion,
    with one coefficient payload and a reference for each column.
-   Weights in a small rational ratio share a factor, so the remaining
-   small integer multiples of the directional coefficients can be added
-   before the shared product. When the expanded normalized coefficients
+   When the directions share a face, weights in a small rational
+   ratio can share a factor. The solver adds the remaining small
+   integer multiples before the shared product. When the expanded normalized coefficients
    exceed the bounds, the original directions can yield a smaller weight
    ratio or narrower coefficients to combine.
    A separate arithmetic budget bounds the widths of the operands before these additions.
@@ -4212,9 +4212,10 @@ the assumptions of any one solver.
    constraints. The midpoint can be evaluated directly on the two curves.
    If a wide integer divides every nonzero coefficient denominator,
    the solver can multiply the coefficients and target by that integer
-   when the probabilities can vary and the fitting floors fail the
-   first feasibility check. This preserves every feasible allocation
-   and removes the shared factor from each denominator. When the lower
+   for boxes eligible for the family-frontier search after the
+   fitting floors fail the first feasibility check. The factor probe
+   has its own work bound. Rescaling preserves every feasible
+   allocation and removes the shared factor from each denominator. When the lower
    or upper bounds sum to one, the resulting fixed weight vector gives
    a single profile directly.
 

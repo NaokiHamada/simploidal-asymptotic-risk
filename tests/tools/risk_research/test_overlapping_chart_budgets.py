@@ -2437,7 +2437,7 @@ def test_simplest_chart_family_mass_includes_endpoints(lower, upper, limit, expe
     assert overlapping_chart_budgets._simplest_chart_family_mass(lower, upper, limit) == expected
 
 
-def test_chart_family_candidate_cuts_keep_both_midpoint_and_simplest_mass():
+def test_chart_family_candidate_cuts_keep_both_midpoint_and_simplest_mass(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
     endpoints = [Fraction(0), Fraction(1)]
@@ -2447,6 +2447,10 @@ def test_chart_family_candidate_cuts_keep_both_midpoint_and_simplest_mass():
     search = overlapping_chart_budgets._ChartFamilyCurves(
         directions, linear, linear, Fraction(1), [knot(Fraction(1, 3), False), knot(Fraction(7, 12), True)]
     )
+    def unexpected(*args):
+        pytest.fail("disjoint directions cannot cancel a shared weighted column")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_small_chart_weight_ratio", unexpected)
     cuts = tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1, 1], 10))
     profiles = tuple(cut.profile for cut in cuts)
     assert profiles[:2] == ((Fraction(3, 8), Fraction(5, 8)), (Fraction(1, 3), Fraction(2, 3)))
@@ -2977,6 +2981,29 @@ def test_chart_box_skips_denominator_search_when_fitting_floors_are_feasible(mon
     monkeypatch.setattr(overlapping_chart_budgets, "_wide_common_chart_denominator", unexpected)
     rows = ((Fraction(1, 2**4096), Fraction(0)), (Fraction(0), Fraction(1, 3**2600)))
     assert minimum_chart_box_profile_counts(rows, [1, 1], [0, 0], [1, 1], 1, 100) == (1, 1)
+
+
+def test_two_chart_separation_skips_the_wide_common_denominator_probe(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        pytest.fail("two rows bypass the chart-family frontier")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_wide_common_chart_denominator", unexpected)
+    den = 2**4000 + 1
+    rows = ((Fraction(1, den), 0), (0, Fraction(1, 2 * den + 1)))
+    assert minimum_chart_box_profile_counts(rows, [1, 1], [0, 0], [1, 1], Fraction(1, 2 * den), 1) == (2, 1)
+
+
+def test_common_chart_denominator_respects_its_work_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    unit = 2**3000 + 1
+    rows = ((Fraction(1, 3 * unit), Fraction(1, 5 * unit)),)
+    common = overlapping_chart_budgets._wide_common_chart_denominator
+    assert common(rows) == unit
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_DENOMINATOR_WORK", 1)
+    assert common(rows) == 1
 
 
 def test_chart_family_search_removes_a_wide_common_coefficient_unit(monkeypatch):
