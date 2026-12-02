@@ -7174,6 +7174,42 @@ number of retained vectors can grow with the cell width.
    omission gains and for risk-only states.
 
 
+.. prf:corollary:: Indexed dominance scan for three active vertices
+   :label: cor-finite-design-three-vertex-rounding-skyline
+
+   With exactly three active probability vertices, a merged
+   update with :math:`m` gain vectors admits an exact dominance
+   scan in :math:`O(m\log(m+1))` comparisons and :math:`O(m)`
+   storage. The scan preserves the retained vectors and row
+   witnesses of the direct dominance scan.
+
+.. prf:proof::
+
+   In descending lexicographic order every earlier candidate's first
+   gain is at least the current first gain. Rank the distinct second
+   gains in decreasing order. For a candidate of rank :math:`r`, an
+   earlier retained candidate dominates it exactly when the maximum
+   third gain over the rank prefix :math:`1,\ldots,r` is at least
+   its third gain. An empty prefix of retained candidates gives no
+   dominator.
+
+   A Fenwick tree stores the maximum of the retained third gains over
+   each of its rank intervals. A query partitions the prefix into
+   at most :math:`O(\log(m+1))` intervals. A retained candidate updates
+   only the intervals containing its rank, also at most
+   :math:`O(\log(m+1))` intervals. The initial comparison sort of second
+   gains has the same total comparison order as the queries and
+   updates combined.
+
+   Equal second gains share a rank and the maximum test is inclusive.
+   The stable merge and identical retention decisions therefore
+   preserve the first row witness at equality. The argument uses
+   only order and applies also to signed omission gains and to
+   risk-only states. The implementation also uses the direct scan
+   for small merges and when the index's conservative work estimate
+   exceeds the available budget.
+
+
 .. prf:corollary:: Removing probability vertices at a fixed row allowance
    :label: cor-finite-design-fixed-count-vertex-dominance
 

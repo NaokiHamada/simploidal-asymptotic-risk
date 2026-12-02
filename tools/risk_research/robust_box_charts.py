@@ -1679,6 +1679,48 @@ def three_chart_rounding_risk_curve(
     return risks
 
 
+def _three_vertex_rounding_front(
+    candidates: Iterator[tuple[tuple[Fraction, ...], int]], size: int, charge: Callable[[int], None]
+) -> list[tuple[tuple[Fraction, ...], int]]:
+    # Rank the second gains by comparisons. The first gain is already
+    # nonincreasing in the stable merge.
+    charge(size * (2 + size.bit_length()))
+    items = list(candidates)
+    ranks = [0] * size
+    distinct = 0
+    last = None
+    for i in sorted(range(size), key=lambda i: items[i][0][1], reverse=True):
+        second = items[i][0][1]
+        if second != last:
+            distinct += 1
+            last = second
+        ranks[i] = distinct
+
+    maxima: list[Fraction | None] = [None] * (distinct + 1)
+    retained = []
+    for item, rank in zip(items, ranks, strict=True):
+        third = item[0][2]
+        prefix = rank
+        while prefix:
+            charge(1)
+            maximum = maxima[prefix]
+            if maximum is not None and maximum >= third:
+                break
+            prefix -= prefix & -prefix
+        else:
+            retained.append(item)
+            # A Fenwick prefix contains precisely the earlier entries
+            # whose second gain is at least this candidate's second gain.
+            while rank <= distinct:
+                charge(1)
+                maximum = maxima[rank]
+                if maximum is not None and maximum >= third:
+                    break
+                maxima[rank] = third
+                rank += rank & -rank
+    return retained
+
+
 def _three_chart_rounding_endpoints(
     baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
     gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
@@ -1759,7 +1801,8 @@ def _three_chart_rounding_endpoints(
     for i, gain in enumerate(vertex_gains):
         for rows in range(min(i + 1, count), 0, -1):
             existing, previous = fronts[rows], fronts[rows - 1]
-            charge((width + mask_cost) * (1 + len(existing) + len(previous)))
+            candidate_count = len(existing) + len(previous)
+            charge((width + mask_cost) * (1 + candidate_count))
             selected = 0 if all_allowances else 1 << i
             added = (
                 (tuple(a + b for a, b in zip(vector, gain, strict=True)), mask | selected)
@@ -1776,6 +1819,12 @@ def _three_chart_rounding_endpoints(
                         if retained[-1][0][1] >= vector[1]:
                             continue
                     retained.append((vector, mask))
+            elif (
+                width == 3
+                and candidate_count >= 64
+                and candidate_count * (2 + 3 * candidate_count.bit_length()) <= work_limit
+            ):
+                retained = _three_vertex_rounding_front(candidates, candidate_count, charge)
             else:
                 for vector, mask in candidates:
                     for earlier, _ in retained:
