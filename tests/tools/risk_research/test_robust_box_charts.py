@@ -1319,3 +1319,15 @@ def test_two_chart_endpoint_search_charges_before_sorting_equal_hashes():
     baseline = sum(gains)
     with pytest.raises(ArithmeticError, match="endpoint search exceeds"):
         minimum_two_chart_rounding_risk((baseline, baseline), (gains, gains), (0, 1), 2, work_limit=500)
+
+
+def test_two_chart_budget_curve_returns_every_exact_target_crossing():
+    from tools.risk_research.robust_box_charts import two_chart_rounding_risk_curve
+
+    curve = two_chart_rounding_risk_curve
+    gains = ((4, 1, 2), (1, 4, 2))
+    assert curve((7, 7), gains, (0, 1), 0) == (Fraction(7),)
+    assert curve((7, 7), gains, (0, 1), 1) == (Fraction(7), Fraction(5))
+    assert curve((7, 7), gains, (0, 1), 3) == (Fraction(7), Fraction(5), Fraction(2), Fraction(0))
+    with pytest.raises(ArithmeticError, match="endpoint search exceeds"):
+        curve((7, 7), gains, (0, 1), 3, work_limit=20)
