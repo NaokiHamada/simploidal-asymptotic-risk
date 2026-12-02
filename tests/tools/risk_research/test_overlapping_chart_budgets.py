@@ -2529,6 +2529,17 @@ def test_chart_family_moments_accumulate_compact_prefixes_from_the_fixed_baselin
     assert moments == [baseline, *(1 + Fraction(i, 1024) for i in range(41))]
 
 
+def test_chart_family_materializes_wide_masses_after_the_moment_probe():
+    from tools.risk_research import overlapping_chart_budgets
+
+    zero, first, step = Fraction(0), Fraction(1, 2**10_000), Fraction(1, 1024)
+    charts = [(Fraction(2), zero, first)] + [(Fraction(1), zero, step)] * 127
+    curve = overlapping_chart_budgets._chart_family_mass_curve(charts, True, True)
+    assert curve is not None
+    assert curve[0] == [zero, *(first + i * step for i in range(128))]
+    assert curve[1] == [zero, *(2 * first + i * step for i in range(128))]
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

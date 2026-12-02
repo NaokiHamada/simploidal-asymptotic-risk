@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import lru_cache
-from itertools import chain, pairwise
+from itertools import accumulate, chain, pairwise
 from math import ceil, gcd, lcm
 
 from tools.risk_research.endpoint_marginals import (
@@ -705,7 +705,7 @@ def _chart_family_denominator_fits(denominator: int, bits: int, shared_credit: t
 
 def _check_widened_chart_prefix(denominator: int, local_bits: int, terms: int) -> None:
     bits = denominator.bit_length()
-    if bits > local_bits and terms * bits > 1 << 20:
+    if bits > local_bits and terms * bits > _CHART_FAMILY_PREFIX_BIT_BUDGET:
         raise _ChartFamilyArithmeticLimit("the widened chart prefix exceeds the probe budget")
 
 
@@ -746,16 +746,6 @@ def _chart_family_fixed_prefix_curve(
         mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
             mass.denominator.bit_length(), max(capacity.denominator.bit_length() for _, capacity in changes)
         )
-    masses = [mass]
-    for _, capacity in changes:
-        mass += capacity
-        if check_prefixes and mass.denominator.bit_length() > mass_bits:
-            return None
-        masses.append(mass)
-    if require_cancellation:
-        floor_bits = masses[0].denominator.bit_length()
-        if min(value.denominator.bit_length() for value in masses) + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS >= floor_bits:
-            return None
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
     if moment is None:
         return None
@@ -764,12 +754,18 @@ def _chart_family_fixed_prefix_curve(
         moment_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
             moment.denominator.bit_length(), max(gain.denominator.bit_length() for gain in gains)
         )
-    moments = [moment]
-    for gain in gains:
+    masses, moments = [mass], [moment]
+    for (_, capacity), gain in zip(changes, gains, strict=True):
+        mass += capacity
         moment += gain
-        if check_prefixes and moment.denominator.bit_length() > moment_bits:
+        if check_prefixes and (mass.denominator.bit_length() > mass_bits or moment.denominator.bit_length() > moment_bits):
             return None
+        masses.append(mass)
         moments.append(moment)
+    if require_cancellation:
+        floor_bits = masses[0].denominator.bit_length()
+        if min(value.denominator.bit_length() for value in masses) + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS >= floor_bits:
+            return None
     return masses, moments, [scale for scale, _ in changes]
 
 
@@ -779,18 +775,27 @@ def _chart_family_optional_curve(
     changes = [(scale, capacity) for scale, _, capacity in sorted(charts, reverse=True) if capacity]
     budget = _chart_family_capacity_budget(changes, zero_grid) if check_growth and len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS else None
     masses = [Fraction(0)]
+    mass = masses[0]
     for _, capacity in changes:
-        mass = masses[-1] + capacity
+        mass += capacity
         if budget is not None:
             _check_widened_chart_prefix(mass.denominator, budget[0], len(changes))
             if not _chart_family_denominator_fits(mass.denominator, *budget):
                 return None
-        masses.append(mass)
+        # Keep validating a wide grid without retaining its prefixes until
+        # the weighted moments have passed their independent check.
+        if masses:
+            if len(changes) * mass.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
+                masses.clear()
+            else:
+                masses.append(mass)
     slopes = [scale for scale, _ in changes]
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
     if moment is not None:
         raw = _chart_family_curve_moments(changes, moment, budget)
         if raw is not None:
+            if not masses:
+                masses = list(accumulate((capacity for _, capacity in changes), initial=Fraction(0)))
             return masses, raw, slopes
     # A tiny common scale can make ordinary coefficients much larger.
     # Keep the input units whenever the guarded curve already fits.
@@ -807,6 +812,8 @@ def _chart_family_optional_curve(
     moments = _chart_family_curve_moments(scaled, moment, budget)
     if moments is None:
         return None
+    if not masses:
+        masses = list(accumulate((capacity for _, capacity in changes), initial=Fraction(0)))
     return masses, [unit * value for value in moments], slopes
 
 
@@ -865,16 +872,12 @@ def _chart_family_can_combine_moments(
 ) -> bool:
     # Every optional prefix denominator divides this grid. Validate
     # it before accumulating combined moments through cancellation.
-    denominators = {gain.denominator for gain in gains}
-    shared = lcm(*(gcd(baseline, denominator) for denominator in denominators))
-    if shared.bit_length() <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
-        return False
     grid = 1
-    for denominator in denominators:
+    for denominator in {gain.denominator for gain in gains}:
         grid = lcm(grid, denominator)
         if not _chart_family_denominator_fits(grid, bits, shared_credit):
             return False
-    return True
+    return gcd(baseline, grid).bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
 
 
 def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:
@@ -887,6 +890,7 @@ def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:
 
 _CHART_FAMILY_DENOMINATOR_GROWTH_BITS = 256
 _CHART_FAMILY_UNGUARDED_CHARTS = 32
+_CHART_FAMILY_PREFIX_BIT_BUDGET = 1 << 20
 
 
 class _ChartFamilyArithmeticLimit(ArithmeticError):
