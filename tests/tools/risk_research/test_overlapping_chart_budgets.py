@@ -1771,3 +1771,23 @@ def test_optional_common_incidence_certifies_equal_width_charts(monkeypatch):
     expected = (2 * n, 2 * n, 4 * n // 3, 4 * n, 20 * n // 3) + (3 * n // 100,) * 3
     assert minimum_chart_box_profile_counts(*args, cap) == expected
     assert minimum_chart_box_profile_counts(*args, cap - 1) is None
+
+
+def test_unrestricted_shared_layout_keeps_disjoint_binding_inverse(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Dropping the weak shared chart leaves independent constraints.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_unrestricted_shared_chart_counts", unexpected)
+    width, n = 10, 10**25
+    rows: list[tuple[int | Fraction, ...]] = [
+        (n, *(n,) * width, 0, 0),
+        (Fraction(1, 4), *(0,) * width, Fraction(1, 4), 0),
+        (0, *(0,) * width, 0, 2),
+    ]
+    expected = ((width + 1) * n,) * (width + 1) + (1, 2)
+    cap = sum(expected) - (width + 3)
+    args = rows, (1,) * (width + 3), (0,) * 3, (1,) * 3, Fraction(1)
+    assert minimum_chart_box_profile_counts(*args, cap) == expected
+    assert minimum_chart_box_profile_counts(*args, cap - 1) is None

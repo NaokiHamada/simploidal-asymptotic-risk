@@ -4623,6 +4623,12 @@ charts in that class belong to the pair and the other class also
 appears alone. The recovered supports still require a check of
 coefficient proportionality within each block.
 
+With unrestricted probabilities, each chart imposes its own target.
+A chart meeting the target at the fitting floors stays feasible as
+rows are added. Such charts can be omitted when recovering a
+heterogeneous common layout. If the remaining supports are disjoint,
+their exact local budget inverses give the full optimum.
+
 Interior interpolation and replication
 --------------------------------------
 

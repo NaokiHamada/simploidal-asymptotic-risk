@@ -37,6 +37,7 @@ from tools.risk_research.target_risk_budget import (
 )
 from tools.risk_research.unrestricted_chart_families import (
     _UnrestrictedChartWorkExhausted,
+    binding_chart_positions,
     minimum_unrestricted_shared_chart_counts,
     unrestricted_shared_chart_layout,
 )
@@ -809,8 +810,14 @@ def _minimum_separated_chart_counts(
                         witness = first_cut
                     else:
                         return tuple(balanced) if balanced is not None else None
-            if use_dense_reductions:
-                layout = unrestricted_shared_chart_layout(support, lower, upper)
+            if use_dense_reductions and not any(lower) and all(cap == 1 for cap in upper):
+                sparse = list(support)
+                active_indices, independent = binding_chart_positions(sparse, floors, target)
+                if independent:
+                    return _minimum_separated_profile_counts([rows[i] for i in active_indices], floors, target, allowance)
+                layout = unrestricted_shared_chart_layout(
+                    [sparse[i] for i in active_indices], [lower[i] for i in active_indices], [upper[i] for i in active_indices]
+                )
                 if layout is not None:
                     witness = _minimum_single_separating_cut(violated, floors, target, allowance)
                     if witness is None or _meets_chart_box(rows, witness, lower, upper, target):
@@ -819,6 +826,7 @@ def _minimum_separated_chart_counts(
                         return minimum_unrestricted_shared_chart_counts(layout, floors, target, allowance, work_limit=65_536)
                     except _UnrestrictedChartWorkExhausted:
                         pass
+            if use_dense_reductions:
                 frontier = _two_chart_family_frontier(rows, lower, upper)
                 if frontier is not None:
                     certified, witness = _try_chart_family_certificate(frontier, violated, floors, target, allowance)

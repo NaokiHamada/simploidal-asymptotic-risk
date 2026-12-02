@@ -36,6 +36,23 @@ def unrestricted_shared_chart_layout(
     return layout if layout is not None and layout[0] else None
 
 
+def binding_chart_positions(
+    profiles: Iterable[_Profile], floors: Sequence[int], target: Fraction
+) -> tuple[list[int], bool]:
+    binding = []
+    occupied: set[int] = set()
+    disjoint = True
+    for i, profile in enumerate(profiles):
+        if sum(cost / floors[face] for face, cost in profile) <= target:
+            continue
+        binding.append(i)
+        if disjoint:
+            faces = [face for face, _ in profile]
+            disjoint = occupied.isdisjoint(faces)
+            occupied.update(faces)
+    return binding, disjoint
+
+
 def minimum_unrestricted_shared_chart_counts(
     layout: _SharedBlockLayout, floors: Sequence[int], target: Fraction, allowance: int, *, work_limit: int
 ) -> tuple[int, ...] | None:
