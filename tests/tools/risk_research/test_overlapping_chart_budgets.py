@@ -1,10 +1,13 @@
 """Check fixed and unrestricted probability weights on overlapping charts."""
 
 from fractions import Fraction
+from itertools import product
+from random import Random
 
 import pytest
 
 from tools.risk_research.overlapping_chart_budgets import (
+    minimum_chart_box_profile_counts,
     minimum_shared_chart_box_counts,
 )
 
@@ -517,3 +520,192 @@ def test_equivalent_endpoint_transfers_share_one_probe_per_ordered_pair(monkeypa
     monkeypatch.setattr(endpoint_marginals, "_ENDPOINT_TRANSFER_WORK_LIMIT", 0)
     assert solve(first, first[::-1], floors, counts, Fraction(1)) is None
     assert len(probes) == 2
+
+
+def test_overlapping_weights_use_only_violated_profiles(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    oracle = overlapping_chart_budgets._minimum_separated_profile_counts
+    constraint_counts = []
+
+    def record_profiles(profiles, floors, target, allowance):
+        assert len(set(profiles)) == len(profiles)
+        constraint_counts.append(len(profiles))
+        return oracle(profiles, floors, target, allowance)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "_minimum_separated_profile_counts", record_profiles
+    )
+    rows = ((3, 0, 1), (0, 3, 1), (1, 1, 3))
+    assert minimum_chart_box_profile_counts(
+        rows, (1,) * 3, (0,) * 3, (Fraction(1, 2),) * 3, 2, 9
+    ) == (2, 2, 3)
+    assert constraint_counts == [1, 2]
+
+
+def test_overlapping_weight_separation_matches_integer_enumeration():
+    rng = Random(4812)
+    for _ in range(90):
+        charts = rng.choice((3, 4))
+        rows = tuple(tuple(rng.randrange(4) for _ in range(3)) for _ in range(charts))
+        floors = tuple(rng.randrange(1, 4) for _ in range(3))
+        lower = (0,) * charts
+        upper = tuple(rng.choice((1, 2, 3)) for _ in range(charts))
+        if sum(upper) < 4:
+            continue
+        allowance = rng.randrange(8)
+        target = Fraction(rng.randrange(1, 12), rng.randrange(1, 5))
+        weights = [
+            w for w in product(*(range(cap + 1) for cap in upper)) if sum(w) == 4
+        ]
+
+        def risk(q, rows=rows, weights=weights):
+            scores = [
+                sum(Fraction(cost, count) for cost, count in zip(row, q, strict=True))
+                for row in rows
+            ]
+            return max(
+                sum(Fraction(w, 4) * s for w, s in zip(weight, scores, strict=True))
+                for weight in weights
+            )
+
+        feasible = []
+        for extra in product(range(allowance + 1), repeat=3):
+            if sum(extra) <= allowance:
+                counts = tuple(
+                    floor + delta for floor, delta in zip(floors, extra, strict=True)
+                )
+                if risk(counts) <= target:
+                    feasible.append(sum(counts))
+        found = minimum_chart_box_profile_counts(
+            rows,
+            floors,
+            lower,
+            tuple(Fraction(cap, 4) for cap in upper),
+            target,
+            allowance,
+        )
+        assert (sum(found) if found is not None else None) == min(
+            feasible, default=None
+        )
+        if found is not None:
+            assert risk(found) <= target
+
+
+def test_separated_two_face_profiles_use_the_exact_row_inverse_at_large_scale():
+    n = 10**30
+    rows, floors = ((3, 1), (2, 2), (1, 3)), (1, 1)
+    lo, hi = (0,) * 3, (Fraction(1, 2),) * 3
+    args = (rows, floors, lo, hi, Fraction(1, n))
+    assert minimum_chart_box_profile_counts(*args, 8 * n - 2) == (4 * n, 4 * n)
+    assert minimum_chart_box_profile_counts(*args, 8 * n - 3) is None
+
+
+def test_separated_two_face_inverse_enforces_three_independent_constraints(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    inverse = overlapping_chart_budgets._minimum_restricted_two_face_counts
+    profile_counts = []
+
+    def record(profiles, *args):
+        profile_counts.append(len(profiles))
+        return inverse(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "_minimum_restricted_two_face_counts", record
+    )
+    rows = ((20, 2), (7, 14), (19, 4))
+    floors = (3, 6)
+    args = rows, floors, (0,) * 3, (1,) * 3, Fraction(1, 100)
+    counts = minimum_chart_box_profile_counts(*args, 4364 - sum(floors))
+    assert counts == (2380, 1984)
+    assert 3 in profile_counts
+    assert minimum_chart_box_profile_counts(*args, 4363 - sum(floors)) is None
+
+
+def test_zero_target_allows_only_zero_risk_on_charts_with_possible_mass():
+    rows, floors = ((3, 1), (0, 0), (0, 0)), (2, 3)
+    lower = (0, 0, 0)
+    assert (
+        minimum_chart_box_profile_counts(rows, floors, lower, (0, 1, 1), 0, 0) == floors
+    )
+    assert (
+        minimum_chart_box_profile_counts(rows, floors, lower, (1, 1, 1), 0, 100) is None
+    )
+
+
+def test_separated_profiles_use_the_capped_single_shared_face_solver(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    generic = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def unexpected_generic_solver(profiles, *args):
+        assert len(profiles) < 3, "The three profiles share only one fitted face."
+        return generic(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets,
+        "minimum_bounded_robust_counts",
+        unexpected_generic_solver,
+    )
+    rows = ((1, 1, 0, 0), (1, 0, 1, 0), (2, 0, 0, 1))
+    args = rows, (1,) * 4, (0,) * 3, (1,) * 3, Fraction(1, 32)
+    from math import ceil
+
+    expected = min(
+        x
+        + 2 * ceil(1 / (args[-1] - Fraction(1, x)))
+        + ceil(1 / (args[-1] - Fraction(2, x)))
+        for x in range(65, 401)
+    )
+    counts = minimum_chart_box_profile_counts(*args, 400)
+    assert counts is not None
+    assert sum(counts) == expected
+    assert all(
+        sum(Fraction(cost, count) for cost, count in zip(row, counts, strict=True))
+        <= args[-1]
+        for row in rows
+    )
+    assert minimum_chart_box_profile_counts(*args, expected - 5) is None
+
+
+def test_symmetric_shared_chart_counts_certify_a_large_cap():
+    size = 6
+    rows = tuple((size, *(int(j == i) for j in range(size))) for i in range(size))
+    n = 10**10
+    args = (
+        rows,
+        (1,) * (size + 1),
+        (Fraction(1, 12),) * size,
+        (Fraction(1, 3),) * size,
+        Fraction(2, n),
+    )
+    extra = 2 * size * n - size - 1
+    assert minimum_chart_box_profile_counts(*args, extra) == (size * n, *([n] * size))
+    assert minimum_chart_box_profile_counts(*args, extra - 1) is None
+
+
+def test_unary_cut_leaves_a_large_two_endpoint_problem(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    generic = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def only_fixed_profiles(profiles, *args):
+        assert len(profiles) == 1, (
+            "After applying the unary floor, only two endpoint constraints bind."
+        )
+        return generic(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", only_fixed_profiles
+    )
+    n = 10**10
+    rows = ((0, 0, 0, 10), (3, 1, 2, 0), (1, 3, 2, 0))
+    args = rows, (1,) * 4, (0,) * 3, (1,) * 3, Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 28 * n - 4) == (
+        6 * n,
+        6 * n,
+        6 * n,
+        10 * n,
+    )
+    assert minimum_chart_box_profile_counts(*args, 28 * n - 5) is None

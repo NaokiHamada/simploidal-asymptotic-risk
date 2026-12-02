@@ -3934,6 +3934,84 @@ the assumptions of any one solver.
    intervals of candidate subtotals before branching.
 
 
+.. prf:proposition:: Exact separation for overlapping chart profiles
+   :label: prop-finite-design-chart-box-separation
+
+   Let every chart have a nonnegative coefficient vector :math:`c_j`
+   indexed by the same fitted faces. The chart supports may overlap.
+
+   At target zero, the original floors are optimal if every chart
+   that can receive positive mass has zero coefficients. Otherwise
+   a positive reciprocal term persists for every finite allocation.
+
+   For a positive target, start at the fitting floors. At each tentative
+   count vector, maximize the weighted risk over the probability box by
+   filling the remaining mass in decreasing order of chart risk. If the
+   maximum passes the target, return the counts. Otherwise append the combined
+   coefficient vector to the finite-profile constraints and solve the
+   minimum count problem for those constraints under the original row cap.
+
+   Every appended constraint is necessary. Thus infeasibility of any
+   finite-profile subproblem proves infeasibility of the box problem.
+   Conversely, the minimum count for the accumulated constraints is a
+   lower bound for the box optimum. If its counts pass the maximum-risk
+   test, they attain that bound and are optimal. This argument includes
+   the floors as the optimum for the empty constraint set.
+
+   The greedy mass fill always returns a vertex of the probability box.
+   All but at most one coordinate are at a bound, since the assignments
+   fill each interval before starting the next. A violated combined
+   coefficient vector is new because all previous constraints hold at
+   the preliminary counts. A new profile may dominate earlier profiles
+   coefficientwise. Those earlier constraints can be omitted, and any
+   later dominating replacement still enforces them. The procedure
+   therefore terminates after at most the number of box vertices in
+   calls to the bounded-profile solver.
+   The number of vertices and the cost of the subproblems can both be
+   large. When only a few constraints are needed, the method finds them
+   without listing the remaining vertices.
+
+
+.. prf:corollary:: Identical charts sharing one fitted face
+   :label: cor-finite-design-symmetric-shared-chart-box
+
+   Suppose :math:`m` charts have risks :math:`a/x+b/y_j`, where
+   :math:`a,b>0`, :math:`x` is the count at a common fitted face, and
+   each :math:`y_j` is a distinct private count with the same positive
+   integer floor. All chart weights have the same interval
+   :math:`[\ell,u]` with :math:`m\ell\le 1\le mu`. Let :math:`T` be
+   the total for these fitted faces. At a fixed :math:`x`, write
+   :math:`T-x=mt+r` with :math:`0\le r<m`. A minimum worst-case risk
+   uses :math:`m-r` private counts at :math:`t` and :math:`r` at
+   :math:`t+1`, with value
+
+   .. math::
+
+      \frac{a}{x}+b\left(\frac{\omega}{t}
+           +\frac{1-\omega}{t+1}\right),
+      \qquad \omega=\min\{(m-r)u,\,1-r\ell\}.
+
+   For fixed :math:`x`, the maximum of the admissible weighted sums is
+   convex in the private counts and invariant under their permutation.
+   Replacing two private counts that differ by at least two with a pair
+   one unit closer preserves the floors and total. The new pair lies on
+   the segment between the original pair and its permutation, so the
+   maximum cannot increase. Repetition reaches the stated balanced
+   counts. Greedy filling assigns the greatest possible total mass
+   :math:`\omega` to the smaller counts.
+
+   On each residue class of :math:`x` modulo :math:`m`, the values of
+   :math:`r,\omega` are fixed, and :math:`x,t,t+1` are positive
+   affine functions of the lattice index on its feasible interval.
+   The sum of reciprocals with nonnegative weights is convex there.
+   Bisection on consecutive differences finds the least risk in that
+   residue class. Taking the least across classes gives the exact
+   optimum at total :math:`T`. This optimum is nonincreasing in
+   :math:`T` because increasing any count never raises a chart's
+   risk. A second bisection therefore gives the minimum feasible
+   total within the cap.
+
+
 Interior interpolation and replication
 --------------------------------------
 
