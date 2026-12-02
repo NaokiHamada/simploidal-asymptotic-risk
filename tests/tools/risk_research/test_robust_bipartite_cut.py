@@ -185,3 +185,17 @@ def test_one_row_chart_block_cover_skips_threshold_enumeration(monkeypatch):
     solve = robust_bipartite_cut.minimum_bipartite_chart_block_subtotals
     assert solve(costs, floors, charts, Fraction(7, 8), 18) is None
     assert solve(costs, floors, charts, Fraction(7, 8), 10**100) == (3, 3, 3, 2, 2, 2, 2, 2)
+
+
+
+def test_one_row_chart_block_cover_skips_matching_at_the_floor_cap(monkeypatch):
+    from tools.risk_research import robust_bipartite_cut
+
+    def unexpected(*args):
+        raise AssertionError("The floor allocation is the only design within the cap.")
+
+    monkeypatch.setattr(robust_bipartite_cut, "_one_row_chart_block_cover", unexpected)
+    one = Fraction(1)
+    solve = robust_bipartite_cut.minimum_bipartite_chart_block_subtotals
+    assert solve([[one], [one]], [[1], [1]], [{0: one, 1: one}], Fraction(3, 2), 2) is None
+    assert solve([[one], [one]], [[1], [1]], [{0: one, 1: one}], Fraction(2), 2) == (1, 1)

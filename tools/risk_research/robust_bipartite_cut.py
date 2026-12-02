@@ -307,6 +307,11 @@ def _minimum_block_cut_totals(
             return caps[j] + 1
         return max(floors[j], blocks[j].budget(residual, caps[j]))
 
+    if total_cap == sum(floors):
+        if any(a * score(i, floors[i]) + b * score(j, floors[j]) > target for i in left for j, a, b in links[i]):
+            return None
+        return tuple(floors)
+
     cover = _one_row_chart_block_cover(links, floors, left, score, target)
     if cover is not None:
         return cover if sum(cover) <= total_cap else None
