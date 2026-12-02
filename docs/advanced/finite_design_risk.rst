@@ -4179,14 +4179,16 @@ the assumptions of any one solver.
    be grouped using their combined intervals. Greedy probability
    allocation then gives the exact worst risk.
 
-   Let :math:`W` be the largest admissible weighted sum of chart
-   scales and :math:`B` the least local subtotal with minimal
+   For a positive target :math:`\tau`, let :math:`W` be the largest
+   admissible weighted sum of chart scales and :math:`B` the least
+   local subtotal with minimal
    normalized risk at most :math:`\tau/W`. For :math:`k` families,
    total :math:`k B` is feasible on the evaluated support. At
    total at most :math:`k(B-1)`, a balanced allocation has every
    subtotal at most :math:`B-1` and hence fails the target.
    Intersecting this interval with the fitting floors and row cap
-   leaves at most :math:`k` candidate totals.
+   leaves at most :math:`k` candidate totals. A zero target is
+   infeasible because every finite design has positive risk.
 
 
 Interior interpolation and replication

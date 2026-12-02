@@ -1253,7 +1253,7 @@ def test_repeated_chart_families_reject_impossible_caps_before_the_local_inverse
     def unexpected(*args):
         raise AssertionError("The normalized common profile already proves the cap is infeasible.")
 
-    monkeypatch.setattr(symmetric_chart_families, "minimum_target_risk_budget", unexpected)
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_target_risk_budget", unexpected)
     rows = ((1, 1, 0, 0, 0, 0), (0, 0, 1, 1, 0, 0), (0, 0, 0, 0, 1, 1))
     cap = 10**300
     args = rows, (1,) * 6, (0,) * 3, (Fraction(3, 4),) * 3, Fraction(1, cap**2)
@@ -1280,3 +1280,35 @@ def test_partial_dominance_trimming_preserves_the_original_family_symmetry(monke
     n = 10**20
     args = rows, (1,) * 6, (0,) * 6, (1,) * 6, Fraction(4, n)
     assert minimum_chart_box_profile_counts(*args, 6 * n - 6) == (n,) * 6
+
+
+
+def test_repeated_chart_families_respect_a_tight_cap_above_huge_floors(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Even raising every face by one row cannot pass the target.")
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_target_risk_budget", unexpected)
+    floor = 2**8192
+    rows = ((1, 2, 3, 0, 0, 0, 0, 0, 0), (0, 0, 0, 1, 2, 3, 0, 0, 0), (0, 0, 0, 0, 0, 0, 1, 2, 3))
+    args = rows, (floor,) * 9, (0,) * 3, (Fraction(3, 4),) * 3, Fraction(3, floor)
+    assert minimum_chart_box_profile_counts(*args, 1) is None
+
+
+def test_fixed_budget_inverse_reports_infeasibility_before_unpermitted_allocations(monkeypatch):
+    from tools.risk_research import target_risk_budget
+
+    original = target_risk_budget.minimum_marginal_allocation
+    floors = [1, 3]
+    costs = [Fraction(1), Fraction(4)]
+    target = Fraction(11, 10)
+    cap = 8
+
+    def allocate(coefficients, lower, total):
+        assert total <= cap
+        return original(coefficients, lower, total)
+
+    monkeypatch.setattr(target_risk_budget, "minimum_marginal_allocation", allocate)
+    assert target_risk_budget._minimum_target_risk_budget(costs, floors, target, total_cap=cap) == cap + 1
+    assert target_risk_budget._minimum_target_risk_budget(costs, floors, Fraction(17, 15), total_cap=cap) == cap

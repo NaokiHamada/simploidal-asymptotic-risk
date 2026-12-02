@@ -100,8 +100,9 @@ def _minimum_target_risk_budget(
     *,
     max_bits: int = 4096,
     feasible_total: int | None = None,
+    total_cap: int | None = None,
 ) -> int:
-    """Use a prevalidated feasible total to tighten the budget inverse."""
+    """Use a feasible upper bound or return one past an infeasible cap."""
     _validate_budget_floors(floors, 1)
     if len(coefficients) != len(floors) or any(
         not isinstance(cost, Fraction) or cost < 0 for cost in coefficients
@@ -111,6 +112,8 @@ def _minimum_target_risk_budget(
         raise ValueError("target must be a positive fraction")
     if type(max_bits) is not int or max_bits < 1:
         raise ValueError("max_bits must be a positive integer")
+    if total_cap is not None and total_cap < sum(floors):
+        return total_cap + 1
     baseline = sum(
         (cost / floor for cost, floor in zip(coefficients, floors, strict=True)),
         Fraction(0),
@@ -141,4 +144,8 @@ def _minimum_target_risk_budget(
         lower, upper = sum(floors), sum(max(floor, equal) for floor in floors)
     if feasible_total is not None:
         upper = min(upper, feasible_total)
+    if total_cap is not None:
+        # Bisection never evaluates a budget at the infeasibility sentinel.
+        upper = min(upper, total_cap + 1)
+        lower = min(lower, upper)
     return _first_true(lower, upper, meets_integer_target)
