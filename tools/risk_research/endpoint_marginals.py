@@ -8,6 +8,8 @@ from itertools import accumulate
 from math import ceil, floor, gcd, lcm
 from typing import TypeVar
 
+from tools.risk_research.finite_marginals import minimum_marginal_allocation
+
 _EndpointCounts = TypeVar("_EndpointCounts", bound=Sequence[int])
 _ENDPOINT_TRANSFER_WORK_LIMIT = 1 << 15
 _SliceChoice = tuple[int, int, int, Fraction, Fraction, Fraction]
@@ -517,27 +519,42 @@ def _mixture_slice_counts(
     target: Fraction,
 ) -> list[int] | None:
     """Search fixed-total endpoint designs within the exact mixture loss."""
+    scales = []
     groups: dict[tuple[Fraction, Fraction, Fraction], list[int]] = {}
-    for i, key in enumerate(zip(fixed, *profiles, strict=True)):
+    for i, (mixed, first, second) in enumerate(zip(fixed, *profiles, strict=True)):
+        scale = (first + second) or Fraction(1)
+        key = (mixed / scale, first / scale, second / scale)
+        scales.append(scale)
         groups.setdefault(key, []).append(i)
     keys, positions = list(groups), list(groups.values())
     group_floors = [[floors[i] for i in group] for group in positions]
-    mixture, first, second = tuple(zip(*keys, strict=True))
+    group_scales = [[scales[i] for i in group] for group in positions]
+    uniform = [len(set(local)) == 1 for local in group_scales]
+    mixture, group_first, group_second = tuple(zip(*keys, strict=True))
     reference = [sum(optimum[i] for i in group) for group in positions]
     price = max(cost / (n * (n + 1)) for cost, n in zip(fixed, optimum, strict=True))
+
+    def local_plan(i: int, total: int) -> list[int]:
+        minimum = group_floors[i]
+        if uniform[i]:
+            return _balanced_endpoint_group(minimum, total)
+        return list(minimum_marginal_allocation(group_scales[i], minimum, total))
 
     @lru_cache(maxsize=4096)
     def local_score(i: int, total: int) -> Fraction:
         if len(positions[i]) == 1:
-            return Fraction(1, total)
+            return group_scales[i][0] / total
         return sum(
-            (Fraction(1, n) for n in _balanced_endpoint_group(group_floors[i], total)),
+            (
+                cost / n
+                for cost, n in zip(group_scales[i], local_plan(i, total), strict=True)
+            ),
             Fraction(0),
         )
 
     totals = _mixture_group_totals(
         mixture,
-        (first, second),
+        (group_first, group_second),
         list(map(sum, group_floors)),
         reference,
         target,
@@ -547,11 +564,9 @@ def _mixture_slice_counts(
     if totals is None:
         return None
     counts = optimum.copy()
-    for group, minimum, total in zip(positions, group_floors, totals, strict=True):
-        for i, count in zip(
-            group, _balanced_endpoint_group(minimum, total), strict=True
-        ):
-            counts[i] = count
+    for i, (group, total) in enumerate(zip(positions, totals, strict=True)):
+        for face, count in zip(group, local_plan(i, total), strict=True):
+            counts[face] = count
     return counts
 
 

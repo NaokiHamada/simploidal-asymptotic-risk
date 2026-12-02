@@ -889,3 +889,18 @@ def test_symmetric_uniform_budget_ignores_unused_fitting_faces(monkeypatch):
         2 * size * n - size - 1,
     )
     assert counts == (size * n, *([n] * size), *([1] * padding))
+
+
+def test_proportional_endpoint_profiles_share_a_weighted_subtotal():
+    n = 10**30
+    first = (Fraction(3, 2), Fraction(6), Fraction(1, 2), Fraction(2))
+    second = (Fraction(1, 2), Fraction(2), Fraction(3, 2), Fraction(6))
+    rows, floors = (first, second), (1,) * 4
+    target = Fraction(6, n) - Fraction(3, 4 * n * n)
+    args = (rows, floors, (0, 0), (1, 1), target)
+    assert minimum_shared_chart_box_counts(*args, 6 * n - 3, shared=0) is None
+    counts = minimum_shared_chart_box_counts(*args, 6 * n - 2, shared=0)
+    assert counts is not None and sum(counts) == 6 * n + 2
+    assert all(
+        sum(c / a for c, a in zip(row, counts, strict=True)) <= target for row in rows
+    )
