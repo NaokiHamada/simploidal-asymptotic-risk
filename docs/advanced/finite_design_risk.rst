@@ -4089,6 +4089,18 @@ the assumptions of any one solver.
    A common positive scale can be factored out of a family's
    coefficients and restored to its risk curve at the end.
 
+   Suppose the zero-risk capacities already have a grid
+   with denominator :math:`G`. For positive-family capacity
+   denominators :math:`d_j`, only the shared factor
+   :math:`S=\operatorname{lcm}_j\gcd(G,d_j)` can account for
+   existing factors of their prefixes. When :math:`S>1`,
+   a denominator :math:`d` fits the shared grid budget if
+   :math:`Gd/\gcd(S,d)<2^{B}`, where :math:`B` is the
+   permitted bit length. This compares an integer quotient
+   to :math:`\lfloor(2^B-1)/G\rfloor`, preserving the
+   rounding at the bit limit. The capacity prefixes are
+   checked before considering a change of coefficient units.
+
    The solver probes the curve construction with a
    rational arithmetic growth budget. If the probe reaches its
    limit, it first tests a minimum allocation for one necessary
