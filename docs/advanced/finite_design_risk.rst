@@ -5252,6 +5252,63 @@ realizes different even demands by using one sufficiently large
 fitting floor and choosing the risk target of each edge separately.
 
 
+.. prf:corollary:: Testing pair charts for a total-row threshold
+   :label: cor-finite-design-pair-chart-row-sum-threshold
+
+   Consider a pair chart on two disjoint proportional blocks.
+   At integer subtotals above their imposed floors, let the
+   local risk sequences be :math:`h_i(k),h_j(k)`, where
+   :math:`k\geq0` is the increase and each sequence includes
+   the positive coefficient of its block in the chart. Let the
+   target be :math:`\tau` and the pair's combined allowance
+   be :math:`B`. Define
+
+   .. math::
+
+      F(t)=\min_{0\leq k\leq t}\{h_i(k)+h_j(t-k)\}
+      \qquad (0\leq t\leq B).
+
+   If :math:`F(B)>\tau`, the chart is infeasible under the
+   allowance. Otherwise let :math:`d` be the least
+   :math:`t` with :math:`F(t)\leq\tau`. The chart constraint
+   is exactly :math:`x_i+x_j\geq d` within the allowance if
+   and only if
+
+   .. math::
+
+      \max\{h_i(d)+h_j(0),\ h_i(0)+h_j(d)\}\leq\tau.
+
+.. prf:proof::
+
+   Each local risk sequence is nonincreasing and discretely
+   convex. Successive increases take the largest remaining
+   marginal decrease in the corresponding block, so those
+   decreases are nonincreasing. In particular :math:`F` is
+   nonincreasing, and :math:`F(t)>\tau` excludes every split
+   of a budget :math:`t<d`.
+
+   For fixed :math:`d`, the sum :math:`h_i(k)+h_j(d-k)`
+   is discretely convex as a function of :math:`k`.
+   Along a discretely convex finite sequence the maximum is
+   attained at an endpoint. Hence the two endpoint checks
+   certify all splits of :math:`d`. Every allocation with
+   total at least :math:`d` dominates one such split; by
+   monotonicity it is feasible. Conversely, a pure
+   total-row threshold must allow both endpoint splits at
+   its first feasible total.
+
+The value :math:`F(t)` can be computed by merging the two
+nonincreasing lists of marginal decreases starting at the
+imposed floors. One list represents each block. Their :math:`t`
+largest decreases give the full decrease at the best split.
+The first feasible total can therefore be located by binary
+search. For demands one and two, the candidate totals have
+only two and three splits respectively, so direct evaluations
+suffice. When a collection of pair charts passes the test,
+their thresholds can vary across edges and the mixed-demand
+rounding result below applies.
+
+
 .. prf:proposition:: Rounding exact mixed row demands by a tight-edge cover
    :label: prop-finite-design-mixed-cover-rounding
 
