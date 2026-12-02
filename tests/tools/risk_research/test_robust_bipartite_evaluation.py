@@ -357,7 +357,6 @@ def test_vertex_cover_with_bipartite_remainder_accepts_an_empty_tight_graph():
     with pytest.raises(ValueError, match="removed vertices"):
         minimum_vertex_cover_with_bipartite_remainder(0, (), (0,))
 
-
 def test_vertex_cover_with_bipartite_remainder_branches_on_two_vertices():
     from tools.risk_research.robust_bipartite_evaluation import minimum_vertex_cover_with_bipartite_remainder
 
@@ -390,8 +389,10 @@ def test_vertex_cover_with_bipartite_remainder_meters_disjoint_augmentations_as_
 
 
 def test_find_two_vertices_meeting_all_odd_cycles_without_a_triangle():
-    from tools.risk_research.robust_bipartite_evaluation import bipartite_deletion_up_to_two
+    from tools.risk_research.robust_bipartite_evaluation import bipartite_deletion_up_to_two, bipartite_remainder_vertices
 
+    assert bipartite_deletion_up_to_two(0, (), work_limit=0) == ()
+    assert bipartite_remainder_vertices(0, ()) == ()
     first = [(i, (i + 1) % 5) for i in range(5)]
     second = [(i + 5, (i + 1) % 5 + 5) for i in range(5)]
     assert bipartite_deletion_up_to_two(10, first[:-1]) == ()

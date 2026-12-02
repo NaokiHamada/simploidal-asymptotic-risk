@@ -38,8 +38,8 @@ def bipartite_deletion_up_to_two(
     size: int, edges: Sequence[tuple[int, int]], *, work_limit: int = 65_536
 ) -> tuple[int, ...] | None:
     """Return a smallest deletion set of size at most two, if one exists."""
-    if type(size) is not int or size < 1:
-        raise ValueError("the number of vertices must be a positive integer")
+    if type(size) is not int or size < 0:
+        raise ValueError("the number of vertices must be a nonnegative integer")
     if type(work_limit) is not int or work_limit < 0:
         raise ValueError("the work allowance must be a nonnegative integer")
     scan_work = size + 2 * len(edges)
@@ -64,8 +64,8 @@ def bipartite_deletion_up_to_two(
 
 
 def _bipartite_remainder_adjacency(size: int, edges: Iterable[tuple[int, int]]) -> list[set[int]]:
-    if type(size) is not int or size < 1:
-        raise ValueError("the number of vertices must be a positive integer")
+    if type(size) is not int or size < 0:
+        raise ValueError("the number of vertices must be a nonnegative integer")
     neighbors: list[set[int]] = [set() for _ in range(size)]
     for u, v in edges:
         if type(u) is not int or type(v) is not int or not 0 <= u < size or not 0 <= v < size or u == v:
