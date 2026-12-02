@@ -1755,6 +1755,31 @@ def test_unrestricted_shared_layout_handles_ambiguous_common_only_support():
     assert minimum_chart_box_profile_counts(*args, 27 * n // 2 - 4) is None
 
 
+def test_chart_dominance_preserves_two_face_profiles_with_opposite_orders():
+    from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
+
+    profiles = [
+        ((0, Fraction(3)), (1, Fraction(2))),
+        ((0, Fraction(2)), (1, Fraction(4))),
+        ((0, Fraction(1)), (1, Fraction(6))),
+    ]
+    lower, upper = [Fraction(0)] * 3, [Fraction(3, 4)] * 3
+    assert _dominance_restricted_chart_upper(profiles, lower, upper) == tuple(upper)
+
+
+def test_equal_coefficient_totals_preserve_chart_probability_caps():
+    from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
+
+    rows = [(2, 0), (1, 1), (0, 2)]
+    profiles = [tuple((i, Fraction(cost)) for i, cost in enumerate(row) if cost) for row in rows]
+    lower = [Fraction(0), Fraction(1, 4), Fraction(0)]
+    upper = [Fraction(3, 4), Fraction(1, 2), Fraction(3, 4)]
+    assert _dominance_restricted_chart_upper(profiles, lower, upper) == tuple(upper)
+    assert minimum_chart_box_profile_counts(rows, (1, 2), lower, upper, Fraction(15, 8), 0) == (1, 2)
+    assert minimum_chart_box_profile_counts(rows, (1, 2), lower, upper, Fraction(15, 8), 5) == (1, 2)
+    assert minimum_chart_box_profile_counts(rows, (1, 2), lower, upper, Fraction(14, 8), 0) is None
+
+
 def test_unrestricted_chart_budget_certifies_a_convex_minimum_at_the_first_subtotal():
     from tools.risk_research.unrestricted_chart_families import minimum_unrestricted_block_subtotals
 
