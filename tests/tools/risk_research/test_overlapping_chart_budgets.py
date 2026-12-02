@@ -2349,7 +2349,7 @@ def test_wide_chart_family_accepts_a_single_cut_witness_before_rebuilding(monkey
 def test_chart_family_continues_separating_without_rebuilding_an_oversized_frontier(monkeypatch, retry):
     from tools.risk_research import overlapping_chart_budgets
 
-    class TrackedList(list):
+    class TrackedList(list[Fraction]):
         pass
 
     calls = []
@@ -2367,7 +2367,7 @@ def test_chart_family_continues_separating_without_rebuilding_an_oversized_front
             raise overlapping_chart_budgets._ChartFamilyArithmeticLimit
         knots = TrackedList()
         discarded_knots.append(ref(knots))
-        curve = ([], [], [])
+        curve: overlapping_chart_budgets._ChartMassCurve = ([], [], [])
         search = overlapping_chart_budgets._ChartFamilyCurves((first, second), curve, curve, Fraction(1), knots)
         raise overlapping_chart_budgets._ChartFamilyExpansionLimit(search)
 
