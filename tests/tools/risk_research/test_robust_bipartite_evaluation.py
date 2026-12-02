@@ -416,3 +416,10 @@ def test_find_two_vertices_meeting_all_odd_cycles_without_a_triangle():
     assert bipartite_deletion_up_to_two(5, list(combinations(range(5), 2))) is None
     with pytest.raises(ArithmeticError, match="work limit"):
         bipartite_deletion_up_to_two(10, edges, work_limit=10 + 2 * len(edges))
+
+
+def test_two_vertex_deletion_search_tests_a_degree_two_cycle_only_once():
+    from tools.risk_research.robust_bipartite_evaluation import bipartite_deletion_up_to_two
+
+    edges = [(base + i, base + (i + 1) % 11) for base in (0, 11, 22) for i in range(11)]
+    assert bipartite_deletion_up_to_two(33, edges, work_limit=2 * (33 + 2 * len(edges))) is None
