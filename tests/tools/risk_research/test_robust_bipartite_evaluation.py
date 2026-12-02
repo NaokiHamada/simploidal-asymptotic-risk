@@ -197,6 +197,63 @@ def test_cactus_cover_optimum_is_independent_of_the_attachment_order():
         assert sum(counts) == optimum
 
 
+def test_many_sibling_leaf_demands_are_reduced_in_one_batch():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover, peel_chart_demand_leaves
+
+    width, demand = 303, 10**5
+    triangle = {(0, 1): demand + 1, (1, 2): demand + 5, (0, 2): demand + 3}
+    demands = {**triangle, **{(0, i): i + 17 for i in range(3, width)}}
+    remaining, shifts = peel_chart_demand_leaves(width, demands, work_limit=1500)
+    assert shifts[0] == width + 16
+    assert not any(shifts[1:])
+    assert remaining == {
+        (i, j): amount - shifts[i] - shifts[j] for (i, j), amount in triangle.items()
+    }
+    counts = minimum_cycle_row_cover(tuple(remaining[edge] for edge in triangle))
+    restored = tuple(shifts[i] + (counts[i] if i < 3 else 0) for i in range(width))
+    assert sum(restored) == (3 * demand + 10) // 2
+    assert all(restored[i] + restored[j] >= value for (i, j), value in demands.items())
+
+
+@pytest.mark.parametrize(("demand", "first", "second"), [(10, 4, 6), (11, 4, 7)])
+def test_leaf_peeling_drains_an_edge_covered_by_shifts_at_both_endpoints(demand, first, second):
+    from tools.risk_research.robust_bipartite_evaluation import peel_chart_demand_leaves
+
+    remaining, shifts = peel_chart_demand_leaves(4, {(0, 1): demand, (0, 2): first, (1, 3): second})
+    assert remaining == {}
+    assert shifts == (first, second, 0, 0)
+
+
+def test_leaf_peeling_handles_leaves_exposed_one_at_a_time_at_a_hub():
+    from tools.risk_research.robust_bipartite_evaluation import (
+        minimum_half_integral_row_cover,
+        peel_chart_demand_leaves,
+    )
+
+    triangles = 1100
+    size = 2 * triangles + 5
+    clique = (0, size - 4, size - 3, size - 2)
+    demand = triangles + 5
+    clique_demands = {edge: demand for edge in combinations(clique, 2)}
+    demands = {(0, size - 1): 1, **clique_demands}
+    for i in range(1, triangles + 1):
+        a, b = 2 * i - 1, 2 * i
+        demands.update({(0, a): i, (0, b): i + 2, (a, b): 1})
+
+    remaining, shifts = peel_chart_demand_leaves(size, demands, work_limit=120_000)
+    assert remaining == {(i, j): demand - shifts[i] - shifts[j] for i, j in clique_demands}
+    assert shifts == (triangles + 1, *((0, 1) * triangles), 0, 0, 0, 0)
+
+    doubled, _ = minimum_half_integral_row_cover(size, remaining)
+    triangle_sum = (3 * demand + 1) // 2
+    assert (sum(doubled) + 1) // 2 == triangle_sum
+    restored = list(shifts)
+    for i, count in zip(clique[1:], (demand // 2, (demand + 1) // 2, (demand + 1) // 2), strict=True):
+        restored[i] += count
+    assert sum(restored) == 2 * triangles + 1 + triangle_sum
+    assert all(restored[i] + restored[j] >= value for (i, j), value in demands.items())
+
+
 def test_theta_row_cover_accounts_for_both_common_endpoint_counts():
     from tools.risk_research.robust_bipartite_evaluation import minimum_theta_row_cover
 
