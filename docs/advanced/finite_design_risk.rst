@@ -4665,7 +4665,8 @@ Certifying capped block budgets
    :math:`\lambda^\top(Ax-b)` is nonpositive. Thus
    :math:`c^\top x\geq v^\top x-b^\top\lambda`.
    The minimum of this affine expression over the variable bounds
-   is :math:`L(\lambda)`. All comparisons can be exact even if the
+   is :math:`L(\lambda)`. For rational coefficients, probability
+   bounds, and target, all comparisons can be exact even if the
    multiplier was obtained numerically.
 
    The row cap gives finite upper bounds for each private subtotal.
@@ -4683,8 +4684,8 @@ Certifying capped block budgets
 .. prf:corollary:: A single multiplier bounds every common subtotal
    :label: cor-finite-design-chart-lp-common-envelope
 
-   Use one finite row cap :math:`B` after deducting unused fitting
-   floors. Assume the cap can fund the block floors.
+   Use one finite integer row cap :math:`B` after deducting unused
+   fitting floors. Assume the cap can fund the block floors.
    In the linear program of
    :prf:ref:`cor-finite-design-heterogeneous-block-box-lp`, give each
    private subtotal the upper bound
@@ -4741,13 +4742,16 @@ minimize the slack under the same variable bounds. The rational
 certificate then decides whether a proposed exclusion is valid.
 
 
-At a fixed finite row cap, the same certificates can also verify
+For rational chart coefficients, probability bounds, and target,
+fix a finite integer row cap. The same certificates can verify
 integer feasibility by subdivision. Restrict a private subtotal to
 either :math:`n_i\leq m` or :math:`n_i\geq m+1` for an integer
 :math:`m` between the current bounds. The branches cover all
-integer subtotals. A positive zero-objective certificate discards
-a branch. A singleton box can instead be checked using the exact
-block risks and the greedy worst chart weights. A proposed feasible
+integer subtotals. If the coordinatewise upper limits fail the
+target, the branch is infeasible by monotonicity, even when their
+sum exceeds the row cap. A positive zero-objective certificate can
+also discard a branch. Check a singleton using the exact block risks
+and the greedy worst chart weights. A proposed feasible
 integer design is checked against the same target and row cap.
 
 Every split shrinks the integer ranges. The finite procedure
