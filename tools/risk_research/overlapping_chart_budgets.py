@@ -6,7 +6,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import lru_cache
 from itertools import pairwise
-from math import ceil, gcd, lcm
+from math import ceil, lcm
 
 from tools.risk_research.endpoint_marginals import (
     _endpoint_transfer_counts,
@@ -602,40 +602,16 @@ def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fracti
         combined = sum(values, Fraction(0))
         return combined if combined.denominator.bit_length() <= limit else None
 
-    consumed: set[int] = set()
     total = Fraction(0)
-    for i, value in enumerate(values):
-        if i in consumed:
-            continue
-        combined = total + value
-        if combined.denominator.bit_length() > limit:
-            # A bounded look-ahead groups contributions whose shared
-            # wide denominator factor can cancel before addition.
-            related = value
-            merged = []
-            nearby = sorted(
-                (j for j in range(i + 1, min(i + 65, len(values))) if j not in consumed),
-                key=lambda j: gcd(value.denominator, values[j].denominator),
-                reverse=True,
-            )
-            for j in nearby:
-                related += values[j]
-                merged.append(j)
-                if related.denominator.bit_length() > limit:
-                    return None
-                reduced = total + related
-                if reduced.denominator.bit_length() <= limit:
-                    combined = reduced
-                    consumed.update(merged)
-                    break
-            else:
-                return None
-        total = combined
+    for value in values:
+        total += value
+        if total.denominator.bit_length() > limit:
+            return None
     return total
 
 
 def _chart_family_mass_curve(
-    charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool
+    charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool, check_growth: bool
 ) -> _ChartMassCurve | None:
     mass = _chart_family_starting_sum((lo for _, lo, _ in charts if lo), check_start)
     if mass is None:
@@ -648,7 +624,7 @@ def _chart_family_mass_curve(
         for scale, _, capacity in sorted(charts, reverse=True)
         if capacity
     ]
-    check_prefixes = len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS
+    check_prefixes = check_growth and len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS
     if check_prefixes:
         mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
             mass.denominator.bit_length(), max(capacity.denominator.bit_length() for _, capacity, _ in changes)
@@ -680,10 +656,16 @@ _CHART_FAMILY_DENOMINATOR_GROWTH_BITS = 256
 _CHART_FAMILY_UNGUARDED_CHARTS = 32
 
 
+class _ChartFamilyArithmeticLimit(ArithmeticError):
+    """A family curve exceeded the optional rational arithmetic budget."""
+
+
 def _two_chart_family_frontier(
     rows: Sequence[Sequence[Fraction]],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
+    *,
+    check_growth: bool = True,
 ) -> tuple[tuple[Fraction, ...], ...] | None:
     families: dict[tuple[Fraction, ...], list[tuple[Fraction, Fraction, Fraction]]] = {}
     zero = []
@@ -701,14 +683,14 @@ def _two_chart_family_frontier(
     if len(families) != 2:
         return None
     ((first, a), (second, b)) = families.items()
-    check_start = len(rows) > _CHART_FAMILY_UNGUARDED_CHARTS
-    curve_a = _chart_family_mass_curve(a, check_start)
+    check_start = check_growth and len(rows) > _CHART_FAMILY_UNGUARDED_CHARTS
+    curve_a = _chart_family_mass_curve(a, check_start, check_growth)
     if curve_a is None:
-        return None
-    curve_b = _chart_family_mass_curve(b, check_start)
+        raise _ChartFamilyArithmeticLimit("the first chart family exceeds the arithmetic budget")
+    curve_b = _chart_family_mass_curve(b, check_start, check_growth)
     fixed_zero = _chart_family_starting_sum(zero, check_start)
     if curve_b is None or fixed_zero is None:
-        return None
+        raise _ChartFamilyArithmeticLimit("the chart family exceeds the arithmetic budget")
     available = min(1 - fixed_zero, curve_a[0][-1] + curve_b[0][-1])
     low = max(curve_a[0][0], available - curve_b[0][-1])
     high = min(curve_a[0][-1], available - curve_b[0][0])
@@ -735,11 +717,14 @@ def _try_chart_family_certificate(
     floors: Sequence[int],
     target: Fraction,
     allowance: int,
+    first_witness: tuple[int, ...] | None = None,
 ) -> tuple[bool, tuple[int, ...] | None]:
     def risk(row: Sequence[Fraction], counts: Sequence[int]) -> Fraction:
         return sum((c / n for c, n in zip(row, counts, strict=True)), Fraction(0))
 
-    witness = _minimum_separated_profile_counts((first_cut,), floors, target, allowance)
+    witness = first_witness
+    if witness is None:
+        witness = _minimum_separated_profile_counts((first_cut,), floors, target, allowance)
     if witness is None or all(risk(row, witness) <= target for row in profiles):
         return True, witness
 
@@ -917,9 +902,20 @@ def _minimum_separated_chart_counts(
                     except _UnrestrictedChartWorkExhausted:
                         pass
             if use_dense_reductions:
-                frontier = _two_chart_family_frontier(rows, lower, frontier_upper)
+                first_witness = None
+                try:
+                    frontier = _two_chart_family_frontier(rows, lower, frontier_upper)
+                except _ChartFamilyArithmeticLimit:
+                    first_witness = _minimum_separated_profile_counts((violated,), floors, target, allowance)
+                    if first_witness is None or _meets_chart_box(rows, first_witness, lower, frontier_upper, target):
+                        return first_witness
+                    # Preserve the complete curve search when a single
+                    # separating probability cannot certify the minimum.
+                    frontier = _two_chart_family_frontier(rows, lower, frontier_upper, check_growth=False)
                 if frontier is not None:
-                    certified, witness = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
+                    certified, witness = _try_chart_family_certificate(
+                        frontier, violated, floors, target, allowance, first_witness
+                    )
                     if certified:
                         return witness
         profiles = [

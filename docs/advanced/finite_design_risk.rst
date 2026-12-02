@@ -4078,6 +4078,13 @@ the assumptions of any one solver.
    the resulting coefficient vectors can be used as the finite
    robust constraints directly.
 
+   The reference solver probes the curve construction with a
+   rational arithmetic growth budget. If the probe reaches its
+   limit, it first tests a minimum allocation for one necessary
+   chart profile. A passing allocation certifies the full box
+   optimum. If the single profile cannot certify the optimum,
+   the solver retains the complete exact curve construction.
+
    At target zero, the original floors are optimal if every chart
    that can receive positive mass has zero coefficients. Otherwise
    a positive reciprocal term persists for every finite allocation.
