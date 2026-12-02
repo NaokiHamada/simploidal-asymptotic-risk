@@ -4817,6 +4817,189 @@ Each rejection or acceptance is verified with rational arithmetic.
    adds :math:`1/2`, so the strengthened bound rules out target
    :math:`7/4`.
 
+.. prf:corollary:: Refining the marginal risk certificate
+   :label: cor-finite-design-chart-box-segmented-certificate
+
+   In :prf:ref:`prop-finite-design-chart-box-deficit-certificate`,
+   keep the weight vector :math:`p` fixed. For each variable block
+   define its increase on the :math:`v`-th missing row by
+
+   .. math::
+
+      \delta_i(v)=\bigl(\textstyle\sum_j p_jb_{ji}\bigr)
+          \bigl(g_i(u_i-v)-g_i(u_i-v+1)\bigr),
+      \qquad 1\leq v\leq u_i-\ell_i.
+
+   Partition this integer range into contiguous segments. For each
+   segment :math:`[a,b]`, reserve capacity :math:`b-a+1` and charge
+   the rate :math:`\delta_i(a)` per missing row assigned there.
+   Assign the total deficit :math:`D` to segments in order of
+   increasing rate, subject to their capacities. The upper-corner
+   risk plus this penalty is a lower bound and reduces to the
+   previous certificate with one segment per variable block.
+   Refinement can only raise the bound. With singleton segments
+   the bound is the exact minimum risk at the fixed weights
+   :math:`p` within the box and row cap.
+
+.. prf:proof::
+
+   Each block's backward differences are nonnegative and
+   nondecreasing. Replacing the differences in a segment by its
+   first difference gives a lower marginal cost at each position.
+   Every feasible design removes a prefix of rows from each
+   block and removes at least :math:`D` rows in total. The
+   smallest :math:`D` replacement costs therefore give a lower
+   penalty. This sum is computed by the stated assignment.
+   Each refinement increases or preserves the replacement cost
+   at every position. Taking the smallest :math:`D` costs
+   preserves this ordering of the penalties.
+
+   For singleton segments the costs are exact. Break ties so
+   that earlier positions of the same block appear first. The
+   first :math:`D` positions of the resulting sorted list then
+   remove a prefix from every block. The corresponding design
+   attains the bound and respects all private subtotals and
+   the total cap.
+
+.. prf:corollary:: Optimizing the certificate for two charts
+   :label: cor-finite-design-chart-box-two-weight-certificate
+
+   In :prf:ref:`cor-finite-design-chart-box-segmented-certificate`,
+   the weight vector may be any admissible vector. For two charts
+   write their weights as :math:`(q,1-q)` and let :math:`[L,H]`
+   be the resulting feasible interval for :math:`q`. Use the
+   weighted corner risk :math:`q r_1(u)+(1-q)r_2(u)` as the base,
+   with these same weights in the segment penalty. The resulting
+   certificate is concave and piecewise affine in :math:`q`.
+   A maximum can be found by evaluating the certificate at
+   :math:`L`, :math:`H`, and at the intersections in :math:`(L,H)`
+   of pairs of distinct affine segment rates.
+
+.. prf:proof::
+
+   The base risk :math:`q r_1(u)+(1-q)r_2(u)` is affine in
+   :math:`q`. The penalty minimizes an affine function of
+   :math:`q` over feasible assignments of the fixed deficit, so
+   the combined certificate is concave. On any interval between
+   intersections, the order of the segment rates is constant.
+   The greedy allocation then uses the same segment capacities in
+   the same order, making the bound affine throughout that
+   interval. Identical rate functions can keep the same tie order
+   everywhere. The certificate is continuous, so some interval
+   endpoint attains the maximum.
+
+   For example, take two charts with scores :math:`2/n_1` and
+   :math:`2/n_2`, bounds :math:`1\leq n_i\leq2`, private cap
+   three, and unrestricted weights. Both charts score one at
+   the upper corner. A pure chart weight gives certificate one
+   because one row can be removed from the other block. At
+   :math:`q=1/2`, one missing row costs :math:`1/2` in either
+   block and the certificate is :math:`3/2`.
+
+.. prf:corollary:: Optimizing segmented certificates by linear programming
+   :label: cor-finite-design-chart-box-segmented-lp
+
+   Use the segments in
+   :prf:ref:`cor-finite-design-chart-box-segmented-certificate`.
+   Index them by :math:`\nu`, let :math:`m_\nu` be their
+   capacities, and let :math:`\mu_{\nu j}` be the segment's
+   marginal risk for chart :math:`j`. At weights :math:`p` its
+   rate is :math:`\eta_\nu(p)=\sum_j p_j\mu_{\nu j}`.
+   The strongest certificate over the probability box is the
+   maximum of
+
+   .. math::
+
+      \sum_j p_j r_j(u)+D\theta-\sum_\nu m_\nu y_\nu
+
+   subject to the original constraints on :math:`p` and
+   :math:`y_\nu\geq 0`,
+   :math:`y_\nu\geq\theta-\sum_j p_j\mu_{\nu j}`.
+   There is an optimum with :math:`0\leq\theta\leq
+   \max_{\nu,j}\mu_{\nu j}`, using upper bound zero when
+   there are no segments.
+
+.. prf:proof::
+
+   Fix :math:`p`. For an assignment
+   :math:`0\leq z_\nu\leq m_\nu` with :math:`\sum_\nu z_\nu=D`,
+   subtract :math:`\theta` from each rate. The contribution
+   of segment :math:`\nu` is bounded below by
+
+   .. math::
+
+      (\eta_\nu(p)-\theta) z_\nu
+         \geq -m_\nu(\theta-\eta_\nu(p))_+.
+
+   Summing and adding :math:`D\theta` gives a lower bound on
+   the minimum assignment cost. In the greedy assignment,
+   every segment cheaper than the last used rate is filled
+   and every more expensive segment is empty. Taking
+   :math:`\theta` equal to that last rate gives equality,
+   including ties and complete use of all segments. When
+   :math:`D=0`, choose :math:`\theta=0`.
+   Since all rates average nonnegative chart marginals,
+   these choices satisfy the stated bounds.
+
+   For the optimum over :math:`p`, each :math:`y_\nu` may
+   equal :math:`(\theta-\eta_\nu(p))_+`, yielding the
+   linear program. With rational probability bounds, corner
+   scores, and segment marginals, a numerical solve can propose
+   weights for exact replay. Take rational weights in the box
+   that sum to one and evaluate their certificate with rational
+   arithmetic. Any such feasible vector gives a lower bound
+   regardless of whether it maximizes the linear objective.
+
+.. prf:corollary:: Full refinement recovers the interpolated risk
+   :label: cor-finite-design-chart-box-interpolated-risk
+
+   In :prf:ref:`cor-finite-design-chart-box-segmented-lp`, use
+   singleton segments and maximize over all feasible chart weights.
+   The result equals the minimum, over real private subtotals,
+   of the maximum weighted risk over the admissible probability
+   box. Keep the common subtotal fixed and linearly interpolate
+   each private block risk between successive counts. The private
+   box and row cap remain in force.
+
+.. prf:proof::
+
+   Let :math:`Z` contain the real segment allocations with the
+   stated capacities and total deficit :math:`D`.
+   Let :math:`P` be the weight polytope. The weighted corner
+   risk plus the weighted cost of an assignment is affine in
+   each of :math:`z` and :math:`p` with the other fixed.
+   Linear-programming duality gives
+
+   .. math::
+
+      \max_{p\in P}\min_{z\in Z} F(z,p)
+       =\min_{z\in Z}\max_{p\in P} F(z,p),
+      \qquad
+      F(z,p)=\sum_j p_j r_j(u)+\sum_\nu \eta_\nu(p)z_\nu.
+
+   In the right-hand optimization one may introduce a worst-risk
+   variable with one constraint per vertex of :math:`P`.
+   The dual multipliers for those constraints sum to one, and
+   their weighted average of the vertices is a vector in
+   :math:`P`, giving the left-hand optimization.
+
+   For any assignment, move its removals within each block
+   toward the upper count, filling the first steps before the
+   later steps. Discrete convexity and nonnegative chart
+   coefficients make every chart's loss weakly decrease,
+   while the resulting private subtotal is preserved. Thus
+   a minimizer can remove a prefix and a fraction of at most
+   one additional row per block. With singleton segments these
+   are exactly the interpolated block risks at those subtotals.
+   Monotone risk allows the relaxed design to use the available
+   rows up to the upper corner, so total deficit :math:`D`
+   suffices for the full capped relaxation.
+
+   For the preceding two-chart example with target risk between
+   :math:`3/2` and :math:`2`, the interpolated design at
+   :math:`(3/2,3/2)` meets the target, while the minimum
+   worst-chart risk with integer counts is two.
+
 Interior interpolation and replication
 --------------------------------------
 
