@@ -1455,3 +1455,13 @@ def test_three_chart_relaxation_avoids_intersections_of_unrelated_ties():
     scores = (sum(first), sum(second), sum(third))
     result = three_chart_rounding_relaxation(scores, (first, second, third), (0, 0, 0), (1, 1, 1), 1)
     assert result == (Fraction(4_316_500_154, 15_625), (0, 1, 0))
+
+
+def test_three_chart_relaxation_deduplicates_concurrent_gain_intersections():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    first, second, third = zip(*((10 + i, 10 + j, 50 - i - j) for i in range(4) for j in range(14)))
+    scores = (sum(first), sum(second), sum(third))
+    assert three_chart_rounding_relaxation(scores, (first, second, third), (0, 0, 0), (1, 1, 1), 1) == (
+        2302, (0, 0, 1)
+    )
