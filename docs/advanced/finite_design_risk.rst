@@ -4407,6 +4407,231 @@ the assumptions of any one solver.
    at :math:`a=5` sends the search away from the smallest value
    at :math:`a=1`.
 
+.. prf:proposition:: Unrestricted weights reduce heterogeneous shared blocks to one subtotal
+   :label: prop-finite-design-unrestricted-heterogeneous-blocks
+
+   Suppose that every evaluation chart uses a common fitting block
+   and at most one private fitting block, where the private blocks
+   are pairwise disjoint. The chart scores on private block :math:`i`
+   have the form :math:`a_{ij}U(s)+b_{ij}V_i(n_i)`, with
+   :math:`a_{ij}\geq0` and :math:`b_{ij}>0`. Here :math:`U`
+   and :math:`V_i` are the minimum reciprocal risks for the
+   corresponding blocks at their fixed row subtotals. Let
+   :math:`f_0,f_i` be their floor subtotals, let :math:`K\geq1`
+   be the number of private blocks, and let :math:`\tau>0`.
+   Let :math:`F` be the sum of the fitting floors outside these
+   blocks. Those faces can stay at their floors.
+   Require each common-only chart score to be :math:`a_jU(s)`
+   with :math:`a_j\geq0`, using the same common coefficient
+   direction as charts with private blocks.
+   Let :math:`s_0` be the smallest common subtotal at least
+   :math:`f_0` meeting the individual targets of the common-only
+   charts. With no such charts, use :math:`s_0=f_0`.
+
+   Extend the block risks between integer subtotals by linear
+   interpolation. For a real :math:`s\geq s_0`, let
+   :math:`h_i(s)` be the smallest real :math:`y\geq f_i` with
+   :math:`a_{ij}U(s)+b_{ij}V_i(y)\leq\tau` for every chart
+   :math:`j` of block :math:`i`, with value infinity on an empty
+   slice. Then :math:`G(s)=s+\sum_i h_i(s)` is convex, and the
+   exact minimum row budget is
+
+   .. math::
+
+      N_*=F+\min_{\substack{s\in\mathbb Z\\s\geq s_0}}
+          \left(s+\sum_i \left\lceil h_i(s)\right\rceil\right).
+
+   For :math:`M=F+\left\lceil\min_{s\in\mathbb Z,\,s\geq s_0}G(s)\right\rceil`,
+   the sharp bound is :math:`M\leq N_*\leq M+K-1`.
+
+.. prf:proof::
+
+   With unrestricted probabilities the worst risk is the maximum
+   chart score. Positive private scales make the exact block
+   minimizers simultaneously optimal for all charts with that
+   support. For each integer common subtotal, the private minimum
+   budgets are independent, and monotonicity gives
+   :math:`\lceil h_i(s)\rceil` for each of them. This proves the
+   integer formula.
+
+   Selecting the largest available reciprocal marginal decreases
+   gives nonincreasing gains, so the linearly interpolated block
+   risks are decreasing and convex. The epigraph of :math:`h_i`
+   is the intersection of the floor half-space with the convex
+   sublevel sets of :math:`a_{ij}U(s)+b_{ij}V_i(y)`. Hence
+   :math:`h_i` and :math:`G` are convex on their finite domains.
+   At an integer minimizer of :math:`G`, rounding the private
+   subtotals adds strictly fewer than :math:`K` rows. Taking
+   ceilings proves the claimed bound.
+
+   For sharpness, take one common face and :math:`K` private
+   singletons with every floor equal to one and target one.
+   Give each chart coefficients :math:`a=1/(4K)` and
+   :math:`b=1+1/(4K)`. Then every private subtotal is two,
+   since the interpolation of :math:`V_i` from one to two rows gives
+   :math:`1<h_i(s)=3-2(1-a/s)/b<2` for every integer :math:`s\geq1`.
+   Also :math:`G(1)=K+1+4K/(4K+1)<K+2` while
+   :math:`G(s)>K+2` for all integer :math:`s\geq2`.
+   Thus :math:`M=K+2` and :math:`N_*=2K+1`.
+
+At any candidate total :math:`B`, deduct the unused
+fitting floors. The candidate common subtotals
+with :math:`G(s)\leq B-F` form an interval. Its ends can be found on the finite
+domain of the relaxed objective using first differences and bisection. Within the interval, evaluate
+the first subtotal and then the subtotals at which some integer
+private requirement falls. If block :math:`i` currently needs
+:math:`n_i>f_i`, its next drop occurs at the first :math:`s`
+for which
+
+.. math::
+
+   a_{ij}U(s)+b_{ij}V_i(n_i-1)\leq\tau
+   \qquad\text{for every chart }j\text{ in block }i.
+
+For positive common scales this gives one upper threshold for
+:math:`U(s)` by taking the smallest bound from these inequalities.
+Charts with zero common scale give constant feasibility checks.
+A private block with zero common scale in all its charts has a
+constant integer requirement. Retaining that integer value in the
+relaxed objective preserves convexity and strengthens the lower bound.
+Let :math:`K_v` count the private blocks with at least one chart
+of positive common scale. A requirement in one of these blocks may
+be constant and fractional, for example if a private-only chart
+is binding throughout. Each such block adds strictly less than one
+row on rounding. Thus this stronger relaxation adds at most
+:math:`\max(0,K_v-1)` rows above the ceiling of the relaxed minimum.
+
+Between successive drops the exact objective increases by one for
+each extra common row, so no interior subtotal in such a stretch
+can improve its first value.
+
+
+.. prf:corollary:: The private-rounding bound also holds for capped probabilities
+   :label: cor-finite-design-heterogeneous-block-box-rounding
+
+   In the same block layout, take any nonempty probability box.
+   At integer common subtotal :math:`s`, let :math:`H(s)` be
+   the minimum sum of the real private subtotals with all
+   interpolated block risks evaluated against the worst admissible
+   weights. Extend :math:`H` to real common subtotals using the
+   same interpolated risks. Use the actual common floor :math:`f_0`
+   and keep common-only charts in the capped risk constraint.
+   For :math:`M=F+\lceil\min_{s\in\mathbb Z,\ s\geq f_0}(s+H(s))\rceil`,
+   the exact optimum again satisfies :math:`M\leq N_*\leq M+K-1`.
+   The function :math:`s+H(s)` is convex.
+
+.. prf:proof::
+
+   For each fixed admissible weight vector the weighted chart risk
+   is a nonnegative sum of convex block risks. The full constraint
+   is the intersection of their convex sublevel sets, together with
+   the block floors. Projecting the feasible set with the extra
+   constraint :math:`\sum_i n_i\leq h` onto :math:`(s,h)`
+   gives the epigraph of :math:`H`. At an integer minimizer
+   of :math:`s+H(s)`, rounding each private subtotal up
+   preserves the target and adds strictly fewer than :math:`K` rows.
+
+   The bound is attained by boxes with positive lower bounds and
+   upper bounds strictly below one. For :math:`K\geq2`, keep the
+   singleton example from the proposition and set every upper
+   bound to :math:`u=1-1/(8K+2)` and every lower bound to
+   :math:`\ell=(1-u)/(2(K-1))`. A private count of one would
+   permit a score at least :math:`ub>1`, by assigning mass
+   :math:`u` to that chart and dividing the remaining mass
+   equally. Thus :math:`N_*=2K+1`. The box contains the
+   uniform distribution, so convexity of the interpolated private
+   risk and Jensen's inequality give :math:`H(s)\geq Kh_i(s)`.
+   Equality holds when all private subtotals equal :math:`h_i(s)`,
+   since the chart scores then all equal the target. The relaxed
+   minimum therefore remains :math:`M=K+2`.
+
+
+   For example, let a common-only chart have score :math:`2/s`
+   and weight at most :math:`1/4`. Two further charts have scores
+   :math:`1/(4s)+1/(4n_i)` and may each take all the mass.
+   With unit floors the worst risk at :math:`(s,n_1,n_2)=(1,1,1)`
+   is :math:`7/8`. That design meets target one even though
+   the unrestricted condition for the common-only chart would
+   require :math:`s\geq2`.
+
+
+.. prf:corollary:: An exact linear program for the private subtotal relaxation
+   :label: cor-finite-design-heterogeneous-block-box-lp
+
+   Fix an integer common subtotal :math:`s` and a finite row cap. Deduct the
+   unused fitting floors from the cap before allocating rows.
+   For every private block introduce a subtotal :math:`n_i` and
+   a score variable :math:`z_i`. Constrain :math:`z_i` to lie
+   above the affine extensions of the segments of :math:`V_i`
+   intersecting the admissible subtotal range. Convexity makes
+   their maximum equal to the interpolated risk. When the range
+   has only one subtotal, constrain the score directly at that
+   subtotal. A chart score is then the affine
+   function :math:`r_j=a_jU(s)+b_jz_{i(j)}`. For a common-only
+   chart use the constant :math:`r_j=a_jU(s)` and keep its weight
+   bounds in the same constraints.
+
+   Write :math:`L_j,H_j` for the chart weight bounds and introduce
+   one threshold :math:`\theta` and variables :math:`y_j`.
+   The full probability box is represented by the linear constraints
+
+   .. math::
+
+      y_j\geq0,\qquad
+      y_j\geq r_j-\theta,\qquad
+      \theta+\sum_j L_j(r_j-\theta)
+      +\sum_j(H_j-L_j)y_j\leq\tau.
+
+   Minimizing :math:`\sum_i n_i` under these constraints, the
+   subtotal floors, and the row cap computes the private relaxation.
+   Rational coefficients, probability bounds, and target give a
+   rational linear program. An exact solver can add a block's
+   current secant constraint whenever its interpolated risk is
+   underestimated. The row cap gives finitely many such constraints.
+
+.. prf:proof::
+
+   At fixed scores split a feasible weight into its lower bound
+   plus optional mass. For every threshold, the optional part of
+   chart :math:`j` contributes at most
+   :math:`(H_j-L_j)(r_j-\theta)_+` after the threshold is
+   subtracted. The greedy worst distribution fills the optional
+   capacities in decreasing score order. Choosing the threshold
+   at its boundary score gives equality, including ties. When
+   no optional mass is needed, a threshold at the maximum
+   score gives equality. Thus the displayed inequalities are
+   feasible precisely when the worst risk is at most :math:`\tau`.
+   All scores are nondecreasing in each :math:`z_i`, so choosing
+   the exact interpolated local risks preserves feasibility.
+   This identifies the minimum with the private relaxation.
+
+
+Identifying an optional common block from chart supports
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When a common block can have zero scale in some charts, chart
+widths alone may vary with both the common block and the private
+block. Compare the fitted faces by their chart incidence instead.
+All faces within a block with positive coefficients have identical
+chart memberships. Refining the face classes once for each chart
+partitions the active fitting faces by these memberships while
+storing one class label per face.
+
+Each chart containing common and private faces joins their two
+classes. The private classes have disjoint chart memberships, so
+every such pair contains the class of the common faces. If two
+distinct pairs appear, they identify its class uniquely. If only
+one pair appears, the common class can be identified when all
+charts in that class belong to the pair and the other class also
+appears alone. The recovered supports still require a check of
+coefficient proportionality within each block.
+
+With unrestricted probabilities, each chart imposes its own target.
+A chart meeting the target at the fitting floors stays feasible as
+rows are added. Such charts can be omitted when recovering a
+heterogeneous common layout. If the remaining supports are disjoint,
+their exact local budget inverses give the full optimum.
+
 Interior interpolation and replication
 --------------------------------------
 

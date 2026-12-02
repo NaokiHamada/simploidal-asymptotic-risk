@@ -1,5 +1,6 @@
 """Exact row budgets for repeated families of chart profiles."""
 
+from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
@@ -54,6 +55,74 @@ def _optional_common_faces(repeat_profiles: Callable[[], Iterable[_Profile]]) ->
     return _candidate_common_faces(row for row in repeat_profiles() if len(row) == max_width) or None
 
 
+def _profile_face_incidence_classes(
+    profiles: Iterable[_Profile], work_limit: int
+) -> dict[int, int] | None:
+    signatures: dict[int, int] = {}
+    next_class = 1
+    for row in profiles:
+        work_limit -= len(row)
+        if work_limit < 0:
+            return None
+        # Faces with equal earlier incidences stay together if this
+        # chart contains both. Every touched class gets a fresh label.
+        replacements: dict[int, int] = {}
+        for face, _ in row:
+            previous = signatures.get(face, 0)
+            if previous not in replacements:
+                replacements[previous] = next_class
+                next_class += 1
+            signatures[face] = replacements[previous]
+    return signatures
+
+
+def _incidence_common_candidates(
+    repeat_profiles: Callable[[], Iterable[_Profile]],
+    *,
+    work_limit: int = 65_536,
+    common_only: bool = False,
+) -> tuple[tuple[int, ...], ...]:
+    signatures = _profile_face_incidence_classes(repeat_profiles(), work_limit)
+    if not signatures:
+        return ()
+    centers = None
+    occurrences: Counter[int] = Counter()
+    paired = 0
+    for row in repeat_profiles():
+        classes = {signatures[face] for face, _ in row}
+        if not 1 <= len(classes) <= 2:
+            return ()
+        occurrences.update(classes)
+        if len(classes) == 2:
+            paired += 1
+            centers = classes if centers is None else centers & classes
+            if not centers:
+                return ()
+    if centers is None:
+        return ()
+    if common_only:
+        centers = {center for center in centers if occurrences[center] > paired}
+    elif len(centers) == 2:
+        centers = {center for center in centers if occurrences[center] == paired}
+        if len(centers) != 1:
+            return ()
+    return tuple(
+        tuple(
+            sorted(
+                face for face, signature in signatures.items() if signature == center
+            )
+        )
+        for center in sorted(centers)
+    )
+
+
+def _incidence_common_faces(
+    repeat_profiles: Callable[[], Iterable[_Profile]], *, work_limit: int = 65_536
+) -> tuple[int, ...] | None:
+    candidates = _incidence_common_candidates(repeat_profiles, work_limit=work_limit)
+    return candidates[0] if candidates else None
+
+
 def _normalized_chart_families(
     profiles: Iterable[_Profile],
     lower: Sequence[Fraction],
@@ -61,6 +130,7 @@ def _normalized_chart_families(
     common: tuple[int, ...],
     *,
     optional_common: bool = False,
+    minimum_groups: int = 2,
 ) -> tuple[tuple[Fraction, ...], _ChartFamilyProfiles] | None:
     groups: _ChartFamilyProfiles = {}
     covered: set[int] = set()
@@ -91,9 +161,27 @@ def _normalized_chart_families(
             covered.update(faces)
             groups[faces] = direction, []
         groups[faces][1].append((common_scale, private_scale, lo, hi))
-    if len(groups) < 2 or (common and not shared_direction):
+    if len(groups) < minimum_groups or (common and not shared_direction):
         return None
     return shared_direction, groups
+
+
+def _normalized_optional_common_layout(
+    repeat_profiles: Callable[[], Iterable[_Profile]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+) -> tuple[tuple[int, ...], tuple[Fraction, ...], _ChartFamilyProfiles] | None:
+    alternative = _optional_common_faces(repeat_profiles)
+    if alternative is not None:
+        normalized = _normalized_chart_families(repeat_profiles(), lower, upper, alternative, optional_common=True)
+        if normalized is not None:
+            return alternative, *normalized
+
+    inferred = _incidence_common_faces(repeat_profiles)
+    if inferred is None or inferred == alternative:
+        return None
+    normalized = _normalized_chart_families(repeat_profiles(), lower, upper, inferred, optional_common=True)
+    return (inferred, *normalized) if normalized is not None else None
 
 
 def _chart_families_with_common_layout(
@@ -115,16 +203,11 @@ def _chart_families_with_common_layout(
         return None
 
     normalized = _normalized_chart_families(profiles, lower, upper, common)
-    if normalized is None and repeat_profiles is not None:
-        alternative = _optional_common_faces(repeat_profiles)
-        if alternative is not None:
-            common = alternative
-            normalized = _normalized_chart_families(
-                repeat_profiles(), lower, upper, common, optional_common=True
-            )
-    if normalized is None:
-        return None
-    return common, *normalized
+    if normalized is not None:
+        return common, *normalized
+    if repeat_profiles is not None:
+        return _normalized_optional_common_layout(repeat_profiles, lower, upper)
+    return None
 
 
 def symmetric_chart_families(

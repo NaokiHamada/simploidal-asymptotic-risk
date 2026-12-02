@@ -1668,3 +1668,188 @@ def test_disjoint_orbit_solver_can_use_separation_when_residues_are_too_wide(mon
     assert minimum_chart_box_profile_counts(*args, 1) is None
     actual = minimum_chart_box_profile_counts(*args, 2)
     assert actual is not None and sum(actual) == 7
+
+
+@pytest.mark.parametrize("unused", [(), (7, 9)])
+def test_unrestricted_heterogeneous_shared_chart_budgets_follow_private_row_drops(unused):
+    rows: list[tuple[int | Fraction, ...]] = [
+        (Fraction(3, 2), 2, 0, 0),
+        (Fraction(3, 2), 0, 1, 0),
+        (Fraction(1, 4), 0, 0, Fraction(1, 2)),
+    ]
+    # Rounding the relaxed minimum costs nine rows. At the next
+    # private budget drop, four common rows give an eight-row design.
+    profiles = [(*row, *(0,) * len(unused)) for row in rows]
+    args = profiles, (1,) * 4 + unused, (0,) * 3, (1,) * 3, Fraction(7, 5)
+    assert minimum_chart_box_profile_counts(*args, 4) == (4, 2, 1, 1) + unused
+    assert minimum_chart_box_profile_counts(*args, 3) is None
+
+
+def test_unrestricted_heterogeneous_shared_chart_budgets_certify_large_totals():
+    n = 3 * 10**35
+    rows = [(1, 1, 0, 0), (1, 0, 3, 0), (1, 0, 0, 5)]
+    args = rows, (1,) * 4, (0,) * 3, (1,) * 3, Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 16 * n - 4) == (4 * n, 4 * n // 3, 4 * n, 20 * n // 3)
+    assert minimum_chart_box_profile_counts(*args, 16 * n - 5) is None
+
+
+@pytest.mark.parametrize("private_only", [False, True])
+def test_unrestricted_shared_layout_accepts_binding_common_only_charts(
+    monkeypatch, private_only
+):
+    from tools.risk_research import (
+        overlapping_chart_budgets,
+        unrestricted_chart_families,
+    )
+
+    n = 10**30
+    rows: list[tuple[int, ...]] = [
+        (3, 3, 0, 0, 0),
+        (1, 1, 1, 0, 0),
+        (1, 1, 0, 3, 0),
+        (1, 1, 0, 0, 5),
+        (2, 2, 0, 0, 0),
+    ]
+    expected: tuple[int, ...] = (6 * n, 6 * n, 3 * n // 2, 9 * n // 2, 15 * n // 2)
+    if private_only:
+        rows = [(0, 0, 0, 0, 0, 2), *(row + (0,) for row in rows)]
+        expected += (2 * n,)
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("The common-only charts impose a minimum common subtotal.")
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected
+    )
+    profiles = [
+        tuple((i, Fraction(cost)) for i, cost in enumerate(row) if cost) for row in rows
+    ]
+    lower, upper = [Fraction(0)] * len(rows), [Fraction(1)] * len(rows)
+    layout = unrestricted_chart_families.unrestricted_shared_chart_layout(
+        profiles, lower, upper
+    )
+    assert layout is not None and layout[0] == (0, 1) and layout[3] == 6
+    malformed = [*profiles, ((0, Fraction(2)), (1, Fraction(1)))]
+    assert (
+        unrestricted_chart_families.unrestricted_shared_chart_layout(
+            malformed, lower + [Fraction(0)], upper + [Fraction(1)]
+        )
+        is None
+    )
+
+    args = rows, (1,) * len(expected), lower, upper, Fraction(1, n)
+    allowance = sum(expected) - len(expected)
+    assert minimum_chart_box_profile_counts(*args, allowance) == expected
+    assert minimum_chart_box_profile_counts(*args, allowance - 1) is None
+
+
+def test_unrestricted_shared_layout_handles_ambiguous_common_only_support():
+    n = 10**20
+    rows = [(0, 0, 1), (1, 1, 1), (3, 3, 0)]
+    args = rows, (1, 1, 1), (0, 0, 0), (1, 1, 1), Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 27 * n // 2 - 3) == (
+        6 * n,
+        6 * n,
+        3 * n // 2,
+    )
+    assert minimum_chart_box_profile_counts(*args, 27 * n // 2 - 4) is None
+
+
+def test_unrestricted_private_only_blocks_keep_their_exact_subtotals(monkeypatch):
+    from tools.risk_research import unrestricted_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("The integer budgets of the private-only blocks certify the result.")
+
+    monkeypatch.setattr(unrestricted_chart_families, "_search_unrestricted_subtotal_drops", unexpected)
+    n = 10**12
+    a, b, c = Fraction(1, 4), Fraction(3, 4), Fraction(11, 10 * n)
+    rows: list[tuple[int | Fraction, ...]] = [
+        (a, a, a, a, 0, 0, 0, 0),
+        (a, a, 0, 0, b, b, 0, 0),
+        (0, 0, 0, 0, 0, 0, c, 0),
+        (0, 0, 0, 0, 0, 0, 0, c),
+    ]
+    args = rows, (1,) * 8, (0,) * 4, (1,) * 4, Fraction(1, n)
+    expected = (3 * n // 2,) * 2 + (3 * n // 4,) * 2 + (9 * n // 4,) * 2 + (2, 2)
+    assert minimum_chart_box_profile_counts(*args, 9 * n - 4) == expected
+    assert minimum_chart_box_profile_counts(*args, 9 * n - 5) is None
+
+
+def test_optional_common_incidence_supports_heterogeneous_private_widths(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets, unrestricted_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("The variable-width layout has an exact private subtotal inverse.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    rows: list[tuple[int | Fraction, ...]] = [
+        (Fraction(1, 4), Fraction(1, 2), 1, 0, 0, 0, 0, 0),
+        (Fraction(1, 4), Fraction(1, 2), 0, Fraction(1, 2), 1, 0, 0, 0),
+        (Fraction(1, 2), 1, 0, 0, 0, Fraction(1, 3), Fraction(2, 3), 1),
+        (0, 0, 0, 0, 0, Fraction(2, 3), Fraction(4, 3), 2),
+        (0, 0, 0, 1, 2, 0, 0, 0),
+    ]
+    profiles = [tuple((i, Fraction(cost)) for i, cost in enumerate(row) if cost) for row in rows]
+    lower, upper = [Fraction(0)] * 5, [Fraction(1)] * 5
+    target = Fraction(7, 3)
+    layout = unrestricted_chart_families.unrestricted_shared_chart_layout(profiles, lower, upper)
+    assert layout is not None and layout[0] == (0, 1)
+    args = rows, (1,) * 8, lower, upper, target
+    assert minimum_chart_box_profile_counts(*args, 3) is None
+    result = minimum_chart_box_profile_counts(*args, 4)
+    assert result is not None and sum(result) == 12
+    assert max(sum(Fraction(c, n) for c, n in zip(row, result, strict=True)) for row in rows) == target
+
+
+def test_optional_common_incidence_rejects_nonstar_memberships_and_large_work():
+    from tools.risk_research import symmetric_chart_families
+
+    rows = tuple(((i, Fraction(1)), (i + 1, Fraction(1))) for i in range(3))
+    def repeat_profiles():
+        return iter(rows)
+
+    assert symmetric_chart_families._incidence_common_faces(repeat_profiles) is None
+    assert symmetric_chart_families._incidence_common_faces(repeat_profiles, work_limit=1) is None
+
+
+def test_optional_common_incidence_certifies_equal_width_charts(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("The equal-width layout has an exact common subtotal inverse.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    n = 3 * 10**20
+    a, b = Fraction(1, 4), Fraction(1, 100)
+    rows: list[tuple[int | Fraction, ...]] = [
+        (a, a, 1, 0, 0, 0, 0, 0),
+        (a, a, 0, 3, 0, 0, 0, 0),
+        (a, a, 0, 0, 5, 0, 0, 0),
+        (0, 0, 0, 0, 0, b, b, b),
+    ]
+    args = rows, (1,) * 8, (0,) * 4, (1,) * 4, Fraction(1, n)
+    cap = 16 * n + 9 * n // 100 - 8
+    expected = (2 * n, 2 * n, 4 * n // 3, 4 * n, 20 * n // 3) + (3 * n // 100,) * 3
+    assert minimum_chart_box_profile_counts(*args, cap) == expected
+    assert minimum_chart_box_profile_counts(*args, cap - 1) is None
+
+
+def test_unrestricted_shared_layout_keeps_disjoint_binding_inverse(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Dropping the weak shared chart leaves independent constraints.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_unrestricted_shared_chart_counts", unexpected)
+    width, n = 10, 10**25
+    rows: list[tuple[int | Fraction, ...]] = [
+        (n, *(n,) * width, 0, 0),
+        (Fraction(1, 4), *(0,) * width, Fraction(1, 4), 0),
+        (0, *(0,) * width, 0, 2),
+    ]
+    expected = ((width + 1) * n,) * (width + 1) + (1, 2)
+    cap = sum(expected) - (width + 3)
+    args = rows, (1,) * (width + 3), (0,) * 3, (1,) * 3, Fraction(1)
+    assert minimum_chart_box_profile_counts(*args, cap) == expected
+    assert minimum_chart_box_profile_counts(*args, cap - 1) is None
