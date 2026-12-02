@@ -4,10 +4,12 @@ from bisect import bisect_left
 from collections import deque
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from fractions import Fraction
+from functools import lru_cache
 from itertools import accumulate
 from math import ceil
 
 from tools.risk_research.robust_bipartite_evaluation import _left_vertices
+from tools.risk_research.unrestricted_chart_families import _RiskBlock
 
 
 class _Cut:
@@ -142,20 +144,30 @@ def _minimum_weighted_cut_counts(
     left = set(_left_vertices(neighbors))
     floors, caps = _label_interval(profiles, minima, target)
     labels = _count_labels(profiles, floors, caps, target)
+    requirements = (
+        (u, i, v, _required_count(count, first, second, target))
+        for u in sorted(left)
+        for v, first, second in profiles[u]
+        for i, count in enumerate(labels[u])
+    )
+    return _minimum_threshold_cut(labels, left, requirements)
+
+
+def _minimum_threshold_cut(
+    labels: Sequence[Sequence[int]], left: set[int], requirements: Iterable[tuple[int, int, int, int]]
+) -> tuple[int, ...]:
     offsets = list(accumulate((len(counts) - 1 for counts in labels), initial=2))
     network = _Cut(offsets[-1])
     barrier = 1 + sum(counts[-1] - counts[0] for counts in labels)
     _add_threshold_chains(network, labels, offsets[:-1], left, barrier)
 
-    for u in sorted(left):
-        for v, first, second in profiles[u]:
-            for i, count in enumerate(labels[u]):
-                needed = bisect_left(labels[v], _required_count(count, first, second, target))
-                if not needed:
-                    continue
-                consequence = offsets[u] + i if i < len(labels[u]) - 1 else 1
-                premise = offsets[v] + needed - 1 if needed < len(labels[v]) else 0
-                network.add(premise, consequence, barrier)
+    for u, i, v, required in requirements:
+        needed = bisect_left(labels[v], required)
+        if not needed:
+            continue
+        consequence = offsets[u] + i if i < len(labels[u]) - 1 else 1
+        premise = offsets[v] + needed - 1 if needed < len(labels[v]) else 0
+        network.add(premise, consequence, barrier)
     side = network.source_side()
     return tuple(
         counts[sum((node in side) == (v in left) for node in range(offsets[v], offsets[v + 1]))]
@@ -189,3 +201,112 @@ def minimum_weighted_bipartite_target_counts(
             profiles[u].append((v, first, second))
             profiles[v].append((u, second, first))
     return _minimum_weighted_cut_counts(profiles, minima, target)
+
+
+
+def minimum_bipartite_chart_block_subtotals(
+    coefficients: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    chart_scales: Sequence[Mapping[int, Fraction]],
+    target: Fraction,
+    total_cap: int,
+) -> tuple[int, ...] | None:
+    """Return least capped subtotals for unrestricted, proportional bipartite chart blocks.
+
+    The input blocks already partition the active faces. Each block has a
+    strictly positive coefficient direction. Each chart contains at most two
+    positive scales indexed by block. Deduct any unused fitting floors from
+    the total cap before calling. An infeasible cap returns None.
+    """
+    if not isinstance(target, Fraction) or target <= 0:
+        raise ValueError("target must be a positive fraction")
+    if type(total_cap) is not int or total_cap < 0:
+        raise ValueError("the total cap must be a nonnegative integer")
+    if not floors or len(coefficients) != len(floors):
+        raise ValueError("supply one coefficient direction per block")
+    blocks = []
+    for costs, minima in zip(coefficients, floors, strict=True):
+        if (
+            not minima or len(costs) != len(minima)
+            or any(type(floor) is not int or floor < 1 for floor in minima)
+            or any(not isinstance(cost, Fraction) or cost <= 0 for cost in costs)
+        ):
+            raise ValueError("blocks need positive integer floors and positive fractional coefficients")
+        blocks.append(_RiskBlock(tuple(costs), list(minima)))
+
+    links: list[list[_Link]] = [[] for _ in blocks]
+    unary = [Fraction(0)] * len(blocks)
+    for chart in chart_scales:
+        if any(
+            type(i) is not int or not 0 <= i < len(blocks) or not isinstance(scale, Fraction) or scale < 0
+            for i, scale in chart.items()
+        ):
+            raise ValueError("charts must map valid block indices to nonnegative fractions")
+        support = [(i, scale) for i, scale in chart.items() if scale]
+        if len(support) > 2:
+            raise ValueError("a chart can use at most two blocks")
+        if len(support) == 1:
+            i, scale = support[0]
+            unary[i] = max(unary[i], scale)
+        elif len(support) == 2:
+            (i, first), (j, second) = support
+            links[i].append((j, first, second))
+            links[j].append((i, second, first))
+    left = set(_left_vertices([[j for j, _, _ in row] for row in links]))
+    minima_totals = [sum(block.floors) for block in blocks]
+    slack = total_cap - sum(minima_totals)
+    if slack < 0:
+        return None
+    for i, scale in enumerate(unary):
+        if scale:
+            minima_totals[i] = blocks[i].budget(target / scale, minima_totals[i] + slack)
+    slack = total_cap - sum(minima_totals)
+    if slack < 0:
+        return None
+    caps = [floor + slack for floor in minima_totals]
+    return _minimum_block_cut_totals(blocks, links, minima_totals, caps, left, target, total_cap)
+
+
+def _minimum_block_cut_totals(
+    blocks: Sequence[_RiskBlock],
+    links: Sequence[Sequence[_Link]],
+    floors: Sequence[int],
+    caps: Sequence[int],
+    left: set[int],
+    target: Fraction,
+    total_cap: int,
+) -> tuple[int, ...] | None:
+    @lru_cache(maxsize=4096)
+    def score(i: int, count: int) -> Fraction:
+        return blocks[i].score(count)
+
+    def required(i: int, j: int, first: Fraction, second: Fraction, count: int) -> int:
+        residual = (target - first * score(i, count)) / second
+        if residual <= 0:
+            return caps[j] + 1
+        return max(floors[j], blocks[j].budget(residual, caps[j]))
+
+    labels = []
+    for i, row in enumerate(links):
+        breaks = {floors[i]}
+        for j, first, second in row:
+            if first * score(i, caps[i]) + second * score(j, caps[j]) > target:
+                return None
+            total = floors[i]
+            while total < caps[i]:
+                need = required(i, j, first, second, total)
+                if need == floors[j]:
+                    break
+                total = required(j, i, second, first, need - 1)
+                if total <= caps[i]:
+                    breaks.add(total)
+        labels.append(sorted(breaks))
+
+    requirements = (
+        (i, k, j, required(i, j, first, second, count))
+        for i in sorted(left)
+        for j, first, second in links[i]
+        for k, count in enumerate(labels[i])
+    )
+    result = _minimum_threshold_cut(labels, left, requirements)
+    return result if sum(result) <= total_cap else None

@@ -77,3 +77,45 @@ def test_breakpoints_skip_arbitrarily_wide_constant_requirements():
     epsilon = Fraction(1, scale**3)
     profiles = [{0: 1 - epsilon, leaf: epsilon} for leaf in (1, 2, 3)]
     assert minimum_weighted_bipartite_target_counts(profiles, [1] * 4, Fraction(1, scale)) == (scale + 1, 1, 1, 1)
+
+
+
+def test_bipartite_chart_blocks_certify_a_cycle_with_two_faces_per_block():
+    from tools.risk_research.robust_bipartite_cut import minimum_bipartite_chart_block_subtotals
+
+    half = Fraction(1, 2)
+    costs = [[half, half]] * 4
+    floors = [[1, 1]] * 4
+    charts = [{i: half, (i + 1) % 4: half} for i in range(4)]
+    target = Fraction(7, 8)
+    assert minimum_bipartite_chart_block_subtotals(costs, floors, charts, target, 7) is None
+    assert minimum_bipartite_chart_block_subtotals(costs, floors, charts, target, 8) is None
+    assert minimum_bipartite_chart_block_subtotals(costs, floors, charts, target, 9) is None
+    result = minimum_bipartite_chart_block_subtotals(costs, floors, charts, target, 10)
+    assert result in ((3, 2, 3, 2), (2, 3, 2, 3))
+
+
+def test_bipartite_chart_blocks_keep_parallel_charts_and_an_isolated_unary_floor():
+    from tools.risk_research.robust_bipartite_cut import minimum_bipartite_chart_block_subtotals
+
+    one = Fraction(1)
+    costs = [[one], [one], [one, one]]
+    floors = [[1], [1], [1, 1]]
+    charts = [{0: one, 1: Fraction(2)}, {0: Fraction(2), 1: one}, {2: one}]
+    assert minimum_bipartite_chart_block_subtotals(costs, floors, charts, one, 7) is None
+    assert minimum_bipartite_chart_block_subtotals(costs, floors, charts, one, 10) == (3, 3, 4)
+
+
+def test_bipartite_chart_blocks_skip_long_subtotal_plateaus():
+    from tools.risk_research.robust_bipartite_cut import minimum_bipartite_chart_block_subtotals
+
+    size = 10**30
+    small = Fraction(1, size**3)
+    costs = [[Fraction(1, 4), Fraction(1, 4)], [Fraction(1)], [Fraction(1)], [Fraction(1)]]
+    floors = [[size // 2, size // 2], [1], [1], [1]]
+    charts = [{0: 1 - small, i: small} for i in (1, 2, 3)]
+    # The wide block's floor risk is exactly 1/size, and its first
+    # extra row lowers that risk enough to keep all leaves at their floors.
+    target = Fraction(1, size)
+    assert minimum_bipartite_chart_block_subtotals(costs, floors, charts, target, size + 3) is None
+    assert minimum_bipartite_chart_block_subtotals(costs, floors, charts, target, 4 * size) == (size + 1, 1, 1, 1)
