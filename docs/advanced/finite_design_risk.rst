@@ -3399,6 +3399,40 @@ and one at each leaf.
    cut depend only on the floors and caps, so their objective
    is still the total number of rows.
 
+.. prf:corollary:: Independent components of a threshold network
+   :label: cor-finite-design-robust-cut-network-components
+
+   After forming a threshold network, ignore the directions of
+   the arcs joining nonterminal nodes and take their connected
+   components. Give each component a copy of the two terminals
+   and retain the initial capacities, including any prohibitive
+   arcs to those terminals. The union of the source-reachable
+   nodes after a maximum flow in each component equals the
+   source-reachable side after a maximum flow in the whole network.
+   Decoding it therefore gives the same count vector with the
+   original labels and orientation.
+
+.. prf:proof::
+
+   Each arc involving a nonterminal is charged within its
+   component. A direct source-to-sink arc has constant cost and
+   can be assigned to one component. The total cut cost is
+   additive, so a cut is optimal exactly when its restriction to
+   each component is optimal.
+
+   For any maximum flow, every minimum cut has zero residual
+   capacity from its source side to its sink side. Consequently
+   each minimum source side contains the residual nodes reachable
+   from the source. The reachable side is itself a minimum cut,
+   so it is the unique inclusion-minimal minimum source side.
+   Taking the union of those least sides in the components thus
+   gives the least side in the whole network.
+
+The implementation splits the constructed graph after fixing
+labels, threshold orientations and capacities. It partitions
+terminal arcs in one pass and also applies the split to the
+network in :prf:ref:`prop-finite-design-bipartite-chart-block-cut`.
+
 .. prf:corollary:: Removing redundant count thresholds from the robust cut
    :label: cor-finite-design-robust-cut-breakpoints
 

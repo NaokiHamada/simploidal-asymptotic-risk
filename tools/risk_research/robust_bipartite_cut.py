@@ -45,6 +45,50 @@ class _Cut:
                 self.residual[u][v] -= amount
                 self.residual[v][u] += amount
 
+    def component_source_side(self) -> set[int]:
+        """Solve the initial threshold network with separate copies of its terminals."""
+        size = len(self.residual)
+        if size <= 3:
+            return self.source_side()
+
+        components: list[list[int]] = []
+        owners = [-1] * size
+        for seed in range(2, size):
+            if owners[seed] >= 0:
+                continue
+            group = [seed]
+            owners[seed] = len(components)
+            for node in group:
+                # Each entry is an initial arc or its reverse, so the
+                # dictionary keys give the underlying undirected edges.
+                for other in self.residual[node]:
+                    if other >= 2 and owners[other] < 0:
+                        owners[other] = owners[node]
+                        group.append(other)
+            if len(group) == size - 2:
+                return self.source_side()
+            components.append(group)
+
+        indices = [0, 1] + [0] * (size - 2)
+        for group in components:
+            for i, node in enumerate(group, 2):
+                indices[node] = i
+
+        terminals: list[tuple[dict[int, int], dict[int, int]]] = [({}, {}) for _ in components]
+        for terminal in (0, 1):
+            for other, capacity in self.residual[terminal].items():
+                # A direct terminal arc is constant across cuts. Keep
+                # it in exactly one component, including if prohibitive.
+                component = owners[other] if other >= 2 else 0
+                terminals[component][terminal][indices[other]] = capacity
+
+        side = {0}
+        for group, links in zip(components, terminals, strict=True):
+            part = _Cut(len(group) + 2)
+            part.residual = [*links, *({indices[v]: capacity for v, capacity in self.residual[u].items()} for u in group)]
+            side.update(group[i - 2] for i in part.source_side() if i >= 2)
+        return side
+
 
 _Link = tuple[int, Fraction, Fraction]
 
@@ -169,7 +213,7 @@ def _minimum_threshold_cut(
         consequence = offsets[u] + i if i < len(labels[u]) - 1 else 1
         premise = offsets[v] + needed - 1 if needed < len(labels[v]) else 0
         network.add(premise, consequence, barrier)
-    side = network.source_side()
+    side = network.component_source_side()
     return tuple(
         counts[sum((node in side) == (v in left) for node in range(offsets[v], offsets[v + 1]))]
         for v, counts in enumerate(labels)
