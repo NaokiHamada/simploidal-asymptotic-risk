@@ -2453,3 +2453,27 @@ def test_chart_family_mass_curve_checks_capacities_before_rescaling_costs(monkey
     charts = [(Fraction(4), zero, Fraction(1, 2**300)), (Fraction(1, 2**100_000), zero, zero)]
     charts.extend([(Fraction(2), zero, Fraction(1, 3**190))] * 32)
     assert overlapping_chart_budgets._chart_family_mass_curve(charts, True, True) is None
+
+
+def test_chart_family_mass_curve_bounds_numerator_growth_on_a_primitive_grid(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    original = overlapping_chart_budgets._chart_family_curve_moments
+    calls = 0
+
+    def one_pass(*args):
+        nonlocal calls
+        calls += 1
+        assert calls == 1
+        return original(*args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_curve_moments", one_pass)
+    first, second = 3**190, 5**130
+    zero, capacity = Fraction(0), Fraction(1, 256)
+    charts = [(Fraction(1), zero, capacity)] * 130 + [
+        (Fraction(1, first), zero, capacity),
+        (Fraction(1, second), zero, capacity),
+        (Fraction(1, first * second * 2**50_000), Fraction(1, 4096), zero),
+    ]
+    assert overlapping_chart_budgets._chart_family_optional_curve(charts, True, True, 1) is None
+    assert calls == 1
