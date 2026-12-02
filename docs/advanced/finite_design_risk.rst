@@ -4095,9 +4095,15 @@ the assumptions of any one solver.
    linearity of the coefficient vector in the family weights.
    When the tied profiles have positive risk in both directions
    at the floors, the common floor risk determines the second
-   coefficient from the first. Choosing a first coefficient
-   between the extremes of the tied profiles therefore supplies
-   another exact convex combination.
+   coefficient from the first. If :math:`W` is the common floor risk,
+   :math:`r_1,r_2>0` are the directional floor risks and :math:`J_2`
+   contains those knots summed on the second family's original grid,
+   their contribution to the sum of first-family moments is
+   :math:`(|J_2|W-r_2\sum_{j\in J_2}A_2(U-x_j))/r_1`. The other knots
+   can be summed directly on the first grid. A fixed moment contributes
+   its value times the number of terms, so it can be restored once
+   after summation. Choosing a first coefficient between the extremes
+   of the tied profiles also supplies an exact convex combination.
    Each family fills capacities in descending scale order, so its
    moment curve is concave. The sum of the two floor risks is
    concave in the mass of the first family, even though the second
@@ -4138,9 +4144,10 @@ the assumptions of any one solver.
    denominator, the approximation still gives a valid cut if it belongs
    to the maximizing interval. The original grid estimate can remain
    admissible even when approximation with a smaller denominator leaves
-   the interval. The exact midpoint is another candidate. Every cut
-   in this fallback must fit the storage budget for its coefficient
-   products, since fixed chart probabilities can retain wide denominators.
+   the interval. The exact midpoint is another candidate. The arithmetic
+   budget bounds the products considered for each cut. The storage budget
+   applies to the reduced coefficients, so it retains exact cancellations
+   and excludes coefficients that retain wide denominator factors.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.

@@ -2466,6 +2466,23 @@ def test_chart_family_candidate_cut_bounds_hold_even_for_small_denominator_masse
     assert tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1, 1], 10)) == ()
 
 
+def test_chart_family_cut_measures_the_reduced_coefficients_after_cancellation(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    t = Fraction(1, 2**3000)
+    one = Fraction(1)
+    rows = ((one, 4 + t, 4 + 2 * t, 4 - 3 * t, one), (one, 4 - t, 4 - 2 * t, 4 + 3 * t, one))
+    lower = [Fraction(0)] * 2
+    upper = [Fraction(3, 4)] * 2
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_FRONTIER_BIT_BUDGET", 8192)
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_COMPACT_WORK_LIMIT", 64)
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyExpansionLimit) as oversized:
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    search = oversized.value.search
+    assert search is not None
+    assert tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1] * 5, 1000)) == ((1, 4, 4, 4, 1),)
+
+
 def test_chart_family_uses_a_simple_rational_mass_on_a_narrow_maximizing_interval(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

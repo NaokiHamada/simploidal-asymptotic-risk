@@ -991,6 +991,7 @@ _CHART_FAMILY_UNGUARDED_CHARTS = 32
 _CHART_FAMILY_PREFIX_BIT_BUDGET = 1 << 20
 _CHART_FAMILY_FRONTIER_BIT_BUDGET = 8 << 20
 _CHART_FAMILY_COMPACT_WORK_LIMIT = 16_384
+_CHART_FAMILY_COMPACT_ARITHMETIC_BITS = 8 << 20
 
 
 class _ChartFamilyArithmeticLimit(ArithmeticError):
@@ -1217,17 +1218,25 @@ def _chart_family_candidate_cuts(
             return None
         tried.add(weight)
         remaining = 64 * _CHART_FAMILY_COMPACT_WORK_LIMIT
-        # A small mass denominator does not bound the family moments
-        # when fixed lower chart probabilities use a different grid.
-        for direction, moment in ((first, weight), (second, other)):
-            moment_bits = max(moment.numerator.bit_length(), moment.denominator.bit_length())
-            remaining -= sum(
-                1 + moment_bits + max(cost.numerator.bit_length(), cost.denominator.bit_length())
-                for cost in direction if cost
-            )
+        arithmetic = _CHART_FAMILY_COMPACT_ARITHMETIC_BITS
+        first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
+        other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
+        cut = []
+        for ca, cb in zip(first, second, strict=True):
+            if ca and weight:
+                arithmetic -= first_bits + max(ca.numerator.bit_length(), ca.denominator.bit_length())
+            if cb and other:
+                arithmetic -= other_bits + max(cb.numerator.bit_length(), cb.denominator.bit_length())
+            if arithmetic < 0:
+                return None
+            # Bound retained storage after reduction so cancellation of
+            # wide products can produce a small exact coefficient.
+            value = weight * ca + other * cb
+            remaining -= value.numerator.bit_length() + value.denominator.bit_length()
             if remaining < 0:
                 return None
-        return tuple(weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
+            cut.append(value)
+        return tuple(cut)
 
     def compact_cut(mass: Fraction) -> tuple[Fraction, ...] | None:
         if not low <= mass <= high:
