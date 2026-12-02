@@ -2097,3 +2097,25 @@ def test_chart_family_frontier_reference_uses_row_pivots():
     lower = [Fraction(0)] * 4
     upper = [Fraction(7, 10), Fraction(1, 2)] * 2
     assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is not None
+
+
+def test_chart_family_probe_uses_tightened_caps_without_eliminating_a_chart(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    rows = [
+        tuple(multiplier * cost for cost in row)
+        for row in ((3, 18, 14, 5), (5, 14, 18, 3))
+        for multiplier in (Fraction(25), Fraction(249, 10))
+    ]
+    lower = [Fraction(0)] * 4
+    upper = [Fraction(7, 10), Fraction(1, 2) - Fraction(1, 2**3000)] * 2
+    build_frontier = overlapping_chart_budgets._two_chart_family_frontier
+
+    def check_caps(rows, lower, upper):
+        assert tuple(upper) == (Fraction(7, 10), Fraction(3, 10)) * 2
+        return build_frontier(rows, lower, upper)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", check_caps)
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(12), 296
+    ) == (50, 100, 100, 50)

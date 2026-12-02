@@ -779,6 +779,7 @@ def _minimum_separated_chart_counts(
                 upper = [upper[i] for i in binding_indices]
                 use_dense_reductions = len(rows) * len(floors) <= 65_536
             untrimmed = None
+            frontier_upper = upper
             support: Iterable[tuple[tuple[int, Fraction], ...]] = sparse_rows()
             if use_dense_reductions:
                 dense_support = list(support)
@@ -794,6 +795,7 @@ def _minimum_separated_chart_counts(
                     lower = [lower[i] for i in active]
                     upper = [tightened[i] for i in active]
                     support = [dense_support[i] for i in active]
+                frontier_upper = upper if untrimmed is not None else tightened
             families = symmetric_chart_families(
                 support, floors, lower, upper, repeat_profiles=None if use_dense_reductions else sparse_rows
             )
@@ -857,7 +859,7 @@ def _minimum_separated_chart_counts(
                     except _UnrestrictedChartWorkExhausted:
                         pass
             if use_dense_reductions:
-                frontier = _two_chart_family_frontier(rows, lower, upper)
+                frontier = _two_chart_family_frontier(rows, lower, frontier_upper)
                 if frontier is not None:
                     certified, witness = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
                     if certified:
