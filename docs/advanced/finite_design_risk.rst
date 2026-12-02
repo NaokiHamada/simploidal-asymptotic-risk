@@ -3899,6 +3899,10 @@ the assumptions of any one solver.
    floors and row cap. That contribution is bounded by its value
    at the floors plus the remaining rows times the largest
    residual slope. Either endpoint can supply the lattice.
+   A coarse lattice can also come from rational approximations
+   to one endpoint's normalized slope differences. Then both
+   endpoint inequalities need residual bounds. The solver prunes only when the resulting exact
+   widened interval misses the proposed lattice.
 
    At a fixed trial total, faces with identical pairs of endpoint
    coefficients can share a subtotal. For any subtotal above their

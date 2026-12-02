@@ -426,9 +426,9 @@ def test_duplicate_unrestricted_chart_profiles_keep_the_two_endpoint_solver():
     assert minimum_shared_chart_box_counts(*args, 3 * n - 3, shared=0) is None
 
 
-@pytest.mark.parametrize("perturbed", [False, True])
+@pytest.mark.parametrize("perturbations", [0, 1, 2])
 def test_endpoint_tangent_lattice_rejects_a_large_cap_before_slice_search(
-    monkeypatch, perturbed
+    monkeypatch, perturbations
 ):
     from tools.risk_research import overlapping_chart_budgets
 
@@ -443,9 +443,10 @@ def test_endpoint_tangent_lattice_rejects_a_large_cap_before_slice_search(
     rows = tuple(
         tuple(1 + Fraction(sign * a, 6) for a in deviations) for sign in (-1, 1)
     )
-    if perturbed:
-        first, second = rows
-        rows = ((first[0] + Fraction(1, n**4), *first[1:]), second)
+    rows = tuple(
+        (row[0] + Fraction(int(i < perturbations), n**4), *row[1:])
+        for i, row in enumerate(rows)
+    )
     target = Fraction(3, n) - Fraction(11, 12 * n * n)
     args = (rows, (1, 1, 1), (0, 0), (1, 1), target)
     assert minimum_shared_chart_box_counts(*args, 3 * n - 2, shared=0) is None
