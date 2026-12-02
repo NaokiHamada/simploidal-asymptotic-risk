@@ -1241,3 +1241,29 @@ def test_two_chart_rounding_relaxation_uses_an_interior_gain_crossing():
     assert solve(scores, gains, (0, 1), 2) == (Fraction(0), Fraction(0))
     with pytest.raises(ArithmeticError, match="work limit"):
         solve(scores, gains, (0, 1), 1, work_limit=0)
+
+
+def test_two_chart_integer_witness_resolves_interior_and_endpoint_ties():
+    from tools.risk_research.robust_box_charts import two_chart_rounding_integral_witness
+
+    solve = two_chart_rounding_integral_witness
+    assert solve((5, 5), ((2, 0, 1, 2), (0, 2, 1, 2)), (0, 1), 2) == (2, 3)
+    assert solve((3, 3), ((2, 0, 1), (0, 2, 1)), (0, 1), 2, tie_work_limit=7) == (0, 1)
+    args = (2, 2), ((2, 0), (0, 2))
+    assert solve(*args, (0, 1), 1) is None
+    assert solve(*args, (Fraction(1, 2), 1), 1) == (0,)
+    assert solve(*args, (0, Fraction(1, 2)), 1) == (1,)
+    assert solve(*args, (Fraction(1, 2), Fraction(1, 2)), 1) == (0,)
+    assert solve(*args, (0, 1), 0) == ()
+    assert solve(*args, (0, 1), 2) == (0, 1)
+    with pytest.raises(ArithmeticError, match="ties exceed"):
+        solve(*args, (0, 1), 1, tie_work_limit=0)
+
+
+def test_two_chart_integer_witness_searches_for_a_shorter_omission():
+    from tools.risk_research.robust_box_charts import two_chart_rounding_integral_witness
+
+    first = [2**i for i in range(18)]
+    second = [2**18 - value for value in first]
+    witness = two_chart_rounding_integral_witness((524_285, 4_456_451), (first, second), (0, 1), 17)
+    assert witness == (0, *range(2, 18))

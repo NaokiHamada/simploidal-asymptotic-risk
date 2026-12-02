@@ -1339,3 +1339,89 @@ def two_chart_rounding_relaxation(
 
     weight = max(weights, key=lambda value: (bound(value), -value))
     return bound(weight), weight
+
+
+
+def _choose_tied_differences(
+    differences: Sequence[Fraction], needed: int, target: Fraction, work_limit: int
+) -> tuple[int, ...] | None:
+    reached: list[dict[Fraction, int]] = [{Fraction(0): 0}] + [{} for _ in range(needed - 1)]
+    mask_cost = 1 + len(differences) // 32
+    for i, difference in enumerate(differences):
+        selected_bit = 1 << i
+        for count in range(min(i + 1, needed), 0, -1):
+            for subtotal, mask in reached[count - 1].items():
+                work_limit -= mask_cost
+                if work_limit < 0:
+                    raise ArithmeticError("the exact two-chart rounding ties exceed their work limit")
+                total = subtotal + difference
+                selected = mask | selected_bit
+                if count < needed:
+                    reached[count].setdefault(total, selected)
+                elif total == target:
+                    return tuple(j for j in range(len(differences)) if (selected >> j) & 1)
+    return None
+
+
+def two_chart_rounding_integral_witness(
+    baseline_scores: tuple[Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int]],
+    first_probability_interval: tuple[Fraction | int, Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int = 65_536,
+    tie_work_limit: int = 65_536,
+) -> tuple[int, ...] | None:
+    """Return an integer allocation attaining the fractional two-chart bound.
+
+    A completed search without a witness returns None. Exhausting either
+    the relaxation allowance or the interior tie-search allowance
+    raises ArithmeticError.
+    """
+    if type(tie_work_limit) is not int or tie_work_limit < 0:
+        raise ValueError("the tie work allowance must be a nonnegative integer")
+    bound, weight = two_chart_rounding_relaxation(
+        baseline_scores, gains, first_probability_interval, allowance, work_limit=work_limit
+    )
+    size = len(gains[0])
+    if allowance in (0, size):
+        return tuple(range(allowance))
+    first, second = (tuple(map(_rational, row)) for row in gains)
+    b0, b1 = map(_rational, baseline_scores)
+    lower, upper = map(_rational, first_probability_interval)
+    values = [weight * g0 + (1 - weight) * g1 for g0, g1 in zip(first, second, strict=True)]
+    ranked = sorted(range(size), key=values.__getitem__, reverse=True)
+    last = values[ranked[allowance - 1]]
+    fixed = [i for i in ranked if values[i] > last]
+    ties = [i for i in ranked if values[i] == last]
+    needed = allowance - len(fixed)
+    differences = [first[i] - second[i] for i in ties]
+
+    if needed == len(ties) or lower == upper:
+        chosen = ranked[:allowance]
+    elif weight in (lower, upper):
+        order = sorted(range(len(ties)), key=differences.__getitem__, reverse=weight == lower)
+        chosen = fixed + [ties[i] for i in order[:needed]]
+    else:
+        omitted = 2 * needed > len(ties)
+        count = len(ties) - needed if omitted else needed
+        budget = tie_work_limit - len(ties) - count
+        if budget < 0:
+            raise ArithmeticError("the exact two-chart rounding ties exceed their work limit")
+        target = b0 - b1 - sum(first[i] - second[i] for i in fixed)
+        if omitted:
+            target = sum(differences) - target
+        selection = _choose_tied_differences(differences, count, target, budget)
+        if selection is None:
+            return None
+        if omitted:
+            skipped = set(selection)
+            chosen = fixed + [i for j, i in enumerate(ties) if j not in skipped]
+        else:
+            chosen = fixed + [ties[i] for i in selection]
+
+    r0 = b0 - sum(first[i] for i in chosen)
+    r1 = b1 - sum(second[i] for i in chosen)
+    if max(r1 + endpoint * (r0 - r1) for endpoint in (lower, upper)) == bound:
+        return tuple(sorted(chosen))
+    return None
