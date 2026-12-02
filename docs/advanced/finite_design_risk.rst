@@ -4494,9 +4494,12 @@ Charts with zero common scale give constant feasibility checks.
 A private block with zero common scale in all its charts has a
 constant integer requirement. Retaining that integer value in the
 relaxed objective preserves convexity and strengthens the lower bound.
-If only :math:`K_v` blocks vary with the common subtotal, rounding
-this stronger relaxation adds at most :math:`\max(0,K_v-1)` rows
-above the ceiling of the relaxed minimum.
+Let :math:`K_v` count the private blocks with at least one chart
+of positive common scale. A requirement in one of these blocks may
+be constant and fractional, for example if a private-only chart
+is binding throughout. Each such block adds strictly less than one
+row on rounding. Thus this stronger relaxation adds at most
+:math:`\max(0,K_v-1)` rows above the ceiling of the relaxed minimum.
 
 Between successive drops the exact objective increases by one for
 each extra common row, so no interior subtotal in such a stretch
