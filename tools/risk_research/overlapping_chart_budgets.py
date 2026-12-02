@@ -992,6 +992,7 @@ _CHART_FAMILY_PREFIX_BIT_BUDGET = 1 << 20
 _CHART_FAMILY_FRONTIER_BIT_BUDGET = 8 << 20
 _CHART_FAMILY_COMPACT_WORK_LIMIT = 16_384
 _CHART_FAMILY_COMPACT_ARITHMETIC_BITS = 8 << 20
+_CHART_FAMILY_EXACT_CUT_STORAGE_BITS = 8 << 20
 
 
 class _ChartFamilyArithmeticLimit(ArithmeticError):
@@ -1216,10 +1217,11 @@ def _chart_family_candidate_cuts(
         return
     low = search.knots[left].first_mass(search.available)
     high = search.knots[right].first_mass(search.available)
-    tried = set()
+    tried: dict[Fraction, bool] = {}
 
-    def expand(weight: Fraction, other: Fraction, unit: Fraction) -> tuple[_ChartFamilyCut | None, Fraction]:
-        remaining = 64 * _CHART_FAMILY_COMPACT_WORK_LIMIT
+    def expand(
+        weight: Fraction, other: Fraction, unit: Fraction, remaining: int
+    ) -> tuple[_ChartFamilyCut | None, Fraction]:
         if unit != 1:
             unit_bits = unit.numerator.bit_length() + unit.denominator.bit_length()
             remaining -= unit_bits
@@ -1255,12 +1257,13 @@ def _chart_family_candidate_cuts(
     def form_cut(weight: Fraction, other: Fraction) -> _ChartFamilyCut | None:
         if weight in tried:
             return None
-        tried.add(weight)
-        cut, unit = expand(weight, other, Fraction(1))
+        budget = 64 * _CHART_FAMILY_COMPACT_WORK_LIMIT
+        cut, unit = expand(weight, other, Fraction(1), budget)
         if cut is None and unit and unit != 1:
             # Store a common risk scale once when the reduced ratios
             # fit the budget. The caller scales the cut target as well.
-            cut, _ = expand(weight, other, unit)
+            cut, _ = expand(weight, other, unit, budget)
+        tried[weight] = cut is not None
         return cut
 
     def compact_cut(mass: Fraction) -> _ChartFamilyCut | None:
@@ -1282,6 +1285,7 @@ def _chart_family_candidate_cuts(
     # Each positive family has positive slopes, so distinct knots in
     # this interval give distinct weights. Pair opposite knots before
     # testing the accumulated width to retain exact cancellations.
+    wide_exact = None
     total = Fraction(0)
     count = right - left + 1
     for offset in range((count + 1) // 2):
@@ -1294,11 +1298,13 @@ def _chart_family_candidate_cuts(
             break
     else:
         average = total / count
-        if average not in tried:
+        if not tried.get(average, False):
             other = (score(search.knots[left]) - first_risk * average) / second_risk
             cut = form_cut(average, other)
             if cut is not None:
                 yield cut
+            else:
+                wide_exact = average, other
 
     if simple is not None:
         cut = compact_cut(simple)
@@ -1330,6 +1336,13 @@ def _chart_family_candidate_cuts(
         cut = compact_cut(mass)
         if cut is not None:
             yield cut
+
+    # A single exact mean can still be cheaper to solve than a pair of
+    # wide separating constraints. Its storage budget covers only this cut.
+    if wide_exact is not None:
+        mean, _ = expand(*wide_exact, Fraction(1), _CHART_FAMILY_EXACT_CUT_STORAGE_BITS)
+        if mean is not None:
+            yield mean
 
 
 def _try_chart_family_certificate(

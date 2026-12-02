@@ -4152,6 +4152,8 @@ the assumptions of any one solver.
    target by the first nonzero cut coefficient can yield an equivalent
    inequality with small coefficient ratios. The scale is stored once
    and the final allocation is still verified against the original box.
+   If the compact candidates fail, a separate storage budget allows
+   one exact mean cut before the solver tries multiple wide constraints.
    If a wide integer divides every nonzero coefficient denominator,
    the solver multiplies the coefficients and target by that integer
    before separating the box. This preserves every feasible allocation

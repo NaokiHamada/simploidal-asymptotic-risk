@@ -2468,6 +2468,7 @@ def test_chart_family_candidate_cut_bounds_hold_even_for_small_denominator_masse
         directions, curve_a, curve_b, Fraction(1), [knot(Fraction(1, 3), False), knot(Fraction(1, 3), True)]
     )
     monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_COMPACT_WORK_LIMIT", 64)
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_EXACT_CUT_STORAGE_BITS", 4096)
     assert tuple(overlapping_chart_budgets._chart_family_candidate_cuts(search, [1, 1], 10)) == ()
 
 
@@ -2723,11 +2724,12 @@ def test_chart_family_search_removes_a_wide_common_coefficient_unit(monkeypatch)
     assert len(widths) == 2 and max(widths) < 128
 
 
-def test_chart_family_normalizes_a_wide_cut_even_when_the_box_has_no_common_denominator(monkeypatch):
+@pytest.mark.parametrize(("bits", "last", "power"), [(132_000, 4, 12), (190_000, 5, 16)])
+def test_chart_family_keeps_one_exact_cut_when_the_box_has_no_common_denominator(monkeypatch, bits, last, power):
     from tools.risk_research import overlapping_chart_budgets
 
-    t = Fraction(1, 2**132_000)
-    direction = (Fraction(3), 15 + 25 * t, Fraction(10), 1 + 4 * t)
+    t = Fraction(1, 2**bits)
+    direction = (Fraction(3), 15 + 25 * t, Fraction(10), 1 + last * t)
     rows = [tuple(Fraction(100 - i, 100) * cost for cost in family)
             for family in (direction, direction[::-1]) for i in range(20)]
     rows.append((Fraction(0),) * 4)
@@ -2744,12 +2746,14 @@ def test_chart_family_normalizes_a_wide_cut_even_when_the_box_has_no_common_deno
         return solve(profiles, *args)
 
     monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
-    n = 10**12
-    assert minimum_chart_box_profile_counts(rows, [1] * 4, lower, upper, 14 * center * (1 + t) / n, 14 * n - 4) == (
-        2 * n, 5 * n, 5 * n, 2 * n
-    )
+    n = 10**power
+    target = center * (14 + (10 + last) * t) / n
+    assert minimum_chart_box_profile_counts(rows, [1] * 4, lower, upper, target, 14 * n - 4) == (2 * n, 5 * n, 5 * n, 2 * n)
     assert len(cuts) == 2
-    assert cuts[1] == (1, Fraction(25, 4), Fraction(25, 4), 1)
+    if last == 4:
+        assert cuts[1] == (1, Fraction(25, 4), Fraction(25, 4), 1)
+    else:
+        assert cuts[1] == tuple(center * cost for cost in (4 + 5 * t, 25 + 25 * t, 25 + 25 * t, 4 + 5 * t))
 
 
 def test_chart_family_frontier_can_pool_zero_floors_with_either_positive_family():
