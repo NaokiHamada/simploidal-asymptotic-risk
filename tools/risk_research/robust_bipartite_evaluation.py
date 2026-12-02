@@ -217,17 +217,58 @@ def minimum_half_integral_row_cover(
     for component in _edge_components(positive):
         active = sorted({vertex for edge in component for vertex in edge})
         width = len(active)
-        work += width * (width + 1)**2
+        tree = len(component) == width - 1
+        work += 8 * width if tree else width * (width + 1)**2
         if work > work_limit:
             raise ArithmeticError("the exact doubled assignment exceeds its work limit")
-        largest = max(demands[edge] for edge in component)
-        labels, edges = _doubled_assignment_certificate(active, demands, largest)
-        for vertex, value in zip(active, labels, strict=True):
-            increments_twice[vertex] = value
+        if tree:
+            integer, edges = _tree_row_cover_certificate(component, demands, active[0])
+            for vertex, value in integer.items():
+                increments_twice[vertex] = 2 * value
+        else:
+            largest = max(demands[edge] for edge in component)
+            labels, edges = _doubled_assignment_certificate(active, demands, largest)
+            for vertex, value in zip(active, labels, strict=True):
+                increments_twice[vertex] = value
         matching.extend(edges)
     result, certificate = tuple(increments_twice), tuple(matching)
     assert verify_half_integral_cover_budget(result, demands, certificate)
     return result, certificate
+
+
+def _tree_row_cover_certificate(
+    component: Sequence[tuple[int, int]], demands: Mapping[tuple[int, int], int], root: int
+) -> tuple[dict[int, int], tuple[tuple[int, int], ...]]:
+    neighbors = _adjacency(component)
+    parent = {root: -1}
+    order = [root]
+    for vertex in order:
+        for child in neighbors[vertex]:
+            if child != parent[vertex]:
+                parent[child] = vertex
+                order.append(child)
+    counts: dict[int, int] = {}
+    choices: dict[int, int] = {}
+    for vertex in reversed(order):
+        best = 0
+        for child in neighbors[vertex]:
+            if child == parent[vertex]:
+                continue
+            edge = (min(vertex, child), max(vertex, child))
+            increase = demands[edge] - counts[child]
+            if increase > best:
+                best = increase
+                choices[vertex] = child
+        counts[vertex] = best
+
+    matching: list[tuple[int, int]] = []
+    blocked: set[int] = set()
+    for vertex in order:
+        if vertex not in blocked and vertex in choices:
+            child = choices[vertex]
+            blocked.add(child)
+            matching.extend(((vertex, child), (child, vertex)))
+    return counts, tuple(matching)
 
 
 def _doubled_assignment_certificate(
