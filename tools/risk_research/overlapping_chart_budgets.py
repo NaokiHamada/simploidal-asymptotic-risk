@@ -425,28 +425,31 @@ def _minimum_separated_profile_counts(
     target: Fraction,
     allowance: int,
 ) -> tuple[int, ...] | None:
-    if len(profiles) == 1:
-        return _minimum_one_chart_profile(profiles[0], floors, target, allowance)
-    if len(profiles) == 2:
-        return _minimum_endpoint_counts(profiles, floors, target, allowance)
-    support = [i for i in range(len(floors)) if any(row[i] for row in profiles)]
+    targets = (target,) * len(profiles)
+    raised, binding = _fold_unary_profiles(profiles, floors, targets)
+    allowance -= sum(raised) - sum(floors)
+    if allowance < 0:
+        return None
+    active = [row for row, _ in binding]
+    if not active:
+        return tuple(raised)
+    if len(active) == 1:
+        return _minimum_one_chart_profile(active[0], raised, target, allowance)
+    if len(active) == 2:
+        return _minimum_endpoint_counts(active, raised, target, allowance)
+    occurrences = Counter(i for row in active for i, cost in enumerate(row) if cost)
+    support = sorted(occurrences)
     if len(support) == 2:
         return _minimum_restricted_two_face_counts(
-            profiles, floors, target, allowance, support
+            active, raised, target, allowance, support
         )
-    targets = (target,) * len(profiles)
-    _, binding = _fold_unary_profiles(profiles, floors, targets)
-    occurrences = Counter(i for row, _ in binding for i, cost in enumerate(row) if cost)
     shared = [i for i, count in occurrences.items() if count > 1]
+    targets = (target,) * len(active)
     if len(shared) <= 1:
         return minimum_capped_shared_face_robust_counts(
-            profiles,
-            floors,
-            targets,
-            shared[0] if shared else 0,
-            sum(floors) + allowance,
+            active, raised, targets, shared[0] if shared else 0, sum(raised) + allowance
         )
-    return minimum_bounded_robust_counts(profiles, floors, targets, allowance)
+    return minimum_bounded_robust_counts(active, raised, targets, allowance)
 
 
 def _minimum_separated_chart_counts(

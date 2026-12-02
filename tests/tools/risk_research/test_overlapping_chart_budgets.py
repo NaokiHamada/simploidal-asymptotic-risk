@@ -614,12 +614,13 @@ def test_separated_two_face_inverse_enforces_three_independent_constraints(monke
     monkeypatch.setattr(
         overlapping_chart_budgets, "_minimum_restricted_two_face_counts", record
     )
-    n = 10**15
-    rows = ((6, 0), (0, 5), (3, 3))
-    args = rows, (1, 2), (0,) * 3, (1,) * 3, Fraction(1, n)
-    assert minimum_chart_box_profile_counts(*args, 12 * n - 3) == (6 * n, 6 * n)
+    rows = ((20, 2), (7, 14), (19, 4))
+    floors = (3, 6)
+    args = rows, floors, (0,) * 3, (1,) * 3, Fraction(1, 100)
+    counts = minimum_chart_box_profile_counts(*args, 4364 - sum(floors))
+    assert counts == (2380, 1984)
     assert 3 in profile_counts
-    assert minimum_chart_box_profile_counts(*args, 12 * n - 4) is None
+    assert minimum_chart_box_profile_counts(*args, 4363 - sum(floors)) is None
 
 
 def test_zero_target_allows_only_zero_risk_on_charts_with_possible_mass():
@@ -682,3 +683,29 @@ def test_symmetric_shared_chart_counts_certify_a_large_cap():
     extra = 2 * size * n - size - 1
     assert minimum_chart_box_profile_counts(*args, extra) == (size * n, *([n] * size))
     assert minimum_chart_box_profile_counts(*args, extra - 1) is None
+
+
+def test_unary_cut_leaves_a_large_two_endpoint_problem(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    generic = overlapping_chart_budgets.minimum_bounded_robust_counts
+
+    def only_fixed_profiles(profiles, *args):
+        assert len(profiles) == 1, (
+            "After applying the unary floor, only two endpoint constraints bind."
+        )
+        return generic(profiles, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", only_fixed_profiles
+    )
+    n = 10**10
+    rows = ((0, 0, 0, 10), (3, 1, 2, 0), (1, 3, 2, 0))
+    args = rows, (1,) * 4, (0,) * 3, (1,) * 3, Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 28 * n - 4) == (
+        6 * n,
+        6 * n,
+        6 * n,
+        10 * n,
+    )
+    assert minimum_chart_box_profile_counts(*args, 28 * n - 5) is None
