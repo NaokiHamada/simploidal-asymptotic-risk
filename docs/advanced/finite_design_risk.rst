@@ -7219,6 +7219,33 @@ Its work limit covers the dominance comparisons because the
 number of retained vectors can grow with the cell width.
 
 
+.. prf:corollary:: Linear dominance scan for two active vertices
+   :label: cor-finite-design-two-vertex-rounding-skyline
+
+   When the rounding search has two active probability vertices,
+   each prefix and cardinality update filters its merged gain
+   vectors with at most one dominance comparison per candidate
+   after the first. The retained vectors and their row witnesses
+   agree with a scan that compares every previously retained
+   vector until it finds a dominating vector.
+
+.. prf:proof::
+
+   The unchanged and row-increased lists each have descending
+   lexicographic order because adding a common vector preserves
+   that order. Merge them in that order. Every previously
+   retained first gain is at least the next candidate's first
+   gain. Therefore a retained pair dominates the candidate
+   exactly when its second gain is at least the candidate's.
+   The second gains of retained pairs strictly increase, so
+   the last retained pair has their maximum. Comparing with it
+   gives the same retention decision, including equal vectors.
+   The same traversal keeps the same first row witness at each
+   equality, and induction preserves this agreement at every
+   prefix and count. The order argument also holds for signed
+   omission gains and for risk-only states.
+
+
 .. prf:corollary:: Removing probability vertices at a fixed row allowance
    :label: cor-finite-design-fixed-count-vertex-dominance
 
