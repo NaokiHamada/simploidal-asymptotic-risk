@@ -5498,6 +5498,47 @@ uses the block risks at the two integral endpoints of each
 interpolation interval.
 
 
+.. prf:corollary:: Exact hitting sets for charts with larger support
+   :label: cor-finite-design-chart-cell-eligible-increases
+
+   Within the same interpolation cell, a chart may use more
+   than two proportional blocks. If it fails at all lower
+   endpoints, let :math:`\delta_j>0` be its excess risk
+   there and let :math:`d_{ji}\geq0` be the chart's risk
+   decrease from raising only block :math:`i` to its upper
+   endpoint. For the eligible set
+   :math:`E_j=\{i:d_{ji}\geq\delta_j\}`, the constraint
+   reduces exactly to requiring an increase in at least one
+   block of :math:`E_j` if and only if
+
+   .. math::
+
+      \sum_{i\notin E_j}d_{ji}<\delta_j.
+
+.. prf:proof::
+
+   For any set of increases, the chart's total risk decrease
+   is the sum of its respective decreases because the fitting
+   blocks are disjoint. Any increase in :math:`E_j` alone
+   meets the target. Among choices disjoint from :math:`E_j`,
+   the largest decrease uses every ineligible block. The
+   displayed strict inequality says this largest decrease still
+   fails. If the inequality fails, increasing all the ineligible
+   blocks meets the target while avoiding :math:`E_j`, proving
+   necessity.
+
+When every binding chart satisfies this condition, minimum
+rounding is the minimum hitting set of the eligible sets.
+If the eligible sets are intervals in a common block order,
+the earliest-ending interval rule in
+:prf:ref:`prop-finite-design-robust-interval-cover` applies.
+For a laminar family, its inclusion-minimal eligible sets are
+disjoint, and each other set contains a minimal one. Choosing
+one block per minimal set attains the least number of
+increases. With positive row prices, choose the cheapest
+block in each minimal set.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
