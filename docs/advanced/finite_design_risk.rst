@@ -7205,9 +7205,14 @@ number of retained vectors can grow with the cell width.
    The stable merge and identical retention decisions therefore
    preserve the first row witness at equality. The argument uses
    only order and applies also to signed omission gains and to
-   risk-only states. The implementation also uses the direct scan
-   for small merges and when the index's conservative work estimate
-   exceeds the available budget.
+   risk-only states. The implementation starts each merge with the
+   direct scan. On finding two incomparable survivors with a
+   substantial suffix remaining, it seeds the index with those
+   survivors and continues with the unprocessed candidates. Until
+   the second survivor appears, each candidate needs at most one
+   dominance check. A short suffix can finish with the direct scan.
+   The dominance scan and its charges depend only on the merged
+   candidates.
 
 
 .. prf:corollary:: Removing probability vertices at a fixed row allowance

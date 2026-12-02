@@ -1642,6 +1642,22 @@ def test_three_vertex_rounding_scans_a_wide_frontier_within_budget():
     assert three_chart_rounding_risk_curve(scores, gains, lo, hi, count, work_limit=limit) == expected
 
 
+def test_three_vertex_rounding_has_the_same_curve_at_adjacent_work_limits():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_risk_curve
+
+    dominant = (1000,) * 30
+    gains = (
+        tuple(range(1, 64)) + dominant,
+        tuple(range(63, 0, -1)) + dominant,
+        (1,) * 63 + dominant,
+    )
+    scores = sum(gains[0]), sum(gains[1]), sum(gains[2])
+    for limit in (270_723, 270_724):
+        assert three_chart_rounding_risk_curve(scores, gains, (0, 0, 0), (1, 1, 1), 2, work_limit=limit) == (
+            32_016, 31_016, 30_016
+        )
+
+
 def test_three_vertex_index_matches_direct_stable_dominance_on_signed_ties():
     from tools.risk_research.robust_box_charts import _three_vertex_rounding_front
 
