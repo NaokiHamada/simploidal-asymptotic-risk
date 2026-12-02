@@ -4632,6 +4632,191 @@ rows are added. Such charts can be omitted when recovering a
 heterogeneous common layout. If the remaining supports are disjoint,
 their exact local budget inverses give the full optimum.
 
+
+Certifying capped block budgets
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. prf:proposition:: Rational lower certificates from the capped relaxation
+   :label: prop-finite-design-chart-lp-weak-dual-certificate
+
+   Fix the common subtotal and row cap as in
+   :prf:ref:`cor-finite-design-heterogeneous-block-box-lp`.
+   Write the private relaxation as minimizing :math:`c^\top x`
+   subject to :math:`Ax\leq b` and
+   :math:`\ell_i\leq x_i\leq u_i`, with finite bounds
+   that retain an optimum whenever the relaxation is feasible.
+   For any nonnegative rational multiplier
+   :math:`\lambda`, define :math:`v=c+A^\top\lambda`.
+   A certified lower bound is
+
+   .. math::
+
+      L(\lambda)=-b^\top\lambda+
+          \sum_i\min\{\ell_i v_i,\ u_i v_i\}.
+
+   With the cost vector set to zero, any positive
+   :math:`L(\lambda)` certifies infeasibility. With the private
+   row cost vector, the ceiling of the bound plus the common
+   subtotal bounds the integer row budget at that subtotal.
+
+.. prf:proof::
+
+   At a feasible point :math:`x`, the multiplier term
+   :math:`\lambda^\top(Ax-b)` is nonpositive. Thus
+   :math:`c^\top x\geq v^\top x-b^\top\lambda`.
+   The minimum of this affine expression over the variable bounds
+   is :math:`L(\lambda)`. For rational coefficients, probability
+   bounds, and target, all comparisons can be exact even if the
+   multiplier was obtained numerically.
+
+   The row cap gives finite upper bounds for each private subtotal.
+   Choose every local score variable as its interpolated risk.
+   This choice lies between zero and its risk at the private
+   floor. Let :math:`R` be the maximum chart score at all
+   private floors with the chosen common subtotal. All feasible
+   plans can use a threshold at a chart score and
+   :math:`y_j=(r_j-\theta)_+`. They can therefore use
+   :math:`\theta,y_j\in[0,R]`. These choices retain every feasible
+   vector of private subtotals and bound all coordinates
+   needed in the certificate.
+
+
+.. prf:corollary:: A single multiplier bounds every common subtotal
+   :label: cor-finite-design-chart-lp-common-envelope
+
+   Use one finite integer row cap :math:`B` after deducting unused
+   fitting floors. Assume the cap can fund the block floors.
+   In the linear program of
+   :prf:ref:`cor-finite-design-heterogeneous-block-box-lp`, give each
+   private subtotal the upper bound
+   :math:`B-f_0-\sum_{h\ne i}f_h`, which is independent of the
+   common subtotal. Use the secants over this entire fixed
+   private range for every common subtotal. Use a direct score
+   constraint only when the fixed range is a singleton.
+   Bound the local scores by their floor values
+   and the threshold and slacks by the maximum chart score at
+   all floors. Keep the constraint :math:`\sum_i n_i\leq B-s`.
+
+   For any fixed nonnegative multiplier :math:`\lambda` in
+   :prf:ref:`prop-finite-design-chart-lp-weak-dual-certificate`,
+   the certificate for the total in the named blocks has the form
+
+   .. math::
+
+      s+L_s(\lambda)=\alpha_\lambda+
+          \beta_\lambda U(s)+(1+\gamma_\lambda)s,
+      \qquad \beta_\lambda,\gamma_\lambda\geq0.
+
+   This function is convex in the common subtotal. The pointwise
+   maximum of any finite set of these certificates is also convex,
+   so its minimum over admissible integer common subtotals gives
+   a lower certificate for budgets within :math:`B` in the named
+   blocks. For an uncapped integer budget, take the smaller of
+   the ceiling of this lower certificate and :math:`B+1`.
+   Add back the unused fitting floors to obtain the full-design bound.
+
+.. prf:proof::
+
+   With fixed variable bounds, the constraint matrix is independent
+   of :math:`s`. The right sides involving a chart's common score
+   contain :math:`-a_jU(s)` or
+   :math:`-\sum_j L_j a_jU(s)`. The row cap has right side
+   :math:`B-s`. All other right sides are constant. In
+   :math:`-b(s)^\top\lambda`, this gives nonnegative coefficients
+   of :math:`U(s)` and :math:`s`. The box part of the certificate
+   is constant since the bounds and the constraint matrix are fixed.
+   Adding the common subtotal gives the stated form. Taking a
+   maximum preserves convexity and preserves validity at every
+   subtotal feasible within the cap. If the uncapped integer
+   optimum exceeds :math:`B`, it is at least :math:`B+1`.
+
+
+With a zero cost vector, the same argument gives the feasibility
+certificate :math:`L_s(\lambda)=\alpha_\lambda+\beta_\lambda U(s)
++\gamma_\lambda s`. Any feasible common subtotal lies in its zero
+sublevel set. This set is an interval by convexity, so intersecting
+the intervals from several multipliers can remove entire ranges of
+common subtotals. To propose a multiplier numerically, allow one
+nonnegative slack on the right side of every linear constraint and
+minimize the slack under the same variable bounds. The rational
+certificate then decides whether a proposed exclusion is valid.
+
+
+For rational chart coefficients, probability bounds, and target,
+fix a finite integer row cap. The same certificates can verify
+integer feasibility by subdivision. Restrict a private subtotal to
+either :math:`n_i\leq m` or :math:`n_i\geq m+1` for an integer
+:math:`m` satisfying :math:`\ell_i\leq m<u_i`, where :math:`\ell_i`
+and :math:`u_i` are the current bounds. The branches cover all
+integer subtotals. If the coordinatewise upper limits fail the
+target, the branch is infeasible by monotonicity, even when their
+sum exceeds the row cap. A positive zero-objective certificate can
+also discard a branch. Check a singleton using the exact block risks
+and the greedy worst chart weights. A proposed feasible
+integer design is checked against the same target and row cap.
+
+Every split shrinks the integer ranges. The finite procedure
+therefore decides feasibility for each allowed common subtotal
+even if some numerical multipliers fail to certify a branch.
+Numerical LP solutions can suggest a split or a candidate design.
+Each rejection or acceptance is verified with rational arithmetic.
+
+
+.. prf:proposition:: A row cap strengthens the upper-corner risk test
+   :label: prop-finite-design-chart-box-deficit-certificate
+
+   Fix the common subtotal and a private integer box
+   :math:`\ell_i\leq n_i\leq u_i` with integer private row cap
+   :math:`C\geq\sum_i\ell_i`. Write the chart scores as
+   :math:`r_j(n)=d_j+\sum_i b_{ji}g_i(n_i)`, where :math:`d_j`
+   includes its fixed common contribution, :math:`b_{ji}\geq0`,
+   and each local risk :math:`g_i` is nonincreasing and discretely
+   convex. Let :math:`p` be a worst feasible weight vector at
+   the upper corner :math:`u` and set
+
+   .. math::
+
+      D=\max\{0,\textstyle\sum_i u_i-C\},\qquad
+      \eta_i=\bigl(\textstyle\sum_j p_j b_{ji}\bigr)
+           \bigl(g_i(u_i-1)-g_i(u_i)\bigr)
+           \quad\text{for }u_i>\ell_i.
+
+   Every feasible count vector has worst risk at least
+
+   .. math::
+
+      \sum_j p_j r_j(u)+
+      \min_{\substack{0\leq z_i\leq u_i-\ell_i\\
+                       \sum_i z_i=D}}\sum_i \eta_i z_i,
+
+   where the minimum assigns deficits only to the coordinates
+   with :math:`u_i>\ell_i`. Assign the deficit in increasing order
+   of :math:`\eta_i`, using the available capacity at each
+   coordinate. The bound retains the upper-corner test when
+   :math:`D=0` and can exclude additional branches when :math:`D>0`.
+
+.. prf:proof::
+
+   Evaluate the risk at the same admissible weight vector :math:`p`
+   throughout the box. Discrete convexity implies every earlier
+   backward step in :math:`g_i` costs at least as much as the step
+   from :math:`u_i` to :math:`u_i-1`. Thus the increase of the
+   weighted risk is at least :math:`\sum_i\eta_i(u_i-n_i)`.
+   The row cap requires total deficit at least :math:`D`, and
+   every penalty is nonnegative. The minimum of this linear cost
+   over all deficit vectors can therefore use exactly :math:`D`.
+   Transferring deficit from a more expensive coordinate to a
+   cheaper coordinate with spare capacity cannot increase the cost,
+   which gives the stated order. Both capacities and :math:`D`
+   are integer, so this argument also gives an integer minimizer.
+
+   For example, take unit floors, upper corner :math:`(2,2)`,
+   private row cap three, and unrestricted chart weights on the
+   scores :math:`1/n_1+1/n_2` and :math:`2/n_1+1/n_2`.
+   The upper-corner risk is :math:`3/2`. The cheapest missing row
+   adds :math:`1/2`, so the strengthened bound rules out target
+   :math:`7/4`.
+
 Interior interpolation and replication
 --------------------------------------
 
