@@ -1178,8 +1178,8 @@ def test_box_cell_rounding_certifies_minimal_increases_under_a_probability_box()
 def test_box_cell_rounding_checks_full_risk_without_materializing_all_choices(monkeypatch):
     from tools.risk_research import robust_box_charts
 
-    class EmptyRoundingSet(frozenset):
-        def __new__(cls, *values):
+    class EmptyRoundingSet(frozenset[int]):
+        def __new__(cls, *values: object) -> "EmptyRoundingSet":
             assert not values
             return super().__new__(cls)
 
