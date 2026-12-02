@@ -4343,9 +4343,43 @@ the assumptions of any one solver.
    permutations within each type leaves its score unchanged.
    Consequently the increased design meets the full robust target.
 
-The averaged-budget bound also holds when both types share an
-additional fitted block. Keep its subtotal fixed when equalizing
-private family subtotals within each type.
+.. prf:proposition:: A sharp averaged-budget bound for multiple family types
+   :label: prop-finite-design-multiple-chart-orbits-average-budget
+
+   Suppose there are :math:`g` exchangeable types with
+   :math:`k_t\geq1` families in type :math:`t`. Allow common fitted
+   faces in addition to all the disjoint private supports. Once the
+   common counts are fixed, each type has identical private risk
+   directions and fitting floors up to permutation. The common
+   coefficients, private scales, and probability intervals are
+   paired identically for the permuted chart types.
+   For a positive target, let :math:`M` be the minimum row total
+   in the box restricted to weights invariant under the within-type
+   permutations. The full robust minimum :math:`N_*` satisfies
+   :math:`M\leq N_*\leq M+\sum_{t=1}^g(k_t-1)`.
+
+   The averaged box is a subset of the original box. At an averaged
+   optimum, retain the common counts and balance each type's private
+   subtotals. This reduces or preserves the averaged risk because
+   the within-type weights are equal and the local minimum risks
+   are convex in the subtotal. Equalize the private subtotals
+   within type :math:`t` by adding at most :math:`k_t-1` rows.
+   At the resulting design the scores are constant under the
+   within-type permutations. Averaging any maximizing admissible
+   weight vector preserves its score, so the resulting design
+   satisfies the full robust target.
+
+   The difference can attain the upper bound. Use no common faces
+   and permit unrestricted weights. Give type :math:`t` a single
+   private face per family with floor :math:`n_t-1` and coefficient
+   :math:`k_t n_t(n_t-1)/(k_t n_t-1)`, with :math:`n_t\geq2`.
+   At target one, each type needs one additional row in the averaged
+   box. That box can concentrate its full mass on any one type,
+   whose averaged reciprocal count becomes feasible as soon as one
+   family has count :math:`n_t`. In the full box, any family can
+   receive all the mass, so each of the :math:`k_t` families needs
+   count :math:`n_t`.
+
 
 .. prf:example:: A common block can produce nonconvex optimal integer splits
    :label: ex-finite-design-two-orbits-nonconvex-shared-split
