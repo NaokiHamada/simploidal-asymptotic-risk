@@ -1477,3 +1477,27 @@ def test_mixed_scale_chart_budgets_match_exhaustive_counts_with_paired_intervals
         assert minimum_chart_box_profile_counts(rows, floors, lower, upper, best, budget - 1) is None
         assert result is not None and sum(result) == sum(floors) + budget
         assert risk(result) == best
+
+
+
+@pytest.mark.parametrize(("size", "scales", "target"), [(3, ((0, 5), (4, 1)), 5), (2, ((1, 3), (3, 1)), 4)])
+def test_mixed_scale_solver_accepts_optional_common_coefficients_and_two_families(monkeypatch, size, scales, target):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Repeated mixed-scale families admit a direct exact inverse.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    rows = []
+    for i in range(1, size + 1):
+        for common, private in scales:
+            row = [common] + [0] * size
+            row[i] = private
+            rows.append(row)
+    n = 100
+    floors = [1] * (size + 1)
+    cap = (size + 1) * (n - 1)
+    upper = [Fraction(2, 3)] * (2 * size)
+    args = rows, floors, [0] * (2 * size), upper, Fraction(target, n)
+    assert minimum_chart_box_profile_counts(*args, 10**100) == (n,) * (size + 1)
+    assert minimum_chart_box_profile_counts(*args, cap - 1) is None

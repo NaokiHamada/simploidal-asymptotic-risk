@@ -46,9 +46,44 @@ def _chart_family_rows(
             covered.update(faces)
             groups[faces] = []
         groups[faces].append((costs, lo, hi))
-    if len(groups) < 3:
+    if len(groups) < 2:
         return (), {}
     assert common is not None
+    return tuple(sorted(common)), groups
+
+
+def _chart_rows_with_optional_common(
+    profiles: Sequence[_Profile],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+) -> tuple[tuple[int, ...], dict[tuple[int, ...], list[_ChartFamilyRow]]]:
+    max_width = max(map(len, profiles), default=0)
+    full_supports = dict.fromkeys(tuple(i for i, _ in row) for row in profiles if len(row) == max_width)
+    if len(full_supports) < 2:
+        return (), {}
+    common = set.intersection(*(set(support) for support in full_supports))
+    if not common:
+        return (), {}
+
+    private_to_full: dict[tuple[int, ...], tuple[int, ...]] = {}
+    used: set[int] = set()
+    for support in full_supports:
+        private = tuple(i for i in support if i not in common)
+        if not private or not used.isdisjoint(private):
+            return (), {}
+        private_to_full[private] = support
+        used.update(private)
+
+    groups: dict[tuple[int, ...], list[_ChartFamilyRow]] = {support: [] for support in full_supports}
+    zero = Fraction(0)
+    for row, lo, hi in zip(profiles, lower, upper, strict=True):
+        faces = tuple(i for i, _ in row)
+        private = tuple(i for i in faces if i not in common)
+        chosen = private_to_full.get(private)
+        if chosen is None or faces not in (private, chosen):
+            return (), {}
+        costs = dict(row)
+        groups[chosen].append((tuple(costs.get(i, zero) for i in chosen), lo, hi))
     return tuple(sorted(common)), groups
 
 
@@ -57,22 +92,26 @@ def _chart_family_shape(
     common_slots: Sequence[int],
     private_slots: Sequence[int],
 ) -> tuple[tuple[Fraction, ...], tuple[Fraction, ...], tuple[_WeightInterval, ...]] | None:
-    reference = None
+    shared_direction: tuple[Fraction, ...] = ()
+    private_direction: tuple[Fraction, ...] | None = None
     weights = []
     for costs, lo, hi in group:
         common = tuple(costs[i] for i in common_slots)
         private = tuple(costs[i] for i in private_slots)
         common_scale = sum(common, Fraction(0))
         private_scale = sum(private, Fraction(0))
-        common_costs = tuple(cost / common_scale for cost in common)
+        if common_scale:
+            common_costs = tuple(cost / common_scale for cost in common)
+            if shared_direction and common_costs != shared_direction:
+                return None
+            shared_direction = common_costs
         private_costs = tuple(cost / private_scale for cost in private)
-        if reference is None:
-            reference = common_costs, private_costs
-        elif reference != (common_costs, private_costs):
+        if private_direction is not None and private_costs != private_direction:
             return None
+        private_direction = private_costs
         weights.append((common_scale, private_scale, lo, hi))
-    assert reference is not None
-    return *reference, tuple(sorted(weights))
+    assert private_direction is not None
+    return shared_direction, private_direction, tuple(sorted(weights))
 
 
 def symmetric_chart_families(
@@ -82,6 +121,8 @@ def symmetric_chart_families(
     upper: Sequence[Fraction],
 ) -> SymmetricChartFamilies | None:
     shared_faces, rows = _chart_family_rows(profiles, lower, upper)
+    if not rows and isinstance(profiles, Sequence):
+        shared_faces, rows = _chart_rows_with_optional_common(profiles, lower, upper)
     if not rows:
         return None
 
@@ -107,6 +148,8 @@ def symmetric_chart_families(
             return None
         groups.append(tuple(face for _, _, face in ordered))
     assert reference is not None and weights is not None and shared_costs is not None
+    if len(groups) == 2 and len({common / private for common, private, _, _ in weights}) == 1:
+        return None
     costs, minima = zip(*reference, strict=True)
     return SymmetricChartFamilies(tuple(groups), costs, minima, weights, shared_faces, shared_costs)
 
