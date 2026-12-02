@@ -3923,7 +3923,13 @@ the assumptions of any one solver.
    fitting floors, transferring a row from a larger free count to
    a smaller count reduces the sum of reciprocals whenever the
    counts differ by at least two. Hence balancing above the floors
-   minimizes both endpoint risks within that group. Its remaining
+   minimizes both endpoint risks within that group.
+   More generally, suppose the two coefficients of face :math:`i`
+   are :math:`d_i(a,b)` with :math:`d_i>0` and the same pair
+   :math:`(a,b)` throughout a group. At a fixed subtotal, minimizing
+   the weighted sum :math:`\sum_i d_i/n_i` minimizes both risks.
+   Its exact optimizer allocates the largest weighted marginal gains,
+   so the subtotal risk remains discretely convex. Its remaining
    one-row gains decrease because the local optimizer always takes
    the largest available marginal decrease.
    When there are two groups, the remaining risk is a convex
