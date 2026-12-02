@@ -6117,9 +6117,10 @@ twice a half-integral optimum of the real cover.
 
 For an unknown root in a connected graph, first remove
 vertices of degree at most one, since they lie on no
-cycle. In the remaining connected core with :math:`n`
+cycle. If the core is empty, any original vertex is
+valid. In the nonempty connected core with :math:`n`
 vertices and :math:`m` edges, write :math:`k=m-n+1`.
-The cases :math:`k=0,1` are a forest or a single cycle.
+The case :math:`k=1` is a single cycle.
 For :math:`k\geq2`, removing a vertex of degree :math:`d`
 can leave a forest only if :math:`m-d\leq n-2`, or
 :math:`d\geq k+1`. The minimum core degree is two and
