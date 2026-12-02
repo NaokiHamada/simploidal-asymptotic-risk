@@ -4684,11 +4684,15 @@ Certifying capped block budgets
    :label: cor-finite-design-chart-lp-common-envelope
 
    Use one finite row cap :math:`B` after deducting unused fitting
-   floors. In the linear program of
+   floors. Assume the cap can fund the block floors.
+   In the linear program of
    :prf:ref:`cor-finite-design-heterogeneous-block-box-lp`, give each
    private subtotal the upper bound
    :math:`B-f_0-\sum_{h\ne i}f_h`, which is independent of the
-   common subtotal. Bound the local scores by their floor values
+   common subtotal. Use the secants over this entire fixed
+   private range for every common subtotal. Use a direct score
+   constraint only when the fixed range is a singleton.
+   Bound the local scores by their floor values
    and the threshold and slacks by the maximum chart score at
    all floors. Keep the constraint :math:`\sum_i n_i\leq B-s`.
 
@@ -4704,8 +4708,11 @@ Certifying capped block budgets
 
    This function is convex in the common subtotal. The pointwise
    maximum of any finite set of these certificates is also convex,
-   so its minimum over admissible integer common subtotals is a
-   global lower certificate for the row budget in the named blocks.
+   so its minimum over admissible integer common subtotals gives
+   a lower certificate for budgets within :math:`B` in the named
+   blocks. For an uncapped integer budget, take the smaller of
+   the ceiling of this lower certificate and :math:`B+1`.
+   Add back the unused fitting floors to obtain the full-design bound.
 
 .. prf:proof::
 
@@ -4719,7 +4726,8 @@ Certifying capped block budgets
    is constant since the bounds and the constraint matrix are fixed.
    Adding the common subtotal gives the stated form. Taking a
    maximum preserves convexity and preserves validity at every
-   feasible subtotal.
+   subtotal feasible within the cap. If the uncapped integer
+   optimum exceeds :math:`B`, it is at least :math:`B+1`.
 
 
 With a zero cost vector, the same argument gives the feasibility
@@ -4731,6 +4739,22 @@ common subtotals. To propose a multiplier numerically, allow one
 nonnegative slack on the right side of every linear constraint and
 minimize the slack under the same variable bounds. The rational
 certificate then decides whether a proposed exclusion is valid.
+
+
+At a fixed finite row cap, the same certificates can also verify
+integer feasibility by subdivision. Restrict a private subtotal to
+either :math:`n_i\leq m` or :math:`n_i\geq m+1` for an integer
+:math:`m` between the current bounds. The branches cover all
+integer subtotals. A positive zero-objective certificate discards
+a branch. A singleton box can instead be checked using the exact
+block risks and the greedy worst chart weights. A proposed feasible
+integer design is checked against the same target and row cap.
+
+Every split shrinks the integer ranges. The finite procedure
+therefore decides feasibility for each allowed common subtotal
+even if some numerical multipliers fail to certify a branch.
+Numerical LP solutions can suggest a split or a candidate design.
+Each rejection or acceptance is verified with rational arithmetic.
 
 
 Interior interpolation and replication
