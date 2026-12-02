@@ -620,25 +620,27 @@ def _two_chart_family_frontier(
     families: dict[tuple[Fraction, ...], list[tuple[Fraction, Fraction, Fraction]]] = {}
     zero = []
     denominator = 1
+    reference = next((cost for row in rows for cost in row if cost), Fraction(1))
     for row, lo, hi in zip(rows, lower, upper, strict=True):
         scale = next((c for c in row if c), Fraction(0))
-        divisors = (scale.denominator, lo.denominator, hi.denominator)
+        relative = scale / reference
+        divisors = (relative.denominator, lo.denominator, hi.denominator)
         if any(d.bit_length() > _CHART_FAMILY_ARITHMETIC_BITS for d in divisors):
             return None
         denominator = lcm(denominator, *divisors)
-        # Prefix masses and moments have denominators dividing this value squared.
+        # Normalized masses and moments have denominators dividing this value squared.
         if denominator.bit_length() > _CHART_FAMILY_ARITHMETIC_BITS:
             return None
-        if any(
-            max(cost.numerator.bit_length(), cost.denominator.bit_length()) > _CHART_FAMILY_ARITHMETIC_BITS
-            for cost in row
-        ):
-            return None
         if not scale:
-            zero.append((scale, lo, hi))
+            zero.append((relative, lo, hi))
             continue
         direction = tuple(c / scale for c in row)
-        families.setdefault(direction, []).append((scale, lo, hi))
+        if relative.numerator.bit_length() > _CHART_FAMILY_ARITHMETIC_BITS or any(
+            max(cost.numerator.bit_length(), cost.denominator.bit_length()) > _CHART_FAMILY_ARITHMETIC_BITS
+            for cost in direction
+        ):
+            return None
+        families.setdefault(direction, []).append((relative, lo, hi))
         if len(families) > 2:
             return None
     if len(families) != 2:
@@ -654,7 +656,7 @@ def _two_chart_family_frontier(
         | {1 - x for x in curve_b[0] if low < 1 - x < high}
     )
     weights = [
-        (_chart_family_moment(curve_a, x), _chart_family_moment(curve_b, 1 - x))
+        (reference * _chart_family_moment(curve_a, x), reference * _chart_family_moment(curve_b, 1 - x))
         for x in knots
     ]
     return tuple(
