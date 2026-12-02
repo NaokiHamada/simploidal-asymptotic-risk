@@ -4528,6 +4528,54 @@ can improve its first value.
    minimum therefore remains :math:`M=K+2`.
 
 
+.. prf:corollary:: An exact linear program for the private subtotal relaxation
+   :label: cor-finite-design-heterogeneous-block-box-lp
+
+   Fix an integer common subtotal :math:`s` and a finite row cap.
+   For every private block introduce a subtotal :math:`n_i` and
+   a score variable :math:`z_i`. Constrain :math:`z_i` to lie
+   above the affine extensions of the segments of :math:`V_i`
+   intersecting the admissible subtotal range. Convexity makes
+   their maximum equal to the interpolated risk. When the range
+   has only one subtotal, constrain the score directly at that
+   subtotal. A chart score is then the affine
+   function :math:`r_j=a_jU(s)+b_jz_{i(j)}`.
+
+   Write :math:`L_j,H_j` for the chart weight bounds and introduce
+   one threshold :math:`\theta` and variables :math:`y_j`.
+   The full probability box is represented by the linear constraints
+
+   .. math::
+
+      y_j\geq0,\qquad
+      y_j\geq r_j-\theta,\qquad
+      \theta+\sum_j L_j(r_j-\theta)
+      +\sum_j(H_j-L_j)y_j\leq\tau.
+
+   Minimizing :math:`\sum_i n_i` under these constraints, the
+   subtotal floors, and the row cap computes the private relaxation.
+   Rational coefficients, probability bounds, and target give a
+   rational linear program. An exact solver can add a block's
+   current secant constraint whenever its interpolated risk is
+   underestimated. The row cap gives finitely many such constraints.
+
+.. prf:proof::
+
+   At fixed scores split a feasible weight into its lower bound
+   plus optional mass. For every threshold, the optional part of
+   chart :math:`j` contributes at most
+   :math:`(H_j-L_j)(r_j-\theta)_+` after the threshold is
+   subtracted. The greedy worst distribution fills the optional
+   capacities in decreasing score order. Choosing the threshold
+   at its boundary score gives equality, including ties. When
+   no optional mass is needed, a threshold at the maximum
+   score gives equality. Thus the displayed inequalities are
+   feasible precisely when the worst risk is at most :math:`\tau`.
+   All scores are nondecreasing in each :math:`z_i`, so choosing
+   the exact interpolated local risks preserves feasibility.
+   This identifies the minimum with the private relaxation.
+
+
 Interior interpolation and replication
 --------------------------------------
 
