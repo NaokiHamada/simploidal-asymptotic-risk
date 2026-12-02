@@ -4943,10 +4943,11 @@ Each rejection or acceptance is verified with rational arithmetic.
 
    For the optimum over :math:`p`, each :math:`y_\nu` may
    equal :math:`(\theta-\eta_\nu(p))_+`, yielding the
-   linear program. When a numerical solve proposes weights,
-   take any rational vector in the probability box with
-   unit total mass and evaluate its certificate exactly.
-   A rational feasible candidate gives a lower bound
+   linear program. With rational probability bounds, corner
+   scores, and segment marginals, a numerical solve can propose
+   weights for exact replay. Take rational weights in the box
+   that sum to one and evaluate their certificate with rational
+   arithmetic. Any such feasible vector gives a lower bound
    regardless of whether it maximizes the linear objective.
 
 .. prf:corollary:: Full refinement recovers the interpolated risk
