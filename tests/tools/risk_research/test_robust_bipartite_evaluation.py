@@ -126,8 +126,19 @@ def test_cycle_row_cover_handles_a_large_demand_on_a_long_odd_cycle():
     from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover
 
     width, demand = 101, 10**22 + 1
-    increments = minimum_cycle_row_cover((demand,) * width)
+    increments = minimum_cycle_row_cover((demand,) * width, work_limit=8 * width)
     assert sum(increments) == (width * demand + 1) // 2
     assert all(increments[i] + increments[(i + 1) % width] >= demand for i in range(width))
     with pytest.raises(ArithmeticError, match="cycle cover exceeds"):
         minimum_cycle_row_cover((demand,) * width, work_limit=width)
+
+
+def test_cycle_row_cover_fixes_a_most_negative_tight_label_to_zero():
+    from collections import deque
+
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cycle_row_cover
+
+    counts = minimum_cycle_row_cover(deque((9, 1, 1)), work_limit=24)
+    assert sum(counts) == 9
+    assert counts[2] == 0
+    assert counts[0] >= 1 and counts[1] >= 1

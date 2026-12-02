@@ -5688,6 +5688,55 @@ The function
 implements the bounded integer search.
 
 
+.. prf:corollary:: Linear covers on odd demand cycles
+   :label: cor-finite-design-chart-demand-odd-cycle-linear
+
+   In an odd cycle, solve the cyclic equalities
+   :math:`z_i+z_{i+1}=d_i` by alternating sums. If
+   all coordinates are nonnegative, these are real
+   optimal counts. If some coordinate is negative,
+   choose a vertex :math:`r` with minimum :math:`z_r`.
+   There is an optimal integer cover with :math:`x_r=0`,
+   and fixing that count leaves a path. Both the integer
+   optimum and a half-integral real optimum can thus be
+   found in a linear number of arithmetic operations.
+
+.. prf:proof::
+
+   Adding the edge inequalities lower bounds the total
+   by :math:`\sum_i d_i/2`. Nonnegative :math:`z`
+   attains it. The coordinates of :math:`z` are integers
+   or all have fractional part one half. In the latter
+   case round up alternating vertices starting and ending
+   at the first and last vertices in cyclic order.
+   The rounded total attains the ceiling of the lower
+   bound because the cycle has odd length.
+
+   Otherwise let :math:`\alpha=-z_r>0`. For any feasible
+   cover write :math:`y_i=x_i-z_i`. Then
+   :math:`y_i+y_{i+1}\ge0` and :math:`y_i\ge-z_i`.
+   Truncate every :math:`y_i` to :math:`[-\alpha,\alpha]`.
+   This operation is odd and nondecreasing, so it
+   preserves all edge inequalities. It also preserves
+   the coordinate lower bounds because
+   :math:`-z_i\le\alpha` throughout the cycle.
+   Truncation leaves :math:`y_r=\alpha`.
+
+   Any negative deviation below :math:`-\alpha` is
+   offset by a positive deviation at least as large
+   above :math:`\alpha` at its successor. The successors
+   are distinct. Truncation therefore cannot increase
+   the total. For an integer cover, truncating to either
+   endpoint preserves integrality after adding
+   :math:`z_i` back because every :math:`z_i` has the
+   same fractional part as :math:`\alpha`.
+   Thus an integer optimum exists with :math:`x_r=0`.
+   The same argument applies to real covers.
+   The remaining path can be solved in linear work,
+   after taking its endpoint floors, by
+   :prf:ref:`cor-finite-design-chart-demand-tree-recurrence`.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of

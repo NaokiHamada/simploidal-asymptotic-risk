@@ -345,26 +345,43 @@ def minimum_cycle_row_cover(demands: Sequence[int], *, work_limit: int = 65_536)
         raise ValueError("the work allowance must be a nonnegative integer")
     if width > work_limit:
         raise ArithmeticError("the exact cycle cover exceeds its work limit")
-    if any(type(demand) is not int or demand < 0 for demand in demands):
+    weights = tuple(demands)
+    if any(type(demand) is not int or demand < 0 for demand in weights):
         raise ValueError("cycle demands must be nonnegative integers")
 
-    lower, upper = 0, max(demands[0], demands[-1])
-    if width * (1 + 3 * (2 * upper.bit_length() + 1)) > work_limit:
+    lower, upper = 0, max(weights[0], weights[-1])
+    search_work = 8 if width % 2 else 1 + 3 * (2 * upper.bit_length() + 1)
+    if width * search_work > work_limit:
         raise ArithmeticError("the exact cycle cover exceeds its work limit")
-
-    def path_cover(first: int) -> list[int]:
-        floors = [first, max(0, demands[0] - first), *([0] * (width - 3)), max(0, demands[-1] - first)]
-        counts = floors.copy()
-        child = 0
-        for i in range(width - 2, 0, -1):
-            child = max(0, demands[i] - floors[i] - floors[i + 1] - child)
-            counts[i] += child
-        return counts
-
+    if width % 2:
+        return _odd_cycle_row_cover(weights)
     while lower < upper:
         middle = (lower + upper) // 2
-        if sum(path_cover(middle)) <= sum(path_cover(middle + 1)):
+        if sum(_cycle_path_cover(weights, middle)) <= sum(_cycle_path_cover(weights, middle + 1)):
             upper = middle
         else:
             lower = middle + 1
-    return tuple(path_cover(lower))
+    return tuple(_cycle_path_cover(weights, lower))
+
+
+def _cycle_path_cover(weights: tuple[int, ...], first: int) -> list[int]:
+    width = len(weights)
+    floors = [first, max(0, weights[0] - first), *([0] * (width - 3)), max(0, weights[-1] - first)]
+    counts = floors.copy()
+    child = 0
+    for i in range(width - 2, 0, -1):
+        child = max(0, weights[i] - floors[i] - floors[i + 1] - child)
+        counts[i] += child
+    return counts
+
+
+def _odd_cycle_row_cover(weights: tuple[int, ...]) -> tuple[int, ...]:
+    tight_twice = [sum(weight if i % 2 == 0 else -weight for i, weight in enumerate(weights))]
+    for weight in weights[:-1]:
+        tight_twice.append(2 * weight - tight_twice[-1])
+    root = min(range(len(weights)), key=tight_twice.__getitem__)
+    if tight_twice[root] < 0:
+        cycle = weights[root:] + weights[:root]
+        counts = _cycle_path_cover(cycle, 0)
+        return tuple(counts[(i - root) % len(weights)] for i in range(len(weights)))
+    return tuple(value // 2 + (value % 2 if i % 2 == 0 else 0) for i, value in enumerate(tight_twice))
