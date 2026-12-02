@@ -2406,3 +2406,30 @@ def test_chart_family_frontier_keeps_capacity_factors_already_in_fixed_mass():
     exact = frontier(rows, lower, upper, check_growth=False)
     assert exact is not None
     assert frontier(rows, lower, upper) == exact
+
+
+def test_chart_family_starting_sum_keeps_the_original_group_order_candidate():
+    from tools.risk_research import overlapping_chart_budgets
+
+    denominators = (2**300 - 1, 7 * 2**298 - 1)
+    terms = [Fraction(1, 12 * denominator) for denominator in denominators for _ in range(3)]
+    terms.extend(Fraction(denominator - 2, 8 * denominator) for denominator in denominators)
+    terms.extend(Fraction(1, 2**i) for i in range(10, 40))
+    assert overlapping_chart_budgets._chart_family_starting_sum(terms, True) == sum(terms)
+
+
+def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("The input units already fit the arithmetic budget.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_common_chart_family_scale", unexpected)
+    scales = [Fraction(i) for i in range(1, 128)] + [Fraction(1, 2**100_000)]
+    capacity = Fraction(1, 256)
+    charts = [(scale, Fraction(0), capacity) for scale in scales]
+    curve = overlapping_chart_budgets._chart_family_mass_curve(charts, True, True)
+    assert curve is not None
+    masses, moments, _ = curve
+    assert masses[-1] == Fraction(1, 2)
+    assert moments[-1] == capacity * sum(scales)

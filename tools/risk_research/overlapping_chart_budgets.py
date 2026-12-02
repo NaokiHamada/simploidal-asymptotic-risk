@@ -597,12 +597,14 @@ def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fracti
     limit = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
         (denominator.bit_length() for denominator in grouped), default=0
     )
-    values = [Fraction(numerator, denominator) for denominator, numerator in grouped.items() if numerator]
+    entries = [(denominator, Fraction(numerator, denominator)) for denominator, numerator in grouped.items() if numerator]
+    values = [value for _, value in entries]
     if len(values) <= _CHART_FAMILY_UNGUARDED_CHARTS:
         combined = sum(values, Fraction(0))
         return combined if combined.denominator.bit_length() <= limit else None
 
-    for order in (sorted(values, key=lambda value: value.denominator), values):
+    by_input_denominator = [value for _, value in sorted(entries)]
+    for order in (by_input_denominator, sorted(values, key=lambda value: value.denominator), values):
         total = Fraction(0)
         for value in order:
             total += value
@@ -640,20 +642,6 @@ def _chart_family_moment_factors_fit(
         if not _chart_family_denominator_fits(mass_grid, mass_bits, shared_credit) or scale_grid.bit_length() > scale_bits:
             return False
     return True
-
-
-def _chart_family_working_moment(
-    charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool
-) -> tuple[Sequence[tuple[Fraction, Fraction, Fraction]], Fraction | None, Fraction]:
-    moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
-    unit = _common_chart_family_scale(charts) if check_start else Fraction(1)
-    if unit != 1:
-        charts = [(scale / unit, lo, capacity) for scale, lo, capacity in charts]
-        if moment is None:
-            moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
-        else:
-            moment /= unit
-    return charts, moment, unit
 
 
 def _chart_zero_capacity_grid(denominators: Sequence[int]) -> int:
@@ -726,9 +714,33 @@ def _chart_family_fixed_prefixes_fit(
 def _chart_family_optional_curve(
     charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool, check_growth: bool, zero_grid: int
 ) -> _ChartMassCurve | None:
-    charts, moment, unit = _chart_family_working_moment(charts, check_start)
+    moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
+    if moment is not None:
+        raw = _chart_family_curve(charts, moment, check_growth, zero_grid)
+        if raw is not None:
+            return raw
+    # A tiny common scale can make ordinary coefficients much larger.
+    # Keep the input units whenever the guarded curve already fits.
+    unit = _common_chart_family_scale(charts)
+    if unit == 1:
+        return None
+    scaled = [(scale / unit, lo, capacity) for scale, lo, capacity in charts]
+    if moment is None:
+        moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in scaled if lo), check_start)
+    else:
+        moment /= unit
     if moment is None:
         return None
+    curve = _chart_family_curve(scaled, moment, check_growth, zero_grid)
+    if curve is None:
+        return None
+    masses, moments, slopes = curve
+    return masses, [unit * value for value in moments], [unit * scale for scale in slopes]
+
+
+def _chart_family_curve(
+    charts: Sequence[tuple[Fraction, Fraction, Fraction]], moment: Fraction, check_growth: bool, zero_grid: int
+) -> _ChartMassCurve | None:
     changes = [(scale, capacity, scale * capacity) for scale, _, capacity in sorted(charts, reverse=True) if capacity]
     check_prefixes = check_growth and len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS
     if check_prefixes:
@@ -752,9 +764,6 @@ def _chart_family_optional_curve(
         masses.append(added_mass)
         moments.append(moment + added_moment)
         slopes.append(scale)
-    if unit != 1:
-        moments = [unit * value for value in moments]
-        slopes = [unit * value for value in slopes]
     return masses, moments, slopes
 
 
