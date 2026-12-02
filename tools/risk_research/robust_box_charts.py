@@ -4,11 +4,11 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import cache, lru_cache
-from heapq import heapify, heapreplace, merge
+from heapq import heapify, heapreplace, merge, nsmallest
 from itertools import accumulate, groupby, pairwise
 from math import ceil, isqrt, lcm
 
-from tools.risk_research.chart_floor_relaxation import relaxed_floor_chart_weights
+from tools.risk_research.chart_floor_relaxation import floor_chart_weight_trials
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.robust_box_continuous import continuous_box_saddle_weights
 from tools.risk_research.robust_box_weights import (
@@ -23,6 +23,7 @@ from tools.risk_research.robust_box_weights import (
 from tools.risk_research.target_risk_budget import _first_true
 
 _CHART_SCORE_TABLE_LIMIT = 50_000
+_CHART_TRIAL_THRESHOLD_WORK_LIMIT = 4_096
 
 
 def _effective_chart_scale(costs: Sequence[Fraction], precision: int) -> Fraction:
@@ -294,34 +295,46 @@ def _minimum_two_class_increments(
     return split_counts(total, best_split(total)[1])
 
 
-def _optimistic_threshold_floor(
-    smallest_scores: Sequence[Fraction],
-    capacities: Sequence[Fraction],
-    remaining: Fraction,
-) -> Fraction:
-    for i in sorted(
-        range(len(smallest_scores)), key=smallest_scores.__getitem__, reverse=True
-    ):
-        remaining -= capacities[i]
-        if remaining <= 0:
-            return smallest_scores[i]
-    raise AssertionError("Residual capacities must cover their remaining mass.")
-
-
-def _optimistic_threshold_risk(
+def _optimistic_threshold_range(
     smallest: Sequence[Fraction],
     lower: Sequence[Fraction],
     capacities: Sequence[Fraction],
     remaining: Fraction,
-    threshold: Fraction,
-) -> Fraction:
-    return remaining * threshold + sum(
-        (
-            a * risk + cap * max(Fraction(0), risk - threshold)
-            for a, cap, risk in zip(lower, capacities, smallest, strict=True)
-        ),
+    target: Fraction,
+) -> tuple[Fraction, Fraction] | None:
+    """Bound useful thresholds from the largest optimistic minimizer onward."""
+    risk = sum(
+        (a * score for a, score in zip(lower, smallest, strict=True) if a),
         Fraction(0),
     )
+    breakpoints = sorted(
+        (score, cap) for score, cap in zip(smallest, capacities, strict=True) if cap
+    )
+    unfilled = remaining
+    for index in range(len(breakpoints) - 1, -1, -1):
+        value, capacity = breakpoints[index]
+        added = min(unfilled, capacity)
+        risk += added * value
+        unfilled -= added
+        if not unfilled:
+            break
+    else:
+        raise AssertionError("Residual capacities must cover their remaining mass.")
+    if risk > target:
+        return None
+
+    first = current = value
+    higher = index + 1
+    while higher < len(breakpoints) and breakpoints[higher][0] == current:
+        higher += 1
+    rate = remaining - sum((cap for _, cap in breakpoints[higher:]), Fraction(0))
+    for value, capacity in breakpoints[higher:]:
+        following = risk + rate * (value - current)
+        if following > target:
+            return first, current + (target - risk) / rate
+        current, risk = value, following
+        rate += capacity
+    return first, current + (target - risk) / remaining
 
 
 def _minimum_chart_threshold_by_prefixes(
@@ -403,16 +416,16 @@ def _search_chart_thresholds(
     minimum_total: int = 0,
 ) -> tuple[int, ...] | None:
     smallest = [score(i, width) for i, width in enumerate(widths)]
-    first = _optimistic_threshold_floor(smallest, capacities, remaining)
-    last = target / remaining
+    bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
+    if bounds is None:
+        return None
+    first, last = bounds
+
     def attainable_thresholds() -> Iterator[Fraction]:
         for threshold in thresholds:
             if threshold < first:
                 continue
-            # The optimistic hinge risk is nondecreasing from its smallest minimizer.
-            if threshold > last or _optimistic_threshold_risk(
-                smallest, lower, capacities, remaining, threshold
-            ) > target:
+            if threshold > last:
                 break
             yield threshold
 
@@ -441,6 +454,72 @@ def _search_chart_thresholds(
     return best
 
 
+def _chart_threshold_range(
+    score: Callable[[int, int], Fraction],
+    chart: int,
+    width: int,
+    first: Fraction,
+    last: Fraction,
+) -> tuple[int, int]:
+    start = _first_true(0, width + 1, lambda k: score(chart, k) <= last)
+    stop = _first_true(start, width + 1, lambda k: score(chart, k) < first)
+    return start, stop
+
+
+def _chart_threshold_probe_work(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    first: Sequence[int],
+    last: Sequence[int],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    target: Fraction,
+    residual: int,
+) -> int:
+    widths = [min(b - a, residual) for a, b in zip(first, last, strict=True)]
+    raw = len(groups) * sum(
+        width + 1 for width, cap in zip(widths, capacities, strict=True) if cap
+    )
+    if raw <= _CHART_TRIAL_THRESHOLD_WORK_LIMIT:
+        return raw
+
+    totals = [sum(plan) + extra for plan, extra in zip(floors, first, strict=True)]
+
+    def score(chart: int, extra: int) -> Fraction:
+        plan = minimum_marginal_allocation(
+            groups[chart], floors[chart], totals[chart] + extra
+        )
+        return _chart_risk(groups[chart], plan)
+
+    smallest = [score(j, width) for j, width in enumerate(widths)]
+    bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
+    if bounds is None:
+        return 0
+    streams: dict[tuple[tuple[tuple[Fraction, int], ...], int, int], int] = {}
+    for j, (costs, local_floors, extra, cap, width) in enumerate(
+        zip(groups, floors, first, capacities, widths, strict=True)
+    ):
+        if cap:
+            key = tuple(sorted(zip(costs, local_floors, strict=True))), extra, width
+            streams.setdefault(key, j)
+    max_thresholds = _CHART_TRIAL_THRESHOLD_WORK_LIMIT // len(groups)
+    thresholds: set[Fraction] = set()
+    for (_, _, width), j in streams.items():
+        start, stop = _chart_threshold_range(score, j, width, *bounds)
+        if stop - start > max_thresholds and any(groups[j]):
+            # A positive coefficient gives strictly decreasing scores at
+            # every subtotal, so this stream already exceeds the cutoff.
+            return len(groups) * (max_thresholds + 1)
+        if start < stop and not any(groups[j]):
+            stop = start + 1
+        for extra in range(start, stop):
+            thresholds.add(score(j, extra))
+            if len(thresholds) > max_thresholds:
+                return len(groups) * len(thresholds)
+    return len(groups) * len(thresholds)
+
+
 def _minimum_streamed_chart_thresholds(
     groups: Sequence[Sequence[Fraction]],
     floors: Sequence[Sequence[int]],
@@ -466,27 +545,16 @@ def _minimum_streamed_chart_thresholds(
         return local_score(chart, min(extra, widths[chart]))
 
     smallest = [local_score(j, n) for j, n in enumerate(widths)]
-    first_threshold = _optimistic_threshold_floor(smallest, capacities, remaining)
-    last_threshold = target / remaining
-    if _optimistic_threshold_risk(
-        smallest, lower, capacities, remaining, first_threshold
-    ) > target:
+    bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
+    if bounds is None:
         return None
+    first_threshold, last_threshold = bounds
 
     def chart_thresholds(chart: int) -> Iterator[Fraction]:
-        width = widths[chart]
-        first_count = _first_true(
-            0, width + 1, lambda k: local_score(chart, k) <= last_threshold
+        first_count, stop = _chart_threshold_range(
+            local_score, chart, widths[chart], first_threshold, last_threshold
         )
-        last_count = (
-            _first_true(
-                first_count,
-                width + 1,
-                lambda k: local_score(chart, k) < first_threshold,
-            )
-            - 1
-        )
-        return (local_score(chart, k) for k in range(last_count, first_count - 1, -1))
+        return (local_score(chart, k) for k in range(stop - 1, first_count - 1, -1))
 
     merged = merge(*(chart_thresholds(j) for j, cap in enumerate(capacities) if cap))
     thresholds = (value for value, _ in groupby(merged))
@@ -588,16 +656,21 @@ def _chart_marginal_interval(
 def _chart_tilt_masses(
     weights: Sequence[Fraction], lower: Sequence[Fraction], upper: Sequence[Fraction]
 ) -> list[Fraction]:
+    donors = nsmallest(
+        2,
+        (
+            (1 - floor / weight, i)
+            for i, (weight, floor) in enumerate(zip(weights, lower, strict=True))
+            if weight
+        ),
+    )
     masses = []
     for chart, (weight, cap) in enumerate(zip(weights, upper, strict=True)):
         if weight == 1:
             masses.append(Fraction(1))
             continue
-        maximum = (cap - weight) / (1 - weight)
-        for i, (mass, floor) in enumerate(zip(weights, lower, strict=True)):
-            if i != chart and mass:
-                maximum = min(maximum, (mass - floor) / mass)
-        masses.append(maximum)
+        other_limit = next((limit for limit, i in donors if i != chart), Fraction(1))
+        masses.append(min((cap - weight) / (1 - weight), other_limit))
     return masses
 
 
@@ -924,7 +997,7 @@ def minimum_box_chart_counts(
         if allowance < minimum_total:
             return incumbent
         reference_floors = sum(map(sum, floors))
-        relaxed = relaxed_floor_chart_weights(
+        trials = floor_chart_weight_trials(
             groups,
             floors,
             lo,
@@ -934,7 +1007,39 @@ def minimum_box_chart_counts(
             reference_floors + minimum_total,
             reference_floors + allowance,
         )
-        if relaxed is not None:
+        may_resume = True
+        bounds = None
+        for pass_index in range(2):
+            if pass_index:
+                if not may_resume:
+                    break
+                bounds = _chart_marginal_windows(
+                    groups, floors, selected_weights, lo, hi, witness, goal, allowance
+                )
+                if bounds is None:
+                    return incumbent
+                first, last = bounds
+                residual = allowance - sum(first)
+                if (
+                    residual < 0
+                    or _chart_threshold_probe_work(
+                        groups,
+                        floors,
+                        first,
+                        last,
+                        lo,
+                        capacities,
+                        remaining,
+                        goal,
+                        residual,
+                    )
+                    <= _CHART_TRIAL_THRESHOLD_WORK_LIMIT
+                ):
+                    break
+            next_weight_trial = next(trials, None)
+            if next_weight_trial is None:
+                break
+            relaxed, may_resume = next_weight_trial
             estimate = _minimum_fixed_chart_counts(
                 groups, floors, relaxed, goal, allowance
             )
@@ -951,6 +1056,7 @@ def minimum_box_chart_counts(
             if estimate_risk <= goal:
                 return estimate
             if estimate_risk < robust_risk:
+                bounds = None
                 selected_weights, witness, risks, robust_risk = (
                     relaxed,
                     estimate,
@@ -991,9 +1097,10 @@ def minimum_box_chart_counts(
             for i, rows in zip(active, reduced, strict=True):
                 restored_counts[i] = rows
             return tuple(restored_counts)
-        bounds = _chart_marginal_windows(
-            groups, floors, selected_weights, lo, hi, witness, goal, allowance
-        )
+        if bounds is None:
+            bounds = _chart_marginal_windows(
+                groups, floors, selected_weights, lo, hi, witness, goal, allowance
+            )
         if bounds is None:
             return incumbent
         first, last = bounds

@@ -580,7 +580,7 @@ def test_wide_chart_windows_start_threshold_search_without_eager_tables(monkeypa
         robust_box_charts, "_minimum_chart_threshold_by_prefixes", inspect_threshold
     )
     monkeypatch.setattr(
-        robust_box_charts, "relaxed_floor_chart_weights", lambda *args: None
+        robust_box_charts, "floor_chart_weight_trials", lambda *args: iter(())
     )
     n = 10**10
     with pytest.raises(ThresholdSearchStarted):
@@ -703,16 +703,19 @@ def test_streamed_thresholds_reject_an_infeasible_optimistic_minimum(monkeypatch
 
     monkeypatch.setattr(robust_box_charts, "minimum_marginal_allocation", count_calls)
     n = 10**10
-    assert robust_box_charts._minimum_streamed_chart_thresholds(
-        ((Fraction(1),),) * 2,
-        ((1,),) * 2,
-        (n, n),
-        (Fraction(1, 4),) * 2,
-        (Fraction(1, 2),) * 2,
-        Fraction(1, 2),
-        Fraction(3, 4 * (n + 1)),
-        n,
-    ) is None
+    assert (
+        robust_box_charts._minimum_streamed_chart_thresholds(
+            ((Fraction(1),),) * 2,
+            ((1,),) * 2,
+            (n, n),
+            (Fraction(1, 4),) * 2,
+            (Fraction(1, 2),) * 2,
+            Fraction(1, 2),
+            Fraction(3, 4 * (n + 1)),
+            n,
+        )
+        is None
+    )
     assert calls == 2
 
 
@@ -724,13 +727,325 @@ def test_sorted_chart_thresholds_stop_when_the_optimistic_risk_exceeds_target():
         yield Fraction(1, 5)
         raise AssertionError("Subsequent thresholds cannot meet the target.")
 
-    assert robust_box_charts._search_chart_thresholds(
-        lambda chart, extra: Fraction(1, extra + 1),
-        (9, 9),
-        thresholds(),
-        (Fraction(1, 4),) * 2,
-        (Fraction(1, 2),) * 2,
+    assert (
+        robust_box_charts._search_chart_thresholds(
+            lambda chart, extra: Fraction(1, extra + 1),
+            (9, 9),
+            thresholds(),
+            (Fraction(1, 4),) * 2,
+            (Fraction(1, 2),) * 2,
+            Fraction(1, 2),
+            Fraction(11, 100),
+            9,
+        )
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    "target, expected",
+    [
+        (2, None),
+        (Fraction(5, 2), (1, 1)),
+        (Fraction(11, 4), (1, 2)),
+        (Fraction(7, 2), (1, Fraction(7, 2))),
+    ],
+)
+def test_optimistic_hinge_range_starts_at_the_largest_minimizer(target, expected):
+    from tools.risk_research.robust_box_charts import _optimistic_threshold_range
+
+    assert (
+        _optimistic_threshold_range(
+            [Fraction(1), Fraction(3)],
+            [Fraction(0)] * 2,
+            [Fraction(3, 4)] * 2,
+            Fraction(1),
+            target,
+        )
+        == expected
+    )
+
+
+def test_chart_hinge_range_skips_inactive_breakpoints():
+    from tools.risk_research.robust_box_charts import (
+        _optimistic_threshold_range as threshold_range,
+    )
+
+    # At the largest minimizing threshold, all capacities for smaller scores
+    # are strictly inactive. The two equal scores there straddle the mass cutoff.
+    smallest = (
+        [Fraction(1, i) for i in range(2, 258)] + [Fraction(1)] * 2 + [Fraction(2)]
+    )
+    lower = [Fraction(0)] * len(smallest)
+    capacities = [Fraction(1, 2)] * len(smallest)
+    assert (
+        threshold_range(smallest, lower, capacities, Fraction(1), Fraction(7, 5))
+        is None
+    )
+    assert threshold_range(
+        smallest, lower, capacities, Fraction(1), Fraction(7, 4)
+    ) == (1, Fraction(3, 2))
+
+
+def test_continuous_chart_trial_can_end_before_its_first_score(monkeypatch):
+    from tools.risk_research import chart_floor_relaxation
+
+    def unexpected_score(*args):
+        raise AssertionError("The optional relaxation exhausted its allowance.")
+
+    monkeypatch.setattr(chart_floor_relaxation, "_CHART_RELAXATION_WORK_LIMIT", 0)
+    monkeypatch.setattr(
+        chart_floor_relaxation, "_continuous_chart_scores", unexpected_score
+    )
+    groups, floors = [[Fraction(1)], [Fraction(2)]], [[1], [1]]
+    lower, upper = [Fraction(0)] * 2, [Fraction(1)] * 2
+    initial = [Fraction(1, 2)] * 2
+    assert chart_floor_relaxation.relaxed_floor_chart_weights(
+        groups, floors, lower, upper, initial, Fraction(1), 2, 10**14
+    ) == tuple(initial)
+
+
+def test_streamed_thresholds_keep_the_optimistic_minimizer_as_the_floor(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    rank = robust_box_charts._minimum_chart_threshold_by_prefixes
+    thresholds = []
+
+    def check_threshold(
+        score, widths, lower, capacities, remaining, threshold, target, allowance
+    ):
+        thresholds.append(threshold)
+        return rank(
+            score, widths, lower, capacities, remaining, threshold, target, allowance
+        )
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_chart_threshold_by_prefixes", check_threshold
+    )
+    n = 200
+    best = robust_box_charts._minimum_streamed_chart_thresholds(
+        ((Fraction(n),), (Fraction(1),), (Fraction(1),)),
+        ((1,),) * 3,
+        (2 * n, 0, 0),
+        (Fraction(0),) * 3,
+        (Fraction(3, 4),) * 3,
+        Fraction(1),
+        Fraction(5, 4),
+        2 * n,
+        minimum_total=3 * n // 4 - 1,
+    )
+    assert best == (3 * n // 4 - 1, 0, 0)
+    assert thresholds == [1]
+
+
+def test_duplicate_floor_rows_keep_decimal_certificates_at_large_scale(monkeypatch):
+    from decimal import ROUND_DOWN, Inexact, localcontext
+
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError(
+            "The floor-aware exact profile should certify this budget."
+        )
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
+    )
+    n = 10**35
+    with localcontext() as ambient:
+        ambient.traps[Inexact] = True
+        ambient.rounding = ROUND_DOWN
+        ambient.Emin, ambient.Emax = -2, 2
+        counts = robust_box_charts.minimum_box_chart_counts(
+            ((1, 1, 1, 1),) * 3,
+            tuple((x * n, 1, x * n, 1) for x in (4, 5, 1)),
+            (Fraction(1, 5),) * 3,
+            (Fraction(1, 2),) * 3,
+            Fraction(2, n),
+            20 * n,
+        )
+    assert counts is not None
+    assert sum(map(sum, counts)) == 3114077166520775107202316787812672734
+
+
+def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError("The continued trial should certify the exact budget.")
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
+    )
+    n = 10**35
+    costs = (Fraction(1), Fraction(1), *(Fraction(k, n**3) for k in range(1, 21)))
+    floors = tuple((x * n, 1, *([1] * 20)) for x in (4, 5, 1))
+    counts = robust_box_charts.minimum_box_chart_counts(
+        (costs,) * 3,
+        floors,
+        (Fraction(1, 5),) * 3,
+        (Fraction(1, 2),) * 3,
+        Fraction(1, n),
+        10 * n,
+    )
+    assert counts is not None
+    assert sum(map(sum, counts)) == 1557038583260387553601158393906336427
+
+
+def test_chart_tilt_limits_exclude_the_recipient_from_the_donor_minimum():
+    from tools.risk_research import robust_box_charts as chart_budgets
+
+    weights = [Fraction(1, 2), Fraction(1, 4), Fraction(1, 4)]
+    lower = [Fraction(1, 2), Fraction(1, 8), Fraction(0)]
+    upper = [Fraction(1)] * 3
+    assert chart_budgets._chart_tilt_masses(weights, lower, upper) == [
         Fraction(1, 2),
-        Fraction(11, 100),
-        9,
-    ) is None
+        0,
+        0,
+    ]
+
+    size = 2000
+    fixed = [Fraction(1, 2 * size)] * size
+    weights = [*fixed, Fraction(1, 6), Fraction(1, 6), Fraction(1, 6)]
+    lower = [*fixed, Fraction(0), Fraction(0), Fraction(0)]
+    upper = [*fixed, Fraction(1, 2), Fraction(1, 2), Fraction(1, 2)]
+    assert chart_budgets._chart_tilt_masses(weights, lower, upper) == [0] * len(weights)
+
+
+def test_continuous_chart_trial_resumes_at_the_saved_budget_bracket(monkeypatch):
+    from math import sqrt
+
+    from tools.risk_research import chart_floor_relaxation
+
+    original = chart_floor_relaxation._continuous_chart_scores
+    visited = []
+
+    def record(groups, weights, total, zero, root, charge):
+        visited.append(total)
+        return original(groups, weights, total, zero, root, charge)
+
+    monkeypatch.setattr(chart_floor_relaxation, "_continuous_chart_scores", record)
+    trials = chart_floor_relaxation._numeric_floor_chart_weights(
+        [[1.0]], [[0.25]], [1.0], [1.0], [1.0], 2.0, 0.25, 0.0, 1.0, 1e-14, 4, sqrt, 4
+    )
+    assert next(trials) == ([1.0], True)
+    assert visited == [0.625, 0.4375]
+    assert next(trials) == ([1.0], False)
+    assert visited == [0.625, 0.4375, 0.53125, 0.484375]
+
+
+def test_short_budget_gap_can_still_need_continuation_for_wide_chart_windows(
+    monkeypatch,
+):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError("Wide chart windows should trigger continued refinement.")
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
+    )
+    n = 10**6
+    costs = (Fraction(1), Fraction(1), *(Fraction(k, n**3) for k in range(1, 61)))
+    floors = tuple((x * n, 1, *([1] * 60)) for x in (4, 5, 1))
+    counts = robust_box_charts.minimum_box_chart_counts(
+        (costs,) * 3,
+        floors,
+        (Fraction(1, 5),) * 3,
+        (Fraction(1, 2),) * 3,
+        Fraction(1, n),
+        10 * n,
+    )
+    assert counts is not None
+    assert sum(map(sum, counts)) == 15_570_566
+
+
+def test_chart_refinement_uses_a_search_cutoff_separate_from_table_size(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError(
+            "The continuation should certify the budget before table search."
+        )
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
+    )
+    n = 486_426
+    costs = (Fraction(1), Fraction(1), *(Fraction(i, n**4) for i in range(1, 121)))
+    floors = tuple((x * n, 1, *([1] * 120)) for x in (5, 6, 2))
+    counts = robust_box_charts.minimum_box_chart_counts(
+        (costs,) * 3,
+        floors,
+        (Fraction(1, 5),) * 3,
+        (Fraction(1, 2),) * 3,
+        Fraction(1, n),
+        15 * n,
+    )
+    assert counts is not None
+    assert sum(map(sum, counts)) == 8_477_727
+
+
+def test_continuous_chart_score_charges_each_active_floor_scan():
+    from math import sqrt
+
+    from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
+
+    charged: list[int] = []
+    assert _continuous_chart_scores(
+        [{(1.0, 1.0): 1, (1.0, 5.0): 1, (1.0, 10.0): 1}],
+        [1.0],
+        17.0,
+        0.0,
+        sqrt,
+        charged.append,
+    ) == pytest.approx([0.8])
+    assert charged == [3, 2, 1]
+
+
+def test_chart_refinement_work_ignores_thresholds_outside_the_exact_hinge_range():
+    from tools.risk_research.robust_box_charts import _chart_threshold_probe_work
+
+    groups = [(Fraction(k),) for k in (1000, 900, 1)]
+    first, last = (0, 0, 0), (200, 200, 2000)
+    assert (
+        _chart_threshold_probe_work(
+            groups,
+            ((1,),) * 3,
+            first,
+            last,
+            (Fraction(0),) * 3,
+            (Fraction(1, 2),) * 3,
+            Fraction(1),
+            Fraction(5),
+            2000,
+        )
+        == 69
+    )
+
+
+def test_equal_threshold_streams_do_not_trigger_continuation(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    original = robust_box_charts.floor_chart_weight_trials
+
+    def first_trial_only(*args):
+        yield next(original(*args))
+        raise AssertionError("Repeated exact thresholds should be counted only once.")
+
+    monkeypatch.setattr(
+        robust_box_charts, "floor_chart_weight_trials", first_trial_only
+    )
+    n, copies = 16, 4
+    chart = (Fraction(1), Fraction(1), *(Fraction(i, n**5) for i in range(1, 6)))
+    costs = (chart,) * (3 * copies)
+    floors = tuple((x * n, 1, *([1] * 5)) for x in (4, 5, 1) for _ in range(copies))
+    counts = robust_box_charts.minimum_box_chart_counts(
+        costs,
+        floors,
+        (Fraction(1, 20),) * len(costs),
+        (Fraction(1, 8),) * len(costs),
+        Fraction(1, n),
+        640,
+    )
+    assert counts is not None and sum(map(sum, counts)) == 1057

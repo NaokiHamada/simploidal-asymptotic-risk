@@ -1,49 +1,69 @@
 """Select candidate chart weights from a continuous row-budget relaxation."""
 
-from collections.abc import Callable, Sequence
-from decimal import Decimal, DecimalException, localcontext
+from collections import Counter
+from collections.abc import Callable, Iterator, Sequence
+from decimal import (
+    MAX_EMAX,
+    MIN_EMIN,
+    ROUND_HALF_EVEN,
+    Context,
+    Decimal,
+    DecimalException,
+    DivisionByZero,
+    InvalidOperation,
+    Overflow,
+    localcontext,
+)
 from fractions import Fraction
 from math import isfinite, sqrt
 from typing import TypeVar
 
 _Real = TypeVar("_Real", float, Decimal)
+_CHART_RELAXATION_WORK_LIMIT = 1 << 18
+
+
+class _ChartRelaxationWorkExhausted(Exception):
+    """End an optional weight trial after its score-evaluation allowance."""
 
 
 def _continuous_chart_scores(
-    costs: Sequence[Sequence[_Real]],
-    minima: Sequence[Sequence[_Real]],
+    groups: Sequence[dict[tuple[_Real, _Real], int]],
     weights: Sequence[_Real],
     total: _Real,
     zero: _Real,
     root: Callable[[_Real], _Real],
+    charge: Callable[[int], None],
 ) -> list[_Real]:
     faces = [
-        (j, cost, floor, root(cost * max(zero, weight)))
-        for j, (group, floors, weight) in enumerate(
-            zip(costs, minima, weights, strict=True)
-        )
-        for cost, floor in zip(group, floors, strict=True)
+        (j, cost, floor, multiplicity, root(cost * max(zero, weight)))
+        for j, (group, weight) in enumerate(zip(groups, weights, strict=True))
+        for (cost, floor), multiplicity in group.items()
     ]
-    remaining = total - sum((floor for _, _, floor, base in faces if not base), zero)
-    active = [index for index, (_, _, _, base) in enumerate(faces) if base]
+    remaining = total - sum(
+        (floor * size for _, _, floor, size, base in faces if not base), zero
+    )
+    active = [index for index, (_, _, _, _, base) in enumerate(faces) if base]
     level = zero
     while active:
-        level = remaining / sum((faces[index][3] for index in active), zero)
-        keep = [index for index in active if level * faces[index][3] >= faces[index][2]]
+        charge(len(active))
+        level = remaining / sum(
+            (faces[index][3] * faces[index][4] for index in active), zero
+        )
+        keep = [index for index in active if level * faces[index][4] >= faces[index][2]]
         if len(keep) == len(active):
             break
         remaining -= sum(
             (
-                faces[index][2]
+                faces[index][2] * faces[index][3]
                 for index in active
-                if level * faces[index][3] < faces[index][2]
+                if level * faces[index][4] < faces[index][2]
             ),
             zero,
         )
         active = keep
     scores = [zero] * len(weights)
-    for chart, cost, floor, base in faces:
-        scores[chart] += cost / max(floor, level * base)
+    for chart, cost, floor, size, base in faces:
+        scores[chart] += size * cost / max(floor, level * base)
     return scores
 
 
@@ -122,23 +142,46 @@ def _numeric_floor_chart_weights(
     tolerance: _Real,
     steps: int,
     root: Callable[[_Real], _Real],
-) -> list[_Real]:
+    work_limit: int | None,
+) -> Iterator[tuple[list[_Real], bool]]:
+    work = work_limit
+    distinct = [
+        Counter(zip(group, floors, strict=True))
+        for group, floors in zip(costs, minima, strict=True)
+    ]
+    faces = sum(map(len, distinct))
+
+    def charge(units: int) -> None:
+        nonlocal work
+        if work is not None:
+            work -= units
+            if work < 0:
+                raise _ChartRelaxationWorkExhausted
+
     def score_at(weights: Sequence[_Real], total: _Real) -> list[_Real]:
-        return _continuous_chart_scores(costs, minima, weights, total, zero, root)
+        charge(faces)
+        return _continuous_chart_scores(distinct, weights, total, zero, root, charge)
 
     last = one
-    for _ in range(steps):
+    remaining = steps
+    while remaining:
         total = (first + last) / (one + one)
         if total in (first, last):
             break
-        scores = _refine_continuous_weights(
-            score_at, initial, lower, upper, total, zero, one, tolerance, steps
-        )
+        try:
+            scores = _refine_continuous_weights(
+                score_at, initial, lower, upper, total, zero, one, tolerance, steps
+            )
+        except _ChartRelaxationWorkExhausted:
+            yield initial.copy(), True
+            work = None
+            continue
+        remaining -= 1
         if _worst_continuous_risk(scores, lower, upper, zero, one) > goal:
             first = total
         else:
             last = total
-    return initial
+    yield initial.copy(), False
 
 
 def _decimal_floor_chart_weights(
@@ -150,14 +193,21 @@ def _decimal_floor_chart_weights(
     target: Fraction,
     first: Fraction,
     digits: int,
-) -> list[Decimal]:
+    work_limit: int | None,
+) -> Iterator[tuple[list[Decimal], bool]]:
     def decimal(value: Fraction) -> Decimal:
         return Decimal(value.numerator) / Decimal(value.denominator)
 
-    with localcontext() as context:
-        context.prec = digits
+    precision = Context(
+        prec=digits,
+        rounding=ROUND_HALF_EVEN,
+        Emin=MIN_EMIN,
+        Emax=MAX_EMAX,
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
+    with localcontext(precision):
         zero, one = Decimal(0), Decimal(1)
-        return _numeric_floor_chart_weights(
+        trial = _numeric_floor_chart_weights(
             [list(map(decimal, row)) for row in costs],
             [list(map(decimal, row)) for row in minima],
             list(map(decimal, initial)),
@@ -170,10 +220,17 @@ def _decimal_floor_chart_weights(
             Decimal(10) ** (8 - digits),
             4 * digits,
             Decimal.sqrt,
+            work_limit,
         )
+    while True:
+        with localcontext(precision):
+            weights = next(trial, None)
+        if weights is None:
+            return
+        yield weights
 
 
-def relaxed_floor_chart_weights(
+def floor_chart_weight_trials(
     groups: Sequence[Sequence[Fraction]],
     floors: Sequence[Sequence[int]],
     lower: Sequence[Fraction],
@@ -182,30 +239,38 @@ def relaxed_floor_chart_weights(
     target: Fraction,
     minimum_total: int,
     maximum_total: int,
-) -> tuple[Fraction, ...] | None:
-    """Select an admissible rational trial profile. Estimates supply no budget certificate."""
+) -> Iterator[tuple[tuple[Fraction, ...], bool]]:
+    """Yield the bounded trial and its continuation as exact feasible weights."""
     if minimum_total > maximum_total:
-        return None
+        return
     scale = max(max(group) for group in groups)
     target_scale = target * maximum_total / scale
     scaled = [[cost / scale for cost in row] for row in groups]
     floor_ratios = [[Fraction(floor, maximum_total) for floor in row] for row in floors]
     first = Fraction(minimum_total, maximum_total)
+    work_limit = _CHART_RELAXATION_WORK_LIMIT
+    if maximum_total - minimum_total > work_limit:
+        work_limit *= 4
     bit_size = maximum_total.bit_length()
+    trials: Iterator[tuple[list[Decimal], bool]] | Iterator[tuple[list[float], bool]]
     if bit_size > 42:
         digits = min(120, max(34, bit_size * 30103 // 100_000 + 20))
-        try:
-            values = _decimal_floor_chart_weights(
-                scaled, floor_ratios, lower, upper, initial, target_scale, first, digits
-            )
-        except DecimalException:
-            return None
-        fractions = list(map(Fraction, values))
+        trials = _decimal_floor_chart_weights(
+            scaled,
+            floor_ratios,
+            lower,
+            upper,
+            initial,
+            target_scale,
+            first,
+            digits,
+            work_limit,
+        )
     else:
         try:
             goal = float(target_scale)
         except OverflowError:
-            return None
+            return
         costs = [list(map(float, row)) for row in scaled]
         minima = [list(map(float, row)) for row in floor_ratios]
         if (
@@ -213,8 +278,8 @@ def relaxed_floor_chart_weights(
             or not goal
             or any(value < 1e-280 for row in costs + minima for value in row)
         ):
-            return None
-        weights = _numeric_floor_chart_weights(
+            return
+        trials = _numeric_floor_chart_weights(
             costs,
             minima,
             list(map(float, initial)),
@@ -227,16 +292,44 @@ def relaxed_floor_chart_weights(
             1e-14,
             52,
             sqrt,
+            work_limit,
         )
-        fractions = [Fraction(w).limit_denominator(1 << 52) for w in weights]
-    exact = [
-        min(hi, max(lo, w)) for w, lo, hi in zip(fractions, lower, upper, strict=True)
-    ]
-    difference = 1 - sum(exact, Fraction(0))
-    for i, (lo, hi) in enumerate(zip(lower, upper, strict=True)):
-        step = min(hi - exact[i], max(lo - exact[i], difference))
-        exact[i] += step
-        difference -= step
-        if not difference:
-            return tuple(exact)
-    return None
+    try:
+        for values, may_resume in trials:
+            fractions = [Fraction(value) for value in values]
+            if bit_size <= 42:
+                fractions = [value.limit_denominator(1 << 52) for value in fractions]
+            exact = [
+                min(hi, max(lo, w))
+                for w, lo, hi in zip(fractions, lower, upper, strict=True)
+            ]
+            difference = 1 - sum(exact, Fraction(0))
+            for i, (lo, hi) in enumerate(zip(lower, upper, strict=True)):
+                step = min(hi - exact[i], max(lo - exact[i], difference))
+                exact[i] += step
+                difference -= step
+                if not difference:
+                    yield tuple(exact), may_resume
+                    break
+    except DecimalException:
+        return
+
+
+def relaxed_floor_chart_weights(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    initial: Sequence[Fraction],
+    target: Fraction,
+    minimum_total: int,
+    maximum_total: int,
+) -> tuple[Fraction, ...] | None:
+    """Return the first admissible rational trial profile."""
+    first_trial = next(
+        floor_chart_weight_trials(
+            groups, floors, lower, upper, initial, target, minimum_total, maximum_total
+        ),
+        None,
+    )
+    return None if first_trial is None else first_trial[0]
