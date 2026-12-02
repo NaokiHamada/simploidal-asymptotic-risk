@@ -3399,6 +3399,44 @@ and one at each leaf.
    cut depend only on the floors and caps, so their objective
    is still the total number of rows.
 
+.. prf:corollary:: Independent components of a threshold network
+   :label: cor-finite-design-robust-cut-network-components
+
+   After forming a threshold network, ignore the directions of
+   the arcs joining nonterminal nodes and take their connected
+   components. Give each component a copy of the two terminals
+   and retain the initial capacities, including any prohibitive
+   arcs to those terminals. The source-reachable side after a
+   maximum flow in the whole network consists of the source and
+   the union of the reachable nonterminal nodes after a maximum
+   flow in each component. This includes the case of zero
+   nonterminal components. Decoding this side gives the same
+   count vector with the original labels and orientation.
+
+.. prf:proof::
+
+   Each arc involving a nonterminal is charged within its
+   component. The total cut cost is the sum of these component
+   costs plus the capacity of any direct source-to-sink arc,
+   which is constant over all cuts. Thus a cut is optimal exactly
+   when its restriction to each component is optimal. If there
+   are no nonterminal nodes, the source alone is the only
+   possible source side.
+
+   For any maximum flow, every minimum cut has zero residual
+   capacity from its source side to its sink side. Consequently
+   each minimum source side contains the residual nodes reachable
+   from the source. The reachable side is itself a minimum cut,
+   so it is the unique inclusion-minimal minimum source side.
+   Adding the source to the union of the reachable nonterminals
+   in those least component sides therefore gives the least side
+   in the whole network.
+
+The implementation splits the constructed graph after fixing
+labels, threshold orientations and capacities. It partitions
+terminal arcs in one pass and also applies the split to the
+network in :prf:ref:`prop-finite-design-bipartite-chart-block-cut`.
+
 .. prf:corollary:: Removing redundant count thresholds from the robust cut
    :label: cor-finite-design-robust-cut-breakpoints
 

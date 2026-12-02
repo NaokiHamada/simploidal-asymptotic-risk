@@ -46,6 +46,86 @@ def test_weighted_cut_handles_unequal_profiles_parallel_support_and_floors():
     assert minimum_weighted_bipartite_target_counts([{}], [1, 2, 3], Fraction(1, 2)) == (1, 2, 3)
 
 
+def test_split_cut_keeps_terminal_implications_and_the_canonical_tie():
+    from tools.risk_research.robust_bipartite_cut import _Cut
+
+    arcs = (
+        (0, 2, 30), (0, 2, 10), (2, 3, 40), (2, 1, 5), (3, 1, 7),
+        (0, 4, 2), (4, 1, 40), (0, 5, 3), (5, 1, 3),
+        (0, 1, 40), (1, 0, 3),
+    )
+    original, split = _Cut(7), _Cut(7)
+    for arc in arcs:
+        original.add(*arc)
+        split.add(*arc)
+    assert split.component_source_side() == original.source_side() == {0, 2, 3}
+
+
+def test_split_cut_keeps_the_source_when_all_thresholds_are_fixed():
+    from tools.risk_research.robust_bipartite_cut import _Cut
+
+    assert minimum_bipartite_edge_target_counts(2, [(0, 1)], Fraction(1)) == (1, 1)
+    terminals = _Cut(2)
+    assert terminals.component_source_side() == {0}
+    terminals.add(0, 1, 40)
+    assert terminals.component_source_side() == {0}
+
+
+def test_disconnected_weighted_cuts_preserve_the_exact_global_witness(monkeypatch):
+    from tools.risk_research.robust_bipartite_cut import _Cut
+
+    rng = Random(2883)
+    groups = ((0, 3, 6, 9), (1, 4, 7, 10), (2, 5, 8, 11))
+    for _ in range(64):
+        profiles: list[dict[int, Fraction]] = []
+        for group in groups:
+            left = rng.randrange(1, len(group))
+            for i in group[:left]:
+                for j in group[left:]:
+                    profiles.extend(
+                        {i: Fraction(rng.randrange(1, 20), 5), j: Fraction(rng.randrange(1, 20), 5)}
+                        for _ in range(rng.randrange(3))
+                    )
+        profiles.append({12: Fraction(rng.randrange(1, 20), 5)})
+        rng.shuffle(profiles)
+        floors = [rng.randrange(1, 4) for _ in range(13)]
+        target = Fraction(rng.randrange(3, 8), 5)
+        actual = minimum_weighted_bipartite_target_counts(profiles, floors, target)
+        with monkeypatch.context() as context:
+            context.setattr(_Cut, "component_source_side", _Cut.source_side)
+            expected = minimum_weighted_bipartite_target_counts(profiles, floors, target)
+        assert actual == expected
+        assert all(sum(c / actual[i] for i, c in row.items()) <= target for row in profiles)
+
+
+def test_split_threshold_cuts_scan_fewer_residual_arcs(monkeypatch):
+    from tools.risk_research.robust_bipartite_cut import _Cut
+
+    width = 64
+    edges = [(start + i, start + (i + step) % width) for start in (0, width) for i in range(width) for step in (1, 3)]
+    original = _Cut.source_side
+    scanned = 0
+
+    class CountedRow(dict[int, int]):
+        def items(self):
+            nonlocal scanned
+            for item in super().items():
+                scanned += 1
+                yield item
+
+    def counted(network):
+        network.residual = [CountedRow(row) for row in network.residual]
+        return original(network)
+
+    monkeypatch.setattr(_Cut, "source_side", counted)
+    actual = minimum_bipartite_edge_target_counts(2 * width, edges, Fraction(7, 20))
+    split_scans = scanned
+    scanned = 0
+    monkeypatch.setattr(_Cut, "component_source_side", counted)
+    assert minimum_bipartite_edge_target_counts(2 * width, edges, Fraction(7, 20)) == actual
+    assert 0 < split_scans * 4 < scanned * 3
+
+
 def test_weighted_cut_matches_exact_small_bipartite_allocations():
     rng = Random(701)
     for _ in range(140):
