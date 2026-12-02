@@ -1406,6 +1406,28 @@ def test_three_chart_relaxation_ignores_gains_that_never_tie_in_the_box():
     )
 
 
+def test_three_chart_relaxation_groups_repeated_cutoff_candidates():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    levels = tuple(range(1, 8))
+    zero = (0,) * len(levels)
+    gains = (levels + zero + zero, zero + levels + zero, zero + zero + levels)
+    # Symmetry and concavity give a uniform maximizing probability.
+    risk, weights = three_chart_rounding_relaxation((28, 28, 28), gains, (0, 0, 0), (1, 1, 1), 5)
+    assert risk == 17
+    assert weights == (Fraction(1, 3),) * 3
+
+
+def test_three_chart_relaxation_keeps_one_line_for_coincident_gain_ties():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    gains = tuple(range(70)), tuple(reversed(range(70))), tuple(reversed(range(70)))
+    scores = (2415, 2415, 2415)
+    risk, probabilities = three_chart_rounding_relaxation(scores, gains, (0, 0, 0), (1, 1, 1), 1)
+    assert risk == Fraction(4761, 2)
+    assert probabilities[0] == Fraction(1, 2)
+
+
 def test_three_chart_integer_witness_checks_only_the_tied_cutoff():
     from tools.risk_research.robust_box_charts import three_chart_rounding_integral_witness
 

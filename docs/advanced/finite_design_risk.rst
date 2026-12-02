@@ -6130,11 +6130,44 @@ number of retained vectors can grow with the cell width.
    vertex. Gain ties give equal sums for every allowed
    choice of the tied gains.
 
+.. prf:corollary:: Cubic candidate enumeration for the three-chart bound
+   :label: cor-finite-design-three-chart-cutoff-arrangement
+
+   It suffices to test the probability-box vertices, feasible
+   intersections of a gain-tie line with a probability bound,
+   and feasible points where three gains agree on two independent
+   gain-tie lines. After grouping identical affine gain functions,
+   the candidate count is at most cubic in their number.
+
+.. prf:proof::
+
+   For each set of :math:`k` rows, consider the closed region
+   on which every selected gain is at least every unselected
+   gain. On each such region the fractional objective is
+   affine. These regions cover the probability box, so a
+   maximum occurs at a vertex of one of them. Two independent
+   active constraints determine that vertex. If at least one
+   is a probability bound, it is among the first two sets of
+   candidates. Otherwise there are active gain-tie constraints
+   between selected and unselected rows. Each active tie has
+   the same value at the point, because the lowest selected
+   gain equals the highest unselected gain.
+
+   Within the set of gains having that common value, fix the
+   earliest row in the enumeration. The differences from this row span all pairwise
+   differences of gain slopes in that set, so two of them
+   are linearly independent. The corresponding two equalities
+   involve only three rows and determine the same point.
+   A box of lower dimension is covered by its bound lines
+   and vertices. Identical gain functions add no independent
+   constraints. The enumeration tests at most six line
+   intersections per pair and one point per triple.
+
 ``tools.risk_research.robust_box_charts.three_chart_rounding_relaxation``
-returns the exact value and one maximizing probability from
-this finite search. The candidate count can grow quartically
-in the number of optional rows. The search charges this
-work before evaluating the intersections.
+returns the exact value and one maximizing probability. It
+charges for the pair and triple enumeration, deduplicates
+the feasible intersection points and charges for the
+remaining objective evaluations.
 
 
 .. prf:corollary:: Three-chart integer witnesses use only the cutoff tie
