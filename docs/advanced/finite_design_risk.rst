@@ -3894,6 +3894,11 @@ the assumptions of any one solver.
    vector, translated by that total difference times one slope.
    If the necessary interval misses this lattice, the cap is
    infeasible. Any positive reference counts give valid tangents.
+   For nearly affine slope vectors, widen the upper bound by
+   the largest possible residual contribution under the current
+   floors and row cap. That contribution is bounded by its value
+   at the floors plus the remaining rows times the largest
+   residual slope. Either endpoint can supply the lattice.
 
    At a fixed trial total, faces with identical pairs of endpoint
    coefficients can share a subtotal. For any subtotal above their

@@ -3,6 +3,7 @@
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
+from math import ceil
 
 from tools.risk_research.endpoint_marginals import (
     _endpoint_transfer_counts,
@@ -55,6 +56,19 @@ def _endpoint_mixture_candidates(
     )
 
 
+def _minimum_one_chart_profile(
+    profile: Sequence[Fraction],
+    floors: Sequence[int],
+    target: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    equal = ceil(sum(profile, Fraction(0)) / target)
+    sufficient = sum(max(0, equal - floor) for floor in floors)
+    return minimum_bounded_robust_counts(
+        (profile,), floors, (target,), min(allowance, sufficient)
+    )
+
+
 def _try_endpoint_certificates(
     first: Sequence[Fraction],
     second: Sequence[Fraction],
@@ -79,9 +93,7 @@ def _try_endpoint_certificates(
             if fixed in tested:
                 continue
             tested.add(fixed)
-            witness = minimum_bounded_robust_counts(
-                (fixed,), floors, (target,), allowance
-            )
+            witness = _minimum_one_chart_profile(fixed, floors, target, allowance)
             if witness is None:
                 return True, None, None
             risk_first = sum(
@@ -123,6 +135,8 @@ def _minimum_endpoint_counts(
         profiles = (after,)
     elif all(b <= a for a, b in zip(before, after, strict=True)):
         profiles = (before,)
+    if len(profiles) == 1:
+        return _minimum_one_chart_profile(profiles[0], floors, target, allowance)
     support = [i for i in range(len(floors)) if any(row[i] for row in profiles)]
     if len(support) == 2:
         first, second = support
@@ -130,8 +144,9 @@ def _minimum_endpoint_counts(
             [(row[first], row[second]) for row in profiles],
             (floors[first], floors[second]),
             target,
+            maximum_total=floors[first] + floors[second] + allowance,
         )
-        if sum(selected) - floors[first] - floors[second] > allowance:
+        if selected is None:
             return None
         counts = list(floors)
         counts[first], counts[second] = selected
@@ -259,7 +274,7 @@ def minimum_shared_chart_box_counts(
             )
             for i in range(len(floors))
         ]
-        return minimum_bounded_robust_counts((costs,), floors, (goal,), allowance)
+        return _minimum_one_chart_profile(costs, floors, goal, allowance)
     active = [i for i, cap in enumerate(hi) if cap]
     profiles = [rows[i] for i in active]
     unrestricted = not any(lo) and all(cap in (0, 1) for cap in hi)

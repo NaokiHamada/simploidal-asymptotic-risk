@@ -9,6 +9,7 @@ from math import ceil, floor, gcd, lcm
 from typing import TypeVar
 
 _EndpointCounts = TypeVar("_EndpointCounts", bound=Sequence[int])
+_ENDPOINT_TRANSFER_WORK_LIMIT = 1 << 15
 _SliceChoice = tuple[int, int, int, Fraction, Fraction, Fraction]
 
 
@@ -31,6 +32,7 @@ def _rational_lattice_intersects(
 def _endpoint_tangent_lattice_allows(
     profiles: Sequence[Sequence[Fraction]],
     reference: Sequence[int],
+    floors: Sequence[int],
     budget: int,
     target: Fraction,
 ) -> bool:
@@ -38,28 +40,40 @@ def _endpoint_tangent_lattice_allows(
         [cost / n**2 for cost, n in zip(row, reference, strict=True)]
         for row in profiles
     )
-    low = min(range(len(first)), key=first.__getitem__)
-    high = max(range(len(first)), key=first.__getitem__)
-    if first[low] == first[high]:
-        return True
-    ratio = (second[low] - second[high]) / (first[high] - first[low])
-    slope = ratio * first[low] + second[low]
-    if ratio <= 0 or any(
-        ratio * a + b != slope for a, b in zip(first, second, strict=True)
-    ):
-        return True
-    need_first = (
-        sum((a * n for a, n in zip(first, reference, strict=True)), Fraction(0))
-        - target
-    )
-    need_second = (
-        sum((b * n for b, n in zip(second, reference, strict=True)), Fraction(0))
-        - target
-    )
     rows = budget - sum(reference)
-    return _rational_lattice_intersects(
-        first, rows, need_first, (slope * rows - need_second) / ratio
-    )
+    free = budget - sum(floors)
+
+    def allows(source: list[Fraction], other: list[Fraction]) -> bool:
+        low = min(range(len(source)), key=source.__getitem__)
+        high = max(range(len(source)), key=source.__getitem__)
+        needed = (
+            sum((a * n for a, n in zip(source, reference, strict=True)), Fraction(0))
+            - target
+        )
+        spread = source[high] - source[low]
+        if not spread:
+            return source[low] * rows >= needed
+        ratio = (other[low] - other[high]) / spread
+        if ratio <= 0:
+            return True
+        intercept = ratio * source[low] + other[low]
+        residual = [
+            ratio * a + b - intercept for a, b in zip(source, other, strict=True)
+        ]
+        residual_bound = free * max(residual) + sum(
+            (e * (p - n) for e, p, n in zip(residual, floors, reference, strict=True)),
+            Fraction(0),
+        )
+        required_other = (
+            sum((b * n for b, n in zip(other, reference, strict=True)), Fraction(0))
+            - target
+        )
+        upper = (intercept * rows + residual_bound - required_other) / ratio
+        return upper - needed >= spread or _rational_lattice_intersects(
+            source, rows, needed, upper
+        )
+
+    return allows(first, second) and allows(second, first)
 
 
 def _tied_residue_can_meet_targets(
@@ -289,7 +303,7 @@ def _minimum_counts_near_mixture_bound(
         candidate = (
             feasible_at(cap)
             if _endpoint_tangent_lattice_allows(
-                profiles, tangent_reference, cap, target
+                profiles, tangent_reference, floors, cap, target
             )
             else None
         )
@@ -304,7 +318,7 @@ def _minimum_counts_near_mixture_bound(
         floors_in_window = (
             _endpoint_linear_floors(profiles, witness, raised, limit, target)
             if _endpoint_tangent_lattice_allows(
-                profiles, tangent_reference, limit, target
+                profiles, tangent_reference, floors, limit, target
             )
             else None
         )
@@ -399,7 +413,14 @@ def _endpoint_transfer_counts(
     )
     if max(risk_first, risk_second) <= target:
         return counts
-    support = [i for i, (a, b) in enumerate(zip(first, second, strict=True)) if a or b]
+    representatives: dict[tuple[Fraction, Fraction, int, int], int] = {}
+    for i, (a, b, count, minimum) in enumerate(
+        zip(first, second, counts, floors, strict=True)
+    ):
+        if a or b:
+            representatives.setdefault((a, b, count, minimum), i)
+    support = representatives.values()
+    work = _ENDPOINT_TRANSFER_WORK_LIMIT
     for i in support:
         donor = counts[i]
         maximum = donor - floors[i]
@@ -408,6 +429,9 @@ def _endpoint_transfer_counts(
         for j in support:
             if i == j:
                 continue
+            work -= 2 * maximum.bit_length() + 1
+            if work < 0:
+                return None
             recipient = counts[j]
             away = risk_first - first[i] / donor - first[j] / recipient
             back = risk_second - second[i] / donor - second[j] / recipient

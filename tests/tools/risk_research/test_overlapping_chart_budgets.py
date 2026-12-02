@@ -426,7 +426,10 @@ def test_duplicate_unrestricted_chart_profiles_keep_the_two_endpoint_solver():
     assert minimum_shared_chart_box_counts(*args, 3 * n - 3, shared=0) is None
 
 
-def test_endpoint_tangent_lattice_rejects_a_large_cap_before_slice_search(monkeypatch):
+@pytest.mark.parametrize("perturbed", [False, True])
+def test_endpoint_tangent_lattice_rejects_a_large_cap_before_slice_search(
+    monkeypatch, perturbed
+):
     from tools.risk_research import overlapping_chart_budgets
 
     def unexpected_slice(*args):
@@ -440,6 +443,76 @@ def test_endpoint_tangent_lattice_rejects_a_large_cap_before_slice_search(monkey
     rows = tuple(
         tuple(1 + Fraction(sign * a, 6) for a in deviations) for sign in (-1, 1)
     )
+    if perturbed:
+        first, second = rows
+        rows = ((first[0] + Fraction(1, n**4), *first[1:]), second)
     target = Fraction(3, n) - Fraction(11, 12 * n * n)
     args = (rows, (1, 1, 1), (0, 0), (1, 1), target)
     assert minimum_shared_chart_box_counts(*args, 3 * n - 2, shared=0) is None
+
+
+def test_fixed_chart_caps_the_single_profile_search_at_a_feasible_total(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    solve = overlapping_chart_budgets.minimum_bounded_robust_counts
+    caps = []
+
+    def record(profiles, floors, targets, extra_rows):
+        caps.append(extra_rows)
+        return solve(profiles, floors, targets, extra_rows)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "minimum_bounded_robust_counts", record
+    )
+    size = 200
+    counts = minimum_shared_chart_box_counts(
+        ((1,) * size,), (1,) * size, (1,), (1,), 1, 10**35, shared=0
+    )
+    assert counts == (size,) * size
+    assert caps == [size * (size - 1)]
+
+
+def test_two_face_overlap_rejects_a_tiny_target_under_a_zero_row_allowance(monkeypatch):
+    from tools.risk_research import robust_two_face_target
+
+    def unexpected_budget(*args):
+        raise AssertionError("The compulsory counts already exceed the cap.")
+
+    monkeypatch.setattr(
+        robust_two_face_target, "_feasible_first_counts", unexpected_budget
+    )
+    rows, floors = ((2, 1), (1, 2)), (1, 1)
+    bound = (Fraction(1, 4),) * 2
+    assert (
+        minimum_shared_chart_box_counts(
+            rows,
+            floors,
+            bound,
+            (Fraction(3, 4),) * 2,
+            Fraction(1, 10**3000),
+            0,
+            shared=0,
+        )
+        is None
+    )
+
+
+def test_equivalent_endpoint_transfers_share_one_probe_per_ordered_pair(monkeypatch):
+    from tools.risk_research import endpoint_marginals
+
+    original = endpoint_marginals._best_endpoint_transfer
+    probes = []
+
+    def record(*args):
+        probes.append(args)
+        return original(*args)
+
+    monkeypatch.setattr(endpoint_marginals, "_best_endpoint_transfer", record)
+    first = [Fraction(1)] * 128 + [Fraction(2)] * 128
+    floors, counts = [1] * 256, [2] * 256
+    solve = endpoint_marginals._endpoint_transfer_counts
+    assert solve(first, first[::-1], floors, counts, Fraction(1)) is None
+    assert len(probes) == 2
+    monkeypatch.setattr(endpoint_marginals, "_ENDPOINT_TRANSFER_WORK_LIMIT", 0)
+    assert solve(first, first[::-1], floors, counts, Fraction(1)) is None
+    assert len(probes) == 2
