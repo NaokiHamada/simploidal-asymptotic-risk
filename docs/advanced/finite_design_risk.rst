@@ -4419,6 +4419,9 @@ the assumptions of any one solver.
    corresponding blocks at their fixed row subtotals. Let
    :math:`f_0,f_i` be their floor subtotals, let :math:`K\geq1`
    be the number of private blocks, and let :math:`\tau>0`.
+   Require each common-only chart score to be :math:`a_jU(s)`
+   with :math:`a_j\geq0`, using the same common coefficient
+   direction as charts with private blocks.
    Let :math:`s_0` be the smallest common subtotal at least
    :math:`f_0` meeting the individual targets of the common-only
    charts. With no such charts, use :math:`s_0=f_0`.
