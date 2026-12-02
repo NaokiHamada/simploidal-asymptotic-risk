@@ -4095,7 +4095,7 @@ the assumptions of any one solver.
    bounds and usually parameterizes each curve by its added mass.
    This shifts the two axes by the fixed positive-family masses,
    so it preserves the same admissible interval and effective
-   coefficients. If the first capacity cancels a large denominator
+   coefficients. If a capacity prefix cancels a large denominator
    in the family's lower mass, the solver can keep that curve
    in absolute coordinates and remove its lower mass from the
    reserved sum. The two curves can choose coordinates independently.

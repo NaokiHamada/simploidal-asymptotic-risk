@@ -2444,6 +2444,20 @@ def test_chart_family_frontier_retains_absolute_masses_after_floor_cancellation(
     ) == (2, 1)
 
 
+def test_chart_family_frontier_retains_absolute_masses_after_later_cancellation():
+    from tools.risk_research import overlapping_chart_budgets
+
+    tiny = Fraction(1, 2**10_000)
+    floor = Fraction(1, 4) - tiny
+    scales = [Fraction(3), Fraction(2), *(Fraction(1) + Fraction(i, 80) for i in range(40))]
+    capacities = [Fraction(1, 4), tiny, *[Fraction(1, 160)] * 40]
+    lower = [Fraction(0), floor, *[Fraction(0)] * 40]
+    curve = overlapping_chart_budgets._chart_family_mass_curve(list(zip(scales, lower, capacities, strict=True)), True, True)
+    assert curve is not None
+    assert curve[0][:3] == [floor, floor + Fraction(1, 4), Fraction(1, 2)]
+    assert all(mass.denominator <= 160 for mass in curve[0][2:])
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
