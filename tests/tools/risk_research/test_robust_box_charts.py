@@ -1161,3 +1161,15 @@ def test_chart_threshold_probe_respects_the_joint_row_budget_floor():
         Fraction(1), Fraction(1, 1950), width,
     )
     assert result == 462
+
+
+
+def test_box_cell_rounding_certifies_minimal_increases_under_a_probability_box():
+    from tools.risk_research.robust_box_charts import minimum_box_rounding_increases
+
+    third = Fraction(1, 3)
+    args = ([2, 2], [[1, 0], [0, 1]], [third] * 2, [2 * third] * 2, 4 * third)
+    assert minimum_box_rounding_increases(*args, 2) == (0, 1)
+    assert minimum_box_rounding_increases(*args, 1) is None
+    with pytest.raises(ArithmeticError, match="rounding search exceeds its work limit"):
+        minimum_box_rounding_increases(*args, 2, work_limit=0)

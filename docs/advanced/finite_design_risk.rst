@@ -5599,6 +5599,31 @@ take a monotone feasibility evaluator and return the appropriate
 constraint or an explicit counterexample to the singleton rule.
 
 
+.. prf:corollary:: A bounded exact search for chart-box rounding
+   :label: cor-finite-design-chart-box-rounding-search
+
+   Given the chart risks at the lower endpoints and the risk
+   reductions from individually increasing every eligible block,
+   the least number of increases within an allowance can be
+   found by the finite separation procedure in
+   :prf:ref:`cor-finite-design-chart-box-rounding-hitting-cuts`.
+   The reference function
+   ``tools.risk_research.robust_box_charts.minimum_box_rounding_increases``
+   uses exact greedy box evaluation and a bounded search for the
+   smallest set meeting the collected cuts.
+
+Each search branches on the elements of an unhit cut. Every
+feasible extension contains at least one of those elements,
+so the branches cover the remaining possibilities. Once no
+cut is unhit, retain the candidate and search only smaller
+sets. If the search exhausts all branches, its best candidate
+is the least set meeting the cuts. The exact box evaluation
+then certifies that candidate or produces another cut. If no
+candidate meets the cuts within the allowance, no valid
+rounding fits the allowance. An exhausted computational work
+limit leaves the outcome unresolved.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

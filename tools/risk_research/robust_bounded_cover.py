@@ -254,3 +254,29 @@ def maximal_infeasible_rounding_cut(
             if not feasible(larger):
                 blocked = larger
     return tuple(i for i in range(size) if i not in blocked)
+
+
+
+def _minimum_rounding_hit(
+    cuts: Sequence[frozenset[int]], allowance: int, charge: Callable[[int], None]
+) -> frozenset[int] | None:
+    pending: list[frozenset[int]] = [frozenset()]
+    seen: set[frozenset[int]] = set()
+    ordered = sorted(cuts, key=len)
+    best = None
+    while pending:
+        chosen = pending.pop()
+        charge(1)
+        if len(chosen) > allowance or chosen in seen:
+            continue
+        seen.add(chosen)
+        for cut in ordered:
+            charge(len(cut))
+            if chosen.isdisjoint(cut):
+                if len(chosen) < allowance:
+                    pending.extend(chosen | {i} for i in sorted(cut, reverse=True))
+                break
+        else:
+            best = chosen
+            allowance = len(chosen) - 1
+    return best
