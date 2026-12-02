@@ -4788,6 +4788,38 @@ within :math:`C` whenever that row bound is at most :math:`C`.
    In particular, a single cycle can be reduced to a forest
    by fixing one of its block subtotals.
 
+.. prf:corollary:: Subtree suffix minima increase by at most one
+   :label: cor-finite-design-tree-suffix-increments
+
+   For the suffix minima in
+   :prf:ref:`prop-finite-design-tree-chart-subtotals`,
+   if both :math:`M_i(t)` and :math:`M_i(t+1)` are finite,
+
+   .. math::
+
+      0\leq M_i(t+1)-M_i(t)\leq1.
+
+   Thus two finite endpoint values determine the whole interval
+   whenever they are equal or differ by the interval length.
+   In the first case all intermediate values are constant. In
+   the second case they increase by one at each step.
+
+.. prf:proof::
+
+   The suffix feasible set shrinks as its lower bound increases.
+   Take a minimizing design for :math:`M_i(t)`. If its subtotal
+   at block :math:`i` is at least :math:`t+1`, the same design
+   satisfies the higher requirement. Otherwise that subtotal is
+   :math:`t`. Add one row at block :math:`i` and keep all other
+   subtotals fixed. The new subtotal fits its fixed upper limit
+   since the next suffix is nonempty. Local risk cannot increase,
+   so the design stays feasible and costs one extra row.
+
+   These suffix minima use the per-block upper limits before the
+   final cap test. If both values fit the cap, their clipped
+   counterparts have the same increment. Summing the increments
+   between two finite endpoints gives the stated interval tests.
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
