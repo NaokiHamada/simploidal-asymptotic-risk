@@ -3893,6 +3893,9 @@ the assumptions of any one solver.
    minimizes both endpoint risks within that group. Its remaining
    one-row gains decrease because the local optimizer always takes
    the largest available marginal decrease.
+   When there are two groups, the remaining risk is a convex
+   function of the first subtotal for a fixed total. Its minimum
+   on the integer interval is found by adjacent comparisons.
    A mixture-optimal design at the trial total supplies a supporting
    marginal and a nonnegative excess for each group. The sum of
    these excesses must fit the target slack since the group totals

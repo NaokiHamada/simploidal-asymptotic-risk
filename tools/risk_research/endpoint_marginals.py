@@ -264,6 +264,33 @@ def _minimum_counts_near_mixture_bound(
         cap = min(maximum, max(cap + 1, budget + 2 * (cap - budget)))
 
 
+def _minimum_convex_count(
+    low: int, high: int, objective: Callable[[int], Fraction]
+) -> int:
+    while low < high:
+        middle = (low + high) // 2
+        if objective(middle) <= objective(middle + 1):
+            high = middle
+        else:
+            low = middle + 1
+    return low
+
+
+def _two_group_endpoint_slice(
+    profiles: tuple[Sequence[Fraction], Sequence[Fraction]],
+    floors: list[int],
+    budget: int,
+    target: Fraction,
+    score: Callable[[int, int], Fraction],
+) -> list[int] | None:
+    def risk(count: int) -> Fraction:
+        a, b = score(0, count), score(1, budget - count)
+        return max(row[0] * a + row[1] * b for row in profiles)
+
+    first = _minimum_convex_count(floors[0], budget - floors[1], risk)
+    return [first, budget - first] if risk(first) <= target else None
+
+
 def _best_endpoint_transfer(
     donor: int,
     recipient: int,
@@ -278,14 +305,8 @@ def _best_endpoint_transfer(
             second[0] + second[1] / away_count + second[2] / back_count,
         )
 
-    low, high = 0, maximum
-    while low < high:
-        middle = (low + high) // 2
-        if risk(middle) <= risk(middle + 1):
-            high = middle
-        else:
-            low = middle + 1
-    return low, risk(low)
+    rows = _minimum_convex_count(0, maximum, risk)
+    return rows, risk(rows)
 
 
 def _endpoint_transfer_counts(
@@ -433,6 +454,8 @@ def _mixture_group_totals(
     score: Callable[[int, int], Fraction],
 ) -> list[int] | None:
     budget = sum(optimum)
+    if len(floors) == 2:
+        return _two_group_endpoint_slice(profiles, floors, budget, target, score)
     at_reference = [score(i, n) for i, n in enumerate(optimum)]
     slack = target - sum(
         (cost * value for cost, value in zip(fixed, at_reference, strict=True)),

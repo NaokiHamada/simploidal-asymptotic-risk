@@ -382,3 +382,17 @@ def test_grouped_endpoint_slices_certify_the_triangle_and_edge_budget():
         <= target
     )
     assert minimum_shared_chart_box_counts(*args, 5684 - sum(floors), shared=0) is None
+
+
+def test_balanced_endpoint_groups_certify_a_large_one_row_gap():
+    n = 10**30
+    first = (Fraction(3, 2), Fraction(3, 2), Fraction(1, 2), Fraction(1, 2))
+    rows, floors = (first, first[::-1]), (1,) * 4
+    target = Fraction(4, n) - Fraction(3, 4 * n * n)
+    args = (rows, floors, (0, 0), (1, 1), target)
+    assert minimum_shared_chart_box_counts(*args, 4 * n - 3, shared=0) is None
+    counts = minimum_shared_chart_box_counts(*args, 4 * n - 2, shared=0)
+    assert counts is not None and sum(counts) == 4 * n + 2
+    assert all(
+        sum(c / a for c, a in zip(row, counts, strict=True)) <= target for row in rows
+    )
