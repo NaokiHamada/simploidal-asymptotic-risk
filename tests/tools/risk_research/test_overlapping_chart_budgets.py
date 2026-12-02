@@ -1139,3 +1139,57 @@ def test_dominant_chart_box_resolves_before_constructing_family_breakpoints(monk
     monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", unexpected)
     rows = ((4, 4), (3, 3), (1, 2))
     assert minimum_chart_box_profile_counts(rows, (1, 1), (0, 0, 0), (1, 1, Fraction(1, 3)), 4, 1) is None
+
+
+def test_repeated_disjoint_proportional_families_balance_the_exact_row_budget():
+    scale = 10**24
+    rows = []
+    for i in range(3):
+        for coefficient in (Fraction(1, 3), Fraction(3, 10)):
+            row = [Fraction(0)] * 6
+            row[2 * i : 2 * i + 2] = [coefficient, coefficient]
+            rows.append(row)
+    lower = (0,) * 6
+    upper = (Fraction(1, 5), Fraction(1)) * 3
+    target = Fraction(16, 25 * scale)
+    args = rows, (1,) * 6, lower, upper, target
+    assert minimum_chart_box_profile_counts(*args, 6 * scale - 6) == (scale,) * 6
+    assert minimum_chart_box_profile_counts(*args, 6 * scale - 7) is None
+
+
+def test_balanced_family_allocation_agrees_with_exhaustive_counts():
+    rng = Random(5274)
+    for _ in range(20):
+        coefficients = (rng.randint(1, 5), rng.randint(1, 5))
+        local_floors = (rng.randint(1, 3), rng.randint(1, 3))
+        floors = local_floors * 3
+        rows = []
+        scales = (1, rng.randint(2, 4))
+        for family in range(3):
+            for scale in scales:
+                row = [0] * 6
+                row[2 * family : 2 * family + 2] = [scale * coefficient for coefficient in coefficients]
+                rows.append(row)
+        lower = (Fraction(1, 24), Fraction(1, 12)) * 3
+        upper = (Fraction(1, 3), Fraction(1, 2)) * 3
+
+        def risk(counts):
+            scores = [sum(Fraction(c, n) for c, n in zip(row, counts, strict=True)) for row in rows]
+            weights = list(lower)
+            left = 1 - sum(lower)
+            for j in sorted(range(len(rows)), key=scores.__getitem__, reverse=True):
+                added = min(left, upper[j] - lower[j])
+                weights[j] += added
+                left -= added
+            return sum(w * value for w, value in zip(weights, scores, strict=True))
+
+        allowance = 4
+        target = risk([floor + int(i % 2 == 0) for i, floor in enumerate(floors)])
+        exact = min(
+            sum(rows_used)
+            for extra in product(range(allowance + 1), repeat=6)
+            if sum(extra) <= allowance
+            if risk(rows_used := tuple(floor + add for floor, add in zip(floors, extra, strict=True))) <= target
+        )
+        actual = minimum_chart_box_profile_counts(rows, floors, lower, upper, target, allowance)
+        assert actual is not None and sum(actual) == exact and risk(actual) <= target

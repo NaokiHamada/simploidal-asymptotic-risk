@@ -24,6 +24,10 @@ from tools.risk_research.robust_dual_budget import (
     _validate_profiles,
 )
 from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
+from tools.risk_research.symmetric_chart_families import (
+    minimum_symmetric_chart_family_counts,
+    symmetric_chart_families,
+)
 from tools.risk_research.target_risk_budget import _first_true
 
 
@@ -711,6 +715,14 @@ def _minimum_separated_chart_counts(
                 rows = [rows[i] for i in active]
                 lower = [lower[i] for i in active]
                 upper = [tightened[i] for i in active]
+                support = [support[i] for i in active]
+            families = symmetric_chart_families(support, floors, lower, upper)
+            if families is not None:
+                balanced = minimum_symmetric_chart_family_counts(
+                    families, floors, target, allowance,
+                    lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),
+                )
+                return tuple(balanced) if balanced is not None else None
             frontier = _two_chart_family_frontier(rows, lower, upper)
             if frontier is not None:
                 certified, witness = _try_chart_family_certificate(frontier, violated, floors, target, allowance)

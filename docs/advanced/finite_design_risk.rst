@@ -4143,6 +4143,39 @@ the assumptions of any one solver.
    Bisection in the bracket gives the minimum feasible total.
 
 
+.. prf:corollary:: Balanced budgets for repeated disjoint chart families
+   :label: cor-finite-design-symmetric-chart-families
+
+   Suppose the evaluated charts fall into families with disjoint fitted
+   supports. Within a family, all coefficient vectors are proportional
+   to a common positive direction. Assume the directions and fitting
+   floors agree up to permutation, and each family has the same
+   multiset of coefficient scales and probability intervals.
+
+   At a fixed row total, there is a minimax allocation whose family
+   subtotals differ by at most one. The optimum at a given subtotal
+   is found within a family by selecting the largest remaining exact
+   reciprocal-risk decreases. The decrease from adding one more row
+   is nonincreasing, so the best local reciprocal risk has a convex
+   piecewise-affine extension in the subtotal.
+
+   At each admissible weight vector, the total risk is a nonnegative
+   sum of these convex local risks. The maximum over the probability
+   box is convex in the family subtotals. It is also symmetric because
+   the family data agree and the box is unchanged by permuting whole
+   families. If two integer subtotals differ by at least two, moving
+   one row from the larger to the smaller gives a point on the segment
+   joining the original subtotals and their swap. Convexity and symmetry
+   show that this move cannot increase risk. Repeating the move gives
+   the claimed balanced subtotals.
+
+   At a balanced design, the charts have at most two local-risk levels
+   per coefficient scale. Charts with the same level and scale can
+   be grouped using their combined intervals. Greedy probability
+   allocation then gives the exact worst risk, and bisection over
+   the total finds the least feasible budget.
+
+
 Interior interpolation and replication
 --------------------------------------
 
