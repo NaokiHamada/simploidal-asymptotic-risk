@@ -611,7 +611,7 @@ def _minimum_separated_chart_counts(
             tightened = _dominance_restricted_chart_upper(support, lower, upper)
             if sum(tightened, Fraction(0)) == 1:
                 # The first separating profile is the fixed worst case.
-                return _minimum_one_chart_profile(violated, floors, target, allowance)
+                return _minimum_separated_profile_counts((violated,), floors, target, allowance)
             if any(not cap for cap in tightened):
                 active = [i for i, cap in enumerate(tightened) if cap]
                 rows = [rows[i] for i in active]

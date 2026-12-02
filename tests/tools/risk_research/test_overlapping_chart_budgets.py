@@ -962,10 +962,14 @@ def test_overlapping_chart_caps_tighten_simultaneously_under_dominance(monkeypat
     from tools.risk_research import overlapping_chart_budgets
     from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
 
-    def unexpected(*args, **kwargs):
-        raise AssertionError("The tightened box has one fixed worst-case profile.")
+    active_sizes: list[int] = []
+    original = overlapping_chart_budgets._minimum_one_chart_profile
 
-    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    def single_profile(profile, floors, target, allowance):
+        active_sizes.append(len(profile))
+        return original(profile, floors, target, allowance)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_one_chart_profile", single_profile)
 
     rows = ((8, 5), (4, 7), (4, 5), (4, 4))
     sparse = [tuple((i, Fraction(c)) for i, c in enumerate(row)) for row in rows]
@@ -980,9 +984,11 @@ def test_overlapping_chart_caps_tighten_simultaneously_under_dominance(monkeypat
     assert _dominance_restricted_chart_upper(sparse, lower, upper, work_limit=0) == upper
 
     n = 10**25
-    args = rows, (1, 1), lower, upper, Fraction(11, n)
-    assert minimum_chart_box_profile_counts(*args, 2 * n - 2) == (n, n)
+    gap = (0,) * 998
+    args = tuple(row + gap for row in rows), (1, 1) + (7,) * len(gap), lower, upper, Fraction(11, n)
+    assert minimum_chart_box_profile_counts(*args, 2 * n - 2) == (n, n) + (7,) * len(gap)
     assert minimum_chart_box_profile_counts(*args, 2 * n - 3) is None
+    assert active_sizes == [2, 2]
 
 
 def test_dominance_restriction_preserves_exact_worst_chart_risk():
