@@ -5670,6 +5670,58 @@ has risk one. Two increases are optimal throughout
 target.
 
 
+.. prf:corollary:: Cardinality bounds from a separating probability vector
+   :label: cor-finite-design-chart-box-rounding-cardinality
+
+   Write the risk of chart :math:`j` as
+   :math:`r_j(S)=b_j-\sum_{i\in S} g_{ji}` with
+   :math:`g_{ji}\ge 0`. If a subset :math:`B` fails, choose
+   a probability vector :math:`q` in the box with
+   :math:`d=\sum_j q_j r_j(B)-\tau>0`.
+   Put :math:`g_i(q)=\sum_j q_j g_{ji}`. Every feasible
+   subset :math:`S` must satisfy
+
+   .. math::
+
+      \sum_{i\in S\setminus B}g_i(q)\ge d.
+
+   Hence at least :math:`k` blocks outside :math:`B` must
+   be increased, where :math:`k` is the shortest descending
+   prefix of the outside gains whose sum reaches :math:`d`.
+   If no such prefix exists, the cell is infeasible.
+
+.. prf:proof::
+
+   The risk at :math:`q` for :math:`S` is the risk at
+   :math:`q` for :math:`B`, plus the gains of removed
+   increases :math:`B\setminus S`, minus the gains of new
+   increases :math:`S\setminus B`. The lost gains are
+   nonnegative. To meet the target, the new gains must
+   therefore total at least :math:`d`. The largest
+   :math:`k-1` available gains sum to less than :math:`d`,
+   so any feasible subset needs at least :math:`k` new
+   increases. The same argument with the entire outside set
+   proves infeasibility if its gains sum to less than
+   :math:`d`.
+
+When :math:`B=\varnothing`, a shortest prefix that passes
+the full box check attains the resulting budget bound.
+The research solver tries this certificate at the floors
+with a separating probability vector that maximizes the
+floor risk.
+
+The bound can capture several rows at once. For a single
+chart with :math:`m` unit gains and a deficit of
+an integer :math:`1\le k\le m` at the floors, the prefix certifies the budget
+:math:`k` in one step. The maximal failed subsets are
+exactly the :math:`(k-1)`-subsets. The hit associated to
+one such subset excludes that subset and its proper subsets.
+Thus all :math:`\binom{m}{k-1}` maximal-failure hits are
+needed to certify the same lower bound using only those
+hits: omitting one leaves its failed set feasible for the
+remaining hits.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
