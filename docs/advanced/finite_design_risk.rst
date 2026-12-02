@@ -4103,7 +4103,7 @@ the assumptions of any one solver.
    concave in the mass of the first family, even though the second
    family uses the remaining mass. The signs of successive knot
    differences therefore locate the first and last maximizing
-   knots by binary search. A dyadic mass inside that interval
+   knots by binary search. A rational mass inside that interval
    gives an exact candidate cut without expanding every profile.
 
    The reference solver initially reserves the sum of all lower
@@ -4158,8 +4158,9 @@ the assumptions of any one solver.
    the solver retains the complete exact curve construction
    when the probe stops on curve arithmetic. When expanding the
    frontier would exceed its storage budget, the solver tries a
-   compact cut from the maximizing mass interval. If the cut
-   does not certify the full box optimum, exact separation
+   compact cut from the maximizing mass interval and can then
+   average tied scalar weights without storing the full profiles.
+   If neither cut certifies the full box optimum, exact separation
    continues from the first necessary profile.
 
    At target zero, the original floors are optimal if every chart

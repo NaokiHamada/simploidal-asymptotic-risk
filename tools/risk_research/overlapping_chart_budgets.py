@@ -1055,7 +1055,7 @@ def _two_chart_family_frontier(
     return tuple(frontier)
 
 
-def _compact_chart_family_cut(search: _ChartFamilyCurves, floors: Sequence[int]) -> tuple[Fraction, ...] | None:
+def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[int]) -> Iterator[tuple[Fraction, ...]]:
     first, second = search.directions
     first_risk, second_risk = _chart_risks(search.directions, floors)
 
@@ -1078,19 +1078,35 @@ def _compact_chart_family_cut(search: _ChartFamilyCurves, floors: Sequence[int])
                 right = middle
         return left
 
-    low = search.knots[extreme(rightmost=False)]
-    high = search.knots[extreme(rightmost=True)]
-    if low == high:
-        return None
-    grid = 1
-    while grid <= 65_536:
-        mass = Fraction(ceil(low * grid), grid)
-        if mass <= high:
-            a = _chart_family_moment(search.first, mass)
-            b = _chart_family_moment(search.second, search.available - mass)
-            return tuple(a * ca + b * cb for ca, cb in zip(first, second, strict=True))
-        grid *= 2
-    return None
+    left, right = extreme(rightmost=False), extreme(rightmost=True)
+    if left == right:
+        return
+    low, high = search.knots[left], search.knots[right]
+    mass = ((low + high) / 2).limit_denominator(65_536)
+    compact_weight = None
+    if low <= mass <= high:
+        compact_weight = _chart_family_moment(search.first, mass)
+        other = _chart_family_moment(search.second, search.available - mass)
+        yield tuple(compact_weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
+
+    # On the maximizing interval, one scalar determines the other.
+    # Average distinct weights without storing the expanded profiles.
+    total = Fraction(0)
+    previous = None
+    count = 0
+    for i in range(left, right + 1):
+        value = _chart_family_moment(search.first, search.knots[i])
+        if value == previous:
+            continue
+        total += value
+        if total.numerator.bit_length() + total.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
+            return
+        previous = value
+        count += 1
+    average = total / count
+    if average != compact_weight:
+        other = (score(low) - first_risk * average) / second_risk
+        yield tuple(average * ca + other * cb for ca, cb in zip(first, second, strict=True))
 
 
 def _try_chart_family_certificate(
@@ -1302,8 +1318,9 @@ def _minimum_separated_chart_counts(
                             frontier = None
                     if frontier is None:
                         if expansion is not None and expansion.search is not None:
-                            cut = _compact_chart_family_cut(expansion.search, floors)
-                            if cut is not None and cut != violated:
+                            for cut in _chart_family_candidate_cuts(expansion.search, floors):
+                                if cut == violated:
+                                    continue
                                 refined = _minimum_separated_profile_counts((cut,), floors, target, allowance)
                                 if refined is None or _meets_chart_box(rows, refined, lower, frontier_upper, target):
                                     return refined
