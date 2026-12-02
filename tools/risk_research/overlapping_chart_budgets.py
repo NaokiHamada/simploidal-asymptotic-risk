@@ -977,10 +977,8 @@ def minimum_chart_box_profile_counts(
             aggregated[row] = previous_lo + a, min(Fraction(1), previous_hi + b)
     rows = list(aggregated)
     lo, hi = map(tuple, zip(*aggregated.values(), strict=True))
-    if _meets_chart_box(rows, floors, lo, hi, goal):
-        return tuple(floors)
     if not allowance:
-        return None
+        return tuple(floors) if _meets_chart_box(rows, floors, lo, hi, goal) else None
     if (
         goal
         and lo.count(lo[0]) == hi.count(hi[0]) == len(rows)

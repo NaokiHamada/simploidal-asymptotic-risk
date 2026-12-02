@@ -1795,6 +1795,18 @@ def test_unrestricted_chart_budget_certifies_a_convex_minimum_at_the_first_subto
     assert minimum_unrestricted_block_subtotals(*args, budget - 6, work_limit=24, common_only_scale=Fraction(6)) is None
 
 
+def test_unrestricted_interior_search_keeps_its_original_work_allowance():
+    from tools.risk_research.unrestricted_chart_families import minimum_unrestricted_block_subtotals
+
+    size = 1152
+    coefficients = [(Fraction(1, 2), Fraction(1, 2)), *((Fraction(1),) for _ in range(size))]
+    floors = [[1, 1], *([1] for _ in range(size))]
+    scales = [[(Fraction(1), Fraction(1))] for _ in range(size)]
+    args = coefficients, floors, scales, Fraction(1, 24), 30_000 - sum(map(sum, floors))
+    result = minimum_unrestricted_block_subtotals(*args, work_limit=65_536)
+    assert result == (1200, (25,) * size)
+
+
 def test_unrestricted_private_only_blocks_keep_their_exact_subtotals(monkeypatch):
     from tools.risk_research import unrestricted_chart_families
 

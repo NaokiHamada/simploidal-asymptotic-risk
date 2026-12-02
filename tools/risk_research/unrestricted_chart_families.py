@@ -227,6 +227,22 @@ def _first_permitted_shared_subtotal(
     return subtotal if subtotal <= last else None
 
 
+def _minimum_convex_subtotal(
+    first: int,
+    last: int,
+    relaxed: Callable[[int], Fraction],
+    common_only_scale: Fraction,
+    evaluate: Callable[[int], tuple[Fraction, tuple[int, ...]]],
+) -> int:
+    if first == last:
+        return first
+    # Common-only charts can place the lower endpoint at or above a minimizer.
+    # Two preprocessing probes leave the original interior work allowance intact.
+    if common_only_scale and evaluate(first)[0] <= evaluate(first + 1)[0]:
+        return first
+    return _first_true(first, last, lambda s: relaxed(s) <= relaxed(s + 1))
+
+
 def minimum_unrestricted_block_subtotals(
     costs: Sequence[tuple[Fraction, ...]],
     floors: Sequence[list[int]],
@@ -288,20 +304,20 @@ def minimum_unrestricted_block_subtotals(
         )
     ]
 
-    @lru_cache(maxsize=64)
-    def budget(s: int) -> tuple[Fraction, tuple[int, ...]]:
-        charge()
+    def evaluate(s: int) -> tuple[Fraction, tuple[int, ...]]:
         risk = common_risk(s)
         requirements = [inverse(risk) for inverse in inverses]
         return s + sum((relative for _, relative in requirements), Fraction(0)), tuple(n for n, _ in requirements)
 
+    @lru_cache(maxsize=64)
+    def budget(s: int) -> tuple[Fraction, tuple[int, ...]]:
+        charge()
+        return evaluate(s)
+
     def relaxed(s: int) -> Fraction:
         return budget(s)[0]
 
-    if first == last or relaxed(first) <= relaxed(first + 1):
-        best = first
-    else:
-        best = _first_true(first + 1, last, lambda s: relaxed(s) <= relaxed(s + 1))
+    best = _minimum_convex_subtotal(first, last, relaxed, common_only_scale, evaluate)
     lower = ceil(relaxed(best))
     if lower > total_cap:
         return None
