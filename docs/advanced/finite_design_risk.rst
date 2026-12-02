@@ -5621,8 +5621,7 @@ contribute zero increments.
    Integer rounding then uses the original demands as in
    :prf:ref:`prop-finite-design-mixed-cover-rounding`.
 
-In particular, the cap :math:`\min(f_i,\lfloor(R-F)/2
-floor)`
+In particular, the cap :math:`\min(f_i,\lfloor(R-F)/2\rfloor)`
 spends at most half the current slack on a failed trial. The
 completion guarantee uses the actual work of the required solves.
 It can apply even when their upper bounds would have exhausted
