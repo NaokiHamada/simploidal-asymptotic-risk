@@ -743,3 +743,78 @@ def _theta_path_interior(weights: tuple[int, ...], left: int, right: int) -> tup
         return (max(first, last),)
     adjusted = (first, *weights[1:-1], last)
     return tuple(_cycle_path_cover(adjusted, 0)[1:])
+
+
+def minimum_row_cover_with_forest_without_root(
+    size: int, demands: Mapping[tuple[int, int], int], root: int, *, work_limit: int = 65_536
+) -> tuple[int, ...]:
+    """Find an exact integer cover when deleting the specified root leaves a forest.
+
+    Edges with zero demand can be omitted when determining the forest.
+    A search over the root's count needs only linear work per evaluation.
+    """
+    if type(size) is not int or size < 1 or type(root) is not int or not 0 <= root < size:
+        raise ValueError("the root must be a vertex in a nonempty graph")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if 3 * size + 4 * len(demands) > work_limit:
+        raise ArithmeticError("the exact root-and-forest cover exceeds its work limit")
+
+    neighbors: list[list[tuple[int, int]]] = [[] for _ in range(size)]
+    incident = [0] * size
+    for (u, v), demand in demands.items():
+        if type(u) is not int or type(v) is not int or not 0 <= u < v < size:
+            raise ValueError("demands must join ascending distinct vertex indices")
+        if type(demand) is not int or demand < 0:
+            raise ValueError("edge demands must be nonnegative integers")
+        if not demand:
+            continue
+        if root in (u, v):
+            incident[v if u == root else u] = demand
+        else:
+            neighbors[u].append((v, demand))
+            neighbors[v].append((u, demand))
+
+    lower, upper = 0, max(incident)
+    if 3 * size + 4 * len(demands) + 3 * size * (1 + 2 * upper.bit_length()) > work_limit:
+        raise ArithmeticError("the exact root-and-forest cover exceeds its work limit")
+    forest = _ordered_forest_edges(neighbors, root)
+
+    def evaluate(count: int) -> list[int]:
+        counts = [max(0, demand - count) for demand in incident]
+        counts[root] = count
+        for parent, child, demand in forest:
+            counts[parent] = max(counts[parent], demand - counts[child])
+        return counts
+
+    while lower < upper:
+        middle = (lower + upper) // 2
+        if sum(evaluate(middle)) <= sum(evaluate(middle + 1)):
+            upper = middle
+        else:
+            lower = middle + 1
+    return tuple(evaluate(lower))
+
+
+def _ordered_forest_edges(
+    neighbors: Sequence[Sequence[tuple[int, int]]], root: int
+) -> list[tuple[int, int, int]]:
+    parent = [-2] * len(neighbors)
+    parent[root] = -1
+    forest: list[tuple[int, int, int]] = []
+    for seed in range(len(neighbors)):
+        if parent[seed] != -2:
+            continue
+        parent[seed] = -1
+        order = [seed]
+        for vertex in order:
+            for child, demand in neighbors[vertex]:
+                if child == parent[vertex]:
+                    continue
+                if parent[child] != -2:
+                    raise ValueError("positive-demand edges must form a forest without the root")
+                parent[child] = vertex
+                forest.append((vertex, child, demand))
+                order.append(child)
+    forest.reverse()
+    return forest

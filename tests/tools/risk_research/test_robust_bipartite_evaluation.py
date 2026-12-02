@@ -274,3 +274,18 @@ def test_theta_row_cover_checks_integers_beside_a_half_integral_envelope_crossin
     left, right, interiors = minimum_theta_row_cover(paths, work_limit=300)
     assert (left, right, interiors) == (scale, scale + 1, ((), (scale,)))
     assert left + right + sum(map(sum, interiors)) == 3 * scale + 1
+
+
+def test_root_and_forest_cover_solves_a_fan_with_large_demands():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_row_cover_with_forest_without_root
+
+    width, demand = 17, 10**50
+    demands = {(0, i): demand + 1 for i in range(1, width)}
+    demands.update({(i, i + 1): demand for i in range(1, width - 1)})
+    assert minimum_row_cover_with_forest_without_root(width, demands, 0, work_limit=19_000) == (
+        demand // 2 + 1,
+        *((demand // 2,) * (width - 1)),
+    )
+    with pytest.raises(ValueError, match="forest without the root"):
+        minimum_row_cover_with_forest_without_root(4, {(1, 2): 1, (1, 3): 1, (2, 3): 1}, 0)
+    assert minimum_row_cover_with_forest_without_root(4, {(1, 2): 1, (1, 3): 1, (2, 3): 0}, 0) == (0, 1, 0, 0)

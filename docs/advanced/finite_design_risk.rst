@@ -6082,6 +6082,55 @@ counts. The same search with doubled demands gives
 twice a half-integral optimum of the real cover.
 
 
+.. prf:corollary:: Exact row-demand covers when one vertex meets every cycle
+   :label: cor-finite-design-chart-demand-root-forest-cover
+
+   Suppose deleting the specified vertex :math:`v` leaves a
+   forest of positive-demand edges. Let :math:`D` be the maximum
+   demand incident to :math:`v`, or zero if it has no such edge.
+   An exact integer minimum with unit row prices takes
+   :math:`O((V+E)\log(2+D))` arithmetic operations.
+
+.. prf:proof::
+
+   Fix the count of :math:`v` to :math:`t\in[0,D]`. This puts
+   a floor :math:`(d_{vi}-t)_+` on each neighbor's count. In
+   each tree choose a root and visit children first.
+   A leaf can be assigned its floor. Moving the leaf's
+   excess to its parent maintains all edge constraints
+   at the same cost, and the parent then inherits the
+   floor given by that edge demand minus the leaf's count.
+   This argument also works when a leaf inherited floors
+   from previously processed children. An optimum assigns
+   each vertex the maximum of its initial floor and the
+   floors its children impose.
+
+   For real :math:`t`, the conditional optimum, including
+   the count of :math:`v`, is convex because convex
+   combinations of feasible count vectors remain feasible.
+   At integer :math:`t` the forest construction is integral.
+   Its integer cost differences are therefore monotone,
+   and a binary search of adjacent costs finds a minimum
+   on :math:`[0,D]`. Larger counts of :math:`v` can be
+   reduced to :math:`D` while preserving feasibility.
+   The forest traversal can be built once and reused.
+
+For an unknown root in a connected graph, first remove
+vertices of degree at most one, since they lie on no
+cycle. In the remaining connected core with :math:`n`
+vertices and :math:`m` edges, write :math:`k=m-n+1`.
+The cases :math:`k=0,1` are a forest or a single cycle.
+For :math:`k\geq2`, removing a vertex of degree :math:`d`
+can leave a forest only if :math:`m-d\leq n-2`, or
+:math:`d\geq k+1`. The minimum core degree is two and
+the sum of all degree excesses over two is
+:math:`2(k-1)`. Hence there are at most two candidates,
+each of which can be tested by a traversal of the core.
+
+``tools.risk_research.robust_bipartite_evaluation.minimum_row_cover_with_forest_without_root``
+also gives a doubled half-integral optimum when applied
+to doubled demands.
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of
