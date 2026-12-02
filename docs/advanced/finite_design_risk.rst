@@ -6340,6 +6340,25 @@ and :math:`\lfloor L+k/2\rfloor`. For two supplied
 vertices and nonintegral :math:`L`, both bounds
 equal :math:`\lceil L\rceil`.
 
+The bound also applies to each tight component
+independently. An optimal fractional dual assigns
+nonnegative weight to the demand edges, with total
+incident weight at most one per vertex. Each
+fractional vertex has a positive count, so its
+total incident dual weight is one. An edge with
+positive dual weight is tight. Since the demands
+are integers, a tight edge from a fractional vertex
+joins another fractional vertex. The dual weights
+on a tight component of size :math:`n` therefore sum to
+:math:`n/2` and lower-bound the size of its vertex cover.
+If deleting :math:`k` vertices leaves a bipartite
+graph, taking all :math:`k` and a smaller color
+class uses at most :math:`k+\lfloor(n-k)/2\rfloor`
+vertices. This meets the lower bound after integer
+rounding for :math:`k=1`, and for :math:`k=2` when
+:math:`n` is odd. The construction only needs a
+bipartite coloring in these cases.
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of
