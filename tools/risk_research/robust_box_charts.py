@@ -1425,3 +1425,106 @@ def two_chart_rounding_integral_witness(
     if max(r1 + endpoint * (r0 - r1) for endpoint in (lower, upper)) == bound:
         return tuple(sorted(chosen))
     return None
+
+
+
+def _two_chart_gain_bundles(
+    pairs: Sequence[tuple[Fraction, Fraction]], allowance: int, charge: Callable[[int], None], mask_cost: int
+) -> Iterator[tuple[Fraction, Fraction, int, int]]:
+    size = len(pairs)
+    charge(size * (1 + size.bit_length()))
+    ordered = sorted(range(size), key=pairs.__getitem__)
+    for (low, high), members in groupby(ordered, key=pairs.__getitem__):
+        indices = list(members)
+        remaining = min(len(indices), allowance)
+        offset, step = 0, 1
+        while remaining:
+            take = min(step, remaining)
+            charge(mask_cost * take)
+            mask = sum(1 << index for index in indices[offset : offset + take])
+            yield low * take, high * take, take, mask
+            offset += take
+            remaining -= take
+            step *= 2
+
+
+def minimum_two_chart_rounding_risk(
+    baseline_scores: tuple[Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int]],
+    first_probability_interval: tuple[Fraction | int, Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int = 65_536,
+) -> tuple[Fraction, tuple[int, ...]]:
+    """Return the exact two-chart worst risk and a minimizing rounded allocation.
+
+    The second chart has the complementary probability. If the exact
+    nondominated search exceeds its work allowance, raise ArithmeticError.
+    """
+    if type(allowance) is not int or type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the row and work allowances must be integers and the work allowance nonnegative")
+    size = len(gains[0])
+    if len(gains[1]) != size or not 0 <= allowance <= size:
+        raise ValueError("gains must have equal width and the row allowance must fit that width")
+    lower, upper = map(_rational, first_probability_interval)
+    if not 0 <= lower <= upper <= 1:
+        raise ValueError("the first-chart probability interval must lie in [0, 1]")
+
+    def charge(units: int) -> None:
+        nonlocal work_limit
+        work_limit -= units
+        if work_limit < 0:
+            raise ArithmeticError("the exact two-chart endpoint search exceeds its work limit")
+
+    omitted = 2 * allowance > size
+    search_size = size - allowance if omitted else allowance
+    charge(4 * size + search_size + 1)
+    first, second = (tuple(map(_rational, row)) for row in gains)
+    b0, b1 = map(_rational, baseline_scores)
+    if b0 < sum(first) or b1 < sum(second) or any(gain < 0 for row in (first, second) for gain in row):
+        raise ValueError("chart risks and gains must remain nonnegative")
+    if omitted:
+        b0, b1 = b0 - sum(first), b1 - sum(second)
+    base_low, base_high = (b1 + weight * (b0 - b1) for weight in (lower, upper))
+    if allowance in (0, size):
+        return max(base_low, base_high), tuple(range(allowance))
+    sign = -1 if omitted else 1
+    endpoint_gains = [
+        (sign * (g1 + lower * (g0 - g1)), sign * (g1 + upper * (g0 - g1)))
+        for g0, g1 in zip(first, second, strict=True)
+    ]
+    def risk(pair: tuple[Fraction, Fraction]) -> Fraction:
+        low, high = pair
+        return max(base_low - low, base_high - high)
+
+    if search_size == 1:
+        charge(size)
+        index = min(range(size), key=lambda i: risk(endpoint_gains[i]))
+        chosen = tuple(i for i in range(size) if i != index) if omitted else (index,)
+        return risk(endpoint_gains[index]), chosen
+
+    fronts: list[list[tuple[Fraction, Fraction, int]]] = [
+        [(Fraction(0), Fraction(0), 0)], *([] for _ in range(search_size))
+    ]
+    mask_cost = 1 + (size + 31) // 32
+    processed = 0
+    for low_gain, high_gain, rows, bundle in _two_chart_gain_bundles(
+        endpoint_gains, search_size, charge, mask_cost
+    ):
+        processed += rows
+        for count in range(min(processed, search_size), rows - 1, -1):
+            existing, previous = fronts[count], fronts[count - rows]
+            charge(mask_cost * (len(existing) + len(previous)))
+            added = ((low + low_gain, high + high_gain, mask | bundle) for low, high, mask in previous)
+            retained: list[tuple[Fraction, Fraction, int]] = []
+            for low, high, mask in merge(existing, added, reverse=True):
+                if not retained or high > retained[-1][1]:
+                    retained.append((low, high, mask))
+            fronts[count] = retained
+
+    charge(size + len(fronts[search_size]))
+
+    low, high, mask = min(fronts[search_size], key=lambda pair: risk((pair[0], pair[1])))
+    bits = mask.to_bytes((size + 7) // 8, byteorder="little")
+    chosen = tuple(i for i in range(size) if bool(bits[i // 8] & (1 << (i % 8))) != omitted)
+    return risk((low, high)), chosen

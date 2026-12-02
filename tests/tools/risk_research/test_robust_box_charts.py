@@ -1267,3 +1267,55 @@ def test_two_chart_integer_witness_searches_for_a_shorter_omission():
     second = [2**18 - value for value in first]
     witness = two_chart_rounding_integral_witness((524_285, 4_456_451), (first, second), (0, 1), 17)
     assert witness == (0, *range(2, 18))
+
+
+def test_two_chart_endpoint_search_finds_an_integer_minimum_above_its_relaxation():
+    from tools.risk_research.robust_box_charts import minimum_two_chart_rounding_risk
+
+    solve = minimum_two_chart_rounding_risk
+    scores, gains = (2, 1), ((2, 0), (0, 1))
+    assert solve(scores, gains, (0, 1), 1) == (Fraction(1), (0,))
+    assert solve(scores, gains, (0, 1), 0) == (Fraction(2), ())
+    assert solve(scores, gains, (0, 1), 2) == (Fraction(0), (0, 1))
+    assert solve(scores, gains, (Fraction(1, 4), Fraction(3, 4)), 1) == (Fraction(3, 4), (0,))
+    with pytest.raises(ArithmeticError, match="endpoint search exceeds"):
+        solve(scores, gains, (0, 1), 1, work_limit=11)
+
+
+def test_two_chart_endpoint_search_enumerates_fewer_omissions():
+    from tools.risk_research.robust_box_charts import minimum_two_chart_rounding_risk
+
+    first = [2**i for i in range(18)]
+    second = [2**18 - value for value in first]
+    risk, chosen = minimum_two_chart_rounding_risk((524_285, 4_456_451), (first, second), (0, 1), 17, work_limit=500)
+    assert risk == 262_144
+    assert chosen == (0, *range(2, 18))
+
+
+def test_two_chart_endpoint_search_compresses_identical_gain_pairs():
+    from tools.risk_research.robust_box_charts import minimum_two_chart_rounding_risk
+
+    gains = ((1,) * 200, (1,) * 200)
+    risk, chosen = minimum_two_chart_rounding_risk((200, 200), gains, (0, 1), 100, work_limit=10_000)
+    assert risk == 100
+    assert len(set(chosen)) == 100
+
+
+def test_two_chart_endpoint_search_recovers_the_last_row_in_a_wide_cell():
+    from tools.risk_research.robust_box_charts import minimum_two_chart_rounding_risk
+
+    size = 2_000
+    gains = (0,) * (size - 1) + (1,)
+    risk, chosen = minimum_two_chart_rounding_risk((1, 1), (gains, gains), (0, 1), 1)
+    assert (risk, chosen) == (Fraction(0), (size - 1,))
+
+
+def test_two_chart_endpoint_search_charges_before_sorting_equal_hashes():
+    from sys import hash_info
+
+    from tools.risk_research.robust_box_charts import minimum_two_chart_rounding_risk
+
+    gains = tuple(hash_info.modulus * i for i in range(100))
+    baseline = sum(gains)
+    with pytest.raises(ArithmeticError, match="endpoint search exceeds"):
+        minimum_two_chart_rounding_risk((baseline, baseline), (gains, gains), (0, 1), 2, work_limit=500)
