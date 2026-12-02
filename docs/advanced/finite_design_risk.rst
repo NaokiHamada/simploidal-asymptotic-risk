@@ -4896,6 +4896,59 @@ Each rejection or acceptance is verified with rational arithmetic.
    :math:`q=1/2`, one missing row costs :math:`1/2` in either
    block and the certificate is :math:`3/2`.
 
+.. prf:corollary:: Optimizing segmented certificates by linear programming
+   :label: cor-finite-design-chart-box-segmented-lp
+
+   Use the segments in
+   :prf:ref:`cor-finite-design-chart-box-segmented-certificate`.
+   Index them by :math:`\nu`, let :math:`m_\nu` be their
+   capacities, and let :math:`\mu_{\nu j}` be the segment's
+   marginal risk for chart :math:`j`. At weights :math:`p` its
+   rate is :math:`\eta_\nu(p)=\sum_j p_j\mu_{\nu j}`.
+   The strongest certificate over the probability box is the
+   maximum of
+
+   .. math::
+
+      \sum_j p_j r_j(u)+D\theta-\sum_\nu m_\nu y_\nu
+
+   subject to the original constraints on :math:`p` and
+   :math:`y_\nu\geq 0`,
+   :math:`y_\nu\geq\theta-\sum_j p_j\mu_{\nu j}`.
+   There is an optimum with :math:`0\leq\theta\leq
+   \max_{\nu,j}\mu_{\nu j}`, using upper bound zero when
+   there are no segments.
+
+.. prf:proof::
+
+   Fix :math:`p`. For an assignment
+   :math:`0\leq z_\nu\leq m_\nu` with :math:`\sum_\nu z_\nu=D`,
+   subtract :math:`\theta` from each rate. The contribution
+   of segment :math:`\nu` is bounded below by
+
+   .. math::
+
+      (\eta_\nu(p)-\theta) z_\nu
+         \geq -m_\nu(\theta-\eta_\nu(p))_+.
+
+   Summing and adding :math:`D\theta` gives a lower bound on
+   the minimum assignment cost. In the greedy assignment,
+   every segment cheaper than the last used rate is filled
+   and every more expensive segment is empty. Taking
+   :math:`\theta` equal to that last rate gives equality,
+   including ties and complete use of all segments. When
+   :math:`D=0`, choose :math:`\theta=0`.
+   Since all rates average nonnegative chart marginals,
+   these choices satisfy the stated bounds.
+
+   For the optimum over :math:`p`, each :math:`y_\nu` may
+   equal :math:`(\theta-\eta_\nu(p))_+`, yielding the
+   linear program. When a numerical solve proposes weights,
+   take any rational vector in the probability box with
+   unit total mass and evaluate its certificate exactly.
+   A rational feasible candidate gives a lower bound
+   regardless of whether it maximizes the linear objective.
+
 Interior interpolation and replication
 --------------------------------------
 
