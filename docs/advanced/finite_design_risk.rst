@@ -5408,6 +5408,20 @@ The weighted rounding rule then applies with the original
 row prices.
 
 
+The all-half vector minimizes the continuous vertex-cover cost
+on the tight fractional graph with the inherited row prices.
+If a real cover on that
+graph has coordinates :math:`v_i`, move the original optimum
+a small positive distance in the direction
+:math:`v_i-\tfrac12` on fractional vertices and zero on the
+other vertices. Tight edge constraints are preserved and all
+other constraints stay feasible by slack. Optimality implies
+:math:`\sum_i w_i v_i\geq\tfrac12\sum_i w_i` on the fractional
+vertices. For unit prices, the bipartite double of the tight
+fractional graph therefore has a perfect matching by the
+matching certificate with demand one on every edge.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
