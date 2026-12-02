@@ -1267,3 +1267,16 @@ def test_two_chart_integer_witness_searches_for_a_shorter_omission():
     second = [2**18 - value for value in first]
     witness = two_chart_rounding_integral_witness((524_285, 4_456_451), (first, second), (0, 1), 17)
     assert witness == (0, *range(2, 18))
+
+
+def test_two_chart_endpoint_search_finds_an_integer_minimum_above_its_relaxation():
+    from tools.risk_research.robust_box_charts import minimum_two_chart_rounding_risk
+
+    solve = minimum_two_chart_rounding_risk
+    scores, gains = (2, 1), ((2, 0), (0, 1))
+    assert solve(scores, gains, (0, 1), 1) == (Fraction(1), (0,))
+    assert solve(scores, gains, (0, 1), 0) == (Fraction(2), ())
+    assert solve(scores, gains, (0, 1), 2) == (Fraction(0), (0, 1))
+    assert solve(scores, gains, (Fraction(1, 4), Fraction(3, 4)), 1) == (Fraction(3, 4), (0,))
+    with pytest.raises(ArithmeticError, match="endpoint search exceeds"):
+        solve(scores, gains, (0, 1), 1, work_limit=12)

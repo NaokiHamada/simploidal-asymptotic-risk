@@ -5957,6 +5957,47 @@ these sums with a bounded exact search and verifies the returned
 set at both probability endpoints.
 
 
+.. prf:proposition:: Exact two-chart rounding by nondominated endpoint gains
+   :label: prop-finite-design-two-chart-endpoint-gains
+
+   In a fixed rounding cell with two charts and a nonempty
+   probability interval, replace each optional increase by its
+   pair of weighted gains at the two probability endpoints.
+   Process the increases in any order, storing for each number
+   of selected rows only the nondominated gain pairs. Here a
+   pair dominates another when both of its gains are at least
+   as large. After all blocks are processed, the minimum
+   worst risk at a fixed allowance is obtained by subtracting
+   a retained gain pair from the two baseline endpoint risks
+   and minimizing the larger residual.
+
+.. prf:proof::
+
+   For a fixed rounded allocation, the risk is affine in the
+   probability, so its maximum is at one of the two endpoints.
+   The gain pair of a subset is the sum of the individual
+   pairs. When processing one block, a feasible gain pair
+   either retains a previous pair of the same size or adds
+   that block's pair to a previous pair of size one less.
+   If a pair is dominated at some size, every extension of
+   it is dominated by the corresponding extension of its
+   dominator, since the two extensions add the same later
+   gains. Dominance pruning therefore preserves an optimum.
+   Nonnegative gains permit filling the whole allowance.
+   Keeping one predecessor per retained pair recovers an
+   allocation attaining the minimum.
+
+A retained list may be ordered by decreasing first gain,
+in which case its second gain is strictly increasing.
+To add a block, merge the old list and the translated list
+of the previous size, preferring the larger second gain
+at a tie in the first. Keep a pair only if its second gain
+exceeds the best already seen. This scans each pair of
+lists once. The number of retained pairs can still grow
+with the instance, so the reference search has an explicit
+work allowance.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
