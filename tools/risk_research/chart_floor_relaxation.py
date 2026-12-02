@@ -39,20 +39,32 @@ def _continuous_chart_scores(
         for j, (group, weight) in enumerate(zip(groups, weights, strict=True))
         for (cost, floor), multiplicity in group.items()
     ]
-    extra = total - sum((floor * size for _, _, floor, size, _ in faces), zero)
-    active = [(floor, size, base) for _, _, floor, size, base in faces if base]
-    charge(len(active))
-    thresholds = sorted(
-        ((floor / base, floor, size, base) for floor, size, base in active),
-        key=lambda entry: entry[0],
+    remaining = total - sum(
+        (floor * size for _, _, floor, size, base in faces if not base), zero
     )
-    weight, active_floors = zero, zero
-    for threshold, floor, size, base in thresholds:
-        if weight and extra + active_floors <= threshold * weight:
-            break
-        weight += size * base
-        active_floors += size * floor
-    level = (extra + active_floors) / weight if weight else zero
+    active = [(floor, size, base) for _, _, floor, size, base in faces if base]
+    level = zero
+    if active:
+        charge(len(active))
+        weight = sum((size * base for _, size, base in active), zero)
+        level = remaining / weight
+        if any(level * base < floor for floor, _, base in active):
+            charge(len(active))
+            extra = remaining - sum((size * floor for floor, size, _ in active), zero)
+            if extra <= zero:
+                level = zero
+            else:
+                thresholds = sorted(
+                    ((floor / base, floor, size, base) for floor, size, base in active),
+                    key=lambda entry: entry[0],
+                )
+                weight, active_floors = zero, zero
+                for threshold, floor, size, base in thresholds:
+                    if weight and extra + active_floors <= threshold * weight:
+                        break
+                    weight += size * base
+                    active_floors += size * floor
+                level = (extra + active_floors) / weight
     scores = [zero] * len(weights)
     for chart, cost, floor, size, base in faces:
         scores[chart] += size * cost / max(floor, level * base)

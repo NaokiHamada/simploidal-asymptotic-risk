@@ -3015,7 +3015,12 @@ is chosen in each component.
    face's continuous count as :math:`\max(f_i,\lambda b_i)`, where
    :math:`f_i` is its floor and :math:`b_i>0` is its square-root
    coefficient. Let :math:`D=T-\sum_i f_i` be the available extra
-   rows. On a prefix :math:`I` of the ordered breakpoints
+   rows, with the sum including faces of zero weight. At :math:`D=0`,
+   take the floors. If an unconstrained allocation on the
+   positive-weight faces satisfies all their floors, it gives the
+   level directly. Otherwise seed the ordered prefix with a face of
+   smallest breakpoint. On a nonempty prefix :math:`I` of the
+   ordered breakpoints
    :math:`f_i/b_i`, the candidate level is
    :math:`(D+\sum_{i\in I} f_i)/\sum_{i\in I} b_i`. The next face
    enters the prefix exactly when that level exceeds its breakpoint.
