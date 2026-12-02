@@ -3986,44 +3986,52 @@ the assumptions of any one solver.
    without listing the remaining vertices.
 
 
-.. prf:corollary:: Identical charts sharing one fitted face
+.. prf:corollary:: Symmetric charts with common and private fitting blocks
    :label: cor-finite-design-symmetric-shared-chart-box
 
-   Suppose :math:`m` charts have risks :math:`a/x+b/y_j`, where
-   :math:`a,b>0`, :math:`x` is the count at a common fitted face, and
-   each :math:`y_j` is a distinct private count with the same positive
-   integer floor. All chart weights have the same interval
-   :math:`[\ell,u]` with :math:`m\ell\le 1\le mu`. Let :math:`T` be
-   the total for these fitted faces. At a fixed :math:`x`, write
-   :math:`T-x=mt+r` with :math:`0\le r<m`. A minimum worst-case risk
-   uses :math:`m-r` private counts at :math:`t` and :math:`r` at
-   :math:`t+1`, with value
+   Suppose :math:`m` charts share a nonempty block of fitted faces with
+   the same coefficients on that block. The remaining blocks are nonempty,
+   disjoint and identical up to a permutation of their coefficients and
+   positive integer floors. All chart weights have the same interval
+   :math:`[\ell,u]` with :math:`m\ell\le 1\le mu`. Write
+   :math:`A(x)` for the least common-block risk at common subtotal
+   :math:`x` and :math:`B(y)` for the least private-block risk at
+   private subtotal :math:`y`. Each least risk is discretely convex
+   because the optimal risk reductions from successive rows are
+   nonincreasing.
+
+   Fix the total :math:`T` over the fitted blocks and a feasible
+   common subtotal :math:`x`. Write :math:`T-x=mt+r` with
+   :math:`0\le r<m`. A minimum worst-case risk uses :math:`m-r`
+   private subtotals at :math:`t` and :math:`r` at :math:`t+1`,
+   with value
 
    .. math::
 
-      \frac{a}{x}+b\left(\frac{\omega}{t}
-           +\frac{1-\omega}{t+1}\right),
+      A(x)+\omega B(t)+(1-\omega)B(t+1),
       \qquad \omega=\min\{(m-r)u,\,1-r\ell\}.
 
-   For fixed :math:`x`, the maximum of the admissible weighted sums is
-   convex in the private counts and invariant under their permutation.
-   Replacing two private counts that differ by at least two with a pair
-   one unit closer preserves the floors and total. The new pair lies on
-   the segment between the original pair and its permutation, so the
-   maximum cannot increase. Repetition reaches the stated balanced
-   counts. Greedy filling assigns the greatest possible total mass
-   :math:`\omega` to the smaller counts.
+   At fixed block subtotals, minimizing each block risk minimizes each
+   chart's risk simultaneously. Extend :math:`B??` by linear interpolation
+   between integer subtotals. For fixed :math:`x`, the maximum of the
+   admissible weighted sums is convex in the private subtotals and
+   invariant under their permutation. Moving one row from the larger
+   of two subtotals that differ by at least two to the smaller preserves
+   the floors and total. The resulting pair lies on the segment from
+   the original pair to its permutation, so the worst risk cannot
+   increase. Repeating this exchange balances the private subtotals.
+   Greedy filling assigns the greatest possible total mass
+   :math:`\omega` to the smaller subtotals.
 
-   On each residue class of :math:`x` modulo :math:`m`, the values of
-   :math:`r,\omega` are fixed, and :math:`x,t,t+1` are positive
-   affine functions of the lattice index on its feasible interval.
-   The sum of reciprocals with nonnegative weights is convex there.
-   Bisection on consecutive differences finds the least risk in that
-   residue class. Taking the least across classes gives the exact
-   optimum at total :math:`T`. This optimum is nonincreasing in
-   :math:`T` because increasing any count never raises a chart's
-   risk. A second bisection therefore gives the minimum feasible
-   total within the cap.
+   On each residue class of :math:`x` modulo :math:`m`, the values
+   of :math:`r,\omega` are fixed, and :math:`x,t,t+1` are affine
+   integer functions on the feasible interval of lattice indices.
+   The sum in the display is discretely convex on that interval.
+   Bisection on consecutive differences finds the least risk in the
+   residue class. Taking the least across classes gives the optimum at
+   total :math:`T`. This optimum is nonincreasing in :math:`T`
+   because increasing any count never raises a chart's risk. A second
+   bisection gives the minimum feasible total within the cap.
 
 
 Interior interpolation and replication

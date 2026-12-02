@@ -709,3 +709,36 @@ def test_unary_cut_leaves_a_large_two_endpoint_problem(monkeypatch):
         10 * n,
     )
     assert minimum_chart_box_profile_counts(*args, 28 * n - 5) is None
+
+
+def test_symmetric_chart_boxes_balance_subtotals_of_multiple_faces(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected_separation(*args):
+        raise AssertionError("Identical private blocks admit the symmetric inverse.")
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets,
+        "_minimum_separated_chart_counts",
+        unexpected_separation,
+    )
+    size = 4
+    rows = tuple(
+        (4, 16, *(cost for j in range(size) for cost in ((1, 4) if j == i else (0, 0))))
+        for i in range(size)
+    )
+    floors = (1, 2) + (2, 1) * size
+    n = 10**8
+    args = (
+        rows,
+        floors,
+        (Fraction(1, 8),) * size,
+        (Fraction(1, 2),) * size,
+        Fraction(6, n),
+    )
+    extra = 24 * n - sum(floors)
+    assert (
+        minimum_chart_box_profile_counts(*args, extra)
+        == (4 * n, 8 * n) + (n, 2 * n) * size
+    )
+    assert minimum_chart_box_profile_counts(*args, extra - 1) is None

@@ -3,6 +3,7 @@
 from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
+from functools import lru_cache
 from math import ceil
 
 from tools.risk_research.endpoint_marginals import (
@@ -320,55 +321,90 @@ def minimum_shared_chart_box_counts(
     )
 
 
+_ChartProfile = Sequence[tuple[int, Fraction]]
+_SharedChartBlocks = tuple[_ChartProfile, Sequence[_ChartProfile]]
+
+
 def _symmetric_shared_chart_support(
-    profiles: Sequence[Sequence[tuple[int, Fraction]]], floors: Sequence[int]
-) -> tuple[int, Fraction, Fraction, list[int]] | None:
-    if len(profiles) < 3 or any(len(profile) != 2 for profile in profiles):
+    profiles: Sequence[_ChartProfile], floors: Sequence[int]
+) -> _SharedChartBlocks | None:
+    if len(profiles) < 3 or any(len(profile) < 2 for profile in profiles):
         return None
-    for shared, common_cost in profiles[0]:
-        leaves = [
-            (face, cost)
-            for profile in profiles
-            for face, cost in profile
-            if face != shared
-        ]
-        if len(leaves) != len(profiles) or any(
-            (shared, common_cost) not in profile for profile in profiles
+    charts = [dict(profile) for profile in profiles]
+    shared = set(charts[0]).intersection(*charts[1:])
+    if not shared:
+        return None
+    common = tuple((i, cost) for i, cost in profiles[0] if i in shared)
+    if any(chart[i] != cost for chart in charts[1:] for i, cost in common):
+        return None
+    private = [
+        sorted(
+            ((i, cost) for i, cost in profile if i not in shared),
+            key=lambda entry: (entry[1], floors[entry[0]]),
+        )
+        for profile in profiles
+    ]
+    template = [(cost, floors[i]) for i, cost in private[0]]
+    seen: set[int] = set()
+    for group in private:
+        indices = {i for i, _ in group}
+        if (
+            not template
+            or not seen.isdisjoint(indices)
+            or [(cost, floors[i]) for i, cost in group] != template
         ):
-            continue
-        private_faces = [face for face, _ in leaves]
-        private_cost = leaves[0][1]
-        private_floor = floors[private_faces[0]]
-        if len(set(private_faces)) == len(private_faces) and all(
-            cost == private_cost and floors[face] == private_floor
-            for face, cost in leaves
-        ):
-            return shared, common_cost, private_cost, private_faces
-    return None
+            return None
+        seen.update(indices)
+    return common, private
 
 
 def _minimum_symmetric_shared_chart_counts(
-    support: tuple[int, Fraction, Fraction, list[int]],
+    support: _SharedChartBlocks,
     floors: Sequence[int],
     lower: Fraction,
     upper: Fraction,
     target: Fraction,
     allowance: int,
 ) -> list[int] | None:
-    shared, common_cost, private_cost, leaves = support
-    size = len(leaves)
-    shared_floor, private_floor = floors[shared], floors[leaves[0]]
-    minimum = shared_floor + size * private_floor
-    balanced = ceil((common_cost + private_cost) / target)
+    common, private = support
+    size = len(private)
+    common_costs, private_costs = (
+        [cost for _, cost in group] for group in (common, private[0])
+    )
+    common_floors, private_floors = (
+        [floors[i] for i, _ in group] for group in (common, private[0])
+    )
+    shared_minimum, private_minimum = sum(common_floors), sum(private_floors)
+    minimum = shared_minimum + size * private_minimum
+    balanced = ceil((sum(common_costs) + sum(private_costs)) / target)
     maximum = min(
         minimum + allowance,
-        max(shared_floor, balanced) + size * max(private_floor, balanced),
+        sum(max(floor, balanced) for floor in common_floors)
+        + size * sum(max(floor, balanced) for floor in private_floors),
     )
+
+    def count_solver(
+        total: int, minima: list[int], costs: list[Fraction]
+    ) -> tuple[int, ...]:
+        return minimum_marginal_allocation(costs, minima, total)
+
+    @lru_cache(maxsize=256)
+    def block_risk(subtotal: int, *, shared: bool) -> Fraction:
+        costs, minima = (
+            (common_costs, common_floors) if shared else (private_costs, private_floors)
+        )
+        if len(costs) == 1:
+            return costs[0] / subtotal
+        counts = count_solver(subtotal, minima, costs)
+        return sum(
+            (cost / count for cost, count in zip(costs, counts, strict=True)),
+            Fraction(0),
+        )
 
     def optimum(total: int) -> tuple[Fraction, int]:
         best = None
         for residue in range(min(size, total - minimum + 1)):
-            first = shared_floor + residue
+            first = shared_minimum + residue
             smaller, raised = divmod(total - first, size)
             mass = min((size - raised) * upper, 1 - raised * lower)
 
@@ -378,14 +414,16 @@ def _minimum_symmetric_shared_chart_counts(
                 smaller: int = smaller,
                 mass: Fraction = mass,
             ) -> Fraction:
-                leaf = smaller - step
-                return common_cost / (first + step * size) + private_cost * (
-                    mass / leaf + (1 - mass) / (leaf + 1)
+                count = smaller - step
+                return (
+                    block_risk(first + step * size, shared=True)
+                    + mass * block_risk(count, shared=False)
+                    + (1 - mass) * block_risk(count + 1, shared=False)
                 )
 
-            # Fixing the residue fixes the count of raised leaves. The three
-            # reciprocals are convex functions of the lattice index.
-            last = smaller - private_floor
+            # With the residue fixed, the mixture weights stay fixed
+            # and each optimal block score is discretely convex.
+            last = smaller - private_minimum
             step = _first_true(0, last, lambda k: risk(k) <= risk(k + 1))
             candidate = risk(step), first + step * size
             if best is None or candidate < best:
@@ -396,12 +434,20 @@ def _minimum_symmetric_shared_chart_counts(
     if optimum(maximum)[0] > target:
         return None
     total = _first_true(minimum, maximum, lambda n: optimum(n)[0] <= target)
-    _, center = optimum(total)
-    leaf, raised = divmod(total - center, size)
+    _, shared = optimum(total)
+    smaller, raised = divmod(total - shared, size)
     counts = list(floors)
-    counts[shared] = center
-    for i, face in enumerate(leaves):
-        counts[face] = leaf + (i < raised)
+    common_plan = count_solver(shared, common_floors, common_costs)
+    plans = [
+        count_solver(smaller + k, private_floors, private_costs)
+        for k in range(1 + bool(raised))
+    ]
+    private_plans = [plans[i < raised] for i in range(size)]
+    for group, plan in zip(
+        (common, *private), (common_plan, *private_plans), strict=True
+    ):
+        for (face, _), count in zip(group, plan, strict=True):
+            counts[face] = count
     return counts
 
 
