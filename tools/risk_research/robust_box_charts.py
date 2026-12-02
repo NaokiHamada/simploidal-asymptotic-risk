@@ -454,6 +454,58 @@ def _search_chart_thresholds(
     return best
 
 
+def _chart_threshold_range(
+    score: Callable[[int, int], Fraction],
+    chart: int,
+    width: int,
+    first: Fraction,
+    last: Fraction,
+) -> tuple[int, int]:
+    start = _first_true(0, width + 1, lambda k: score(chart, k) <= last)
+    stop = _first_true(start, width + 1, lambda k: score(chart, k) < first)
+    return start, stop
+
+
+def _chart_threshold_probe_work(
+    groups: Sequence[Sequence[Fraction]],
+    floors: Sequence[Sequence[int]],
+    first: Sequence[int],
+    last: Sequence[int],
+    lower: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    target: Fraction,
+    residual: int,
+) -> int:
+    widths = [min(b - a, residual) for a, b in zip(first, last, strict=True)]
+    raw = len(groups) * sum(
+        width + 1 for width, cap in zip(widths, capacities, strict=True) if cap
+    )
+    if raw <= _CHART_TRIAL_THRESHOLD_WORK_LIMIT:
+        return raw
+
+    totals = [sum(plan) + extra for plan, extra in zip(floors, first, strict=True)]
+
+    def score(chart: int, extra: int) -> Fraction:
+        plan = minimum_marginal_allocation(
+            groups[chart], floors[chart], totals[chart] + extra
+        )
+        return _chart_risk(groups[chart], plan)
+
+    smallest = [score(j, width) for j, width in enumerate(widths)]
+    bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
+    if bounds is None:
+        return 0
+    work = 0
+    for j, (cap, width) in enumerate(zip(capacities, widths, strict=True)):
+        if cap:
+            start, stop = _chart_threshold_range(score, j, width, *bounds)
+            work += len(groups) * (stop - start)
+            if work > _CHART_TRIAL_THRESHOLD_WORK_LIMIT:
+                break
+    return work
+
+
 def _minimum_streamed_chart_thresholds(
     groups: Sequence[Sequence[Fraction]],
     floors: Sequence[Sequence[int]],
@@ -485,19 +537,10 @@ def _minimum_streamed_chart_thresholds(
     first_threshold, last_threshold = bounds
 
     def chart_thresholds(chart: int) -> Iterator[Fraction]:
-        width = widths[chart]
-        first_count = _first_true(
-            0, width + 1, lambda k: local_score(chart, k) <= last_threshold
+        first_count, stop = _chart_threshold_range(
+            local_score, chart, widths[chart], first_threshold, last_threshold
         )
-        last_count = (
-            _first_true(
-                first_count,
-                width + 1,
-                lambda k: local_score(chart, k) < first_threshold,
-            )
-            - 1
-        )
-        return (local_score(chart, k) for k in range(last_count, first_count - 1, -1))
+        return (local_score(chart, k) for k in range(stop - 1, first_count - 1, -1))
 
     merged = merge(*(chart_thresholds(j) for j, cap in enumerate(capacities) if cap))
     thresholds = (value for value, _ in groupby(merged))
@@ -963,15 +1006,18 @@ def minimum_box_chart_counts(
                     return incumbent
                 first, last = bounds
                 residual = allowance - sum(first)
-                # Each candidate threshold can inspect every chart. Use a
-                # separate probe budget from the score table's memory limit.
                 if (
                     residual < 0
-                    or len(groups)
-                    * sum(
-                        min(b - a, residual) + 1
-                        for a, b, cap in zip(first, last, capacities, strict=True)
-                        if cap
+                    or _chart_threshold_probe_work(
+                        groups,
+                        floors,
+                        first,
+                        last,
+                        lo,
+                        capacities,
+                        remaining,
+                        goal,
+                        residual,
                     )
                     <= _CHART_TRIAL_THRESHOLD_WORK_LIMIT
                 ):

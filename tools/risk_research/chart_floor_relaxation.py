@@ -32,6 +32,7 @@ def _continuous_chart_scores(
     total: _Real,
     zero: _Real,
     root: Callable[[_Real], _Real],
+    charge: Callable[[int], None],
 ) -> list[_Real]:
     faces = [
         (j, cost, floor, multiplicity, root(cost * max(zero, weight)))
@@ -44,6 +45,7 @@ def _continuous_chart_scores(
     active = [index for index, (_, _, _, _, base) in enumerate(faces) if base]
     level = zero
     while active:
+        charge(len(active))
         level = remaining / sum(
             (faces[index][3] * faces[index][4] for index in active), zero
         )
@@ -149,13 +151,16 @@ def _numeric_floor_chart_weights(
     ]
     faces = sum(map(len, distinct))
 
-    def score_at(weights: Sequence[_Real], total: _Real) -> list[_Real]:
+    def charge(units: int) -> None:
         nonlocal work
         if work is not None:
-            work -= faces
+            work -= units
             if work < 0:
                 raise _ChartRelaxationWorkExhausted
-        return _continuous_chart_scores(distinct, weights, total, zero, root)
+
+    def score_at(weights: Sequence[_Real], total: _Real) -> list[_Real]:
+        charge(faces)
+        return _continuous_chart_scores(distinct, weights, total, zero, root, charge)
 
     last = one
     remaining = steps

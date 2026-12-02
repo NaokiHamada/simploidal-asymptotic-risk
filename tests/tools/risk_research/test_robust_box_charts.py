@@ -920,13 +920,13 @@ def test_continuous_chart_trial_resumes_at_the_saved_budget_bracket(monkeypatch)
     original = chart_floor_relaxation._continuous_chart_scores
     visited = []
 
-    def record(groups, weights, total, zero, root):
+    def record(groups, weights, total, zero, root, charge):
         visited.append(total)
-        return original(groups, weights, total, zero, root)
+        return original(groups, weights, total, zero, root, charge)
 
     monkeypatch.setattr(chart_floor_relaxation, "_continuous_chart_scores", record)
     trials = chart_floor_relaxation._numeric_floor_chart_weights(
-        [[1.0]], [[0.25]], [1.0], [1.0], [1.0], 2.0, 0.25, 0.0, 1.0, 1e-14, 4, sqrt, 2
+        [[1.0]], [[0.25]], [1.0], [1.0], [1.0], 2.0, 0.25, 0.0, 1.0, 1e-14, 4, sqrt, 4
     )
     assert next(trials) == ([1.0], True)
     assert visited == [0.625, 0.4375]
@@ -984,3 +984,41 @@ def test_chart_refinement_uses_a_search_cutoff_separate_from_table_size(monkeypa
     )
     assert counts is not None
     assert sum(map(sum, counts)) == 8_477_727
+
+
+def test_continuous_chart_score_charges_each_active_floor_scan():
+    from math import sqrt
+
+    from tools.risk_research.chart_floor_relaxation import _continuous_chart_scores
+
+    charged: list[int] = []
+    assert _continuous_chart_scores(
+        [{(1.0, 1.0): 1, (1.0, 5.0): 1, (1.0, 10.0): 1}],
+        [1.0],
+        17.0,
+        0.0,
+        sqrt,
+        charged.append,
+    ) == pytest.approx([0.8])
+    assert charged == [3, 2, 1]
+
+
+def test_chart_refinement_work_ignores_thresholds_outside_the_exact_hinge_range():
+    from tools.risk_research.robust_box_charts import _chart_threshold_probe_work
+
+    groups = [(Fraction(k),) for k in (1000, 900, 1)]
+    first, last = (0, 0, 0), (200, 200, 2000)
+    assert (
+        _chart_threshold_probe_work(
+            groups,
+            ((1,),) * 3,
+            first,
+            last,
+            (Fraction(0),) * 3,
+            (Fraction(1, 2),) * 3,
+            Fraction(1),
+            Fraction(5),
+            2000,
+        )
+        == 72
+    )
