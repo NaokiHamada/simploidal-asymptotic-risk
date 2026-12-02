@@ -3970,6 +3970,9 @@ the assumptions of any one solver.
    maximum passes the target, return the counts. Otherwise append the combined
    coefficient vector to the finite-profile constraints and solve the
    minimum count problem for those constraints under the original row cap.
+   Once unary profiles have raised their floors, solve each connected
+   component of the binding fitting supports independently. Sum the
+   local minimum additional counts against the remaining cap.
 
    Every appended constraint is necessary. Thus infeasibility of any
    finite-profile subproblem proves infeasibility of the box problem.
@@ -3985,8 +3988,7 @@ the assumptions of any one solver.
    the preliminary counts. A new profile may dominate earlier profiles
    coefficientwise. Those earlier constraints can be omitted, and any
    later dominating replacement still enforces them. The procedure
-   therefore terminates after at most the number of box vertices in
-   calls to the bounded-profile solver.
+   therefore needs at most one constraint-addition round per box vertex.
    The number of vertices and the cost of the subproblems can both be
    large. When only a few constraints are needed, the method finds them
    without listing the remaining vertices.

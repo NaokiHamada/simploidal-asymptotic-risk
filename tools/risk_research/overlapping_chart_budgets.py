@@ -1,7 +1,7 @@
 """Exact row budgets for tractable probability boxes on overlapping charts."""
 
-from collections import Counter
-from collections.abc import Sequence
+from collections import Counter, defaultdict
+from collections.abc import Iterator, Sequence
 from fractions import Fraction
 from functools import lru_cache
 from math import ceil
@@ -485,6 +485,58 @@ def _separating_chart_weights(
     return tuple(weights)
 
 
+def _binding_profile_components(
+    profiles: Sequence[Sequence[Fraction]],
+) -> Iterator[tuple[list[int], list[tuple[Fraction, ...]]]]:
+    parents: dict[int, int] = {}
+
+    def root(i: int) -> int:
+        parents.setdefault(i, i)
+        while parents[i] != i:
+            parents[i] = parents[parents[i]]
+            i = parents[i]
+        return i
+
+    sparse = [
+        {i: cost for i, cost in enumerate(profile) if cost} for profile in profiles
+    ]
+    for row in sparse:
+        first = next(iter(row))
+        for i in row:
+            parents[root(i)] = root(first)
+    linked: dict[int, list[dict[int, Fraction]]] = defaultdict(list)
+    for row in sparse:
+        linked[root(next(iter(row)))].append(row)
+    for rows in linked.values():
+        faces = sorted(set().union(*rows))
+        yield faces, [tuple(row.get(i, Fraction(0)) for i in faces) for row in rows]
+
+
+def _minimum_binding_component_counts(
+    active: Sequence[Sequence[Fraction]],
+    floors: Sequence[int],
+    target: Fraction,
+    allowance: int,
+) -> tuple[int, ...] | None:
+    if len(active) == 1:
+        return _minimum_one_chart_profile(active[0], floors, target, allowance)
+    if len(active) == 2:
+        return _minimum_endpoint_counts(active, floors, target, allowance)
+    occurrences = Counter(i for row in active for i, cost in enumerate(row) if cost)
+    support = sorted(occurrences)
+    if len(support) == 2:
+        return _minimum_restricted_two_face_counts(
+            active, floors, target, allowance, support
+        )
+    shared = [i for i, count in occurrences.items() if count > 1]
+    targets = (target,) * len(active)
+    if len(shared) <= 1:
+        return minimum_capped_shared_face_robust_counts(
+            active, floors, targets, shared[0] if shared else 0, sum(floors) + allowance
+        )
+    return minimum_bounded_robust_counts(active, floors, targets, allowance)
+
+
 def _minimum_separated_profile_counts(
     profiles: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -499,23 +551,17 @@ def _minimum_separated_profile_counts(
     active = [row for row, _ in binding]
     if not active:
         return tuple(raised)
-    if len(active) == 1:
-        return _minimum_one_chart_profile(active[0], raised, target, allowance)
-    if len(active) == 2:
-        return _minimum_endpoint_counts(active, raised, target, allowance)
-    occurrences = Counter(i for row in active for i, cost in enumerate(row) if cost)
-    support = sorted(occurrences)
-    if len(support) == 2:
-        return _minimum_restricted_two_face_counts(
-            active, raised, target, allowance, support
+    for faces, component in _binding_profile_components(active):
+        local_floors = [raised[i] for i in faces]
+        counts = _minimum_binding_component_counts(
+            component, local_floors, target, allowance
         )
-    shared = [i for i, count in occurrences.items() if count > 1]
-    targets = (target,) * len(active)
-    if len(shared) <= 1:
-        return minimum_capped_shared_face_robust_counts(
-            active, raised, targets, shared[0] if shared else 0, sum(raised) + allowance
-        )
-    return minimum_bounded_robust_counts(active, raised, targets, allowance)
+        if counts is None:
+            return None
+        allowance -= sum(counts) - sum(local_floors)
+        for i, count in zip(faces, counts, strict=True):
+            raised[i] = count
+    return tuple(raised)
 
 
 def _minimum_separated_chart_counts(
