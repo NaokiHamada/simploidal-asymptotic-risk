@@ -2677,6 +2677,24 @@ def test_chart_family_checks_the_cost_of_expanding_wide_directions(monkeypatch):
     assert evaluations < 2 * 34
 
 
+def test_chart_family_charges_reduced_coefficients_after_direction_cancellation():
+    from tools.risk_research import overlapping_chart_budgets
+
+    tiny = Fraction(1, 2**100_000)
+    first = (tiny, Fraction(3), Fraction(18), Fraction(4), Fraction(1))
+    second = (tiny, Fraction(1), Fraction(4), Fraction(18), Fraction(3))
+    scales = [Fraction(2), *(Fraction(128 - i, 64) for i in range(1, 34))]
+    rows = [tuple(scale * value for value in first) for scale in scales]
+    rows.append(tuple(2 * value for value in second))
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(7, 8), *[Fraction(1, 1024)] * 33, Fraction(3, 4)]
+    frontier = overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    assert frontier is not None and len(frontier) == 35
+    assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 5, lower, upper, Fraction(7), 30
+    ) == (1, 4, 9, 9, 4)
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
