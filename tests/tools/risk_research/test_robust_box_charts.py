@@ -919,18 +919,22 @@ def test_continuous_chart_trial_resumes_at_the_saved_budget_bracket(monkeypatch)
 
     original = chart_floor_relaxation._continuous_chart_scores
     visited = []
+    sorted_trials = []
 
-    def record(groups, weights, total, zero, root, charge):
+    def record(groups, weights, total, zero, root, charge, *, sort_breakpoints):
         visited.append(total)
-        return original(groups, weights, total, zero, root, charge)
+        sorted_trials.append(sort_breakpoints)
+        return original(groups, weights, total, zero, root, charge, sort_breakpoints=sort_breakpoints)
 
     monkeypatch.setattr(chart_floor_relaxation, "_continuous_chart_scores", record)
     trials = chart_floor_relaxation._numeric_floor_chart_weights(
         [[1.0]], [[0.25]], [1.0], [1.0], [1.0], 2.0, 0.25, 0.0, 1.0, 1e-14, 4, sqrt, 4
     )
     assert next(trials) == ([1.0], True)
+    assert sorted_trials and not any(sorted_trials)
     assert visited == [0.625, 0.4375]
     assert next(trials) == ([1.0], False)
+    assert sorted_trials[-1]
     assert visited == [0.625, 0.4375, 0.53125, 0.484375]
 
 

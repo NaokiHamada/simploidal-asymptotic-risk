@@ -3020,9 +3020,10 @@ is chosen in each component.
    positive-weight faces satisfies all their floors, it gives the
    level directly. When a floor binds, fixing that face at its floor
    lowers the level for the remaining faces, so the fixed face stays
-   at its floor. A second linear check handles a small number of
-   clamping passes. For further cascading floors, seed the ordered
-   prefix with a remaining face of smallest breakpoint. On a nonempty prefix :math:`I` of the
+   at its floor. The bounded trial retains these linear checks.
+   When the refinement resumes, the checks can switch to a sorted
+   sweep for cascading floors. Seed its ordered prefix with a
+   remaining face of smallest breakpoint. On a nonempty prefix :math:`I` of the
    ordered breakpoints
    :math:`f_i/b_i`, the candidate level is
    :math:`(D+\sum_{i\in I} f_i)/\sum_{i\in I} b_i`. The next face

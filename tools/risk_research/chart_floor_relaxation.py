@@ -33,6 +33,8 @@ def _continuous_chart_scores(
     zero: _Real,
     root: Callable[[_Real], _Real],
     charge: Callable[[int], None],
+    *,
+    sort_breakpoints: bool = True,
 ) -> list[_Real]:
     faces = [
         (j, cost, floor, multiplicity, root(cost * max(zero, weight)))
@@ -44,9 +46,10 @@ def _continuous_chart_scores(
     )
     active = [i for i, (_, _, _, _, base) in enumerate(faces) if base]
     level = zero
-    # Use cheap linear clamping until the number of passes reaches the
-    # comparison depth of sorting the original active set.
-    for _ in range(max(2, (len(active) - 1).bit_length())):
+    # The bounded trial retains linear clamping and its existing work
+    # allowance. The continuation can sort after repeated clamping.
+    scans = max(2, (len(active) - 1).bit_length()) if sort_breakpoints else len(active)
+    for _ in range(scans):
         if not active:
             break
         charge(len(active))
@@ -180,7 +183,7 @@ def _numeric_floor_chart_weights(
 
     def score_at(weights: Sequence[_Real], total: _Real) -> list[_Real]:
         charge(faces)
-        return _continuous_chart_scores(distinct, weights, total, zero, root, charge)
+        return _continuous_chart_scores(distinct, weights, total, zero, root, charge, sort_breakpoints=work is None)
 
     last = one
     remaining = steps
