@@ -3835,12 +3835,16 @@ the assumptions of any one solver.
    gain. This also holds when the mixture is either endpoint.
    The largest attainable gain at each endpoint bounds the search over
    subsets. Identical gain pairs can be considered by multiplicity.
-   For distinct rational first-endpoint gains, their differences
+   When both mixture weights are positive and the rational
+   first-endpoint gains are distinct, their differences
    from one reference gain generate a one-dimensional lattice.
    Sums of a fixed number of gains lie in the corresponding
    translated lattice. The second endpoint bounds those sums
    from above through the common mixture gain. An admissible
    interval missing the lattice eliminates the tied optima.
+   Repeat this test on the remaining gains after deciding the
+   multiplicity of an extreme gain. A few outlying gains may make the
+   full lattice finer than the lattice of the remaining gains.
    A subset certifies the minimum if it supplies the remaining risk
    reduction at both endpoints.
 
@@ -3872,7 +3876,7 @@ the assumptions of any one solver.
    :math:`c_{ji}/n_i\ge c_{ji}(2b_i-n_i)/b_i^2`. With
    necessary floors :math:`f_i` and additional allowance
    :math:`A=C-\sum_i f_i`, the weighted increments at an endpoint
-   must exceed the tangent risk at the floors minus the target.
+   must be at least the tangent risk at the floors minus the target.
    For a fixed increment :math:`u_i=n_i-f_i`, the contribution from
    all other increments is at most
    :math:`(A-u_i)\max_{k\ne i}c_{jk}/b_k^2`. This affine bound gives

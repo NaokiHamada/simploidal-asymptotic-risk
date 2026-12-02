@@ -341,3 +341,16 @@ def test_tied_endpoint_gain_parity_excludes_a_mixture_optimum(monkeypatch):
         )
         is None
     )
+
+
+def test_tied_endpoint_branch_residues_exclude_outliers():
+    from tools.risk_research.endpoint_marginals import _select_tied_gains
+
+    mixed, size = 1024, 15
+    deviations = (*range(-(2 * size - 3), 2 * size - 2, 2), -1000, 1000)
+    gains = [
+        (Fraction(mixed + value), Fraction(mixed - value), i)
+        for i, value in enumerate(deviations)
+    ]
+    needed = Fraction(mixed * size)
+    assert _select_tied_gains(gains, size, needed, needed) is None

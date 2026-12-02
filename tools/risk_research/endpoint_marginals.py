@@ -1,6 +1,6 @@
 """Find robust allocations among the exact tied marginals of a mixture."""
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 from itertools import accumulate
@@ -47,46 +47,62 @@ def _select_tied_gains(
     # Equal mixture gains put the two endpoint gains in opposite orders.
     # Break ties by the second gain to include either pure endpoint mixture.
     gains.sort(key=lambda gain: (gain[0], -gain[1]))
-    if not _tied_residue_can_meet_targets(gains, size, needed_first, needed_second):
-        return None
     keys = [(a, -b) for a, b, _ in gains]
     zero = Fraction(0)
     first = list(accumulate((a for a, _, _ in gains), initial=zero))
     second = list(accumulate((b for _, b, _ in gains), initial=zero))
-    stop = len(gains)
-    pending: list[tuple[int, int, Fraction, Fraction, tuple[range, ...]]] = [
-        (0, size, needed_first, needed_second, ())
+    pending: list[tuple[int, int, int, Fraction, Fraction, tuple[range, ...]]] = [
+        (0, len(gains), size, needed_first, needed_second, ())
     ]
+    visited: set[tuple[int, int, int, Fraction, Fraction]] = set()
     while pending:
-        start, take, need_a, need_b, selected = pending.pop()
+        start, stop, take, need_a, need_b, selected = pending.pop()
+        state = (start, stop, take, need_a, need_b)
+        if state in visited:
+            continue
+        visited.add(state)
         early, late = start + take, stop - take
         best_a = first[stop] - first[late]
         best_b = second[early] - second[start]
         if best_a < need_a or best_b < need_b:
             continue
         if first[early] - first[start] >= need_a:
-            selected = (*selected, range(start, early))
-        elif second[stop] - second[late] >= need_b:
-            selected = (*selected, range(late, stop))
-        else:
-            # Equal pairs are interchangeable. Explore their multiplicity,
-            # and keep only one representative for each multiplicity.
-            end = bisect_right(keys, keys[start], lo=start + 1)
-            minimum = max(0, take - (stop - end))
-            maximum = min(take, end - start)
-            for used in range(minimum, maximum + 1):
-                cut = start + used
-                pending.append(
-                    (
-                        end,
-                        take - used,
-                        need_a - (first[cut] - first[start]),
-                        need_b - (second[cut] - second[start]),
-                        (*selected, range(start, cut)) if used else selected,
-                    )
-                )
+            return tuple(
+                gains[i][2]
+                for positions in (*selected, range(start, early))
+                for i in positions
+            )
+        if second[stop] - second[late] >= need_b:
+            return tuple(
+                gains[i][2]
+                for positions in (*selected, range(late, stop))
+                for i in positions
+            )
+        if not _tied_residue_can_meet_targets(gains[start:stop], take, need_a, need_b):
             continue
-        return tuple(gains[i][2] for positions in selected for i in positions)
+
+        # Consider the most separated extreme pair first. Each equal
+        # pair is interchangeable and needs only one representative.
+        left = bisect_right(keys, keys[start], lo=start + 1, hi=stop)
+        right = bisect_left(keys, keys[stop - 1], lo=start, hi=stop - 1)
+        if gains[left][0] - gains[start][0] >= gains[stop - 1][0] - gains[right - 1][0]:
+            begin, end, stay_from, stay_until = start, left, left, stop
+        else:
+            begin, end, stay_from, stay_until = right, stop, start, right
+        minimum = max(0, take - (stay_until - stay_from))
+        maximum = min(take, end - begin)
+        for used in range(minimum, maximum + 1):
+            cut = begin + used
+            pending.append(
+                (
+                    stay_from,
+                    stay_until,
+                    take - used,
+                    need_a - (first[cut] - first[begin]),
+                    need_b - (second[cut] - second[begin]),
+                    (*selected, range(begin, cut)) if used else selected,
+                )
+            )
     return None
 
 
