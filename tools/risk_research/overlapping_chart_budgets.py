@@ -733,13 +733,14 @@ def _chart_family_fixed_prefix_curve(
     if mass is None:
         return None
     changes = [(scale, capacity) for scale, _, capacity in sorted(charts, reverse=True) if capacity]
-    if require_cancellation and not _chart_family_mass_prefix_cancels(mass, changes):
-        return None
     check_prefixes = check_growth and len(changes) > _CHART_FAMILY_UNGUARDED_CHARTS
+    mass_bits = None
     if check_prefixes:
         mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
             mass.denominator.bit_length(), max(capacity.denominator.bit_length() for _, capacity in changes)
         )
+    if require_cancellation and not _chart_family_mass_prefix_cancels(mass, changes, mass_bits):
+        return None
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
     if moment is None:
         return None
@@ -751,16 +752,20 @@ def _chart_family_fixed_prefix_curve(
     for (_, capacity), gain in zip(changes, gains, strict=True):
         mass += capacity
         moment += gain
-        if check_prefixes and (mass.denominator.bit_length() > mass_bits or moment.denominator.bit_length() > moment_bits):
+        if mass_bits is not None and mass.denominator.bit_length() > mass_bits:
             return None
         if check_prefixes:
+            if moment.denominator.bit_length() > moment_bits:
+                return None
             _check_widened_chart_prefix(moment.denominator, gain_bits, len(changes))
         masses.append(mass)
         moments.append(moment)
     return masses, moments, [scale for scale, _ in changes]
 
 
-def _chart_family_mass_prefix_cancels(mass: Fraction, changes: Sequence[tuple[Fraction, Fraction]]) -> bool:
+def _chart_family_mass_prefix_cancels(
+    mass: Fraction, changes: Sequence[tuple[Fraction, Fraction]], mass_bits: int | None
+) -> bool:
     denominator = mass.denominator
     shared = 1
     for _, capacity in changes:
@@ -772,7 +777,10 @@ def _chart_family_mass_prefix_cancels(mass: Fraction, changes: Sequence[tuple[Fr
     limit = denominator.bit_length() - _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
     for _, capacity in changes:
         mass += capacity
-        if mass.denominator.bit_length() < limit:
+        bits = mass.denominator.bit_length()
+        if mass_bits is not None and bits > mass_bits:
+            return False
+        if bits < limit:
             return True
     return False
 
@@ -1011,25 +1019,22 @@ def _two_chart_family_frontier(
         | {x for x in curve_a[0] if low < x < high}
         | {available - x for x in curve_b[0] if low < available - x < high}
     )
-    remaining = _CHART_FAMILY_FRONTIER_BIT_BUDGET
-    if check_growth:
-        # A compact curve can still expand to many wide coefficients
-        # when its moment is multiplied by every face in the direction.
-        active_a, active_b = sum(map(bool, first)), sum(map(bool, second))
-        remaining -= len(knots) * sum(
-            max(value.numerator.bit_length(), value.denominator.bit_length()) for value in chain(first, second) if value
-        )
-        if remaining < 0:
-            raise _ChartFamilyExpansionLimit("the expanded chart frontier exceeds the probe budget")
+    # A compact curve can still expand to many wide coefficients
+    # when its moment is multiplied by every face in the direction.
+    active_a, active_b = sum(map(bool, first)), sum(map(bool, second))
+    remaining = _CHART_FAMILY_FRONTIER_BIT_BUDGET - len(knots) * sum(
+        max(value.numerator.bit_length(), value.denominator.bit_length()) for value in chain(first, second) if value
+    )
+    if remaining < 0:
+        raise _ChartFamilyExpansionLimit("the expanded chart frontier exceeds the probe budget")
     weights = []
     for x in knots:
         first_moment = _chart_family_moment(curve_a, x)
         second_moment = _chart_family_moment(curve_b, available - x)
-        if check_growth:
-            remaining -= active_a * max(first_moment.numerator.bit_length(), first_moment.denominator.bit_length())
-            remaining -= active_b * max(second_moment.numerator.bit_length(), second_moment.denominator.bit_length())
-            if remaining < 0:
-                raise _ChartFamilyExpansionLimit("the expanded chart frontier exceeds the probe budget")
+        remaining -= active_a * max(first_moment.numerator.bit_length(), first_moment.denominator.bit_length())
+        remaining -= active_b * max(second_moment.numerator.bit_length(), second_moment.denominator.bit_length())
+        if remaining < 0:
+            raise _ChartFamilyExpansionLimit("the expanded chart frontier exceeds the probe budget")
         weights.append((first_moment, second_moment))
     return tuple(
         dict.fromkeys(
@@ -1239,9 +1244,13 @@ def _minimum_separated_chart_counts(
                         return first_witness
                     if isinstance(error, _ChartFamilyExpansionLimit):
                         frontier = None
-                        witness = first_witness
                     else:
-                        frontier = _two_chart_family_frontier(rows, lower, frontier_upper, check_growth=False)
+                        try:
+                            frontier = _two_chart_family_frontier(rows, lower, frontier_upper, check_growth=False)
+                        except _ChartFamilyExpansionLimit:
+                            frontier = None
+                    if frontier is None:
+                        witness = first_witness
                 if frontier is not None:
                     certified, witness = _try_chart_family_certificate(
                         frontier, violated, floors, target, allowance, first_witness
