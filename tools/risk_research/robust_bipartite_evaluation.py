@@ -276,7 +276,8 @@ def minimum_vertex_cover_with_bipartite_remainder(
     if len(active) >= work.bit_length():
         raise ArithmeticError(message)
     degree_sum = sum(map(len, remainder))
-    trial_work = 4 * size + len(inside) + sum(map(len, across)) + (size + 1) * (size + degree_sum)
+    incident = sum(bool(row) for row in remainder)
+    trial_work = 4 * size + len(inside) + sum(map(len, across)) + (incident + 1) * (size + degree_sum)
     if (1 << len(active)) * trial_work > work:
         raise ArithmeticError(message)
     left = _left_vertices([tuple(row) for row in remainder])

@@ -361,6 +361,15 @@ def test_vertex_cover_with_bipartite_remainder_branches_on_two_vertices():
         minimum_vertex_cover_with_bipartite_remainder(6, edges, (2, 3), work_limit=30)
 
 
+def test_vertex_cover_with_bipartite_remainder_budgets_isolated_vertices_linearly():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_vertex_cover_with_bipartite_remainder
+
+    edges = [(0, 1), (0, 2), (1, 2)]
+    cover = minimum_vertex_cover_with_bipartite_remainder(200, edges, (0,))
+    assert len(cover) == 2
+    assert all(i in cover or j in cover for i, j in edges)
+
+
 def test_find_two_vertices_meeting_all_odd_cycles_without_a_triangle():
     from tools.risk_research.robust_bipartite_evaluation import bipartite_deletion_up_to_two
 
