@@ -4746,7 +4746,8 @@ For rational chart coefficients, probability bounds, and target,
 fix a finite integer row cap. The same certificates can verify
 integer feasibility by subdivision. Restrict a private subtotal to
 either :math:`n_i\leq m` or :math:`n_i\geq m+1` for an integer
-:math:`m` between the current bounds. The branches cover all
+:math:`m` satisfying :math:`\ell_i\leq m<u_i`, where :math:`\ell_i`
+and :math:`u_i` are the current bounds. The branches cover all
 integer subtotals. If the coordinatewise upper limits fail the
 target, the branch is infeasible by monotonicity, even when their
 sum exceeds the row cap. A positive zero-objective certificate can
