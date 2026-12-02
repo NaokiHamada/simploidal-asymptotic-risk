@@ -57,9 +57,27 @@ def test_round_certified_half_integral_budget_uses_matching_for_bipartite_tight_
     def unexpected(*args):
         raise AssertionError("The tight graph is bipartite.")
 
-    monkeypatch.setattr(robust_bounded_cover, "minimum_bounded_evaluation_counts", unexpected)
+    monkeypatch.setattr(robust_bounded_cover, "_minimum_cover", unexpected)
     demands = {(0, 1): 1, (1, 2): 1, (2, 3): 1, (0, 3): 1}
     matching = [(0, 1), (1, 0), (2, 3), (3, 2)]
     counts = robust_bounded_cover.minimum_rounded_cover_increments([1] * 4, demands, matching)
     assert sum(counts) == 2
+    assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+
+
+
+def test_round_certified_half_integral_budget_keeps_bipartite_components_on_matching(monkeypatch):
+    from tools.risk_research import robust_bounded_cover
+
+    original = robust_bounded_cover._minimum_cover
+
+    def odd_component(edges):
+        assert set(edges) == {(4, 5), (4, 6), (5, 6)}
+        return original(edges)
+
+    monkeypatch.setattr(robust_bounded_cover, "_minimum_cover", odd_component)
+    demands = {(0, 1): 1, (1, 2): 1, (2, 3): 1, (0, 3): 1, (4, 5): 1, (4, 6): 1, (5, 6): 1}
+    matching = [(0, 1), (1, 0), (2, 3), (3, 2), (4, 5), (5, 6), (6, 4)]
+    counts = robust_bounded_cover.minimum_rounded_cover_increments([1] * 7, demands, matching)
+    assert sum(counts) == 4
     assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())

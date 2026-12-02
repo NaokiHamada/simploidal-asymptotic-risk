@@ -131,10 +131,20 @@ def minimum_rounded_cover_increments(
         if increments_twice[u] % 2 and increments_twice[v] % 2
         and increments_twice[u] + increments_twice[v] == 2 * demand
     ]
-    if not tight_edges:
-        return lower
-    try:
-        cover = minimum_bipartite_evaluation_counts(len(lower), tight_edges)
-    except _NonBipartiteSupport:
-        cover = minimum_bounded_evaluation_counts(len(lower), tight_edges)
-    return tuple(n + selected - 1 for n, selected in zip(lower, cover, strict=True))
+    cover = _minimum_rounding_cover(tight_edges)
+    return tuple(n + (i in cover) for i, n in enumerate(lower))
+
+
+def _minimum_rounding_cover(edges: Sequence[_Edge]) -> set[int]:
+    selected: set[int] = set()
+    for component in _edge_components(edges):
+        vertices = sorted({vertex for edge in component for vertex in edge})
+        positions = {vertex: i for i, vertex in enumerate(vertices)}
+        local = ((positions[u], positions[v]) for u, v in component)
+        try:
+            cover = minimum_bipartite_evaluation_counts(len(vertices), local)
+        except _NonBipartiteSupport:
+            selected.update(_minimum_cover(component))
+        else:
+            selected.update(vertex for vertex, count in zip(vertices, cover, strict=True) if count > 1)
+    return selected

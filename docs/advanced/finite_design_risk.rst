@@ -5379,7 +5379,7 @@ The function
 ``tools.risk_research.robust_bounded_cover.minimum_rounded_cover_increments``
 validates the certificate and solves the remaining exact
 vertex-cover problem on the tight fractional edges.
-For bipartite tight graphs it uses maximum matching.
+It uses maximum matching on each bipartite component.
 
 
 Positive rational row prices also admit matching certificates.
