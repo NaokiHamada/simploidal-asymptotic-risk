@@ -3960,6 +3960,22 @@ the assumptions of any one solver.
    Let every chart have a nonnegative coefficient vector :math:`c_j`
    indexed by the same fitted faces. The chart supports may overlap.
 
+   Charts with identical coefficient vectors may be grouped before
+   separation. Their weighted contribution depends only on their total
+   probability. For a group :math:`G`, the following interval gives
+   coordinate bounds for its total
+
+   .. math::
+
+      \left[\sum_{j\in G}\ell_j,\ \min\!\left(1,\sum_{j\in G}u_j\right)\right].
+
+   The image of the original probability box consists of exactly the
+   group totals that satisfy these bounds and sum to one. Summing an
+   admissible profile preserves both properties. Conversely, for each group
+   independently, start at its lower bounds and distribute its residual
+   total among the available capacities. This realizes every admissible
+   group profile with the same weighted risk.
+
    At target zero, the original floors are optimal if every chart
    that can receive positive mass has zero coefficients. Otherwise
    a positive reciprocal term persists for every finite allocation.
