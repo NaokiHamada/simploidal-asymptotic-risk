@@ -3777,6 +3777,163 @@ the assumptions of any one solver.
    this certificate.
 
 
+.. prf:corollary:: Probability-weight reductions on overlapping chart supports
+   :label: cor-finite-design-overlapping-chart-weight-reductions
+
+   Let chart :math:`j` have risk
+   :math:`g_j(n)=\sum_i c_{ji}/n_i` on a common set of fitted faces.
+   The coefficients are nonnegative and the counts have positive
+   integer floors. For a zero target, the floors are optimal if
+   every chart that can receive positive weight has zero coefficients.
+   Otherwise no finite row count can attain zero. For a positive
+   target, if the intervals fix the weights to :math:`w`,
+   use the combined coefficients :math:`\sum_j w_j c_{ji}` in
+   the single-profile budget inverse.
+
+   If the feasible weight set consists exactly of all distributions
+   supported on a set of charts, the robust target is equivalent to
+   requiring that every chart in that set meet the target. The maximum over the probability simplex
+   is the largest of the chart risks because each point mass is
+   admissible. With binding profiles that share only one fitted
+   face, :prf:ref:`cor-finite-design-robust-shared-face-total-cap`
+   gives the exact solution within a row cap, including unary
+   constraints and disjoint fitting supports.
+
+   If exactly two charts have positive upper weight, test the two
+   endpoints of the first chart's admissible weight interval. Each
+   endpoint defines a fixed weighted sum of the chart coefficients.
+   Since risk at any fixed design is affine in the weight, both
+   resulting profile targets are equivalent to the entire box
+   constraint, even when the fitting supports overlap. The capped
+   profile search can solve these two targets on the original
+   fitting faces and original row floors. When both targets together
+   use two fitting faces, the two-face inverse applies directly.
+   An endpoint dominated coefficientwise by the other adds no
+   constraint, so its budget can be computed from the dominating
+   profile alone.
+   Otherwise each endpoint and their mean give lower bounds.
+   The minimizing allocation for any of these fixed profiles
+   certifies the robust budget if it also meets both endpoints.
+   More generally, any convex combination of the endpoints
+   gives a lower bound. At a fixed integer budget, the minimum
+   combined risk is concave in the mixture weight. The difference
+   of the two endpoint risks at a minimizing design is a
+   supergradient. Bisection can use that difference to choose
+   another candidate mixture, which is then checked at its own
+   minimum budget.
+   Use the largest certified lower budget to select the next
+   mixture. This keeps the choice close to the relevant allocation
+   when the row cap is loose and some floors bind.
+   At a positive marginal cutoff, each face contributes at most one
+   tied gain since its positive reciprocal-risk gains strictly decrease.
+   Fix every gain above the cutoff and remove the chosen ties. The
+   remaining rows may be assigned to any subset of the tied faces of the
+   prescribed cardinality, preserving the mixture risk and row total.
+   Each candidate face has two endpoint gains. Their mixture is the
+   cutoff, so ordering by the first gain from smallest to largest puts
+   the second in the opposite order, with ties resolved by the other
+   gain. This also holds when the mixture is either endpoint.
+   The largest attainable gain at each endpoint bounds the search over
+   subsets. Identical gain pairs can be considered by multiplicity.
+   When both mixture weights are positive and the rational
+   first-endpoint gains are distinct, their differences
+   from one reference gain generate a one-dimensional lattice.
+   Sums of a fixed number of gains lie in the corresponding
+   translated lattice. The second endpoint bounds those sums
+   from above through the common mixture gain. An admissible
+   interval missing the lattice eliminates the tied optima.
+   Repeat this test on the remaining gains after deciding the
+   multiplicity of an extreme gain. A few outlying gains may make the
+   full lattice finer than the lattice of the remaining gains.
+   A subset certifies the minimum if it supplies the remaining risk
+   reduction at both endpoints.
+
+   When the tied optima fail, a mixture optimum :math:`b` still bounds
+   any robust design of total at most :math:`C`. Let :math:`S` be the
+   mixture risk at :math:`b` and let :math:`\lambda` be the last chosen
+   marginal gain. The unselected gains are at most :math:`\lambda`.
+   For each face with mixture coefficient :math:`m_i`, the nonnegative
+   excess
+
+   .. math::
+
+      E_i(k)=m_i/k-m_i/b_i+\lambda(k-b_i)
+
+   is nonincreasing up to :math:`b_i`. A feasible robust allocation has
+   :math:`\sum_i E_i(n_i)\le\tau-S+\lambda(C-\sum_i b_i)`. Thus lower
+   counts can be discarded by bisection before testing the endpoints
+   together. The solver starts at the certified mixture budget and
+   expands toward the row cap as needed.
+   For a fixed total, transferring :math:`t` rows between two faces
+   leaves each endpoint risk as a sum of a constant and two convex
+   reciprocal functions of :math:`t`. Their maximum is convex, so
+   adjacent integer comparisons locate its minimizer by bisection.
+   A feasible transfer at the certified lower total proves optimality
+   even when the transfer changes the mixture risk.
+
+   Endpoint-specific tangent inequalities can further narrow the
+   count ranges. At any positive reference count :math:`b_i`,
+   :math:`c_{ji}/n_i\ge c_{ji}(2b_i-n_i)/b_i^2`. With
+   necessary floors :math:`f_i` and additional allowance
+   :math:`A=C-\sum_i f_i`, the weighted increments at an endpoint
+   must be at least the tangent risk at the floors minus the target.
+   For a fixed increment :math:`u_i=n_i-f_i`, the contribution from
+   all other increments is at most
+   :math:`(A-u_i)\max_{k\ne i}c_{jk}/b_k^2`. This affine bound gives
+   integer lower or upper limits for :math:`u_i`. Incompatible limits
+   from the endpoints certify infeasibility. If the upper limits
+   sum to fewer rows than :math:`C`, infeasibility also follows because
+   a feasible allocation can be extended to total :math:`C`.
+   For a fixed total, suppose the two tangent slope vectors satisfy
+   :math:`g_{2i}=a-bg_{1i}` for all faces with :math:`b>0`.
+   Then the endpoint inequalities give lower and upper bounds on
+   :math:`\sum_i g_{1i}(n_i-b_i)`, where :math:`b_i` are the
+   reference counts. The count differences sum to
+   :math:`C-\sum_i b_i`, so these weighted sums lie on the
+   rational lattice generated by differences of the first slope
+   vector, translated by that total difference times one slope.
+   If the necessary interval misses this lattice, the cap is
+   infeasible. Any positive reference counts give valid tangents.
+   For nearly affine slope vectors, widen the upper bound by
+   the largest possible residual contribution under the current
+   floors and row cap. That contribution is bounded by its value
+   at the floors plus the remaining rows times the largest
+   residual slope. Either endpoint can supply the lattice.
+   A coarse lattice can also come from rational approximations
+   to one endpoint's normalized slope differences. Then both
+   endpoint inequalities need residual bounds. The solver prunes only when the resulting exact
+   widened interval misses the proposed lattice.
+
+   At a fixed trial total, faces with identical pairs of endpoint
+   coefficients can share a subtotal. For any subtotal above their
+   fitting floors, transferring a row from a larger free count to
+   a smaller count reduces the sum of reciprocals whenever the
+   counts differ by at least two. Hence balancing above the floors
+   minimizes both endpoint risks within that group. Its remaining
+   one-row gains decrease because the local optimizer always takes
+   the largest available marginal decrease.
+   When there are two groups, the remaining risk is a convex
+   function of the first subtotal for a fixed total. Its minimum
+   on the integer interval is found by adjacent comparisons.
+   A mixture-optimal design at the trial total supplies a supporting
+   marginal and a nonnegative excess for each group. The sum of
+   these excesses must fit the target slack since the group totals
+   sum to the trial total. Enumerating only the corresponding
+   subtotal windows is exact. Partial assignments can be discarded
+   if their loss exceeds the slack or if even the largest remaining
+   group counts cannot bring both endpoint risks within target.
+   The search visits counts near the mixture optimum first. Once two
+   group subtotals remain, their exact convex risk minimum decides
+   the rest of that slice by bisection.
+   With more groups remaining, the tangents to their convex
+   reciprocal-score sequences give a lower risk at each remaining
+   subtotal. Maximize the linear marginal term by assigning the
+   remaining rows in decreasing slope order up to the proven caps.
+   The resulting lower bound is convex in the remaining subtotal.
+   Use it together with the next group's exact score to exclude
+   intervals of candidate subtotals before branching.
+
+
 Interior interpolation and replication
 --------------------------------------
 

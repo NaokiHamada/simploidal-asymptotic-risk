@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from fractions import Fraction
 from math import isqrt, lcm
+from typing import overload
 
 
 def _feasible_first_counts(
@@ -25,26 +26,57 @@ def _feasible_first_counts(
     return lower, upper
 
 
+@overload
 def minimum_two_face_robust_counts(
     coefficients: Sequence[tuple[Fraction, Fraction]],
     floors: tuple[int, int],
     target: Fraction,
-) -> tuple[int, int]:
-    """Return minimum-total counts for a nonempty sequence of risk profiles."""
+    *,
+    maximum_total: None = None,
+) -> tuple[int, int]: ...
+
+
+@overload
+def minimum_two_face_robust_counts(
+    coefficients: Sequence[tuple[Fraction, Fraction]],
+    floors: tuple[int, int],
+    target: Fraction,
+    *,
+    maximum_total: int,
+) -> tuple[int, int] | None: ...
+
+
+def minimum_two_face_robust_counts(
+    coefficients: Sequence[tuple[Fraction, Fraction]],
+    floors: tuple[int, int],
+    target: Fraction,
+    *,
+    maximum_total: int | None = None,
+) -> tuple[int, int] | None:
+    """Return minimum-total counts under the optional row cap."""
+    if maximum_total is not None and (
+        type(maximum_total) is not int or maximum_total < 0
+    ):
+        raise ValueError("maximum_total must be a nonnegative integer")
     if len(floors) != 2 or any(type(p) is not int or p < 1 for p in floors):
         raise ValueError("provide two positive integer floors")
     if not isinstance(target, Fraction) or target <= 0:
         raise ValueError("target must be a positive fraction")
     if not coefficients or any(
-        len(profile) != 2 or any(not isinstance(c, Fraction) or c < 0 for c in profile) for profile in coefficients
+        len(profile) != 2 or any(not isinstance(c, Fraction) or c < 0 for c in profile)
+        for profile in coefficients
     ):
-        raise ValueError("each evaluation profile must supply two nonnegative fractions")
+        raise ValueError(
+            "each evaluation profile must supply two nonnegative fractions"
+        )
 
     scaled = []
     for first, second in coefficients:
         values = (target, first, second)
         scale = lcm(*(int(value.denominator) for value in values))
-        a, b, c = (int(value.numerator) * (scale // int(value.denominator)) for value in values)
+        a, b, c = (
+            int(value.numerator) * (scale // int(value.denominator)) for value in values
+        )
         scaled.append((a, b, c))
     # Each risk contribution individually must meet the target.
     floors = (
@@ -53,6 +85,10 @@ def minimum_two_face_robust_counts(
     )
     equal = max(-(-(first + second) // target) for target, first, second in scaled)
     lower, upper = sum(floors), sum(max(floor, equal) for floor in floors)
+    if maximum_total is not None and maximum_total < upper:
+        upper = maximum_total
+        if upper < lower or _feasible_first_counts(upper, floors, scaled) is None:
+            return None
     while lower < upper:
         middle = (lower + upper) // 2
         if _feasible_first_counts(middle, floors, scaled) is None:
