@@ -1239,7 +1239,7 @@ def test_repeated_chart_family_detection_ignores_unused_fitting_faces(monkeypatc
     rows = []
     for i in range(3):
         for coefficient in (Fraction(1, 3), Fraction(3, 10)):
-            row = [0] * (6 + unused)
+            row = [Fraction(0)] * (6 + unused)
             row[2 * i : 2 * i + 2] = [coefficient, coefficient]
             rows.append(row)
     args = rows, (1,) * (6 + unused), (0,) * 6, (Fraction(1, 5), 1) * 3, Fraction(16, 25 * n)
