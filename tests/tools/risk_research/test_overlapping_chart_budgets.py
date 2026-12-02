@@ -2549,6 +2549,19 @@ def test_chart_family_rejects_wide_optional_moments_incompatible_with_the_fixed_
     assert overlapping_chart_budgets._chart_family_curve_moments(changes, fixed, budget) is None
 
 
+def test_chart_family_checks_fixed_moment_even_after_the_first_wide_prefix_fits():
+    from tools.risk_research import overlapping_chart_budgets
+
+    fixed = Fraction(1, 16 * 3**125 * 5**107)
+    first = (2 + Fraction(1, 3**6300), Fraction(1, 2))
+    later = (1 + Fraction(1, 1024), Fraction(1, 1024))
+    changes = [first, *[later] * 127]
+    budget = overlapping_chart_budgets._chart_family_capacity_budget(changes, 1)
+    first_gain = first[0] * first[1]
+    assert (fixed + first_gain).denominator.bit_length() <= first_gain.denominator.bit_length() + 256
+    assert overlapping_chart_budgets._chart_family_curve_moments(changes, fixed, budget) is None
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

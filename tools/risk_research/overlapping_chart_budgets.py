@@ -821,12 +821,12 @@ def _chart_family_curve_moments(
     changes: Sequence[tuple[Fraction, Fraction]], moment: Fraction, budget: tuple[int, tuple[int, int]] | None
 ) -> list[Fraction] | None:
     gains = [scale * capacity for scale, capacity in changes]
-    fixed_bits = None
+    fixed_wide = moment.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
     if budget is not None:
         mass_bits, shared_credit = budget
         moment_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains)
         fixed_bits = max(moment.denominator.bit_length() + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS, moment_bits)
-        if moment.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS and _chart_family_can_combine_moments(
+        if fixed_wide and _chart_family_can_combine_moments(
             gains, moment.denominator, moment_bits, shared_credit
         ):
             combined = [moment]
@@ -842,10 +842,9 @@ def _chart_family_curve_moments(
             moment += gain
             combined.append(moment)
         return combined
-    moments = [Fraction(0)]
+    moments = [moment if fixed_wide else Fraction(0)]
     added_moment = Fraction(0)
     widened = False
-    check_fixed_prefix = moment.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
     for gain in gains:
         added_moment += gain
         # Grid factors and the work required to retain a large prefix
@@ -855,21 +854,18 @@ def _chart_family_curve_moments(
             if not _chart_family_moment_factors_fit(changes, mass_bits, shared_credit):
                 return None
             widened = True
-        if check_fixed_prefix and len(changes) * added_moment.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
-            # Reject an incompatible fixed term before retaining a long
-            # list of wide optional prefixes. The final pass still checks
-            # the remaining combined prefixes individually.
-            if (moment + added_moment).denominator.bit_length() > fixed_bits:
-                return None
-            check_fixed_prefix = False
-        moments.append(added_moment)
-    # Apply the fixed baseline only after validating the optional grid.
-    if not moment:
+        # With a wide baseline, validate and retain each combined prefix
+        # as it is formed. The optional sum is needed only for validation.
+        current = moment + added_moment if fixed_wide else added_moment
+        if fixed_wide and current.denominator.bit_length() > fixed_bits:
+            return None
+        moments.append(current)
+    if fixed_wide or not moment:
         return moments
     combined = []
     for value in moments:
         current = moment + value
-        if fixed_bits is not None and current.denominator.bit_length() > fixed_bits:
+        if current.denominator.bit_length() > fixed_bits:
             return None
         combined.append(current)
     return combined
