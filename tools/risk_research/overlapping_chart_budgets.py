@@ -610,6 +610,7 @@ def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:
 
 
 _CHART_FAMILY_ARITHMETIC_BITS = 256
+_CHART_FAMILY_SMALL_BOX_BIT_BUDGET = 8_192
 
 
 def _two_chart_family_frontier(
@@ -619,25 +620,27 @@ def _two_chart_family_frontier(
 ) -> tuple[tuple[Fraction, ...], ...] | None:
     families: dict[tuple[Fraction, ...], list[tuple[Fraction, Fraction, Fraction]]] = {}
     zero = []
+    # A small number of exact prefixes can afford wider operands.
+    arithmetic_bits = max(_CHART_FAMILY_ARITHMETIC_BITS, _CHART_FAMILY_SMALL_BOX_BIT_BUDGET // max(1, len(rows)))
     mass_denominator = scale_denominator = 1
     scales = [next((cost for cost in row if cost), Fraction(0)) for row in rows]
     reference = min((scale for scale in scales if scale), default=Fraction(1))
     for row, scale, lo, hi in zip(rows, scales, lower, upper, strict=True):
         relative = scale / reference
         divisors = (relative.denominator, lo.denominator, hi.denominator)
-        if any(d.bit_length() > _CHART_FAMILY_ARITHMETIC_BITS for d in divisors):
+        if any(d.bit_length() > arithmetic_bits for d in divisors):
             return None
         mass_denominator = lcm(mass_denominator, lo.denominator, hi.denominator)
         scale_denominator = lcm(scale_denominator, relative.denominator)
         # Moment denominators divide the product of the mass and scale denominators.
-        if max(mass_denominator.bit_length(), scale_denominator.bit_length()) > _CHART_FAMILY_ARITHMETIC_BITS:
+        if max(mass_denominator.bit_length(), scale_denominator.bit_length()) > arithmetic_bits:
             return None
         if not scale:
             zero.append((relative, lo, hi))
             continue
         direction = tuple(c / scale for c in row)
-        if relative.numerator.bit_length() > _CHART_FAMILY_ARITHMETIC_BITS or any(
-            max(cost.numerator.bit_length(), cost.denominator.bit_length()) > _CHART_FAMILY_ARITHMETIC_BITS
+        if relative.numerator.bit_length() > arithmetic_bits or any(
+            max(cost.numerator.bit_length(), cost.denominator.bit_length()) > arithmetic_bits
             for cost in direction
         ):
             return None

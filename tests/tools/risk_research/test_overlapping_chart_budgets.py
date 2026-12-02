@@ -2038,11 +2038,11 @@ def test_chart_family_frontier_skips_large_prefix_denominators(monkeypatch):
     one, zero = Fraction(1), Fraction(0)
     rows = [(Fraction(2), zero), (one, zero), (zero, one)]
     lower = [zero] * 3
-    upper = [Fraction(1, 11**51), Fraction(1, 13**50), one]
+    upper = [Fraction(1, 11**410), Fraction(1, 13**400), one]
     assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is None
-    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, [Fraction(1, 2**257), one, one]) is None
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, [Fraction(1, 2**4096), one, one]) is None
     assert overlapping_chart_budgets._two_chart_family_frontier(
-        [(one, zero), (Fraction(2**257), zero), (zero, one)], lower, [one] * 3
+        [(one, zero), (Fraction(2**4096), zero), (zero, one)], lower, [one] * 3
     ) is None
 
 
@@ -2073,7 +2073,7 @@ def test_chart_family_frontier_keeps_mass_and_scale_denominators_separate():
         for factor in (25, 22)
     ]
     lower = [Fraction(0)] * 4
-    cap = Fraction(7, 10) - Fraction(1, 110 * 2**248)
+    cap = Fraction(7, 10) - Fraction(1, 10 * 2**2043)
     upper = [cap, Fraction(1, 2)] * 2
     frontier = overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
     reversed_frontier = overlapping_chart_budgets._two_chart_family_frontier(rows[::-1], lower, upper[::-1])
