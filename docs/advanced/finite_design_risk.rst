@@ -4718,6 +4718,38 @@ within :math:`C` whenever that row bound is at most :math:`C`.
    uses both of them. In that case the incidence alone does not
    determine their partition.
 
+.. prf:corollary:: Removing floor-feasible charts can expose a forest
+   :label: cor-finite-design-floor-binding-chart-forest
+
+   Under unrestricted weights, suppose the verified fitting blocks
+   have proportional coefficient directions and each chart uses
+   one block or two blocks. Discard any chart whose risk already
+   meets the target at the fitting floors. If the graph of the
+   remaining two-block chart supports is a forest, apply
+   :prf:ref:`prop-finite-design-tree-chart-subtotals` to its
+   connected components, including isolated blocks.
+   Add their minimum budgets and compare the sum with the row cap.
+
+.. prf:proof::
+
+   Increasing any row count weakly lowers every chart risk,
+   so discarded charts remain feasible. The remaining charts
+   constrain disjoint sets of blocks in distinct components.
+   For a component, deduct the other components' fitting floors
+   from the row cap to get a valid component cap. Every feasible
+   global design respects these component caps. The sum of the
+   independently attained component minima is therefore the
+   global minimum if it meets the full cap. If one component is
+   infeasible or the sum exceeds the full cap, the global design
+   is infeasible within that cap.
+
+   For example, let three singleton blocks have unit floors
+   and target one. The two edges incident to the second block
+   have coefficient :math:`3/5` on each endpoint. The remaining
+   edge has coefficient :math:`1/10` on each endpoint and can
+   be discarded. The path then requires four rows, attained
+   at subtotals :math:`(1,2,1)`.
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
