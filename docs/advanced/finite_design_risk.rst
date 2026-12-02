@@ -4761,6 +4761,61 @@ Numerical LP solutions can suggest a split or a candidate design.
 Each rejection or acceptance is verified with rational arithmetic.
 
 
+.. prf:proposition:: A row cap strengthens the upper-corner risk test
+   :label: prop-finite-design-chart-box-deficit-certificate
+
+   Fix the common subtotal and a private integer box
+   :math:`\ell_i\leq n_i\leq u_i` with private row cap
+   :math:`C\geq\sum_i\ell_i`. Write the chart scores as
+   :math:`r_j(n)=d_j+\sum_i b_{ji}g_i(n_i)`, where :math:`d_j`
+   includes its fixed common contribution, :math:`b_{ji}\geq0`,
+   and each local risk :math:`g_i` is nonincreasing and discretely
+   convex. Let :math:`p` be a worst feasible weight vector at
+   the upper corner :math:`u` and set
+
+   .. math::
+
+      D=\max\{0,\textstyle\sum_i u_i-C\},\qquad
+      \eta_i=\bigl(\textstyle\sum_j p_j b_{ji}\bigr)
+           \bigl(g_i(u_i-1)-g_i(u_i)\bigr)
+           \quad\text{for }u_i>\ell_i.
+
+   Every feasible count vector has worst risk at least
+
+   .. math::
+
+      \sum_j p_j r_j(u)+
+      \min_{\substack{0\leq z_i\leq u_i-\ell_i\\
+                       \sum_i z_i=D}}\sum_i \eta_i z_i,
+
+   where the minimum assigns deficits only to the coordinates
+   with :math:`u_i>\ell_i`. Assign the deficit in increasing order
+   of :math:`\eta_i`, using the available capacity at each
+   coordinate. The bound retains the upper-corner test when
+   :math:`D=0` and can exclude additional branches when :math:`D>0`.
+
+.. prf:proof::
+
+   Evaluate the risk at the same admissible weight vector :math:`p`
+   throughout the box. Discrete convexity implies every earlier
+   backward step in :math:`g_i` costs at least as much as the step
+   from :math:`u_i` to :math:`u_i-1`. Thus the increase of the
+   weighted risk is at least :math:`\sum_i\eta_i(u_i-n_i)`.
+   The row cap requires total deficit at least :math:`D`, and
+   every penalty is nonnegative. The minimum of this linear cost
+   over all deficit vectors can therefore use exactly :math:`D`.
+   Transferring deficit from a more expensive coordinate to a
+   cheaper coordinate with spare capacity cannot increase the cost,
+   which gives the stated order. Both capacities and :math:`D`
+   are integer, so this argument also gives an integer minimizer.
+
+   For example, take unit floors, upper corner :math:`(2,2)`,
+   private row cap three, and unrestricted chart weights on the
+   scores :math:`1/n_1+1/n_2` and :math:`2/n_1+1/n_2`.
+   The upper-corner risk is :math:`3/2`. The cheapest missing row
+   adds :math:`1/2`, so the strengthened bound rules out target
+   :math:`7/4`.
+
 Interior interpolation and replication
 --------------------------------------
 
