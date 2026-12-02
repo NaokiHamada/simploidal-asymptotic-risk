@@ -168,3 +168,20 @@ def test_proportional_chart_columns_keep_all_floors_when_the_risk_is_zero():
 
     assert minimum_proportional_bipartite_chart_counts([{}], [3, 2], Fraction(1), 5) == (3, 2)
     assert minimum_proportional_bipartite_chart_counts([{}], [3, 2], Fraction(1), 4) is None
+
+
+
+def test_one_row_chart_block_cover_skips_threshold_enumeration(monkeypatch):
+    from tools.risk_research import robust_bipartite_cut
+
+    def unexpected(*args):
+        raise AssertionError("A minimum cover already certifies the exact block budget.")
+
+    monkeypatch.setattr(robust_bipartite_cut, "_minimum_threshold_cut", unexpected)
+    half = Fraction(1, 2)
+    costs = [[half, half]] * 8
+    floors = [[1, 1]] * 8
+    charts = [{i: half, j: half} for i in range(3) for j in range(3, 8)]
+    solve = robust_bipartite_cut.minimum_bipartite_chart_block_subtotals
+    assert solve(costs, floors, charts, Fraction(7, 8), 18) is None
+    assert solve(costs, floors, charts, Fraction(7, 8), 10**100) == (3, 3, 3, 2, 2, 2, 2, 2)
