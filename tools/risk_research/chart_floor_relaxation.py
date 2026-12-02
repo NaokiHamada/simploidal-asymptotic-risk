@@ -2,7 +2,18 @@
 
 from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
-from decimal import Decimal, DecimalException, localcontext
+from decimal import (
+    MAX_EMAX,
+    MIN_EMIN,
+    ROUND_HALF_EVEN,
+    Context,
+    Decimal,
+    DecimalException,
+    DivisionByZero,
+    InvalidOperation,
+    Overflow,
+    localcontext,
+)
 from fractions import Fraction
 from math import isfinite, sqrt
 from typing import TypeVar
@@ -130,7 +141,7 @@ def _numeric_floor_chart_weights(
     steps: int,
     root: Callable[[_Real], _Real],
     work_limit: int | None,
-) -> Iterator[list[_Real]]:
+) -> Iterator[tuple[list[_Real], bool]]:
     work = work_limit
     distinct = [
         Counter(zip(group, floors, strict=True))
@@ -157,7 +168,7 @@ def _numeric_floor_chart_weights(
                 score_at, initial, lower, upper, total, zero, one, tolerance, steps
             )
         except _ChartRelaxationWorkExhausted:
-            yield initial.copy()
+            yield initial.copy(), True
             work = None
             continue
         remaining -= 1
@@ -165,7 +176,7 @@ def _numeric_floor_chart_weights(
             first = total
         else:
             last = total
-    yield initial.copy()
+    yield initial.copy(), False
 
 
 def _decimal_floor_chart_weights(
@@ -178,12 +189,18 @@ def _decimal_floor_chart_weights(
     first: Fraction,
     digits: int,
     work_limit: int | None,
-) -> Iterator[list[Decimal]]:
+) -> Iterator[tuple[list[Decimal], bool]]:
     def decimal(value: Fraction) -> Decimal:
         return Decimal(value.numerator) / Decimal(value.denominator)
 
-    with localcontext() as context:
-        context.prec = digits
+    precision = Context(
+        prec=digits,
+        rounding=ROUND_HALF_EVEN,
+        Emin=MIN_EMIN,
+        Emax=MAX_EMAX,
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
+    with localcontext(precision):
         zero, one = Decimal(0), Decimal(1)
         trial = _numeric_floor_chart_weights(
             [list(map(decimal, row)) for row in costs],
@@ -201,8 +218,7 @@ def _decimal_floor_chart_weights(
             work_limit,
         )
     while True:
-        with localcontext() as context:
-            context.prec = digits
+        with localcontext(precision):
             weights = next(trial, None)
         if weights is None:
             return
@@ -218,7 +234,7 @@ def floor_chart_weight_trials(
     target: Fraction,
     minimum_total: int,
     maximum_total: int,
-) -> Iterator[tuple[Fraction, ...]]:
+) -> Iterator[tuple[tuple[Fraction, ...], bool]]:
     """Yield the bounded trial and its continuation as exact feasible weights."""
     if minimum_total > maximum_total:
         return
@@ -231,7 +247,7 @@ def floor_chart_weight_trials(
     if maximum_total - minimum_total > work_limit:
         work_limit *= 4
     bit_size = maximum_total.bit_length()
-    trials: Iterator[list[Decimal]] | Iterator[list[float]]
+    trials: Iterator[tuple[list[Decimal], bool]] | Iterator[tuple[list[float], bool]]
     if bit_size > 42:
         digits = min(120, max(34, bit_size * 30103 // 100_000 + 20))
         trials = _decimal_floor_chart_weights(
@@ -274,7 +290,7 @@ def floor_chart_weight_trials(
             work_limit,
         )
     try:
-        for values in trials:
+        for values, may_resume in trials:
             fractions = [Fraction(value) for value in values]
             if bit_size <= 42:
                 fractions = [value.limit_denominator(1 << 52) for value in fractions]
@@ -288,7 +304,7 @@ def floor_chart_weight_trials(
                 exact[i] += step
                 difference -= step
                 if not difference:
-                    yield tuple(exact)
+                    yield tuple(exact), may_resume
                     break
     except DecimalException:
         return
@@ -305,9 +321,10 @@ def relaxed_floor_chart_weights(
     maximum_total: int,
 ) -> tuple[Fraction, ...] | None:
     """Return the first admissible rational trial profile."""
-    return next(
+    first_trial = next(
         floor_chart_weight_trials(
             groups, floors, lower, upper, initial, target, minimum_total, maximum_total
         ),
         None,
     )
+    return None if first_trial is None else first_trial[0]

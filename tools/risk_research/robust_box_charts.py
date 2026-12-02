@@ -955,12 +955,31 @@ def minimum_box_chart_counts(
             reference_floors + minimum_total,
             reference_floors + allowance,
         )
+        may_resume = True
         for pass_index in range(2):
-            if pass_index and allowance - minimum_total <= _CHART_SCORE_TABLE_LIMIT:
+            if pass_index:
+                if not may_resume:
+                    break
+                pending = _chart_marginal_windows(
+                    groups, floors, selected_weights, lo, hi, witness, goal, allowance
+                )
+                if pending is None:
+                    break
+                first, last = pending
+                residual = allowance - sum(first)
+                if (
+                    residual < 0
+                    or sum(
+                        min(b - a, residual) + 1
+                        for a, b in zip(first, last, strict=True)
+                    )
+                    <= _CHART_SCORE_TABLE_LIMIT
+                ):
+                    break
+            next_weight_trial = next(trials, None)
+            if next_weight_trial is None:
                 break
-            relaxed = next(trials, None)
-            if relaxed is None:
-                break
+            relaxed, may_resume = next_weight_trial
             estimate = _minimum_fixed_chart_counts(
                 groups, floors, relaxed, goal, allowance
             )

@@ -818,6 +818,8 @@ def test_streamed_thresholds_keep_the_optimistic_minimizer_as_the_floor(monkeypa
 
 
 def test_duplicate_floor_rows_keep_decimal_certificates_at_large_scale(monkeypatch):
+    from decimal import Inexact, ROUND_DOWN, localcontext
+
     from tools.risk_research import robust_box_charts
 
     def unexpected_thresholds(*args, **kwargs):
@@ -829,14 +831,18 @@ def test_duplicate_floor_rows_keep_decimal_certificates_at_large_scale(monkeypat
         robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
     )
     n = 10**35
-    counts = robust_box_charts.minimum_box_chart_counts(
-        ((1, 1, 1, 1),) * 3,
-        tuple((x * n, 1, x * n, 1) for x in (4, 5, 1)),
-        (Fraction(1, 5),) * 3,
-        (Fraction(1, 2),) * 3,
-        Fraction(2, n),
-        20 * n,
-    )
+    with localcontext() as ambient:
+        ambient.traps[Inexact] = True
+        ambient.rounding = ROUND_DOWN
+        ambient.Emin, ambient.Emax = -2, 2
+        counts = robust_box_charts.minimum_box_chart_counts(
+            ((1, 1, 1, 1),) * 3,
+            tuple((x * n, 1, x * n, 1) for x in (4, 5, 1)),
+            (Fraction(1, 5),) * 3,
+            (Fraction(1, 2),) * 3,
+            Fraction(2, n),
+            20 * n,
+        )
     assert counts is not None
     assert sum(map(sum, counts)) == 3114077166520775107202316787812672734
 
@@ -901,7 +907,33 @@ def test_continuous_chart_trial_resumes_at_the_saved_budget_bracket(monkeypatch)
     trials = chart_floor_relaxation._numeric_floor_chart_weights(
         [[1.0]], [[0.25]], [1.0], [1.0], [1.0], 2.0, 0.25, 0.0, 1.0, 1e-14, 4, sqrt, 2
     )
-    assert next(trials) == [1.0]
+    assert next(trials) == ([1.0], True)
     assert visited == [0.625, 0.4375]
-    assert next(trials) == [1.0]
+    assert next(trials) == ([1.0], False)
     assert visited == [0.625, 0.4375, 0.53125, 0.484375]
+
+
+def test_short_budget_gap_can_still_need_continuation_for_wide_chart_windows(
+    monkeypatch,
+):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError("Wide chart windows should trigger continued refinement.")
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
+    )
+    n = 10**6
+    costs = (Fraction(1), Fraction(1), *(Fraction(k, n**3) for k in range(1, 61)))
+    floors = tuple((x * n, 1, *([1] * 60)) for x in (4, 5, 1))
+    counts = robust_box_charts.minimum_box_chart_counts(
+        (costs,) * 3,
+        floors,
+        (Fraction(1, 5),) * 3,
+        (Fraction(1, 2),) * 3,
+        Fraction(1, n),
+        10 * n,
+    )
+    assert counts is not None
+    assert sum(map(sum, counts)) == 15_570_566
