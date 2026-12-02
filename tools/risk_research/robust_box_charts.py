@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import cache, lru_cache
 from heapq import heapify, heapreplace, merge, nlargest, nsmallest
-from itertools import accumulate, combinations, groupby, pairwise
+from itertools import accumulate, combinations, groupby, pairwise, product
 from math import ceil, comb, isqrt, lcm
 
 from tools.risk_research.chart_floor_relaxation import floor_chart_weight_trials
@@ -1911,3 +1911,145 @@ def three_chart_rounding_integral_witness(
     if optimum != bound:
         return None
     return tuple(sorted([*fixed, *(tied[i] for i in chosen)]))
+
+
+def _solve_cutoff_equalities(matrix: list[list[Fraction]]) -> tuple[Fraction, ...] | None:
+    """Solve a square augmented system, skipping dependent equalities."""
+    size = len(matrix)
+    for column in range(size):
+        pivot = next((i for i in range(column, size) if matrix[i][column]), None)
+        if pivot is None:
+            return None
+        matrix[column], matrix[pivot] = matrix[pivot], matrix[column]
+        row = matrix[column]
+        pivot_value = row[column]
+        row[column:] = [value / pivot_value for value in row[column:]]
+        for i, other in enumerate(matrix):
+            if i != column and other[column]:
+                scale = other[column]
+                other[column:] = [a - scale * b for a, b in zip(other[column:], row[column:], strict=True)]
+    return tuple(row[-1] for row in matrix)
+
+
+def box_rounding_relaxation(
+    baseline_scores: Sequence[Fraction | int],
+    gains: Sequence[Sequence[Fraction | int]],
+    lower: Sequence[Fraction | int],
+    upper: Sequence[Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int = 65_536,
+) -> tuple[Fraction, tuple[Fraction, ...]]:
+    """Return the exact fractional cell bound and a maximizing box probability.
+
+    Enumerate a bounded number of cutoff equalities. The general search
+    can require work exponential in the number of varying probabilities.
+    Exhausting the work allowance raises ArithmeticError.
+    """
+    charts = len(baseline_scores)
+    if not charts or not (charts == len(gains) == len(lower) == len(upper)):
+        raise ValueError("supply one baseline, gain row, and probability interval per chart")
+    if type(allowance) is not int or type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the row and work allowances must be integers and the work allowance nonnegative")
+    size = len(gains[0])
+    if not 0 <= allowance <= size or any(len(row) != size for row in gains):
+        raise ValueError("gains must have equal width and the row allowance must fit that width")
+
+    def charge(units: int) -> None:
+        nonlocal work_limit
+        work_limit -= units
+        if work_limit < 0:
+            raise ArithmeticError("the exact chart-box rounding relaxation exceeds its work limit")
+
+    charge(charts * (3 + 2 * size))
+    lo, hi = tuple(map(_rational, lower)), tuple(map(_rational, upper))
+    if any(not 0 <= a <= b <= 1 for a, b in zip(lo, hi, strict=True)) or not sum(lo) <= 1 <= sum(hi):
+        raise ValueError("weight intervals must admit a probability vector")
+    scores = tuple(map(_rational, baseline_scores))
+    reductions = tuple(tuple(map(_rational, row)) for row in gains)
+    final = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
+    if any(score < 0 for score in final) or any(gain < 0 for row in reductions for gain in row):
+        raise ValueError("chart risks and gains must remain nonnegative")
+    lo, hi = _tighten_box_weights(lo, hi)
+
+    def dot(weights: Sequence[Fraction], values: Sequence[Fraction]) -> Fraction:
+        return sum((w * value for w, value in zip(weights, values, strict=True)), Fraction(0))
+
+    def maximize_affine(residual: Sequence[Fraction]) -> tuple[Fraction, tuple[Fraction, ...]]:
+        charge(charts * (1 + charts.bit_length()))
+        capacity = tuple(b - a for a, b in zip(lo, hi, strict=True))
+        weight = _maximizing_chart_weights(residual, lo, capacity, 1 - sum(lo, Fraction(0)))
+        return dot(weight, residual), weight
+
+    if allowance in (0, size):
+        return maximize_affine(final if allowance else scores)
+
+    columns = list(zip(*reductions, strict=True))
+    bound_work = charts + size * (charts + allowance.bit_length())
+
+    def bound(weights: tuple[Fraction, ...]) -> Fraction:
+        charge(bound_work)
+        return dot(weights, scores) - sum(
+            nlargest(allowance, (dot(weights, gain) for gain in columns)), Fraction(0)
+        )
+
+    varying = tuple(i for i, (a, b) in enumerate(zip(lo, hi, strict=True)) if a < b)
+    if not varying:
+        return bound(lo), lo
+    fixed = tuple(i for i in range(charts) if lo[i] == hi[i])
+    reference = varying[-1]
+    residual_mass = 1 - sum((lo[i] for i in fixed), Fraction(0))
+
+    def affine_key(gain: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        anchor = gain[reference]
+        offset = residual_mass * anchor + sum((lo[i] * gain[i] for i in fixed), Fraction(0))
+        return (offset, *(gain[i] - anchor for i in varying[:-1]))
+
+    charge(charts * size * (1 + size.bit_length()))
+    forms = sorted((affine_key(gain), gain) for gain in columns)
+    distinct = [next(group)[1] for _, group in groupby(forms, key=lambda entry: entry[0])]
+    if len(distinct) == 1:
+        residual = tuple(score - allowance * gain for score, gain in zip(scores, distinct[0], strict=True))
+        return maximize_affine(residual)
+
+    dimension = len(varying) - 1
+    best: tuple[Fraction, tuple[Fraction, ...]] | None = None
+
+    for ties in range(min(dimension, len(distinct) - 1) + 1):
+        order = ties + 1
+        for pinned in combinations(varying, dimension - ties):
+            charge(charts)
+            pinned_set = set(pinned)
+            free = tuple(i for i in varying if i not in pinned_set)
+            assigned = (*fixed, *pinned)
+            minimum = sum(lo[i] for i in free)
+            maximum = sum(hi[i] for i in free)
+            for limits in product(*((lo[i], hi[i]) for i in pinned)):
+                charge(charts)
+                weights = list(lo)
+                for i, q in zip(pinned, limits, strict=True):
+                    weights[i] = q
+                remaining = 1 - sum((weights[i] for i in assigned), Fraction(0))
+                if not minimum <= remaining <= maximum:
+                    continue
+                for equal in combinations(distinct, order if ties else 0):
+                    charge(order**3 + order * charts)
+                    matrix = [[Fraction(1)] * order + [remaining]]
+                    if equal:
+                        anchor, *others = equal
+                        for gain in others:
+                            rhs = -sum((weights[i] * (anchor[i] - gain[i]) for i in assigned), Fraction(0))
+                            matrix.append([anchor[i] - gain[i] for i in free] + [rhs])
+                    solution = _solve_cutoff_equalities(matrix)
+                    if solution is None or any(
+                        not lo[i] <= value <= hi[i] for i, value in zip(free, solution, strict=True)
+                    ):
+                        continue
+                    for i, q in zip(free, solution, strict=True):
+                        weights[i] = q
+                    candidate = tuple(weights)
+                    value = bound(candidate)
+                    if best is None or value > best[0] or (value == best[0] and candidate < best[1]):
+                        best = value, candidate
+    assert best is not None  # Every nonempty probability box has a vertex.
+    return best
