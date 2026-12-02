@@ -45,3 +45,12 @@ def test_batched_matching_repairs_a_long_alternating_path():
     cover = _matching_cover(left, neighbors, mate)
     assert cover == set(left)
     assert all(right >= 0 and mate[right] == left for left, right in enumerate(mate))
+
+
+
+def test_two_row_cover_uses_the_bipartite_double_of_an_odd_graph():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_two_row_cover_increments
+
+    solve = minimum_two_row_cover_increments
+    assert solve(4, [(0, 1), (1, 2), (2, 0)]) == (1, 1, 1, 0)
+    assert solve(5, [(0, i) for i in range(1, 5)]) == (2, 0, 0, 0, 0)

@@ -5056,6 +5056,78 @@ For example, with unit floors the constraint
 or :math:`t\geq4`. The two costs above the floors are one
 and three rows.
 
+.. prf:corollary:: A two-row cover certificate on arbitrary chart graphs
+   :label: cor-finite-design-two-row-chart-block-cover
+
+   Use disjoint fitting blocks with a common positive coefficient
+   direction on each block and nonnegative chart-specific scales.
+   Chart weights are unrestricted. Each chart uses at most two
+   blocks, and the pair-support graph can be arbitrary. Local
+   block risk minima are simultaneously attainable as in
+   :prf:ref:`prop-finite-design-bipartite-chart-block-cut`.
+
+   After imposing unary charts and removing pair charts that meet
+   their targets at the raised floors, suppose both solo thresholds
+   of each remaining pair chart are exactly two rows. The chart on
+   blocks :math:`i,j` then imposes precisely
+   :math:`x_i+x_j\geq2`, where :math:`x_i,x_j` are their
+   integer increments. A bipartite matching on two copies of the
+   block graph gives the least additional total, including when
+   the original graph has odd cycles.
+
+.. prf:proof::
+
+   If either increment is at least two, the chart meets its
+   target by the definition of the solo thresholds. One row
+   on each block is also sufficient by the penultimate
+   allocation in
+   :prf:ref:`cor-finite-design-asymmetric-chart-block-cover`.
+   A total below two raises at most one endpoint by one row,
+   which fails by definition. This proves the equivalence.
+
+   Make left and right copies :math:`i_L,i_R` of each block.
+   For every original edge :math:`ij`, put edges
+   :math:`i_L j_R` and :math:`j_L i_R` in the new bipartite
+   graph. Any vertex cover defines :math:`x_i` as the number
+   of selected copies of block :math:`i`. Covering both
+   edges gives :math:`x_i+x_j\geq2`, and the total increment
+   equals the cover size.
+
+   Conversely, take any feasible increments and clip them
+   at two, which preserves the edge constraints. Select
+   :math:`i_L` if :math:`x_i\geq1` and :math:`i_R` if
+   :math:`x_i=2`. On an edge with both increments positive
+   the two left copies cover both new edges. If one increment
+   is zero, its neighbor has increment two and both copies of
+   the neighbor cover them. The cover size equals the clipped
+   total. Thus a minimum cover in the doubled graph attains
+   the least additional budget. Add the raised and unused
+   floors before applying the total cap.
+
+The graph calculation is available as
+``tools.risk_research.robust_bipartite_evaluation.minimum_two_row_cover_increments``.
+For a triangle of unit-floor singleton blocks, half-weight pair
+charts at target :math:`7/10` have this form. Three extra rows,
+one at each block, attain the least budget.
+
+
+A common even threshold has a related certificate. Suppose each
+binding pair has the same two solo thresholds :math:`d`, where
+:math:`d` is even, and every split of :math:`d-1` extra rows
+between its blocks fails. Then the chart constraint is
+:math:`x_i+x_j\geq d`. Indeed, the first :math:`k\leq d` extra
+rows on either block achieve at least :math:`k/d` of the deficit
+by diminishing marginal gains. This proves sufficiency, and the
+failure of all splits of :math:`d-1` gives necessity by
+monotonicity. The least total is :math:`d/2` times the two-row
+cover budget. Scale an optimal two-row cover to obtain the upper
+bound. For the lower bound, sum :math:`x_i+x_j\geq d` over the
+edges of a maximum matching on the doubled graph. Every original
+block appears at most twice, so the total is at least :math:`d/2`
+times the matching size. The equality of matching and cover sizes
+on the doubled bipartite graph proves the claim.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
