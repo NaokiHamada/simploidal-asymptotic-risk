@@ -4343,6 +4343,34 @@ the assumptions of any one solver.
    permutations within each type leaves its score unchanged.
    Consequently the increased design meets the full robust target.
 
+The averaged-budget bound also holds when both types share an
+additional fitted block. Keep its subtotal fixed when equalizing
+private family subtotals within each type.
+
+.. prf:example:: A common block can produce nonconvex optimal integer splits
+   :label: ex-finite-design-two-orbits-nonconvex-shared-split
+
+   Consider two types of two families each and a common fitted face.
+   Each chart gives that face coefficient :math:`1/20` and gives its
+   own private face coefficient :math:`1` in the first type or
+   :math:`2` in the second. Allow all probability vectors. Give the
+   common face floor one, and the private faces floors two and three
+   in the first and second types, respectively. Fix the total at
+   19 rows.
+
+   In the residue class where each type has an even private
+   subtotal, let :math:`a` be the common count and let :math:`b,c`
+   be the balanced private counts within the two types. At fixed
+   :math:`a`, the minimum is
+   :math:`1/(20a)+\min_{2(b+c)=19-a}\max(1/b,2/c)`, with
+   :math:`b\geq2` and :math:`c\geq3`. For
+   :math:`a=1,3,5,7,9`, these values are
+   :math:`23/60,\,5/12,\,51/100,\,71/140,\,121/180`.
+   They increase up to :math:`a=5`, then decrease at
+   :math:`a=7`, then increase again. A first-difference bisection
+   at :math:`a=5` sends the search away from the smallest value
+   at :math:`a=1`.
+
 Interior interpolation and replication
 --------------------------------------
 
