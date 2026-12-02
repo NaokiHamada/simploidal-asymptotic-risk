@@ -1461,6 +1461,38 @@ def minimum_two_chart_rounding_risk(
     The second chart has the complementary probability. If the exact
     nondominated search exceeds its work allowance, raise ArithmeticError.
     """
+    risks, chosen = _two_chart_rounding_endpoints(
+        baseline_scores, gains, first_probability_interval, allowance,
+        work_limit=work_limit, all_allowances=False,
+    )
+    return risks[0], chosen
+
+
+def two_chart_rounding_risk_curve(
+    baseline_scores: tuple[Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int]],
+    first_probability_interval: tuple[Fraction | int, Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int = 65_536,
+) -> tuple[Fraction, ...]:
+    """Return exact worst risks for every row budget from zero to allowance."""
+    risks, _ = _two_chart_rounding_endpoints(
+        baseline_scores, gains, first_probability_interval, allowance,
+        work_limit=work_limit, all_allowances=True,
+    )
+    return risks
+
+
+def _two_chart_rounding_endpoints(
+    baseline_scores: tuple[Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int]],
+    first_probability_interval: tuple[Fraction | int, Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int,
+    all_allowances: bool,
+) -> tuple[tuple[Fraction, ...], tuple[int, ...]]:
     if type(allowance) is not int or type(work_limit) is not int or work_limit < 0:
         raise ValueError("the row and work allowances must be integers and the work allowance nonnegative")
     size = len(gains[0])
@@ -1476,7 +1508,7 @@ def minimum_two_chart_rounding_risk(
         if work_limit < 0:
             raise ArithmeticError("the exact two-chart endpoint search exceeds its work limit")
 
-    omitted = 2 * allowance > size
+    omitted = not all_allowances and 2 * allowance > size
     search_size = size - allowance if omitted else allowance
     charge(4 * size + search_size + 1)
     first, second = (tuple(map(_rational, row)) for row in gains)
@@ -1486,8 +1518,8 @@ def minimum_two_chart_rounding_risk(
     if omitted:
         b0, b1 = b0 - sum(first), b1 - sum(second)
     base_low, base_high = (b1 + weight * (b0 - b1) for weight in (lower, upper))
-    if allowance in (0, size):
-        return max(base_low, base_high), tuple(range(allowance))
+    if allowance == 0 or (not all_allowances and allowance == size):
+        return (max(base_low, base_high),), tuple(range(allowance))
     sign = -1 if omitted else 1
     endpoint_gains = [
         (sign * (g1 + lower * (g0 - g1)), sign * (g1 + upper * (g0 - g1)))
@@ -1500,8 +1532,11 @@ def minimum_two_chart_rounding_risk(
     if search_size == 1:
         charge(size)
         index = min(range(size), key=lambda i: risk(endpoint_gains[i]))
+        optimum = risk(endpoint_gains[index])
+        if all_allowances:
+            return (max(base_low, base_high), optimum), ()
         chosen = tuple(i for i in range(size) if i != index) if omitted else (index,)
-        return risk(endpoint_gains[index]), chosen
+        return (optimum,), chosen
 
     fronts: list[list[tuple[Fraction, Fraction, int]]] = [
         [(Fraction(0), Fraction(0), 0)], *([] for _ in range(search_size))
@@ -1522,9 +1557,13 @@ def minimum_two_chart_rounding_risk(
                     retained.append((low, high, mask))
             fronts[count] = retained
 
+    if all_allowances:
+        charge(sum(map(len, fronts)))
+        return tuple(min(risk((low, high)) for low, high, _ in front) for front in fronts), ()
+
     charge(size + len(fronts[search_size]))
 
     low, high, mask = min(fronts[search_size], key=lambda pair: risk((pair[0], pair[1])))
     bits = mask.to_bytes((size + 7) // 8, byteorder="little")
     chosen = tuple(i for i in range(size) if bool(bits[i // 8] & (1 << (i % 8))) != omitted)
-    return risk((low, high)), chosen
+    return (risk((low, high)),), chosen

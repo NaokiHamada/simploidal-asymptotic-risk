@@ -6015,6 +6015,35 @@ at its full row count. The same argument applies when
 the search enumerates omissions.
 
 
+.. prf:corollary:: Reading a whole two-chart budget curve in one search
+   :label: cor-finite-design-two-chart-endpoint-budget-curve
+
+   After the selected-row version of
+   :prf:ref:`prop-finite-design-two-chart-endpoint-gains`
+   finishes, read the minimum worst risk from every count
+   up to the largest row allowance. This gives the exact
+   nonincreasing risk curve. Its first entry that meets a
+   given target gives the minimum row allowance within
+   this range.
+
+.. prf:proof::
+
+   The recurrence stores a nondominated list at each count.
+   Updating a count only uses that count and smaller counts
+   from before the update. Running up to a larger allowance
+   therefore preserves the same optimum at each smaller count.
+   Additional rows weakly decrease every chart risk, so the
+   resulting curve is nonincreasing. Its first target crossing
+   is therefore exact.
+
+The function
+``tools.risk_research.robust_box_charts.two_chart_rounding_risk_curve``
+returns the curve from one bounded search. The omission
+shortcut for one large allowance complements a different
+number of rows at each count, so the curve uses selected-row
+states throughout.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
