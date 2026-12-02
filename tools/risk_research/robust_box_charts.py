@@ -91,12 +91,12 @@ def _chart_risk(costs: Sequence[Fraction], counts: Sequence[int]) -> Fraction:
     )
 
 
-def _chart_risk_prefix(
+def _chart_risk_stream(
     costs: Sequence[Fraction], floors: Sequence[int], allowance: int
-) -> list[Fraction]:
+) -> Iterator[Fraction]:
     counts = list(floors)
     risk = _chart_risk(costs, floors)
-    scores = [risk]
+    yield risk
     gains = [
         (-cost / (floor * (floor + 1)), i)
         for i, (cost, floor) in enumerate(zip(costs, floors, strict=True))
@@ -105,10 +105,15 @@ def _chart_risk_prefix(
     for _ in range(allowance):
         decrease, i = gains[0]
         risk += decrease
-        scores.append(risk)
+        yield risk
         counts[i] += 1
         heapreplace(gains, (-costs[i] / (counts[i] * (counts[i] + 1)), i))
-    return scores
+
+
+def _chart_risk_prefix(
+    costs: Sequence[Fraction], floors: Sequence[int], allowance: int
+) -> list[Fraction]:
+    return list(_chart_risk_stream(costs, floors, allowance))
 
 
 def _fixed_chart_weights(
@@ -486,11 +491,14 @@ def _chart_threshold_probe_work(
 
     totals = [sum(plan) + extra for plan, extra in zip(floors, first, strict=True)]
 
-    def score(chart: int, extra: int) -> Fraction:
-        plan = minimum_marginal_allocation(
+    def allocation(chart: int, extra: int) -> tuple[int, ...]:
+        return minimum_marginal_allocation(
             groups[chart], floors[chart], totals[chart] + extra
         )
-        return _chart_risk(groups[chart], plan)
+
+    @lru_cache(maxsize=128)
+    def score(chart: int, extra: int) -> Fraction:
+        return _chart_risk(groups[chart], allocation(chart, extra))
 
     smallest = [score(j, width) for j, width in enumerate(widths)]
     bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
@@ -503,18 +511,33 @@ def _chart_threshold_probe_work(
         if cap:
             key = tuple(sorted(zip(costs, local_floors, strict=True))), extra, width
             streams.setdefault(key, j)
+    selected = [(width, j) for (_, _, width), j in streams.items()]
+    return _distinct_chart_threshold_work(groups, selected, bounds, score, allocation)
+
+
+def _distinct_chart_threshold_work(
+    groups: Sequence[Sequence[Fraction]],
+    streams: Sequence[tuple[int, int]],
+    bounds: tuple[Fraction, Fraction],
+    score: Callable[[int, int], Fraction],
+    allocation: Callable[[int, int], Sequence[int]],
+) -> int:
     max_thresholds = _CHART_TRIAL_THRESHOLD_WORK_LIMIT // len(groups)
     thresholds: set[Fraction] = set()
-    for (_, _, width), j in streams.items():
+    for width, j in streams:
         start, stop = _chart_threshold_range(score, j, width, *bounds)
-        if stop - start > max_thresholds and any(groups[j]):
+        if start >= stop:
+            continue
+        costs = groups[j]
+        if not any(costs):
+            stop = start + 1
+        elif stop - start > max_thresholds:
             # A positive coefficient gives strictly decreasing scores at
             # every subtotal, so this stream already exceeds the cutoff.
             return len(groups) * (max_thresholds + 1)
-        if start < stop and not any(groups[j]):
-            stop = start + 1
-        for extra in range(start, stop):
-            thresholds.add(score(j, extra))
+        plan = allocation(j, start)
+        for value in _chart_risk_stream(costs, plan, stop - start - 1):
+            thresholds.add(value)
             if len(thresholds) > max_thresholds:
                 return len(groups) * len(thresholds)
     return len(groups) * len(thresholds)

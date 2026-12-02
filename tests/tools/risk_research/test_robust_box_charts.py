@@ -1116,3 +1116,29 @@ def test_continuous_chart_scoring_clamps_two_floors_before_sorting_a_wide_tail()
     base = sum(sqrt(cost) for cost, floor in group if floor == 1.0)
     assert result == pytest.approx([base**2 / 28_998 + 1 / 16_000 + 1 / 2])
     assert charged == [20_002, 20_001, 20_000]
+
+
+
+
+def test_chart_threshold_probe_advances_adjacent_exact_scores_with_one_heap(monkeypatch):
+    from tools.risk_research import robust_box_charts as chart_budgets
+
+    monkeypatch.setattr(chart_budgets, "_CHART_TRIAL_THRESHOLD_WORK_LIMIT", 1200)
+    costs = [[Fraction(k)] for k in (1, 2, 3)]
+    calls: list[int] = []
+    original = chart_budgets.minimum_marginal_allocation
+
+    def allocate(coefficients, floors, total):
+        calls.append(total)
+        return original(coefficients, floors, total)
+
+    monkeypatch.setattr(chart_budgets, "minimum_marginal_allocation", allocate)
+    args = costs, [(1,)] * 3
+    width = 200
+    threshold = Fraction(2, width + 1)
+    feasible = {cost / n for (cost,) in costs for n in range(1, width + 2) if cost / n >= threshold}
+    result = chart_budgets._chart_threshold_probe_work(
+        *args, [0] * 3, [width] * 3, [Fraction(0)] * 3, [Fraction(1, 2)] * 3, Fraction(1), Fraction(10), width
+    )
+    assert result == 3 * min(len(feasible), 401)
+    assert len(calls) < 75
