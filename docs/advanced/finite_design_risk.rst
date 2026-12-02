@@ -4672,8 +4672,9 @@ Subtotals arranged on a tree
    nondecreasing in :math:`t`. After the first subtotal with
    finite :math:`G_i`, the sum of the child terms is nonincreasing.
    Between consecutive drops of this sum, the objective increases
-   by one per extra parent row. A minimizer can therefore occur
-   only at the first finite subtotal or at a drop.
+   by one per extra parent row. For each suffix defining
+   :math:`M_i(t)`, its minimum can be found at the first finite
+   subtotal in that suffix or at a subsequent drop.
 
 
 Linearly interpolating the block risks also gives a convex
