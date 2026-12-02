@@ -860,3 +860,32 @@ def test_uniform_chart_budget_rejects_a_large_infeasible_symmetric_cap(monkeypat
         )
         is None
     )
+
+
+def test_symmetric_uniform_budget_ignores_unused_fitting_faces(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    inverse = overlapping_chart_budgets._minimum_one_chart_profile
+
+    def require_active_support(costs, floors, *args):
+        assert len(costs) == len(floors) == 4
+        return inverse(costs, floors, *args)
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "_minimum_one_chart_profile", require_active_support
+    )
+    size, n, padding = 3, 10**8, 5000
+    rows = tuple(
+        (size, *(int(i == j) for j in range(size)), *([0] * padding))
+        for i in range(size)
+    )
+    floors = (1,) * (size + 1 + padding)
+    counts = minimum_chart_box_profile_counts(
+        rows,
+        floors,
+        (0,) * size,
+        (Fraction(1, 2),) * size,
+        Fraction(2, n),
+        2 * size * n - size - 1,
+    )
+    assert counts == (size * n, *([n] * size), *([1] * padding))

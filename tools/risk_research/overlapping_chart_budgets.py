@@ -439,12 +439,13 @@ def _minimum_symmetric_shared_chart_counts(
     if initial < maximum and optimum(initial)[0] > target:
         uniform = dict(common)
         uniform.update((i, cost / size) for group in private for i, cost in group)
-        costs = [uniform.get(i, Fraction(0)) for i in range(len(floors))]
-        total_floors = sum(floors)
-        necessary = _minimum_one_chart_profile(costs, floors, target, maximum - minimum)
+        lower_floors = [floors[i] for i in uniform]
+        necessary = _minimum_one_chart_profile(
+            list(uniform.values()), lower_floors, target, maximum - minimum
+        )
         if necessary is None:
             return None
-        initial = max(initial, minimum + sum(necessary) - total_floors)
+        initial = max(initial, sum(necessary))
     first = last = initial
     step = 1
     while optimum(last)[0] > target:
