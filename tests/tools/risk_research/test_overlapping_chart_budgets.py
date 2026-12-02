@@ -1755,6 +1755,21 @@ def test_unrestricted_shared_layout_handles_ambiguous_common_only_support():
     assert minimum_chart_box_profile_counts(*args, 27 * n // 2 - 4) is None
 
 
+def test_unrestricted_chart_budget_certifies_a_convex_minimum_at_the_first_subtotal():
+    from tools.risk_research.unrestricted_chart_families import minimum_unrestricted_block_subtotals
+
+    n = 10**45
+    coefficients = [(Fraction(1, 2), Fraction(1, 2)), *((Fraction(1),) for _ in range(3))]
+    floors = [[1, 1], [1], [1], [1]]
+    scales = [[(Fraction(2), Fraction(b))] for b in (1, 3, 5)]
+    budget = 51 * n // 2
+    rows = (12 * n, (3 * n // 2, 9 * n // 2, 15 * n // 2))
+    # One initialization and the two adjacent relaxed values are sufficient.
+    args = coefficients, floors, scales, Fraction(1, n)
+    assert minimum_unrestricted_block_subtotals(*args, budget - 5, work_limit=24, common_only_scale=Fraction(6)) == rows
+    assert minimum_unrestricted_block_subtotals(*args, budget - 6, work_limit=24, common_only_scale=Fraction(6)) is None
+
+
 def test_unrestricted_private_only_blocks_keep_their_exact_subtotals(monkeypatch):
     from tools.risk_research import unrestricted_chart_families
 

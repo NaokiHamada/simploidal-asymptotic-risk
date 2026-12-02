@@ -298,7 +298,10 @@ def minimum_unrestricted_block_subtotals(
     def relaxed(s: int) -> Fraction:
         return budget(s)[0]
 
-    best = _first_true(first, last, lambda s: relaxed(s) <= relaxed(s + 1))
+    if first == last or relaxed(first) <= relaxed(first + 1):
+        best = first
+    else:
+        best = _first_true(first + 1, last, lambda s: relaxed(s) <= relaxed(s + 1))
     lower = ceil(relaxed(best))
     if lower > total_cap:
         return None
