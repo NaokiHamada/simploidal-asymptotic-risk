@@ -1226,4 +1226,5 @@ def test_box_cell_rounding_preserves_fallback_budget_when_weighted_prefix_fails(
     from tools.risk_research.robust_box_charts import minimum_box_rounding_increases
 
     args = (5, 4), ((3, 2), (0, 1)), (0, 0), (1, 1), 3, 1
-    assert minimum_box_rounding_increases(*args, work_limit=49) == (1,)
+    assert minimum_box_rounding_increases(*args, work_limit=49, prefix_work_limit=30) == (1,)
+    assert minimum_box_rounding_increases(*args, work_limit=49, prefix_work_limit=0) == (1,)

@@ -1199,16 +1199,19 @@ def minimum_box_rounding_increases(
     allowance: int,
     *,
     work_limit: int = 65_536,
+    prefix_work_limit: int = 4_096,
 ) -> tuple[int, ...] | None:
     """Find a least set of one-row increases within a chart probability box.
 
     Each row of gains gives one chart's exact decreases from increasing
     each block separately. Return None if no set meets the target under
-    the row allowance. Exhausting the work limit raises ArithmeticError.
+    the row allowance. Exhausting the search work limit raises ArithmeticError.
+    The optional weighted prefix has a separate work limit. Set it to zero
+    to disable that certificate.
     """
     if not baseline_scores or not (len(baseline_scores) == len(gains) == len(lower) == len(upper)):
         raise ValueError("supply one baseline, gain row, and probability interval per chart")
-    if type(allowance) is not int or allowance < 0 or type(work_limit) is not int or work_limit < 0:
+    if any(type(limit) is not int or limit < 0 for limit in (allowance, work_limit, prefix_work_limit)):
         raise ValueError("the row and work allowances must be nonnegative integers")
     def charge(units: int) -> None:
         nonlocal work_limit
@@ -1235,14 +1238,17 @@ def minimum_box_rounding_increases(
     if any(score < 0 for score in full_scores):
         raise ValueError("chart risks and gains must remain nonnegative")
 
-    @cache
-    def feasible(chosen: frozenset[int]) -> bool:
-        charge(len(scores) * (len(chosen) + len(scores).bit_length()))
+    def worst_risk(chosen: frozenset[int]) -> Fraction:
         current = [
             score - sum(row[i] for i in chosen)
             for score, row in zip(scores, reductions, strict=True)
         ]
-        return _box_risk(current, minimum, capacity, remaining) <= goal
+        return _box_risk(current, minimum, capacity, remaining)
+
+    @cache
+    def feasible(chosen: frozenset[int]) -> bool:
+        charge(len(scores) * (len(chosen) + len(scores).bit_length()))
+        return worst_risk(chosen) <= goal
 
     if feasible(frozenset()):
         return ()
@@ -1255,9 +1261,7 @@ def minimum_box_rounding_increases(
     # A probability vector fixed at the floors gives a lower bound on every
     # feasible subset. Bound this probe separately if it cannot certify the budget.
     probe_work = len(scores) * (size + len(scores).bit_length()) + size * size.bit_length()
-    if 2 * probe_work <= work_limit:
-        fallback_work = work_limit
-        charge(probe_work)
+    if 2 * probe_work <= prefix_work_limit:
         weights = _maximizing_chart_weights(scores, minimum, capacity, remaining)
         deficit = sum(w * score for w, score in zip(weights, scores, strict=True)) - goal
         effective = [
@@ -1269,9 +1273,8 @@ def minimum_box_rounding_increases(
             deficit -= effective[i]
             if deficit <= 0:
                 prefix = frozenset(ranked[:k])
-                if feasible(prefix):
+                if worst_risk(prefix) <= goal:
                     return tuple(sorted(prefix))
-                work_limit = fallback_work
                 break
         else:
             return None
