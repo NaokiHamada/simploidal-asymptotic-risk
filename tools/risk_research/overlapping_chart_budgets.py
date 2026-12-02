@@ -597,7 +597,11 @@ def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fracti
     limit = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
         (denominator.bit_length() for denominator in grouped), default=0
     )
-    values = [Fraction(numerator, denominator) for denominator, numerator in grouped.items() if numerator]
+    values = [Fraction(numerator, denominator) for denominator, numerator in sorted(grouped.items()) if numerator]
+    if len(values) <= _CHART_FAMILY_UNGUARDED_CHARTS:
+        combined = sum(values, Fraction(0))
+        return combined if combined.denominator.bit_length() <= limit else None
+
     consumed: set[int] = set()
     total = Fraction(0)
     for i, value in enumerate(values):
@@ -609,11 +613,13 @@ def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fracti
             # wide denominator factor can cancel before addition.
             related = value
             merged = []
-            for j in range(i + 1, min(i + 65, len(values))):
-                companion = values[j]
-                if j in consumed or gcd(value.denominator, companion.denominator).bit_length() <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
-                    continue
-                related += companion
+            nearby = sorted(
+                (j for j in range(i + 1, min(i + 65, len(values))) if j not in consumed),
+                key=lambda j: gcd(value.denominator, values[j].denominator),
+                reverse=True,
+            )
+            for j in nearby:
+                related += values[j]
                 merged.append(j)
                 if related.denominator.bit_length() > limit:
                     return None

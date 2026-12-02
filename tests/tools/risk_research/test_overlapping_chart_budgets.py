@@ -2236,17 +2236,21 @@ def test_chart_family_frontier_checks_reduced_moment_increments():
 def test_chart_family_frontier_recovers_interleaved_fixed_cancellations():
     from tools.risk_research import overlapping_chart_budgets
 
-    a, b = Fraction(1, 2**316), Fraction(1, 3**199)
+    a, b, c = Fraction(1, 2**220), Fraction(1, 3**139), Fraction(1, 5**94)
     scales = (
         Fraction(25), Fraction(22), Fraction(8, 5) + a, Fraction(11, 5) + b,
-        Fraction(9, 7) - a / 3, Fraction(13, 7) - b / 3,
-        Fraction(16, 7) - 2 * a / 3, Fraction(18, 7) - 2 * b / 3, *map(Fraction, range(26, 37)),
+        Fraction(14, 5) + c, Fraction(9, 7) - a / 3, Fraction(13, 7) - b / 3,
+        Fraction(17, 7) - c / 3, Fraction(16, 7) - 2 * a / 3, Fraction(18, 7) - 2 * b / 3,
+        Fraction(20, 7) - 2 * c / 3, *map(Fraction, range(26, 34)),
     )
     rows = [tuple(scale * cost for cost in direction) for direction in ((3, 18, 4, 1), (1, 4, 18, 3)) for scale in scales]
     fixed = [Fraction(1, 10**30)] * 17
     lower = ([Fraction(0), Fraction(0)] + fixed) * 2
     upper = ([Fraction(7, 10), Fraction(1, 2)] + fixed) * 2
-    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is not None
+    frontier = overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    reversed_frontier = overlapping_chart_budgets._two_chart_family_frontier(rows[::-1], lower[::-1], upper[::-1])
+    assert frontier is not None and reversed_frontier is not None
+    assert set(frontier) == set(reversed_frontier)
     n = 10**12
     assert overlapping_chart_budgets.minimum_chart_box_profile_counts(
         rows, [1] * 4, lower, upper, Fraction(17_950, 1219 * n), 160 * n
