@@ -76,33 +76,51 @@ def _profile_face_incidence_classes(
     return signatures
 
 
-def _incidence_common_faces(
-    repeat_profiles: Callable[[], Iterable[_Profile]], *, work_limit: int = 65_536
-) -> tuple[int, ...] | None:
+def _incidence_common_candidates(
+    repeat_profiles: Callable[[], Iterable[_Profile]],
+    *,
+    work_limit: int = 65_536,
+    common_only: bool = False,
+) -> tuple[tuple[int, ...], ...]:
     signatures = _profile_face_incidence_classes(repeat_profiles(), work_limit)
     if not signatures:
-        return None
+        return ()
     centers = None
     occurrences: Counter[int] = Counter()
     paired = 0
     for row in repeat_profiles():
         classes = {signatures[face] for face, _ in row}
         if not 1 <= len(classes) <= 2:
-            return None
+            return ()
         occurrences.update(classes)
         if len(classes) == 2:
             paired += 1
             centers = classes if centers is None else centers & classes
             if not centers:
-                return None
+                return ()
     if centers is None:
-        return None
-    if len(centers) == 2:
+        return ()
+    if common_only:
+        centers = {center for center in centers if occurrences[center] > paired}
+    elif len(centers) == 2:
         centers = {center for center in centers if occurrences[center] == paired}
-    if len(centers) != 1:
-        return None
-    center = centers.pop()
-    return tuple(sorted(face for face, signature in signatures.items() if signature == center))
+        if len(centers) != 1:
+            return ()
+    return tuple(
+        tuple(
+            sorted(
+                face for face, signature in signatures.items() if signature == center
+            )
+        )
+        for center in sorted(centers)
+    )
+
+
+def _incidence_common_faces(
+    repeat_profiles: Callable[[], Iterable[_Profile]], *, work_limit: int = 65_536
+) -> tuple[int, ...] | None:
+    candidates = _incidence_common_candidates(repeat_profiles, work_limit=work_limit)
+    return candidates[0] if candidates else None
 
 
 def _normalized_chart_families(
@@ -112,6 +130,7 @@ def _normalized_chart_families(
     common: tuple[int, ...],
     *,
     optional_common: bool = False,
+    minimum_groups: int = 2,
 ) -> tuple[tuple[Fraction, ...], _ChartFamilyProfiles] | None:
     groups: _ChartFamilyProfiles = {}
     covered: set[int] = set()
@@ -142,7 +161,7 @@ def _normalized_chart_families(
             covered.update(faces)
             groups[faces] = direction, []
         groups[faces][1].append((common_scale, private_scale, lo, hi))
-    if len(groups) < 2 or (common and not shared_direction):
+    if len(groups) < minimum_groups or (common and not shared_direction):
         return None
     return shared_direction, groups
 

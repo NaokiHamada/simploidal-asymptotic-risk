@@ -3,13 +3,15 @@
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from functools import lru_cache
+from functools import lru_cache, partial
 from math import ceil
 
 from tools.risk_research.finite_marginals import minimum_marginal_allocation
 from tools.risk_research.symmetric_chart_families import (
     _chart_families_with_common_layout,
     _ChartFamilyProfiles,
+    _incidence_common_candidates,
+    _normalized_chart_families,
     _Profile,
 )
 from tools.risk_research.target_risk_budget import (
@@ -18,7 +20,9 @@ from tools.risk_research.target_risk_budget import (
 )
 
 _ChartScales = tuple[Fraction, Fraction]
-_SharedBlockLayout = tuple[tuple[int, ...], tuple[Fraction, ...], _ChartFamilyProfiles]
+_SharedBlockLayout = tuple[
+    tuple[int, ...], tuple[Fraction, ...], _ChartFamilyProfiles, Fraction
+]
 
 
 class _UnrestrictedChartWorkExhausted(ArithmeticError):
@@ -26,14 +30,70 @@ class _UnrestrictedChartWorkExhausted(ArithmeticError):
 
 
 def unrestricted_shared_chart_layout(
-    profiles: Iterable[_Profile],
+    profiles: Sequence[_Profile],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
 ) -> _SharedBlockLayout | None:
     if any(lower) or any(cap != 1 for cap in upper):
         return None
+    return _unrestricted_block_layout(profiles, lower, upper)
+
+
+def _layout_with_common_only_charts(
+    profiles: Sequence[_Profile],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    common: tuple[int, ...],
+) -> _SharedBlockLayout | None:
+    shared_rows = []
+    private_rows = []
+    private_lower = []
+    private_upper = []
+    for row, lo, hi in zip(profiles, lower, upper, strict=True):
+        if tuple(face for face, _ in row) == common:
+            shared_rows.append(tuple(cost for _, cost in row))
+        else:
+            private_rows.append(row)
+            private_lower.append(lo)
+            private_upper.append(hi)
+    if not shared_rows:
+        return None
+    normalized = _normalized_chart_families(
+        private_rows,
+        private_lower,
+        private_upper,
+        common,
+        optional_common=True,
+        minimum_groups=1,
+    )
+    if normalized is None:
+        return None
+    common_costs, families = normalized
+    maximum = Fraction(0)
+    for costs in shared_rows:
+        scale = sum(costs, Fraction(0))
+        if any(
+            cost != scale * direction
+            for cost, direction in zip(costs, common_costs, strict=True)
+        ):
+            return None
+        maximum = max(maximum, scale)
+    return common, common_costs, families, maximum
+
+
+def _unrestricted_block_layout(
+    profiles: Sequence[_Profile], lower: Sequence[Fraction], upper: Sequence[Fraction]
+) -> _SharedBlockLayout | None:
     layout = _chart_families_with_common_layout(profiles, lower, upper, None)
-    return layout if layout is not None and layout[0] else None
+    if layout is not None and layout[0]:
+        return (*layout, Fraction(0))
+    for common in _incidence_common_candidates(
+        partial(iter, profiles), common_only=True
+    ):
+        candidate = _layout_with_common_only_charts(profiles, lower, upper, common)
+        if candidate is not None:
+            return candidate
+    return None
 
 
 def binding_chart_positions(
@@ -54,14 +114,27 @@ def binding_chart_positions(
 
 
 def minimum_unrestricted_shared_chart_counts(
-    layout: _SharedBlockLayout, floors: Sequence[int], target: Fraction, allowance: int, *, work_limit: int
+    layout: _SharedBlockLayout,
+    floors: Sequence[int],
+    target: Fraction,
+    allowance: int,
+    *,
+    work_limit: int,
 ) -> tuple[int, ...] | None:
-    common, common_costs, families = layout
+    common, common_costs, families, common_only_scale = layout
     groups = [common, *families]
     costs = [common_costs, *(profile for profile, _ in families.values())]
     block_floors = [[floors[i] for i in group] for group in groups]
     scales = [[(a, b) for a, b, _, _ in intervals] for _, intervals in families.values()]
-    subtotals = minimum_unrestricted_block_subtotals(costs, block_floors, scales, target, allowance, work_limit=work_limit)
+    subtotals = minimum_unrestricted_block_subtotals(
+        costs,
+        block_floors,
+        scales,
+        target,
+        allowance,
+        work_limit=work_limit,
+        common_only_scale=common_only_scale,
+    )
     if subtotals is None:
         return None
     shared_total, private_totals = subtotals
@@ -136,12 +209,16 @@ def _first_permitted_shared_subtotal(
     private_risks: Sequence[Callable[[int], Fraction]],
     private_caps: Sequence[int],
     target: Fraction,
+    common_only_scale: Fraction,
 ) -> int | None:
     thresholds = (
         _common_risk_threshold(profile, score(cap), target)
         for profile, score, cap in zip(scales, private_risks, private_caps, strict=True)
     )
     limit = min((limit for limit in thresholds if limit is not None), default=None)
+    if common_only_scale:
+        standalone = target / common_only_scale
+        limit = standalone if limit is None else min(limit, standalone)
     if limit is None:
         return first
     if limit <= 0:
@@ -158,6 +235,7 @@ def minimum_unrestricted_block_subtotals(
     allowance: int,
     *,
     work_limit: int | None = None,
+    common_only_scale: Fraction = Fraction(0),
 ) -> tuple[int, tuple[int, ...]] | None:
     """Minimize the total rows with proportional shared and private directions.
 
@@ -179,7 +257,9 @@ def minimum_unrestricted_block_subtotals(
     blocks = [_RiskBlock(c, f) for c, f in zip(costs, floors, strict=True)]
     shared, *private = blocks
     common_floor, *private_floors = map(sum, floors)
-    max_coefficient = max(sum(pair) for profile in scales for pair in profile)
+    max_coefficient = max(
+        common_only_scale, max(sum(pair) for profile in scales for pair in profile)
+    )
     equal = ceil(max_coefficient / target)
     allowance = min(allowance, sum(max(0, equal - floor) for block in floors for floor in block))
     total_cap = common_floor + sum(private_floors) + allowance
@@ -188,7 +268,16 @@ def minimum_unrestricted_block_subtotals(
     local_scores = [lru_cache(maxsize=64)(block.score) for block in blocks]
     common_risk, *private_risks = local_scores
 
-    first = _first_permitted_shared_subtotal(shared, common_floor, last, scales, private_risks, private_caps, target)
+    first = _first_permitted_shared_subtotal(
+        shared,
+        common_floor,
+        last,
+        scales,
+        private_risks,
+        private_caps,
+        target,
+        common_only_scale,
+    )
     if first is None:
         return None
 

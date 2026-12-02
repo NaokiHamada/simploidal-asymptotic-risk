@@ -1693,6 +1693,68 @@ def test_unrestricted_heterogeneous_shared_chart_budgets_certify_large_totals():
     assert minimum_chart_box_profile_counts(*args, 16 * n - 5) is None
 
 
+@pytest.mark.parametrize("private_only", [False, True])
+def test_unrestricted_shared_layout_accepts_binding_common_only_charts(
+    monkeypatch, private_only
+):
+    from tools.risk_research import (
+        overlapping_chart_budgets,
+        unrestricted_chart_families,
+    )
+
+    n = 10**30
+    rows: list[tuple[int, ...]] = [
+        (3, 3, 0, 0, 0),
+        (1, 1, 1, 0, 0),
+        (1, 1, 0, 3, 0),
+        (1, 1, 0, 0, 5),
+        (2, 2, 0, 0, 0),
+    ]
+    expected: tuple[int, ...] = (6 * n, 6 * n, 3 * n // 2, 9 * n // 2, 15 * n // 2)
+    if private_only:
+        rows = [(0, 0, 0, 0, 0, 2), *(row + (0,) for row in rows)]
+        expected += (2 * n,)
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("The common-only charts impose a minimum common subtotal.")
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected
+    )
+    profiles = [
+        tuple((i, Fraction(cost)) for i, cost in enumerate(row) if cost) for row in rows
+    ]
+    lower, upper = [Fraction(0)] * len(rows), [Fraction(1)] * len(rows)
+    layout = unrestricted_chart_families.unrestricted_shared_chart_layout(
+        profiles, lower, upper
+    )
+    assert layout is not None and layout[0] == (0, 1) and layout[3] == 6
+    malformed = [*profiles, ((0, Fraction(2)), (1, Fraction(1)))]
+    assert (
+        unrestricted_chart_families.unrestricted_shared_chart_layout(
+            malformed, lower + [Fraction(0)], upper + [Fraction(1)]
+        )
+        is None
+    )
+
+    args = rows, (1,) * len(expected), lower, upper, Fraction(1, n)
+    allowance = sum(expected) - len(expected)
+    assert minimum_chart_box_profile_counts(*args, allowance) == expected
+    assert minimum_chart_box_profile_counts(*args, allowance - 1) is None
+
+
+def test_unrestricted_shared_layout_handles_ambiguous_common_only_support():
+    n = 10**20
+    rows = [(0, 0, 1), (1, 1, 1), (3, 3, 0)]
+    args = rows, (1, 1, 1), (0, 0, 0), (1, 1, 1), Fraction(1, n)
+    assert minimum_chart_box_profile_counts(*args, 27 * n // 2 - 3) == (
+        6 * n,
+        6 * n,
+        3 * n // 2,
+    )
+    assert minimum_chart_box_profile_counts(*args, 27 * n // 2 - 4) is None
+
+
 def test_unrestricted_private_only_blocks_keep_their_exact_subtotals(monkeypatch):
     from tools.risk_research import unrestricted_chart_families
 
