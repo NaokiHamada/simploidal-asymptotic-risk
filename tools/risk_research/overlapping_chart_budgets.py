@@ -574,6 +574,11 @@ def _minimum_separated_chart_counts(
 ) -> tuple[int, ...] | None:
     counts = tuple(floors)
     profiles: list[tuple[Fraction, ...]] = []
+    probe_dominance = (
+        len(rows) > 2
+        and len(rows) * len(floors) <= 65_536
+        and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
+    )
     while True:
         risks = [
             sum(
@@ -600,6 +605,18 @@ def _minimum_separated_chart_counts(
             )
             for column in zip(*rows, strict=True)
         )
+        if probe_dominance:
+            probe_dominance = False
+            support = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
+            tightened = _dominance_restricted_chart_upper(support, lower, upper)
+            if sum(tightened, Fraction(0)) == 1:
+                # The first separating profile is the fixed worst case.
+                return _minimum_one_chart_profile(violated, floors, target, allowance)
+            if any(not cap for cap in tightened):
+                active = [i for i, cap in enumerate(tightened) if cap]
+                rows = [rows[i] for i in active]
+                lower = [lower[i] for i in active]
+                upper = [tightened[i] for i in active]
         profiles = [
             row
             for row in profiles
@@ -681,13 +698,14 @@ def minimum_chart_box_profile_counts(
             aggregated[row] = previous_lo + a, min(Fraction(1), previous_hi + b)
     rows = list(aggregated)
     lo, hi = map(tuple, zip(*aggregated.values(), strict=True))
-    sparse = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
-    hi = _dominance_restricted_chart_upper(sparse, lo, hi)
     if (
         goal
         and lo.count(lo[0]) == hi.count(hi[0]) == len(rows)
         and len(rows) * lo[0] < 1 < len(rows) * hi[0]
     ):
+        sparse = [
+            tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows
+        ]
         support = _symmetric_shared_chart_support(sparse, floors)
         if support is not None:
             counts = _minimum_symmetric_shared_chart_counts(
