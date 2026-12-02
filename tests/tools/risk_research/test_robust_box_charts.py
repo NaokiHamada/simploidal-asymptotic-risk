@@ -815,3 +815,27 @@ def test_streamed_thresholds_keep_the_optimistic_minimizer_as_the_floor(monkeypa
     )
     assert best == (3 * n // 4 - 1, 0, 0)
     assert thresholds == [1]
+
+
+def test_duplicate_floor_rows_keep_decimal_certificates_at_large_scale(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError(
+            "The floor-aware exact profile should certify this budget."
+        )
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
+    )
+    n = 10**35
+    counts = robust_box_charts.minimum_box_chart_counts(
+        ((1, 1, 1, 1),) * 3,
+        tuple((x * n, 1, x * n, 1) for x in (4, 5, 1)),
+        (Fraction(1, 5),) * 3,
+        (Fraction(1, 2),) * 3,
+        Fraction(2, n),
+        20 * n,
+    )
+    assert counts is not None
+    assert sum(map(sum, counts)) == 3114077166520775107202316787812672734
