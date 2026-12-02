@@ -54,3 +54,16 @@ def test_two_row_cover_uses_the_bipartite_double_of_an_odd_graph():
     solve = minimum_two_row_cover_increments
     assert solve(4, [(0, 1), (1, 2), (2, 0)]) == (1, 1, 1, 0)
     assert solve(5, [(0, i) for i in range(1, 5)]) == (2, 0, 0, 0, 0)
+
+
+
+def test_half_integral_cover_budget_checks_primal_feasibility_and_matching():
+    from tools.risk_research.robust_bipartite_evaluation import verify_half_integral_cover_budget
+
+    demands = {(0, 1): 3, (0, 2): 3, (1, 2): 3}
+    matching = [(0, 1), (1, 2), (2, 0)]
+    assert verify_half_integral_cover_budget([3, 3, 3, 0], demands, matching)
+    assert not verify_half_integral_cover_budget([2, 3, 4], demands, matching)
+    assert not verify_half_integral_cover_budget([4, 3, 3], demands, matching)
+    assert not verify_half_integral_cover_budget([3, 3, 3], demands, [(0, 1), (0, 2), (2, 0)])
+    assert not verify_half_integral_cover_budget([3, 3, 3], demands, [(0, 1), (1, 1), (2, 0)])

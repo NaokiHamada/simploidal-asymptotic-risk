@@ -5327,6 +5327,58 @@ of the tight graph on half-integral vertices, with vertex
 weights :math:`w_i`.
 
 
+.. prf:corollary:: A matching certificate for the half-integral bound
+   :label: cor-finite-design-half-integral-cover-matching-certificate
+
+   With unit row prices and integer edge demands :math:`b_{ij}`,
+   a maximum-weight matching on the bipartite double gives twice
+   the optimum of the real relaxation in
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`.
+   Both copies of an original edge have weight :math:`b_{ij}`.
+   Consequently twice a feasible original vector :math:`2z`
+   and a matching with total edge weight :math:`\sum_i 2z_i`
+   certify optimality of the half-integral allocation :math:`z`.
+
+.. prf:proof::
+
+   Impose demand :math:`b_{ij}` on each copied edge. Duplicating
+   any feasible original vector doubles its objective. Conversely,
+   averaging the left and right coordinates of each vertex in a
+   feasible doubled vector satisfies the original demands.
+   The objective of the average is half the doubled cost.
+
+   The dual of the doubled covering program assigns nonnegative
+   edge variables with total at most one at every copied vertex.
+   Its objective weights are the edge demands. Its extreme points
+   are matchings. Indeed, a cycle of fractional edges admits
+   alternating perturbations in both directions. A component of
+   fractional edges without a cycle has a path between two
+   leaves. The degree bounds are slack at its ends, and alternating
+   perturbations along the path give the same contradiction to
+   extremality. An integral edge of value one cannot meet a
+   fractional edge because of the degree bound. Thus strong
+   duality gives a matching attaining the doubled minimum.
+   The doubled primal has an integer optimum by the tight-edge
+   argument in
+   :prf:ref:`cor-finite-design-varying-even-chart-demands`,
+   which applies to arbitrary integer right-hand sides on the
+   bipartite double. Averaging that optimum produces a
+   half-integral original minimizer.
+
+   For verification, sum the original demand inequalities on
+   the edges of the proposed matching. Each original coordinate
+   occurs at most twice because each copy is matched at most
+   once. The matching weight is at most twice any feasible
+   real objective. Equality with the supplied feasible objective
+   therefore certifies optimality.
+
+The exact verifier
+``tools.risk_research.robust_bipartite_evaluation.verify_half_integral_cover_budget``
+checks feasibility and equality using integer arithmetic.
+The rounding result then leaves an exact vertex-cover problem
+on the tight fractional edges.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
