@@ -6,7 +6,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import lru_cache
 from itertools import pairwise
-from math import ceil
+from math import ceil, lcm
 
 from tools.risk_research.endpoint_marginals import (
     _endpoint_transfer_counts,
@@ -858,14 +858,20 @@ def _dominance_capacity_units(
     capacity = capacities[active[0]]
     if all(capacities[i] == capacity for i in active):
         return capacity, (1,) * len(capacities)
-    denominator = max(capacities[i].denominator for i in active)
-    if all(denominator % capacities[i].denominator == 0 for i in active):
-        increments = [0] * len(capacities)
-        for i in active:
-            value = capacities[i]
-            increments[i] = value.numerator * (denominator // value.denominator)
-        return Fraction(1, denominator), increments
-    return Fraction(1), capacities
+    denominator = 1
+    for i in active:
+        divisor = capacities[i].denominator
+        # Keep integer prefix arithmetic bounded on incommensurate inputs.
+        if divisor.bit_length() > 64:
+            return Fraction(1), capacities
+        denominator = lcm(denominator, divisor)
+        if denominator.bit_length() > 64:
+            return Fraction(1), capacities
+    increments = [0] * len(capacities)
+    for i in active:
+        value = capacities[i]
+        increments[i] = value.numerator * (denominator // value.denominator)
+    return Fraction(1, denominator), increments
 
 
 def _two_face_dominance_upper(
@@ -880,12 +886,15 @@ def _two_face_dominance_upper(
     size = len(active)
     if 2 * size > work_limit:
         return None
-    scale, increments = _dominance_capacity_units(capacities, active)
-    # Uniform capacities need only integer counts in the prefix index.
-    if increments is capacities and 2 * size * (1 + size.bit_length()) > work_limit:
-        return None
     support = tuple(face for face, _ in profiles[active[0]])
     if len(support) != 2 or any(tuple(face for face, _ in profiles[i]) != support for i in active):
+        return None
+    first, second = profiles[active[0]]
+    total = first[1] + second[1]
+    if all(profiles[i][0][1] + profiles[i][1][1] == total for i in active):
+        return tuple(upper)
+    scale, increments = _dominance_capacity_units(capacities, active)
+    if increments is capacities and 2 * size * (1 + size.bit_length()) > work_limit:
         return None
 
     order = sorted(active, key=lambda i: (profiles[i][0][1], profiles[i][1][1], -i), reverse=True)
