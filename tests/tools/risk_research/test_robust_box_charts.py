@@ -1357,3 +1357,50 @@ def test_three_chart_vertex_search_accepts_a_degenerate_box_and_shorter_omission
     assert minimum_three_chart_rounding_risk(scores, gains, weight, weight, 3) == (0, (0, 1, 4))
     with pytest.raises(ValueError, match="probability vector"):
         minimum_three_chart_rounding_risk(scores, gains, (0, 0, 0), (0, 0, 0), 2)
+
+
+def test_three_chart_relaxation_finds_an_interior_gain_tie():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    solve = three_chart_rounding_relaxation
+    scores = (1, 1, 1)
+    gains = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+    assert solve(scores, gains, (0, 0, 0), (1, 1, 1), 1) == (Fraction(2, 3), (Fraction(1, 3),) * 3)
+    assert solve(scores, gains, (0, 0, 0), (1, 1, 1), 2) == (Fraction(1, 3), (Fraction(1, 3),) * 3)
+    assert solve(scores, gains, (0, 0, 0), (1, 1, 1), 3)[0] == 0
+    with pytest.raises(ArithmeticError, match="relaxation exceeds"):
+        solve(scores, gains, (0, 0, 0), (1, 1, 1), 1, work_limit=50)
+
+
+def test_three_chart_relaxation_checks_crossings_on_a_degenerate_box():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    solve = three_chart_rounding_relaxation
+    scores = (1, 1, 0)
+    gains = ((1, 0), (0, 1), (0, 0))
+    assert solve(scores, gains, (0, 0, 0), (1, 1, 0), 1) == (
+        Fraction(1, 2),
+        (Fraction(1, 2), Fraction(1, 2), Fraction(0)),
+    )
+    assert solve(scores, gains, (0, 0, 1), (1, 1, 1), 1) == (0, (0, 0, 1))
+
+
+def test_three_chart_relaxation_uses_affine_objectives_at_extreme_allowances():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    width = 500
+    scores = (width, width, width)
+    gains = ((1,) * width,) * 3
+    assert three_chart_rounding_relaxation(scores, gains, (0, 0, 0), (1, 1, 1), 0)[0] == width
+    assert three_chart_rounding_relaxation(scores, gains, (0, 0, 0), (1, 1, 1), width)[0] == 0
+
+
+def test_three_chart_relaxation_ignores_gains_that_never_tie_in_the_box():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_relaxation
+
+    gains = tuple(range(1, 14)), tuple(i**2 for i in range(1, 14)), tuple(i**3 for i in range(1, 14))
+    scores = sum(gains[0]), sum(gains[1]), sum(gains[2])
+    assert three_chart_rounding_relaxation(scores, gains, (0, 0, 0), (1, 1, 1), 1) == (
+        Fraction(6_084),
+        (Fraction(0), Fraction(0), Fraction(1)),
+    )

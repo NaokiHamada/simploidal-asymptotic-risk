@@ -1568,6 +1568,58 @@ def _two_chart_rounding_endpoints(
     chosen = tuple(i for i in range(size) if bool(bits[i // 8] & (1 << (i % 8))) != omitted)
     return (risk((low, high)),), chosen
 
+def _prepare_three_chart_rounding(
+    baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
+    lower: tuple[Fraction | int, Fraction | int, Fraction | int],
+    upper: tuple[Fraction | int, Fraction | int, Fraction | int],
+    allowance: int,
+    work_limit: int,
+    charge: Callable[[int], None],
+) -> tuple[
+    tuple[Fraction, ...],
+    tuple[tuple[Fraction, ...], ...],
+    tuple[Fraction, ...],
+    tuple[Fraction, ...],
+    tuple[Fraction, ...],
+]:
+    if not (len(baseline_scores) == len(gains) == len(lower) == len(upper) == 3):
+        raise ValueError("supply exactly three charts")
+    if type(allowance) is not int or type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the row and work allowances must be integers and the work allowance nonnegative")
+    size = len(gains[0])
+    if any(len(row) != size for row in gains) or not 0 <= allowance <= size:
+        raise ValueError("gains must have equal width and the row allowance must fit that width")
+    lo, hi = tuple(map(_rational, lower)), tuple(map(_rational, upper))
+    if any(not 0 <= a <= b <= 1 for a, b in zip(lo, hi, strict=True)) or not sum(lo) <= 1 <= sum(hi):
+        raise ValueError("weight intervals must admit a probability vector")
+    charge(6 * size + 1)
+    scores = tuple(map(_rational, baseline_scores))
+    reductions = tuple(tuple(map(_rational, row)) for row in gains)
+    final = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
+    if any(score < 0 for score in final) or any(
+        gain < 0 for row in reductions for gain in row
+    ):
+        raise ValueError("chart risks and gains must remain nonnegative")
+    return scores, reductions, lo, hi, final
+
+
+def _three_chart_probability_vertices(
+    lo: Sequence[Fraction], hi: Sequence[Fraction]
+) -> list[tuple[Fraction, Fraction, Fraction]]:
+    vertices = set()
+    for free in range(3):
+        first, second = (j for j in range(3) if j != free)
+        for a in (lo[first], hi[first]):
+            for b in (lo[second], hi[second]):
+                c = 1 - a - b
+                if lo[free] <= c <= hi[free]:
+                    weight = [Fraction(0)] * 3
+                    weight[first], weight[second], weight[free] = a, b, c
+                    vertices.add((weight[0], weight[1], weight[2]))
+    return sorted(vertices)
+
+
 def minimum_three_chart_rounding_risk(
     baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
     gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
@@ -1582,43 +1634,21 @@ def minimum_three_chart_rounding_risk(
     Search a finite cell with one optional increase per block. Exhausting
     the conservative work allowance raises ArithmeticError.
     """
-    if not (len(baseline_scores) == len(gains) == len(lower) == len(upper) == 3):
-        raise ValueError("supply exactly three charts")
-    if type(allowance) is not int or type(work_limit) is not int or work_limit < 0:
-        raise ValueError("the row and work allowances must be integers and the work allowance nonnegative")
-    size = len(gains[0])
-    if any(len(row) != size for row in gains) or not 0 <= allowance <= size:
-        raise ValueError("gains must have equal width and the row allowance must fit that width")
-    lo, hi = tuple(map(_rational, lower)), tuple(map(_rational, upper))
-    if any(not 0 <= a <= b <= 1 for a, b in zip(lo, hi, strict=True)) or not sum(lo) <= 1 <= sum(hi):
-        raise ValueError("weight intervals must admit a probability vector")
-
     def charge(units: int) -> None:
         nonlocal work_limit
         work_limit -= units
         if work_limit < 0:
             raise ArithmeticError("the exact three-chart vertex search exceeds its work limit")
 
+    scores, reductions, lo, hi, final = _prepare_three_chart_rounding(
+        baseline_scores, gains, lower, upper, allowance, work_limit, charge
+    )
+    size = len(reductions[0])
     omitted = 2 * allowance > size
     count = size - allowance if omitted else allowance
-    charge(6 * size + count + 1)
-    scores = tuple(map(_rational, baseline_scores))
-    reductions = tuple(tuple(map(_rational, row)) for row in gains)
-    final = tuple(score - sum(row) for score, row in zip(scores, reductions, strict=True))
-    if any(score < 0 for score in final) or any(gain < 0 for row in reductions for gain in row):
-        raise ValueError("chart risks and gains must remain nonnegative")
+    charge(count)
 
-    vertices = set()
-    for free in range(3):
-        first, second = (j for j in range(3) if j != free)
-        for a in (lo[first], hi[first]):
-            for b in (lo[second], hi[second]):
-                c = 1 - a - b
-                if lo[free] <= c <= hi[free]:
-                    weight = [Fraction(0)] * 3
-                    weight[first], weight[second], weight[free] = a, b, c
-                    vertices.add(tuple(weight))
-    weights = sorted(vertices)
+    weights = _three_chart_probability_vertices(lo, hi)
     width = len(weights)
 
     def project(values: Sequence[Fraction]) -> tuple[Fraction, ...]:
@@ -1675,3 +1705,93 @@ def minimum_three_chart_rounding_risk(
     bits = mask.to_bytes((size + 7) // 8, byteorder="little")
     chosen = tuple(i for i in range(size) if bool(bits[i // 8] & (1 << (i % 8))) != omitted)
     return risk(vector), chosen
+
+def three_chart_rounding_relaxation(
+    baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
+    lower: tuple[Fraction | int, Fraction | int, Fraction | int],
+    upper: tuple[Fraction | int, Fraction | int, Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int = 65_536,
+) -> tuple[Fraction, tuple[Fraction, Fraction, Fraction]]:
+    """Return the fractional lower bound and a maximizing three-chart probability.
+
+    The arrangement consists of probability bounds and pairwise gain
+    ties. Exhausting the conservative work allowance raises ArithmeticError.
+    """
+    def charge(units: int) -> None:
+        nonlocal work_limit
+        work_limit -= units
+        if work_limit < 0:
+            raise ArithmeticError("the exact three-chart rounding relaxation exceeds its work limit")
+
+    scores, reductions, lo, hi, final = _prepare_three_chart_rounding(
+        baseline_scores, gains, lower, upper, allowance, work_limit, charge
+    )
+    size = len(reductions[0])
+
+    vertices = _three_chart_probability_vertices(lo, hi)
+    if allowance in (0, size):
+        residual = final if allowance else scores
+
+        def affine_risk(weight: tuple[Fraction, Fraction, Fraction]) -> Fraction:
+            return sum((w * r for w, r in zip(weight, residual, strict=True)), Fraction(0))
+
+        weight = max(vertices, key=affine_risk)
+        return affine_risk(weight), weight
+
+    # Write each affine form as a*x + b*y + c after substituting
+    # the third probability 1 - x - y.
+    a, b, c = scores
+    base = a - c, b - c, c
+    forms = [(a - c, b - c, c) for a, b, c in zip(*reductions, strict=True)]
+
+    def bound(x: Fraction, y: Fraction) -> Fraction:
+        a, b, c = base
+        values = (i * x + j * y + k for i, j, k in forms)
+        return a * x + b * y + c - sum(nlargest(allowance, values), Fraction(0))
+
+    bound_work = 1 + size * (1 + allowance.bit_length())
+    if len(vertices) == 1:
+        charge(bound_work)
+        x, y, z = vertices[0]
+        return bound(x, y), (x, y, z)
+
+    # A line (a, b, c) denotes a*x + b*y = c. Normalize by the
+    # first nonzero slope to collapse coincident lines by sorting.
+    zero, one = Fraction(0), Fraction(1)
+    lines = [(one, zero, x) for x in (lo[0], hi[0])]
+    lines.extend((zero, one, y) for y in (lo[1], hi[1]))
+    lines.extend((one, one, 1 - z) for z in (lo[2], hi[2]))
+    charge(len(vertices) * size + (1 + len(vertices)) * size * (size - 1) // 2)
+    vertex_gains = [tuple(a * x + b * y + c for x, y, _ in vertices) for a, b, c in forms]
+    for i, (a, b, c) in enumerate(forms):
+        for j in range(i):
+            d, e, f = forms[j]
+            da, db, dc = a - d, b - e, f - c
+            unit = da or db
+            if unit:
+                differences = [u - v for u, v in zip(vertex_gains[i], vertex_gains[j], strict=True)]
+                if min(differences) <= 0 <= max(differences):
+                    lines.append((da / unit, db / unit, dc / unit))
+    charge(len(lines) * len(lines).bit_length())
+    distinct = [line for line, _ in groupby(sorted(lines))]
+    charge(len(distinct) * (len(distinct) - 1) // 2 * bound_work)
+
+    best: tuple[Fraction, tuple[Fraction, Fraction, Fraction]] | None = None
+    for i, (a, b, c) in enumerate(distinct):
+        for j in range(i):
+            d, e, f = distinct[j]
+            det = a * e - b * d
+            if not det:
+                continue
+            x, y = (c * e - b * f) / det, (a * f - c * d) / det
+            z = 1 - x - y
+            if lo[0] <= x <= hi[0] and lo[1] <= y <= hi[1] and lo[2] <= z <= hi[2]:
+                weight = (x, y, z)
+                value = bound(x, y)
+                if best is None or value > best[0] or (value == best[0] and weight < best[1]):
+                    best = value, weight
+    assert best is not None  # Every nonempty probability box has a vertex.
+    return best
