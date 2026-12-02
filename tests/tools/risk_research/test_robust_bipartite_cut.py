@@ -132,3 +132,39 @@ def test_bipartite_chart_blocks_check_all_caps_before_enumerating_plateaus(monke
     one = Fraction(1)
     charts = [{0: one, 1: one}, {2: Fraction(10), 3: one}]
     assert minimum_bipartite_chart_block_subtotals([[one]] * 4, [[1]] * 4, charts, Fraction(1, 100_000), 400_004) is None
+
+
+def test_proportional_chart_columns_recover_wide_blocks_and_keep_unused_floors():
+    from tools.risk_research.robust_bipartite_cut import minimum_proportional_bipartite_chart_counts
+
+    quarter = Fraction(1, 4)
+    profiles = []
+    for i in range(4):
+        first, second = 2 * i, 2 * ((i + 1) % 4)
+        profiles.append({first + 1: quarter, first: quarter, second: quarter, second + 1: quarter})
+    profiles[0][8] = Fraction(0)
+    floors = [1] * 8 + [3]
+    target = Fraction(7, 8)
+    assert minimum_proportional_bipartite_chart_counts(profiles, floors, target, 12) is None
+    counts = minimum_proportional_bipartite_chart_counts(profiles, floors, target, 13)
+    assert counts is not None and counts[8] == 3 and sum(counts) == 13
+    assert all(sum(cost / counts[face] for face, cost in profile.items()) <= target for profile in profiles)
+
+
+def test_proportional_chart_counts_handle_equal_and_unequal_edge_scale_ratios():
+    from tools.risk_research.robust_bipartite_cut import minimum_proportional_bipartite_chart_counts
+
+    one, two, three = map(Fraction, (1, 2, 3))
+    profiles = [{0: two, 1: one}, {0: 2 * three, 1: three}, {2: one, 3: two}, {2: two, 3: one}]
+    floors = [1] * 4
+    assert minimum_proportional_bipartite_chart_counts(profiles, floors, one, 23) is None
+    counts = minimum_proportional_bipartite_chart_counts(profiles, floors, one, 24)
+    assert counts is not None and counts[0] + counts[1] == 18 and counts[2:] == (3, 3)
+    assert all(sum(cost / counts[face] for face, cost in profile.items()) <= one for profile in profiles)
+
+
+def test_proportional_chart_columns_keep_all_floors_when_the_risk_is_zero():
+    from tools.risk_research.robust_bipartite_cut import minimum_proportional_bipartite_chart_counts
+
+    assert minimum_proportional_bipartite_chart_counts([{}], [3, 2], Fraction(1), 5) == (3, 2)
+    assert minimum_proportional_bipartite_chart_counts([{}], [3, 2], Fraction(1), 4) is None
