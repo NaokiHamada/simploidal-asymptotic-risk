@@ -4148,6 +4148,10 @@ the assumptions of any one solver.
    budget bounds the products considered for each cut. The storage budget
    applies to the reduced coefficients, so it retains exact cancellations
    and excludes coefficients that retain wide denominator factors.
+   If a wide integer divides every nonzero coefficient denominator,
+   the solver multiplies the coefficients and target by that integer
+   before separating the box. This preserves every feasible allocation
+   and removes the shared factor from each denominator.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.

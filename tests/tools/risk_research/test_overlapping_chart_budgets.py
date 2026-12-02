@@ -2686,6 +2686,35 @@ def test_chart_family_retains_an_admissible_grid_mean_on_an_off_center_tie(monke
     assert overlapping_chart_budgets._meets_chart_box(rows, counts, lower, upper, target)
 
 
+def test_chart_family_search_removes_a_wide_common_coefficient_unit(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    center = Fraction(32_768, 65_537)
+    gap = Fraction(1, 10**11)
+    unit = Fraction(1, 2**280_000)
+    directions = (3, 15, 10, 1), (1, 10, 15, 3)
+    rows = [tuple(unit * Fraction((100 - i) * cost, 100) for cost in direction)
+            for direction in directions for i in range(20)]
+    rows.append((Fraction(0),) * 4)
+    lower = [Fraction(0)] * 40 + [1 - 2 * center]
+    upper = ([center + gap] + [gap / 10] * 19) * 2 + [lower[-1]]
+
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    widths = []
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        widths.append(max(cost.denominator.bit_length() for cost in profiles[0]))
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 10**12
+    assert minimum_chart_box_profile_counts(rows, [1] * 4, lower, upper, 14 * center * unit / n, 14 * n - 4) == (
+        2 * n, 5 * n, 5 * n, 2 * n
+    )
+    assert len(widths) == 2 and max(widths) < 128
+
+
 def test_chart_family_frontier_can_pool_zero_floors_with_either_positive_family():
     from tools.risk_research import overlapping_chart_budgets
 

@@ -1368,6 +1368,17 @@ def _meets_chart_box(
     return sum(w * risk for w, risk in zip(weights, risks, strict=True)) <= target
 
 
+def _wide_common_chart_denominator(rows: Sequence[Sequence[Fraction]]) -> int:
+    denominator = 0
+    for row in rows:
+        for cost in row:
+            if cost:
+                denominator = gcd(denominator, cost.denominator)
+                if denominator.bit_length() <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+                    return 1
+    return denominator or 1
+
+
 def _minimum_separated_chart_counts(
     rows: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -1376,6 +1387,10 @@ def _minimum_separated_chart_counts(
     target: Fraction,
     allowance: int,
 ) -> tuple[int, ...] | None:
+    unit = _wide_common_chart_denominator(rows)
+    if unit > 1:
+        rows = [tuple(Fraction(cost.numerator, cost.denominator // unit) if cost else cost for cost in row) for row in rows]
+        target *= unit
     counts = tuple(floors)
     profiles: list[tuple[Fraction, ...]] = []
     probe_structure = len(rows) > 2 and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
