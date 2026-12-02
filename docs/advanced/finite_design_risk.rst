@@ -4012,8 +4012,10 @@ the assumptions of any one solver.
       \qquad \omega=\min\{(m-r)u,\,1-r\ell\}.
 
    At fixed block subtotals, minimizing each block risk minimizes each
-   chart's risk simultaneously. Extend :math:`B??` by linear interpolation
-   between integer subtotals. For fixed :math:`x`, the maximum of the
+   chart's risk simultaneously. Interpolate :math:`B(y)` linearly between
+   integer subtotals. Its discrete convexity makes the resulting function
+   convex throughout the feasible subtotal interval. For fixed
+   :math:`x`, the maximum of the
    admissible weighted sums is convex in the private subtotals and
    invariant under their permutation. Moving one row from the larger
    of two subtotals that differ by at least two to the smaller preserves

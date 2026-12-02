@@ -569,7 +569,11 @@ def minimum_chart_box_profile_counts(
         lo
     ) <= 1 <= sum(hi):
         raise ValueError("The chart intervals must admit a probability vector.")
-    if goal and lo.count(lo[0]) == hi.count(hi[0]) == len(rows):
+    if (
+        goal
+        and lo.count(lo[0]) == hi.count(hi[0]) == len(rows)
+        and len(rows) * lo[0] < 1 < len(rows) * hi[0]
+    ):
         sparse = [
             tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows
         ]

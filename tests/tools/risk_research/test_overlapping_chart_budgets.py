@@ -742,3 +742,32 @@ def test_symmetric_chart_boxes_balance_subtotals_of_multiple_faces(monkeypatch):
         == (4 * n, 8 * n) + (n, 2 * n) * size
     )
     assert minimum_chart_box_profile_counts(*args, extra - 1) is None
+
+
+@pytest.mark.parametrize("interval", [(Fraction(1, 4), 1), (0, Fraction(1, 4))])
+def test_symmetric_chart_blocks_with_fixed_weights_use_one_profile(
+    monkeypatch, interval
+):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected_residue_search(*args):
+        raise AssertionError(
+            "A singleton weight box has just one combined risk profile."
+        )
+
+    monkeypatch.setattr(
+        overlapping_chart_budgets,
+        "_minimum_symmetric_shared_chart_counts",
+        unexpected_residue_search,
+    )
+    size = 4
+    rows = tuple(
+        (4, 16, *(cost for j in range(size) for cost in ((1, 4) if j == i else (0, 0))))
+        for i in range(size)
+    )
+    lo, hi = interval
+    n = 10**8
+    floors = (1,) * 10
+    assert minimum_chart_box_profile_counts(
+        rows, floors, (lo,) * size, (hi,) * size, Fraction(6, n), 24 * n - 10
+    ) == (4 * n, 8 * n, *((n, 2 * n) * size))
