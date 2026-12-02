@@ -2615,17 +2615,38 @@ def test_chart_family_cut_combines_wide_columns_before_charging_products(monkeyp
     assert cuts[1] == (unit, *([4 * unit] * 63), unit)
 
 
-def test_chart_family_groups_reduced_columns_without_fraction_hashes():
+@pytest.mark.parametrize(
+    ("lower", "upper", "weights"),
+    [
+        ((1, 0), (1, 1), (1, 0)),
+        ((0, 0), (Fraction(3, 4), Fraction(1, 4)), (Fraction(3, 4), Fraction(1, 4))),
+    ],
+)
+def test_chart_fixed_weight_box_skips_wide_normalization(monkeypatch, lower, upper, weights):
     from tools.risk_research import overlapping_chart_budgets
 
-    class NoHash(Fraction):
-        def __hash__(self):
-            pytest.fail("grouping exact coefficient pairs should not hash a Fraction")
+    rows = ((Fraction(1, 2**2001 - 1),), (Fraction(1, 3**1235),))
+    target = sum(weight * row[0] for weight, row in zip(weights, rows, strict=True)) / 2
+
+    def unexpected(*args):
+        pytest.fail("a fixed chart box has a single separating profile")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_wide_common_chart_denominator", unexpected)
+    assert minimum_chart_box_profile_counts(rows, [1], lower, upper, target, 1) == (2,)
+    assert minimum_chart_box_profile_counts(rows, [1], lower, upper, target, 0) is None
+
+
+def test_chart_family_groups_reduced_columns_without_fraction_hashes(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(value):
+        pytest.fail("grouping exact coefficient pairs should not hash a Fraction")
 
     directions = (
-        (NoHash(1, 3), NoHash(2, 5), NoHash(1, 3), NoHash(6, 15)),
-        (NoHash(1, 7), NoHash(2, 7), NoHash(2, 14), NoHash(6, 21)),
+        (Fraction(1, 3), Fraction(2, 5), Fraction(1, 3), Fraction(6, 15)),
+        (Fraction(1, 7), Fraction(2, 7), Fraction(2, 14), Fraction(6, 21)),
     )
+    monkeypatch.setattr(Fraction, "__hash__", unexpected)
     groups = overlapping_chart_budgets._chart_family_column_groups(directions)
     assert len(set(groups)) == 2
     assert groups[0] == groups[2]

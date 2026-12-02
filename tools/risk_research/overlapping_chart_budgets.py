@@ -1564,14 +1564,15 @@ def _minimum_separated_chart_counts(
 ) -> tuple[int, ...] | None:
     counts = tuple(floors)
     profiles: list[tuple[Fraction, ...]] = []
-    probe_structure = len(rows) > 2 and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
+    fixed = lower if sum(lower, Fraction(0)) == 1 else upper if sum(upper, Fraction(0)) == 1 else None
+    probe_structure = len(rows) > 2 and fixed is None
     use_dense_reductions = len(rows) * len(floors) <= 65_536
     def sparse_rows() -> Iterator[tuple[tuple[int, Fraction], ...]]:
         return (tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows)
 
     while True:
         risks = _chart_risks(rows, counts)
-        weights = _separating_chart_weights(risks, lower, upper)
+        weights = fixed if fixed is not None else _separating_chart_weights(risks, lower, upper)
         if (
             sum(
                 (weight * risk for weight, risk in zip(weights, risks, strict=True)),
@@ -1582,7 +1583,7 @@ def _minimum_separated_chart_counts(
             return counts
         if not target or not allowance:
             return None
-        if not profiles:
+        if not profiles and fixed is None:
             unit = _wide_common_chart_denominator(rows)
             if unit > 1:
                 rows = [
@@ -1598,6 +1599,8 @@ def _minimum_separated_chart_counts(
             )
             for column in zip(*rows, strict=True)
         )
+        if fixed is not None:
+            return _minimum_separated_profile_counts((violated,), floors, target, allowance)
         witness = None
         if probe_structure:
             probe_structure = False

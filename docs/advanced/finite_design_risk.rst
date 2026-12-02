@@ -4209,10 +4209,12 @@ the assumptions of any one solver.
    can be evaluated directly. When more knots exceed the accumulation
    budget, the midpoint still gives a valid cut.
    If a wide integer divides every nonzero coefficient denominator,
-   the solver multiplies the coefficients and target by that integer
-   when the fitting floors fail the first feasibility check. This
-   preserves every feasible allocation and removes the shared factor
-   from each denominator.
+   the solver can multiply the coefficients and target by that integer
+   when the probabilities can vary and the fitting floors fail the
+   first feasibility check. This preserves every feasible allocation
+   and removes the shared factor from each denominator. When the lower
+   or upper bounds sum to one, the resulting fixed weight vector gives
+   a single profile directly.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.
