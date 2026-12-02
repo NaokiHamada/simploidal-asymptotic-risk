@@ -2977,6 +2977,16 @@ is chosen in each component.
    threshold. Below it, every attainable hinge objective is
    nonincreasing because chart risks are at least their optimistic
    minima.
+   The joint row cap can further raise the smallest threshold to check.
+   For positive residual probability mass :math:`Q`, let :math:`h` be
+   the first number of largest optional capacities whose sum exceeds the
+   slack capacity :math:`\sum_j d_j-Q`. With at most :math:`B` extra
+   rows available, at most :math:`h-1` charts receive more than
+   :math:`\lfloor B/h\rfloor` extra rows. The other charts have
+   enough optional capacity to fill :math:`Q`. The greedy threshold
+   is therefore at least the smallest risk of a chart with positive
+   optional capacity when given :math:`\lfloor B/h\rfloor` extra rows
+   or its smaller local upper count.
    At target zero, finite counts are
    feasible exactly when all charts that can receive positive
    probability have zero risk.

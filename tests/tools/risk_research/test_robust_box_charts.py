@@ -868,7 +868,14 @@ def test_duplicate_floor_rows_keep_decimal_certificates_at_large_scale(monkeypat
     assert sum(map(sum, counts)) == 3114077166520775107202316787812672734
 
 
-def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch):
+@pytest.mark.parametrize(
+    ("n", "tail", "expected"),
+    [
+        (10**35, 20, 1557038583260387553601158393906336427),
+        (10**20, 100, 1557038583260387553902),
+    ],
+)
+def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch, n, tail, expected):
     from tools.risk_research import robust_box_charts
 
     def unexpected_thresholds(*args, **kwargs):
@@ -877,9 +884,8 @@ def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch)
     monkeypatch.setattr(
         robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
     )
-    n = 10**35
-    costs = (Fraction(1), Fraction(1), *(Fraction(k, n**3) for k in range(1, 21)))
-    floors = tuple((x * n, 1, *([1] * 20)) for x in (4, 5, 1))
+    costs = (Fraction(1), Fraction(1), *(Fraction(k, n**3) for k in range(1, tail + 1)))
+    floors = tuple((x * n, 1, *([1] * tail)) for x in (4, 5, 1))
     counts = robust_box_charts.minimum_box_chart_counts(
         (costs,) * 3,
         floors,
@@ -889,7 +895,7 @@ def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch)
         10 * n,
     )
     assert counts is not None
-    assert sum(map(sum, counts)) == 1557038583260387553601158393906336427
+    assert sum(map(sum, counts)) == expected
 
 
 def test_chart_tilt_limits_exclude_the_recipient_from_the_donor_minimum():
@@ -1116,3 +1122,42 @@ def test_continuous_chart_scoring_clamps_two_floors_before_sorting_a_wide_tail()
     base = sum(sqrt(cost) for cost, floor in group if floor == 1.0)
     assert result == pytest.approx([base**2 / 28_998 + 1 / 16_000 + 1 / 2])
     assert charged == [20_002, 20_001, 20_000]
+
+
+
+
+def test_chart_threshold_probe_advances_adjacent_exact_scores_with_one_heap(monkeypatch):
+    from tools.risk_research import robust_box_charts as chart_budgets
+
+    monkeypatch.setattr(chart_budgets, "_CHART_TRIAL_THRESHOLD_WORK_LIMIT", 1200)
+    costs = [[Fraction(k)] for k in (1, 2, 3)]
+    calls: list[int] = []
+    original = chart_budgets.minimum_marginal_allocation
+
+    def allocate(coefficients, floors, total):
+        calls.append(total)
+        return original(coefficients, floors, total)
+
+    monkeypatch.setattr(chart_budgets, "minimum_marginal_allocation", allocate)
+    args = costs, [(1,)] * 3
+    width = 200
+    threshold = Fraction(2, width + 1)
+    feasible = {cost / n for (cost,) in costs for n in range(1, width + 2) if cost / n >= threshold}
+    result = chart_budgets._chart_threshold_probe_work(
+        *args, [0] * 3, [width] * 3, [Fraction(0)] * 3, [Fraction(1, 2)] * 3, Fraction(1), Fraction(10), width
+    )
+    assert result == 3 * min(len(feasible), 401)
+    assert len(calls) < 75
+
+
+
+def test_chart_threshold_probe_respects_the_joint_row_budget_floor():
+    from tools.risk_research import robust_box_charts as chart_budgets
+
+    groups = [[Fraction(k, 1000)] for k in (1000, 1001, 1002)]
+    width = 4000
+    result = chart_budgets._chart_threshold_probe_work(
+        groups, [(1,)] * 3, [0] * 3, [width] * 3, [Fraction(0)] * 3, [Fraction(1, 2)] * 3,
+        Fraction(1), Fraction(1, 1950), width,
+    )
+    assert result == 462
