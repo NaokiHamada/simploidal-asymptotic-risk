@@ -1507,3 +1507,43 @@ def test_multichart_fractional_cutoff_groups_gains_equal_on_the_feasible_box():
     risk, weights = box_rounding_relaxation(scores, gains, (0, 0, 0, fixed), (1, 1, 1, fixed), 1)
     assert risk == Fraction(2_883, 4)
     assert weights[3] == fixed
+
+
+def test_three_chart_rounding_discards_vertices_dominated_at_the_fixed_count():
+    from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk
+
+    first = tuple(range(1, 51))
+    gains = first, first[::-1], (0,) * len(first)
+    scores = (2 * sum(first), sum(first), 1)
+    risk, rows = minimum_three_chart_rounding_risk(scores, gains, (0, 0, 0), (1, 1, 1), 25, work_limit=2_500, prune_vertices=True)
+    assert risk == scores[0] - sum(first[25:])
+    assert rows == tuple(range(25, 50))
+    with pytest.raises(ArithmeticError, match="vertex search exceeds"):
+        minimum_three_chart_rounding_risk(scores, gains, (0, 0, 0), (1, 1, 1), 25, work_limit=1_226, prune_vertices=True)
+
+
+def test_three_chart_rounding_preserves_the_default_frontier_work_allowance():
+    from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk
+
+    width = 59
+    gains = (
+        tuple(int(i % 3 == 0) for i in range(width)),
+        tuple(int(i % 3 == 1) for i in range(width)),
+        tuple(int(i % 3 == 2) for i in range(width)),
+    )
+    result = minimum_three_chart_rounding_risk((20, 20, 19), gains, (0, 0, 0), (1, 1, 1), 4)
+    assert result[0] == 19
+
+
+def test_three_chart_vertex_dominance_handles_complementary_row_selections():
+    from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk
+
+    first = tuple(range(1, 9))
+    gains = first, first[::-1], (0,) * len(first)
+    # With five selected rows it is cheaper to iterate the three
+    # omissions. The first chart dominates every five-row selection.
+    risk, rows = minimum_three_chart_rounding_risk(
+        (72, 36, 1), gains, (0, 0, 0), (1, 1, 1), 5, prune_vertices=True
+    )
+    assert risk == 72 - sum(first[3:])
+    assert rows == (3, 4, 5, 6, 7)
