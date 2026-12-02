@@ -1,7 +1,7 @@
 """Check the graph-based robust designs against exact enumeration."""
 
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, product
 from random import Random
 
 import pytest
@@ -176,3 +176,22 @@ def test_cactus_cover_composes_bridges_and_cycles_with_distinct_attachments():
     assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
     with pytest.raises(ValueError, match="share only"):
         minimum_cactus_cover_from_blocks(7, demands, [*blocks, (2, 4)])
+
+
+def test_cactus_cover_optimum_is_independent_of_the_attachment_order():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_cactus_cover_from_blocks
+
+    demands = {(0, 1): 3, (1, 2): 2, (2, 3): 3, (0, 3): 0, (2, 4): 1, (2, 5): 2, (4, 5): 3, (2, 6): 3}
+    optimum = min(
+        sum(rows)
+        for rows in product(range(4), repeat=7)
+        if all(rows[i] + rows[j] >= demand for (i, j), demand in demands.items())
+    )
+    orders = (
+        [(0, 1, 2, 3), (2, 4, 5), (2, 6)],
+        [(6, 2), (2, 1, 0, 3), (2, 5, 4)],
+    )
+    for blocks in orders:
+        counts = minimum_cactus_cover_from_blocks(7, demands, blocks)
+        assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+        assert sum(counts) == optimum
