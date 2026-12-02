@@ -1162,13 +1162,14 @@ def test_balanced_family_allocation_agrees_with_exhaustive_counts():
     for _ in range(20):
         coefficients = (rng.randint(1, 5), rng.randint(1, 5))
         local_floors = (rng.randint(1, 3), rng.randint(1, 3))
-        floors = local_floors * 3
+        orders = ((0, 1), (1, 0), (0, 1))
+        floors = tuple(local_floors[i] for order in orders for i in order)
         rows = []
         scales = (1, rng.randint(2, 4))
-        for family in range(3):
+        for family, order in enumerate(orders):
             for scale in scales:
                 row = [0] * 6
-                row[2 * family : 2 * family + 2] = [scale * coefficient for coefficient in coefficients]
+                row[2 * family : 2 * family + 2] = [scale * coefficients[i] for i in order]
                 rows.append(row)
         lower = (Fraction(1, 24), Fraction(1, 12)) * 3
         upper = (Fraction(1, 3), Fraction(1, 2)) * 3

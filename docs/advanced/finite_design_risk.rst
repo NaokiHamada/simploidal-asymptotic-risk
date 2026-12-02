@@ -4148,12 +4148,14 @@ the assumptions of any one solver.
 
    Suppose the evaluated charts fall into families with disjoint fitted
    supports. Within a family, all coefficient vectors are proportional
-   to a common positive direction. Assume the directions and fitting
+   to a common positive direction, normalized to sum to one. Assume the directions and fitting
    floors agree up to permutation, and each family has the same
    multiset of coefficient scales and probability intervals.
 
    At a fixed row total, there is a minimax allocation whose family
-   subtotals differ by at most one. The optimum at a given subtotal
+   subtotals differ by at most one. Faces outside all evaluated supports
+   can stay at their fitting floors because extra rows can be moved from
+   those faces to an evaluated support without increasing risk. The optimum at a given subtotal
    is found within a family by selecting the largest remaining exact
    reciprocal-risk decreases. The decrease from adding one more row
    is nonincreasing, so the best local reciprocal risk has a convex
