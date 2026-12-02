@@ -1268,20 +1268,25 @@ def _chart_family_candidate_cuts(
     budget_bits = 64 * isqrt(_CHART_FAMILY_COMPACT_WORK_LIMIT // count)
     width_bits = width.denominator.bit_length() - width.numerator.bit_length()
     bits = min((budget_bits - 3) // 2, max(64, width_bits + maximum_rows.bit_length() + 1))
+    grid_mean = midpoint
     if bits >= 1:
         grid = 1 << (2 * bits + 2)
         rounded_mass = 0
         for i in range(left, right + 1):
             value = search.knots[i].first_mass(search.available)
             rounded_mass += (value.numerator * grid) // value.denominator
-        near_mean = Fraction(rounded_mass, count * grid).limit_denominator((1 << bits) - 1)
+        grid_mean = Fraction(rounded_mass, count * grid)
+        near_mean = grid_mean.limit_denominator((1 << bits) - 1)
         cut = compact_cut(near_mean)
         if cut is not None:
             yield cut
 
-    cut = compact_cut(midpoint, check_size=True)
-    if cut is not None:
-        yield cut
+    # Keep an admissible grid point even when denominator rounding
+    # moves it outside the tie.
+    for mass in dict.fromkeys((grid_mean, midpoint)):
+        cut = compact_cut(mass, check_size=True)
+        if cut is not None:
+            yield cut
 
 
 def _try_chart_family_certificate(

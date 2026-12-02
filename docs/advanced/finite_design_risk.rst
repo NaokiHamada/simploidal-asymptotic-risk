@@ -4136,8 +4136,11 @@ the assumptions of any one solver.
    The solver increases :math:`b` for narrower ties and larger row
    budgets, up to its arithmetic limit. For a mean with a larger
    denominator, the approximation still gives a valid cut if it belongs
-   to the maximizing interval. The exact midpoint remains available
-   when its coefficient products fit the storage budget.
+   to the maximizing interval. The original grid estimate can remain
+   admissible even when approximation with a smaller denominator leaves
+   the interval. The exact midpoint is another candidate. The grid
+   estimate and exact midpoint are tried when their coefficient products
+   fit the storage budget.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.
