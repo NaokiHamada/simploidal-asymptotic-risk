@@ -4710,8 +4710,9 @@ within :math:`C` whenever that row bound is at most :math:`C`.
    on that other edge distinguishes the two blocks.
    Thus the incidence classes separate every pair of blocks.
    Every two-block chart spans an edge and every edge has such a
-   chart, giving the graph. A proposed layout can be checked by
-   verifying proportionality within each recovered class and
+   chart, giving the graph. To validate a proposed layout, require
+   every nonzero chart support to span one or two recovered
+   classes. Then verify proportionality within each class and
    that the resulting graph is a tree.
 
    Two blocks may have identical memberships if every chart
