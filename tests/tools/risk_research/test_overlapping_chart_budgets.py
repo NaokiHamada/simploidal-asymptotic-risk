@@ -1586,7 +1586,7 @@ def test_unrestricted_unary_chart_orbits_keep_the_direct_inverse(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
     def unexpected(*args):
-        raise AssertionError("Unrestricted single-face profiles invert directly.")
+        raise AssertionError("Unrestricted disjoint profiles invert directly.")
 
     monkeypatch.setattr(overlapping_chart_budgets, "minimum_two_orbit_chart_counts", unexpected)
     n = 10**30
@@ -1607,3 +1607,32 @@ def test_disjoint_chart_orbits_reject_an_impossible_cap_before_bisection(monkeyp
     cap = 10**20
     args = rows, (1,) * 3, (0,) * 3, (Fraction(2, 3),) * 3, Fraction(1, cap**2)
     assert minimum_chart_box_profile_counts(*args, cap) is None
+
+
+def test_unrestricted_multi_face_orbits_keep_the_direct_inverse(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Unrestricted disjoint components invert separately.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_two_orbit_chart_counts", unexpected)
+    small, large, n = 2, 89, 10**10
+    size = small + large
+    rows = [[int(i == f // 2) for f in range(2 * size)] for i in range(size)]
+    floors = (1,) * (2 * small) + (n,) * (2 * large)
+    target = Fraction(2, n) + Fraction(small - 1, small * n * (n - 1))
+    assert minimum_chart_box_profile_counts(
+        rows, floors, (0,) * size, (1,) * size, target, 2 * small * (n - 1)
+    ) == (n,) * (2 * size)
+
+
+def test_disjoint_chart_orbits_keep_the_first_cut_cap_certificate(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("The first separating profile already proves the cap infeasible.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_two_orbit_chart_counts", unexpected)
+    rows = [(1, 0, 0), (0, 2, 0), (0, 0, 2)]
+    cap = 10**30
+    assert minimum_chart_box_profile_counts(rows, (1,) * 3, (0,) * 3, (Fraction(2, 3),) * 3, Fraction(3, cap), cap) is None

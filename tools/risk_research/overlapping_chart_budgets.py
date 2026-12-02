@@ -666,6 +666,24 @@ def _try_chart_family_certificate(
     return False, witness
 
 
+def _minimum_single_separating_cut(
+    profile: Sequence[Fraction], floors: Sequence[int], target: Fraction, allowance: int
+) -> tuple[int, ...] | None:
+    active = [i for i, cost in enumerate(profile) if cost]
+    if sum(profile[i] / (floors[i] + allowance) for i in active) > target:
+        return None
+    costs = [profile[i] for i in active]
+    minima = [floors[i] for i in active]
+    cap = sum(minima) + allowance
+    budget = _minimum_target_risk_budget(costs, minima, target, total_cap=cap)
+    if budget > cap:
+        return None
+    counts = list(floors)
+    for i, count in zip(active, minimum_marginal_allocation(costs, minima, budget), strict=True):
+        counts[i] = count
+    return tuple(counts)
+
+
 def _chart_risks(rows: Sequence[Sequence[Fraction]], counts: Sequence[int]) -> list[Fraction]:
     return [
         sum((cost / count for cost, count in zip(row, counts, strict=True)), Fraction(0))
@@ -750,22 +768,11 @@ def _minimum_separated_chart_counts(
                     return _minimum_separated_profile_counts(rows, floors, target, allowance)
                 lower_bound = 0
                 if families.mixed_scales:
-                    active = [i for i, cost in enumerate(violated) if cost]
-                    if sum(violated[i] / (floors[i] + allowance) for i in active) > target:
-                        return None
-                    costs = [violated[i] for i in active]
-                    minima = [floors[i] for i in active]
-                    base = sum(minima)
-                    budget = _minimum_target_risk_budget(costs, minima, target, total_cap=base + allowance)
-                    if budget > base + allowance:
-                        return None
-                    first_cut = list(floors)
-                    for i, count in zip(active, minimum_marginal_allocation(costs, minima, budget), strict=True):
-                        first_cut[i] = count
-                    if _meets_chart_box(rows, first_cut, lower, upper, target):
-                        return tuple(first_cut)
+                    first_cut = _minimum_single_separating_cut(violated, floors, target, allowance)
+                    if first_cut is None or _meets_chart_box(rows, first_cut, lower, upper, target):
+                        return first_cut
                     # Some permutation of any averaged-feasible allocation meets this cut.
-                    lower_bound = budget - base
+                    lower_bound = sum(first_cut) - sum(floors)
                 balanced = minimum_symmetric_chart_family_counts(
                     families, floors, target, allowance,
                     lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),
@@ -778,11 +785,15 @@ def _minimum_separated_chart_counts(
                     original_support, original_lower, original_upper = untrimmed
                     orbits = two_disjoint_chart_orbits(original_support, floors, original_lower, original_upper)
                 if orbits is not None:
-                    if all(len(orbit.costs) == 1 for orbit in orbits) and not any(lower) and all(cap == 1 for cap in upper):
+                    if not any(lower) and all(cap == 1 for cap in upper):
                         return _minimum_separated_profile_counts(rows, floors, target, allowance)
+                    first_cut = _minimum_single_separating_cut(violated, floors, target, allowance)
+                    if first_cut is None or _meets_chart_box(rows, first_cut, lower, upper, target):
+                        return first_cut
                     balanced = minimum_two_orbit_chart_counts(
                         orbits, floors, target, allowance,
                         lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),
+                        lower_bound=sum(first_cut) - sum(floors),
                     )
                     return tuple(balanced) if balanced is not None else None
             if use_dense_reductions:

@@ -213,6 +213,9 @@ def _minimum_shared_family_risk(
 
 
 def _family_risk_inverse(costs: tuple[Fraction, ...], lower: list[int], reserved: int, allocate: _AllocateRows) -> Callable[[int], Fraction]:
+    if len(costs) == 1:
+        return lambda extra: costs[0] / (reserved + extra)
+
     @lru_cache(maxsize=128)
     def local_risk(extra: int) -> Fraction:
         rows = allocate(reserved + extra, lower, costs)
@@ -239,10 +242,12 @@ def _minimum_averaged_family_budget(
         return risk(total, low), low
 
     low, high = lower_bound, min(max(1, lower_bound), allowance)
+    step = 1
     while minimum(high)[0] > target:
         if high == allowance:
             return None
-        low, high = high + 1, min(2 * high, allowance)
+        low, high = high + 1, min(high + step, allowance)
+        step *= 2
     while low < high:
         middle = (low + high) // 2
         if minimum(middle)[0] <= target:
@@ -436,6 +441,8 @@ def minimum_two_orbit_chart_counts(
     target: Fraction,
     allowance: int,
     allocate: _AllocateRows,
+    *,
+    lower_bound: int = 0,
 ) -> list[int] | None:
     optimism = [
         (((len(orbit.faces), _optimistic_private_family_risk(orbit, allowance)),), orbit.weights)
@@ -458,7 +465,9 @@ def minimum_two_orbit_chart_counts(
         counts = _realize_symmetric_chart_families(first, floors, first_extra, 0, allocate)
         return _realize_symmetric_chart_families(second, counts, total - first_extra, 0, allocate)
 
-    averaged = _minimum_averaged_family_budget(lambda total, shared: risk(total, shared, True), target, allowance)
+    averaged = _minimum_averaged_family_budget(
+        lambda total, shared: risk(total, shared, True), target, allowance, lower_bound
+    )
     if averaged is None:
         return None
     low, first_extra = averaged
