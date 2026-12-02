@@ -4722,6 +4722,17 @@ Certifying capped block budgets
    feasible subtotal.
 
 
+With a zero cost vector, the same argument gives the feasibility
+certificate :math:`L_s(\lambda)=\alpha_\lambda+\beta_\lambda U(s)
++\gamma_\lambda s`. Any feasible common subtotal lies in its zero
+sublevel set. This set is an interval by convexity, so intersecting
+the intervals from several multipliers can remove entire ranges of
+common subtotals. To propose a multiplier numerically, allow one
+nonnegative slack on the right side of every linear constraint and
+minimize the slack under the same variable bounds. The rational
+certificate then decides whether a proposed exclusion is valid.
+
+
 Interior interpolation and replication
 --------------------------------------
 
