@@ -4,7 +4,7 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import cache, lru_cache
-from heapq import heapify, heapreplace, merge, nsmallest
+from heapq import heapify, heapreplace, merge, nlargest, nsmallest
 from itertools import accumulate, groupby, pairwise
 from math import ceil, isqrt, lcm
 
@@ -1290,3 +1290,52 @@ def minimum_box_rounding_increases(
         cut = frozenset(maximal_infeasible_rounding_cut(size, candidate, feasible, charge=charge))
         cuts = [prior for prior in cuts if not cut <= prior]
         cuts.append(cut)
+
+
+
+def two_chart_rounding_relaxation(
+    baseline_scores: tuple[Fraction | int, Fraction | int],
+    gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int]],
+    first_probability_interval: tuple[Fraction | int, Fraction | int],
+    allowance: int,
+    *,
+    work_limit: int = 65_536,
+) -> tuple[Fraction, Fraction]:
+    """Return the fractional lower bound and its maximizing first-chart probability.
+
+    The second chart has the complementary probability. Exhausting the
+    conservative work allowance raises ArithmeticError.
+    """
+    if type(allowance) is not int or type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the row and work allowances must be integers and the work allowance nonnegative")
+    size = len(gains[0])
+    if len(gains[1]) != size or not 0 <= allowance <= size:
+        raise ValueError("gains must have equal width and the row allowance must fit that width")
+    lower, upper = map(_rational, first_probability_interval)
+    if not 0 <= lower <= upper <= 1:
+        raise ValueError("the first-chart probability interval must lie in [0, 1]")
+    crossings = lower < upper and 0 < allowance < size
+    tests = 2 + size * (size - 1) // 2 if crossings else 2
+    if max(1, size) * (2 + (tests + 1) * (1 + size.bit_length())) > work_limit:
+        raise ArithmeticError("the exact two-chart rounding relaxation exceeds its work limit")
+    b0, b1 = map(_rational, baseline_scores)
+    first, second = (tuple(map(_rational, row)) for row in gains)
+    if b0 < sum(first) or b1 < sum(second) or any(gain < 0 for row in (first, second) for gain in row):
+        raise ValueError("chart risks and gains must remain nonnegative")
+    slopes = [g0 - g1 for g0, g1 in zip(first, second, strict=True)]
+    weights = {lower, upper}
+    if crossings:
+        for i, (slope, intercept) in enumerate(zip(slopes, second, strict=True)):
+            for j in range(i):
+                if slope != slopes[j]:
+                    weight = (second[j] - intercept) / (slope - slopes[j])
+                    if lower < weight < upper:
+                        weights.add(weight)
+
+    def bound(weight: Fraction) -> Fraction:
+        values = (intercept + weight * slope for intercept, slope in zip(second, slopes, strict=True))
+        gain = sum(nlargest(allowance, values), Fraction(0))
+        return b1 + weight * (b0 - b1) - gain
+
+    weight = max(weights, key=lambda value: (bound(value), -value))
+    return bound(weight), weight

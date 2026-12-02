@@ -5779,6 +5779,121 @@ hits: omitting one leaves its failed set feasible for the
 remaining hits.
 
 
+.. prf:corollary:: Optimizing the probability witness for a fixed row allowance
+   :label: cor-finite-design-chart-box-rounding-minimax
+
+   In a fixed rounding cell, use baseline risks :math:`b_j`
+   and nonnegative gains :math:`g_{ji}` from increasing
+   block :math:`i`. Let :math:`Q` be a nonempty probability
+   box with the unit-sum constraint and let :math:`k` be an integer
+   row allowance between zero and the number of blocks.
+   For :math:`q\in Q` write :math:`g_{(1)}(q)\geq
+   g_{(2)}(q)\geq\cdots` for the sorted values of
+   :math:`g_i(q)=\sum_jq_jg_{ji}`. The minimum worst risk
+   with fractional increments between zero and one and total
+   at most :math:`k` is
+
+   .. math::
+
+      \max_{q\in Q}
+      \left\{\sum_jq_jb_j-\sum_{r=1}^k g_{(r)}(q)\right\}.
+
+   This is a lower bound for the minimum risk with integer
+   increments. If a size-:math:`k` subset that takes the
+   largest gains at a maximizing probability attains this
+   bound in the full box, the subset is optimal among integer
+   allocations within the allowance.
+
+.. prf:proof::
+
+   The loss :math:`\sum_jq_j(b_j-\sum_i g_{ji}x_i)` is
+   bilinear on the probability polytope and the fractional
+   allocation polytope. Finite-dimensional linear programming
+   duality exchanges the minimum over allocations with the
+   maximum over probabilities. For fixed probabilities, the
+   largest gain under the allowance is attained by taking
+   the :math:`k` largest gains in full. Moving mass from a
+   smaller gain to a larger gain proves that claim, and
+   nonnegative gains allow filling unused allowance.
+   Restricting the minimum to integer allocations can only
+   raise it. A feasible subset attaining the lower bound
+   proves equality.
+
+The bound can also be written as a linear program in
+:math:`q,\lambda,z`. Maximize
+:math:`\sum_j q_j b_j-k\lambda-\sum_i z_i` over
+:math:`q\in Q`, :math:`\lambda\geq0`, and
+:math:`z_i\geq\max(0,g_i(q)-\lambda)`. At fixed
+:math:`q`, a threshold between the :math:`k`-th and
+:math:`(k+1)`-st gains gives the sum of the :math:`k`
+largest gains. At allowance zero use a threshold at least
+as large as every gain. At full allowance use threshold zero.
+
+In the two-chart case, :math:`q=(t,1-t)` ranges over an
+interval. Each gain is affine in :math:`t`. Between
+crossings of distinct gain lines, the top :math:`k` set
+is constant and the objective is affine. Endpoints and
+in-range pairwise crossings suffice to compute the bound.
+
+With :math:`m\geq2` charts, unrestricted probabilities,
+baseline risks two, and one private unit gain per chart,
+giving each block a fractional increase of :math:`1/m`
+uses total one and has worst risk :math:`2-1/m`.
+Uniform probabilities certify that bound.
+Every integer allocation leaving a chart uncovered has
+worst risk two. Thus the target :math:`2-1/m` needs
+all :math:`m` increases in the integer problem. Each
+chart can realize these values by the reciprocal term
+:math:`2/n` on its one private block with counts one or two.
+
+
+.. prf:corollary:: Exact rounding can encode subset sum with two charts
+   :label: cor-finite-design-two-chart-rounding-subset-sum
+
+   Deciding whether a fixed rounding cell has a feasible
+   subset of increases within a row allowance is NP-complete
+   even with two charts and unrestricted chart probabilities.
+   The gains, baseline risks, risk target, and row allowance
+   are nonnegative integers encoded in binary. The reduction also admits
+   a representation as reciprocal block terms at counts one
+   and two, with chart-specific constant terms.
+
+.. prf:proof::
+
+   Take a subset-sum instance with :math:`n\geq 1` positive
+   integers and target :math:`T` between zero and their
+   sum. Append :math:`n` zeros to the input list
+   :math:`(a_i)`. A subset of the original numbers with
+   sum :math:`T` exists exactly when :math:`n` entries
+   of the padded list have that sum.
+
+   Fix an integer :math:`M>\max_i a_i`. On block
+   :math:`i` give the two charts gains
+   :math:`a_i` and :math:`M-a_i` respectively.
+   Let the allowance be :math:`n`, the common risk target
+   be :math:`\tau=4nM`, and the baseline risks be
+   :math:`\tau+T` and :math:`\tau+nM-T`.
+   Unrestricted probabilities require both individual
+   charts to meet the target. A feasible selection must
+   therefore produce gains of at least :math:`T` and
+   :math:`nM-T` respectively. Each selected block
+   contributes exactly :math:`M` to the two gains
+   combined. The allowance forces exactly :math:`n`
+   selected blocks and equality in both gain inequalities.
+   Conversely such a selection meets the common target.
+
+   For reciprocal block terms, use coefficient twice the
+   corresponding gain and let each count increase from
+   one to two. The difference in those terms equals the
+   prescribed gain. In either chart the sum of these
+   coefficients is at most :math:`4nM`. The baseline
+   can therefore be completed by a nonnegative constant.
+   The reduction uses polynomially many bits. To verify a proposed subset,
+   check its size and compare the two integer gain sums with
+   the respective baseline deficits.
+
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

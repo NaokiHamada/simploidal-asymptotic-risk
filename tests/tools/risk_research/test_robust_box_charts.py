@@ -1228,3 +1228,16 @@ def test_box_cell_rounding_preserves_fallback_budget_when_weighted_prefix_fails(
     args = (5, 4), ((3, 2), (0, 1)), (0, 0), (1, 1), 3, 1
     assert minimum_box_rounding_increases(*args, work_limit=49, prefix_work_limit=30) == (1,)
     assert minimum_box_rounding_increases(*args, work_limit=49, prefix_work_limit=0) == (1,)
+
+
+def test_two_chart_rounding_relaxation_uses_an_interior_gain_crossing():
+    from tools.risk_research.robust_box_charts import two_chart_rounding_relaxation
+
+    scores, gains = (2, 1), ((2, 0), (0, 1))
+    solve = two_chart_rounding_relaxation
+    assert solve(scores, gains, (0, 1), 1) == (Fraction(2, 3), Fraction(1, 3))
+    assert solve(scores, gains, (Fraction(1, 2), 1), 1) == (Fraction(1, 2), Fraction(1, 2))
+    assert solve(scores, gains, (0, 1), 0) == (Fraction(2), Fraction(1))
+    assert solve(scores, gains, (0, 1), 2) == (Fraction(0), Fraction(0))
+    with pytest.raises(ArithmeticError, match="work limit"):
+        solve(scores, gains, (0, 1), 1, work_limit=0)
