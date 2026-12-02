@@ -81,3 +81,35 @@ def test_round_certified_half_integral_budget_keeps_bipartite_components_on_matc
     counts = robust_bounded_cover.minimum_rounded_cover_increments([1] * 7, demands, matching)
     assert sum(counts) == 4
     assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
+
+
+def test_chart_cell_rounding_can_cost_more_than_an_allocation_outside_the_cell():
+    from fractions import Fraction
+    from tools.risk_research.robust_bounded_cover import minimum_chart_cell_rounding
+
+    one, ten = Fraction(1), Fraction(10)
+    charts = [{0: one, i: ten} for i in range(1, 4)]
+    target = Fraction(43, 4)
+    risks = [(one, one), *([(one, Fraction(1, 2))] * 3)]
+    assert minimum_chart_cell_rounding([one, *([Fraction(21, 20)] * 3)], risks, charts, target) == (1, 2, 2, 2)
+    assert Fraction(1, 2) + ten <= target
+
+
+def test_chart_cell_rounding_combines_forced_increases_and_a_remaining_cover():
+    from fractions import Fraction
+    from tools.risk_research.robust_bounded_cover import minimum_chart_cell_rounding
+
+    one, half = Fraction(1), Fraction(1, 2)
+    target = Fraction(3, 2)
+    charts = [
+        {0: Fraction(6, 5), 1: Fraction(6, 5)},
+        {0: Fraction(2)},
+        {2: Fraction(3, 2), 3: half},
+        {2: one, 3: one},
+        *({i: one, j: one} for i, j in ((4, 5), (5, 6), (4, 6))),
+    ]
+    real = [Fraction(7, 4)] * 2 + [Fraction(3, 2)] * 5
+    result = minimum_chart_cell_rounding(real, [(one, half)] * 7, charts, target)
+    assert result[:4] == (2, 2, 2, 1)
+    assert sum(result) == 12
+    assert all(sum(a / result[i] for i, a in chart.items()) <= target for chart in charts)
