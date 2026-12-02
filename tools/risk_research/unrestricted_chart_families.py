@@ -88,21 +88,27 @@ def _common_risk_threshold(
     return maximum
 
 
-def _private_requirement(
+def _private_budget_inverse(
     block: _RiskBlock,
     floor: int,
     score: Callable[[int], Fraction],
     scales: Sequence[_ChartScales],
-    shared: Fraction,
     target: Fraction,
     cap: int,
-) -> tuple[int, Fraction]:
-    residual = min((target - a * shared) / b for a, b in scales)
-    total = block.budget(residual, cap)
-    if total == floor:
-        return total, Fraction(floor)
-    below, above = score(total - 1), score(total)
-    return total, total - 1 + (below - residual) / (below - above)
+) -> Callable[[Fraction], tuple[int, Fraction]]:
+    if not any(a for a, _ in scales):
+        total = block.budget(target / max(b for _, b in scales), cap)
+        return lambda _: (total, Fraction(total))
+
+    def requirement(shared: Fraction) -> tuple[int, Fraction]:
+        residual = min((target - a * shared) / b for a, b in scales)
+        total = block.budget(residual, cap)
+        if total == floor:
+            return total, Fraction(floor)
+        below, above = score(total - 1), score(total)
+        return total, total - 1 + (below - residual) / (below - above)
+
+    return requirement
 
 
 def _first_permitted_shared_subtotal(
@@ -169,14 +175,18 @@ def minimum_unrestricted_block_subtotals(
     if first is None:
         return None
 
+    inverses = [
+        _private_budget_inverse(block, base, score, profile, target, cap)
+        for block, base, score, profile, cap in zip(
+            private, private_floors, private_risks, scales, private_caps, strict=True
+        )
+    ]
+
     @lru_cache(maxsize=64)
     def budget(s: int) -> tuple[Fraction, tuple[int, ...]]:
         charge()
         risk = common_risk(s)
-        requirements = [
-            _private_requirement(block, base, score, profile, risk, target, cap)
-            for block, base, score, profile, cap in zip(private, private_floors, private_risks, scales, private_caps, strict=True)
-        ]
+        requirements = [inverse(risk) for inverse in inverses]
         return s + sum((relative for _, relative in requirements), Fraction(0)), tuple(n for n, _ in requirements)
 
     def relaxed(s: int) -> Fraction:

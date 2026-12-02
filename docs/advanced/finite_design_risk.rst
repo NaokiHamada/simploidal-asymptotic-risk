@@ -4474,8 +4474,9 @@ the assumptions of any one solver.
    :math:`G(s)>K+2` for all integer :math:`s\geq2`.
    Thus :math:`M=K+2` and :math:`N_*=2K+1`.
 
-At any candidate total :math:`B`, the integer common subtotals
-with :math:`G(s)\leq B` form an interval. Its ends can be found on the finite
+At any candidate total :math:`B`, deduct the unused
+fitting floors. The candidate common subtotals
+with :math:`G(s)\leq B-F` form an interval. Its ends can be found on the finite
 domain of the relaxed objective using first differences and bisection. Within the interval, evaluate
 the first subtotal and then the subtotals at which some integer
 private requirement falls. If block :math:`i` currently needs
@@ -4490,6 +4491,13 @@ for which
 For positive common scales this gives one upper threshold for
 :math:`U(s)` by taking the smallest bound from these inequalities.
 Charts with zero common scale give constant feasibility checks.
+A private block with zero common scale in all its charts has a
+constant integer requirement. Retaining that integer value in the
+relaxed objective preserves convexity and strengthens the lower bound.
+If only :math:`K_v` blocks vary with the common subtotal, rounding
+this stronger relaxation adds at most :math:`\max(0,K_v-1)` rows
+above the ceiling of the relaxed minimum.
+
 Between successive drops the exact objective increases by one for
 each extra common row, so no interior subtotal in such a stretch
 can improve its first value.

@@ -1691,3 +1691,24 @@ def test_unrestricted_heterogeneous_shared_chart_budgets_certify_large_totals():
     args = rows, (1,) * 4, (0,) * 3, (1,) * 3, Fraction(1, n)
     assert minimum_chart_box_profile_counts(*args, 16 * n - 4) == (4 * n, 4 * n // 3, 4 * n, 20 * n // 3)
     assert minimum_chart_box_profile_counts(*args, 16 * n - 5) is None
+
+
+def test_unrestricted_private_only_blocks_keep_their_exact_subtotals(monkeypatch):
+    from tools.risk_research import unrestricted_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("The integer budgets of the private-only blocks certify the result.")
+
+    monkeypatch.setattr(unrestricted_chart_families, "_search_unrestricted_subtotal_drops", unexpected)
+    n = 10**12
+    a, b, c = Fraction(1, 4), Fraction(3, 4), Fraction(11, 10 * n)
+    rows: list[tuple[int | Fraction, ...]] = [
+        (a, a, a, a, 0, 0, 0, 0),
+        (a, a, 0, 0, b, b, 0, 0),
+        (0, 0, 0, 0, 0, 0, c, 0),
+        (0, 0, 0, 0, 0, 0, 0, c),
+    ]
+    args = rows, (1,) * 8, (0,) * 4, (1,) * 4, Fraction(1, n)
+    expected = (3 * n // 2,) * 2 + (3 * n // 4,) * 2 + (9 * n // 4,) * 2 + (2, 2)
+    assert minimum_chart_box_profile_counts(*args, 9 * n - 4) == expected
+    assert minimum_chart_box_profile_counts(*args, 9 * n - 5) is None
