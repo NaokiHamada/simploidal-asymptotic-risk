@@ -1,6 +1,8 @@
 """Bounded exact vertex covers for robust edge-profile budgets."""
 
 from collections.abc import Iterable, Iterator, Mapping, Sequence
+from fractions import Fraction
+from math import ceil, floor
 
 from tools.risk_research.robust_bipartite_evaluation import (
     _NonBipartiteSupport,
@@ -148,3 +150,61 @@ def _minimum_rounding_cover(edges: Sequence[_Edge]) -> set[int]:
         else:
             selected.update(vertex for vertex, count in zip(vertices, cover, strict=True) if count > 1)
     return selected
+
+
+def minimum_chart_cell_rounding(
+    subtotals: Sequence[Fraction],
+    endpoint_risks: Sequence[tuple[Fraction, Fraction]],
+    chart_scales: Sequence[Mapping[int, Fraction]],
+    target: Fraction,
+) -> tuple[int, ...]:
+    """Return the least feasible rounding of a supplied real subtotal vector."""
+    if not subtotals or any(not isinstance(s, Fraction) or s < 1 for s in subtotals):
+        raise ValueError("subtotals must be fractions at least one")
+    if not isinstance(target, Fraction) or target <= 0:
+        raise ValueError("target must be a positive fraction")
+    if len(endpoint_risks) != len(subtotals):
+        raise ValueError("supply one risk pair per subtotal")
+
+    lower = [floor(s) for s in subtotals]
+    upper = [ceil(s) for s in subtotals]
+    real_risks = []
+    for s, lo, hi, (first, second) in zip(subtotals, lower, upper, endpoint_risks, strict=True):
+        if not isinstance(first, Fraction) or not isinstance(second, Fraction) or not 0 <= second <= first:
+            raise ValueError("endpoint risks must be nonnegative, nonincreasing fractions")
+        if lo == hi and first != second:
+            raise ValueError("an integral subtotal has only one risk")
+        real_risks.append(first + (s - lo) * (second - first))
+
+    forced: set[int] = set()
+    edges: list[_Edge] = []
+    for chart in chart_scales:
+        if any(
+            type(i) is not int or not 0 <= i < len(subtotals) or not isinstance(a, Fraction) or a < 0
+            for i, a in chart.items()
+        ):
+            raise ValueError("charts must map valid block indices to nonnegative fractions")
+        row = [(i, a) for i, a in chart.items() if a]
+        if len(row) > 2:
+            raise ValueError("a chart can use at most two blocks")
+        if sum(a * real_risks[i] for i, a in row) > target:
+            raise ValueError("the supplied real subtotals must meet every chart target")
+        if sum(a * endpoint_risks[i][0] for i, a in row) <= target:
+            continue
+        if len(row) == 1:
+            forced.add(row[0][0])
+            continue
+        (i, a), (j, b) = row
+        need_i = a * endpoint_risks[i][0] + b * endpoint_risks[j][1] > target
+        need_j = a * endpoint_risks[i][1] + b * endpoint_risks[j][0] > target
+        if need_i or need_j:
+            if need_i:
+                forced.add(i)
+            if need_j:
+                forced.add(j)
+        else:
+            edges.append((i, j))
+
+    remaining = [(i, j) for i, j in edges if i not in forced and j not in forced]
+    forced.update(_minimum_rounding_cover(remaining))
+    return tuple(hi if i in forced else lo for i, (lo, hi) in enumerate(zip(lower, upper, strict=True)))

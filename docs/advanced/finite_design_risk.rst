@@ -5423,6 +5423,64 @@ fractional graph therefore has a perfect matching by the
 matching certificate with demand one on every edge.
 
 
+.. prf:corollary:: Exact rounding within one interpolation cell
+   :label: cor-finite-design-proportional-chart-cell-rounding
+
+   Use disjoint proportional fitting blocks with unrestricted
+   chart weights. Each chart uses one block or a pair. Let
+   :math:`s` be a feasible real subtotal vector for the
+   problem with linearly interpolated block risks. Restrict each
+   integer subtotal to the floor or ceiling of its coordinate in
+   :math:`s`. The least feasible total in these intervals is
+   the sum of the floors, one row for each forced increase, and
+   the minimum vertex-cover size of a graph on the remaining
+   blocks.
+
+.. prf:proof::
+
+   Increasing a subtotal weakly decreases its block risk.
+   Rounding all coordinates up is therefore feasible. For a unary
+   chart that fails at the lower value, its sole block must
+   increase. For a pair chart, evaluate the four combinations of
+   lower and upper subtotals. If both lower values suffice, the
+   chart imposes no rounding constraint. Otherwise, if exactly one of the
+   single-block increases suffices, force that block. If neither block
+   suffices alone, force both. If each block suffices alone,
+   add an edge requiring at least one increase. The all-upper
+   combination is feasible in every case. If a coordinate is
+   already an integer, its two endpoint values coincide, so it
+   cannot require an increase.
+
+   Take the union of the forced blocks and remove the edges they
+   cover. A cover of the remaining edges gives all other
+   necessary increases. Conversely, any feasible rounding
+   increases every forced block and covers those edges.
+   Every increase costs one row, so minimum cover gives the
+   optimal total in the intervals.
+
+If :math:`s` minimizes the interpolated relaxation and the
+rounded total equals :math:`\lceil\sum_i s_i\rceil`, the rounded
+allocation is globally optimal. More generally, the rounded
+total is a feasible upper bound. For an exact example where
+the smallest total in the interpolation cell is larger, take
+one singleton center and three singleton leaves with unit floors.
+Each chart uses center coefficient one and leaf coefficient ten,
+and the target is :math:`43/4`. For a center increment
+:math:`x` and leaf increment :math:`y_j`, the largest
+per-row risk decreases give
+:math:`1/4\leq x/2+5y_j`. Summing over the leaves gives a
+lower bound of :math:`3/20` on the total increment, attained
+at :math:`x=0` and :math:`y_j=1/20`. Rounding in that cell
+forces all three leaves to increase. One additional center row
+with the leaves at their floors meets every target and attains
+the global lower bound of five rows.
+
+The reference function
+``tools.risk_research.robust_bounded_cover.minimum_chart_cell_rounding``
+uses the block risks at the two integral endpoints of each
+interpolation interval.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
