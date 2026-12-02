@@ -2735,7 +2735,63 @@ def test_chart_family_uses_a_simple_rational_mass_on_a_narrow_maximizing_interva
     ) == (2 * n, 5 * n, 5 * n, 2 * n)
 
 
-def test_chart_family_mean_combines_opposite_wide_ties_before_checking_its_budget(monkeypatch):
+def test_chart_family_compact_cut_stores_a_shared_wide_coefficient_once(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    t = Fraction(1, 2**140_000)
+    a = (Fraction(1), *([3 + t, 5 + 3 * t] * 32))
+    b = (Fraction(1), *([5 + 3 * t, 3 + t] * 32))
+    rows = a, b, (Fraction(0),) * len(a)
+    center = Fraction(2, 5)
+    lower = Fraction(0), Fraction(0), 1 - 2 * center
+    upper = Fraction(3, 4), Fraction(3, 4), lower[-1]
+    n = 10_000
+    expected = (n, *([2 * n] * 64))
+    midpoint = tuple(center * (x + y) for x, y in zip(a, b, strict=True))
+    target = sum(x / count for x, count in zip(midpoint, expected, strict=True))
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    cuts = []
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        cuts.append(profiles[0])
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    assert minimum_chart_box_profile_counts(rows, [1] * len(a), lower, upper, target, sum(expected) - len(a)) == expected
+    assert len(cuts) == 2
+    assert cuts[1] == midpoint
+
+
+def test_chart_family_rounds_a_wide_two_endpoint_tie_on_the_public_path(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    center = Fraction(32_768, 65_537)
+    gap = Fraction(1, 10**11)
+    tiny = Fraction(1, 2**80_000)
+    rows = ((3, 15, 10, 1), (1, 10, 15, 3), (0, 0, 0, 0))
+    lower = (0, 0, 1 - 2 * center)
+    upper = (center + gap + tiny, center + gap, lower[-1])
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_FRONTIER_BIT_BUDGET", 4096)
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_COMPACT_WORK_LIMIT", 4096)
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    widths = []
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        widths.append(max(value.denominator.bit_length() for value in profiles[0]))
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 10**12
+    assert minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, 14 * center / n, 14 * n - 4
+    ) == (2 * n, 5 * n, 5 * n, 2 * n)
+    assert widths[0] > 80_000
+    assert widths[1:] == [17]
+
+
+def test_chart_family_keeps_the_exact_midpoint_when_wide_endpoint_coordinates_cancel(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
     center = Fraction(32_768, 65_537)

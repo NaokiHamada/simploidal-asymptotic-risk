@@ -1357,9 +1357,11 @@ def _chart_family_candidate_cuts(
                     return None, first_nonzero
                 value = weight * ca + other * cb
                 expanded[group] = value
+                remaining -= value.numerator.bit_length() + value.denominator.bit_length()
             if not first_nonzero:
                 first_nonzero = value
-            remaining -= value.numerator.bit_length() + value.denominator.bit_length()
+            # Each column stores one tuple reference to its group's value.
+            remaining -= 64
             if remaining < 0:
                 return None, first_nonzero
             cut.append(value)
@@ -1407,35 +1409,14 @@ def _chart_family_candidate_cuts(
         if cut is not None:
             yield cut
 
-    wide_exact = None
-    exact_mean = None
     count = right - left + 1
+    midpoint_weights = weights_at(midpoint)
     if count <= 2:
-        # The midpoint is already the mean. Evaluate it on the two
-        # curves without forming a sum of the endpoint moments.
-        exact_mean = weights_at(midpoint)
-    else:
-        # The common floor risk determines one moment from the other.
-        # Pair opposite knots before testing the accumulated width.
-        total = Fraction(0)
-        for offset in range((count + 1) // 2):
-            first_index, last_index = left + offset, right - offset
-            value = _chart_family_moment(search.first, search.knots[first_index].first_mass(search.available))
-            if first_index < last_index:
-                value += _chart_family_moment(search.first, search.knots[last_index].first_mass(search.available))
-            total += value
-            if total.numerator.bit_length() + total.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
-                break
-        else:
-            average = total / count
-            other = (score(search.knots[left]) - first_risk * average) / second_risk
-            exact_mean = average, other
-    if exact_mean is not None and not tried.get(exact_mean[0], False):
-        cut = form_cut(*exact_mean)
+        # Grouped inputs have at most two maximizing knots. Their
+        # midpoint gives the exact mean without adding endpoint moments.
+        cut = form_cut(*midpoint_weights)
         if cut is not None:
             yield cut
-        else:
-            wide_exact = exact_mean
 
     if simple is not None:
         cut = compact_cut(simple)
@@ -1466,14 +1447,9 @@ def _chart_family_candidate_cuts(
         if cut is not None:
             yield cut
 
-    # One exact cut can be cheaper than a pair of wide constraints.
-    # If the exact mean was too wide to accumulate, retain the midpoint.
-    if wide_exact is None and exact_mean is None:
-        midpoint_weights = weights_at(midpoint)
-        if not tried.get(midpoint_weights[0], False):
-            wide_exact = midpoint_weights
-    if wide_exact is not None:
-        cut, _ = bounded_expand(*wide_exact, Fraction(1), _CHART_FAMILY_EXACT_CUT_STORAGE_BITS)
+    # One exact midpoint cut can be cheaper than two wide constraints.
+    if not tried.get(midpoint_weights[0], False):
+        cut, _ = bounded_expand(*midpoint_weights, Fraction(1), _CHART_FAMILY_EXACT_CUT_STORAGE_BITS)
         if cut is not None:
             yield cut
 

@@ -4168,9 +4168,12 @@ the assumptions of any one solver.
    Each family moment is affine over the whole maximizing interval.
    Indeed, a slope drop in either concave term would strictly decrease
    the slope of the sum because both directional floor risks are
-   positive. The coefficient vector at the mean tied mass is therefore
-   the mean of the corresponding coefficient vectors. To estimate this
-   mean without multiplying the knot denominators, round each mass down
+   positive. After grouping identical charts, the positive scales in
+   each family are distinct. Each interior family knot then strictly
+   reduces its slope, so at most the two endpoints of the maximizing
+   interval can be tied. Their midpoint gives the exact mean of the
+   coefficient vectors because the family moments are affine there.
+   To obtain a compact approximation, round each tied mass down
    to a common dyadic grid and average the integer numerators. For a
    reflected knot, subtract the integer parts of the scaled available
    mass and scaled native knot. Subtract one further step exactly when
@@ -4190,7 +4193,8 @@ the assumptions of any one solver.
    the interval. The exact midpoint is another candidate. The arithmetic
    budget bounds the products considered for each cut. The solver
    groups identical directional coefficient pairs by ordering their
-   reduced numerators and denominators. Each group shares one expansion.
+   reduced numerators and denominators. Each group shares one expansion,
+   with one coefficient payload and a reference for each column.
    Weights in a small rational ratio share a factor, so the remaining
    small integer multiples of the directional coefficients can be added
    before the shared product. When the expanded normalized coefficients
@@ -4204,10 +4208,8 @@ the assumptions of any one solver.
    inequality with small coefficient ratios. The scale is stored once
    and the final allocation is still verified against the original box.
    If the compact candidates fail, a separate storage budget allows
-   one exact cut before the solver tries multiple wide constraints.
-   For at most two tied knots, the midpoint is the exact mean and
-   can be evaluated directly. When more knots exceed the accumulation
-   budget, the midpoint still gives a valid cut.
+   one exact midpoint cut before the solver tries multiple wide
+   constraints. The midpoint can be evaluated directly on the two curves.
    If a wide integer divides every nonzero coefficient denominator,
    the solver can multiply the coefficients and target by that integer
    when the probabilities can vary and the fitting floors fail the
