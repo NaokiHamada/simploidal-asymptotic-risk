@@ -5252,6 +5252,81 @@ realizes different even demands by using one sufficiently large
 fitting floor and choosing the risk target of each edge separately.
 
 
+.. prf:proposition:: Rounding exact mixed row demands by a tight-edge cover
+   :label: prop-finite-design-mixed-cover-rounding
+
+   For integer edge demands :math:`b_{ij}\geq0`, minimize
+   :math:`\sum_i x_i` subject to :math:`x_i+x_j\geq b_{ij}`
+   and :math:`x_i\geq0`. The real relaxation has a
+   half-integral optimum :math:`z`. Fix any such optimum.
+   The exact integer budget is
+
+   .. math::
+
+      \sum_i\lfloor z_i\rfloor+\operatorname{vc}(H),
+
+   where :math:`H` contains the fractional vertices of :math:`z`
+   and the edges between them that are tight at :math:`z`.
+   An optimal integer allocation rounds up the vertices of a
+   minimum cover of :math:`H` and rounds the others down.
+
+.. prf:proof::
+
+   The real optimum is attained at an extreme point, since its
+   nonempty optimal face is bounded by the sum of its nonnegative
+   coordinates. At an extreme point, consider the connected
+   components of tight edges. A component containing a zero
+   coordinate has integer values by propagation along its tight
+   edges. A bipartite component without a zero admits positive and
+   negative alternating perturbations, contradicting extremality.
+   Each remaining component contains an odd cycle. Following the
+   tight equalities along that cycle makes twice its starting
+   coordinate an integer. Propagation along the remaining tight
+   edges gives half-integers on the entire component.
+
+   Write :math:`l_i=\lfloor z_i\rfloor` and
+   :math:`u_i=\lceil z_i\rceil`. For any integer feasible vector
+   :math:`y`, clamp each coordinate to :math:`[l_i,u_i]` to get
+   :math:`w`. The only edges at which the lower endpoints
+   could violate the demand have two fractional endpoints and
+   are tight at :math:`z`. On such an edge,
+   :math:`b_{ij}=l_i+l_j+1`. If both clamped coordinates
+   equal their lower endpoints, the original coordinates were
+   at most those endpoints and would have violated the edge.
+   Hence :math:`w` is feasible.
+
+   To compare costs, let :math:`r=y-w`. The direction
+   :math:`r` preserves feasibility at :math:`z` for a
+   sufficiently small positive step. A tight nonnegativity
+   constraint is respected since :math:`z_i=0` implies :math:`w_i=0`.
+   On a tight edge with integer endpoints,
+   :math:`r_i+r_j=y_i+y_j-b_{ij}\geq0`.
+   A tight edge cannot have exactly one fractional endpoint.
+   When both endpoints are fractional, either both directions
+   are nonnegative, or one original coordinate is below its
+   lower endpoint. In the latter case, if
+   :math:`y_i=l_i-a` for :math:`a>0`, feasibility gives
+   :math:`y_j\geq u_j+a`, so :math:`r_i+r_j\geq0`.
+   The remaining inequalities have positive slack at :math:`z`.
+
+   Optimality of :math:`z` therefore gives
+   :math:`\sum_i r_i\geq0`. Clamping cannot increase the
+   cost. There is an integer optimum within the rounding
+   intervals, and it is feasible exactly when the rounded-up
+   vertices cover every edge of :math:`H`. Its cost is the
+   sum of the lower endpoints plus the number rounded up,
+   as claimed.
+
+
+The same rounding result holds for positive row prices
+:math:`w_i`. The optimal face remains bounded, and the
+feasible direction comparison gives
+:math:`\sum_i w_i r_i\geq0`. The integer optimum is the
+cost of the lower endpoints plus a minimum weighted cover
+of the tight graph on half-integral vertices, with vertex
+weights :math:`w_i`.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
