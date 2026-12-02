@@ -6303,6 +6303,76 @@ rows. If the reduced optimum exceeds the lower bound, no
 integer allocation in the cell attains the fractional bound.
 
 
+.. prf:proposition:: Cutoff equalities for an arbitrary chart probability box
+   :label: prop-finite-design-multichart-fractional-cutoff
+
+   Fix a rounding cell with :math:`n` optional rows, nonnegative
+   gains, and a nonempty probability box for :math:`m` charts.
+   After fixing coordinates whose probabilities are constant
+   on the box, let :math:`v` coordinates remain variable.
+   For a row allowance strictly between zero and :math:`n`,
+   a maximizing probability for the fractional bound in
+   :prf:ref:`cor-finite-design-chart-box-rounding-minimax`
+   can be chosen by imposing the unit-sum condition together
+   with probability bounds and equalities among weighted gains.
+
+   When :math:`v\ge2`, it suffices, for each
+   :math:`0\le t\le v-1`, to fix :math:`v-1-t` distinct
+   variable probabilities at one of their bounds. For
+   :math:`t>0`, choose :math:`t+1` distinct gain functions and
+   require that their values agree. Solve these constraints
+   with the sum condition for the remaining probabilities.
+   Keep a solution if it is unique for its system and feasible
+   in the box. For :math:`t=0`, the probability bounds and
+   the sum condition suffice.
+
+.. prf:proof::
+
+   Each selection of the allowed number of rows defines a
+   closed region of the box where each selected gain is at
+   least each unselected gain. The regions cover the box.
+   On each region the fractional objective is affine, so
+   a maximum is attained at a vertex of one of the regions.
+
+   In the affine sum plane, this vertex has :math:`v-1`
+   independent active constraints. First choose independent
+   constraints from all active probability bounds. Their
+   coordinate indices are distinct. Put :math:`t` equal to
+   the number of additional independent constraints needed.
+   If :math:`t>0`, these can be chosen among active equalities
+   between selected and unselected gains. All such equalities
+   occur at the same cutoff value.
+
+   Choose an anchor gain with that value. The differences
+   between every other tied gain and the anchor span the
+   differences in all the active equalities. Modulo the
+   chosen probability bounds, this span supplies
+   :math:`t` independent constraints. These involve the
+   anchor and :math:`t` other gains. The resulting square
+   system, including the sum condition and fixed
+   probabilities, has the vertex as its unique solution.
+   If every probability is fixed, evaluating the bound
+   at that point suffices. The unit-sum condition precludes
+   exactly one variable probability.
+
+If :math:`h` gain functions remain after deduplicating, the
+candidate count is at most
+
+.. math::
+
+   v\,2^{v-1}
+   + \sum_{t=1}^{v-1}\binom{v}{v-1-t}
+                   2^{v-1-t}\binom{h}{t+1}.
+
+This is a polynomial of degree at most :math:`v` in
+:math:`h` for a fixed number of varying probabilities.
+The function
+``tools.risk_research.robust_box_charts.box_rounding_relaxation``
+implements the bounded enumeration with rational coefficients.
+At zero or full row allowance it uses a single affine
+maximization over the box.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

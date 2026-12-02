@@ -1465,3 +1465,31 @@ def test_three_chart_relaxation_deduplicates_concurrent_gain_intersections():
     assert three_chart_rounding_relaxation(scores, (first, second, third), (0, 0, 0), (1, 1, 1), 1) == (
         2302, (0, 0, 1)
     )
+
+
+def test_multichart_fractional_cutoff_finds_four_gains_equal_in_the_interior():
+    from tools.risk_research.robust_box_charts import box_rounding_relaxation
+
+    scores = (1, 1, 1, 1)
+    gains = tuple(tuple(int(i == j) for i in range(4)) for j in range(4))
+    assert box_rounding_relaxation(scores, gains, (0,) * 4, (1,) * 4, 1) == (
+        Fraction(3, 4),
+        (Fraction(1, 4),) * 4,
+    )
+    assert box_rounding_relaxation(scores, gains, (0,) * 4, (1,) * 4, 0)[0] == 1
+    assert box_rounding_relaxation(scores, gains, (0,) * 4, (1,) * 4, 4)[0] == 0
+    with pytest.raises(ArithmeticError, match="rounding relaxation exceeds"):
+        box_rounding_relaxation(scores, gains, (0,) * 4, (1,) * 4, 1, work_limit=49)
+
+
+def test_multichart_fractional_cutoff_handles_fixed_probabilities():
+    from tools.risk_research.robust_box_charts import box_rounding_relaxation
+
+    scores = (1, 1, 0, 0)
+    gains = ((1, 0), (0, 1), (0, 0), (0, 0))
+    lower = (0, 0, Fraction(1, 4), Fraction(1, 4))
+    upper = (1, 1, Fraction(1, 4), Fraction(1, 4))
+    assert box_rounding_relaxation(scores, gains, lower, upper, 1) == (
+        Fraction(1, 4),
+        (Fraction(1, 4),) * 4,
+    )
