@@ -4728,7 +4728,10 @@ within :math:`C` whenever that row bound is at most :math:`C`.
    remaining two-block chart supports is a forest, apply
    :prf:ref:`prop-finite-design-tree-chart-subtotals` to its
    connected components, including isolated blocks.
-   Add their minimum budgets and compare the sum with the row cap.
+   Deduct the floors of fitting faces outside the verified blocks
+   from the full row cap. Add the component minima and compare
+   their sum with the remaining cap. Add back the unused floors
+   when reporting the full-design minimum.
 
 .. prf:proof::
 
@@ -4736,19 +4739,20 @@ within :math:`C` whenever that row bound is at most :math:`C`.
    so discarded charts remain feasible. The remaining charts
    constrain disjoint sets of blocks in distinct components.
    For a component, deduct the other components' fitting floors
-   from the row cap to get a valid component cap. Every feasible
-   global design respects these component caps. The sum of the
-   independently attained component minima is therefore the
-   global minimum if it meets the full cap. If one component is
-   infeasible or the sum exceeds the full cap, the global design
-   is infeasible within that cap.
+   from the remaining cap to get a valid component cap. Every
+   feasible global design respects these component caps. The
+   sum of the independently attained component minima is a
+   minimum for the verified blocks if it fits the remaining cap.
+   If any component is infeasible or the sum exceeds that cap,
+   no design fits the full cap.
 
    For example, let three singleton blocks have unit floors
    and target one. The two edges incident to the second block
    have coefficient :math:`3/5` on each endpoint. The remaining
    edge has coefficient :math:`1/10` on each endpoint and can
    be discarded. The path then requires four rows, attained
-   at subtotals :math:`(1,2,1)`.
+   at subtotals :math:`(1,2,1)`. An unused fitting face with
+   floor one increases the full-design minimum to five.
 
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
