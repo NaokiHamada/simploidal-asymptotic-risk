@@ -2996,6 +2996,50 @@ def test_chart_family_retains_an_admissible_grid_mean_on_an_off_center_tie(monke
     assert overlapping_chart_budgets._meets_chart_box(rows, counts, lower, upper, target)
 
 
+def test_chart_box_retries_compact_cuts_before_a_reflection_shift(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    floor = Fraction(1, 2**300_000)
+    first, second = (3, 15, 10, 1) * 4, (1, 10, 15, 3) * 4
+    charts = [
+        (first, Fraction(2), Fraction(0), Fraction(1, 8) - 2 * floor),
+        (first, Fraction(1), Fraction(0), Fraction(5, 8) + 2 * floor),
+        (first, Fraction(2), floor, Fraction(0)),
+        (second, Fraction(3), floor, Fraction(0)),
+        (second, Fraction(2), Fraction(1, 8) - floor, Fraction(0)),
+        (second, Fraction(1), Fraction(0), Fraction(17, 40)),
+        *[(second, Fraction(64 - i, 64), Fraction(0), Fraction(1, 30)) for i in range(1, 15)],
+    ]
+    rows = [tuple(scale * value for value in direction) for direction, scale, _, _ in charts]
+    lower = [lo for _, _, lo, _ in charts]
+    upper = [lo + cap for _, _, lo, cap in charts]
+    grids = []
+    charges = []
+    candidates = overlapping_chart_budgets._chart_family_grid_candidate_cuts
+    separate = overlapping_chart_budgets._minimum_separated_profile_counts
+
+    def checked_candidates(search, *args):
+        grids.append((search.available.denominator.bit_length(), len(search.knots)))
+        yield from candidates(search, *args)
+
+    def checked_separation(profiles, *args):
+        assert len(profiles) == 1
+        counts = separate(profiles, *args)
+        assert counts is not None
+        charges.append(sum(counts))
+        return counts
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_grid_candidate_cuts", checked_candidates)
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked_separation)
+    n = 1000
+    counts = overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 16, lower, upper, Fraction(35, n), 56 * n - 16
+    )
+    assert counts == (2 * n, 5 * n, 5 * n, 2 * n) * 4
+    assert grids == [(4, 17), (300_001, 17)]
+    assert charges == [55_775, 55_965, 55_965, 56_000]
+
+
 def test_chart_box_skips_denominator_search_when_fitting_floors_are_feasible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

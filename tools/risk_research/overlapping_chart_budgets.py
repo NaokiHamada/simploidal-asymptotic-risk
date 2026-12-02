@@ -605,6 +605,7 @@ class _ChartFamilyCurves(NamedTuple):
     available: Fraction
     knots: list[_ChartFamilyKnot]
     references: tuple[tuple[Fraction, ...], tuple[Fraction, ...]] | None = None
+    unshifted: tuple[_ChartMassCurve, _ChartMassCurve, Fraction] | None = None
 
 
 def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fraction | None:
@@ -1118,6 +1119,14 @@ def _chart_family_knots(
     return knots
 
 
+def _chart_family_feasible_knots(
+    first: _ChartMassCurve, second: _ChartMassCurve, available: Fraction
+) -> list[_ChartFamilyKnot]:
+    low = max(first[0][0], available - second[0][-1])
+    high = min(first[0][-1], available - second[0][0])
+    return _chart_family_knots(first[0], second[0], available, low, high)
+
+
 def _two_chart_family_frontier(
     rows: Sequence[Sequence[Fraction]],
     lower: Sequence[Fraction],
@@ -1159,11 +1168,10 @@ def _two_chart_family_frontier(
         raise _ChartFamilyArithmeticLimit("the chart family exceeds the arithmetic budget")
     reserved = mandatory - curve_a[0][0] - curve_b[0][0]
     available = min(1 - reserved, curve_a[0][-1] + curve_b[0][-1])
+    original = curve_a, curve_b, available
     curve_a, available = _chart_family_reflection_shift(curve_a, curve_b, a, available, check_start)
     curve_b, available = _chart_family_reflection_shift(curve_b, curve_a, b, available, check_start)
-    low = max(curve_a[0][0], available - curve_b[0][-1])
-    high = min(curve_a[0][-1], available - curve_b[0][0])
-    knots = _chart_family_knots(curve_a[0], curve_b[0], available, low, high)
+    knots = _chart_family_feasible_knots(curve_a, curve_b, available)
     remaining = _CHART_FAMILY_FRONTIER_BIT_BUDGET
     frontier = []
     previous = None
@@ -1183,8 +1191,9 @@ def _two_chart_family_frontier(
             remaining -= value.numerator.bit_length() + value.denominator.bit_length()
             if remaining < 0:
                 references = reference_rows[0], reference_rows[1]
+                unshifted = original if available != original[2] else None
                 raise _ChartFamilyExpansionLimit(
-                    _ChartFamilyCurves((first, second), curve_a, curve_b, available, knots, references)
+                    _ChartFamilyCurves((first, second), curve_a, curve_b, available, knots, references, unshifted)
                 )
             profile.append(value)
         frontier.append(tuple(profile))
@@ -1286,6 +1295,20 @@ def _chart_family_column_groups(directions: tuple[tuple[Fraction, ...], tuple[Fr
 def _chart_family_candidate_cuts(
     search: _ChartFamilyCurves, floors: Sequence[int], maximum_rows: int
 ) -> Iterator[_ChartFamilyCut]:
+    # At the common maximizing floor risk, the first moment fixes the second.
+    tried: dict[Fraction, bool] = {}
+    yield from _chart_family_grid_candidate_cuts(search, floors, maximum_rows, tried)
+    if search.unshifted is not None:
+        # A shift preserves the moment pairs but can hide a simple mass.
+        first, second, available = search.unshifted
+        knots = _chart_family_feasible_knots(first, second, available)
+        original = _ChartFamilyCurves(search.directions, first, second, available, knots, search.references)
+        yield from _chart_family_grid_candidate_cuts(original, floors, maximum_rows, tried)
+
+
+def _chart_family_grid_candidate_cuts(
+    search: _ChartFamilyCurves, floors: Sequence[int], maximum_rows: int, tried: dict[Fraction, bool]
+) -> Iterator[_ChartFamilyCut]:
     first, second = search.directions
     overlap = any(a and b for a, b in zip(first, second, strict=True))
     first_risk, second_risk = _chart_risks(search.directions, floors)
@@ -1312,7 +1335,6 @@ def _chart_family_candidate_cuts(
         return
     low = search.knots[left].first_mass(search.available)
     high = search.knots[right].first_mass(search.available)
-    tried: dict[Fraction, bool] = {}
     column_groups: list[list[int] | None] = [None, None]
 
     def expand(
@@ -1474,6 +1496,7 @@ def _chart_family_candidate_cuts(
     if not tried.get(midpoint_weights[0], False):
         cut, _ = bounded_expand(*midpoint_weights, Fraction(1), _CHART_FAMILY_EXACT_CUT_STORAGE_BITS)
         if cut is not None:
+            tried[midpoint_weights[0]] = True
             yield cut
 
 
