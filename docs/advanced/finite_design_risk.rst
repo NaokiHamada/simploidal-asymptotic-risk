@@ -4977,6 +4977,69 @@ Faces with zero columns keep their fitting floors.
    deducting unused fitting floors.
 
 
+.. prf:corollary:: Exact asymmetric alternatives for two-block chart targets
+   :label: cor-finite-design-asymmetric-chart-block-cover
+
+   Consider a pair chart that fails at the raised block floors
+   :math:`\ell_i,\ell_j`. Let :math:`d_i,d_j` be the least positive
+   increments that make this chart feasible when only the respective
+   block is increased. Suppose both increments exist. When the
+   extra rows on blocks :math:`i,j` are :math:`x_i,x_j`, the
+   chart constraint is equivalent to
+   :math:`x_i\geq d_i\ \text{or}\ x_j\geq d_j` on the entire
+   nonnegative integer domain exactly when
+   :math:`\min(d_i,d_j)=1`.
+
+.. prf:proof::
+
+   Suppose :math:`d_i=1`. If :math:`x_i\geq1`, the chart
+   meets the target by monotonicity. If :math:`x_i=0`, the
+   definition of :math:`d_j` makes the chart feasible exactly
+   at :math:`x_j\geq d_j`. The same argument applies with
+   the blocks reversed.
+
+   For the converse, let :math:`\delta>0` be the deficit at
+   the floors, meaning the chart risk there minus its target.
+   On block :math:`i`, write :math:`D_i(k)` for the decrease
+   in chart risk from placing :math:`k` extra rows there.
+   Marginal allocation takes the largest available reciprocal
+   risk decreases. Successive decreases are nonincreasing,
+   so for :math:`d_i\geq2` the first :math:`d_i-1` rows
+   give
+
+   .. math::
+
+      D_i(d_i-1)\geq\frac{d_i-1}{d_i}D_i(d_i)
+      \geq\frac{\delta}{2}.
+
+   If both thresholds are at least two, the same inequality
+   holds for :math:`j`. The decreases add because the two
+   blocks are disjoint. The increments
+   :math:`(d_i-1,d_j-1)` thus meet the target and satisfy
+   neither proposed alternative. This proves the converse.
+
+If all remaining pair charts have this form and every incident
+chart gives a block the same threshold :math:`d_i`, the
+least additional budget is a minimum weighted vertex cover with
+weights :math:`d_i`. In an optimum each block keeps its floor
+or takes exactly :math:`d_i` extra rows. Any intermediate
+increment can be removed without changing whether that block
+satisfies the alternative on an incident chart. In particular,
+the blocks with weights greater than one are an independent set.
+If the support graph is bipartite, use a source arc of capacity
+:math:`d_i` for each left vertex and a sink arc of capacity
+:math:`d_j` for each right vertex. Direct each edge from left
+to right with capacity greater than the sum of vertex weights.
+The cut selects the left vertices on the sink side and the right
+vertices on the source side. Each edge is covered because an
+uncovered edge crosses a prohibitive arc. A cover defines a cut
+with the same weight. The usual final total-cap test then applies.
+
+For example, with unit floors the constraint
+:math:`3/s+1/t\leq13/4` holds exactly when :math:`s\geq2`
+or :math:`t\geq4`. The two costs above the floors are one
+and three rows.
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
