@@ -4632,6 +4632,54 @@ rows are added. Such charts can be omitted when recovering a
 heterogeneous common layout. If the remaining supports are disjoint,
 their exact local budget inverses give the full optimum.
 
+
+Certifying capped block budgets
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. prf:proposition:: Rational lower certificates from the capped relaxation
+   :label: prop-finite-design-chart-lp-weak-dual-certificate
+
+   Fix the common subtotal and row cap as in
+   :prf:ref:`cor-finite-design-heterogeneous-block-box-lp`.
+   Write the private relaxation as minimizing :math:`c^\top x`
+   subject to :math:`Ax\leq b` and
+   :math:`\ell_i\leq x_i\leq u_i`, with finite bounds
+   that retain an optimum whenever the relaxation is feasible.
+   For any nonnegative rational multiplier
+   :math:`\lambda`, define :math:`v=c+A^\top\lambda`.
+   A certified lower bound is
+
+   .. math::
+
+      L(\lambda)=-b^\top\lambda+
+          \sum_i\min\{\ell_i v_i,\ u_i v_i\}.
+
+   With the cost vector set to zero, any positive
+   :math:`L(\lambda)` certifies infeasibility. With the private
+   row cost vector, the ceiling of the bound plus the common
+   subtotal bounds the integer row budget at that subtotal.
+
+.. prf:proof::
+
+   At a feasible point :math:`x`, the multiplier term
+   :math:`\lambda^\top(Ax-b)` is nonpositive. Thus
+   :math:`c^\top x\geq v^\top x-b^\top\lambda`.
+   The minimum of this affine expression over the variable bounds
+   is :math:`L(\lambda)`. All comparisons can be exact even if the
+   multiplier was obtained numerically.
+
+   The row cap gives finite upper bounds for each private subtotal.
+   Choose every local score variable as its interpolated risk.
+   This choice lies between zero and its risk at the private
+   floor. Let :math:`R` be the maximum chart score at all
+   private floors with the chosen common subtotal. All feasible
+   plans can use a threshold at a chart score and
+   :math:`y_j=(r_j-\theta)_+`. They can therefore use
+   :math:`\theta,y_j\in[0,R]`. These choices retain every feasible
+   vector of private subtotals and bound all coordinates
+   needed in the certificate.
+
+
 Interior interpolation and replication
 --------------------------------------
 
