@@ -689,7 +689,7 @@ def _minimum_separated_chart_counts(
             <= target
         ):
             return counts
-        if not target:
+        if not target or not allowance:
             return None
         violated = tuple(
             sum(
@@ -700,11 +700,6 @@ def _minimum_separated_chart_counts(
         )
         if probe_dominance:
             probe_dominance = False
-            frontier = _two_chart_family_frontier(rows, lower, upper)
-            if frontier is not None:
-                certified, result = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
-                if certified:
-                    return result
             support = [tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows]
             tightened = _dominance_restricted_chart_upper(support, lower, upper)
             if sum(tightened, Fraction(0)) == 1:
@@ -715,6 +710,11 @@ def _minimum_separated_chart_counts(
                 rows = [rows[i] for i in active]
                 lower = [lower[i] for i in active]
                 upper = [tightened[i] for i in active]
+            frontier = _two_chart_family_frontier(rows, lower, upper)
+            if frontier is not None:
+                certified, result = _try_chart_family_certificate(frontier, violated, floors, target, allowance)
+                if certified:
+                    return result
         profiles = [
             row
             for row in profiles

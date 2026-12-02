@@ -1118,3 +1118,15 @@ def test_proportional_family_floor_ties_keep_the_original_separating_cut(monkeyp
     args = (a, b, scaled), (1, 1, 1), (0, 0, 0), (Fraction(1, 2), Fraction(3, 4), 1), Fraction(6, n)
     assert minimum_chart_box_profile_counts(*args, 6 * n - 3) == (n, 2 * n, 3 * n)
     assert seen == [((Fraction(1), Fraction(4), Fraction(9)),)]
+
+
+
+def test_dominant_chart_box_resolves_before_constructing_family_breakpoints(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Dominance leaves only one worst-case profile.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", unexpected)
+    rows = ((4, 4), (3, 3), (1, 2))
+    assert minimum_chart_box_profile_counts(rows, (1, 1), (0, 0, 0), (1, 1, Fraction(1, 3)), 4, 1) is None
