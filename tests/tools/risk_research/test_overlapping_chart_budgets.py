@@ -3,6 +3,7 @@
 from fractions import Fraction
 from itertools import product
 from random import Random
+from weakref import ref
 
 import pytest
 
@@ -2348,16 +2349,38 @@ def test_wide_chart_family_accepts_a_single_cut_witness_before_rebuilding(monkey
 def test_chart_family_continues_separating_without_rebuilding_an_oversized_frontier(monkeypatch, retry):
     from tools.risk_research import overlapping_chart_budgets
 
+    class TrackedList(list):
+        pass
+
     calls = []
+    discarded_frontiers = []
+    discarded_knots = []
+    profile_counts = []
+    first, second = [tuple(map(Fraction, direction)) for direction in ((3, 18, 4, 1), (1, 4, 18, 3))]
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
 
     def oversized(*args, check_growth=True):
         calls.append(check_growth)
+        frontier = TrackedList()
+        discarded_frontiers.append(ref(frontier))
         if check_growth and retry:
             raise overlapping_chart_budgets._ChartFamilyArithmeticLimit
-        raise overlapping_chart_budgets._ChartFamilyExpansionLimit
+        knots = TrackedList()
+        discarded_knots.append(ref(knots))
+        curve = ([], [], [])
+        search = overlapping_chart_budgets._ChartFamilyCurves((first, second), curve, curve, Fraction(1), knots)
+        raise overlapping_chart_budgets._ChartFamilyExpansionLimit(search)
+
+    def checked(profiles, *args):
+        profile_counts.append(len(profiles))
+        assert all(frontier() is None for frontier in discarded_frontiers)
+        if len(profiles) > 1:
+            assert all(knots() is None for knots in discarded_knots)
+        return solve(profiles, *args)
 
     monkeypatch.setattr(overlapping_chart_budgets, "_two_chart_family_frontier", oversized)
-    first, second = [tuple(map(Fraction, direction)) for direction in ((3, 18, 4, 1), (1, 4, 18, 3))]
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_candidate_cuts", lambda *_: iter(()))
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
     rows = [first, tuple(Fraction(9, 10) * value for value in first),
             second, tuple(Fraction(4, 5) * value for value in second)]
     lower = [Fraction(0)] * 4
@@ -2366,6 +2389,7 @@ def test_chart_family_continues_separating_without_rebuilding_an_oversized_front
         rows, [1] * 4, lower, upper, Fraction(5), 20
     ) == (3, 6, 6, 3)
     assert calls == ([True, False] if retry else [True])
+    assert profile_counts == [1, 2]
 
 
 def test_chart_family_uses_a_compact_cut_when_the_large_frontier_does_not_fit(monkeypatch):

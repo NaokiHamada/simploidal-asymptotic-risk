@@ -1301,29 +1301,39 @@ def _minimum_separated_chart_counts(
                         pass
             if use_dense_reductions:
                 first_witness = None
+                # The traceback owns the partial frontier. Keep only the curves
+                # needed for candidate cuts, and release them before separation.
+                search = None
+                retry = False
+                failed = True
                 try:
                     frontier = _two_chart_family_frontier(rows, lower, frontier_upper)
-                except _ChartFamilyArithmeticLimit as error:
+                except _ChartFamilyExpansionLimit as error:
+                    search = error.search
+                    frontier = None
+                except _ChartFamilyArithmeticLimit:
+                    retry = True
+                    frontier = None
+                else:
+                    failed = False
+                if failed:
                     first_witness = _minimum_separated_profile_counts((violated,), floors, target, allowance)
                     if first_witness is None or _meets_chart_box(rows, first_witness, lower, frontier_upper, target):
                         return first_witness
-                    expansion = error if isinstance(error, _ChartFamilyExpansionLimit) else None
-                    if isinstance(error, _ChartFamilyExpansionLimit):
-                        frontier = None
-                    else:
+                    if retry:
                         try:
                             frontier = _two_chart_family_frontier(rows, lower, frontier_upper, check_growth=False)
-                        except _ChartFamilyExpansionLimit as oversized:
-                            expansion = oversized
-                            frontier = None
+                        except _ChartFamilyExpansionLimit as error:
+                            search = error.search
+                    if search is not None:
+                        for cut in _chart_family_candidate_cuts(search, floors):
+                            if cut == violated:
+                                continue
+                            refined = _minimum_separated_profile_counts((cut,), floors, target, allowance)
+                            if refined is None or _meets_chart_box(rows, refined, lower, frontier_upper, target):
+                                return refined
+                        del search
                     if frontier is None:
-                        if expansion is not None and expansion.search is not None:
-                            for cut in _chart_family_candidate_cuts(expansion.search, floors):
-                                if cut == violated:
-                                    continue
-                                refined = _minimum_separated_profile_counts((cut,), floors, target, allowance)
-                                if refined is None or _meets_chart_box(rows, refined, lower, frontier_upper, target):
-                                    return refined
                         witness = first_witness
                 if frontier is not None:
                     certified, witness = _try_chart_family_certificate(
