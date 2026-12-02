@@ -53,16 +53,31 @@ def _chart_family_rows(
 
 
 def _chart_rows_with_optional_common(
-    profiles: Sequence[_Profile],
+    repeat_profiles: Callable[[], Iterable[_Profile]],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
 ) -> tuple[tuple[int, ...], dict[tuple[int, ...], list[_ChartFamilyRow]]]:
-    max_width = max(map(len, profiles), default=0)
-    full_supports = dict.fromkeys(tuple(i for i, _ in row) for row in profiles if len(row) == max_width)
-    if len(full_supports) < 2:
+    widths = {len(row) for row in repeat_profiles()}
+    if len(widths) != 2:
         return (), {}
-    common = set.intersection(*(set(support) for support in full_supports))
-    if not common:
+    max_width = max(widths)
+    full_supports: dict[tuple[int, ...], None] = {}
+    covered: set[int] = set()
+    common: set[int] | None = None
+    for row in repeat_profiles():
+        if len(row) != max_width:
+            continue
+        support = tuple(i for i, _ in row)
+        if support in full_supports:
+            continue
+        overlap = covered.intersection(support)
+        if len(full_supports) == 1:
+            common = overlap
+        if common is not None and (not common or overlap != common):
+            return (), {}
+        full_supports[support] = None
+        covered.update(support)
+    if common is None:
         return (), {}
 
     private_to_full: dict[tuple[int, ...], tuple[int, ...]] = {}
@@ -76,7 +91,7 @@ def _chart_rows_with_optional_common(
 
     groups: dict[tuple[int, ...], list[_ChartFamilyRow]] = {support: [] for support in full_supports}
     zero = Fraction(0)
-    for row, lo, hi in zip(profiles, lower, upper, strict=True):
+    for row, lo, hi in zip(repeat_profiles(), lower, upper, strict=True):
         faces = tuple(i for i, _ in row)
         private = tuple(i for i in faces if i not in common)
         chosen = private_to_full.get(private)
@@ -119,10 +134,21 @@ def symmetric_chart_families(
     floors: Sequence[int],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
+    *,
+    repeat_profiles: Callable[[], Iterable[_Profile]] | None = None,
 ) -> SymmetricChartFamilies | None:
+    if repeat_profiles is not None:
+        supports = (tuple(i for i, _ in row) for row in profiles)
+        first = next(supports, None)
+        if first is None or not any(support != first for support in supports):
+            return None
+        profiles = repeat_profiles()
     shared_faces, rows = _chart_family_rows(profiles, lower, upper)
-    if not rows and isinstance(profiles, Sequence):
-        shared_faces, rows = _chart_rows_with_optional_common(profiles, lower, upper)
+    if not rows:
+        if isinstance(profiles, Sequence):
+            repeat_profiles = lambda: profiles
+        if repeat_profiles is not None:
+            shared_faces, rows = _chart_rows_with_optional_common(repeat_profiles, lower, upper)
     if not rows:
         return None
 

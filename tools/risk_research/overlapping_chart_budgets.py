@@ -673,6 +673,9 @@ def _minimum_separated_chart_counts(
     profiles: list[tuple[Fraction, ...]] = []
     probe_structure = len(rows) > 2 and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
     use_dense_reductions = len(rows) * len(floors) <= 65_536
+    def sparse_rows() -> Iterator[tuple[tuple[int, Fraction], ...]]:
+        return (tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows)
+
     while True:
         risks = [
             sum(
@@ -703,10 +706,9 @@ def _minimum_separated_chart_counts(
         if probe_structure:
             probe_structure = False
             untrimmed = None
-            sparse_rows = (tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows)
-            support: Iterable[tuple[tuple[int, Fraction], ...]] = sparse_rows
+            support: Iterable[tuple[tuple[int, Fraction], ...]] = sparse_rows()
             if use_dense_reductions:
-                dense_support = list(sparse_rows)
+                dense_support = list(support)
                 support = dense_support
                 tightened = _dominance_restricted_chart_upper(dense_support, lower, upper)
                 if sum(tightened, Fraction(0)) == 1:
@@ -719,7 +721,9 @@ def _minimum_separated_chart_counts(
                     lower = [lower[i] for i in active]
                     upper = [tightened[i] for i in active]
                     support = [dense_support[i] for i in active]
-            families = symmetric_chart_families(support, floors, lower, upper)
+            families = symmetric_chart_families(
+                support, floors, lower, upper, repeat_profiles=None if use_dense_reductions else sparse_rows
+            )
             if families is None and untrimmed is not None:
                 original_support, original_lower, original_upper = untrimmed
                 families = symmetric_chart_families(original_support, floors, original_lower, original_upper)

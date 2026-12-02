@@ -4260,7 +4260,8 @@ the assumptions of any one solver.
    and positive :math:`b_j`. Here :math:`S` is the common block's
    reciprocal risk and the :math:`U_i` are the private block risks
    with identical coefficients and floors up to permutation.
-   Assume that the private blocks are disjoint, and that each family
+   Assume that the private blocks are disjoint from one another and
+   from the common block, and that each family
    has the same multiset of :math:`(a_j,b_j,\ell_j,u_j)` quadruples
    describing the scales and weight intervals.
 

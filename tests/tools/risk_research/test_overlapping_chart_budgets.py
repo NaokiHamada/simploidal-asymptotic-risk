@@ -1480,8 +1480,11 @@ def test_mixed_scale_chart_budgets_match_exhaustive_counts_with_paired_intervals
 
 
 
-@pytest.mark.parametrize(("size", "scales", "target"), [(3, ((0, 5), (4, 1)), 5), (2, ((1, 3), (3, 1)), 4)])
-def test_mixed_scale_solver_accepts_optional_common_coefficients_and_two_families(monkeypatch, size, scales, target):
+@pytest.mark.parametrize(
+    ("size", "scales", "target", "unused"),
+    [(3, ((0, 5), (4, 1)), 5, 0), (3, ((0, 5), (4, 1)), 5, 11_000), (2, ((1, 3), (3, 1)), 4, 0)],
+)
+def test_mixed_scale_solver_accepts_optional_common_coefficients_and_two_families(monkeypatch, size, scales, target, unused):
     from tools.risk_research import overlapping_chart_budgets
 
     def unexpected(*args, **kwargs):
@@ -1491,13 +1494,13 @@ def test_mixed_scale_solver_accepts_optional_common_coefficients_and_two_familie
     rows = []
     for i in range(1, size + 1):
         for common, private in scales:
-            row = [common] + [0] * size
+            row = [common] + [0] * (size + unused)
             row[i] = private
             rows.append(row)
     n = 100
-    floors = [1] * (size + 1)
+    floors = [1] * (size + 1 + unused)
     cap = (size + 1) * (n - 1)
     upper = [Fraction(2, 3)] * (2 * size)
     args = rows, floors, [0] * (2 * size), upper, Fraction(target, n)
-    assert minimum_chart_box_profile_counts(*args, 10**100) == (n,) * (size + 1)
+    assert minimum_chart_box_profile_counts(*args, 10**100) == (n,) * (size + 1) + (1,) * unused
     assert minimum_chart_box_profile_counts(*args, cap - 1) is None
