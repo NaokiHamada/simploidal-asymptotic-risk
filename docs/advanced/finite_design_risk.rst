@@ -5475,6 +5475,23 @@ forces all three leaves to increase. One additional center row
 with the leaves at their floors meets every target and attains
 the global lower bound of five rows.
 
+The excess number of added rows can grow with the number of
+leaves. With :math:`m` leaves, set their coefficients to
+:math:`2m` and keep the deficit at the floors equal to
+:math:`1/4`. The relaxation needs :math:`1/4` extra row in
+total, assigning :math:`1/(4m)` to each leaf. Rounding in
+that cell adds :math:`m` rows, while one center row still
+meets all the targets. The total-budget ratio approaches two.
+
+For a general instance whose block floors are at least
+:math:`k\geq1`, rounding all coordinates up gives at most
+:math:`(1+1/k)\sum_i s_i` rows since
+:math:`\lceil s_i\rceil\leq s_i+1\leq(1+1/k)s_i`.
+The exact rounding within the cell is at least as good.
+When :math:`s` is optimal for the relaxation, this also
+bounds the ratio to the global integer optimum.
+
+
 The reference function
 ``tools.risk_research.robust_bounded_cover.minimum_chart_cell_rounding``
 uses the block risks at the two integral endpoints of each
