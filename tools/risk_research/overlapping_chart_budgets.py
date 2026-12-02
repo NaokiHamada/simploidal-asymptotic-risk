@@ -749,6 +749,13 @@ def _minimum_separated_chart_counts(
         witness = None
         if probe_structure:
             probe_structure = False
+            if not any(lower) and all(cap == 1 for cap in upper):
+                # A satisfied chart stays feasible under every later allocation.
+                binding_indices = [i for i, risk in enumerate(risks) if risk > target]
+                rows = [rows[i] for i in binding_indices]
+                lower = [lower[i] for i in binding_indices]
+                upper = [upper[i] for i in binding_indices]
+                use_dense_reductions = len(rows) * len(floors) <= 65_536
             untrimmed = None
             support: Iterable[tuple[tuple[int, Fraction], ...]] = sparse_rows()
             if use_dense_reductions:

@@ -1770,6 +1770,14 @@ def test_chart_dominance_tries_the_highest_priorities_before_the_work_cutoff():
     args = rows, (1,) * 5, lower, upper, Fraction(1, 3000)
     assert minimum_chart_box_profile_counts(*args, 47_995) == (6000, 6000, 4000, 12000, 20000)
 
+    antichain = [(0, 0, 0, 0, 0, 100 + i, 300 - 2 * i) for i in range(100)]
+    extended = [*antichain, *(row + (0, 0) for row in rows)]
+    floors = (1,) * 5 + (3_000_000,) * 2
+    lower, upper = [Fraction(0)] * len(extended), [Fraction(1)] * len(extended)
+    assert minimum_chart_box_profile_counts(extended, floors, lower, upper, Fraction(1, 3000), 47_995) == (
+        6000, 6000, 4000, 12000, 20000, 3_000_000, 3_000_000
+    )
+
 
 def test_chart_dominance_preserves_two_face_profiles_with_opposite_orders():
     from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
