@@ -2025,3 +2025,22 @@ def test_unrestricted_shared_layout_keeps_disjoint_binding_inverse(monkeypatch):
     args = rows, (1,) * (width + 3), (0,) * 3, (1,) * 3, Fraction(1)
     assert minimum_chart_box_profile_counts(*args, cap) == expected
     assert minimum_chart_box_profile_counts(*args, cap - 1) is None
+
+
+
+def test_chart_family_frontier_skips_large_prefix_denominators(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("The optional prefix arithmetic would exceed its bit limit.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_mass_curve", unexpected)
+    one, zero = Fraction(1), Fraction(0)
+    rows = [(Fraction(2), zero), (one, zero), (zero, one)]
+    lower = [zero] * 3
+    upper = [Fraction(1, 11**51), Fraction(1, 13**50), one]
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) is None
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, [Fraction(1, 2**257), one, one]) is None
+    assert overlapping_chart_budgets._two_chart_family_frontier(
+        [(Fraction(2**257), zero), (one, zero), (zero, one)], lower, [one] * 3
+    ) is None

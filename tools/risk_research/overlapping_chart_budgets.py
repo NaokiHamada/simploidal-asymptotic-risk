@@ -609,6 +609,9 @@ def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:
     return moments[index] + slopes[index] * (mass - masses[index])
 
 
+_CHART_FAMILY_ARITHMETIC_BITS = 256
+
+
 def _two_chart_family_frontier(
     rows: Sequence[Sequence[Fraction]],
     lower: Sequence[Fraction],
@@ -616,8 +619,21 @@ def _two_chart_family_frontier(
 ) -> tuple[tuple[Fraction, ...], ...] | None:
     families: dict[tuple[Fraction, ...], list[tuple[Fraction, Fraction, Fraction]]] = {}
     zero = []
+    denominator = 1
     for row, lo, hi in zip(rows, lower, upper, strict=True):
         scale = next((c for c in row if c), Fraction(0))
+        divisors = (scale.denominator, lo.denominator, hi.denominator)
+        if any(d.bit_length() > _CHART_FAMILY_ARITHMETIC_BITS for d in divisors):
+            return None
+        denominator = lcm(denominator, *divisors)
+        # Prefix masses and moments have denominators dividing this value squared.
+        if denominator.bit_length() > _CHART_FAMILY_ARITHMETIC_BITS:
+            return None
+        if any(
+            max(cost.numerator.bit_length(), cost.denominator.bit_length()) > _CHART_FAMILY_ARITHMETIC_BITS
+            for cost in row
+        ):
+            return None
         if not scale:
             zero.append((scale, lo, hi))
             continue
