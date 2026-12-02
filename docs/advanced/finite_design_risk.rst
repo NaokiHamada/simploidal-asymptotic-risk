@@ -4093,6 +4093,11 @@ the assumptions of any one solver.
    Equivalently, average the two scalar family coefficients
    separately and apply them to the two directions once, using
    linearity of the coefficient vector in the family weights.
+   When the tied profiles have positive risk in both directions
+   at the floors, the common floor risk determines the second
+   coefficient from the first. Choosing a first coefficient
+   between the extremes of the tied profiles therefore supplies
+   another exact convex combination.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.
