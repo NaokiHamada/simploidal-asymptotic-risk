@@ -619,17 +619,18 @@ def _two_chart_family_frontier(
 ) -> tuple[tuple[Fraction, ...], ...] | None:
     families: dict[tuple[Fraction, ...], list[tuple[Fraction, Fraction, Fraction]]] = {}
     zero = []
-    denominator = 1
-    reference = next((cost for row in rows for cost in row if cost), Fraction(1))
+    mass_denominator = scale_denominator = 1
+    reference = min((cost for row in rows for cost in row if cost), default=Fraction(1))
     for row, lo, hi in zip(rows, lower, upper, strict=True):
         scale = next((c for c in row if c), Fraction(0))
         relative = scale / reference
         divisors = (relative.denominator, lo.denominator, hi.denominator)
         if any(d.bit_length() > _CHART_FAMILY_ARITHMETIC_BITS for d in divisors):
             return None
-        denominator = lcm(denominator, *divisors)
-        # Normalized masses and moments have denominators dividing this value squared.
-        if denominator.bit_length() > _CHART_FAMILY_ARITHMETIC_BITS:
+        mass_denominator = lcm(mass_denominator, lo.denominator, hi.denominator)
+        scale_denominator = lcm(scale_denominator, relative.denominator)
+        # Moment denominators divide the product of the mass and scale denominators.
+        if max(mass_denominator.bit_length(), scale_denominator.bit_length()) > _CHART_FAMILY_ARITHMETIC_BITS:
             return None
         if not scale:
             zero.append((relative, lo, hi))

@@ -2062,3 +2062,24 @@ def test_chart_family_frontier_preserves_a_large_common_cost_scale():
     assert frontier is not None
     target = Fraction(17950 * scale, 1219)
     assert overlapping_chart_budgets.minimum_chart_box_profile_counts(rows, [1] * 4, lower, upper, target, 148) == (23, 53, 53, 23)
+
+
+def test_chart_family_frontier_keeps_mass_and_scale_denominators_separate():
+    from tools.risk_research import overlapping_chart_budgets
+
+    rows = [
+        tuple(Fraction(factor * cost) for cost in direction)
+        for direction in ((3, 18, 4, 1), (1, 4, 18, 3))
+        for factor in (25, 22)
+    ]
+    lower = [Fraction(0)] * 4
+    cap = Fraction(7, 10) - Fraction(1, 110 * 2**248)
+    upper = [cap, Fraction(1, 2)] * 2
+    frontier = overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+    reversed_frontier = overlapping_chart_budgets._two_chart_family_frontier(rows[::-1], lower, upper[::-1])
+    assert frontier is not None and reversed_frontier is not None
+    assert set(frontier) == set(reversed_frontier)
+    counts = overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower, upper, Fraction(17950, 1219), 148
+    )
+    assert counts == (23, 53, 53, 23)
