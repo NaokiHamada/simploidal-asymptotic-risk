@@ -1241,6 +1241,26 @@ def _chart_family_grid_total(
     return total
 
 
+def _chart_family_column_groups(directions: tuple[tuple[Fraction, ...], tuple[Fraction, ...]]) -> list[int]:
+    # Sort numerator/denominator pairs directly. Fraction hashes can
+    # all coincide on a valid grid, while ordering Fractions would
+    # multiply their potentially wide numerators and denominators.
+    keys = [
+        (a.numerator, a.denominator, b.numerator, b.denominator)
+        for a, b in zip(*directions, strict=True)
+    ]
+    groups = [0] * len(keys)
+    previous = None
+    group = -1
+    for i in sorted(range(len(keys)), key=keys.__getitem__):
+        key = keys[i]
+        if key != previous:
+            previous = key
+            group += 1
+        groups[i] = group
+    return groups
+
+
 def _chart_family_candidate_cuts(
     search: _ChartFamilyCurves, floors: Sequence[int], maximum_rows: int
 ) -> Iterator[_ChartFamilyCut]:
@@ -1270,9 +1290,10 @@ def _chart_family_candidate_cuts(
     low = search.knots[left].first_mass(search.available)
     high = search.knots[right].first_mass(search.available)
     tried: dict[Fraction, bool] = {}
+    column_groups: list[list[int] | None] = [None, None]
 
     def expand(
-        weight: Fraction, other: Fraction, unit: Fraction, remaining: int
+        weight: Fraction, other: Fraction, unit: Fraction, remaining: int, *, original: bool
     ) -> tuple[_ChartFamilyCut | None, Fraction]:
         if unit != 1:
             unit_bits = unit.numerator.bit_length() + unit.denominator.bit_length()
@@ -1290,30 +1311,33 @@ def _chart_family_candidate_cuts(
         first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
         other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
         first_nonzero = Fraction(0)
-        expanded: dict[tuple[Fraction, Fraction], Fraction] = {}
         directions = first, second
-        ratio = _small_chart_weight_ratio(weight, other)
-        references = search.references
-        if ratio is None and references is not None:
-            # A wide normalization scale can hide a small weight ratio
-            # in the two original chart directions.
+        if original:
+            references = search.references
+            assert references is not None
             first_scale, second_scale = (next(cost for cost in row if cost) for row in references)
             scale_bits = sum(max(scale.numerator.bit_length(), scale.denominator.bit_length())
                              for scale in (first_scale, second_scale))
-            if first_bits + other_bits + scale_bits <= arithmetic:
-                a, b = weight / first_scale, other / second_scale
-                ratio = _small_chart_weight_ratio(a, b)
-                if ratio is not None:
-                    weight, other = a, b
-                    directions = references
+            if first_bits + other_bits + scale_bits > arithmetic:
+                return None, first_nonzero
+            weight /= first_scale
+            other /= second_scale
+            directions = references
+        ratio = _small_chart_weight_ratio(weight, other)
+        if original and ratio is None:
+            return None, first_nonzero
         if ratio is not None:
             weight = other / ratio.denominator
             other = Fraction(0)
             first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
+        groups = column_groups[original]
+        if groups is None:
+            groups = _chart_family_column_groups(directions)
+            column_groups[original] = groups
+        expanded: list[Fraction | None] = [None] * len(groups)
         cut = []
-        for ca, cb in zip(*directions, strict=True):
-            pair = ca, cb
-            value = expanded.get(pair)
+        for group, ca, cb in zip(groups, *directions, strict=True):
+            value = expanded[group]
             if value is None:
                 if ratio is not None:
                     # The product charge below sees only the reduced sum.
@@ -1332,7 +1356,7 @@ def _chart_family_candidate_cuts(
                 if arithmetic < 0:
                     return None, first_nonzero
                 value = weight * ca + other * cb
-                expanded[pair] = value
+                expanded[group] = value
             if not first_nonzero:
                 first_nonzero = value
             remaining -= value.numerator.bit_length() + value.denominator.bit_length()
@@ -1341,15 +1365,26 @@ def _chart_family_candidate_cuts(
             cut.append(value)
         return _ChartFamilyCut(tuple(cut), unit), first_nonzero
 
+    def bounded_expand(
+        weight: Fraction, other: Fraction, unit: Fraction, remaining: int
+    ) -> tuple[_ChartFamilyCut | None, Fraction]:
+        cut, first_nonzero = expand(weight, other, unit, remaining, original=False)
+        if cut is not None or search.references is None:
+            return cut, first_nonzero
+        # The original references can expose smaller weights or smaller
+        # directional coefficients even when the normalized ratio is small.
+        original_cut, original_scale = expand(weight, other, unit, remaining, original=True)
+        return original_cut, first_nonzero or original_scale
+
     def form_cut(weight: Fraction, other: Fraction) -> _ChartFamilyCut | None:
         if weight in tried:
             return None
         budget = 64 * _CHART_FAMILY_COMPACT_WORK_LIMIT
-        cut, unit = expand(weight, other, Fraction(1), budget)
+        cut, unit = bounded_expand(weight, other, Fraction(1), budget)
         if cut is None and unit and unit != 1:
             # Store a common risk scale once when the reduced ratios
             # fit the budget. The caller scales the cut target as well.
-            cut, _ = expand(weight, other, unit, budget)
+            cut, _ = bounded_expand(weight, other, unit, budget)
         tried[weight] = cut is not None
         return cut
 
@@ -1438,7 +1473,7 @@ def _chart_family_candidate_cuts(
         if not tried.get(midpoint_weights[0], False):
             wide_exact = midpoint_weights
     if wide_exact is not None:
-        cut, _ = expand(*wide_exact, Fraction(1), _CHART_FAMILY_EXACT_CUT_STORAGE_BITS)
+        cut, _ = bounded_expand(*wide_exact, Fraction(1), _CHART_FAMILY_EXACT_CUT_STORAGE_BITS)
         if cut is not None:
             yield cut
 

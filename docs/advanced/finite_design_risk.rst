@@ -4188,12 +4188,14 @@ the assumptions of any one solver.
    to the maximizing interval. The original grid estimate can remain
    admissible even when approximation with a smaller denominator leaves
    the interval. The exact midpoint is another candidate. The arithmetic
-   budget bounds the products considered for each cut. Identical pairs
-   of directional coefficients share one expansion. Weights in a small
-   rational ratio share a factor, so the remaining small integer multiples
-   of the directional coefficients can be added before the shared product.
-   The original chart directions and their corresponding weights can
-   expose a small ratio even when direction normalization hides it.
+   budget bounds the products considered for each cut. The solver
+   groups identical directional coefficient pairs by ordering their
+   reduced numerators and denominators. Each group shares one expansion.
+   Weights in a small rational ratio share a factor, so the remaining
+   small integer multiples of the directional coefficients can be added
+   before the shared product. When the expanded normalized coefficients
+   exceed the bounds, the original directions can yield a smaller weight
+   ratio or narrower coefficients to combine.
    A separate arithmetic budget bounds the widths of the operands before these additions.
    The storage budget measures the reduced coefficients, so exact cancellations
    can yield a small cut even when the input directions are wide.

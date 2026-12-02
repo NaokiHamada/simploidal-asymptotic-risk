@@ -2615,6 +2615,46 @@ def test_chart_family_cut_combines_wide_columns_before_charging_products(monkeyp
     assert cuts[1] == (unit, *([4 * unit] * 63), unit)
 
 
+def test_chart_family_groups_reduced_columns_without_fraction_hashes():
+    from tools.risk_research import overlapping_chart_budgets
+
+    class NoHash(Fraction):
+        def __hash__(self):
+            pytest.fail("grouping exact coefficient pairs should not hash a Fraction")
+
+    directions = (
+        (NoHash(1, 3), NoHash(2, 5), NoHash(1, 3), NoHash(6, 15)),
+        (NoHash(1, 7), NoHash(2, 7), NoHash(2, 14), NoHash(6, 21)),
+    )
+    groups = overlapping_chart_budgets._chart_family_column_groups(directions)
+    assert len(set(groups)) == 2
+    assert groups[0] == groups[2]
+    assert groups[1] == groups[3]
+
+
+def test_chart_family_cut_tries_original_directions_when_both_weight_ratios_are_small():
+    from tools.risk_research import overlapping_chart_budgets
+
+    pivot = Fraction(1 << 66_000)
+    den = 3**20_000
+    deviations = [Fraction(i, den) for i in range(1, 140)]
+    deviations.append(-sum(deviations, Fraction(0)))
+    a = (pivot, *(4 + deviation for deviation in deviations))
+    b = (pivot, *(4 - deviation for deviation in deviations))
+    rows = a, b, (Fraction(0),) * len(a)
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyExpansionLimit) as oversized:
+        overlapping_chart_budgets._two_chart_family_frontier(
+            rows, [Fraction(0), Fraction(0), Fraction(1, 5)], [Fraction(3, 4), Fraction(3, 4), Fraction(1, 5)]
+        )
+    search = oversized.value.search
+    assert search is not None
+    cuts = overlapping_chart_budgets._chart_family_candidate_cuts
+    floors = [1] * len(a)
+    assert tuple(cuts(search._replace(references=None), floors, 1000)) == ()
+    compact = next(cuts(search, floors, 1000))
+    assert compact.profile == (Fraction(4, 5) * pivot, *([Fraction(16, 5)] * len(deviations)))
+
+
 def test_chart_family_cut_preserves_cancellation_on_the_original_direction_scales(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
