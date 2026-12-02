@@ -911,6 +911,7 @@ def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:
 _CHART_FAMILY_DENOMINATOR_GROWTH_BITS = 256
 _CHART_FAMILY_UNGUARDED_CHARTS = 32
 _CHART_FAMILY_PREFIX_BIT_BUDGET = 1 << 20
+_CHART_FAMILY_FRONTIER_BIT_BUDGET = 8 << 20
 
 
 class _ChartFamilyArithmeticLimit(ArithmeticError):
@@ -992,6 +993,20 @@ def _two_chart_family_frontier(
         (_chart_family_moment(curve_a, x), _chart_family_moment(curve_b, available - x))
         for x in knots
     ]
+    if check_growth:
+        # A compact curve can still expand to many wide coefficients
+        # when its moment is multiplied by every face in the direction.
+        active_a, active_b = sum(map(bool, first)), sum(map(bool, second))
+        cost = len(weights) * sum(
+            max(value.numerator.bit_length(), value.denominator.bit_length()) for value in chain(first, second) if value
+        )
+        cost += sum(
+            active_a * max(a.numerator.bit_length(), a.denominator.bit_length())
+            + active_b * max(b.numerator.bit_length(), b.denominator.bit_length())
+            for a, b in weights
+        )
+        if cost > _CHART_FAMILY_FRONTIER_BIT_BUDGET:
+            raise _ChartFamilyArithmeticLimit("the expanded chart frontier exceeds the probe budget")
     return tuple(
         dict.fromkeys(
             tuple(weight_a * ca + weight_b * cb for ca, cb in zip(first, second, strict=True))

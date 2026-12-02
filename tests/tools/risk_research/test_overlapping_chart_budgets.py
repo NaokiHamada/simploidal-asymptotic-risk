@@ -2596,6 +2596,21 @@ def test_chart_family_checks_the_retained_moment_when_the_gain_grid_shares_facto
     ) == (2, 1, 1, 1)
 
 
+def test_chart_family_checks_the_cost_of_expanding_wide_directions():
+    from tools.risk_research import overlapping_chart_budgets
+
+    width = 96
+    first, second = 2**3000, 3**1900
+    direction_a = tuple(map(Fraction, [12, 1, *[2] * (width - 2)]))
+    direction_b = tuple(map(Fraction, [10, 3, *[1] * (width - 2)]))
+    rows = [direction_a] * 33 + [direction_b, (Fraction(0),) * width]
+    lower = [Fraction(0)] * len(rows)
+    upper = [Fraction(7, 8), *(Fraction(1, (first, second)[i % 2]) for i in range(32))]
+    upper.extend([Fraction(3, 4), Fraction(1, first * second)])
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="expanded chart frontier"):
+        overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
