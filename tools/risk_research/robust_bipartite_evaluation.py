@@ -417,3 +417,34 @@ def _even_cycle_row_cover(weights: tuple[int, ...]) -> tuple[int, ...]:
             first[(j + 1) % size] = max(0, first[j] + other[j] - matched[j])
         counts = [value for a, x in zip(matched, first, strict=True) for value in (x, a - x)]
     return tuple(counts[(i - root) % width] for i in range(width))
+
+
+def cycle_attachment_cost(
+    demands: Sequence[int], *, work_limit: int = 65_536
+) -> tuple[int, int, int]:
+    """Return the exact conditional integer cost of a cycle attached at vertex zero.
+
+    If the result is (base, first_end, second_end), the least total on the
+    other vertices at root count t is base + max(0, first_end - t)
+    + max(0, second_end - t). Demands follow the cycle in vertex order.
+    """
+    width = len(demands)
+    if width < 3:
+        raise ValueError("a simple cycle needs at least three demands")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if 24 * width > work_limit:
+        raise ArithmeticError("the exact cycle attachment exceeds its work limit")
+    weights = tuple(demands)
+    if any(type(demand) is not int or demand < 0 for demand in weights):
+        raise ValueError("cycle demands must be nonnegative integers")
+
+    base = _maximum_path_matching(weights[1:-1])[0]
+    one = max(
+        weights[0] + _maximum_path_matching(weights[2:-1])[0],
+        weights[-1] + _maximum_path_matching(weights[1:-2])[0],
+    )
+    two = weights[0] + weights[-1] + _maximum_path_matching(weights[2:-2])[0]
+    second_end = max(0, one - base, (two - base + 1) // 2)
+    first_end = max(base, one, two) - base - second_end
+    return base, first_end, second_end
