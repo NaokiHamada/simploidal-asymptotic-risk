@@ -300,6 +300,17 @@ def _minimum_two_class_increments(
     return split_counts(total, best_split(total)[1])
 
 
+def _capacity_extra_cutoff(
+    capacities: Sequence[Fraction], remaining: Fraction, extra: int
+) -> int:
+    slack = sum(capacities, Fraction(0)) - remaining
+    for size, capacity in enumerate(sorted(capacities, reverse=True), start=1):
+        slack -= capacity
+        if slack < 0:
+            return extra // size
+    raise AssertionError("Positive residual mass is required for a chart threshold.")
+
+
 def _optimistic_threshold_range(
     smallest: Sequence[Fraction],
     lower: Sequence[Fraction],
@@ -504,6 +515,9 @@ def _chart_threshold_probe_work(
     bounds = _optimistic_threshold_range(smallest, lower, capacities, remaining, target)
     if bounds is None:
         return 0
+    cutoff = _capacity_extra_cutoff(capacities, remaining, residual)
+    first_threshold = min(score(j, min(width, cutoff)) for j, (width, cap) in enumerate(zip(widths, capacities, strict=True)) if cap)
+    bounds = max(bounds[0], first_threshold), bounds[1]
     streams: dict[tuple[tuple[tuple[Fraction, int], ...], int, int], int] = {}
     for j, (costs, local_floors, extra, cap, width) in enumerate(
         zip(groups, floors, first, capacities, widths, strict=True)
@@ -572,6 +586,9 @@ def _minimum_streamed_chart_thresholds(
     if bounds is None:
         return None
     first_threshold, last_threshold = bounds
+    cutoff = _capacity_extra_cutoff(capacities, remaining, allowance)
+    floor = min(score(j, cutoff) for j, cap in enumerate(capacities) if cap)
+    first_threshold = max(first_threshold, floor)
 
     def chart_thresholds(chart: int) -> Iterator[Fraction]:
         first_count, stop = _chart_threshold_range(
@@ -625,10 +642,11 @@ def _minimum_at_chart_thresholds(
         _chart_risk_prefix(group, minima, width)
         for group, minima, width in zip(groups, floors, widths, strict=True)
     ]
-    thresholds = {Fraction(0)}
-    thresholds.update(
-        value for row, cap in zip(rows, capacities, strict=True) if cap for value in row
-    )
+    cutoff = _capacity_extra_cutoff(capacities, remaining, allowance)
+    floor = min(row[min(cutoff, len(row) - 1)] for row, cap in zip(rows, capacities, strict=True) if cap)
+    thresholds = {
+        value for row, cap in zip(rows, capacities, strict=True) if cap for value in row if value >= floor
+    }
 
     def score(j: int, extra: int) -> Fraction:
         # A frozen tail adds no risk improvement once the last admissible count is reached.
@@ -1031,7 +1049,7 @@ def minimum_box_chart_counts(
             reference_floors + allowance,
         )
         may_resume = True
-        bounds = None
+        bounds = previous_bounds = None
         for pass_index in range(2):
             if pass_index:
                 if not may_resume:
@@ -1079,6 +1097,7 @@ def minimum_box_chart_counts(
             if estimate_risk <= goal:
                 return estimate
             if estimate_risk < robust_risk:
+                previous_bounds = bounds
                 bounds = None
                 selected_weights, witness, risks, robust_risk = (
                     relaxed,
@@ -1127,7 +1146,11 @@ def minimum_box_chart_counts(
         if bounds is None:
             return incumbent
         first, last = bounds
-        if sum(first) > allowance:
+        if previous_bounds is not None:
+            original_first, original_last = previous_bounds
+            first = [max(a, b) for a, b in zip(first, original_first, strict=True)]
+            last = [min(a, b) for a, b in zip(last, original_last, strict=True)]
+        if sum(first) > allowance or any(a > b for a, b in zip(first, last, strict=True)):
             return incumbent
         raised = realize(first)
         extra = _minimum_at_chart_thresholds(

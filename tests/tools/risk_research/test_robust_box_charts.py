@@ -1163,3 +1163,16 @@ def test_chart_relaxation_stops_after_the_continuation_work_budget(monkeypatch):
     )
     assert list(trials) == [([1.0], True), ([1.0], False)]
     assert visits == [False, True, True]
+
+
+
+def test_chart_threshold_probe_respects_the_joint_row_budget_floor():
+    from tools.risk_research import robust_box_charts as chart_budgets
+
+    groups = [[Fraction(k, 1000)] for k in (1000, 1001, 1002)]
+    width = 4000
+    result = chart_budgets._chart_threshold_probe_work(
+        groups, [(1,)] * 3, [0] * 3, [width] * 3, [Fraction(0)] * 3, [Fraction(1, 2)] * 3,
+        Fraction(1), Fraction(1, 1950), width,
+    )
+    assert result == 462
