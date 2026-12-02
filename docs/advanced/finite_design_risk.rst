@@ -5862,6 +5862,59 @@ the demand magnitudes.
 returns :math:`(C,a,b)` with an explicit work allowance.
 
 
+.. prf:corollary:: Linear row-demand covers on cactus graphs
+   :label: cor-finite-design-cactus-demand-cover
+
+   Suppose the blocks of the demand graph are bridges
+   or simple cycles. Root the blocks so each meets its
+   parent at one attachment vertex. With unit row prices
+   and nonnegative integer demands, an exact integer cover
+   can be computed in linear arithmetic work given this
+   rooted order.
+
+.. prf:proof::
+
+   Work towards the root. At a vertex with its own count
+   fixed to :math:`t`, each child block contributes a
+   constant plus one or two terms of form :math:`(e-t)_+`.
+   A bridge with adjusted demand :math:`d` contributes
+   one such term with :math:`e=d`. A cycle contributes
+   two by :prf:ref:`cor-finite-design-chart-demand-cycle-attachment`.
+   The conditional optima add because distinct child blocks
+   share no other vertices.
+
+   Include the vertex count itself in the objective and
+   let :math:`B` be the largest of its thresholds, or zero
+   if there are none. Raising the count to :math:`B`
+   whenever it is smaller cannot increase the cost.
+   The term with threshold :math:`B` decreases by exactly
+   the increase in the count, and the other terms weakly
+   decrease. Raising a count maintains every constraint
+   in the parent block. Hence a child vertex can be
+   assigned its floor :math:`B` before treating it as an
+   internal vertex in its parent block.
+
+   Subtract these floors from the incident demands of the
+   parent block, truncating at zero. Above a child floor all
+   its descendant terms vanish, so each remaining unit costs
+   one. The bridge formula or the cycle attachment formula
+   therefore gives the thresholds to transmit to the next
+   vertex towards the root. At the root count :math:`B`
+   all transmitted terms vanish and the root objective is
+   minimum. Recover internal counts by solving each bridge
+   or path at its already assigned attachment count, and
+   add the child floors. This reaches the conditional
+   optima by the same reasoning. The arithmetic work is
+   linear in the sum of the block sizes.
+
+The function
+``tools.risk_research.robust_bipartite_evaluation.minimum_cactus_cover_from_blocks``
+takes the blocks in attachment-first vertex order, with
+parent blocks before child blocks. Doubling every demand
+and applying the same solver gives twice a half-integral
+optimum of the real cover.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of

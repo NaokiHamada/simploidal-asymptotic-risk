@@ -448,3 +448,83 @@ def cycle_attachment_cost(
     second_end = max(0, one - base, (two - base + 1) // 2)
     first_end = max(base, one, two) - base - second_end
     return base, first_end, second_end
+
+
+def minimum_cactus_cover_from_blocks(
+    size: int,
+    demands: Mapping[tuple[int, int], int],
+    blocks: Sequence[Sequence[int]],
+    *,
+    work_limit: int = 65_536,
+) -> tuple[int, ...]:
+    """Find exact counts given the rooted blocks of a cactus graph.
+
+    List each bridge or cycle in vertex order starting at its attachment.
+    List a block before any blocks attached at its new vertices. A new
+    component may start at any vertex. The demands must cover precisely
+    the listed bridge and cycle edges.
+    """
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if size + len(blocks) + len(demands) > work_limit:
+        raise ArithmeticError("the exact cactus cover exceeds its work limit")
+
+    if any(type(i) is not int or type(j) is not int or not 0 <= i < j < size for i, j in demands):
+        raise ValueError("demands must join ascending distinct vertex indices")
+    seen: set[int] = set()
+    covered: set[tuple[int, int]] = set()
+    entries: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
+    remaining = work_limit - size - len(demands)
+    for block in blocks:
+        width = len(block)
+        remaining -= 32 * width
+        if remaining < 0:
+            raise ArithmeticError("the exact cactus cover exceeds its work limit")
+        order = tuple(block)
+        if width < 2 or any(type(vertex) is not int or not 0 <= vertex < size for vertex in order):
+            raise ValueError("each block needs at least two valid vertex indices")
+        if len(set(order)) != width or any(vertex in seen for vertex in order[1:]):
+            raise ValueError("a rooted block can share only its first vertex with preceding blocks")
+        seen.update(order)
+        path_end = order[1:] if width == 2 else (*order[1:], order[0])
+        edges = tuple((min(i, j), max(i, j)) for i, j in zip(order[:len(path_end)], path_end, strict=True))
+        if any(edge in covered or edge not in demands for edge in edges):
+            raise ValueError("each block edge must have exactly one supplied demand")
+        values = tuple(demands[edge] for edge in edges)
+        if any(type(demand) is not int or demand < 0 for demand in values):
+            raise ValueError("edge demands must be nonnegative integers")
+        covered.update(edges)
+        entries.append((order, values))
+    if len(covered) != len(demands):
+        raise ValueError("the block order must cover every supplied demand")
+
+    floors = [0] * size
+    reduced: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
+    for order, weights in reversed(entries):
+        adjusted: tuple[int, ...]
+        root = order[0]
+        if len(order) == 2:
+            adjusted = (max(0, weights[0] - floors[order[1]]),)
+            end = adjusted[0]
+        else:
+            local_floor = (0, *(floors[i] for i in order[1:]))
+            adjusted = tuple(
+                max(0, demand - local_floor[i] - local_floor[(i + 1) % len(order)])
+                for i, demand in enumerate(weights)
+            )
+            _, _, end = cycle_attachment_cost(adjusted, work_limit=24 * len(order))
+        floors[root] = max(floors[root], end)
+        reduced.append((order, adjusted))
+
+    counts = floors.copy()
+    for order, weights in reversed(reduced):
+        root = order[0]
+        if len(order) == 2:
+            counts[order[1]] += max(0, weights[0] - counts[root])
+        else:
+            above = _cycle_path_cover(weights, counts[root])
+            for i, value in zip(order[1:], above[1:], strict=True):
+                counts[i] += value
+    return tuple(counts)
