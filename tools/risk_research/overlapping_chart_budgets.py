@@ -1054,20 +1054,41 @@ def _chart_family_reflection_shift(
     floor_bits = floor.denominator.bit_length()
     shifted = available + floor
     savings = bits - shifted.denominator.bit_length()
-    # Only move the short curve when doing so avoids more replicated
-    # denominator bits than adding its fixed mass to its own knots.
-    if savings * len(other[0]) <= floor_bits * len(masses):
+    if savings <= 0 or floor_bits > _CHART_FAMILY_PREFIX_BIT_BUDGET:
         return curve, available
+
+    # Count feasible reflections and keep the neighboring short-curve
+    # knots needed to interpolate at the endpoints.
+    other_masses = other[0]
+    reflected_start = bisect_left(other_masses, available - masses[-1])
+    reflected_end = bisect_right(other_masses, available)
+    start = max(0, bisect_right(masses, available - other_masses[-1]) - 1)
+    end = min(len(masses), bisect_left(masses, available - other_masses[0]) + 1)
+    copied = end - start
+    reflected = reflected_end - reflected_start
+    # Ties may use the direct coordinate, with at most one tie per
+    # retained short-curve knot.
+    credit = savings * (reflected - min(copied, reflected))
+    cost = floor_bits * copied
+    if credit <= cost:
+        return curve, available
+    # With reduced denominators B and D, the reflected difference has
+    # denominator at least B*D/gcd(B,D)**2 >= B/D. Its shifted denominator
+    # is at most B'*D. Deduct the possible cancellation on the old grid.
+    width = sum(other_masses[i].denominator.bit_length() for i in range(reflected_start, reflected_end))
+    if credit - 2 * width <= cost:
+        return curve, available
+
+    retained = masses[start:end]
     # The denominator after adding the floor must contain at least its
     # denominator divided by the gcd with the input mass denominator.
-    if floor_bits > _CHART_FAMILY_PREFIX_BIT_BUDGET or sum(
-        max(1, floor_bits - mass.denominator.bit_length()) for mass in masses
-    ) > _CHART_FAMILY_PREFIX_BIT_BUDGET:
+    if sum(max(1, floor_bits - mass.denominator.bit_length()) for mass in retained) > _CHART_FAMILY_PREFIX_BIT_BUDGET:
         return curve, available
-    shifted_masses = _chart_family_shifted_masses(masses, floor)
+    shifted_masses = _chart_family_shifted_masses(retained, floor)
     if shifted_masses is None:
         return curve, available
-    return (shifted_masses, moments, slopes), shifted
+    return (shifted_masses, moments[start:end], slopes[start : end - 1]), shifted
+
 
 
 def _chart_family_knots(

@@ -3301,6 +3301,92 @@ def test_chart_family_expansion_keeps_wide_zero_mass_out_of_stored_knots(monkeyp
     assert expansions == [770]
 
 
+def test_chart_family_reflection_skips_copying_knots_outside_the_feasible_window(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    count = 64
+    floor = Fraction(1, 2**14_000)
+    mandatory = [floor, Fraction(1, 8) - floor / 2]
+    first_capacity, second_capacity = Fraction(3, 8), Fraction(1, 2)
+    rows = [(Fraction(1), Fraction(2)), (Fraction(2), Fraction(4))]
+    rows.extend((Fraction(i), Fraction(2 * i)) for i in range(3, count + 3))
+    rows.extend((Fraction(2 * i), Fraction(i)) for i in range(1, 2 * count + 1))
+    lower = [*mandatory, *[Fraction(0)] * (3 * count)]
+    upper = [*mandatory, *[first_capacity / count] * count, *[second_capacity / (2 * count)] * (2 * count)]
+
+    def unexpected_copy(*args, **kwargs):
+        pytest.fail("Only the endpoint windows are feasible on these grids")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_shifted_masses", unexpected_copy)
+    a = Fraction(1, 4) + first_capacity * Fraction(sum(range(3, count + 3)), count)
+    b = second_capacity * Fraction(sum(range(1, 2 * count + 1)), 2 * count)
+    # The feasible interval loses half the tiny floor. At each endpoint
+    # this comes from the last, lowest-slope segment of one family.
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) == (
+        (a + 2 * b - 3 * floor / 2, 2 * a + b - 3 * floor),
+        (a + 2 * b - floor, 2 * a + b - floor / 2),
+    )
+
+
+def test_chart_family_reflection_keeps_narrow_interpolation_coordinates_after_cancellation(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    count, unit = 128, 2**10_000
+    floor = Fraction(1, unit)
+    first_capacity = Fraction(1, 4) - floor
+    other_step = Fraction(1, 2 * count)
+    # Both starting moments are one. The reciprocal slope cancels the
+    # wide first capacity in the long curve's accumulated moment.
+    rows = [
+        (Fraction(unit), Fraction(2 * unit)),
+        (Fraction(1), Fraction(2)),
+        (2 / first_capacity, 1 / first_capacity),
+    ]
+    scales = (Fraction(3) - Fraction(i, count) for i in range(count))
+    rows.extend((2 * scale, scale) for scale in scales)
+    lower = [floor, *[Fraction(0)] * (count + 2)]
+    upper = [floor, Fraction(3, 4), first_capacity, *[other_step] * count]
+
+    original = overlapping_chart_budgets._chart_family_moment
+    coordinates: list[Fraction] = []
+
+    def record_moment(curve, mass):
+        if curve[2] == [Fraction(1)]:
+            coordinates.append(mass)
+        return original(curve, mass)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_moment", record_moment)
+    expected = []
+    for k in range(count, -1, -1):
+        a = Fraction(7, 4) - k * other_step
+        b = 1 + other_step * (3 * k - Fraction(k * (k - 1), 2 * count))
+        expected.append((a + 2 * b, 2 * a + b))
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
+    assert coordinates == [Fraction(1, 4) + i * other_step for i in range(count + 1)]
+
+
+def test_chart_family_reflection_keeps_the_interpolation_brackets_of_a_useful_shift():
+    from tools.risk_research import overlapping_chart_budgets
+
+    floor = Fraction(1, 2**10_000)
+    masses = [Fraction(i, 4) for i in range(5)]
+    moments = [Fraction(0), Fraction(1), Fraction(7, 4), Fraction(9, 4), Fraction(5, 2)]
+    slopes = [Fraction(i) for i in range(4, 0, -1)]
+    curve = masses, moments, slopes
+    other_masses = [Fraction(i, 100) for i in range(26)]
+    other = other_masses, other_masses, [Fraction(1)] * 25
+    available = Fraction(13, 16) - floor
+    clipped, shifted = overlapping_chart_budgets._chart_family_reflection_shift(
+        curve, other, [(Fraction(1), floor, Fraction(0))], available, True
+    )
+    assert shifted == Fraction(13, 16)
+    assert clipped == ([mass + floor for mass in masses[2:]], moments[2:], slopes[2:])
+    for knot in other_masses:
+        assert overlapping_chart_budgets._chart_family_moment(clipped, shifted - knot) == (
+            overlapping_chart_budgets._chart_family_moment(curve, available - knot)
+        )
+
+
 def test_chart_family_skips_a_reflection_shift_that_widens_the_source_grid():
     from tools.risk_research import overlapping_chart_budgets
 
