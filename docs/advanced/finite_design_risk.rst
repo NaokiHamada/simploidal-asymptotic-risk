@@ -5894,6 +5894,53 @@ chart can realize these values by the reciprocal term
 
 
 
+.. prf:corollary:: Certifying an integer witness at a two-chart probability
+   :label: cor-finite-design-two-chart-rounding-integral-witness
+
+   In :prf:ref:`cor-finite-design-chart-box-rounding-minimax`,
+   assume there are two charts with first-chart probability
+   in an interval :math:`[a,b]`. Take a probability
+   :math:`t_\star` that maximizes the relaxed lower bound
+   for integer allowance :math:`k`. An integer allocation
+   of size :math:`k` attains that bound if and only if it
+   selects the :math:`k` largest gains at :math:`t_\star`,
+   resolving ties so that the resulting chart risk difference
+   :math:`D=r_0-r_1` satisfies the following condition.
+
+   - At an interior probability, :math:`D=0`.
+   - At :math:`t_\star=a<b`, :math:`D\leq0`.
+   - At :math:`t_\star=b>a`, :math:`D\geq0`.
+   - If the interval is a point, there is no condition on
+     :math:`D`.
+
+.. prf:proof::
+
+   The risk of any allocation at :math:`t_\star` is at
+   least the relaxed bound by optimality of the sorted gains
+   for the fixed probability. If its worst risk attains that
+   bound, both inequalities are equalities. The fixed
+   probability equality requires a top-:math:`k` selection.
+   For such a selection, the risk at probability :math:`t`
+   is its value at :math:`t_\star` plus
+   :math:`(t-t_\star)D`. This remains at most the bound
+   throughout the interval exactly under the stated sign
+   conditions. Nonnegative gains allow a selection of size
+   at most :math:`k` to be filled to size :math:`k`
+   without raising any chart's risk.
+
+All gains strictly above the last selected gain are forced.
+If the last gain is tied, the remaining slots can be filled
+from that tie set. A row from block :math:`i` changes
+:math:`D` by :math:`-(g_{0i}-g_{1i})`. At the left
+probability endpoint, take the largest available differences
+to minimize :math:`D`. At the right endpoint, take the
+smallest to maximize it. At an interior probability, the
+ties give a cardinality-constrained subset-sum problem in
+the gain differences. The integer witness finder checks these
+sums with a bounded exact search and verifies the returned
+set at both probability endpoints.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
