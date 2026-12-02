@@ -1504,3 +1504,22 @@ def test_mixed_scale_solver_accepts_optional_common_coefficients_and_two_familie
     args = rows, floors, [0] * (2 * size), upper, Fraction(target, n)
     assert minimum_chart_box_profile_counts(*args, 10**100) == (n,) * (size + 1) + (1,) * unused
     assert minimum_chart_box_profile_counts(*args, cap - 1) is None
+
+
+
+def test_mixed_scale_budget_rejects_obviously_impossible_caps_before_bisection(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("The optimistic cap already proves infeasibility.")
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_averaged_family_budget", unexpected)
+    rows = []
+    for i in range(1, 4):
+        for common, private in ((4, 1), (1, 4)):
+            row = [common, 0, 0, 0]
+            row[i] = private
+            rows.append(row)
+    cap = 10**30
+    args = rows, [1] * 4, [0] * 6, [Fraction(2, 3)] * 6, Fraction(1, cap**2)
+    assert minimum_chart_box_profile_counts(*args, cap) is None

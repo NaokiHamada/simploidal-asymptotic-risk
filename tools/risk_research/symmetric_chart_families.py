@@ -3,14 +3,15 @@
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from functools import lru_cache
+from functools import lru_cache, partial
+from itertools import tee
 
 from tools.risk_research.robust_box_weights import _box_risk
 from tools.risk_research.target_risk_budget import _minimum_target_risk_budget
 
 _Profile = tuple[tuple[int, Fraction], ...]
 _WeightInterval = tuple[Fraction, Fraction, Fraction, Fraction]
-_ChartFamilyRow = tuple[tuple[Fraction, ...], Fraction, Fraction]
+_ChartFamilyProfiles = dict[tuple[int, ...], tuple[tuple[Fraction, ...], list[_WeightInterval]]]
 _AllocateRows = Callable[[int, list[int], Sequence[Fraction]], Sequence[int]]
 _BudgetBracket = tuple[int, int, int | None]
 
@@ -25,108 +26,99 @@ class SymmetricChartFamilies:
     common_costs: tuple[Fraction, ...]
 
 
-def _chart_family_rows(
+def _candidate_common_faces(profiles: Iterable[_Profile]) -> tuple[int, ...] | None:
+    first = None
+    for row in profiles:
+        if not row:
+            return None
+        faces = tuple(i for i, _ in row)
+        if first is None:
+            first = faces
+        elif faces != first:
+            others = set(faces)
+            return tuple(i for i in first if i in others)
+    return None
+
+
+def _optional_common_faces(repeat_profiles: Callable[[], Iterable[_Profile]]) -> tuple[int, ...] | None:
+    widths = {len(row) for row in repeat_profiles()}
+    if len(widths) != 2:
+        return None
+    max_width = max(widths)
+    return _candidate_common_faces(row for row in repeat_profiles() if len(row) == max_width) or None
+
+
+def _normalized_chart_families(
     profiles: Iterable[_Profile],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
-) -> tuple[tuple[int, ...], dict[tuple[int, ...], list[_ChartFamilyRow]]]:
-    groups: dict[tuple[int, ...], list[_ChartFamilyRow]] = {}
+    common: tuple[int, ...],
+    *,
+    optional_common: bool = False,
+) -> tuple[tuple[Fraction, ...], _ChartFamilyProfiles] | None:
+    groups: _ChartFamilyProfiles = {}
     covered: set[int] = set()
-    common: set[int] | None = None
+    common_faces = set(common)
+    shared_direction: tuple[Fraction, ...] = ()
     for row, lo, hi in zip(profiles, lower, upper, strict=True):
-        if not row:
-            return (), {}
-        faces, costs = zip(*row, strict=True)
-        if faces not in groups:
-            intersection = covered.intersection(faces)
-            if len(groups) == 1:
-                common = intersection
-            if common is not None and intersection != common:
-                return (), {}
+        shared = tuple((i, cost) for i, cost in row if i in common_faces)
+        if (shared or not optional_common) and tuple(i for i, _ in shared) != common:
+            return None
+        common_scale = sum((cost for _, cost in shared), Fraction(0))
+        if common_scale:
+            direction = tuple(cost / common_scale for _, cost in shared)
+            if shared_direction and direction != shared_direction:
+                return None
+            shared_direction = direction
+        private = tuple((i, cost) for i, cost in row if i not in common_faces)
+        if not private:
+            return None
+        faces, costs = zip(*private, strict=True)
+        private_scale = sum(costs, Fraction(0))
+        direction = tuple(cost / private_scale for cost in costs)
+        if faces in groups:
+            if groups[faces][0] != direction:
+                return None
+        else:
+            if not covered.isdisjoint(faces):
+                return None
             covered.update(faces)
-            groups[faces] = []
-        groups[faces].append((costs, lo, hi))
-    if len(groups) < 2:
-        return (), {}
-    assert common is not None
-    return tuple(sorted(common)), groups
+            groups[faces] = direction, []
+        groups[faces][1].append((common_scale, private_scale, lo, hi))
+    if len(groups) < 2 or (common and not shared_direction):
+        return None
+    return shared_direction, groups
 
 
-def _chart_rows_with_optional_common(
-    repeat_profiles: Callable[[], Iterable[_Profile]],
+def _chart_families_with_common_layout(
+    profiles: Iterable[_Profile],
     lower: Sequence[Fraction],
     upper: Sequence[Fraction],
-) -> tuple[tuple[int, ...], dict[tuple[int, ...], list[_ChartFamilyRow]]]:
-    widths = {len(row) for row in repeat_profiles()}
-    if len(widths) != 2:
-        return (), {}
-    max_width = max(widths)
-    full_supports: dict[tuple[int, ...], None] = {}
-    covered: set[int] = set()
-    common: set[int] | None = None
-    for row in repeat_profiles():
-        if len(row) != max_width:
-            continue
-        support = tuple(i for i, _ in row)
-        if support in full_supports:
-            continue
-        overlap = covered.intersection(support)
-        if len(full_supports) == 1:
-            common = overlap
-        if common is not None and (not common or overlap != common):
-            return (), {}
-        full_supports[support] = None
-        covered.update(support)
+    repeat_profiles: Callable[[], Iterable[_Profile]] | None,
+) -> tuple[tuple[int, ...], tuple[Fraction, ...], _ChartFamilyProfiles] | None:
+    if repeat_profiles is None and isinstance(profiles, Sequence):
+        repeat_profiles = partial(iter, profiles)
+    if repeat_profiles is None:
+        layout_rows, profiles = tee(profiles)
+        common = _candidate_common_faces(layout_rows)
+        del layout_rows
+    else:
+        common = _candidate_common_faces(profiles)
+        profiles = repeat_profiles()
     if common is None:
-        return (), {}
+        return None
 
-    private_to_full: dict[tuple[int, ...], tuple[int, ...]] = {}
-    used: set[int] = set()
-    for support in full_supports:
-        private = tuple(i for i in support if i not in common)
-        if not private or not used.isdisjoint(private):
-            return (), {}
-        private_to_full[private] = support
-        used.update(private)
-
-    groups: dict[tuple[int, ...], list[_ChartFamilyRow]] = {support: [] for support in full_supports}
-    zero = Fraction(0)
-    for row, lo, hi in zip(repeat_profiles(), lower, upper, strict=True):
-        faces = tuple(i for i, _ in row)
-        private = tuple(i for i in faces if i not in common)
-        chosen = private_to_full.get(private)
-        if chosen is None or faces not in (private, chosen):
-            return (), {}
-        costs = dict(row)
-        groups[chosen].append((tuple(costs.get(i, zero) for i in chosen), lo, hi))
-    return tuple(sorted(common)), groups
-
-
-def _chart_family_shape(
-    group: Sequence[_ChartFamilyRow],
-    common_slots: Sequence[int],
-    private_slots: Sequence[int],
-) -> tuple[tuple[Fraction, ...], tuple[Fraction, ...], tuple[_WeightInterval, ...]] | None:
-    shared_direction: tuple[Fraction, ...] = ()
-    private_direction: tuple[Fraction, ...] | None = None
-    weights = []
-    for costs, lo, hi in group:
-        common = tuple(costs[i] for i in common_slots)
-        private = tuple(costs[i] for i in private_slots)
-        common_scale = sum(common, Fraction(0))
-        private_scale = sum(private, Fraction(0))
-        if common_scale:
-            common_costs = tuple(cost / common_scale for cost in common)
-            if shared_direction and common_costs != shared_direction:
-                return None
-            shared_direction = common_costs
-        private_costs = tuple(cost / private_scale for cost in private)
-        if private_direction is not None and private_costs != private_direction:
-            return None
-        private_direction = private_costs
-        weights.append((common_scale, private_scale, lo, hi))
-    assert private_direction is not None
-    return shared_direction, private_direction, tuple(sorted(weights))
+    normalized = _normalized_chart_families(profiles, lower, upper, common)
+    if normalized is None and repeat_profiles is not None:
+        alternative = _optional_common_faces(repeat_profiles)
+        if alternative is not None:
+            common = alternative
+            normalized = _normalized_chart_families(
+                repeat_profiles(), lower, upper, common, optional_common=True
+            )
+    if normalized is None:
+        return None
+    return common, *normalized
 
 
 def symmetric_chart_families(
@@ -137,47 +129,26 @@ def symmetric_chart_families(
     *,
     repeat_profiles: Callable[[], Iterable[_Profile]] | None = None,
 ) -> SymmetricChartFamilies | None:
-    if repeat_profiles is not None:
-        supports = (tuple(i for i, _ in row) for row in profiles)
-        first = next(supports, None)
-        if first is None or not any(support != first for support in supports):
-            return None
-        profiles = repeat_profiles()
-    shared_faces, rows = _chart_family_rows(profiles, lower, upper)
-    if not rows:
-        if isinstance(profiles, Sequence):
-            repeat_profiles = lambda: profiles
-        if repeat_profiles is not None:
-            shared_faces, rows = _chart_rows_with_optional_common(repeat_profiles, lower, upper)
-    if not rows:
+    layout = _chart_families_with_common_layout(profiles, lower, upper, repeat_profiles)
+    if layout is None:
         return None
-
+    common, shared_direction, families = layout
     groups = []
-    shared = set(shared_faces)
-    reference = weights = shared_costs = None
-    for faces, group in rows.items():
-        slots = {face: i for i, face in enumerate(faces)}
-        common_slots = [slots[face] for face in shared_faces]
-        private_slots = [i for i, face in enumerate(faces) if face not in shared]
-        private = [faces[i] for i in private_slots]
-        if not private:
-            return None
-        matched = _chart_family_shape(group, common_slots, private_slots)
-        if matched is None:
-            return None
-        family_common, private_costs, chart_weights = matched
-        ordered = sorted(zip(private_costs, (floors[face] for face in private), private, strict=True))
+    reference = weights = None
+    for faces, (private_costs, intervals) in families.items():
+        ordered = sorted(zip(private_costs, (floors[face] for face in faces), faces, strict=True))
         shape = tuple((cost, floor) for cost, floor, _ in ordered)
+        chart_weights = tuple(sorted(intervals))
         if reference is None:
-            reference, weights, shared_costs = shape, chart_weights, family_common
-        elif (shape, chart_weights, family_common) != (reference, weights, shared_costs):
+            reference, weights = shape, chart_weights
+        elif (shape, chart_weights) != (reference, weights):
             return None
         groups.append(tuple(face for _, _, face in ordered))
-    assert reference is not None and weights is not None and shared_costs is not None
-    if len(groups) == 2 and len({common / private for common, private, _, _ in weights}) == 1:
+    assert reference is not None and weights is not None
+    if len(groups) == 2 and len({a / b for a, b, _, _ in weights}) == 1:
         return None
     costs, minima = zip(*reference, strict=True)
-    return SymmetricChartFamilies(tuple(groups), costs, minima, weights, shared_faces, shared_costs)
+    return SymmetricChartFamilies(tuple(groups), costs, minima, weights, common, shared_direction)
 
 
 def _family_box_risk(
@@ -287,6 +258,20 @@ def _proportional_family_search_bounds(
     return max(0, size * (extra - 1) + 1), min(allowance, size * extra), None
 
 
+def _optimistic_mixed_family_risk(
+    families: SymmetricChartFamilies, common_floors: list[int], allowance: int
+) -> Fraction:
+    common = sum(
+        (cost / (floor + allowance) for cost, floor in zip(families.common_costs, common_floors, strict=True)),
+        Fraction(0),
+    )
+    private = sum(
+        (cost / (floor + allowance) for cost, floor in zip(families.costs, families.floors, strict=True)),
+        Fraction(0),
+    )
+    return _family_box_risk(common, ((len(families.faces), private),), families.weights)
+
+
 def _family_search_bounds(
     families: SymmetricChartFamilies,
     common_floors: list[int],
@@ -298,6 +283,8 @@ def _family_search_bounds(
     size = len(families.faces)
     ratios = {common / private for common, private, _, _ in families.weights}
     if len(ratios) != 1:
+        if _optimistic_mixed_family_risk(families, common_floors, allowance) > target:
+            return None
         averaged = _minimum_averaged_family_budget(lambda total, shared: risk(total, shared, True), target, allowance)
         if averaged is None:
             return None
