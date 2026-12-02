@@ -435,6 +435,18 @@ def two_disjoint_chart_orbits(
     return first, second
 
 
+class _TwoOrbitResidueWorkLimit(ArithmeticError):
+    """The optional residue search would read too many risk values."""
+
+
+def _check_two_orbit_residue_work(low: int, high: int, stride: int) -> None:
+    residue_count = min(stride, high + 1)
+    risks_per_residue = 1 + 2 * (high // stride).bit_length()
+    split_searches = 2 + (high - low).bit_length()
+    if residue_count * risks_per_residue * split_searches > 65_536:
+        raise _TwoOrbitResidueWorkLimit
+
+
 def minimum_two_orbit_chart_counts(
     orbits: tuple[SymmetricChartFamilies, SymmetricChartFamilies],
     floors: Sequence[int],
@@ -475,6 +487,7 @@ def minimum_two_orbit_chart_counts(
         return realize(low, first_extra)
     high = min(allowance, low + first_size + second_size - 2)
     stride = lcm(first_size, second_size)
+    _check_two_orbit_residue_work(low, high, stride)
 
     @lru_cache(maxsize=2)
     def optimum(total: int) -> tuple[Fraction, int]:

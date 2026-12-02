@@ -1636,3 +1636,35 @@ def test_disjoint_chart_orbits_keep_the_first_cut_cap_certificate(monkeypatch):
     rows = [(1, 0, 0), (0, 2, 0), (0, 0, 2)]
     cap = 10**30
     assert minimum_chart_box_profile_counts(rows, (1,) * 3, (0,) * 3, (Fraction(2, 3),) * 3, Fraction(3, cap), cap) is None
+
+
+def test_capped_orbits_at_their_floors_leave_independent_direct_constraints(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args):
+        raise AssertionError("The upper-one charts are the only binding constraints.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "minimum_two_orbit_chart_counts", unexpected)
+    binding, inactive, n = 2, 251, 10**12
+    size = binding + inactive
+    costs = (Fraction(1),) * binding + (Fraction(1, binding * n + 1),) * inactive
+    rows = [[cost if i == j else Fraction(0) for j in range(size)] for i, cost in enumerate(costs)]
+    upper = (Fraction(1),) * binding + (Fraction(1, 2),) * inactive
+    target = (Fraction(binding - 1, n) + Fraction(1, n - 1)) / binding
+    assert minimum_chart_box_profile_counts(
+        rows, (1,) * size, (0,) * size, upper, target, binding * (n - 1)
+    ) == (n,) * binding + (1,) * inactive
+
+
+def test_disjoint_orbit_solver_can_use_separation_when_residues_are_too_wide(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def wide(*args):
+        raise symmetric_chart_families._TwoOrbitResidueWorkLimit
+
+    monkeypatch.setattr(symmetric_chart_families, "_check_two_orbit_residue_work", wide)
+    rows = [tuple(cost if j == i else 0 for j in range(5)) for i, cost in enumerate((1, 1, 2, 2, 2))]
+    args = rows, (1,) * 5, (0,) * 5, (Fraction(2, 3),) * 5, Fraction(5, 3)
+    assert minimum_chart_box_profile_counts(*args, 1) is None
+    actual = minimum_chart_box_profile_counts(*args, 2)
+    assert actual is not None and sum(actual) == 7

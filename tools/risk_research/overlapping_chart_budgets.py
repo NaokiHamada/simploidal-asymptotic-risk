@@ -25,6 +25,7 @@ from tools.risk_research.robust_dual_budget import (
 )
 from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
 from tools.risk_research.symmetric_chart_families import (
+    _TwoOrbitResidueWorkLimit,
     minimum_symmetric_chart_family_counts,
     minimum_two_orbit_chart_counts,
     symmetric_chart_families,
@@ -785,17 +786,24 @@ def _minimum_separated_chart_counts(
                     original_support, original_lower, original_upper = untrimmed
                     orbits = two_disjoint_chart_orbits(original_support, floors, original_lower, original_upper)
                 if orbits is not None:
-                    if not any(lower) and all(cap == 1 for cap in upper):
-                        return _minimum_separated_profile_counts(rows, floors, target, allowance)
+                    if not any(lower):
+                        floor_scores = _chart_risks(rows, floors)
+                        if all(cap == 1 or score <= target for cap, score in zip(upper, floor_scores, strict=True)):
+                            binding = [row for row, cap in zip(rows, upper, strict=True) if cap == 1]
+                            return _minimum_separated_profile_counts(binding, floors, target, allowance)
                     first_cut = _minimum_single_separating_cut(violated, floors, target, allowance)
                     if first_cut is None or _meets_chart_box(rows, first_cut, lower, upper, target):
                         return first_cut
-                    balanced = minimum_two_orbit_chart_counts(
-                        orbits, floors, target, allowance,
-                        lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),
-                        lower_bound=sum(first_cut) - sum(floors),
-                    )
-                    return tuple(balanced) if balanced is not None else None
+                    try:
+                        balanced = minimum_two_orbit_chart_counts(
+                            orbits, floors, target, allowance,
+                            lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),
+                            lower_bound=sum(first_cut) - sum(floors),
+                        )
+                    except _TwoOrbitResidueWorkLimit:
+                        witness = first_cut
+                    else:
+                        return tuple(balanced) if balanced is not None else None
             if use_dense_reductions:
                 frontier = _two_chart_family_frontier(rows, lower, upper)
                 if frontier is not None:
