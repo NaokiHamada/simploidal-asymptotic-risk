@@ -4149,6 +4149,8 @@ the assumptions of any one solver.
    of directional coefficients share one expansion. Weights in a small
    rational ratio share a factor, so the remaining small integer multiples
    of the directional coefficients can be added before the shared product.
+   The original chart directions and their corresponding weights can
+   expose a small ratio even when direction normalization hides it.
    The storage budget applies to the reduced coefficients. It retains exact cancellations
    and excludes coefficients that retain wide denominator factors.
    If a cut would exceed that budget, dividing its coefficients and

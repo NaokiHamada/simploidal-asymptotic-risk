@@ -2532,6 +2532,37 @@ def test_chart_family_cut_combines_wide_columns_before_charging_products(monkeyp
     assert cuts[1] == (unit, *([4 * unit] * 63), unit)
 
 
+def test_chart_family_cut_preserves_cancellation_on_the_original_direction_scales(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    t = Fraction(1, 2**80_000)
+    differences = [Fraction(i, 1000) + i * t for i in range(1, 63)]
+    differences.append(-sum(differences, Fraction(0)))
+    first = (1 + t, 1 - t, *(4 + value for value in differences))
+    second = (1 - t, 1 + t, *(4 - value for value in differences))
+    rows = (first, second, (Fraction(0),) * 65)
+    lower = (Fraction(0), Fraction(0), Fraction(1, 5))
+    upper = (Fraction(3, 4), Fraction(3, 4), Fraction(1, 5))
+
+    solve = overlapping_chart_budgets._minimum_separated_profile_counts
+    cuts = []
+
+    def checked(profiles, *args):
+        assert len(profiles) == 1
+        cuts.append(profiles[0])
+        return solve(profiles, *args)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", checked)
+    n = 1000
+    assert minimum_chart_box_profile_counts(
+        rows, [1] * 65, lower, upper, Fraction(512, 5 * n), 128 * n - 65
+    ) == (n, n, *([2 * n] * 63))
+    assert len(cuts) == 2
+    compact = cuts[1]
+    assert tuple(value / compact[0] for value in compact) == (1, 1, *([4] * 63))
+    assert all(value.denominator == 5 for value in compact)
+
+
 def test_chart_family_uses_a_simple_rational_mass_on_a_narrow_maximizing_interval(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

@@ -604,6 +604,7 @@ class _ChartFamilyCurves(NamedTuple):
     second: _ChartMassCurve
     available: Fraction
     knots: list[_ChartFamilyKnot]
+    references: tuple[tuple[Fraction, ...], tuple[Fraction, ...]] | None = None
 
 
 def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fraction | None:
@@ -1101,6 +1102,7 @@ def _two_chart_family_frontier(
     check_growth: bool = True,
 ) -> tuple[tuple[Fraction, ...], ...] | None:
     families: dict[tuple[Fraction, ...], list[tuple[Fraction, Fraction, Fraction]]] = {}
+    reference_rows = []
     zero = []
     zero_denominators = []
     scales = [next((cost for cost in row if cost), Fraction(0)) for row in rows]
@@ -1112,6 +1114,8 @@ def _two_chart_family_frontier(
             zero_denominators.append(chart[2].denominator)
             continue
         direction = tuple(c / scale for c in row)
+        if direction not in families:
+            reference_rows.append(tuple(row))
         families.setdefault(direction, []).append(chart)
         if len(families) > 2:
             return None
@@ -1154,7 +1158,10 @@ def _two_chart_family_frontier(
             value = first_moment * ca + second_moment * cb
             remaining -= value.numerator.bit_length() + value.denominator.bit_length()
             if remaining < 0:
-                raise _ChartFamilyExpansionLimit(_ChartFamilyCurves((first, second), curve_a, curve_b, available, knots))
+                references = reference_rows[0], reference_rows[1]
+                raise _ChartFamilyExpansionLimit(
+                    _ChartFamilyCurves((first, second), curve_a, curve_b, available, knots, references)
+                )
             profile.append(value)
         frontier.append(tuple(profile))
     return tuple(frontier)
@@ -1187,6 +1194,21 @@ def _simplest_chart_family_mass(lower: Fraction, upper: Fraction, limit: int) ->
 class _ChartFamilyCut(NamedTuple):
     profile: tuple[Fraction, ...]
     unit: Fraction
+
+
+def _small_chart_weight_ratio(first: Fraction, second: Fraction) -> Fraction | None:
+    if first == second:
+        return Fraction(1)
+    if not first or not second:
+        return None
+    first_bits = max(first.numerator.bit_length(), first.denominator.bit_length())
+    second_bits = max(second.numerator.bit_length(), second.denominator.bit_length())
+    if first_bits + second_bits > _CHART_FAMILY_COMPACT_ARITHMETIC_BITS:
+        return None
+    ratio = first / second
+    if max(ratio.numerator.bit_length(), ratio.denominator.bit_length()) <= 64:
+        return ratio
+    return None
 
 
 def _chart_family_candidate_cuts(
@@ -1238,19 +1260,27 @@ def _chart_family_candidate_cuts(
         other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
         first_nonzero = Fraction(0)
         expanded: dict[tuple[Fraction, Fraction], Fraction] = {}
-        ratio = None
-        if weight == other:
-            ratio = Fraction(1)
-        elif weight and other and first_bits + other_bits <= arithmetic:
-            quotient = weight / other
-            if max(quotient.numerator.bit_length(), quotient.denominator.bit_length()) <= 64:
-                ratio = quotient
+        directions = first, second
+        ratio = _small_chart_weight_ratio(weight, other)
+        references = search.references
+        if ratio is None and references is not None:
+            # A wide normalization scale can hide a small weight ratio
+            # in the two original chart directions.
+            first_scale, second_scale = (next(cost for cost in row if cost) for row in references)
+            scale_bits = sum(max(scale.numerator.bit_length(), scale.denominator.bit_length())
+                             for scale in (first_scale, second_scale))
+            if first_bits + other_bits + scale_bits <= arithmetic:
+                a, b = weight / first_scale, other / second_scale
+                ratio = _small_chart_weight_ratio(a, b)
+                if ratio is not None:
+                    weight, other = a, b
+                    directions = references
         if ratio is not None:
             weight = other / ratio.denominator
             other = Fraction(0)
             first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
         cut = []
-        for ca, cb in zip(first, second, strict=True):
+        for ca, cb in zip(*directions, strict=True):
             pair = ca, cb
             value = expanded.get(pair)
             if value is None:
