@@ -785,7 +785,7 @@ def _chart_family_optional_curve(
         # Keep validating a wide grid without retaining its prefixes until
         # the weighted moments have passed their independent check.
         if masses:
-            if len(changes) * mass.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
+            if budget is not None and len(changes) * mass.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
                 masses.clear()
             else:
                 masses.append(mass)
@@ -845,6 +845,7 @@ def _chart_family_curve_moments(
     moments = [Fraction(0)]
     added_moment = Fraction(0)
     widened = False
+    check_fixed_prefix = moment.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
     for gain in gains:
         added_moment += gain
         # Grid factors and the work required to retain a large prefix
@@ -854,6 +855,13 @@ def _chart_family_curve_moments(
             if not _chart_family_moment_factors_fit(changes, mass_bits, shared_credit):
                 return None
             widened = True
+        if check_fixed_prefix and len(changes) * added_moment.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
+            # Reject an incompatible fixed term before retaining a long
+            # list of wide optional prefixes. The final pass still checks
+            # the remaining combined prefixes individually.
+            if (moment + added_moment).denominator.bit_length() > fixed_bits:
+                return None
+            check_fixed_prefix = False
         moments.append(added_moment)
     # Apply the fixed baseline only after validating the optional grid.
     if not moment:

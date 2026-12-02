@@ -2540,6 +2540,15 @@ def test_chart_family_materializes_wide_masses_after_the_moment_probe():
     assert curve[1] == [zero, *(2 * first + i * step for i in range(128))]
 
 
+def test_chart_family_rejects_wide_optional_moments_incompatible_with_the_fixed_term():
+    from tools.risk_research import overlapping_chart_budgets
+
+    fixed = Fraction(1, 3**6300)
+    changes = [(2 + Fraction(1, 2**10_000), Fraction(1, 2))] + [(Fraction(1), Fraction(1, 1024))] * 127
+    budget = overlapping_chart_budgets._chart_family_capacity_budget(changes, 1)
+    assert overlapping_chart_budgets._chart_family_curve_moments(changes, fixed, budget) is None
+
+
 def test_chart_family_mass_curve_uses_the_original_units_when_possible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
