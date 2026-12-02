@@ -1248,6 +1248,7 @@ def test_two_chart_integer_witness_resolves_interior_and_endpoint_ties():
 
     solve = two_chart_rounding_integral_witness
     assert solve((5, 5), ((2, 0, 1, 2), (0, 2, 1, 2)), (0, 1), 2) == (2, 3)
+    assert solve((3, 3), ((2, 0, 1), (0, 2, 1)), (0, 1), 2, tie_work_limit=7) == (0, 1)
     args = (2, 2), ((2, 0), (0, 2))
     assert solve(*args, (0, 1), 1) is None
     assert solve(*args, (Fraction(1, 2), 1), 1) == (0,)

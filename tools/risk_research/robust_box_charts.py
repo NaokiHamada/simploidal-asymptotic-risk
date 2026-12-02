@@ -1345,18 +1345,21 @@ def two_chart_rounding_relaxation(
 def _choose_tied_differences(
     differences: Sequence[Fraction], needed: int, target: Fraction, work_limit: int
 ) -> tuple[int, ...] | None:
-    reached: list[dict[Fraction, int]] = [{Fraction(0): 0}] + [{} for _ in range(needed)]
+    reached: list[dict[Fraction, int]] = [{Fraction(0): 0}] + [{} for _ in range(needed - 1)]
     mask_cost = 1 + len(differences) // 32
     for i, difference in enumerate(differences):
+        selected_bit = 1 << i
         for count in range(min(i + 1, needed), 0, -1):
-            work_limit -= mask_cost * len(reached[count - 1])
-            if work_limit < 0:
-                raise ArithmeticError("the exact two-chart rounding ties exceed their work limit")
             for subtotal, mask in reached[count - 1].items():
-                reached[count].setdefault(subtotal + difference, mask | (1 << i))
-        if target in reached[needed]:
-            mask = reached[needed][target]
-            return tuple(i for i in range(len(differences)) if (mask >> i) & 1)
+                work_limit -= mask_cost
+                if work_limit < 0:
+                    raise ArithmeticError("the exact two-chart rounding ties exceed their work limit")
+                total = subtotal + difference
+                selected = mask | selected_bit
+                if count < needed:
+                    reached[count].setdefault(total, selected)
+                elif total == target:
+                    return tuple(j for j in range(len(differences)) if (selected >> j) & 1)
     return None
 
 
