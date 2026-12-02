@@ -5059,6 +5059,13 @@ and three rows.
 .. prf:corollary:: A two-row cover certificate on arbitrary chart graphs
    :label: cor-finite-design-two-row-chart-block-cover
 
+   Use disjoint fitting blocks with a common positive coefficient
+   direction on each block and nonnegative chart-specific scales.
+   Chart weights are unrestricted. Each chart uses at most two
+   blocks, and the pair-support graph can be arbitrary. Local
+   block risk minima are simultaneously attainable as in
+   :prf:ref:`prop-finite-design-bipartite-chart-block-cut`.
+
    After imposing unary charts and removing pair charts that meet
    their targets at the raised floors, suppose both solo thresholds
    of each remaining pair chart are exactly two rows. The chart on
