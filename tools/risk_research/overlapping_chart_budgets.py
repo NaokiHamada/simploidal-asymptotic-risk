@@ -26,7 +26,9 @@ from tools.risk_research.robust_dual_budget import (
 from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
 from tools.risk_research.symmetric_chart_families import (
     minimum_symmetric_chart_family_counts,
+    minimum_two_orbit_chart_counts,
     symmetric_chart_families,
+    two_disjoint_chart_orbits,
 )
 from tools.risk_research.target_risk_budget import (
     _first_true,
@@ -770,6 +772,17 @@ def _minimum_separated_chart_counts(
                     lower_bound=lower_bound,
                 )
                 return tuple(balanced) if balanced is not None else None
+            if use_dense_reductions:
+                orbits = two_disjoint_chart_orbits(support, floors, lower, upper)
+                if orbits is None and untrimmed is not None:
+                    original_support, original_lower, original_upper = untrimmed
+                    orbits = two_disjoint_chart_orbits(original_support, floors, original_lower, original_upper)
+                if orbits is not None:
+                    balanced = minimum_two_orbit_chart_counts(
+                        orbits, floors, target, allowance,
+                        lambda total, minima, costs: minimum_marginal_allocation(costs, minima, total),
+                    )
+                    return tuple(balanced) if balanced is not None else None
             if use_dense_reductions:
                 frontier = _two_chart_family_frontier(rows, lower, upper)
                 if frontier is not None:

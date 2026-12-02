@@ -1540,3 +1540,43 @@ def test_mixed_scale_budget_rejects_obviously_impossible_caps_before_bisection(m
     cap = 10**30
     args = rows, [1] * 4, [0] * 6, [Fraction(2, 3)] * 6, Fraction(1, cap**2)
     assert minimum_chart_box_profile_counts(*args, cap) is None
+
+
+def test_two_disjoint_chart_orbits_have_an_exact_large_row_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("The two exchangeable types share one exact box inverse.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    rows = []
+    for family, cost in enumerate((1, 1, 4, 4, 4)):
+        row = [0] * 10
+        row[2 * family : 2 * family + 2] = [cost, cost]
+        rows.append(row)
+    n = 10**7
+    # Invariant weights (1/14, 1/14, 2/7, 2/7, 2/7) certify the
+    # exact total by Cauchy equality at (n within A, 4*n within B).
+    args = rows, (1,) * 10, (0,) * 5, (Fraction(1, 4),) * 2 + (Fraction(1, 2),) * 3, Fraction(2, n)
+    assert minimum_chart_box_profile_counts(*args, 28 * n - 10) == (n,) * 4 + (4 * n,) * 6
+    assert minimum_chart_box_profile_counts(*args, 28 * n - 11) is None
+
+
+def test_disjoint_orbits_can_need_more_rows_than_the_averaged_budget(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    searched = []
+    original = symmetric_chart_families._minimum_shared_family_risk
+
+    def trace(total, stride, risk):
+        searched.append(stride)
+        return original(total, stride, risk)
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_shared_family_risk", trace)
+    rows = [tuple(cost if j == i else 0 for j in range(5)) for i, cost in enumerate((1, 1, 2, 2, 2))]
+    args = rows, (1,) * 5, (0,) * 5, (Fraction(2, 3),) * 5, Fraction(5, 3)
+    assert minimum_chart_box_profile_counts(*args, 1) is None
+    answer = minimum_chart_box_profile_counts(*args, 2)
+    assert answer is not None and sum(answer) == 7
+    assert sorted(answer[2:]) == [1, 2, 2]
+    assert searched and set(searched) == {6}

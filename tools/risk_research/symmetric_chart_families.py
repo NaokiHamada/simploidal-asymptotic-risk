@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from functools import lru_cache, partial
 from itertools import tee
+from math import lcm
 
 from tools.risk_research.robust_box_weights import _box_risk
 from tools.risk_research.target_risk_budget import _minimum_target_risk_budget
@@ -159,15 +160,36 @@ def symmetric_chart_families(
 def _family_box_risk(
     common: Fraction, masses: Sequence[tuple[int, Fraction]], weights: Sequence[_WeightInterval]
 ) -> Fraction:
+    return _joint_family_box_risk(common, ((masses, weights),))
+
+
+def _joint_family_box_risk(
+    common: Fraction,
+    blocks: Sequence[tuple[Sequence[tuple[int, Fraction]], Sequence[_WeightInterval]]],
+) -> Fraction:
     scores = []
     lower = []
     capacities = []
-    for multiplicity, score in masses:
-        for common_scale, private_scale, lo, hi in weights:
-            scores.append(common_scale * common + private_scale * score)
-            lower.append(multiplicity * lo)
-            capacities.append(multiplicity * (hi - lo))
+    for masses, weights in blocks:
+        for multiplicity, score in masses:
+            for common_scale, private_scale, lo, hi in weights:
+                scores.append(common_scale * common + private_scale * score)
+                lower.append(multiplicity * lo)
+                capacities.append(multiplicity * (hi - lo))
     return _box_risk(scores, lower, capacities, 1 - sum(lower, Fraction(0)))
+
+
+def _balanced_family_levels(
+    local_risk: Callable[[int], Fraction], size: int, extra: int, averaged: bool
+) -> list[tuple[int, Fraction]]:
+    per_family, raised = divmod(extra, size)
+    lo = local_risk(per_family)
+    if not raised:
+        return [(size, lo)]
+    hi = local_risk(per_family + 1)
+    if averaged:
+        return [(size, ((size - raised) * lo + raised * hi) / size)]
+    return [(size - raised, lo), (raised, hi)]
 
 
 def _minimum_shared_family_risk(
@@ -323,17 +345,8 @@ def minimum_symmetric_chart_family_counts(
     common_risk = _family_risk_inverse(families.common_costs, common_floors, common_base, allocate) if families.common else lambda _: Fraction(0)
 
     def risk(total: int, shared: int, averaged: bool = False) -> Fraction:
-        extra, raised = divmod(total - shared, size)
-        common = common_risk(shared)
-        lo = local_risk(extra)
-        if not raised:
-            masses = [(size, lo)]
-        else:
-            hi = local_risk(extra + 1)
-            masses = [(size, ((size - raised) * lo + raised * hi) / size)] if averaged else [
-                (size - raised, lo), (raised, hi)
-            ]
-        return _family_box_risk(common, masses, families.weights)
+        levels = _balanced_family_levels(local_risk, size, total - shared, averaged)
+        return _family_box_risk(common_risk(shared), levels, families.weights)
 
     @lru_cache(maxsize=2)
     def best(total: int) -> tuple[Fraction, int]:
@@ -381,3 +394,78 @@ def _realize_symmetric_chart_families(
         for j, n in zip(faces, rows, strict=True):
             counts[j] = n
     return counts
+
+
+def two_disjoint_chart_orbits(
+    profiles: Iterable[_Profile],
+    floors: Sequence[int],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+) -> tuple[SymmetricChartFamilies, SymmetricChartFamilies] | None:
+    normalized = _normalized_chart_families(profiles, lower, upper, ())
+    if normalized is None:
+        return None
+    _, rows = normalized
+    if len(rows) < 3:
+        return None
+    types: dict[tuple[tuple[tuple[Fraction, int], ...], tuple[_WeightInterval, ...]], list[tuple[int, ...]]] = {}
+    for faces, (private_costs, intervals) in rows.items():
+        weights = tuple(sorted(intervals))
+        ordered = sorted(zip(private_costs, (floors[face] for face in faces), faces, strict=True))
+        shape = tuple((cost, floor) for cost, floor, _ in ordered)
+        types.setdefault((shape, weights), []).append(tuple(face for _, _, face in ordered))
+        if len(types) > 2:
+            return None
+    if len(types) != 2:
+        return None
+    blocks = []
+    for (shape, weights), groups in types.items():
+        costs, minima = zip(*shape, strict=True)
+        blocks.append(SymmetricChartFamilies(tuple(groups), costs, minima, weights, (), ()))
+    first, second = blocks
+    return first, second
+
+
+def minimum_two_orbit_chart_counts(
+    orbits: tuple[SymmetricChartFamilies, SymmetricChartFamilies],
+    floors: Sequence[int],
+    target: Fraction,
+    allowance: int,
+    allocate: _AllocateRows,
+) -> list[int] | None:
+    first, second = orbits
+    first_size, second_size = len(first.faces), len(second.faces)
+    first_risk = _family_risk_inverse(first.costs, list(first.floors), sum(first.floors), allocate)
+    second_risk = _family_risk_inverse(second.costs, list(second.floors), sum(second.floors), allocate)
+
+    def risk(total: int, first_extra: int, averaged: bool = False) -> Fraction:
+        first_levels = _balanced_family_levels(first_risk, first_size, first_extra, averaged)
+        second_levels = _balanced_family_levels(second_risk, second_size, total - first_extra, averaged)
+        return _joint_family_box_risk(Fraction(0), ((first_levels, first.weights), (second_levels, second.weights)))
+
+    def realize(total: int, first_extra: int) -> list[int]:
+        counts = _realize_symmetric_chart_families(first, floors, first_extra, 0, allocate)
+        return _realize_symmetric_chart_families(second, counts, total - first_extra, 0, allocate)
+
+    averaged = _minimum_averaged_family_budget(lambda total, shared: risk(total, shared, True), target, allowance)
+    if averaged is None:
+        return None
+    low, first_extra = averaged
+    if risk(low, first_extra) <= target:
+        return realize(low, first_extra)
+    high = min(allowance, low + first_size + second_size - 2)
+    stride = lcm(first_size, second_size)
+
+    @lru_cache(maxsize=2)
+    def optimum(total: int) -> tuple[Fraction, int]:
+        return _minimum_shared_family_risk(total, stride, risk)
+
+    if optimum(high)[0] > target:
+        return None
+    while low < high:
+        middle = (low + high) // 2
+        if optimum(middle)[0] <= target:
+            high = middle
+        else:
+            low = middle + 1
+    return realize(low, optimum(low)[1])

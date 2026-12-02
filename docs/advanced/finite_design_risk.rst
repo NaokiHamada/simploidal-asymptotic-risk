@@ -4297,6 +4297,52 @@ the assumptions of any one solver.
    Since the added rows can only lower the risk, the resulting design
    meets the target for the original box.
 
+.. prf:corollary:: Two types of repeated chart families on disjoint fitting faces
+   :label: cor-finite-design-two-disjoint-chart-orbits
+
+   Suppose the chart families fall into two types with respectively
+   :math:`k_1` and :math:`k_2` families. Their fitting supports are
+   disjoint. Within each type, the normalized coefficients, fitting
+   floors, and pairs of chart scales and probability intervals agree
+   as in :prf:ref:`cor-finite-design-symmetric-chart-families`.
+   The two types may have different data.
+
+   For a fixed total number of additional rows, keep the split
+   between the types fixed and balance the family subtotals within
+   each type. The averaging argument applies to the permutations
+   within that type while leaving the other type fixed. Each type
+   then contributes at most two local-risk levels per chart scale.
+   Evaluate all levels in a single probability box, since their
+   weights must share the same total mass.
+
+   Regard the additional rows in the first type as the split
+   variable. In a fixed residue class modulo
+   :math:`\operatorname{lcm}(k_1,k_2)`, the two private subtotal
+   levels in each type are affine in the residue-class index, and
+   their multiplicities are fixed. Each weight vector therefore
+   defines a convex risk along the residue class. The maximum over
+   the weight vectors is convex there as well, so bisection of first
+   differences finds the best split in each residue class.
+
+   For a positive target let :math:`M` be the least row total
+   feasible for the box restricted to weights invariant under
+   permutations within each type. The best average risk within a
+   type is a discretely convex function of its total, because its
+   successive decreases are the combined marginal decreases sorted
+   in nonincreasing order. The restricted minimax risk is then
+   convex in the split over all integers, giving a single bisection
+   over the split at each trial total.
+
+   The full robust minimum lies between :math:`M` and
+   :math:`M+k_1+k_2-2`. The restricted box gives the lower bound.
+   At an optimum for that box, equalize the family subtotals within
+   each type by raising the smaller of the two levels. This uses
+   at most :math:`k_t-1` additional rows in type :math:`t`.
+   After local minimization, the chart risks are invariant within
+   each type. Averaging any maximizing weight vector over
+   permutations within each type leaves its score unchanged.
+   Consequently the increased design meets the full robust target.
+
 Interior interpolation and replication
 --------------------------------------
 
