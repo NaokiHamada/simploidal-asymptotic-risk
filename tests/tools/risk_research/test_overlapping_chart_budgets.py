@@ -1414,3 +1414,66 @@ def test_shared_chart_average_witness_can_certify_before_any_residue_search(monk
     args = rows, floors, (0,) * len(rows), (Fraction(3, 4),) * len(rows), target
     assert minimum_chart_box_profile_counts(*args, n - 1) == (n,) + floors[1:]
     assert minimum_chart_box_profile_counts(*args, n - 2) is None
+
+
+def test_mixed_scale_chart_families_certify_the_exact_row_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets, symmetric_chart_families
+
+    def unexpected(*args):
+        raise AssertionError("Repeated chart blocks have an exact inverse.")
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_minimum_separated_profile_counts", unexpected)
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_shared_family_risk", unexpected)
+    n = 10**8
+    rows = []
+    for family in range(1, 4):
+        for common, private in ((4, 1), (1, 4)):
+            row = [common, 0, 0, 0]
+            row[family] = private
+            rows.append(row)
+    # With equal counts n, every chart has risk 5/n. An admissible mean
+    # puts weight 1/12 on the first type, uniformly within each type.
+    # Its four coefficients are all 5/4, which needs at least 4*n rows.
+    args = rows, [1] * 4, [0] * 6, [Fraction(2, 3)] * 6, Fraction(5, n)
+    assert minimum_chart_box_profile_counts(*args, 10**100) == (n,) * 4
+    assert minimum_chart_box_profile_counts(*args, 4 * n - 5) is None
+
+
+
+def test_mixed_scale_chart_budgets_match_exhaustive_counts_with_paired_intervals():
+    from itertools import combinations_with_replacement
+
+    rows = []
+    for family in range(3):
+        for common, private in ((4, 1), (1, 4)):
+            row = [common, 2 * common, 0, 0, 0, 0, 0, 0]
+            coefficients = (private, 3 * private)
+            row[2 + 2 * family : 4 + 2 * family] = coefficients[::-1] if family == 1 else coefficients
+            rows.append(row)
+    floors = [2, 3, 1, 2, 2, 1, 1, 2]
+    lower = [Fraction(1, 12), Fraction(0)] * 3
+    upper = [Fraction(1, 4), Fraction(1, 3)] * 3
+
+    def risk(counts):
+        values = [sum((Fraction(c, n) for c, n in zip(row, counts, strict=True)), Fraction(0)) for row in rows]
+        value = sum((weight * score for weight, score in zip(lower, values, strict=True)), Fraction(0))
+        remaining = 1 - sum(lower)
+        for i in sorted(range(len(rows)), key=values.__getitem__, reverse=True):
+            weight = min(remaining, upper[i] - lower[i])
+            value += weight * values[i]
+            remaining -= weight
+        return value
+
+    for budget in (1, 2, 4):
+        best = None
+        for added in combinations_with_replacement(range(len(floors)), budget):
+            counts = floors.copy()
+            for i in added:
+                counts[i] += 1
+            value = risk(counts)
+            best = value if best is None else min(best, value)
+        assert best is not None
+        result = minimum_chart_box_profile_counts(rows, floors, lower, upper, best, budget)
+        assert minimum_chart_box_profile_counts(rows, floors, lower, upper, best, budget - 1) is None
+        assert result is not None and sum(result) == sum(floors) + budget
+        assert risk(result) == best
