@@ -2,6 +2,7 @@
 
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from heapq import heapify, heappop, heappush
 from itertools import combinations
 
 
@@ -330,6 +331,96 @@ def _minimum_doubled_assignment(
             mate[column] = mate[previous]
             column = previous
     return left, right, mate
+
+
+def peel_chart_demand_leaves(
+    size: int, demands: Mapping[tuple[int, int], int], *, work_limit: int = 65_536
+) -> tuple[dict[tuple[int, int], int], tuple[int, ...]]:
+    """Return the remaining positive demands and the row shifts for restoring the cover."""
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    message = "the chart leaf reduction exceeds its work limit"
+    work = work_limit - size - 2 * len(demands)
+    if work < 0:
+        raise ArithmeticError(message)
+    generations: dict[tuple[int, int], int] = {}
+    for (i, j), demand in demands.items():
+        if type(i) is not int or type(j) is not int or not 0 <= i < j < size:
+            raise ValueError("demands must join ascending distinct vertex indices")
+        if type(demand) is not int or demand < 0:
+            raise ValueError("edge demands must be nonnegative integers")
+        if demand:
+            generations[i, j] = 0
+
+    neighbors = _adjacency(tuple(generations))
+    shifts = [0] * size
+    alarms: list[list[tuple[int, tuple[int, int], int]]] = [[] for _ in range(size)]
+    for edge in generations:
+        threshold = (demands[edge] + 1) // 2
+        for vertex in edge:
+            alarms[vertex].append((threshold, edge, 0))
+    for heap in alarms:
+        heapify(heap)
+
+    pending: deque[int] = deque()
+    batches: dict[int, int] = {}
+
+    def register_leaf(leaf: int) -> None:
+        parent = next(iter(neighbors[leaf]))
+        edge = (min(parent, leaf), max(parent, leaf))
+        residual = demands[edge] - shifts[parent] - shifts[leaf]
+        if parent not in batches:
+            pending.append(parent)
+        batches[parent] = max(batches.get(parent, 0), residual)
+
+    for vertex, adjacent in neighbors.items():
+        if len(adjacent) == 1:
+            register_leaf(vertex)
+
+    while pending:
+        parent = pending.popleft()
+        amount = batches.pop(parent)
+        # Only an isolated edge can lose its leaf by a shift at the leaf.
+        if not neighbors[parent]:
+            continue
+        work -= 1
+        if work < 0:
+            raise ArithmeticError(message)
+        shifts[parent] += amount
+        exposed: list[int] = []
+        heap = alarms[parent]
+        while heap and heap[0][0] <= shifts[parent]:
+            work -= 1
+            if work < 0:
+                raise ArithmeticError(message)
+            _, edge, generation = heappop(heap)
+            if generations.get(edge) != generation:
+                continue
+            i, j = edge
+            residual = demands[edge] - shifts[i] - shifts[j]
+            if residual > 0:
+                work -= 2
+                if work < 0:
+                    raise ArithmeticError(message)
+                generations[edge] = generation + 1
+                step = (residual + 1) // 2
+                for vertex in edge:
+                    heappush(alarms[vertex], (shifts[vertex] + step, edge, generation + 1))
+                continue
+            del generations[edge]
+            neighbors[i].remove(j)
+            neighbors[j].remove(i)
+            for vertex in edge:
+                if len(neighbors[vertex]) == 1:
+                    exposed.append(vertex)
+        for leaf in exposed:
+            if len(neighbors[leaf]) == 1:
+                register_leaf(leaf)
+
+    remaining = {(i, j): demands[i, j] - shifts[i] - shifts[j] for i, j in generations}
+    return remaining, tuple(shifts)
 
 
 def minimum_cycle_row_cover(demands: Sequence[int], *, work_limit: int = 65_536) -> tuple[int, ...]:

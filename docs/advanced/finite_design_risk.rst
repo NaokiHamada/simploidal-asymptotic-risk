@@ -5445,6 +5445,12 @@ demand. In particular, a uniform positive demand of any
 size needs only labels zero and one on each nonisolated
 block in the doubled graph.
 
+The constraints and objective separate over connected components of
+the positive-demand graph. Each component can use its own common
+factor and choose between its reduced threshold cut and another exact
+solver. Restore the original demand scale before any integer rounding
+in that component. Isolated blocks contribute zero increments.
+
 
 .. prf:corollary:: A matching certificate for the half-integral bound
    :label: cor-finite-design-half-integral-cover-matching-certificate
@@ -5642,6 +5648,75 @@ Demands that have fallen to zero can be removed before
 finding the next leaf. A recorded sequence of reductions
 can be restored in reverse, including the matching
 certificate when one is needed.
+
+.. prf:corollary:: Removing several leaves at the same attachment
+   :label: cor-finite-design-chart-demand-sibling-leaves
+
+   With unit row prices and nonnegative integer edge
+   demands, suppose several positive-demand leaves share
+   an attachment vertex. Remove them and let :math:`D` be their
+   largest demand. Shift the attachment by :math:`D`
+   and reduce its remaining incident demands by :math:`D`,
+   truncating at zero. The original minimum is the
+   resulting minimum plus :math:`D`, over either the
+   nonnegative reals or the nonnegative integers.
+
+.. prf:proof::
+
+   Apply the single-leaf reduction first to a leaf with
+   demand :math:`D`. Every other leaf at that attachment
+   now has zero demand and can be discarded with no
+   further shift.
+
+
+.. prf:corollary:: Lazy updates for repeated leaf reductions
+   :label: cor-finite-design-chart-demand-lazy-leaves
+
+   Under the same assumptions, let :math:`V` and :math:`E` count the
+   vertices and initially positive edges, and let :math:`W\geq1` bound
+   the initial demands. Repeated sibling leaf reductions can find all
+   remaining positive demands and vertex shifts with
+   :math:`O(E(1+\log W))` heap insertions and removals. The algorithm
+   discovers newly exposed leaves as edges are removed.
+
+.. prf:proof::
+
+   Maintain a nondecreasing shift :math:`x_i` at each vertex, initially
+   zero. The exact demand remaining on an edge :math:`ij` is the positive
+   part of :math:`d_{ij}-x_i-x_j`. Store the original demands and
+   keep only the positive edges in the current adjacency sets.
+
+   When an edge is last examined at positive residual :math:`r`, put
+   an alarm in each endpoint's min-heap at its current shift plus
+   :math:`\lceil r/2\rceil`. If neither alarm has been reached, the
+   sum of the two integer shift increases is at most
+   :math:`2(\lceil r/2\rceil-1)<r`. The edge is therefore still
+   positive. After increasing one shift, process all alarms reached at
+   that vertex. Discard obsolete alarms. At a current alarm, remove
+   the edge if its exact residual is nonpositive, or schedule new alarms
+   at both endpoints. The new positive residual is at most
+   :math:`\lfloor r/2\rfloor`. Each edge thus causes at most
+   :math:`O(1+\log W)` alarm insertions, and each inserted alarm
+   can be removed only once.
+
+   An edge removal updates both endpoint degrees. Finish processing
+   the shift before registering the vertices whose degrees have
+   become one and are still one. Each vertex reaches degree one at
+   most once. For each pending attachment, keep the largest residual
+   among its registered leaves. Until the attachment shifts, a
+   registered leaf can itself shift only when its attachment is also
+   a leaf. That shift deletes their sole edge and leaves the pending
+   attachment isolated. Otherwise the recorded maximum stays valid
+   and applying it removes all registered leaf edges. These are exact
+   applications of
+   :prf:ref:`cor-finite-design-chart-demand-sibling-leaves`.
+
+The reference ``tools.risk_research.robust_bipartite_evaluation.peel_chart_demand_leaves``
+ignores obsolete heap entries using generations. With binary heaps the
+total work is :math:`O(V+E\ell\log(2+E\ell))` and the memory use is
+:math:`O(V+E\ell)`, where :math:`\ell=1+\log W`. These bounds count
+integer operations. Scanning any supplied zero demands adds linear work
+in their number.
 
 
 .. prf:corollary:: Exact cycle covers by conditioning one row count
