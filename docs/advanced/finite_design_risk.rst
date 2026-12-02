@@ -4090,6 +4090,9 @@ the assumptions of any one solver.
    summing. Adding the three subtotals and dividing by the total
    number of vectors gives the same equal weights even when the
    groups lie on independent rational grids.
+   Equivalently, average the two scalar family coefficients
+   separately and apply them to the two directions once, using
+   linearity of the coefficient vector in the family weights.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.

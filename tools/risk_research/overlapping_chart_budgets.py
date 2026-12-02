@@ -1000,24 +1000,26 @@ def _two_chart_family_frontier(
         | {x for x in curve_a[0] if low < x < high}
         | {available - x for x in curve_b[0] if low < available - x < high}
     )
-    weights = [
-        (_chart_family_moment(curve_a, x), _chart_family_moment(curve_b, available - x))
-        for x in knots
-    ]
+    remaining = _CHART_FAMILY_FRONTIER_BIT_BUDGET
     if check_growth:
         # A compact curve can still expand to many wide coefficients
         # when its moment is multiplied by every face in the direction.
         active_a, active_b = sum(map(bool, first)), sum(map(bool, second))
-        cost = len(weights) * sum(
+        remaining -= len(knots) * sum(
             max(value.numerator.bit_length(), value.denominator.bit_length()) for value in chain(first, second) if value
         )
-        cost += sum(
-            active_a * max(a.numerator.bit_length(), a.denominator.bit_length())
-            + active_b * max(b.numerator.bit_length(), b.denominator.bit_length())
-            for a, b in weights
-        )
-        if cost > _CHART_FAMILY_FRONTIER_BIT_BUDGET:
+        if remaining < 0:
             raise _ChartFamilyArithmeticLimit("the expanded chart frontier exceeds the probe budget")
+    weights = []
+    for x in knots:
+        first_moment = _chart_family_moment(curve_a, x)
+        second_moment = _chart_family_moment(curve_b, available - x)
+        if check_growth:
+            remaining -= active_a * max(first_moment.numerator.bit_length(), first_moment.denominator.bit_length())
+            remaining -= active_b * max(second_moment.numerator.bit_length(), second_moment.denominator.bit_length())
+            if remaining < 0:
+                raise _ChartFamilyArithmeticLimit("the expanded chart frontier exceeds the probe budget")
+        weights.append((first_moment, second_moment))
     return tuple(
         dict.fromkeys(
             tuple(weight_a * ca + weight_b * cb for ca, cb in zip(first, second, strict=True))
