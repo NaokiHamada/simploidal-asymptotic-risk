@@ -5784,8 +5784,8 @@ remaining hits.
 
    In a fixed rounding cell, use baseline risks :math:`b_j`
    and nonnegative gains :math:`g_{ji}` from increasing
-   block :math:`i`. Let :math:`Q` be the probability box with
-   the unit-sum constraint and let :math:`k` be an integer
+   block :math:`i`. Let :math:`Q` be a nonempty probability
+   box with the unit-sum constraint and let :math:`k` be an integer
    row allowance between zero and the number of blocks.
    For :math:`q\in Q` write :math:`g_{(1)}(q)\geq
    g_{(2)}(q)\geq\cdots` for the sorted values of
@@ -5851,8 +5851,9 @@ chart can realize these values by the reciprocal term
 
    Deciding whether a fixed rounding cell has a feasible
    subset of increases within a row allowance is NP-complete
-   even with two charts, unrestricted chart probabilities,
-   and nonnegative integer gains. The reduction also admits
+   even with two charts and unrestricted chart probabilities.
+   The gains, baseline risks, risk target, and row allowance
+   are nonnegative integers encoded in binary. The reduction also admits
    a representation as reciprocal block terms at counts one
    and two, with chart-specific constant terms.
 
@@ -5886,8 +5887,9 @@ chart can realize these values by the reciprocal term
    prescribed gain. In either chart the sum of these
    coefficients is at most :math:`4nM`. The baseline
    can therefore be completed by a nonnegative constant.
-   The reduction uses polynomially many bits, and a
-   proposed subset is verified by summing its two gains.
+   The reduction uses polynomially many bits. To verify a proposed subset,
+   check its size and compare the two integer gain sums with
+   the respective baseline deficits.
 
 
 
