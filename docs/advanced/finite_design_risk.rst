@@ -4417,10 +4417,11 @@ the assumptions of any one solver.
    :math:`a_{ij}\geq0` and :math:`b_{ij}>0`. Here :math:`U`
    and :math:`V_i` are the minimum reciprocal risks for the
    corresponding blocks at their fixed row subtotals. Let
-   :math:`s_0,f_i` be their floor subtotals, let :math:`K` be
-   the number of private blocks, and let :math:`\tau>0`.
-   A chart using only the common block gives a lower bound on the
-   common subtotal, which can be incorporated into :math:`s_0`.
+   :math:`f_0,f_i` be their floor subtotals, let :math:`K\geq1`
+   be the number of private blocks, and let :math:`\tau>0`.
+   Let :math:`s_0` be the smallest common subtotal at least
+   :math:`f_0` meeting the individual targets of the common-only
+   charts. With no such charts, use :math:`s_0=f_0`.
 
    Extend the block risks between integer subtotals by linear
    interpolation. For a real :math:`s\geq s_0`, let
@@ -4463,7 +4464,7 @@ the assumptions of any one solver.
    Give each chart coefficients :math:`a=1/(4K)` and
    :math:`b=1+1/(4K)`. Then every private subtotal is two,
    since the interpolation of :math:`V_i` from one to two rows gives
-   :math:`1<h_i(s)=3-2(1-a/s)/b<2` for all :math:`s\geq1`.
+   :math:`1<h_i(s)=3-2(1-a/s)/b<2` for every integer :math:`s\geq1`.
    Also :math:`G(1)=K+1+4K/(4K+1)<K+2` while
    :math:`G(s)>K+2` for all integer :math:`s\geq2`.
    Thus :math:`M=K+2` and :math:`N_*=2K+1`.
@@ -4497,8 +4498,9 @@ can improve its first value.
    the minimum sum of the real private subtotals with all
    interpolated block risks evaluated against the worst admissible
    weights. Extend :math:`H` to real common subtotals using the
-   same interpolated risks. For
-   :math:`M=\lceil\min_{s\in\mathbb Z,\ s\geq s_0}(s+H(s))\rceil`,
+   same interpolated risks. Use the actual common floor :math:`f_0`
+   and keep common-only charts in the capped risk constraint.
+   For :math:`M=\lceil\min_{s\in\mathbb Z,\ s\geq f_0}(s+H(s))\rceil`,
    the exact optimum again satisfies :math:`M\leq N_*\leq M+K-1`.
    The function :math:`s+H(s)` is convex.
 
@@ -4528,6 +4530,15 @@ can improve its first value.
    minimum therefore remains :math:`M=K+2`.
 
 
+   For example, let a common-only chart have score :math:`2/s`
+   and weight at most :math:`1/4`. Two further charts have scores
+   :math:`1/(4s)+1/(4n_i)` and may each take all the mass.
+   With unit floors the worst risk at :math:`(s,n_1,n_2)=(1,1,1)`
+   is :math:`7/8`. That design meets target one even though
+   the unrestricted condition for the common-only chart would
+   require :math:`s\geq2`.
+
+
 .. prf:corollary:: An exact linear program for the private subtotal relaxation
    :label: cor-finite-design-heterogeneous-block-box-lp
 
@@ -4539,7 +4550,9 @@ can improve its first value.
    their maximum equal to the interpolated risk. When the range
    has only one subtotal, constrain the score directly at that
    subtotal. A chart score is then the affine
-   function :math:`r_j=a_jU(s)+b_jz_{i(j)}`.
+   function :math:`r_j=a_jU(s)+b_jz_{i(j)}`. For a common-only
+   chart use the constant :math:`r_j=a_jU(s)` and keep its weight
+   bounds in the same constraints.
 
    Write :math:`L_j,H_j` for the chart weight bounds and introduce
    one threshold :math:`\theta` and variables :math:`y_j`.
