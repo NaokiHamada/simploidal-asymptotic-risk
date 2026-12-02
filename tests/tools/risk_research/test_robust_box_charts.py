@@ -1507,3 +1507,14 @@ def test_multichart_fractional_cutoff_groups_gains_equal_on_the_feasible_box():
     risk, weights = box_rounding_relaxation(scores, gains, (0, 0, 0, fixed), (1, 1, 1, fixed), 1)
     assert risk == Fraction(2_883, 4)
     assert weights[3] == fixed
+
+
+def test_three_chart_rounding_discards_vertices_dominated_at_the_fixed_count():
+    from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk
+
+    first = tuple(range(1, 51))
+    gains = first, first[::-1], (0,) * len(first)
+    scores = (2 * sum(first), sum(first), 1)
+    risk, rows = minimum_three_chart_rounding_risk(scores, gains, (0, 0, 0), (1, 1, 1), 25, work_limit=1_500)
+    assert risk == scores[0] - sum(first[25:])
+    assert rows == tuple(range(25, 50))

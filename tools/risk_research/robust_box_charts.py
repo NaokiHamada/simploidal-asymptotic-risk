@@ -1620,6 +1620,26 @@ def _three_chart_probability_vertices(
     return sorted(vertices)
 
 
+def _undominated_chart_vertices(
+    base: tuple[Fraction, ...], gains: Sequence[tuple[Fraction, ...]], count: int
+) -> tuple[int, ...]:
+    width, size = len(base), len(gains)
+    if width * size + comb(width, 2) * size * (1 + count.bit_length()) > 4_096:
+        return tuple(range(width))
+    ratio = Fraction(count, size)
+    means = [value - ratio * sum(gain[i] for gain in gains) for i, value in enumerate(base)]
+    ordered = sorted(range(width), key=means.__getitem__, reverse=True)
+    retained: list[int] = []
+    for vertex in ordered:
+        for other in retained:
+            least = nsmallest(count, (gain[vertex] - gain[other] for gain in gains))
+            if base[vertex] - base[other] <= sum(least):
+                break
+        else:
+            retained.append(vertex)
+    return tuple(sorted(retained))
+
+
 def minimum_three_chart_rounding_risk(
     baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
     gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
@@ -1672,6 +1692,17 @@ def minimum_three_chart_rounding_risk(
         index = min(range(size), key=lambda row: risk(vertex_gains[row]))
         chosen = tuple(i for i in range(size) if i != index) if omitted else (index,)
         return risk(vertex_gains[index]), chosen
+
+    active = _undominated_chart_vertices(base, vertex_gains, count)
+    if len(active) < width:
+        base = tuple(base[i] for i in active)
+        vertex_gains = [tuple(gain[i] for i in active) for gain in vertex_gains]
+        width = len(active)
+    if width == 1:
+        charge(size * (1 + count.bit_length()))
+        selected_rows = set(nlargest(count, range(size), key=lambda row: vertex_gains[row][0]))
+        chosen = tuple(i for i in range(size) if (i in selected_rows) != omitted)
+        return base[0] - sum(vertex_gains[i][0] for i in selected_rows), chosen
 
     fronts: list[list[tuple[tuple[Fraction, ...], int]]] = [
         [((Fraction(0),) * width, 0)], *([] for _ in range(count))

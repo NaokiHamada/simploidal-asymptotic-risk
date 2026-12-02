@@ -6560,6 +6560,45 @@ Its work limit covers the dominance comparisons because the
 number of retained vectors can grow with the cell width.
 
 
+.. prf:corollary:: Removing probability vertices at a fixed row allowance
+   :label: cor-finite-design-fixed-count-vertex-dominance
+
+   At a fixed selected count :math:`k`, let :math:`B_v` be
+   the floor risk at probability vertex :math:`v` and
+   :math:`g_{vj}` the gain from row :math:`j`. Vertex
+   :math:`v` has risk at most vertex :math:`u` under every
+   size-:math:`k` selection if and only if
+
+   .. math::
+
+      B_v-B_u\ \le\
+      \sum_{j=1}^k \delta_{(j)},\qquad
+      \delta_j=g_{vj}-g_{uj},\qquad
+      \delta_{(1)}\le\cdots\le\delta_{(n)}.
+
+   Such a vertex can be omitted from the risk maximum.
+   The criterion also applies to the fixed number of omitted
+   rows using the signed gains and full-selection baseline
+   of :prf:ref:`prop-finite-design-three-chart-vertex-gains`.
+
+.. prf:proof::
+
+   The largest possible risk difference between the two
+   vertices is the baseline difference minus the smallest
+   sum of :math:`k` distinct differences. This sum takes the
+   :math:`k` smallest terms. Weak domination is transitive.
+   Strict domination somewhere forces a strict inequality
+   between mean risks under the uniform distribution of
+   size-:math:`k` subsets. Vertices can therefore be tested
+   in descending order of that mean, retaining one
+   representative per undominated class.
+
+If the three-chart search finds that a single vertex
+dominates the others, the integer optimum takes the largest
+gains at that vertex. This uses just a small precheck before
+the general search.
+
+
 .. prf:proposition:: The fractional bound for three charts
    :label: prop-finite-design-three-chart-fractional-arrangement
 
