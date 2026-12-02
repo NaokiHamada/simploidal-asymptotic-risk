@@ -2158,3 +2158,20 @@ def test_chart_family_frontier_preserves_incommensurate_large_integer_scales():
         rows, [1] * 4, lower, upper, Fraction(718 * scales[0], 1219 * n), 160 * n
     )
     assert counts == (22_717_595_574_442, 53_277_484_153_830, 53_277_484_153_830, 22_717_595_574_442)
+
+
+def test_chart_family_frontier_combines_fixed_mass_moments():
+    from tools.risk_research import overlapping_chart_budgets
+
+    rows = [
+        tuple(scale * cost for cost in direction)
+        for direction, epsilon in (((3, 18, 4, 1), Fraction(1, 2**300)), ((1, 4, 18, 3), Fraction(1, 3**200)))
+        for scale in (Fraction(25), Fraction(22), 25 + epsilon, 25 - epsilon)
+    ]
+    lower = [Fraction(0)] * 2 + [Fraction(1, 100)] * 2
+    upper = [Fraction(17, 25), Fraction(1, 2), *lower[2:]]
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower * 2, upper * 2) is not None
+    counts = overlapping_chart_budgets.minimum_chart_box_profile_counts(
+        rows, [1] * 4, lower * 2, upper * 2, Fraction(17_950, 1219), 160
+    )
+    assert counts == (23, 53, 53, 23)
