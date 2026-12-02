@@ -958,3 +958,29 @@ def test_short_budget_gap_can_still_need_continuation_for_wide_chart_windows(
     )
     assert counts is not None
     assert sum(map(sum, counts)) == 15_570_566
+
+
+def test_chart_refinement_uses_a_search_cutoff_separate_from_table_size(monkeypatch):
+    from tools.risk_research import robust_box_charts
+
+    def unexpected_thresholds(*args, **kwargs):
+        raise AssertionError(
+            "The continuation should certify the budget before table search."
+        )
+
+    monkeypatch.setattr(
+        robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
+    )
+    n = 486_426
+    costs = (Fraction(1), Fraction(1), *(Fraction(i, n**4) for i in range(1, 121)))
+    floors = tuple((x * n, 1, *([1] * 120)) for x in (5, 6, 2))
+    counts = robust_box_charts.minimum_box_chart_counts(
+        (costs,) * 3,
+        floors,
+        (Fraction(1, 5),) * 3,
+        (Fraction(1, 2),) * 3,
+        Fraction(1, n),
+        15 * n,
+    )
+    assert counts is not None
+    assert sum(map(sum, counts)) == 8_477_727

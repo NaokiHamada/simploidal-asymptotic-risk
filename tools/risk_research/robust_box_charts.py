@@ -23,6 +23,7 @@ from tools.risk_research.robust_box_weights import (
 from tools.risk_research.target_risk_budget import _first_true
 
 _CHART_SCORE_TABLE_LIMIT = 50_000
+_CHART_TRIAL_THRESHOLD_WORK_LIMIT = 4_096
 
 
 def _effective_chart_scale(costs: Sequence[Fraction], precision: int) -> Fraction:
@@ -962,13 +963,17 @@ def minimum_box_chart_counts(
                     return incumbent
                 first, last = bounds
                 residual = allowance - sum(first)
+                # Each candidate threshold can inspect every chart. Use a
+                # separate probe budget from the score table's memory limit.
                 if (
                     residual < 0
-                    or sum(
+                    or len(groups)
+                    * sum(
                         min(b - a, residual) + 1
-                        for a, b in zip(first, last, strict=True)
+                        for a, b, cap in zip(first, last, capacities, strict=True)
+                        if cap
                     )
-                    <= _CHART_SCORE_TABLE_LIMIT
+                    <= _CHART_TRIAL_THRESHOLD_WORK_LIMIT
                 ):
                     break
             next_weight_trial = next(trials, None)

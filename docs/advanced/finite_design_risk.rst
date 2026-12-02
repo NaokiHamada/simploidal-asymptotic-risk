@@ -2967,9 +2967,10 @@ is chosen in each component.
    breakpoints at the smallest available chart risks. Its sublevel
    interval can be found in one sorted pass and intersected with
    the chart threshold streams before requesting their scores.
-   If the first continuous trial leaves a wide budget interval,
-   continue refining the trial weights from the saved bisection
-   interval before streaming thresholds.
+   If the number of remaining candidate thresholds times the number
+   of charts exceeds a separate search-work cutoff, continue refining
+   the trial weights from the saved bisection interval. This cutoff
+   also applies when the local score tables fit in memory.
    Each candidate still needs an exact integer budget check and
    an exact worst-case risk check.
    Keep the largest minimizer of the optimistic hinge as the lower
