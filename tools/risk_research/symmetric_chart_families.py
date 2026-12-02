@@ -166,6 +166,12 @@ def minimum_symmetric_chart_family_counts(
             averaged_costs, averaged_floors, target / scale, total_cap=reserved + allowance
         )
         low = average_budget - reserved
+        if low > allowance:
+            return None
+        average_counts = allocate(average_budget, averaged_floors, averaged_costs)
+        shared_extra = sum(average_counts[:len(common_floors)]) - common_base
+        if risk(low, shared_extra) <= target:
+            return _realize_symmetric_chart_families(families, floors, low, shared_extra, allocate)
         high = min(allowance, low + size - 1)
     else:
         if target * (size * base + allowance) < size * scale:

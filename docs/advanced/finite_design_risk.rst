@@ -4233,7 +4233,9 @@ the assumptions of any one solver.
    belongs to :math:`[M,M+k-1]`, where :math:`k` is the number of
    families.
 
-   Admissibility gives the lower bound. Fix the common subtotal from
+   Admissibility gives the lower bound. If an averaged optimum
+   satisfies the full probability box, it certifies the exact total.
+   For the upper bound in general, fix the common subtotal from
    a minimizing design for the averaged profile. Its equal private
    weights allow the private subtotals to be balanced without
    increasing risk. Raising the smaller subtotals to the larger

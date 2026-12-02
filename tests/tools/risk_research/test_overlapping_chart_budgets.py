@@ -1391,3 +1391,25 @@ def test_shared_chart_family_averaged_bracket_can_need_all_equalization_rows():
     args = rows, floors, (0,) * 3, (Fraction(3, 4),) * 3, target
     assert minimum_chart_box_profile_counts(*args, 3) == (common_floor, 5, 5, 5)
     assert minimum_chart_box_profile_counts(*args, 2) is None
+
+
+
+def test_shared_chart_average_witness_can_certify_before_any_residue_search(monkeypatch):
+    from tools.risk_research import symmetric_chart_families
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("The averaged optimum is already robust.")
+
+    monkeypatch.setattr(symmetric_chart_families, "_minimum_shared_family_risk", unexpected)
+    size, n = 4, 10**20
+    rows = []
+    for family in range(1, size + 1):
+        for scale in (1, 2):
+            row = [3 * scale] + [0] * size
+            row[family] = scale
+            rows.append(row)
+    floors = (1,) + (10 * n,) * size
+    target = 2 * (Fraction(3, n) + Fraction(1, 10 * n))
+    args = rows, floors, (0,) * len(rows), (Fraction(3, 4),) * len(rows), target
+    assert minimum_chart_box_profile_counts(*args, n - 1) == (n,) + floors[1:]
+    assert minimum_chart_box_profile_counts(*args, n - 2) is None
