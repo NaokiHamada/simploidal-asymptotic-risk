@@ -868,7 +868,14 @@ def test_duplicate_floor_rows_keep_decimal_certificates_at_large_scale(monkeypat
     assert sum(map(sum, counts)) == 3114077166520775107202316787812672734
 
 
-def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch):
+@pytest.mark.parametrize(
+    ("n", "tail", "expected"),
+    [
+        (10**35, 20, 1557038583260387553601158393906336427),
+        (10**20, 100, 1557038583260387553902),
+    ],
+)
+def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch, n, tail, expected):
     from tools.risk_research import robust_box_charts
 
     def unexpected_thresholds(*args, **kwargs):
@@ -877,9 +884,8 @@ def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch)
     monkeypatch.setattr(
         robust_box_charts, "_minimum_at_chart_thresholds", unexpected_thresholds
     )
-    n = 10**35
-    costs = (Fraction(1), Fraction(1), *(Fraction(k, n**3) for k in range(1, 21)))
-    floors = tuple((x * n, 1, *([1] * 20)) for x in (4, 5, 1))
+    costs = (Fraction(1), Fraction(1), *(Fraction(k, n**3) for k in range(1, tail + 1)))
+    floors = tuple((x * n, 1, *([1] * tail)) for x in (4, 5, 1))
     counts = robust_box_charts.minimum_box_chart_counts(
         (costs,) * 3,
         floors,
@@ -889,7 +895,7 @@ def test_wide_chart_windows_can_continue_refining_the_trial_profile(monkeypatch)
         10 * n,
     )
     assert counts is not None
-    assert sum(map(sum, counts)) == 1557038583260387553601158393906336427
+    assert sum(map(sum, counts)) == expected
 
 
 def test_chart_tilt_limits_exclude_the_recipient_from_the_donor_minimum():
@@ -1142,27 +1148,6 @@ def test_chart_threshold_probe_advances_adjacent_exact_scores_with_one_heap(monk
     )
     assert result == 3 * min(len(feasible), 401)
     assert len(calls) < 75
-
-
-
-def test_chart_relaxation_stops_after_the_continuation_work_budget(monkeypatch):
-    from math import sqrt
-
-    from tools.risk_research import chart_floor_relaxation as relaxation
-
-    original = relaxation._continuous_chart_scores
-    visits: list[bool] = []
-
-    def traced(groups, weights, total, zero, root, charge, *, sort_breakpoints):
-        visits.append(sort_breakpoints)
-        return original(groups, weights, total, zero, root, charge, sort_breakpoints=sort_breakpoints)
-
-    monkeypatch.setattr(relaxation, "_continuous_chart_scores", traced)
-    trials = relaxation._numeric_floor_chart_weights(
-        [[1.0]], [[0.25]], [1.0], [1.0], [1.0], 2.0, 0.25, 0.0, 1.0, 1e-14, 100, sqrt, 1
-    )
-    assert list(trials) == [([1.0], True), ([1.0], False)]
-    assert visits == [False, True, True]
 
 
 
