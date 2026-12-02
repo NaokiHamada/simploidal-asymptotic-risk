@@ -5128,6 +5128,78 @@ times the matching size. The equality of matching and cover sizes
 on the doubled bipartite graph proves the claim.
 
 
+.. prf:corollary:: Parity of uniform row demands on chart graphs
+   :label: cor-finite-design-uniform-chart-cover-parity
+
+   On any graph, let :math:`\tau_d` be the minimum total of
+   nonnegative integer increments with :math:`x_i+x_j\geq d`
+   on every edge. For integers :math:`t\geq0`,
+
+   .. math::
+
+      \tau_{2t}=t\tau_2,\qquad
+      \tau_{2t+1}=t\tau_2+\tau_1,
+
+   where :math:`\tau_1` is the minimum vertex-cover size
+   and :math:`\tau_2` is the matching size on the doubled
+   graph in :prf:ref:`cor-finite-design-two-row-chart-block-cover`.
+   Each uniform demand can arise from equal-weight singleton
+   pair charts with a common fitting floor and risk target.
+
+.. prf:proof::
+
+   The even case follows by scaling the two-row witness
+   and summing the edge demands over a maximum matching
+   in the doubled graph. The zero demand has zero minimum.
+
+   For an odd demand :math:`2t+1`, take a feasible
+   increment vector :math:`x` and select the vertices
+   with :math:`x_i\geq t+1`. Any edge has at least one
+   selected endpoint. Subtract one row from each selected
+   vertex. An edge with just one selected endpoint still
+   has at least :math:`2t` extra rows. If both endpoints
+   are selected, their original total is at least :math:`2t+2`,
+   so their new total is also at least :math:`2t`.
+   Thus the original total is at least the sum of an even
+   cover minimum and a unit cover minimum. Adding an
+   optimal even cover to an optimal unit cover attains
+   that sum.
+
+   To realize any positive integer demand :math:`d` as a
+   risk constraint, use singleton blocks with a common
+   floor :math:`p>d^2` and use half-weight pair charts.
+   Take the risk target
+
+   .. math::
+
+      \frac12\left(\frac1p+\frac1{p+d}\right).
+
+   For total increment :math:`d`, convexity makes the
+   risk largest when one block receives all :math:`d`
+   extra rows. It therefore meets the target. Increased
+   totals also meet it by monotonicity. For total increment
+   :math:`d-1`, use the identity
+
+   .. math::
+
+      \frac1{p+x}=\frac1p-\frac{x}{p^2}
+                 +\frac{x^2}{p^2(p+x)}.
+
+   The sum of the two reciprocals at total increment
+   :math:`d-1` is at least :math:`2/p-(d-1)/p^2`.
+   The sum at total increment :math:`d` is at most
+   :math:`2/p-d/p^2+d^2/p^3`, which is strictly smaller
+   because :math:`p>d^2`. Thus every total below
+   :math:`d` fails the risk target.
+
+For any fixed positive even demand, the doubled matching
+computes the exact budget in polynomial time. For any fixed
+positive odd demand, computing the exact budget recovers
+minimum vertex cover by subtracting the computable even term.
+The reduction uses equal pair weights and holds on arbitrary
+support graphs.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
