@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import lru_cache
+from itertools import pairwise
 from math import ceil
 
 from tools.risk_research.endpoint_marginals import (
@@ -748,6 +749,13 @@ def _minimum_separated_chart_counts(
         witness = None
         if probe_structure:
             probe_structure = False
+            if not any(lower) and all(cap == 1 for cap in upper):
+                # A satisfied chart stays feasible under every later allocation.
+                binding_indices = [i for i, risk in enumerate(risks) if risk > target]
+                rows = [rows[i] for i in binding_indices]
+                lower = [lower[i] for i in binding_indices]
+                upper = [upper[i] for i in binding_indices]
+                use_dense_reductions = len(rows) * len(floors) <= 65_536
             untrimmed = None
             support: Iterable[tuple[tuple[int, Fraction], ...]] = sparse_rows()
             if use_dense_reductions:
@@ -844,6 +852,47 @@ def _minimum_separated_chart_counts(
         counts = result
 
 
+def _two_face_dominance_upper(
+    profiles: Sequence[Sequence[tuple[int, Fraction]]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    active: Sequence[int],
+    work_limit: int,
+) -> tuple[Fraction, ...] | None:
+    if 2 * len(active) * (1 + len(active).bit_length()) > work_limit:
+        return None
+    support = tuple(face for face, _ in profiles[active[0]])
+    if len(support) != 2 or any(tuple(face for face, _ in profiles[i]) != support for i in active):
+        return None
+
+    order = sorted(active, key=lambda i: (profiles[i][0][1], profiles[i][1][1], -i), reverse=True)
+    if all(
+        profiles[i][0][1] > profiles[j][0][1] and profiles[i][1][1] < profiles[j][1][1]
+        for i, j in pairwise(order)
+    ):
+        return tuple(upper)
+    levels = sorted({profiles[i][1][1] for i in active}, reverse=True)
+    positions = {cost: j for j, cost in enumerate(levels, 1)}
+    mass = [Fraction(0)] * (len(levels) + 1)
+    capped = list(upper)
+    for i in order:
+        position = positions[profiles[i][1][1]]
+        occupied = Fraction(0)
+        # Each prefix queries previously seen charts with second cost at least this large.
+        j = position
+        while j:
+            occupied += mass[j]
+            j -= j & -j
+        capped[i] = min(upper[i], lower[i] + max(Fraction(0), remaining - occupied))
+        j = position
+        while j < len(mass):
+            mass[j] += capacities[i]
+            j += j & -j
+    return tuple(capped)
+
+
 def _dominance_restricted_chart_upper(
     profiles: Sequence[Sequence[tuple[int, Fraction]]],
     lower: Sequence[Fraction],
@@ -856,10 +905,30 @@ def _dominance_restricted_chart_upper(
     remaining = 1 - sum(lower, Fraction(0))
     if not remaining:
         return tuple(upper)
+    active = [i for i, capacity in enumerate(capacities) if capacity]
+    totals = [sum((cost for _, cost in profile), Fraction(0)) for profile in profiles]
+    # Distinct nonnegative profiles with the same total cannot dominate each other.
+    if len({totals[i] for i in active}) <= 1:
+        return tuple(upper)
+    two_face = _two_face_dominance_upper(profiles, lower, upper, capacities, remaining, active, work_limit)
+    if two_face is not None:
+        return two_face
+    priority = [(total, -i) for i, total in enumerate(totals)]
+    return _indexed_dominance_upper(profiles, lower, upper, capacities, remaining, active, priority, work_limit)
+
+
+def _indexed_dominance_upper(
+    profiles: Sequence[Sequence[tuple[int, Fraction]]],
+    lower: Sequence[Fraction],
+    upper: Sequence[Fraction],
+    capacities: Sequence[Fraction],
+    remaining: Fraction,
+    active: Sequence[int],
+    priority: Sequence[tuple[Fraction, int]],
+    work_limit: int,
+) -> tuple[Fraction, ...]:
     members: dict[int, list[int]] = defaultdict(list)
     rows = [dict(profile) for profile in profiles]
-    priority = [(sum(row.values(), Fraction(0)), -i) for i, row in enumerate(rows)]
-    active = [i for i, capacity in enumerate(capacities) if capacity]
     for i in active:
         for face in rows[i]:
             members[face].append(i)
@@ -913,6 +982,8 @@ def minimum_chart_box_profile_counts(
             aggregated[row] = previous_lo + a, min(Fraction(1), previous_hi + b)
     rows = list(aggregated)
     lo, hi = map(tuple, zip(*aggregated.values(), strict=True))
+    if not allowance:
+        return tuple(floors) if _meets_chart_box(rows, floors, lo, hi, goal) else None
     if (
         goal
         and lo.count(lo[0]) == hi.count(hi[0]) == len(rows)

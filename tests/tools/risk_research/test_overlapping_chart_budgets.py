@@ -1755,6 +1755,121 @@ def test_unrestricted_shared_layout_handles_ambiguous_common_only_support():
     assert minimum_chart_box_profile_counts(*args, 27 * n // 2 - 4) is None
 
 
+def test_chart_dominance_tries_the_highest_priorities_before_the_work_cutoff():
+    from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
+
+    rows: list[tuple[int | Fraction, ...]] = [
+        *((Fraction(i, 204), Fraction(51 - i, 204), 0, 0, 0) for i in range(1, 51)),
+        (Fraction(1, 4), Fraction(1, 4), 1, 0, 0),
+        (Fraction(1, 4), Fraction(1, 4), 0, 3, 0),
+        (Fraction(1, 4), Fraction(1, 4), 0, 0, 5),
+    ]
+    profiles = [tuple((i, Fraction(cost)) for i, cost in enumerate(row) if cost) for row in rows]
+    lower, upper = [Fraction(0)] * len(rows), [Fraction(1)] * len(rows)
+    assert _dominance_restricted_chart_upper(profiles, lower, upper) == (Fraction(0),) * 50 + (Fraction(1),) * 3
+    args = rows, (1,) * 5, lower, upper, Fraction(1, 3000)
+    assert minimum_chart_box_profile_counts(*args, 47_995) == (6000, 6000, 4000, 12000, 20000)
+
+    antichain = [(0, 0, 0, 0, 0, 100 + i, 300 - 2 * i) for i in range(100)]
+    extended = [*antichain, *(row + (0, 0) for row in rows)]
+    floors = (1,) * 5 + (3_000_000,) * 2
+    lower, upper = [Fraction(0)] * len(extended), [Fraction(1)] * len(extended)
+    assert minimum_chart_box_profile_counts(extended, floors, lower, upper, Fraction(1, 3000), 47_995) == (
+        6000, 6000, 4000, 12000, 20000, 3_000_000, 3_000_000
+    )
+
+
+def test_mixed_support_dominance_keeps_the_full_comparison_allowance():
+    from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
+
+    rows: list[tuple[int | Fraction, ...]] = [
+        *((Fraction(50 + i, 50), Fraction(99 - i, 50), 1, 0, 0) for i in range(50)),
+        *((Fraction(1, 4), Fraction(1, 4), 8 + Fraction(i, 10), 0, 0) for i in range(50)),
+        (Fraction(1, 4), Fraction(1, 4), 20, 0, 0),
+        (2, 2, 1, 0, 0),
+        (Fraction(1, 4), Fraction(1, 4), 0, 3, 0),
+        (Fraction(1, 4), Fraction(1, 4), 0, 0, 5),
+    ]
+    profiles = [tuple((i, Fraction(cost)) for i, cost in enumerate(row) if cost) for row in rows]
+    lower, upper = [Fraction(0)] * len(rows), [Fraction(1)] * len(rows)
+    caps = _dominance_restricted_chart_upper(profiles, lower, upper)
+    assert caps == (Fraction(0),) * 100 + (Fraction(1),) * 4
+    target = Fraction(1, 100)
+    args = rows, (1,) * 5, lower, upper, target
+    result = minimum_chart_box_profile_counts(*args, 4013)
+    assert result is not None and sum(result) == 4018
+    assert all(sum(Fraction(c, n) for c, n in zip(row, result, strict=True)) <= target for row in rows)
+    assert minimum_chart_box_profile_counts(*args, 4012) is None
+
+
+def test_sparse_dominance_keeps_the_original_candidate_order():
+    rows: list[tuple[int | Fraction, ...]] = [
+        (1, 2, 2, 0, 0),
+        *((Fraction(1, 2), 1 + Fraction(i, 200), 0, 0, 0) for i in range(200)),
+        *((3 + Fraction(i, 100), 1 - Fraction(i, 400), 1 - Fraction(i, 400), 0, 0) for i in range(200)),
+        (1, 0, 0, 3, 0),
+        (1, 0, 0, 0, 5),
+    ]
+    target = Fraction(1, 1000)
+    args = rows, (1,) * 5, (0,) * len(rows), (1,) * len(rows), target
+    result = minimum_chart_box_profile_counts(*args, 25_328)
+    assert result is not None and sum(result) == 25_333
+    assert all(sum(Fraction(c, n) for c, n in zip(row, result, strict=True)) <= target for row in rows)
+    assert minimum_chart_box_profile_counts(*args, 25_327) is None
+
+
+def test_chart_dominance_preserves_two_face_profiles_with_opposite_orders():
+    from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
+
+    profiles = [
+        ((0, Fraction(3)), (1, Fraction(2))),
+        ((0, Fraction(2)), (1, Fraction(4))),
+        ((0, Fraction(1)), (1, Fraction(6))),
+    ]
+    lower, upper = [Fraction(0)] * 3, [Fraction(3, 4)] * 3
+    assert _dominance_restricted_chart_upper(profiles, lower, upper) == tuple(upper)
+
+
+def test_equal_coefficient_totals_preserve_chart_probability_caps():
+    from tools.risk_research.overlapping_chart_budgets import _dominance_restricted_chart_upper
+
+    rows = [(2, 0), (1, 1), (0, 2)]
+    profiles = [tuple((i, Fraction(cost)) for i, cost in enumerate(row) if cost) for row in rows]
+    lower = [Fraction(0), Fraction(1, 4), Fraction(0)]
+    upper = [Fraction(3, 4), Fraction(1, 2), Fraction(3, 4)]
+    assert _dominance_restricted_chart_upper(profiles, lower, upper) == tuple(upper)
+    assert minimum_chart_box_profile_counts(rows, (1, 2), lower, upper, Fraction(15, 8), 0) == (1, 2)
+    assert minimum_chart_box_profile_counts(rows, (1, 2), lower, upper, Fraction(15, 8), 5) == (1, 2)
+    assert minimum_chart_box_profile_counts(rows, (1, 2), lower, upper, Fraction(14, 8), 0) is None
+
+
+def test_unrestricted_chart_budget_certifies_a_convex_minimum_at_the_first_subtotal():
+    from tools.risk_research.unrestricted_chart_families import minimum_unrestricted_block_subtotals
+
+    n = 10**45
+    coefficients = [(Fraction(1, 2), Fraction(1, 2)), *((Fraction(1),) for _ in range(3))]
+    floors = [[1, 1], [1], [1], [1]]
+    scales = [[(Fraction(2), Fraction(b))] for b in (1, 3, 5)]
+    budget = 51 * n // 2
+    rows = (12 * n, (3 * n // 2, 9 * n // 2, 15 * n // 2))
+    # One initialization and the two adjacent relaxed values are sufficient.
+    args = coefficients, floors, scales, Fraction(1, n)
+    assert minimum_unrestricted_block_subtotals(*args, budget - 5, work_limit=24, common_only_scale=Fraction(6)) == rows
+    assert minimum_unrestricted_block_subtotals(*args, budget - 6, work_limit=24, common_only_scale=Fraction(6)) is None
+
+
+def test_unrestricted_interior_search_keeps_its_original_work_allowance():
+    from tools.risk_research.unrestricted_chart_families import minimum_unrestricted_block_subtotals
+
+    size = 1152
+    coefficients = [(Fraction(1, 2), Fraction(1, 2)), *((Fraction(1),) for _ in range(size))]
+    floors = [[1, 1], *([1] for _ in range(size))]
+    scales = [[(Fraction(1), Fraction(1))] for _ in range(size)]
+    args = coefficients, floors, scales, Fraction(1, 24), 30_000 - sum(map(sum, floors))
+    result = minimum_unrestricted_block_subtotals(*args, work_limit=65_536, common_only_scale=Fraction(1))
+    assert result == (1200, (25,) * size)
+
+
 def test_unrestricted_private_only_blocks_keep_their_exact_subtotals(monkeypatch):
     from tools.risk_research import unrestricted_chart_families
 

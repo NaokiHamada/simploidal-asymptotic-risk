@@ -4031,6 +4031,16 @@ the assumptions of any one solver.
    agree at every allocation. Using any subset of :math:`D_j` in
    the sum also gives a valid tightening.
 
+   When every active chart has the same support consisting of
+   exactly two fitting faces, sort the distinct coefficient pairs
+   by decreasing first coefficient and
+   then decreasing second coefficient. Every dominating chart has
+   already been visited. Among visited charts, dominance is decided
+   by whether the second coefficient is at least the current one.
+   A Fenwick tree over the sorted second coefficients maintains
+   sums of original optional capacities and evaluates this query
+   in logarithmic time per chart.
+
    Suppose the nonzero profiles lie on two proportional families,
    with coefficients :math:`c_j=a_jv_g` for a direction :math:`v_g`
    and a positive scale :math:`a_j`. A zero profile can join either
