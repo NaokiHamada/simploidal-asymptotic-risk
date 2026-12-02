@@ -206,9 +206,17 @@ def _augment_layer(root: int, terminal: int, distance: list[int], remaining: Seq
                 right_path.pop()
 
 
-def _matching_cover(left: Sequence[int], neighbors: Sequence[Sequence[int]], mate: list[int]) -> set[int]:
+def _matching_cover(
+    left: Sequence[int],
+    neighbors: Sequence[Sequence[int]],
+    mate: list[int],
+    charge: Callable[[int], None] | None = None,
+) -> set[int]:
     """Augment vertex-disjoint shortest paths in batches, then extract a cover."""
+    batch_work = len(neighbors) + sum(map(len, neighbors)) if charge is not None else 0
     while True:
+        if charge is not None:
+            charge(batch_work)
         roots = [vertex for vertex in left if mate[vertex] < 0]
         distance, terminal, reached_right = _alternating_layers(roots, neighbors, mate)
         if terminal is None:
@@ -276,15 +284,21 @@ def minimum_vertex_cover_with_bipartite_remainder(
     if len(active) >= work.bit_length():
         raise ArithmeticError(message)
     degree_sum = sum(map(len, remainder))
-    incident = sum(bool(row) for row in remainder)
-    trial_work = 4 * size + len(inside) + sum(map(len, across)) + (incident + 1) * (size + degree_sum)
+    trial_work = 4 * size + len(inside) + sum(map(len, across)) + degree_sum
     if (1 << len(active)) * trial_work > work:
         raise ArithmeticError(message)
     left = _left_vertices([tuple(row) for row in remainder])
 
+    def charge(units: int) -> None:
+        nonlocal work
+        work -= units
+        if work < 0:
+            raise ArithmeticError(message)
+
     best = set(range(size))
     for count in range(len(active) + 1):
         for chosen in combinations(active, count):
+            charge(trial_work)
             fixed = set(chosen)
             if any(u not in fixed and v not in fixed for u, v in inside):
                 continue
@@ -292,7 +306,7 @@ def minimum_vertex_cover_with_bipartite_remainder(
             if len(fixed) >= len(best):
                 continue
             subgraph = [() if u in fixed else tuple(v for v in row if v not in fixed) for u, row in enumerate(remainder)]
-            cover = _matching_cover(left, subgraph, [-1] * size)
+            cover = _matching_cover(left, subgraph, [-1] * size, charge)
             candidate = fixed | cover
             if len(candidate) < len(best):
                 best = candidate

@@ -370,6 +370,15 @@ def test_vertex_cover_with_bipartite_remainder_budgets_isolated_vertices_linearl
     assert all(i in cover or j in cover for i, j in edges)
 
 
+def test_vertex_cover_with_bipartite_remainder_meters_disjoint_augmentations_as_a_batch():
+    from tools.risk_research.robust_bipartite_evaluation import minimum_vertex_cover_with_bipartite_remainder
+
+    edges = [(0, 1), (0, 2), (1, 2)] + [(i, i + 1) for i in range(3, 201, 2)]
+    cover = minimum_vertex_cover_with_bipartite_remainder(201, edges, (0,))
+    assert len(cover) == 101
+    assert all(i in cover or j in cover for i, j in edges)
+
+
 def test_find_two_vertices_meeting_all_odd_cycles_without_a_triangle():
     from tools.risk_research.robust_bipartite_evaluation import bipartite_deletion_up_to_two
 
