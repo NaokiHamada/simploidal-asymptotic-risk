@@ -747,11 +747,11 @@ def test_sorted_chart_thresholds_stop_when_the_optimistic_risk_exceeds_target():
     [
         (2, None),
         (Fraction(5, 2), (1, 1)),
-        (Fraction(11, 4), (Fraction(1, 2), 2)),
-        (Fraction(7, 2), (0, Fraction(7, 2))),
+        (Fraction(11, 4), (1, 2)),
+        (Fraction(7, 2), (1, Fraction(7, 2))),
     ],
 )
-def test_optimistic_hinge_range_inverts_both_sides(target, expected):
+def test_optimistic_hinge_range_starts_at_the_largest_minimizer(target, expected):
     from tools.risk_research.robust_box_charts import _optimistic_threshold_range
 
     assert (
@@ -764,6 +764,27 @@ def test_optimistic_hinge_range_inverts_both_sides(target, expected):
         )
         == expected
     )
+
+
+def test_chart_hinge_range_skips_inactive_breakpoints():
+    from tools.risk_research.robust_box_charts import (
+        _optimistic_threshold_range as threshold_range,
+    )
+
+    # At the largest minimizing threshold, all capacities for smaller scores
+    # are strictly inactive. The two equal scores there straddle the mass cutoff.
+    smallest = (
+        [Fraction(1, i) for i in range(2, 258)] + [Fraction(1)] * 2 + [Fraction(2)]
+    )
+    lower = [Fraction(0)] * len(smallest)
+    capacities = [Fraction(1, 2)] * len(smallest)
+    assert (
+        threshold_range(smallest, lower, capacities, Fraction(1), Fraction(7, 5))
+        is None
+    )
+    assert threshold_range(
+        smallest, lower, capacities, Fraction(1), Fraction(7, 4)
+    ) == (1, Fraction(3, 2))
 
 
 def test_continuous_chart_trial_can_end_before_its_first_score(monkeypatch):
@@ -818,7 +839,7 @@ def test_streamed_thresholds_keep_the_optimistic_minimizer_as_the_floor(monkeypa
 
 
 def test_duplicate_floor_rows_keep_decimal_certificates_at_large_scale(monkeypatch):
-    from decimal import Inexact, ROUND_DOWN, localcontext
+    from decimal import ROUND_DOWN, Inexact, localcontext
 
     from tools.risk_research import robust_box_charts
 
