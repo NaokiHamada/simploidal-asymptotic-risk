@@ -6373,6 +6373,15 @@ At zero or full row allowance it uses a single affine
 maximization over the box.
 
 
+The number of tied gains can reach :math:`v`. For example,
+take unrestricted probabilities on :math:`v` charts, with
+one private unit gain per chart and equal baseline risks.
+For :math:`0<k<v`, the sum of the :math:`k` largest
+probabilities is at least :math:`k/v`, with equality only
+at uniform probabilities. Thus the unique maximizing point
+is interior and all :math:`v` gains agree there.
+
+
 Identifying an optional common block from chart supports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
