@@ -14533,6 +14533,110 @@ four, but the required price-two margin at
 only internal neighbor.
 
 
+
+.. prf:corollary:: Weighted Hall deficiency after attachment collapse
+   :label: cor-finite-design-attachment-hall-deficiency
+
+   Take the reduced core of
+   :prf:ref:`prop-finite-design-weighted-attachment-transport`
+   after all local feasibility tests pass. At each
+   vertex :math:`v`, write :math:`[\ell_v,u_v]` for the
+   aggregate diagonal bounds, with :math:`[0,0]`
+   for vertices without attachments. Subtract
+   :math:`\ell_v` from both clone margins and from
+   the corresponding diagonal flow. Put
+   :math:`r_v=w_v-\ell_v` and :math:`c_v=u_v-\ell_v`,
+   so :math:`0\le c_v\le r_v`. For a set :math:`S`
+   of left vertex labels, let :math:`N(S)` be its
+   right neighbor labels via non-diagonal core
+   edges, which have no capacity limits. For
+   any vector :math:`a`, write
+   :math:`a(S)=\sum_{v\in S}a_v`.
+
+   The total residual margin on either shore
+   minus the maximum residual transport is
+
+   .. math::
+
+      \max_{S\subseteq V_{\rm core}}
+      \bigl\{r(S)-r(N(S))-c(S\setminus N(S))\bigr\}.
+
+   For the symmetric non-diagonal adjacency of
+   the core double, the same deficit is
+
+   .. math::
+
+      \max_{\substack{I\subseteq V_{\rm core}\\
+                       I\ {\rm independent\ in\ the\ core}}}
+      \bigl\{(w-u)(I)-(w-\ell)(N(I))\bigr\},
+
+   where independence refers to the retained
+   non-diagonal equality edges. Both maxima
+   include the empty set. In particular,
+   saturation holds exactly when every
+   independent set has nonpositive deficiency.
+
+.. prf:proof::
+
+   Use source and sink arcs of capacities :math:`r_v`
+   on the respective shores. Write
+   :math:`R=r(V_{\rm core})`. Capacities
+   :math:`R+1` on the non-diagonal arcs have
+   the same effect as no limits for this test,
+   since a cut of capacity :math:`R` is available.
+   For fixed left labels :math:`S` on the
+   source side of the cut, the smallest cut
+   respecting these arcs puts every right
+   label in :math:`N(S)` on the source side.
+   This costs :math:`r(N(S))`. For every
+   :math:`v\in S\setminus N(S)`, a right
+   clone on the sink side cuts the diagonal
+   at cost :math:`c_v`. Moving that clone
+   to the source side would cost at least
+   as much, since :math:`r_v\ge c_v`.
+   All other right clones can stay on the
+   sink side at no further cost. Including
+   the source arcs to left labels outside
+   :math:`S` gives minimum capacity
+   :math:`R-r(S)+r(N(S))+c(S\setminus N(S))`.
+   The maximum-flow minimum-cut theorem now
+   gives the first formula, which applies
+   even without symmetric adjacency.
+
+   For symmetric adjacency, set
+   :math:`I=S\setminus N(S)`. Then :math:`I`
+   is independent and
+   :math:`N(I)\subseteq N(S)\setminus S`.
+   Indeed a neighbor in :math:`S` would
+   put its adjacent vertex of :math:`I`
+   in :math:`N(S)`. The deficiency of
+   :math:`S` simplifies to
+   :math:`(r-c)(I)-r(N(S)\setminus S)`.
+   Since the residual margins :math:`r_v`
+   are nonnegative, this is bounded above
+   by :math:`(r-c)(I)-r(N(I))`, the
+   deficiency of :math:`I` itself.
+   Substituting :math:`r-c=w-u` proves
+   the independent-set formula.
+
+For example, take a core edge :math:`rs` and
+one attachment at :math:`r` with private
+prices :math:`3/2,1` and root price one.
+Use unit demands on the private edge and
+both edges to the root. The diagonal at
+:math:`r` has interval :math:`[1/2,1]`.
+If :math:`s` also has price one and no
+attachment, the set :math:`\{s\}`
+certifies a deficit of :math:`1/2`,
+which is the maximum. If instead
+:math:`s` has price :math:`1/4` and the
+root edge to the price-one private vertex
+is removed, the interval tightens to
+:math:`[1/2,1/2]`. Now :math:`\{r\}`
+certifies the maximum deficit :math:`1/4`.
+Both cases use demand one on the core edge.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
