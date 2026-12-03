@@ -8537,6 +8537,71 @@ bound is :math:`85\,608`, while the whole-network bound
 is :math:`1\,049\,220`.
 
 
+.. prf:corollary:: A doubled cut for even-scale residual components
+   :label: cor-finite-design-even-scale-conditioned-core-cut
+
+   Apply the unit-price floor reduction of
+   :prf:ref:`cor-finite-design-unit-price-attachment-floors`
+   and subtract the resulting floors. Consider a connected
+   component of the remaining positive-demand graph that
+   contains an edge. Let its demands :math:`d_{ij}` be
+   divisible by a positive even integer :math:`g`. Put :math:`T=\sum_v \max_{u\sim v} d_{uv}`
+   and :math:`D=\sum_{ij}d_{ij}` on that component. The
+   component can be solved exactly by a direct threshold
+   cut on its bipartite double with demands :math:`d_{ij}/g`.
+   In the charging model of
+   :prf:ref:`cor-finite-design-direct-bipartite-demand-cut-quote`,
+   the arc and scan allowance is
+
+   .. math::
+
+      \frac{4T+2D}{g}\left(2\frac{T}{g}+3\right).
+
+   Components that are bipartite can instead use the
+   original graph and their own normalization from
+   :prf:ref:`cor-finite-design-componentwise-normalized-demand-cuts`.
+
+.. prf:proof::
+
+   Make a left and a right copy of each original vertex.
+   For each edge :math:`ij`, impose the scaled demand
+   on both edges :math:`i_Lj_R` and :math:`j_Li_R`.
+   There is an integer minimizing allocation on this
+   bipartite graph. Let :math:`\ell_v,r_v` be the counts on
+   the two copies of vertex :math:`v`. The original
+   component's real optimum is the doubled minimum
+   times :math:`g/2`: averaging the two copies and
+   restoring the scale gives a feasible original
+   allocation, and duplicating any original real optimum
+   divided by :math:`g` is feasible on the double.
+   Therefore the counts :math:`(g/2)(\ell_v+r_v)` are
+   optimal on the original component. They are integers
+   because :math:`g` is even.
+
+   The doubled capped widths sum to :math:`2T/g`, its
+   right widths sum to :math:`T/g`, and its edge demands
+   sum to :math:`2D/g`. Substitution into the direct cut
+   bound gives the stated allowance. Residual components
+   have independent constraints, so their minima and
+   allowances add. Isolated vertices need zero increments
+   and no cut. The floor and private costs are
+   restored as in the floor reduction. Component
+   preparation and reconstruction are charged separately.
+
+For example, take an odd cycle of length :math:`n\ge5`
+with residual demand four on each cycle edge and demand two
+on a chord between vertices at distance two. The cycle
+constraints sum to the lower bound :math:`2n`, attained
+by giving two increments to every vertex. To obtain this
+residual instance after private-pair floor reduction, add
+four to each core edge demand and attach a private pair
+with :math:`(a,b,p)=(3,3,2)` at each core vertex. The
+full minimum is :math:`6n`. The residual component has
+:math:`g=2`, :math:`T=4n`, and :math:`D=4n+2`. At
+:math:`n=61`, the cut allowance counts :math:`181{,}298`
+arc insertions and residual entry scans.
+
+
 .. prf:corollary:: Testing whether an odd uniform demand attains a dual bound
    :label: cor-finite-design-odd-demand-dual-attainment
 
