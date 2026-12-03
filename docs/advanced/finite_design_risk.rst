@@ -9209,6 +9209,293 @@ actual signed convex rounding clauses.
 
 
 
+.. prf:proposition:: Ternary cut costs with infeasible states
+   :label: prop-finite-design-signed-ternary-cut-costs
+
+   Let :math:`f` be a cost table on at most
+   three Boolean variables, with costs in
+   :math:`\mathbb R\cup\{+\infty\}`.
+   An empty finite support is infeasible.
+   For any chosen polarities on the variables,
+   a directed cut represents the table if and
+   only if it is submodular in those polarities.
+   Here submodularity means
+
+   .. math::
+
+      f(x\wedge y)+f(x\vee y)\le f(x)+f(y)
+
+   for all pairs of polarized states.
+   In that case at most one auxiliary
+   cut vertex is needed. The existence of
+   suitable polarities can be checked by
+   pairwise XOR requirements and tests on
+   the table of at most eight entries.
+
+.. prf:proof::
+
+   Necessity follows from submodularity
+   of directed capacities and minimization
+   over auxiliary vertices, as in
+   :prf:ref:`prop-finite-design-signed-binary-separator-cuts`.
+   For finite third-order energies the
+   characterization is the finite case of
+   Theorem 5.3 of :cite:t:`kolmogorov2004graphcuts`.
+   We give the one-vertex construction and
+   handle infeasible states separately.
+
+   For a finite table, write its multilinear
+   polynomial in the polarized bits
+   :math:`p,q,r`. Let :math:`b_{ij}`
+   denote a pair coefficient and :math:`d`
+   the cubic coefficient. The two second
+   differences for pair :math:`i,j`, in
+   the slices of the third bit, are
+   :math:`b_{ij}` and :math:`b_{ij}+d`.
+   Submodularity is equivalent to both
+   being nonpositive for each pair.
+   Indeed the pair inequalities make
+   every one-bit marginal nonincreasing
+   as the other bits are increased, and
+   summing these marginals gives the
+   inequality for any two states.
+   Complementing the third bit permutes
+   the slices. Complementing exactly
+   one pair endpoint negates both
+   differences, and complementing both
+   leaves them unchanged. A nonzero
+   difference thus fixes the XOR of
+   the flips on the pair. Nonzero
+   differences of opposite signs on
+   the same pair preclude a common
+   polarity, and zero differences add
+   no requirement.
+
+   For :math:`d\le0`, put :math:`w=-d`
+   and replace the cubic term by
+
+   .. math::
+
+      d p q r = \min_{t\in\{0,1\}} w t(2-p-q-r).
+
+   For :math:`d>0` use
+
+   .. math::
+
+      d p q r
+      =d(pq+pr+qr)
+       +\min_{t\in\{0,1\}} d t(1-p-q-r).
+
+   Both identities follow by the number
+   of ones in :math:`p,q,r`. The remaining
+   original pair coefficients are
+   :math:`b_{ij}` in the first case and
+   :math:`b_{ij}+d` in the second. They
+   are nonpositive, as are all pair
+   coefficients involving :math:`t`.
+   A term :math:`-h u v` with :math:`h\ge0`
+   is an arc from :math:`u` to :math:`v`
+   of capacity :math:`h` and a unary
+   term :math:`-hu`. The binary construction
+   handles the unary terms and constants.
+   With fewer than three bits, use that
+   construction directly.
+
+   Now let :math:`D` be the nonempty
+   finite support. Remove coordinates
+   fixed throughout :math:`D` and keep
+   their fixed values as hard terminal
+   pins. In the remaining coordinates
+   choose :math:`L>\max_D f-\min_D f`
+   and define the finite table
+
+   .. math::
+
+      F(x)=\min_{y\in D}
+        \bigl(f(y)+L\,d_H(x,y)\bigr),
+
+   where :math:`d_H` is Hamming distance.
+   This agrees with :math:`f` on
+   :math:`D` and commutes with coordinate
+   flips. If the extended table :math:`f`
+   is submodular, its finite support is
+   closed under meet and join, and so
+   is its restriction to the unfixed
+   coordinates. The joint extended cost
+   :math:`f(y)+L\,d_H(x,y)` is submodular
+   in the same polarities on both
+   copies of the bits, since Hamming
+   distance is a sum of submodular
+   pair terms. Minimizing over :math:`y`
+   preserves submodularity. Conversely,
+   if :math:`F` is submodular and
+   :math:`D` is closed under meet and
+   join in those polarities, the sum
+   of :math:`F` and the indicator of
+   :math:`D`, zero on :math:`D` and
+   infinity elsewhere, is the desired
+   submodular extended table.
+
+   To represent that indicator and test
+   its polarities, first check that the
+   pair projections describe :math:`D`
+   after the fixed bits have been removed.
+   This is automatic in dimension at
+   most two, where one uses the full
+   remaining support. In dimension three,
+   if a missing state appears in all
+   three pair projections, take one
+   witness state for each pair. Their
+   coordinatewise majority is the missing
+   state. Meet and join closure implies
+   majority closure, which is invariant
+   under all coordinate flips, so that
+   case rules out a cut representation.
+   Otherwise enforce :math:`D` by the
+   clauses excluding its forbidden pair
+   values. Every remaining coordinate
+   takes both values somewhere in
+   :math:`D`. A same-positive clause
+   after polarization rules out the
+   meet of two support states with their
+   respective zero bits, and a
+   same-negative clause rules out the
+   join of two states with their
+   respective one bits. Thus the
+   required polarities are exactly
+   those making every such clause
+   a hard implication. Combining their
+   XOR requirements with the finite
+   slice tests for :math:`F` gives the
+   claimed test. When it succeeds,
+   the hard implications and pins use
+   no extra vertices, and the finite
+   construction uses at most one.
+
+Checking the pair slices directly on
+the extended table can miss a
+submodularity violation. For example,
+take zero cost on :math:`100` and
+:math:`011` and infinity elsewhere.
+Every pair slice has at most one
+finite entry, but the two finite
+states have an infeasible meet and
+join in those coordinates. Flipping
+the first bit gives the support
+:math:`\{000,111\}`, which is
+representable by hard equalities.
+
+
+.. prf:corollary:: Cuts for three-vertex separators
+   :label: cor-finite-design-signed-ternary-separator-cuts
+
+   In :prf:ref:`cor-finite-design-signed-separator-rounding`,
+   suppose adjacent bags intersect in at
+   most three vertices. With :math:`A_B`
+   the intersection with the parent
+   (empty at the root), start by assigning
+   :math:`S_B\cup A_B`. Each initial
+   branch whose remaining child tables
+   and assigned clauses have joint
+   polarities takes at most one cut.
+   Each ternary table contributes at
+   most one auxiliary vertex. The bound
+   of :math:`2^{|S_B\cup A_B|}` cuts
+   holds across all parent states if
+   every initial branch has such
+   polarities or is rejected without a
+   cut. Otherwise refinement still
+   guarantees :math:`2^{|S_B\cup U_B|}`.
+
+.. prf:proof::
+
+   Substitute the fixed values and test
+   the remaining child terms individually
+   using
+   :prf:ref:`prop-finite-design-signed-ternary-cut-costs`.
+   Combine their polarity constraints
+   and those of the remaining binary
+   clauses by XOR propagation. Termwise
+   representability suffices because
+   distinct child terms have separate
+   auxiliary vertices and the sum shares
+   only the bag bits. An empty support
+   rejects a branch. In a represented
+   branch, use the hard capacity test
+   of :prf:ref:`prop-finite-design-signed-binary-separator-cuts`
+   with the sum of all finite capacities,
+   including the auxiliary arcs,
+   keeping additive constants separate.
+   A failed joint polarity test calls for
+   assigning the still-unfixed vertices
+   of :math:`U_B`. As in the binary
+   separator proof, such refinements
+   cover only the completions of that
+   initial assignment. Once refined,
+   each child table is fixed. The
+   original deletion set suffices
+   for the remaining assigned clauses.
+
+For a three-vertex separator example,
+use a positive :math:`K_{3r,3r}`,
+:math:`r\ge1`, and partition one
+shore into :math:`r` disjoint port
+triples. For each triple attach a
+private positive triangle and join
+each of its vertices to all three
+ports. All prices are one. Deleting
+any two vertices leaves the center
+connected and leaves a surviving port
+and private vertex at every attachment,
+so the graph is 3-connected.
+A global polarity deletion set needs
+at least two deletions per six-vertex
+piece consisting of a port triple
+and its private triangle. With
+fewer deletions the piece retains
+either the private triangle or two
+adjacent private vertices and a
+common port. Deleting two private
+vertices from each piece suffices
+by extending the central bipartition.
+
+The central bag and the leaf bags
+meet at the port triples. Each leaf
+can delete two private vertices for
+polarity. Its message on the original
+port bits is :math:`3-pqr`. Any zero
+port forces all three private vertices
+selected, while three one ports permit
+a price-two triangle cover. The cubic
+coefficient is nonzero. The ports
+are on one shore, so their common
+central polarity makes every message
+submodular. The root uses one cut
+with one auxiliary per child, and each
+child uses at most :math:`2^5` cuts
+over its eight parent states. All
+:math:`2^{3r}` full assignments of the
+root interface satisfy its clauses
+after selecting the opposite shore.
+
+The integer optimum is :math:`5r`
+by the central matching lower bound
+:math:`3r` and two private selections
+per triangle, attained by selecting
+the port shore and two vertices per
+triangle. In the real unit box with
+edge sums at least one, the half-vector
+costs :math:`9r/2` and is optimal.
+Use row multipliers one on a central
+perfect matching and one-half on each
+private triangle edge. They sum to
+one at every vertex, and the
+half-vector is tight on every row.
+Thus the messages arise from actual
+signed convex rounding clauses.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
