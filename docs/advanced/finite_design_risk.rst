@@ -618,6 +618,58 @@ The research function
 ``tools.risk_research.finite_marginals.minimum_marginal_allocation``
 implements the integer cutoff search.
 
+.. prf:corollary:: A finite work reserve for batched row reconstruction
+   :label: cor-finite-design-batched-reconstruction-work
+
+   Use the cutoff search of
+   :prf:ref:`prop-finite-design-batched-marginals` with the hybrid
+   dispatch below. Let :math:`B` be the number of rows beyond the
+   initial floors on :math:`d` faces and :math:`b` the bit length
+   of the total :math:`N`.
+   Charge :math:`d` units to initialize, one unit per face visited
+   in each cutoff scan, and one per final heap step. Use the direct
+   heap for :math:`B\leq db` and the batched scan above that threshold.
+   The charge is at most :math:`d+3\min(B,db)`.
+
+   Now let block :math:`j` contain :math:`d_j` faces and let
+   :math:`p_j` be the sum of its initial floors. Suppose each final
+   block total is at least its hard lower bound :math:`H_j\geq p_j`
+   and at most :math:`s` additional rows are available beyond all
+   hard lower bounds combined. Put :math:`b_j` equal to the bit
+   length of :math:`H_j+s`. A reserve that can be computed before
+   choosing any block totals is
+
+   .. math::
+
+      \sum_j d_j + 3\min\!\left(
+          \sum_j(H_j-p_j)+s,\ \sum_j d_j b_j\right).
+
+.. prf:proof::
+
+   The direct heap uses :math:`B` steps after initialization.
+   In the batched branch, :math:`N<2^b` and :math:`N+1\leq2^b`.
+   The integer cutoff interval therefore has width less than
+   :math:`N(N+1)^2/2<2^{3b-1}`. Halving it to adjacent integer
+   cutoffs needs at most :math:`3b-1` scans. Each scan visits
+   :math:`d` faces, and the strict-cutoff argument of the proposition
+   bounds the final heap by :math:`d` further steps. Thus the charge
+   after initialization is at most :math:`3db`, which is less than
+   :math:`3B` in this branch. When all coefficients are zero, the
+   batched branch assigns the remainder without a cutoff search
+   or further heap steps.
+
+   Every admissible total on block :math:`j` is at most
+   :math:`H_j+s`, and its additional rows are its total minus
+   :math:`p_j`. The sum of the additional rows is at most
+   :math:`\sum_j(H_j-p_j)+s`. Summing the two single-block
+   bounds gives two independent upper bounds, so their minimum
+   is also a valid reserve.
+
+The proportional sampler uses the hybrid crossover :math:`B=db`.
+The research helper above starts cutoff scans at :math:`B>d`.
+Its single-block charge under the same scan meter is bounded by
+:math:`d+3db`.
+
 .. prf:proposition:: The least unrestricted budget for a target risk
    :label: prop-finite-design-target-risk-budget
 
