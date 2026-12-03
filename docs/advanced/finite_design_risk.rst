@@ -3210,6 +3210,57 @@ matching phase, giving :math:`O((|V|+|E|)\sqrt{|V|})` graph
 operations by the
 `Hopcroft–Karp bound <https://doi.org/10.1137/0202019>`__.
 
+.. prf:corollary:: A finite work bound for bipartite rounding
+   :label: cor-finite-design-matching-phase-work
+
+   Let a bipartite deficit graph have :math:`v` vertices and :math:`e`
+   edges. Let :math:`m` be any integer upper bound on its matching size,
+   such as :math:`\lfloor v/2\rfloor`. Starting with the empty matching,
+   a shortest-path blocking algorithm with one breadth-first search per
+   phase needs at most
+
+   .. math::
+
+      b=p+\left\lfloor\frac{m}{p+1}\right\rfloor,
+      \qquad p=\lfloor\sqrt m\rfloor,
+
+   successful phases and one terminal search. Under the metering
+   defined below, a reserve of :math:`b(3v+2e)+3v+e` suffices.
+
+.. prf:proof::
+
+   The shortest augmenting path length increases after each blocking
+   phase by the Hopcroft–Karp phase lemma. Its lengths are odd, so after
+   :math:`p` successful phases each remaining augmenting path uses at
+   least :math:`p+1` edges from the other matching when the current
+   matching is compared with a maximum one. Their symmetric difference
+   has vertex-disjoint alternating components. The number of components
+   that augment the current matching is at least the difference in
+   matching sizes. These components therefore use at least
+   :math:`p+1` distinct maximum-matching edges each. At most
+   :math:`\lfloor m/(p+1)\rfloor` augmentations remain, and every
+   successful phase takes at least one. If the search terminates before
+   reaching :math:`p` successful phases, the same bound holds.
+
+   Use one shared adjacency iterator per left vertex during the
+   depth-first part of each phase. Breadth-first search examines each
+   left incidence at most once, and the iterators examine each at most
+   once more in the entire phase. There are :math:`e` left incidences.
+   The meter charges one unit per examined incidence. It also charges
+   :math:`|L|` for collecting the unmatched vertices on the left side
+   :math:`L` and :math:`v` for initializing the distances, including
+   assigning the roots distance zero. It charges another :math:`v` for
+   preparing the shared iterators in a successful phase or :math:`|L|`
+   for extracting the cover after the terminal search. This gives at
+   most :math:`3v+2e` for each successful phase and :math:`3v+e` for
+   the terminal phase.
+
+The same reserve can be computed before a feasible half-integral
+witness is available. Use upper bounds on :math:`v`, :math:`e`, and
+:math:`m` from the support, since the deficit graph is a subgraph.
+The phase bound and the per-phase estimates are nondecreasing in
+these bounds.
+
 .. prf:corollary:: A bounded exact algorithm for additional robust rows
    :label: cor-finite-design-robust-bounded-cover
 
@@ -5932,6 +5983,66 @@ completion guarantee uses the actual work of the required solves.
 It can apply even when their upper bounds would have exhausted
 the allowance during planning.
 
+
+.. prf:corollary:: A work lower bound for the unit threshold cut
+   :label: cor-finite-design-unit-threshold-cut-work
+
+   Start a single residual search from zero flow on one unsplit
+   network. Suppose the search charges the length of each adjacency
+   row it visits, including zero-capacity entries. The source has
+   exactly :math:`S` outgoing arcs, all of unit capacity, and no
+   incoming original arcs. Their heads are pairwise distinct vertices
+   outside source and sink. None of their adjacency rows has an entry
+   for the sink. Let :math:`r_1\leq\cdots\leq r_S` be the sorted lengths
+   of those rows. If an integer :math:`F\geq0` lower-bounds the maximum
+   flow, the breadth-first augmenting-path algorithm charges at least
+
+   .. math::
+
+      (F+1)S + \sum_{j=1}^{S} r_j\min(F,S-j+1)
+
+   search units. The work to build the network is separate. If only a
+   common row lower bound :math:`r_j\geq D` is available, this implies
+   the lower bound :math:`(F+1)S + D F(2S-F+1)/2`.
+
+.. prf:proof::
+
+   Every augmenting path starts with a unit arc, sends at most one
+   unit, and cannot revisit the source. At least :math:`F` augmentations
+   take place. Before augmentation number :math:`i+1`, at most
+   :math:`i` source arcs are saturated. Each breadth-first search scans
+   the source row, so the first :math:`F` augmentations and the terminal
+   search together charge at least :math:`(F+1)S`.
+
+   Immediately after the source visit, the queue contains at least
+   :math:`S-i` distinct unsaturated neighbors. None can reach the sink
+   in one step, so the algorithm visits them all before discovering the
+   sink. Their total row length is at least the sum of the smallest
+   :math:`S-i` lengths. In the first :math:`F` augmentations the
+   length at position :math:`j` appears in this bound whenever
+   :math:`0\leq i<F` and :math:`i\leq S-j`. This gives the stated
+   coefficient of :math:`r_j`. Replacing each length by :math:`D`
+   gives :math:`D\sum_{i=0}^{F-1}(S-i)`.
+
+In an unsplit doubled chart cover with unit threshold costs, combine
+repeated requirements on a block pair by taking their maximum demand.
+In this simple demand graph, the maximum incident demand :math:`m_i`
+at block :math:`i` gives the number of source neighbors in its right
+copy. The row for threshold :math:`k\in\{1,\ldots,m_i\}` has a reverse
+source entry, one chain entry for each adjacent threshold, and a
+separate implication for every incident demand at least :math:`k`.
+These counts give the row lengths by threshold. Any matching in the
+original demand graph gives a flow
+lower bound :math:`F` equal to twice the sum of its demands. In each
+of the two orientations of a matched edge of demand :math:`d`, its
+:math:`d` threshold implications yield distinct unit paths from
+source to sink, and matching edges use disjoint blocks.
+
+If the solver first splits the network into nonterminal components,
+apply the bound to each residual search with its own row lengths,
+:math:`S`, and :math:`F`, then sum. Each of the certified unit paths
+has both internal vertices in one component, so its contribution to
+:math:`F` belongs to that component's search.
 
 .. prf:corollary:: A matching certificate for the half-integral bound
    :label: cor-finite-design-half-integral-cover-matching-certificate
