@@ -7852,6 +7852,79 @@ constructs a cover of size five.
    all-:math:`3/2` allocation cannot be optimal in this case.
 
 
+.. prf:corollary:: Exact costs for uniformly demanded subdivided center links
+   :label: cor-finite-design-exact-uniform-center-links
+
+   Start with a connected simple center graph on :math:`r\ge2`
+   vertices and :math:`e` edges. Subdivide each edge once.
+   At each center attach a nonempty collection of odd cycles.
+   Each cycle meets the rest of the graph only at its center.
+   Chords may join its center to vertices of that cycle.
+   Write :math:`P=\sum_C (|C|-1)/2`, summed over the attached
+   cycles. Give all vertices unit prices and floor one, and
+   all edges the same integer demand :math:`d\ge3`.
+
+   When :math:`e=r-1`, the unique real optimum assigns
+   :math:`d/2` to each vertex. The integer minimum is
+   :math:`\lceil d(2P+2r-1)/2\rceil`.
+   When :math:`e\ge r`, the real and integer minima both equal
+
+   .. math::
+
+      d(P+r)+e-r.
+
+   In particular, for :math:`M` seven-cycles and one triangle
+   at each center with demand three, this gives :math:`9M+5r+e`
+   whenever the center graph contains a cycle.
+
+.. prf:proof::
+
+   Deleting a center from an attached cycle of length
+   :math:`2k+1` leaves a path on :math:`2k` vertices. Pairing
+   consecutive vertices gives a matching of size :math:`k`.
+   Thus the private vertices of all the cycles have total
+   count at least :math:`dP`. Assigning
+   :math:`\lfloor d/2\rfloor,\lceil d/2\rceil` alternately
+   along each path attains this bound. Its edges to the center,
+   including any chords, meet the demand whenever the center
+   count is at least :math:`\lceil d/2\rceil`.
+
+   In the tree case, choose a root center and orient the links
+   away from it. Pair each subdivision with its child center.
+   At the root, choose one attached odd cycle. Give its edges
+   weight :math:`1/2`, give the center and subdivision pairs
+   and all private pairs outside that cycle weight one, and
+   give every other edge weight zero. The incident weights at
+   each vertex sum to one. Averaging over every root and every
+   choice of its cycle gives positive weight to both halves of
+   every link, and to every attached cycle edge. The allocation
+   assigning :math:`d/2` everywhere attains the resulting dual
+   bound. Every optimum must make all positive-weight edges
+   tight. Those edges connect the whole graph and contain an
+   odd cycle, so their equalities force every count to be
+   :math:`d/2`. The tree demand graph has :math:`2P+2r-1`
+   vertices.
+   For the integer optimum, assign :math:`\lceil d/2\rceil`
+   to the centers and :math:`\lfloor d/2\rfloor` to the
+   subdivisions, using the alternating assignments on the paths.
+   The result costs :math:`d(P+r-1)+\lceil d/2\rceil`,
+   which equals the rounded real bound.
+
+   If :math:`e\ge r`, choose a spanning tree and one more
+   edge in the center graph. Orient the resulting unique cycle
+   cyclically and orient its attached trees away from the cycle.
+   Each center has one incoming edge, so its subdivision
+   vertex can be matched to that center. The :math:`r` edges
+   of this matching require at least :math:`dr` rows, in
+   addition to the :math:`dP` rows on the private vertices.
+   The :math:`e-r` unmatched subdivisions each require their
+   floor of one. Assign :math:`d-1` to all centers and one
+   to every subdivision. Use the same alternating assignments
+   on the paths, which are feasible because
+   :math:`d-1\ge\lceil d/2\rceil`. Every demand holds
+   and the total equals the lower bound.
+
+
 .. prf:corollary:: An odd-cycle certificate for skipping deletion search
    :label: cor-finite-design-disjoint-odd-cycle-work-skip
 
