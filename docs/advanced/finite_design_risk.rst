@@ -5901,6 +5901,86 @@ Every feasible half-integral witness on the chorded graph still
 has a bipartite deficit graph.
 
 
+.. prf:proposition:: Exact rounding covers on mixed blocks
+   :label: prop-finite-design-mixed-block-rounding-cover
+
+   Let every biconnected block of a unit-weight vertex-cover graph
+   be bipartite, a clique, or a simple cycle. A minimum cover can be
+   found by two-state dynamic programming on the block incidence
+   forest. Given the decomposition and block types, at most two
+   unweighted bipartite vertex-cover solves per bipartite block
+   suffice. The remaining graph and vertex-count operations,
+   including reconstruction, are linear in the number of vertices
+   and edges.
+
+.. prf:proof::
+
+   Use a node for every vertex and every block, with an
+   incidence edge for each membership. This is a tree in
+   each connected component, with non-articulation vertices as
+   leaves. Treat a bridge as a two-vertex block. Root the tree
+   at an original vertex and set :math:`F_v(s)` to the minimum
+   subtree cost when vertex :math:`v` has selection state
+   :math:`s\in\{0,1\}`. This cost includes :math:`s` for
+   :math:`v` itself. For a child block :math:`B` of :math:`p`,
+   let :math:`G_B(s)` be its subtree cost with :math:`p` fixed
+   to state :math:`s`, excluding the cost of :math:`p`.
+
+   The distinct child subtrees have disjoint choices, so
+
+   .. math::
+
+      F_v(s)=s+\sum_{B\text{ child of }v}G_B(s).
+
+   Every conditioned state is feasible by selecting all other
+   vertices in the subtree. Changing :math:`v` from excluded
+   to included relaxes the edge constraints in each child block,
+   while its own cost remains outside each :math:`G_B`.
+   Thus :math:`G_B(1)\le G_B(0)` and the integer differences
+   :math:`\Delta_v=F_v(1)-F_v(0)` are at most one.
+
+   In block :math:`B` with parent :math:`p`, start with the
+   constant :math:`\sum_{v\in B\setminus\{p\}}F_v(0)`.
+   Selecting a vertex :math:`v\ne p` adds :math:`\Delta_v`.
+   Force every neighbor of :math:`p` in :math:`B` when
+   :math:`p` is excluded. Also force each nonparent vertex
+   with :math:`\Delta_v\le0`, since including it weakly reduces
+   cost and can only help cover edges. Delete :math:`p` and
+   the forced vertices, together with their incident edges.
+   The only remaining constraints are the vertex-cover
+   constraints on the induced residual graph. Every remaining
+   vertex has :math:`\Delta_v=1`. Consequently
+   :math:`G_B(s)` is the starting constant, plus the
+   differences of the forced vertices, plus the minimum
+   cardinality of a residual cover.
+
+   A bipartite residual uses matching and cover reconstruction.
+   A residual clique with :math:`q` vertices needs
+   :math:`\max(0,q-1)` vertices. Deleting the parent from a
+   simple cycle leaves a path, and further deletions split
+   it into paths. In each run of :math:`q` vertices, selecting
+   every second vertex starting from the second covers all edges
+   with :math:`\lfloor q/2\rfloor` vertices. A matching of that
+   size proves minimality.
+
+   Store the nonparent choices for each state of each block.
+   At the root take the smaller of its two state costs.
+   Following the stored choices toward the leaves reconstructs
+   the cover, with each selected vertex paid for once in its
+   own :math:`F_v`. Sum over the connected components. An
+   isolated vertex contributes zero. The block edge sets
+   partition the edges and the total vertex memberships in
+   nontrivial blocks are at most twice the number of edges.
+   Two scans and stored choices per block therefore give the
+   stated overhead apart from the bipartite solves.
+
+Applied to the deficit graph of a fixed feasible half-integral
+witness, the cover gives its cheapest floor-or-ceiling rounding.
+For an optimal witness of the relaxation, the global integer
+conclusion follows from
+:prf:ref:`prop-finite-design-mixed-cover-rounding`.
+
+
 .. prf:corollary:: Scaling a doubled chart cover by a common demand factor
    :label: cor-finite-design-common-chart-demand-factor
 

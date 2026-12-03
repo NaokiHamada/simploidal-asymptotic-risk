@@ -197,6 +197,105 @@ def test_block_certificate_matches_odd_cycle_parity_on_all_five_vertex_supports(
     assert checked == 3 ** len(edges)
 
 
+def _mixed_block_edges(kind: str, vertices: tuple[int, ...]) -> tuple[tuple[int, int], ...]:
+    if kind == "cycle":
+        return tuple(zip(vertices, (*vertices[1:], vertices[0]), strict=True))
+    if kind == "bipartite":
+        return tuple((u, v) for u in vertices[:2] for v in vertices[2:])
+    return tuple(combinations(vertices, 2))
+
+
+def _conditioned_block_covers(size: int, blocks: list[tuple[str, tuple[int, ...]]]) -> tuple[list[set[int]], set[int]]:
+    from tools.risk_research.robust_bipartite_evaluation import minimum_bipartite_evaluation_counts
+
+    costs = [(0, 1)] * size
+    choices: dict[tuple[int, int], set[int]] = {}
+    differences_seen: set[int] = set()
+    for index in reversed(range(len(blocks))):
+        kind, vertices = blocks[index]
+        root, *children = vertices
+        edges = _mixed_block_edges(kind, vertices)
+        neighbors = {v if u == root else u for u, v in edges if root in (u, v)}
+        difference = {v: costs[v][1] - costs[v][0] for v in children}
+        differences_seen.update(difference.values())
+        baseline = sum(costs[v][0] for v in children)
+        block_costs = []
+        for state in (0, 1):
+            forced = {v for v in children if difference[v] <= 0}
+            if not state:
+                forced.update(neighbors)
+            remaining = [v for v in children if v not in forced]
+            if kind == "clique":
+                cover = set(remaining[1:])
+            elif kind == "cycle":
+                cover = set()
+                run = 0
+                for v in children:
+                    run = run + 1 if v not in forced else 0
+                    if run and run % 2 == 0:
+                        cover.add(v)
+            else:
+                residual = [(u, v) for u, v in edges if u in remaining and v in remaining]
+                counts = minimum_bipartite_evaluation_counts(size, residual)
+                cover = {v for v, count in enumerate(counts) if count > 1}
+            choices[index, state] = forced | cover
+            block_costs.append(baseline + sum(difference[v] for v in forced) + len(cover))
+        costs[root] = costs[root][0] + block_costs[0], costs[root][1] + block_costs[1]
+
+    covers = []
+    for state in (0, 1):
+        selected = {0} if state else set()
+        for index, (_, vertices) in enumerate(blocks):
+            selected.update(choices[index, int(vertices[0] in selected)])
+        assert len(selected) == costs[0][state]
+        covers.append(selected)
+    return covers, differences_seen
+
+
+def test_mixed_block_cover_reconstructs_both_root_states_with_attachment_penalties():
+    rng = Random(138728)
+
+    def check(size, blocks):
+        covers, differences = _conditioned_block_covers(size, blocks)
+        edges = [edge for kind, vertices in blocks for edge in _mixed_block_edges(kind, vertices)]
+        masks = [(1 << u) | (1 << v) for u, v in edges]
+        optimum = [size, size]
+        for selected in range(1 << size):
+            if all(selected & edge for edge in masks):
+                state = selected & 1
+                optimum[state] = min(optimum[state], selected.bit_count())
+        for state, cover in enumerate(covers):
+            assert int(0 in cover) == state
+            assert len(cover) == optimum[state]
+            assert all(u in cover or v in cover for u, v in edges)
+        assert all(value <= 1 for value in differences)
+        return differences
+
+    # The odd cycle gives zero incremental cost at vertex 1. The
+    # complete bipartite block and the two bridges give negative costs.
+    assert check(
+        14,
+        [
+            ("clique", (0, 1, 2, 3)),
+            ("cycle", (1, 4, 5, 6, 7)),
+            ("bipartite", (2, 8, 9, 10, 11)),
+            ("clique", (3, 12)),
+            ("clique", (3, 13)),
+        ],
+    ) >= {-1, 0, 1}
+
+    for _ in range(16):
+        kinds = ["clique", "cycle", "bipartite"]
+        rng.shuffle(kinds)
+        blocks = []
+        size = 1
+        for kind in kinds:
+            order = 4 if kind == "clique" else 5
+            blocks.append((kind, (rng.randrange(size), *range(size, size + order - 1))))
+            size += order - 1
+        check(size, blocks)
+
+
 def _has_admissible_odd_cycle(size: int, demands: dict[tuple[int, int], int]) -> bool:
     for length in range(3, size + 1, 2):
         for cycle in permutations(range(size), length):
