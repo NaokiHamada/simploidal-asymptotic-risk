@@ -12578,6 +12578,226 @@ identified, leaving private constant one and total adjusted
 class price one, irrespective of the number of ports.
 
 
+.. prf:proposition:: Completion rules for monotone submodular child costs
+   :label: prop-finite-design-symmetric-completion-rounding
+
+   Let :math:`V` be a finite
+   set of unit-price ports, and
+   let :math:`f` be a finite
+   integer-valued, nonincreasing
+   submodular function on all
+   subsets of :math:`V`.
+   For :math:`i\notin A`
+   put
+
+   .. math::
+
+      \Delta_i(A)=f(A)-f(A\cup\{i\}).
+
+   An inclusion-minimal
+   :math:`A\subseteq V\setminus\{i\}`
+   with :math:`\Delta_i(A)>0`
+   gives the rule that selecting
+   all of :math:`A` requires
+   selecting :math:`i`.
+   The closed sets for these
+   rules are exactly the closed
+   sets for the following
+   completion rules. For each
+   minimal trigger :math:`A`
+   of :math:`i` include the set
+   :math:`T=A\cup\{i\}`, and
+   require selection of the last
+   vertex whenever all other
+   vertices of :math:`T` are
+   selected. Conversely every
+   family of such completion
+   rules is realized by a sum
+   of positive unit-price
+   private star costs.
+
+   Write :math:`\operatorname{cl}(S)`
+   for the least closed superset
+   of :math:`S`, and put
+   :math:`F(S)=|S|+f(S)`.
+   Then :math:`F(\operatorname{cl}(S))\le F(S)`.
+   In particular any additional
+   upward-closed hard feasibility
+   is preserved by closure,
+   and minimizing over feasible
+   closed sets preserves the
+   optimum. On a closed set
+   each absent vertex has zero
+   child gain. On the lattice
+   of all closed sets,
+   :math:`F` is submodular
+   with meet intersection and
+   join closure of union.
+
+.. prf:proof::
+
+   A gain :math:`\Delta_i`
+   is nondecreasing as its
+   conditioning set grows, by
+   submodularity of :math:`f`.
+   Thus a set with a positive
+   gain contains a minimal
+   trigger. Suppose :math:`A`
+   is such a trigger for
+   :math:`i`, and take
+   :math:`j\in A`. With
+   :math:`B=A\setminus\{j\}`
+   the two mixed differences
+   satisfy
+
+   .. math::
+
+      \Delta_j(B\cup\{i\})-\Delta_j(B)
+       =\Delta_i(A)-\Delta_i(B)>0.
+
+   Here :math:`\Delta_i(B)=0`
+   by minimality and
+   :math:`\Delta_j(B)\ge0`
+   by monotonicity. Thus
+   selecting every vertex of
+   :math:`T` except :math:`j`
+   implies a positive gain
+   from adding :math:`j`,
+   and requires it by some
+   minimal trigger. This gives
+   all completions on :math:`T`,
+   including the original one
+   for :math:`i`. When
+   :math:`A=\varnothing`,
+   the completion on the
+   singleton is the original
+   rule. Adding the symmetric
+   completions therefore leaves
+   the closed sets unchanged.
+
+   Conversely attach one
+   private unit-price vertex
+   to all ports in each
+   nonempty :math:`T`.
+   It must be selected if
+   any neighboring port is
+   omitted and can be
+   omitted otherwise. Its
+   child cost is
+   :math:`1-\mathbf 1_{T\subseteq S}`.
+   This is nonincreasing
+   and submodular. Its unit
+   gain is triggered by
+   selecting all the other
+   vertices of :math:`T`,
+   so their sum gives exactly
+   the stated completion
+   rules on closed sets.
+
+   Starting from :math:`S`,
+   add any triggered vertex
+   not yet selected. Every
+   addition is required in
+   every closed superset of
+   the current set, so the
+   resulting closed set is
+   the least one containing
+   :math:`S`. A positive
+   integer gain is at least
+   one and pays for the unit
+   addition, proving the
+   cost and feasibility
+   claims. The same trigger
+   characterization shows
+   that all absent vertices
+   at a closed set have
+   gain zero.
+
+   Intersections of closed sets
+   are closed, and closure
+   of union is their least
+   closed common superset.
+   For closed :math:`U,V`,
+   ordinary submodularity of
+   :math:`F` on the Boolean
+   cube gives
+
+   .. math::
+
+      F(U)+F(V)
+      \ge F(U\cap V)+F(U\cup V)
+      \ge F(U\cap V)+F(\operatorname{cl}(U\cup V)).
+
+   This is a statement on
+   the entire closed-set
+   lattice. An additional
+   hard family can restrict
+   the feasible closed sets
+   without preserving their
+   meets.
+
+A private star on
+:math:`n\ge3` ports is
+an obstruction to further
+simplification. Its child
+cost is one except at the
+full set, where it is zero.
+Its closed sets are the
+full set and all subsets
+of size at most :math:`n-2`.
+On this domain every pair
+of coordinates takes all
+four joint values, as
+witnessed by the empty set,
+the two singletons, and
+the full set. Thus fixing
+bits or identifying equal
+or complementary bits
+does not shorten the
+domain. An affine cost
+agreeing with the star on
+the empty set and every
+singleton would be constant,
+so it cannot also give the
+full-set cost. The zero
+one-coordinate gains on
+closed sets therefore do
+not eliminate the gain
+from selecting several
+ports together.
+
+For distinct ports
+:math:`a,b,c`, take the
+closed states
+:math:`V\setminus\{a,b\}`,
+:math:`V\setminus\{a,c\}`,
+and :math:`V`. Their
+coordinatewise majority
+is :math:`V\setminus\{a\}`,
+which is not closed.
+Majority commutes with
+coordinate flips. The
+finite support of a hard
+cut representation is
+closed under meet and
+join, also after projecting
+auxiliary cut vertices,
+as in
+:prf:ref:`prop-finite-design-signed-hamming-cut-extension`.
+It must therefore be
+majority-closed in its
+chosen polarities. No
+polarity can consequently
+implement this closed-set
+domain by hard cut
+constraints. The original
+star term still has a
+cut representation on
+all port states, using
+its one private vertex.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
