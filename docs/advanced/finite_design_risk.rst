@@ -8014,6 +8014,73 @@ around the core starting at the attachment, and by counts
 one and two on the private vertices in decreasing-price order.
 
 
+.. prf:corollary:: A matching certificate from a cover for uniform residual demands
+   :label: cor-finite-design-saturated-uniform-cover-certificate
+
+   In a finite graph :math:`H`, give each edge the same
+   integer residual demand :math:`d\ge1` and each vertex a
+   positive rational row price :math:`w_v`. For a vertex
+   cover :math:`C`, consider the allocation of :math:`d`
+   increments at its vertices and zero at all other vertices.
+   This allocation minimizes the real price if and only if
+   the crossing edges admit nonnegative weights whose incident
+   sums equal :math:`w_v` on :math:`C` and are at most
+   :math:`w_v` on its complement. Equivalently,
+
+   .. math::
+
+      w(S)\le w(N_H(S)\setminus C)
+         \qquad\text{for every }S\subseteq C.
+
+   For :math:`d\ge2` this also characterizes optimality
+   among integer allocations. At unit prices the crossing
+   certificate is a matching saturating every vertex of
+   :math:`C`.
+
+.. prf:proof::
+
+   Connect a flow source to :math:`C` and its complement
+   to a sink, using the vertex prices as capacities.
+   Direct the crossing edges toward the complement, with
+   capacities larger than :math:`w(C)`. A flow of value
+   :math:`w(C)` supplies the stated weights. A cut of
+   smaller capacity cannot cross a large-capacity edge.
+   If :math:`S` is the part of :math:`C` on the source
+   side, the cheapest such cut contains exactly its neighbors
+   in the complement on that side. Its capacity is
+   :math:`w(C\setminus S)+w(N_H(S)\setminus C)`.
+   The max-flow min-cut theorem gives the equivalence with
+   the inequalities, and integral flow at unit prices gives
+   the matching.
+
+   Multiply each crossing demand by its flow weight and sum.
+   No vertex is charged more than its price, so every feasible
+   allocation costs at least :math:`d\,w(C)`. The proposed
+   allocation attains that bound.
+
+   If some :math:`S` violates its inequality, lower the
+   counts on :math:`S` by :math:`\delta` and raise the
+   counts on :math:`N_H(S)\setminus C` by :math:`\delta`,
+   with :math:`0<\delta\le d/2`. Edges inside the cover
+   retain two counts of at least :math:`d/2`. Every
+   crossing edge either keeps a cover count of :math:`d`
+   or has its decrease at the cover endpoint compensated
+   at the other endpoint. Thus the change is feasible and
+   reduces the price by
+   :math:`\delta\bigl(w(S)-w(N_H(S)\setminus C)\bigr)`.
+   Taking :math:`\delta=1` proves the integer claim
+   for :math:`d\ge2`.
+
+For example, add the edge between the two vertices on the
+short side of :math:`K_{2,3}`. With unit prices those two
+vertices cover the graph and can be matched to two vertices
+on the other side, so the least residual price is
+:math:`2d`. The matching certificate permits an unmatched
+vertex. For demand one on a triangle, every two-vertex cover
+has integer price two, while the real optimum is
+:math:`3/2`.
+
+
 .. prf:corollary:: An odd-cycle certificate for skipping deletion search
    :label: cor-finite-design-disjoint-odd-cycle-work-skip
 
