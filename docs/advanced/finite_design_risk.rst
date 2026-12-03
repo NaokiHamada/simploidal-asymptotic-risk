@@ -15104,6 +15104,149 @@ one, the other edge carries two, and the opened
 diagonal supplies the remaining unit at that leaf.
 
 
+
+.. prf:corollary:: Approximation scheme for fixed charges on a forest core
+   :label: cor-finite-design-forest-fixed-charge-fptas
+
+   In the symmetric forest model of
+   :prf:ref:`prop-finite-design-forest-fixed-charge-expansion`,
+   give each offered diagonal a nonnegative
+   rational opening fee :math:`p_v`. Some vertices
+   may be ineligible for opening, with their free
+   diagonal capacities retained. For any rational
+   :math:`0<\varepsilon\le1`, a fully polynomial
+   approximation scheme either certifies
+   infeasibility or returns a saturated transport
+   and opening set of cost at most
+   :math:`(1+\varepsilon)\operatorname{OPT}`.
+   It returns a zero-cost solution if the optimum
+   is zero. For a larger tolerance one may use
+   :math:`\varepsilon=1`.
+
+.. prf:proof::
+
+   First consider nonnegative integer fees up to a
+   budget :math:`H`. Use the forest interval
+   computation with an at-most cost budget rather
+   than an opening count. The closed mode uses
+   budget zero at its vertex. The open mode uses
+   its fee :math:`q_v` and is present only for
+   eligible vertices with :math:`q_v\le k` at
+   budget :math:`k`. The child sum intervals for
+   these modes use budgets :math:`k` and
+   :math:`k-q_v`, respectively. They are nested,
+   so the same overlap and reconstruction
+   arguments apply, also when :math:`q_v=0`.
+   Ineligible vertices retain the closed mode.
+   With tables of length at most
+   :math:`H+1`, the child merges take
+   :math:`O(n(H+1)^2)` exact operations and
+   :math:`O(n(H+1))` storage. Each component
+   can minimize its cost independently. The
+   instance fits the budget exactly when these
+   minimum costs are available and sum to at
+   most :math:`H`.
+
+   Check saturation with all eligible diagonals
+   open. Failure makes the instance infeasible,
+   since opening a diagonal only adds capacity.
+   Also check saturation using only eligible
+   zero-fee diagonals. If it succeeds, recover
+   a zero-cost solution. Both tests can use the
+   interval calculation with zero fees for the
+   allowed openings in the test and budget zero.
+
+   Otherwise let :math:`M` be the smallest
+   positive fee for which enabling every eligible
+   diagonal of fee at most :math:`M` permits
+   saturation. It exists after the two checks
+   and can be found by binary search among
+   the distinct positive eligible fees.
+   Every feasible purchase has some fee at
+   least :math:`M`, and opening all eligible
+   diagonals of fee at most :math:`M` costs
+   at most :math:`nM`. Thus
+
+   .. math::
+
+      M\le \operatorname{OPT}\le nM.
+
+   Consider guesses from :math:`M` to
+   :math:`nM`, doubling at each step and
+   capping the last guess at :math:`nM`.
+   The sequence has :math:`O(\log(n+1))`
+   terms. For each guess :math:`U`,
+   temporarily disable openings with
+   :math:`p_v>U` and set
+
+   .. math::
+
+      \Delta=\frac{\varepsilon U}{2n},\qquad
+      q_v=\left\lfloor\frac{p_v}{\Delta}\right\rfloor,
+      \qquad H=\left\lfloor\frac{2n}{\varepsilon}\right\rfloor.
+
+   Run the integer budget algorithm with
+   budget cap :math:`H` and recover a
+   minimum scaled-cost feasible opening
+   set when one exists within the cap.
+   A scaled fee of zero allows an opening
+   in that run even when its true fee
+   is positive. This does not affect the
+   initial test for true zero cost. Among
+   the recovered sets, return one of
+   minimum cost in the original fees.
+
+   For the first guess at least
+   :math:`\operatorname{OPT}`, we have
+   :math:`\operatorname{OPT}\le U\le
+   2\operatorname{OPT}`. An original
+   optimal set :math:`S^\star` is
+   eligible for this run because no
+   individual fee exceeds its total cost.
+   Its scaled cost is at most
+   :math:`\lfloor U/\Delta\rfloor=H`.
+   The recovered set :math:`S` therefore
+   satisfies :math:`q(S)\le q(S^\star)`,
+   where :math:`q(A)=\sum_{v\in A}q_v`.
+   Writing :math:`p(A)=\sum_{v\in A}p_v`,
+   the rounding error is bounded by
+
+   .. math::
+
+      p(S)
+      \le \Delta q(S)+n\Delta
+      \le p(S^\star)+\frac{\varepsilon U}{2}
+      \le (1+\varepsilon)\operatorname{OPT}.
+
+   This run produces a feasible witness
+   and the final comparison can only
+   improve its true cost.
+
+   The budget cap is
+   :math:`O(n/\varepsilon)`, independent
+   of the numerical sizes of the fees.
+   Tables for transport use only
+   comparisons, sums and differences of
+   the capacity data. After a common
+   denominator scaling, their magnitudes
+   are bounded by a sum of the scaled
+   margins. The bit length of a common
+   denominator is bounded by the sum of
+   the input denominator lengths. The
+   fee ratios, their exact floors, and
+   the original cost comparisons also
+   use polynomial bit lengths. The
+   guesses add at most
+   :math:`O(\log(n+1))` bits to the
+   numerator of the initial fee bound,
+   and a common denominator for summing
+   original fees has bit length bounded
+   by their total denominator length.
+   The claimed running time is therefore
+   polynomial in the binary input length
+   and :math:`1/\varepsilon`.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
