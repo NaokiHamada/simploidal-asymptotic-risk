@@ -4133,9 +4133,15 @@ the assumptions of any one solver.
    linearity of the coefficient vector in the family weights.
    When the tied profiles have positive risk in both directions
    at the floors, the common floor risk determines the second
-   coefficient from the first. Choosing a first coefficient
-   between the extremes of the tied profiles therefore supplies
-   another exact convex combination.
+   coefficient from the first. If :math:`W` is the common floor risk,
+   :math:`r_1,r_2>0` are the directional floor risks and :math:`J_2`
+   contains those knots summed on the second family's original grid,
+   their contribution to the sum of first-family moments is
+   :math:`(|J_2|W-r_2\sum_{j\in J_2}A_2(U-x_j))/r_1`. The other knots
+   can be summed directly on the first grid. A fixed moment contributes
+   its value times the number of terms, so it can be restored once
+   after summation. Choosing a first coefficient between the extremes
+   of the tied profiles also supplies an exact convex combination.
    Each family fills capacities in descending scale order, so its
    moment curve is concave. The sum of the two floor risks is
    concave in the mass of the first family, even though the second
@@ -4143,6 +4149,77 @@ the assumptions of any one solver.
    differences therefore locate the first and last maximizing
    knots by binary search. A rational mass inside that interval
    gives an exact candidate cut without expanding every profile.
+
+   The least denominator of a rational in a closed nonnegative interval
+   can be found from its endpoints alone. If the interval contains an
+   integer, its first integer minimizes both the reduced numerator and
+   the denominator. Otherwise the endpoints share an integer part
+   :math:`k`. Subtract :math:`k`, take the reciprocals, and exchange
+   the endpoints. The inverse map sends coprime numerator and denominator
+   :math:`(p,q)` to :math:`(kp+q,p)`. It preserves coprimality and is
+   componentwise nondecreasing, so the two minima are recovered together
+   by reversing the steps. Each inversion replaces an endpoint's
+   denominator by a smaller remainder, so the process terminates.
+   With a fixed denominator limit, one can stop
+   once the denominator of the inverse map would exceed it even at
+   :math:`p=q=1`. The midpoint approximation and the least-denominator
+   point can give different cuts on the same maximizing interval.
+
+   Each family moment is affine over the whole maximizing interval.
+   Indeed, a slope drop in either concave term would strictly decrease
+   the slope of the sum because both directional floor risks are
+   positive. After grouping identical charts, the positive scales in
+   each family are distinct. Each interior family knot then strictly
+   reduces its slope, so at most the two endpoints of the maximizing
+   interval can be tied. Their midpoint gives the exact mean of the
+   coefficient vectors because the family moments are affine there.
+   To obtain a compact approximation, round each tied mass down
+   to a common dyadic grid and average the integer numerators. For a
+   reflected knot, subtract the integer parts of the scaled available
+   mass and scaled native knot. Subtract one further step exactly when
+   the first fractional remainder is smaller than the second. A shared
+   denominator permits a direct comparison of the remainders.
+   For unequal denominators, the solver bounds the work of the cross-products.
+   The result differs from the true mean by less than the grid spacing.
+   For denominators below :math:`2^b`, distinct reduced rationals
+   differ by more than :math:`2^{-2b}`. A grid with spacing
+   :math:`2^{-(2b+2)}` therefore identifies the exact mean as the
+   nearest admissible rational whenever the mean has such a denominator.
+   The solver increases :math:`b` for narrower ties and larger row
+   budgets, up to its arithmetic limit. For a mean with a larger
+   denominator, the approximation still gives a valid cut if it belongs
+   to the maximizing interval. The original grid estimate can remain
+   admissible even when approximation with a smaller denominator leaves
+   the interval. The exact midpoint is another candidate. The arithmetic
+   budget bounds the products considered for each cut. The solver
+   groups identical directional coefficient pairs by ordering their
+   reduced numerators and denominators. Each group shares one expansion,
+   with one coefficient payload and a reference for each column.
+   When the directions share a face, weights in a small rational
+   ratio can share a factor. The solver adds the remaining small
+   integer multiples before the shared product. When the expanded normalized coefficients
+   exceed the bounds, the original directions can yield a smaller weight
+   ratio or narrower coefficients to combine.
+   A separate arithmetic budget bounds the widths of the operands before these additions.
+   The storage budget measures the reduced coefficients, so exact cancellations
+   can yield a small cut even when the input directions are wide.
+   If a cut would exceed that budget, dividing its coefficients and
+   target by the first nonzero cut coefficient can yield an equivalent
+   inequality with small coefficient ratios. The scale is stored once
+   and the final allocation is still verified against the original box.
+   If the compact candidates fail, a separate storage budget allows
+   one exact midpoint cut before the solver tries multiple wide
+   constraints. The midpoint can be evaluated directly on the two curves.
+   If a wide integer divides every nonzero coefficient denominator,
+   the solver can multiply the coefficients and target by that integer
+   for boxes eligible for the family-frontier search after the
+   fitting floors fail the first feasibility check. The factor probe
+   has its own work bound. Rescaling shares the result for repeated
+   input coefficients and bounds the new payload before allocation.
+   It preserves every feasible allocation and removes the shared
+   factor from each denominator. When the lower
+   or upper bounds sum to one, the resulting fixed weight vector gives
+   a single profile directly.
 
    The reference solver initially reserves the sum of all lower
    bounds and usually parameterizes each curve by its added mass.
@@ -7217,6 +7294,74 @@ number of retained vectors can grow with the cell width.
    equality, and induction preserves this agreement at every
    prefix and count. The order argument also holds for signed
    omission gains and for risk-only states.
+
+
+.. prf:corollary:: Indexed dominance scan for three active vertices
+   :label: cor-finite-design-three-vertex-rounding-skyline
+
+   With exactly three active probability vertices, a merged
+   update with :math:`m` gain vectors admits an exact dominance
+   scan in :math:`O(m\log(m+1))` comparisons and :math:`O(m)`
+   storage. The scan preserves the retained vectors and row
+   witnesses of the direct dominance scan.
+
+.. prf:proof::
+
+   In descending lexicographic order every earlier candidate's first
+   gain is at least the current first gain. Rank the distinct second
+   gains in decreasing order. For a candidate of rank :math:`r`, an
+   earlier retained candidate dominates it exactly when the maximum
+   third gain over the rank prefix :math:`1,\ldots,r` is at least
+   its third gain. An empty prefix of retained candidates gives no
+   dominator.
+
+   A Fenwick tree stores the maximum of the retained third gains over
+   each of its rank intervals. A query partitions the prefix into
+   at most :math:`O(\log(m+1))` intervals. A retained candidate updates
+   only the intervals containing its rank, also at most
+   :math:`O(\log(m+1))` intervals. The initial comparison sort of second
+   gains has the same total comparison order as the queries and
+   updates combined.
+
+   Equal second gains share a rank and the maximum test is inclusive.
+   The stable merge and identical retention decisions therefore
+   preserve the first row witness at equality. The argument uses
+   only order and applies also to signed omission gains and to
+   risk-only states.
+
+   The implementation first checks earlier groups of strictly
+   larger first gain using at most two coordinates per pair. Within
+   a tied group the second gains are already in descending order,
+   so the retained third gains are strictly increasing. One
+   comparison with their maximum decides whether that group
+   contains a dominator. When this comparison finds none, the
+   original scan would have checked the entire tied group. When it
+   finds one, the original scan would have checked at least one
+   pair there. These lower bounds and the original three-unit pair
+   charge give a running lower bound :math:`s` on the savings,
+   after paying for detecting changes in the first gain.
+
+   For :math:`r` unprocessed candidates the original scan would
+   charge at least another :math:`3r` units because a survivor
+   already exists. Writing :math:`n` for the number of survivors
+   plus :math:`r` and :math:`b` for the bit length of :math:`n`,
+   the indexed remainder costs at most :math:`n(2+2b)+rb` units.
+   This includes ranking and updating every indexed item and
+   querying only the unprocessed candidates. The solver seeds the
+   index with the stable survivors only when this bound fits
+   :math:`s+3r`. Consequently each merge charges at most the work
+   of the original direct scan. The decision depends on the candidates.
+
+   Each pair check in an earlier group earns one unit toward
+   :math:`s`, and the first-gain and tied-group checks together use
+   at most two comparisons per candidate. While at least 32
+   candidates remain, the index is admitted before the direct
+   prefix performs more than :math:`O(m\log(m+1))` earlier-group
+   checks. The candidate that first reaches this threshold uses at
+   most :math:`m` checks, and a suffix shorter than 32 contributes
+   at most :math:`31m` more. The hybrid therefore has the same
+   asymptotic comparison bound as the index.
+
 
 
 .. prf:corollary:: Removing probability vertices at a fixed row allowance

@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import cache, lru_cache
 from heapq import heapify, heapreplace, merge, nlargest, nsmallest
-from itertools import accumulate, combinations, groupby, pairwise, product
+from itertools import accumulate, chain, combinations, groupby, pairwise, product
 from math import ceil, comb, isqrt, lcm
 
 from tools.risk_research.chart_floor_relaxation import floor_chart_weight_trials
@@ -1679,6 +1679,97 @@ def three_chart_rounding_risk_curve(
     return risks
 
 
+def _three_vertex_rounding_front(
+    candidates: Iterator[tuple[tuple[Fraction, ...], int]], size: int, charge: Callable[[int], None]
+) -> list[tuple[tuple[Fraction, ...], int]]:
+    retained: list[tuple[tuple[Fraction, ...], int]] = []
+    saved = 0
+    first_gain = None
+    group_start = 0
+    for seen, (vector, mask) in enumerate(candidates, start=1):
+        if retained:
+            charge(1)
+            saved -= 1
+        if vector[0] != first_gain:
+            first_gain = vector[0]
+            group_start = len(retained)
+        for prior in range(group_start):
+            earlier = retained[prior][0]
+            charge(2)
+            saved += 1
+            if earlier[1] >= vector[1] and earlier[2] >= vector[2]:
+                break
+        else:
+            # Within a tied first-gain group the second gains already
+            # descend, so the retained third gains strictly increase.
+            group_count = len(retained) - group_start
+            if group_count:
+                charge(1)
+                if retained[-1][0][2] >= vector[2]:
+                    saved += 2  # The old scan checks at least one pair.
+                else:
+                    saved += 3 * group_count - 1
+                    retained.append((vector, mask))
+            else:
+                retained.append((vector, mask))
+
+        # The original direct scan charged all three coordinates per pair.
+        # It also has at least one pair to check per remaining candidate.
+        remaining = size - seen
+        if remaining >= 32:
+            indexed_size = len(retained) + remaining
+            depth = indexed_size.bit_length()
+            # Setup and updates can touch every indexed item, but the
+            # already-retained prefix needs no query.
+            upper = indexed_size * (2 + 2 * depth) + remaining * depth
+            if upper <= saved + 3 * remaining:
+                return _indexed_three_vertex_rounding_front(chain(retained, candidates), indexed_size, len(retained), charge)
+    return retained
+
+
+def _indexed_three_vertex_rounding_front(
+    candidates: Iterator[tuple[tuple[Fraction, ...], int]], size: int, kept: int, charge: Callable[[int], None]
+) -> list[tuple[tuple[Fraction, ...], int]]:
+    # Rank the second gains by comparisons. The first gain is already
+    # nonincreasing in the stable merge.
+    charge(size * (2 + size.bit_length()))
+    items = list(candidates)
+    ranks = [0] * size
+    distinct = 0
+    last = None
+    for i in sorted(range(size), key=lambda i: items[i][0][1], reverse=True):
+        second = items[i][0][1]
+        if second != last:
+            distinct += 1
+            last = second
+        ranks[i] = distinct
+
+    maxima: list[Fraction | None] = [None] * (distinct + 1)
+    retained = []
+    for i, (item, rank) in enumerate(zip(items, ranks, strict=True)):
+        third = item[0][2]
+        # A Fenwick prefix contains precisely the earlier entries
+        # whose second gain is at least this candidate's second gain.
+        prefix = rank if i >= kept else 0
+        while prefix:
+            charge(1)
+            maximum = maxima[prefix]
+            if maximum is not None and maximum >= third:
+                break
+            prefix -= prefix & -prefix
+        if prefix:
+            continue
+        retained.append(item)
+        while rank <= distinct:
+            charge(1)
+            maximum = maxima[rank]
+            if maximum is not None and maximum >= third:
+                break
+            maxima[rank] = third
+            rank += rank & -rank
+    return retained
+
+
 def _three_chart_rounding_endpoints(
     baseline_scores: tuple[Fraction | int, Fraction | int, Fraction | int],
     gains: tuple[Sequence[Fraction | int], Sequence[Fraction | int], Sequence[Fraction | int]],
@@ -1759,7 +1850,8 @@ def _three_chart_rounding_endpoints(
     for i, gain in enumerate(vertex_gains):
         for rows in range(min(i + 1, count), 0, -1):
             existing, previous = fronts[rows], fronts[rows - 1]
-            charge((width + mask_cost) * (1 + len(existing) + len(previous)))
+            candidate_count = len(existing) + len(previous)
+            charge((width + mask_cost) * (1 + candidate_count))
             selected = 0 if all_allowances else 1 << i
             added = (
                 (tuple(a + b for a, b in zip(vector, gain, strict=True)), mask | selected)
@@ -1776,6 +1868,8 @@ def _three_chart_rounding_endpoints(
                         if retained[-1][0][1] >= vector[1]:
                             continue
                     retained.append((vector, mask))
+            elif width == 3:
+                retained = _three_vertex_rounding_front(candidates, candidate_count, charge)
             else:
                 for vector, mask in candidates:
                     for earlier, _ in retained:
