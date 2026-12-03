@@ -5677,7 +5677,52 @@ The constraints and objective separate over connected components of
 the positive-demand graph. Each component can use its own common
 factor and choose between its reduced threshold cut and another exact
 solver. Restore the original demand scale before any integer rounding
-in that component. Isolated blocks contribute zero increments.
+in that component. Components with an even scale have integral counts
+and contribute no edges to the tight rounding graph. Isolated blocks
+contribute zero increments.
+
+
+.. prf:proposition:: Reserving work for independent component solves
+   :label: prop-finite-design-component-work-reserve
+
+   Consider exact half-integral covering solves on the connected
+   components of the positive-demand graph. Suppose work is
+   counted in additive integer units and an allowance for later
+   steps has already been set aside. First solve the components
+   without a certified fallback and subtract their actual work.
+   Assume these solves succeed within the available
+   allowance. For each remaining component :math:`i`, suppose an
+   exact fallback is guaranteed to complete within :math:`f_i`
+   units. Write :math:`R` for the remaining allowance and
+   :math:`F=\sum_i f_i` for the total fallback bound.
+
+   If :math:`R\geq F`, all remaining components can be solved
+   within the allowance. An alternative exact route on component
+   :math:`i`, such as a threshold cut, may be tried with a cap
+   :math:`0\leq t_i\leq\min(f_i,R-F)` using the current values
+   of :math:`R` and :math:`F`. Abort before a charge would
+   exceed the cap and subtract all work already spent. Use the
+   fallback if the trial returns no exact solution.
+
+.. prf:proof::
+
+   On a successful trial, at most :math:`f_i` is spent and the
+   remaining fallback bound is :math:`F-f_i`. On an unsuccessful
+   trial, the trial and fallback spend at most :math:`t_i+f_i`,
+   leaving at least :math:`R-t_i-f_i\geq F-f_i`. In either case
+   the new allowance covers every unprocessed fallback. Induction
+   proves completion and preserves the allowance set aside for
+   later steps. By component separation and
+   :prf:ref:`cor-finite-design-common-chart-demand-factor`,
+   restoring each scale yields a global half-integral optimum.
+   Integer rounding then uses the original demands as in
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`.
+
+In particular, the cap :math:`\min(f_i,\lfloor(R-F)/2\rfloor)`
+spends at most half the current slack on a failed trial. The
+completion guarantee uses the actual work of the required solves.
+It can apply even when their upper bounds would have exhausted
+the allowance during planning.
 
 
 .. prf:corollary:: A matching certificate for the half-integral bound
@@ -7269,6 +7314,74 @@ number of retained vectors can grow with the cell width.
    equality, and induction preserves this agreement at every
    prefix and count. The order argument also holds for signed
    omission gains and for risk-only states.
+
+
+.. prf:corollary:: Indexed dominance scan for three active vertices
+   :label: cor-finite-design-three-vertex-rounding-skyline
+
+   With exactly three active probability vertices, a merged
+   update with :math:`m` gain vectors admits an exact dominance
+   scan in :math:`O(m\log(m+1))` comparisons and :math:`O(m)`
+   storage. The scan preserves the retained vectors and row
+   witnesses of the direct dominance scan.
+
+.. prf:proof::
+
+   In descending lexicographic order every earlier candidate's first
+   gain is at least the current first gain. Rank the distinct second
+   gains in decreasing order. For a candidate of rank :math:`r`, an
+   earlier retained candidate dominates it exactly when the maximum
+   third gain over the rank prefix :math:`1,\ldots,r` is at least
+   its third gain. An empty prefix of retained candidates gives no
+   dominator.
+
+   A Fenwick tree stores the maximum of the retained third gains over
+   each of its rank intervals. A query partitions the prefix into
+   at most :math:`O(\log(m+1))` intervals. A retained candidate updates
+   only the intervals containing its rank, also at most
+   :math:`O(\log(m+1))` intervals. The initial comparison sort of second
+   gains has the same total comparison order as the queries and
+   updates combined.
+
+   Equal second gains share a rank and the maximum test is inclusive.
+   The stable merge and identical retention decisions therefore
+   preserve the first row witness at equality. The argument uses
+   only order and applies also to signed omission gains and to
+   risk-only states.
+
+   The implementation first checks earlier groups of strictly
+   larger first gain using at most two coordinates per pair. Within
+   a tied group the second gains are already in descending order,
+   so the retained third gains are strictly increasing. One
+   comparison with their maximum decides whether that group
+   contains a dominator. When this comparison finds none, the
+   original scan would have checked the entire tied group. When it
+   finds one, the original scan would have checked at least one
+   pair there. These lower bounds and the original three-unit pair
+   charge give a running lower bound :math:`s` on the savings,
+   after paying for detecting changes in the first gain.
+
+   For :math:`r` unprocessed candidates the original scan would
+   charge at least another :math:`3r` units because a survivor
+   already exists. Writing :math:`n` for the number of survivors
+   plus :math:`r` and :math:`b` for the bit length of :math:`n`,
+   the indexed remainder costs at most :math:`n(2+2b)+rb` units.
+   This includes ranking and updating every indexed item and
+   querying only the unprocessed candidates. The solver seeds the
+   index with the stable survivors only when this bound fits
+   :math:`s+3r`. Consequently each merge charges at most the work
+   of the original direct scan. The decision depends on the candidates.
+
+   Each pair check in an earlier group earns one unit toward
+   :math:`s`, and the first-gain and tied-group checks together use
+   at most two comparisons per candidate. While at least 32
+   candidates remain, the index is admitted before the direct
+   prefix performs more than :math:`O(m\log(m+1))` earlier-group
+   checks. The candidate that first reaches this threshold uses at
+   most :math:`m` checks, and a suffix shorter than 32 contributes
+   at most :math:`31m` more. The hybrid therefore has the same
+   asymptotic comparison bound as the index.
+
 
 
 .. prf:corollary:: Removing probability vertices at a fixed row allowance
