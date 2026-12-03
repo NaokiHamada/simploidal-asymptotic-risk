@@ -8054,6 +8054,100 @@ With :math:`Q=8v+6e` and :math:`S=32v+16e`, one can use
 the original quotes for successful recognition and coloring.
 
 
+.. prf:corollary:: Ruling out one deletion by intersecting odd cycles
+   :label: cor-finite-design-intersecting-odd-cycle-work-skip
+
+   In the setting of
+   :prf:ref:`cor-finite-design-disjoint-odd-cycle-work-skip`,
+   retain an odd cycle :math:`C` from the first failed
+   coloring after deleting the first candidate :math:`a`.
+   If :math:`C` is a triangle, at most three additional
+   searches for an odd cycle suffice to decide whether any
+   single deletion works. If a triangle through :math:`a`
+   can be found at cost :math:`T`, at most two searches
+   are needed after finding it.
+
+   For the cached adjacency of a graph with :math:`v` vertices
+   and :math:`e` edges, each search can be charged at most
+   :math:`A=6v+2e` scan units. If no single deletion works,
+   either certificate allows the three-vertex rounding
+   throughout the same budget range
+   with :math:`Q=8v+6e`, :math:`S=32v+16e` and
+   :math:`T\le8v+4e` in the second case.
+
+.. prf:proof::
+
+   Every valid single deletion lies in the vertex intersection
+   of all odd cycles so far found. Start with the vertices
+   of :math:`C` as the candidate set. If a triangle through
+   :math:`a` is supplied, intersect with that triangle first.
+   Since :math:`a\notin C`, at most two candidates remain.
+   If :math:`C` is itself a triangle, use its three vertices
+   directly. For any surviving candidate :math:`u`, attempt a
+   breadth-first coloring with :math:`u` removed. Success gives
+   a valid single deletion. On failure, intersect the candidate
+   set with the odd cycle from the conflict edge. This removes
+   at least :math:`u`. The empty intersection proves that
+   no single deletion works.
+
+   The searches need only colors and parent paths. Each scans
+   at most :math:`2e` adjacency entries, with deletion tested
+   by vertex membership. The :math:`6v` allowance covers
+   setting up the deletion and other scratch flags, initializing
+   color and parent state together, starting components,
+   visiting queued vertices, extracting and marking the
+   returned cycle, and intersecting it with the candidate set.
+   A parent's value is stored when its child is discovered.
+   Each search stops at a conflict cycle or a complete coloring.
+
+   If the first cycle is a triangle, the certificate costs at
+   most :math:`3A`, and :math:`3A+Q\le S`. With a triangle
+   through :math:`a`, it costs at most :math:`T+2A`, and
+   :math:`T+2A+Q\le S`. Thus the three original colorings
+   and the certificate together cost at most :math:`2Q+S`.
+   The schedule below :math:`2Q+S` needs only the three
+   original colorings, so the same reconstruction reserve
+   is preserved for all allowances of at least :math:`3Q`.
+
+With cached neighbor sets, finding a triangle through
+:math:`a` needs only the adjacency list of :math:`a` and
+those of its neighbors. Test whether each scanned edge leads
+to another neighbor of :math:`a`. These distinct lists
+contain at most :math:`2e` entries. The schedule may first
+search for cycles disjoint from either available witness.
+With a triangle through :math:`a`, there are at most two such
+searches and two singleton searches. If that triangle is
+absent and :math:`C` is a triangle, there is at most one
+disjointness search followed by three singleton searches.
+In both cases the certificate spends at most :math:`2e+4A`,
+and :math:`Q+2e+4A\le S`, so even these preliminary searches
+fit in the same allowance.
+
+For an example with no two vertex-disjoint odd cycles, take
+a five-cycle with hub :math:`h` adjacent to every rim vertex.
+Attach a leaf to :math:`h` and connect :math:`h` by a bridge
+to :math:`a`. Give :math:`a` one leaf and six attached
+two-edge paths. All odd cycles lie in the wheel. Two disjoint
+odd cycles would have to be triangles, but every triangle
+contains the hub. Give the rim edges dual weight :math:`1/2`
+and give weight one to the two leaf edges and the six edges
+away from :math:`a` on its paths. These weights saturate all
+21 vertices. The greatest-degree candidates are :math:`a`,
+then :math:`h`, then a rim vertex. The first two deletions
+leave the rim odd cycle. The third gives a cover of size 11,
+equal to the rounded fractional lower bound.
+
+A coloring after deleting :math:`a` can start at the hub
+and return the triangle with two neighboring rim vertices
+:math:`0,1`. Deleting the hub exposes the rim, reducing the
+candidate intersection to :math:`\{0,1\}`. A triangle
+using the hub and rim vertices :math:`2,3` then makes the
+intersection empty. That last triangle can be found by
+deleting :math:`\{0,1\}` in one search. If this joint
+deletion gives a bipartite graph on another input, the
+singleton searches still give the decision above.
+
+
 .. prf:corollary:: Local bipartite deletion in tight rounding blocks
    :label: cor-finite-design-block-local-bipartite-deletion
 
