@@ -3829,6 +3829,33 @@ def test_chart_family_grid_mean_uses_the_unshifted_schedule_after_a_binary_savin
     ) == expected
 
 
+def test_chart_family_grid_mean_keeps_required_factors_across_a_speculative_reduction():
+    from math import gcd
+
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    odd = (1 << 680_000) - 1
+    shift = 640_000
+    available_den = odd << shift
+    shared_den = 3 * odd << (shift - 1)
+    available = 1 - Fraction(1, available_den)
+    grid = 1 << 130
+    numerator = 15 * (available_den - 1) // 16 - 1
+    while gcd(numerator, available_den - 1) != 1:
+        numerator -= 1
+    masses = (
+        Fraction(numerator, available_den - 1),
+        Fraction(11, 16) - Fraction(1, 1 << shift),
+        Fraction(10, 16) - Fraction(1, shared_den),
+        Fraction(3, 5),
+        Fraction(1, 2) - Fraction(1, shared_den),
+    )
+    expected = sum((available - mass) * grid // 1 for mass in masses)
+    assert charts._chart_family_grid_total(
+        (charts._ChartFamilyKnot(mass, True) for mass in masses), available, grid
+    ) == expected
+
+
 def test_chart_family_grid_mean_reuses_a_coprime_result_to_preserve_later_reduction(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets as charts
 

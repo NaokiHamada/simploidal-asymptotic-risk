@@ -1581,8 +1581,8 @@ def _chart_family_grid_total(
     comparison_work = unshifted_work_remaining = _CHART_FAMILY_GRID_COMPARISON_WORK
     reduction_work = speculative_work = _CHART_FAMILY_GRID_REDUCTION_WORK
     available_twos = _chart_family_twos(available_den)
-    binary_den = reduced_den = coprime_den = 0
-    binary_factors = reduced_factors = (0, 0)
+    binary_den = required_den = speculative_den = coprime_den = 0
+    binary_factors = required_factors = speculative_factors = (0, 0)
     total = 0
     for knot in knots:
         den = knot.mass.denominator
@@ -1594,8 +1594,10 @@ def _chart_family_grid_total(
                 borrow = available_rem < remainder
             else:
                 knot_remainder_words = (remainder.bit_length() + 63) // 64
-                if den == reduced_den:
-                    left, right = reduced_factors
+                if den == required_den:
+                    left, right = required_factors
+                elif den == speculative_den:
+                    left, right = speculative_factors
                 else:
                     if den != binary_den:
                         # Cheap comparisons may change this grid without
@@ -1609,7 +1611,8 @@ def _chart_family_grid_total(
                     + knot_remainder_words * ((left.bit_length() + 63) // 64)
                 )
                 unshifted_charge = work
-                if den != reduced_den:
+                already_reduced = den == required_den or den == speculative_den
+                if not already_reduced:
                     unshifted_charge = (
                         remainder_words * ((den.bit_length() + 63) // 64)
                         + knot_remainder_words * available_den_words
@@ -1618,13 +1621,14 @@ def _chart_family_grid_total(
                 # earlier binary shifts have saved comparison work.
                 if (
                     unshifted_charge > unshifted_work_remaining
-                    and den != reduced_den
+                    and not already_reduced
                     and den != coprime_den
                     and min(left, right) > 1
                 ):
                     if remainder_words + knot_remainder_words > comparison_work:
                         return None
-                    if work > comparison_work:
+                    required = work > comparison_work
+                    if required:
                         factor, reduction_work = _chart_family_grid_factor(left, right, reduction_work)
                     else:
                         # A fitting shifted comparison can profit from
@@ -1635,8 +1639,10 @@ def _chart_family_grid_total(
                         coprime_den = den
                     elif factor is not None:
                         left, right = left // factor, right // factor
-                        reduced_den = den
-                        reduced_factors = left, right
+                        if required:
+                            required_den, required_factors = den, (left, right)
+                        else:
+                            speculative_den, speculative_factors = den, (left, right)
                         work = (
                             remainder_words * ((right.bit_length() + 63) // 64)
                             + knot_remainder_words * ((left.bit_length() + 63) // 64)

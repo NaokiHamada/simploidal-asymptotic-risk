@@ -4291,8 +4291,8 @@ the assumptions of any one solver.
    Speculative reduction for a fitting comparison and required
    reduction each have a separate, fixed allowance.
    It charges each Euclidean division before computing the
-   remainder and reuses the last reduced factors and last proved
-   coprime pair across cheaper comparisons on other grids.
+   remainder. It reuses the last factors from each allowance and the
+   last proved coprime pair across cheaper comparisons on other grids.
    The result differs from the true mean by less than the grid spacing.
    For denominators below :math:`2^b`, distinct reduced rationals
    differ by more than :math:`2^{-2b}`. A grid with spacing
