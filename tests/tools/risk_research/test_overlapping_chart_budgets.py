@@ -3766,6 +3766,39 @@ def test_chart_family_keeps_a_bounded_frontier_after_wide_dyadic_prefixes():
     assert charts._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
 
 
+def test_chart_family_grid_mean_checks_odd_factors_before_spending_the_binary_budget(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    odd = (1 << 1_431_613) + 1
+    denominator = odd << 104_384
+    available = 1 - Fraction(1, denominator)
+    grid = 1 << 130
+    bounds = (
+        (Fraction(1, 8), False),
+        (Fraction(3, 4) - Fraction(1, 3 * denominator), True),
+        (Fraction(1, 2) - Fraction(1, 3 * denominator), True),
+        (Fraction(3, 4), False),
+    )
+    total = sum((available - mass if reflected else mass) * grid // 1 for mass, reflected in bounds)
+    calls = []
+    grid_factor = charts._chart_family_grid_factor
+
+    def record(left, right, work):
+        calls.append((left, right))
+        return grid_factor(left, right, work)
+
+    monkeypatch.setattr(charts, "_chart_family_grid_factor", record)
+    assert charts._chart_family_grid_total(
+        (charts._ChartFamilyKnot(*bound) for bound in bounds), available, grid
+    ) == total
+    assert calls == [(odd, 3 * odd)]
+
+    small = charts._ChartFamilyKnot(Fraction(5, 18), True)
+    available = Fraction(7, 12)
+    assert charts._chart_family_grid_total((small, small), available, grid) == 2 * ((available - small.mass) * grid // 1)
+    assert calls == [(odd, 3 * odd)]
+
+
 def test_chart_family_bounds_the_opposite_mass_hint_on_unrelated_grids(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets as charts
 

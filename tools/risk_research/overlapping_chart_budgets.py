@@ -1577,6 +1577,7 @@ def _chart_family_grid_total(
     available_den = available.denominator
     available_steps, available_rem = divmod(available.numerator * grid, available_den)
     remainder_words = (available_rem.bit_length() + 63) // 64
+    available_den_words = (available_den.bit_length() + 63) // 64
     comparison_work = _CHART_FAMILY_GRID_COMPARISON_WORK
     reduction_work = _CHART_FAMILY_GRID_REDUCTION_WORK
     available_twos = _chart_family_twos(available_den)
@@ -1607,19 +1608,26 @@ def _chart_family_grid_total(
                     remainder_words * ((right.bit_length() + 63) // 64)
                     + knot_remainder_words * ((left.bit_length() + 63) // 64)
                 )
-                if work > comparison_work:
-                    if remainder_words + knot_remainder_words > comparison_work:
-                        return None
-                    factor, reduction_work = _chart_family_grid_factor(left, right, reduction_work)
-                    if factor is None or factor == 1:
-                        return None
-                    left, right = left // factor, right // factor
-                    reduced_den = den
-                    reduced_factors = left, right
-                    work = (
-                        remainder_words * ((right.bit_length() + 63) // 64)
-                        + knot_remainder_words * ((left.bit_length() + 63) // 64)
+                if den != reduced_den and min(left, right) > 1:
+                    # If the unshifted products already need reduction,
+                    # use the inexpensive odd factors when available before
+                    # a fitting shifted comparison can consume that work.
+                    unshifted_work = (
+                        remainder_words * ((den.bit_length() + 63) // 64)
+                        + knot_remainder_words * available_den_words
                     )
+                    if unshifted_work > comparison_work:
+                        if remainder_words + knot_remainder_words > comparison_work:
+                            return None
+                        factor, reduction_work = _chart_family_grid_factor(left, right, reduction_work)
+                        if factor is not None and factor != 1:
+                            left, right = left // factor, right // factor
+                            reduced_den = den
+                            reduced_factors = left, right
+                            work = (
+                                remainder_words * ((right.bit_length() + 63) // 64)
+                                + knot_remainder_words * ((left.bit_length() + 63) // 64)
+                            )
                 comparison_work -= work
                 if comparison_work < 0:
                     return None
