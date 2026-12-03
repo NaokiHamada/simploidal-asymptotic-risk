@@ -14967,6 +14967,143 @@ while a linear unit price requires a
 purchase of only one unit.
 
 
+
+.. prf:proposition:: Uniform fixed charges on a forest core
+   :label: prop-finite-design-forest-fixed-charge-expansion
+
+   In :prf:ref:`prop-finite-design-fixed-charge-diagonal-expansion`,
+   suppose the non-diagonal core adjacency is
+   symmetric and forms a forest on :math:`n` labels.
+   Retain arbitrary nonnegative rational residual
+   margins :math:`r_v`, free diagonal capacities
+   :math:`c_v`, and offered capacities :math:`b_v`
+   with :math:`c_v+b_v\le r_v`. The fee for opening
+   an offered diagonal is the same at every vertex.
+   One can test saturation, minimize the number of
+   opened diagonals, and recover an optimal transport
+   in :math:`O(n^2)` exact arithmetic operations and
+   :math:`O(n^2)` storage. A minimum-cardinality
+   solution also minimizes the uniform fixed cost.
+
+.. prf:proof::
+
+   For fixed opened diagonals, average any saturated
+   transport with its transpose. The two directions of
+   an undirected edge then share a load. The two clone
+   margins at a vertex are equal, so its diagonal
+   supplies the remaining part of its margin
+   :math:`r_v`. Equivalently, the sum of undirected
+   edge loads incident to :math:`v` must be between
+   :math:`L_v^z=r_v-c_v-zb_v` and :math:`r_v`,
+   where :math:`z=1` means open and :math:`z=0`
+   means closed. Conversely, these degree intervals
+   give both clone margins by restoring the diagonals.
+
+   Root each tree. At vertex :math:`v` store, for
+   each budget :math:`k` of at most :math:`k`
+   openings in the subtree, the possible loads on
+   its edge to its parent. At a component root treat
+   that load as an external parameter and eventually
+   set it to zero. Every nonempty set of possible
+   loads is a closed interval, and the sets are nested
+   as the budget increases.
+
+   To establish the interval claim, first combine
+   the child intervals for the possible sum of
+   their loads, with budget :math:`k` across
+   the children. For any one budget split this
+   is a sum of intervals. All feasible splits
+   contain the sum interval obtained from the
+   minimum feasible budget of each child.
+   This follows from the nesting at each child.
+   Hence the union over feasible splits is
+   still an interval. Denote it
+   :math:`[A_k,B_k]` when nonempty.
+   With no children this interval is
+   :math:`[0,0]`. If a child cannot be made
+   feasible under any budget, the subtree
+   itself is infeasible.
+
+   If :math:`v` has mode :math:`z`, its
+   children have at most :math:`k-z` openings.
+   The parent-edge loads in this mode are
+
+   .. math::
+
+      \bigl[\max(0,L_v^z-B_{k-z}),\ r_v-A_{k-z}\bigr],
+
+   omitting the mode when its budget is negative,
+   the child interval is absent, or the lower endpoint
+   exceeds the upper endpoint. If both modes are
+   possible, the closed lower endpoint is at most
+   the open upper endpoint. Indeed
+   :math:`B_k\ge A_{k-1}` by nesting and
+   :math:`L_v^0\le r_v`. The open lower endpoint
+   is at most its own upper endpoint, which
+   is at most the closed upper endpoint since
+   :math:`A_k\le A_{k-1}`. Thus the two
+   intervals overlap. This gives an interval
+   at the parent and completes the induction.
+   Nesting follows directly from using at-most
+   budgets.
+
+   For the computation, merge child tables
+   two groups at a time. For each pair of
+   budgets add the two interval endpoints
+   separately, when both intervals exist.
+   Take the minimum lower and maximum upper
+   endpoints at the sum budget, then use
+   prefix minima and maxima to incorporate
+   all smaller budgets. The common interval
+   argument applies to a group of children
+   as well, so this computes exact endpoints.
+   To recover a witness, take the smallest
+   budget with zero feasible at the component
+   root and choose a mode containing that
+   load. Choose a child-load sum in the child
+   interval that meets the vertex degree
+   interval. At a child-table merge, choose
+   a budget split whose sum interval contains
+   the prescribed sum. Split the sum between
+   those two intervals and repeat. Each
+   chosen interval then gives a recursively
+   feasible load. Restore the diagonal at
+   every vertex and combine the component
+   solutions.
+
+   A merge on disjoint child groups with
+   :math:`a,b` vertices uses
+   :math:`O((a+1)(b+1))` operations. The
+   :math:`ab` terms count vertex pairs from
+   different child groups, and each such
+   pair is charged at most once, at its
+   lowest common ancestor. There are at
+   most :math:`n` merges, each with
+   :math:`a+b\le n`. The vertex tables
+   and the stored intermediate tables use
+   at most :math:`O(n^2)` entries. The
+   witness search can scan the same budget
+   pairs, hence fits the same bound.
+   All operations are comparisons, additions,
+   and subtractions. After a common
+   denominator scaling, values are integers
+   bounded in magnitude by a sum of scaled
+   margins. In particular the algorithm has
+   polynomial bit complexity for rational
+   input, and yields integral loads for
+   integral input.
+
+A largest-capacity rule may open extra diagonals
+even on a three-vertex path. Let the leaf margins
+be two and two and the center margin three, with
+no free diagonal and offered capacity equal to
+each vertex margin. Opening only the center cannot
+saturate the four units required by the leaves.
+Opening either leaf suffices: its edge carries
+one, the other edge carries two, and the opened
+diagonal supplies the remaining unit at that leaf.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
