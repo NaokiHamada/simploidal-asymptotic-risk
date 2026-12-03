@@ -3616,7 +3616,7 @@ def test_chart_family_wide_dyadic_prefixes_keep_the_exact_width_charge(monkeypat
     assert charts._chart_family_absolute_masses(changes, floor, None, late_cancellation=False) is None
 
 
-def test_chart_family_knot_merge_keeps_one_reflection_for_a_run_of_direct_knots():
+def test_chart_family_knot_merge_keeps_one_reflection_for_a_run_of_direct_knots(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets as charts
 
     reflections: list[Fraction] = []
@@ -3634,12 +3634,22 @@ def test_chart_family_knot_merge_keeps_one_reflection_for_a_run_of_direct_knots(
     first = [NativeMass(0), *(NativeMass(i, 1024) for i in range(1, 81)), NativeMass(1)]
     second = [Fraction(0), Fraction(1, 8), Fraction(1, 4), Fraction(1, 3), Fraction(available)]
     low, high = Fraction(0), Fraction(available)
+    scaled_native = []
+    scale = charts._chart_family_scale_numerator
+
+    def count_scalings(numerator, multiplier):
+        if numerator == second[-2].numerator and multiplier == available.denominator:
+            scaled_native.append(numerator)
+        return scale(numerator, multiplier)
+
+    monkeypatch.setattr(charts, "_chart_family_scale_numerator", count_scalings)
     assert charts._chart_family_knots(first, second, available, low, high) == [
         *(charts._ChartFamilyKnot(x, False) for x in first[:-1]),
         *(charts._ChartFamilyKnot(y, True) for y in reversed(second[1:-1])),
         charts._ChartFamilyKnot(high, False),
     ]
-    assert reflections == [low, high, second[-2]]
+    assert reflections == [low, high]
+    assert scaled_native == [second[-2].numerator]
 
 
 def test_chart_family_merge_aligns_unequal_wide_dyadic_denominators():
@@ -3907,6 +3917,31 @@ def test_chart_family_reflects_unequal_dyadic_grids_without_normalization(availa
             return super().__sub__(value)
 
     guarded = DyadicAvailable(available)
+    assert charts._chart_family_knots([direct], native, guarded, zero, guarded) == [
+        charts._ChartFamilyKnot(zero, False),
+        *(charts._ChartFamilyKnot(value, True) for value in reversed(native)),
+        charts._ChartFamilyKnot(direct, False),
+        charts._ChartFamilyKnot(guarded, False),
+    ]
+
+
+def test_chart_family_reflects_wide_odd_cofactors_without_normalization():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    denominator = 3**41_350
+    numerator = 3 * denominator // 4 + (Random(123).getrandbits(65_532) | 1)
+    numerator += (1 - numerator) % 3
+    available = Fraction(9 * denominator // 2 + 7, 5 * denominator)
+    direct = Fraction(numerator, denominator)
+    native = [Fraction(i, 243) - direct for i in range(224, 304)]
+    zero = Fraction(0)
+
+    class OddAvailable(Fraction):
+        def __sub__(self, value):
+            assert value is zero or value is self
+            return super().__sub__(value)
+
+    guarded = OddAvailable(available)
     assert charts._chart_family_knots([direct], native, guarded, zero, guarded) == [
         charts._ChartFamilyKnot(zero, False),
         *(charts._ChartFamilyKnot(value, True) for value in reversed(native)),

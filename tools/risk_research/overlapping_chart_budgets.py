@@ -1317,14 +1317,17 @@ def _chart_family_scale_numerator(numerator: int, multiplier: int) -> int:
     return numerator * multiplier
 
 
-def _chart_family_can_cache_reflection(available: int, native: int, work: int) -> tuple[bool, int]:
-    # The reflection denominator divides the LCM. Bound its added width
-    # using the smaller cofactor before constructing the reflected value.
-    limit = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
-    if available == native or min(available.bit_length(), native.bit_length()) <= limit:
-        return True, work
+def _chart_family_reflection_cofactors(
+    available: int, native: int, work: int
+) -> tuple[tuple[int, int] | None, int]:
+    # The reduced cofactors give a common grid. Its width exceeds the
+    # larger native grid by at most the width of the smaller cofactor.
+    if available == native:
+        return (1, 1), work
     factors, work = _chart_family_knot_cofactors(available, native, work)
-    return factors is not None and min(factors[0].bit_length(), factors[1].bit_length()) <= limit, work
+    if factors is not None and min(factors[0].bit_length(), factors[1].bit_length()) <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+        return factors, work
+    return None, work
 
 
 def _chart_family_knots(
@@ -1339,12 +1342,10 @@ def _chart_family_knots(
     i, first_end = bisect_right(first, low), bisect_left(first, high)
     j, second_end = bisect_left(second, available - low) - 1, bisect_right(second, available - high)
     available_grid = available.denominator
-    available_is_dyadic = not (available_grid & (available_grid - 1))
     reflected_numerator = reflected_denominator = 0
-    binary_grid = binary_numerator = binary_shift = 0
+    reflected_available = native_multiplier = 0
     reflected_index = -1
     native_grid = 0
-    cache_reflection = False
     grids = 0, 0
     cofactors = None
     reduction_work = _CHART_FAMILY_GRID_REDUCTION_WORK
@@ -1353,29 +1354,21 @@ def _chart_family_knots(
         if j != reflected_index:
             if native.denominator != native_grid:
                 native_grid = native.denominator
-                binary_grid = 0
-                if available_is_dyadic and not (native_grid & (native_grid - 1)):
-                    binary_grid = max(available_grid, native_grid)
-                    bits = binary_grid.bit_length()
-                    binary_numerator = available.numerator << (bits - available_grid.bit_length())
-                    binary_shift = bits - native_grid.bit_length()
+                reflection, reduction_work = _chart_family_reflection_cofactors(
+                    available_grid, native_grid, reduction_work
+                )
+                if reflection is None:
+                    reflected_denominator = 0
                 else:
-                    cache_reflection, reduction_work = _chart_family_can_cache_reflection(
-                        available_grid, native_grid, reduction_work
-                    )
-            if native_grid == available_grid:
-                # The difference is exact on the shared grid. Its
-                # normalization could require an expensive unrelated GCD.
-                reflected_numerator = available.numerator - native.numerator
-                reflected_denominator = available_grid
-            elif binary_grid:
-                reflected_numerator = binary_numerator - (native.numerator << binary_shift)
-                reflected_denominator = binary_grid
-            elif cache_reflection:
-                reflected = available - native
-                reflected_numerator, reflected_denominator = reflected.numerator, reflected.denominator
-            else:
-                reflected_denominator = 0
+                    native_multiplier, available_multiplier = reflection
+                    reflected_denominator = _chart_family_scale_numerator(available_grid, available_multiplier)
+                    reflected_available = _chart_family_scale_numerator(available.numerator, available_multiplier)
+            if reflected_denominator:
+                # Keep the raw difference on the common grid. Reducing its
+                # numerator could require a new wide GCD for every knot.
+                reflected_numerator = reflected_available - _chart_family_scale_numerator(
+                    native.numerator, native_multiplier
+                )
             reflected_index = j
         direct = first[i]
         left: int | Fraction
