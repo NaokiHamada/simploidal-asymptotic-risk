@@ -3799,6 +3799,36 @@ def test_chart_family_grid_mean_checks_odd_factors_before_spending_the_binary_bu
     assert calls == [(odd, 3 * odd)]
 
 
+def test_chart_family_grid_mean_uses_the_unshifted_schedule_after_a_binary_saving():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    words = 19_000
+    odd = (1 << (64 * words)) - 1
+    grid = 1 << 130
+    available = 1 - Fraction(1, 2 * odd)
+
+    def native_mass(odd_denominator, multiplier, remainder_words, offset, cofactor):
+        # Prescribe the scaled remainder so the first two shifted
+        # comparisons fit, leaving the last one dependent on reduction.
+        shift = 129 if multiplier == 2 else 130
+        remainder = (1 << (64 * remainder_words - 2)) + offset
+        residue = remainder * pow(cofactor, -1, 1 << shift) % (1 << shift)
+        numerator = (residue * odd_denominator + remainder) >> shift
+        if multiplier == 2 and numerator % 2 == 0:
+            numerator += odd_denominator
+        return Fraction(numerator, multiplier * odd_denominator)
+
+    first = native_mass(odd - 2, 2, 10_510, 2, 3)
+    second = native_mass(odd, 1, 8000, (1 << 128) + 2, 1)
+    third = native_mass(odd, 1, words, 0, 1)
+    assert available > first > second > third
+    assert (first.denominator, second.denominator, third.denominator) == (2 * (odd - 2), odd, odd)
+    expected = sum((available - mass) * grid // 1 for mass in (first, second, third))
+    assert charts._chart_family_grid_total(
+        (charts._ChartFamilyKnot(mass, True) for mass in (first, second, third)), available, grid
+    ) == expected
+
+
 def test_chart_family_grid_mean_reuses_a_coprime_result_to_preserve_later_reduction(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets as charts
 
@@ -3813,7 +3843,7 @@ def test_chart_family_grid_mean_reuses_a_coprime_result_to_preserve_later_reduct
     )
     total = sum((available - mass) * grid // 1 for mass in masses)
     monkeypatch.setattr(charts, "_CHART_FAMILY_GRID_COMPARISON_WORK", 100)
-    monkeypatch.setattr(charts, "_CHART_FAMILY_GRID_REDUCTION_WORK", 550)
+    monkeypatch.setattr(charts, "_CHART_FAMILY_GRID_REDUCTION_WORK", 350)
     calls = []
     grid_factor = charts._chart_family_grid_factor
 

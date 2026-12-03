@@ -4285,9 +4285,11 @@ the assumptions of any one solver.
    For unequal denominators, dividing both by their positive greatest
    common divisor preserves the cross-product inequality. A shared
    power of two is removed by shifts before charging the products.
-   The solver probes for further reduction when the unshifted comparison
-   exceeds the remaining work budget. This can save work for later
-   comparisons even when the shifted products fit on their own.
+   The solver schedules further reduction using the comparison budget
+   before binary savings. This can save work for later comparisons
+   even when the shifted products fit on their own.
+   Speculative reduction for a fitting comparison and required
+   reduction each have a separate, fixed allowance.
    It charges each Euclidean division before computing the
    remainder and reuses the last reduced factors and last proved
    coprime pair across cheaper comparisons on other grids.

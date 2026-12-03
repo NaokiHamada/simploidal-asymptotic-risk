@@ -1578,8 +1578,8 @@ def _chart_family_grid_total(
     available_steps, available_rem = divmod(available.numerator * grid, available_den)
     remainder_words = (available_rem.bit_length() + 63) // 64
     available_den_words = (available_den.bit_length() + 63) // 64
-    comparison_work = _CHART_FAMILY_GRID_COMPARISON_WORK
-    reduction_work = _CHART_FAMILY_GRID_REDUCTION_WORK
+    comparison_work = unshifted_work_remaining = _CHART_FAMILY_GRID_COMPARISON_WORK
+    reduction_work = speculative_work = _CHART_FAMILY_GRID_REDUCTION_WORK
     available_twos = _chart_family_twos(available_den)
     binary_den = reduced_den = coprime_den = 0
     binary_factors = reduced_factors = (0, 0)
@@ -1608,28 +1608,41 @@ def _chart_family_grid_total(
                     remainder_words * ((right.bit_length() + 63) // 64)
                     + knot_remainder_words * ((left.bit_length() + 63) // 64)
                 )
-                if den != reduced_den and den != coprime_den and min(left, right) > 1:
-                    # If the unshifted products already need reduction,
-                    # use the inexpensive odd factors when available before
-                    # a fitting shifted comparison can consume that work.
-                    unshifted_work = (
+                unshifted_charge = work
+                if den != reduced_den:
+                    unshifted_charge = (
                         remainder_words * ((den.bit_length() + 63) // 64)
                         + knot_remainder_words * available_den_words
                     )
-                    if unshifted_work > comparison_work:
-                        if remainder_words + knot_remainder_words > comparison_work:
-                            return None
+                # Keep the unshifted scheduling threshold even after
+                # earlier binary shifts have saved comparison work.
+                if (
+                    unshifted_charge > unshifted_work_remaining
+                    and den != reduced_den
+                    and den != coprime_den
+                    and min(left, right) > 1
+                ):
+                    if remainder_words + knot_remainder_words > comparison_work:
+                        return None
+                    if work > comparison_work:
                         factor, reduction_work = _chart_family_grid_factor(left, right, reduction_work)
-                        if factor == 1:
-                            coprime_den = den
-                        elif factor is not None:
-                            left, right = left // factor, right // factor
-                            reduced_den = den
-                            reduced_factors = left, right
-                            work = (
-                                remainder_words * ((right.bit_length() + 63) // 64)
-                                + knot_remainder_words * ((left.bit_length() + 63) // 64)
-                            )
+                    else:
+                        # A fitting shifted comparison can profit from
+                        # further reduction without spending the budget
+                        # needed by later comparisons that cannot fit.
+                        factor, speculative_work = _chart_family_grid_factor(left, right, speculative_work)
+                    if factor == 1:
+                        coprime_den = den
+                    elif factor is not None:
+                        left, right = left // factor, right // factor
+                        reduced_den = den
+                        reduced_factors = left, right
+                        work = (
+                            remainder_words * ((right.bit_length() + 63) // 64)
+                            + knot_remainder_words * ((left.bit_length() + 63) // 64)
+                        )
+                        unshifted_charge = work
+                unshifted_work_remaining -= unshifted_charge
                 comparison_work -= work
                 if comparison_work < 0:
                     return None
