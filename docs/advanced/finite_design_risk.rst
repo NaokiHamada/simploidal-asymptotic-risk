@@ -6541,6 +6541,57 @@ apply the bound to each residual search with its own row lengths,
 has both internal vertices in one component, so its contribution to
 :math:`F` belongs to that component's search.
 
+.. prf:corollary:: A work bound at a unit-cut search checkpoint
+   :label: cor-finite-design-unit-cut-checkpoint-work
+
+   Continue a search from
+   :prf:ref:`cor-finite-design-unit-threshold-cut-work`
+   at a checkpoint before the next breadth-first search
+   with current flow value :math:`f`. Let :math:`s` of the
+   :math:`S` source arcs remain unsaturated. Sort the fixed row
+   lengths of their heads as :math:`d_1\le\cdots\le d_s`.
+   If :math:`F` is an integer lower bound on the maximum flow,
+   put :math:`t=\max(0,\lceil F-f\rceil)`. Completing the search and
+   returning its cut requires at least
+
+   .. math::
+
+      (t+1)S+\sum_{j=1}^{s} d_j\min(t,s-j+1)
+
+   additional search units. If the algorithm stops at a
+   prescribed flow value of at least :math:`F` without a terminal
+   search, omit the final :math:`S` from this bound.
+
+.. prf:proof::
+
+   Every augmentation adds at most one unit and can saturate
+   at most one currently unsaturated source arc. Its path never
+   revisits the source, so saturated source arcs stay saturated.
+   At least :math:`t` augmentations are required to reach
+   :math:`F`, and :math:`t\le s` follows from :math:`F\le S` and
+   :math:`f\ge S-s`. After :math:`i` more augmentations, the
+   algorithm scans the entire source row and queues at least
+   :math:`s-i` distinct checkpoint heads at distance one. None
+   of those rows can discover the sink directly. The
+   breadth-first search therefore scans all their rows before
+   discovering the sink.
+
+   The lengths of these rows sum to at least the sum of the
+   :math:`s-i` smallest lengths at the checkpoint. Over the
+   first :math:`t` successful searches, the length :math:`d_j`
+   appears in this lower bound exactly :math:`\min(t,s-j+1)`
+   times. The source is scanned at each of those searches and
+   once more at the final unsuccessful search when returning
+   a cut.
+
+This bound uses the remaining unsaturated source arcs, including
+their actual row lengths. In the bipartite double with one unit
+threshold per vertex, a perfect matching gives :math:`F=S` and
+hence :math:`t=s` for integral flow. A smaller matching gives
+a valid bound with
+fewer necessary augmentations.
+
+
 .. prf:corollary:: A matching certificate for the half-integral bound
    :label: cor-finite-design-half-integral-cover-matching-certificate
 
