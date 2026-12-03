@@ -14307,6 +14307,116 @@ saturation test.
 
 
 
+
+.. prf:corollary:: One transportation network for bipartite private attachments
+   :label: cor-finite-design-weighted-private-bipartite-interval
+
+   In the rooted local test of
+   :prf:ref:`prop-finite-design-weighted-attachment-transport`,
+   suppose the private mutual-maximum graph has a
+   bipartition :math:`P,Q`. Write :math:`p` and :math:`q`
+   for the total prices on those shores. Use one
+   transportation network on the original private
+   equality edges, oriented from :math:`P` to :math:`Q`.
+   The margin at a private vertex equals its price if
+   it has no mutual-maximum edge to the root. At each
+   other vertex the margin may range from zero to its
+   price.
+
+   If this network is infeasible, the rooted local
+   test is infeasible. Otherwise let :math:`\alpha` and
+   :math:`\beta` be the minimum and maximum feasible
+   total internal flow. The feasible root amounts are
+   exactly
+
+   .. math::
+
+      [p+q-2\beta,\ p+q-2\alpha]\ \cap\ [0,w_r].
+
+   Thus two total-flow optimizations on one private
+   copy give the interval needed in the core. For
+   integer prices, integral flows on that copy suffice
+   to lift every integral root amount in the interval.
+
+.. prf:proof::
+
+   The two private copies in the double have shores
+   :math:`P_L,Q_R` and :math:`Q_L,P_R`. Reverse the
+   internal flow in the second copy to view both as
+   flows on the stated network. Each private copy
+   with a mutual edge to the root can use that edge
+   for its remaining margin. All other copies must
+   fill their margins internally. If the first copy
+   has total internal flow :math:`m_1`, it leaves
+   :math:`p-m_1` to the right root and requires
+   :math:`q-m_1` from the left root. The second
+   copy has the reversed roles, leaving
+   :math:`q-m_2` to the right root and requiring
+   :math:`p-m_2` from the left root. The two
+   copies therefore use the same root amount
+   :math:`t=p+q-m_1-m_2` on each shore. Their
+   internal choices are independent subject to
+   that common amount respecting the root price.
+
+   The one-copy feasible set is a compact convex
+   polytope since every internal edge has finite
+   endpoint margins. Its possible totals form
+   :math:`[\alpha,\beta]`. Given any target
+   :math:`t` in the claimed interval, choose
+   :math:`m_1=m_2=(p+q-t)/2` there and fill
+   the remaining private margins using the retained
+   root edges. This also works for a disconnected
+   private equality graph with a fixed bipartition.
+   Rational prices give rational extrema, so
+   interpolation at a rational target gives
+   rational flows.
+
+   For integral prices, send flow from a source
+   to :math:`P` and from :math:`Q` to a sink, putting
+   the specified margin bounds on those arcs.
+   Add an arc from the sink to the source whose
+   flow is the total internal mass. Its capacity may
+   be bounded by :math:`\min(p,q)`. This bounded
+   circulation uses a directed incidence matrix, so
+   its extreme solutions are integral. Fixing the
+   return arc to any integer mass between the two
+   extremes gives an integral feasible circulation.
+   For an integral target :math:`t`, put
+   :math:`h=p+q-t`. Both
+   :math:`\lfloor h/2\rfloor` and
+   :math:`\lceil h/2\rceil` are in the mass
+   interval because its endpoints are integers.
+   Use these two masses for the two copies and
+   fill their root edges with the remaining
+   integral margins.
+
+For unit prices, :math:`\beta\le\min(p,q)` and
+the minimum root amount before clipping is at least
+:math:`|p-q|`. If the shores have equal size
+:math:`n`, the private state requires :math:`\beta=n`,
+and the rooted state additionally requires
+:math:`\alpha\le n-1`. The latter permits a
+copy with mass :math:`n-1`, which leaves one
+vertex on each shore to the root. If the shores
+differ by one, the only possible root amount is
+one, and it is feasible exactly when
+:math:`\beta=\min(p,q)`. Both copies then leave
+one vertex on the larger shore to the root. These
+are the matching conditions of
+:prf:ref:`cor-finite-design-private-equality-mirror-tests`.
+
+For the unit-demand triangle with private prices
+three and two and root price two, the single
+private edge has feasible mass in :math:`[0,2]`,
+giving root interval :math:`[1,2]`. At root
+amount two an integral lift has internal masses
+one and two on its respective copies. If the
+root edge to the price-two private vertex is
+removed, that vertex must use its full price
+on the private edge. The mass interval becomes
+:math:`[2,2]`, leaving just root amount one.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
