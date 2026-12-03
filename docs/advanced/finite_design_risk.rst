@@ -7852,6 +7852,92 @@ constructs a cover of size five.
    all-:math:`3/2` allocation cannot be optimal in this case.
 
 
+.. prf:corollary:: An odd-cycle certificate for skipping deletion search
+   :label: cor-finite-design-disjoint-odd-cycle-work-skip
+
+   Let :math:`H` be an odd-order tight rounding component of an
+   optimal half-integral solution at unit prices. Suppose the first
+   proposed one-vertex and two-vertex deletions leave graphs with
+   odd cycles. Suppose a proposed three-vertex deletion leaves a
+   bipartite graph and its coloring constructs a cover meeting
+   the fractional lower bound rounded up to an integer.
+
+   Let :math:`Q` bound each of the three coloring trials. Consider
+   a schedule that tries a complete single-deletion search after
+   the first failed coloring if the residual solve allowance
+   initially available is at least :math:`2Q+S`, where :math:`S`
+   is the charge for that search. The extra :math:`Q` reserves a
+   coloring of the candidate found by the search. If an independent
+   certificate rules out a single deletion at cost at most
+   :math:`T+Q`, and :math:`T+2Q\le S`, the three-vertex rounding
+   can be admitted whenever at least :math:`3Q` units are available.
+   Here the residual solve allowance excludes the fixed reserve
+   for reconstruction.
+
+.. prf:proof::
+
+   An odd cycle must meet every vertex deletion set that leaves a
+   bipartite graph. Find a triangle, for example one containing
+   the first proposed deletion vertex. Delete its three vertices
+   and try a coloring. A failed coloring certifies an odd cycle
+   disjoint from the triangle. The triangle and that odd cycle
+   rule out every single deletion. This gives the stated kind of
+   certificate when the search for the triangle costs at most
+   :math:`T` and the residual coloring costs at most :math:`Q`.
+
+   The first failed coloring can also supply an odd cycle. In
+   a breadth-first coloring, a same-color edge joins vertices
+   at the same depth, since adjacent depths differ by at most
+   one. Following their parent paths to the first common
+   ancestor gives two disjoint branches. Their lengths are equal
+   and the conflict edge closes the branches into an odd cycle.
+   Delete its vertices and try a coloring in the full graph.
+   A second failure certifies a disjoint odd cycle. Keeping the
+   parents and extracting the cycle need a linear number of
+   vertex operations and can be included in the first coloring's
+   quote. When using that cycle directly, :math:`T` can be zero.
+
+   Below the threshold :math:`2Q+S`, the schedule can try its
+   three colorings directly. At or above the threshold, verifying
+   the independent certificate and trying the three colorings
+   costs at most :math:`4Q+T\le2Q+S`. It can therefore skip the
+   complete single-deletion search and still afford the third
+   coloring. The coloring bound in
+   :prf:ref:`cor-finite-design-tight-deletion-set-balance`
+   certifies the integer solution when its cover reaches the
+   rounded lower bound. Both schedules leave the reserve for
+   reconstruction available.
+
+For example, charge one unit per vertex or adjacency entry
+visited in a scan. With :math:`v` vertices and :math:`e` edges,
+a coloring can use :math:`Q=8v+6e`. This allows vertex scans
+for choosing the candidate, preparing deletion and color flags,
+starting components, visiting queued vertices, recording the
+classes, and selecting and returning the cover. Each adjacency
+list is scanned at most once during coloring, costing at most
+:math:`2e`. Two further adjacency scans can be included in the
+quote for building the lists and verifying the cover.
+When a coloring requests a cycle, record each parent when its
+child is colored. After a failure, walking at most :math:`v`
+vertices along the two parent paths uses a scan in place of
+returning the cover.
+
+To find a triangle through the first candidate, mark its
+neighbors and scan their adjacency lists for an edge between two
+marked vertices. Initialization, marking, and choosing the lists
+cost at most three vertex scans, and the lists contain at most
+:math:`2e` entries in total. Thus :math:`T=8v+4e` suffices.
+With a complete search charged :math:`S=32v+16e`, these quotes
+satisfy the required inequality. On the three-center examples of
+:prf:ref:`cor-finite-design-tree-linked-tight-deletions`, the
+triangle at one center and a seven-cycle at another center
+are disjoint. For that family, every allowance of at least
+:math:`3Q` admits the three-vertex plan when the proposed
+deletions are its centers. For other inputs,
+the certificate applies when the chosen triangle and residual
+coloring prove the same disjointness condition.
+
+
 .. prf:corollary:: Local bipartite deletion in tight rounding blocks
    :label: cor-finite-design-block-local-bipartite-deletion
 
