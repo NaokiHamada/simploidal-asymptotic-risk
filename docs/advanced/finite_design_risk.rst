@@ -16224,6 +16224,339 @@ algorithm for the tree components.
    the scheme is fully polynomial.
 
 
+.. prf:proposition:: Common load interval for a parent bridge
+   :label: prop-finite-design-parent-bridge-fixed-charge-interval
+
+   Take a symmetric fixed-charge core with arbitrary
+   topology, fixed residual margins, and symmetric
+   edge capacities. At a distinguished root :math:`r`,
+   prescribe a load :math:`q` on an external parent
+   edge, equally in both directions, with
+   :math:`0\le q\le M`. For any family of allowed
+   opening sets, the nonempty feasible parent-load
+   intervals of its individual opening sets
+   pairwise intersect. Their union is therefore a
+   single closed interval, or is empty. If margins
+   and finite capacities, including :math:`M`, are
+   integral, the endpoints are integral.
+
+.. prf:proof::
+
+   Fix an opening set :math:`S`. In a symmetric
+   witness write :math:`r_v` for the original
+   margin and :math:`L_v^S` for the lower
+   bound on the non-diagonal degree. The degree
+   upper bound is :math:`r_v`. The external
+   load changes both bounds at the root by
+   subtracting :math:`q`, with the lower
+   bound truncated at zero. We first use
+   :math:`0\le q\le r_r` and clip to
+   :math:`[0,M]` at the end.
+
+   Use a doubled network with both degree
+   bounds on each clone and only the
+   non-diagonal edges. Feasibility of the
+   left lower bounds against the right
+   uppers suffices. Transposition gives
+   the reverse shore test by symmetry.
+   The two tests can be combined by
+   the separate-shore argument of
+   :prf:ref:`prop-finite-design-mandatory-transport-endpoints`,
+   which permits arbitrary lower bounds
+   up to the capacities. Indeed, extend
+   each test flow to an unrestricted
+   maximum without decreasing any
+   terminal margin. This can use the
+   simple source-to-sink paths in its
+   signed residual difference to a
+   maximum. For the two maxima, use
+   the residual difference cycles
+   through the sink to recover the
+   right margins of the second
+   without changing the left margins
+   of the first. Averaging the
+   resulting joint flow with its
+   transpose gives a symmetric
+   witness.
+
+   In the left-only test, for a row
+   set :math:`I` and right source-side
+   labels :math:`Z`, the cut
+   inequality bounds the sum of left
+   lower bounds on :math:`I` by the
+   right upper bounds on :math:`Z`
+   plus edge capacities from
+   :math:`I` to the complement of
+   :math:`Z`. Use
+   :math:`L_r^S-q` in these
+   inequalities even when negative.
+   In that case inequalities involving
+   the root row are implied by the
+   corresponding inequalities after
+   that row is removed, so this is
+   equivalent to truncation at zero.
+   The inequalities with the root
+   in both :math:`I,Z` or neither
+   are independent of :math:`q`.
+   Those with the root only in
+   :math:`I` give lower bounds on
+   :math:`q`, and those with it
+   only in :math:`Z` give upper
+   bounds. Thus a nonempty interval
+   :math:`[a_S,b_S]` is specified
+   by these two types and
+   :math:`[0,r_r]`.
+
+   Let :math:`S,T` both have
+   nonempty intervals. Combine the
+   nonroot left lower bounds from
+   :math:`S` with the nonroot right
+   lower bounds from :math:`T`,
+   using the original margin uppers
+   and zero root lower bounds. Each
+   shore test follows from the
+   corresponding feasible witness,
+   and the separate-shore argument
+   gives a joint flow. Let
+   :math:`x` be its root left
+   load and take
+
+   .. math::
+
+      \max(0,L_r^S-x)\le q\le r_r-x.
+
+   This range is nonempty because
+   :math:`L_r^S\le r_r`. The
+   flow certifies the lower-cut
+   inequalities of :math:`S`:
+   it meets the altered root row
+   lower bound and the root right
+   upper does not enter those
+   cuts. Transpose it for the
+   upper-cut inequalities of
+   :math:`T`: the root right
+   load is now the same
+   :math:`x\le r_r-q`, and
+   the root row lower does not
+   enter those cuts. Thus
+   :math:`a_S\le b_T`.
+   Exchanging the two sets gives
+   :math:`a_T\le b_S`, proving
+   pairwise intersection. Intersecting
+   with the common parent capacity
+   preserves the overlap of any two
+   intervals that both remain nonempty.
+
+   For integrality fix the opening
+   set and return to the original
+   doubled transport including its
+   diagonals. The root clone
+   margins are both variable within
+   :math:`[\max(0,r_r-M),r_r]`,
+   and equal automatically since
+   all other margins agree between
+   shores. Optimize either root
+   margin in the bounded circulation
+   with these bounds. Integral
+   extrema follow from network
+   integrality, and subtracting
+   from :math:`r_r` gives
+   integral parent-load endpoints.
+
+
+.. prf:proposition:: Polynomial uniform fixed-charge saturation on cactus cores
+   :label: prop-finite-design-cactus-fixed-charge-saturation
+
+   Suppose the symmetric simple non-diagonal
+   core is a cactus, so its blocks are
+   bridges or simple cycles. With rational
+   residual margins, diagonal bounds and
+   symmetric finite edge limits where
+   present, one can minimize the opening
+   count and recover a saturated transport,
+   or report infeasibility, in time
+   polynomial in the binary input length.
+   This minimizes any uniform nonnegative
+   fixed opening fee.
+
+.. prf:proof::
+
+   We use a variant of the forest and
+   cycle computations in which a vertex
+   has a nested family of degree bands,
+   one for each at-most budget. Empty
+   bands are allowed. In the forest
+   recurrence, split the budget between
+   the local band and child sums. Before
+   clipping, the parent-load interval
+   is the difference of these two
+   intervals, meaning all possible
+   local degrees minus child loads.
+   Both families are nested. Among
+   feasible splits these difference
+   intervals all contain the difference
+   from the least nonempty budgets for
+   the two families. Clipping to a
+   common edge bound preserves overlap
+   between any two intervals that
+   remain nonempty. The endpoint
+   computation and witness splitting
+   therefore still apply.
+
+   The path recurrence in
+   :prf:ref:`prop-finite-design-unicyclic-fixed-charge-search`
+   now uses a local band
+   :math:`[L_b,U_b]` of budget
+   :math:`b`, splitting the
+   total budget into :math:`a+b`
+   with :math:`a` for the prefix.
+   At fixed input load the candidate
+   interval union is an interval by
+   the generalized forest computation:
+   subtract the input load from the
+   first vertex's bands and intersect
+   with nonnegative degrees to retain
+   nesting. For activation at a
+   particular local band, replace
+   the last vertex by the fixed
+   band :math:`[\max(0,L_b-C),U_b]`
+   for output cap :math:`C`.
+   The reversed forest computation
+   gives the activation intervals
+   for all prefix budgets. Thus
+   the activation partition and
+   Lipschitz search of the cycle
+   theorem continue to apply.
+   Fixing a budget allocation gives
+   fixed degree bands. With integral
+   band endpoints and edge caps,
+   the doubled bounded circulation
+   has an integral witness whose
+   transpose average is half-integral.
+   This justifies the same cut-load
+   grid for the generalized cycle
+   computation.
+
+   Root the block tree at a vertex
+   and work upwards. A vertex
+   message gives its possible
+   incoming total load from its
+   parent block, at each budget.
+   It includes the vertex's own
+   degree law and opening charge.
+   A child block message instead
+   gives the total load from that
+   block at its root articulation.
+   It includes neither the
+   articulation's opening charge
+   nor its degree law, apart
+   from using its margin as a
+   common upper bound on this
+   contribution. At a vertex,
+   the block intervals combine
+   by budget splits and sums,
+   and the local opening modes
+   give its parent-load interval
+   by the forest recurrence.
+
+   For a block, every nonroot
+   vertex already supplies the
+   nested bands for the load
+   it receives from that block.
+   A bridge block simply uses
+   its child vertex's band
+   clipped to the edge and
+   articulation bounds. For a
+   cycle block, use the generalized
+   cycle computation with the
+   root's local band prescribed
+   separately, at zero local
+   budget cost.
+
+   At a fixed block budget, the
+   possible articulation loads
+   form an interval, by
+   :prf:ref:`prop-finite-design-parent-bridge-fixed-charge-interval`
+   on the original descendant
+   graph of that block. Set the
+   artificial root's margin to
+   its original margin, give it
+   no diagonal, and let an
+   external load fill the rest
+   of its margin. This changes
+   articulation load to
+   margin minus external load
+   without changing the
+   descendants. The lemma
+   also gives integral endpoints
+   after a common denominator
+   scale. Find a witness load
+   by allowing the root band
+   from zero to its margin.
+   If there is no witness, the
+   message is empty. Otherwise
+   the floor of the witness
+   load is still in the interval
+   in scaled units. Find each
+   endpoint by binary search
+   on the integral grid on
+   its side of this feasible
+   point, testing a load by
+   fixing the root band to
+   that singleton. The two
+   integral searches use interval
+   membership, while each
+   local cycle search may use
+   a half-integer cut load.
+
+   For :math:`H=n` store all
+   budgets up to :math:`H`.
+   After scaling let :math:`R`
+   be the largest vertex margin.
+   Each block builds its message
+   once, using at most
+   :math:`O((H+1)\log(R+2))`
+   local feasibility or witness
+   queries. These queries use
+   the stored vertex bands and
+   do not call any descendant
+   block again. Each query has
+   polynomial complexity in
+   :math:`n,H` and the binary
+   transport data by the
+   generalized forest and cycle
+   computations. The block
+   tree has linearly many
+   nodes. At the global root
+   choose the least budget
+   admitting incoming load
+   zero.
+
+   Recover a witness downwards
+   by choosing a stored budget
+   split and load in each
+   interval merge, and solving
+   each reached block once with
+   its required articulation
+   load. A reconstruction query
+   may prescribe a nonintegral
+   load in the scaled units.
+   Forest splits use only
+   sums, differences and
+   endpoints. A cycle query
+   can double the denominator
+   once, by scaling its input
+   to integers and using the
+   half-integer cut grid.
+   Along any descent there
+   are at most :math:`n`
+   such doublings, so the
+   bit lengths remain
+   polynomial. Components
+   are independent and their
+   minimum counts add.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
