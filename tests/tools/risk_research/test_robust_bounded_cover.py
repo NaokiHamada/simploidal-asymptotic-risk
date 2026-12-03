@@ -136,6 +136,67 @@ def test_blockwise_parity_certificate_is_stronger_than_either_global_condition()
     ) == sum(lower) + 2
 
 
+def test_block_certificate_matches_odd_cycle_parity_on_all_five_vertex_supports():
+    size = 5
+    vertices = tuple(range(size))
+    edge_bits = {edge: 1 << i for i, edge in enumerate(combinations(vertices, 2))}
+    edges = tuple((u, v, bit) for (u, v), bit in edge_bits.items())
+
+    def edge_mask(cycle):
+        return sum(
+            edge_bits[min(u, v), max(u, v)]
+            for u, v in zip(cycle, (*cycle[1:], cycle[0]), strict=True)
+        )
+
+    odd_cycles = {
+        edge_mask(cycle)
+        for length in (3, 5)
+        for cycle in permutations(vertices, length)
+        if cycle[0] == min(cycle) and cycle[1] < cycle[-1]
+    }
+    label_masks = tuple(
+        sum(bit for u, v, bit in edges if (labels >> u ^ labels >> v) & 1)
+        for labels in range(1 << size)
+    )
+
+    def connected(subset, support):
+        reached = {subset[0]}
+        for _ in subset:
+            for u, v, bit in edges:
+                if support & bit and u in subset and v in subset and (u in reached or v in reached):
+                    reached.update((u, v))
+        return len(reached) == len(subset)
+
+    subsets = [
+        (subset, sum(bit for u, v, bit in edges if u in subset and v in subset))
+        for count in range(3, size + 1)
+        for subset in combinations(vertices, count)
+    ]
+    checked = 0
+    for support in range(1 << len(edges)):
+        odd = [cycle for cycle in odd_cycles if cycle & support == cycle]
+        # Check all induced biconnected nonbipartite subgraphs by
+        # vertex deletion. Including smaller ones is redundant: every
+        # such subgraph lies within a block and inherits its labels.
+        blocks = []
+        for subset, mask in subsets:
+            block = mask & support
+            if any(cycle & block == cycle for cycle in odd) and all(
+                connected(tuple(v for v in subset if v != deleted), block) for deleted in subset
+            ):
+                blocks.append((block, {label & block for label in label_masks}))
+        demands = support
+        while True:
+            certificate = all(demands & block in attainable for block, attainable in blocks)
+            cycle_condition = all((cycle & demands).bit_count() % 2 == 0 for cycle in odd)
+            assert certificate == cycle_condition
+            checked += 1
+            if not demands:
+                break
+            demands = (demands - 1) & support
+    assert checked == 3 ** len(edges)
+
+
 def _has_admissible_odd_cycle(size: int, demands: dict[tuple[int, int], int]) -> bool:
     for length in range(3, size + 1, 2):
         for cycle in permutations(range(size), length):

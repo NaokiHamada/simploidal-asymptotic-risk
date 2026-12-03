@@ -5722,6 +5722,69 @@ certificate even though it contains an odd cycle and its demands
 have no global parity labels.
 
 
+.. prf:lemma:: Odd cycles span each nonbipartite biconnected block
+   :label: lem-finite-design-odd-cycle-basis
+
+   In a finite simple nonbipartite biconnected graph, the edge
+   incidence vectors of its odd simple cycles span the cycle
+   space over :math:`\mathbb F_2`.
+
+.. prf:proof::
+
+   Fix an odd cycle :math:`C`. Any two distinct vertices
+   :math:`a,b` have simple paths of both length parities between them.
+   To see this, add a source adjacent to :math:`a,b` and a sink
+   adjacent to the vertices of :math:`C`. Deleting any one original
+   vertex leaves a connected graph with at least one of
+   :math:`a,b` and at least one vertex of :math:`C`. By Menger's
+   theorem there are two internally disjoint source-to-sink paths.
+   Remove the added endpoints and truncate each link at its first
+   contact with :math:`C`. The links start at :math:`a,b` and end
+   at distinct vertices of :math:`C`. A link has length zero when
+   its starting vertex lies on :math:`C`. The two arcs of
+   :math:`C` between the contact vertices have opposite parities,
+   and each arc with the links gives a simple path.
+
+   Grow a subgraph from :math:`C` by adding paths with distinct
+   endpoints in the current subgraph and all interior vertices
+   outside it. These paths are open ears. Every component of the
+   outside vertices meets the subgraph at two or more vertices,
+   since a sole attachment would be a cut vertex. A path through
+   such a component therefore supplies an ear. Once all vertices
+   are present, each missing edge supplies an ear of length one.
+   The subgraph stays biconnected at each step. After one vertex
+   is deleted, the earlier subgraph is connected and every
+   remaining piece of the new ear attaches to it.
+
+   Each ear and one of the two old paths of opposite parity
+   form an odd simple cycle. The resulting cycle is independent
+   of the earlier cycles over :math:`\mathbb F_2` because it
+   contains a new edge. The starting cycle contributes one
+   vector, and each ear raises :math:`|E|-|V|+1` by one. As
+   :math:`|E|-|V|+1` is the dimension of the connected graph's cycle
+   space, the constructed odd cycles form a basis.
+
+
+.. prf:corollary:: Odd-cycle form of the blockwise parity certificate
+   :label: cor-finite-design-block-parity-odd-cycles
+
+   The blockwise condition of
+   :prf:ref:`cor-finite-design-block-parity-rounding` holds if and
+   only if every odd simple support cycle has even total demand.
+
+.. prf:proof::
+
+   An odd cycle lies in one nonbipartite block. When that block
+   admits demand-parity labels, the labels sum to zero modulo
+   two on the cycle. Conversely, in each nonbipartite block
+   the demand-parity functional on edge vectors vanishes on
+   every odd cycle. By :prf:ref:`lem-finite-design-odd-cycle-basis`
+   it vanishes on the whole cycle space. Hence every cycle in the
+   block has even total demand, which is equivalent to the parity
+   labels by :prf:ref:`prop-finite-design-parity-bipartite-rounding`.
+   Bipartite blocks already qualify for the certificate.
+
+
 .. prf:proposition:: Odd-cycle obstruction for bipartite rounding deficits
    :label: prop-finite-design-odd-cycle-rounding-obstruction
 
@@ -5765,9 +5828,11 @@ The chord condition can decide the outcome. A five-cycle with
 unit demands has a deficit cycle at the constant witness
 :math:`z_v=1/2`. Adding a chord of demand two makes this witness
 infeasible. The new triangle has even total demand, and the
-five-cycle is the only remaining odd-total odd cycle. Every
-feasible half-integral witness on the chorded graph therefore has
-a bipartite deficit graph.
+five-cycle is the only remaining odd-total odd cycle. It defeats
+the blockwise certificate in
+:prf:ref:`cor-finite-design-block-parity-odd-cycles`.
+Every feasible half-integral witness on the chorded graph still
+has a bipartite deficit graph.
 
 
 .. prf:corollary:: Scaling a doubled chart cover by a common demand factor
