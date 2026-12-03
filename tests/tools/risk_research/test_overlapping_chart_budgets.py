@@ -2527,7 +2527,7 @@ def test_chart_family_rounding_compares_remainders_directly_on_one_grid(monkeypa
     assert rounded([knot(Fraction(1, 3), True)], available, grid) is None
 
 
-def test_chart_family_rounding_reduces_shared_factors_on_unequal_grids():
+def test_chart_family_rounding_reduces_shared_factors_on_unequal_grids(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
     den = 1 << 131_072
@@ -2539,14 +2539,30 @@ def test_chart_family_rounding_reduces_shared_factors_on_unequal_grids():
     expected = sum(item.first_mass(available) * grid // 1 for item in knots)
     assert overlapping_chart_budgets._chart_family_grid_total(iter(knots), available, grid) == expected
 
-    # Check several cofactor changes along with direct knots and zero remainders.
+    # Force a fresh factor reduction after every grid change. Corrections
+    # above and below 1/den exercise both possible borrow decisions.
+    factors = (3, 5, 15, 3, 7, 5)
     holdout = [
-        knot(Fraction(i, 1024) - Fraction(1, factor * den), True)
-        for i, factor in enumerate((3, 5, 15, 3, 7, 5), 1)
+        knot(Fraction(i, 1024) - Fraction(factor + (-2 if i % 2 else 2), factor * den), True)
+        for i, factor in enumerate(factors, 1)
     ]
+    borrows = {
+        available * grid // 1 - item.mass * grid // 1 - item.first_mass(available) * grid // 1 for item in holdout
+    }
+    assert borrows == {0, 1}
     holdout.extend((knot(Fraction(1, 2), False), knot(Fraction(1, 4), True)))
+    probes = []
+    reduce = overlapping_chart_budgets._chart_family_grid_factor
+
+    def checked(first, second, work):
+        probes.append((first, second))
+        return reduce(first, second, work)
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_GRID_COMPARISON_WORK", 1 << 16)
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_grid_factor", checked)
     expected = sum(item.first_mass(available) * grid // 1 for item in holdout)
     assert overlapping_chart_budgets._chart_family_grid_total(iter(holdout), available, grid) == expected
+    assert probes == [(den, factor * den) for factor in factors]
 
 
 def test_chart_family_bounds_comparisons_on_unrelated_wide_grids(monkeypatch):
