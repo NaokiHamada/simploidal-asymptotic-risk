@@ -8167,6 +8167,83 @@ has integer price two, while the real optimum is
 :math:`3/2`.
 
 
+.. prf:corollary:: Exact cover certificates on maximum-demand edges
+   :label: cor-finite-design-maximum-demand-cover-certificate
+
+   On a finite graph with at least one edge, take positive
+   integer edge demands :math:`d_{uv}` with maximum :math:`q`
+   and positive rational vertex prices :math:`w_v`.
+   For a vertex cover :math:`C`, assign increment :math:`q`
+   on :math:`C` and zero elsewhere. This allocation is real
+   optimal exactly when the crossing edges with demand
+   :math:`q` admit nonnegative weights with incident sums
+   :math:`w_v` on :math:`C` and at most :math:`w_v` on
+   its complement. If :math:`q\ge2`, the same criterion
+   characterizes integer optimality of this allocation.
+
+.. prf:proof::
+
+   The allocation is feasible because every edge meets
+   :math:`C`. A crossing certificate yields lower bound
+   :math:`q\,w(C)` by summing the demands on its weighted
+   edges, as in
+   :prf:ref:`cor-finite-design-saturated-uniform-cover-certificate`.
+   This is the cost of the proposed allocation.
+
+   If the certificate fails, the same source-sink cut
+   gives a set :math:`S\subseteq C` with
+   :math:`w(S)>w(N_q(S)\setminus C)`, where
+   :math:`N_q(S)` uses edges of demand :math:`q`.
+   Reduce the counts on :math:`S` by
+   :math:`0<\delta\le\min(1,q/2)` and increase those
+   on :math:`N_q(S)\setminus C` by :math:`\delta`.
+   Edges within :math:`C` still have total at least
+   :math:`2(q-\delta)\ge q`. The decrease on a crossing
+   edge of demand :math:`q` is compensated at its outside
+   endpoint. Every weaker crossing demand is at most
+   :math:`q-1\le q-\delta` and still holds. The change
+   reduces the cost by
+   :math:`\delta\bigl(w(S)-w(N_q(S)\setminus C)\bigr)`.
+   When :math:`q\ge2`, the integer move uses :math:`\delta=1`.
+
+At unit prices, let :math:`C` be a minimum cover of the
+full graph. Its certificate exists exactly when the
+maximum-demand subgraph has a matching of size
+:math:`|C|`. Indeed, a matching of this size meets the
+cover at exactly one endpoint of each edge and uses every
+cover vertex. Conversely, a crossing matching that saturates
+the cover has that size. For a bipartite full graph, one
+matching solve gives the minimum cover and a second finds
+the matching size on the maximum-demand subgraph. When the
+sizes agree, the construction certifies the exact integer
+budget.
+
+For example, take left vertices :math:`L_0,\ldots,L_4`
+and right vertices :math:`R_0,\ldots,R_3`. Join
+:math:`L_0,L_1,L_2` to :math:`R_0`, join :math:`L_3`
+to every right vertex, and join :math:`L_4` to
+:math:`R_1,R_2,R_3`. Set the demands on
+:math:`L_0R_0,L_3R_1,L_4R_2` to :math:`q\ge2` and
+the others to one. The three edges of demand :math:`q`
+are a matching, and :math:`\{R_0,L_3,L_4\}` is a
+cover. Thus the minimum cost is :math:`3q` at unit
+prices. The minimum cover has three vertices, while
+the two color classes have five and four.
+
+In a ring of :math:`r\ge2` such copies, add an edge
+of demand one from each :math:`L_3` to the next
+copy's :math:`R_3`. The union of these covers still
+meets every edge and is saturated by the union of the
+maximum-demand matchings. Start with zero floors,
+raise every core demand by four, and give every core
+vertex a private pair with demands :math:`(a,b,p)=(3,3,2)`.
+:prf:ref:`cor-finite-design-unit-price-attachment-floors`
+raises the core floors to two. The core floors and
+private pairs contribute :math:`36r` rows and the
+residual matching contributes :math:`3qr`, giving
+an exact total of :math:`(36+3q)r`.
+
+
 .. prf:corollary:: Testing whether an odd uniform demand attains a dual bound
    :label: cor-finite-design-odd-demand-dual-attainment
 
