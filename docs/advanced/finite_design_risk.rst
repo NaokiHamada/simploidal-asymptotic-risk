@@ -9496,6 +9496,269 @@ signed convex rounding clauses.
 
 
 
+.. prf:proposition:: A finite extension of a cut cost
+   :label: prop-finite-design-signed-hamming-cut-extension
+
+   Fix the polarities of a Boolean cost
+   table :math:`f` on any number of bits,
+   with nonempty finite support :math:`D`.
+   For :math:`L>\max_D f-\min_D f` define
+
+   .. math::
+
+      F_L(x)=\min_{y\in D}\bigl(f(y)+L\,d_H(x,y)\bigr),
+
+   where :math:`d_H` is Hamming distance.
+   The table :math:`f` has a directed cut
+   representation if and only if
+   :math:`D` is closed under meet and
+   join and :math:`F_L` has a directed
+   cut representation. This holds for
+   one such :math:`L` exactly when it
+   holds for all of them.
+
+.. prf:proof::
+
+   Use the cut convention of
+   :cite:t:`iwamasa2018network`, Section 2.2,
+   with one visible vertex per bit,
+   auxiliary vertices minimized over,
+   and an additive constant. If :math:`f`
+   is represented, intersecting and
+   uniting finite realizing source sides
+   shows that :math:`D` is closed under
+   meet and join. Retain the network
+   of :math:`f` on the old bits
+   :math:`y` and add the new visible
+   bits :math:`x`. Two opposite arcs
+   of capacity :math:`L` between
+   :math:`x_i` and :math:`y_i` charge
+   :math:`L|x_i-y_i|`. Minimizing over
+   the old bits and auxiliaries gives
+   :math:`F_L`. Every fixed :math:`x`
+   has a finite realizing cut. Thus
+   hard arcs of the old network can
+   use finite capacities larger than
+   the sum of all finite capacities of
+   the augmented network. This
+   construction adds one auxiliary
+   per old visible vertex.
+
+   Conversely, :math:`F_L=f` on
+   :math:`D` by the choice of
+   :math:`L`. It remains to enforce
+   membership in :math:`D` using hard
+   arcs and no auxiliaries. Regard its
+   states as sets of one bits and let
+   :math:`B=\bigcap_{Y\in D}Y`. Pin
+   every coordinate that is fixed on
+   the support. For each free coordinate
+   :math:`i` let
+
+   .. math::
+
+      K_i=\bigcap_{\substack{Y\in D\\i\in Y}}Y,
+
+   and impose :math:`i\to j` for
+   every :math:`j\in K_i` other than
+   :math:`i`. These constraints hold
+   on :math:`D`. Conversely a state
+   :math:`X` satisfying them obeys
+
+   .. math::
+
+      X=B\cup\bigcup_{i\in X\setminus B}K_i.
+
+   The pins and implications put the
+   right side in :math:`X`, and each
+   :math:`i\in X\setminus B` belongs
+   to its own :math:`K_i`. By meet
+   closure :math:`B` and every
+   :math:`K_i` belong to :math:`D`,
+   so join closure gives :math:`X\in D`.
+   Adding these arcs to the finite
+   representation yields :math:`f`.
+
+An explicitly tabulated finite extension
+can still have exponentially many entries.
+The proposition reduces representability
+to a finite table and a support condition.
+Finite submodularity alone can fail to
+give a cut representation already at
+arity four, as shown by
+:cite:t:`zivny2009expressive`.
+
+
+.. prf:corollary:: Repeated and complementary separator coordinates
+   :label: cor-finite-design-signed-adhesion-compression
+
+   Take a nonempty finite support of a
+   child cost table in
+   :prf:ref:`cor-finite-design-signed-separator-rounding`.
+   Use the original bits :math:`b_i`.
+   Record the value :math:`k_i` of
+   each fixed coordinate. On the
+   others, group columns that are
+   identical or complementary throughout
+   the finite support. This is an
+   equivalence relation. For a class
+   representative :math:`g` record
+   the offset :math:`d_i` of each
+   member by :math:`b_i=b_g\oplus d_i`.
+   The quotient table on representatives
+   has the costs of their unique
+   expansions, with infinite cost for
+   expansions outside the support.
+
+   For prescribed flips :math:`e_i`,
+   the original table is cut-representable
+   exactly when :math:`e_i\oplus e_g=d_i`
+   in each class and the quotient table
+   is cut-representable in the chosen
+   representative polarities. The auxiliary
+   vertex bound is the same in both
+   representations. In particular,
+   with at most three classes the
+   quotient and polarity tests of
+   :prf:ref:`prop-finite-design-signed-ternary-cut-costs`
+   apply even to a longer separator.
+
+.. prf:proof::
+
+   The polarized bits are
+   :math:`p_i=b_i\oplus e_i`. If
+   the required equation fails,
+   :math:`p_i,p_g` are complementary on
+   the support. Both states :math:`01`
+   and :math:`10` occur on that pair
+   and their meet cannot be in the
+   support, contrary to cut representability.
+   When the equation holds, the
+   polarized bits within the class
+   are equal. Identify their visible
+   vertices in any network for the
+   original table and merge fixed
+   vertices with the terminals
+   prescribed by :math:`k_i\oplus e_i`.
+   Drop self arcs and retain any
+   source-to-sink capacity as a
+   constant. Cuts of the resulting
+   network evaluate the quotient
+   table. Conversely, add hard
+   equalities from each representative
+   to its class members and pins for
+   the fixed bits. Finite states
+   expand uniquely in their original
+   coordinates. Both operations
+   preserve the number of auxiliaries.
+
+   For unknown polarities include the
+   class equations together with the
+   quotient and other bag requirements
+   in parity propagation. A fixed
+   bit supplies a pin in its chosen
+   polarity. To trace back, read
+   each representative in its original
+   orientation, restore every class
+   member by :math:`b_i=b_g\oplus d_i`
+   and every fixed value by
+   :math:`b_i=k_i`, and pass those
+   original states to the children.
+   When bags share a vertex, they
+   receive the same reconstructed
+   state. If joint polarities fail,
+   retain the full-interface refinement.
+
+If the certificate for a grouping is
+available before tabulation, a separator
+of size :math:`a` with :math:`k`
+free classes needs at most
+:math:`2^k` conditioned child optimizations
+to form the quotient table in place of
+:math:`2^a` original states. This counts
+entries and conditioned optimizations.
+The cost of an individual optimization
+still depends on the child subtree.
+When starting with a full materialized
+table, grouping saves subsequent
+representation work.
+
+For example, when feasibility in the
+child subtree is given by a 2-CNF
+formula with finite unary costs, the
+classes can be found before any cost
+entries are built. Test satisfiability
+first, then test each coordinate value
+by adjoining a unit clause to the
+subtree formula. For a pair, adjoin
+the two unit clauses specifying a
+pair state and test satisfiability.
+A common or complementary bit is
+certified by the two corresponding
+forbidden states. This uses
+:math:`O(a^2)` Boolean satisfiability
+queries on formulas still in 2-CNF,
+to which the standard graph algorithm
+applies :cite:p:`aspvall1979linear`.
+When the original clauses already
+certify the groups, these queries
+are unnecessary.
+
+For a long separator example, take
+the construction after
+:prf:ref:`cor-finite-design-signed-ternary-separator-cuts`
+and replace each port by :math:`h\ge2`
+copies with price :math:`1/h` each.
+Use the same incident right vertices
+and private triangle vertices for
+each copy, and give each child the
+equalities tying its ports' copies
+to their respective representatives.
+In the original box coordinates
+complement some but not all copies
+per port, using :math:`x` or
+:math:`1-x` as the normalized coordinate
+in all costs and constraints.
+These substitutions give signed rows
+and affine unary costs, including
+their constants.
+
+A child now has :math:`3h` interface
+vertices. Its equality clauses certify
+three free classes before tabulation.
+All eight representative states
+are feasible because selecting all
+three private vertices always works,
+and the quotient cost is
+:math:`3-pqr` as before. Across the
+eight states, two private deletions
+give at most 32 child cuts.
+Normalize the original flips on
+the ports and flip the right shore.
+The root uses one cut for the
+central implications and all quotient
+terms, with each class contracted
+to one representative.
+
+The integer optimum remains
+:math:`5r` and the relaxed cost at
+the half-vector is still optimal at
+:math:`9r/2`. To see the central
+lower bound :math:`3r`, take the
+old central matching in which each
+port was matched to a distinct right
+vertex. Give the edges from its
+:math:`h` copies to that right
+vertex multiplier :math:`1/h` each.
+These sums are the normalized prices
+of the port copies and right vertices.
+The private triangle bounds and the
+old optimal assignments extend by
+giving every copy its port's value
+in normalized coordinates.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
