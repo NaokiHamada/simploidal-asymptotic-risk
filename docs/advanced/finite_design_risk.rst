@@ -13598,6 +13598,276 @@ five each and are mutually maximal there. In the incremental
 graph the private internal edge is no longer mutually maximal.
 
 
+.. prf:proposition:: Lifting matchings through bipartite private attachments
+   :label: prop-finite-design-bipartite-attachment-matching-lift
+
+   Use the unshifted incremental graph
+   of :prf:ref:`prop-finite-design-regular-residual-matching-lift`,
+   with unit prices and positive
+   integer demands after subtracting
+   input floors and dropping nonpositive
+   rows. Replace the private pairs by
+   arbitrary bipartite private
+   components, each with at most one
+   neighboring core root. For each
+   private component :math:`H` let
+   :math:`L_H` be its internal
+   minimum cost. Let
+   :math:`\sigma_v` be the maximum
+   private threshold at core vertex
+   :math:`v`, with zero for no
+   attachment, as in
+   :prf:ref:`cor-finite-design-unit-price-attachment-floors`.
+
+   Suppose again that the positive
+   core residual components
+   :math:`C` on active vertices
+   :math:`A` are bipartite and
+   their maximum-demand
+   :math:`q_C` edges form a
+   spanning regular graph of
+   positive degree. The additional
+   integer cost is
+
+   .. math::
+
+      \sum_{v\ {\rm in\ the\ core}}\sigma_v
+      +\sum_H L_H+\frac12\sum_C q_C|V(C)|.
+
+   The unshifted graph contains
+   a matching of weight
+
+   .. math::
+
+      W=\sum_{v\in A}\sigma_v
+        +\sum_H L_H+\frac12\sum_C q_C|V(C)|.
+
+   Its normalized sum of incident
+   maxima and normalized minimum
+   cost on the bipartite double
+   are both at least
+   :math:`2W/g` for the common
+   normalization divisor :math:`g`.
+
+.. prf:proof::
+
+   The internal real and integer
+   optima coincide on each private
+   bipartite component. Its node-edge
+   incidence matrix is totally
+   unimodular after signing one
+   shore. In the dual, the incident
+   bounds are one, so an integral
+   optimum is a matching of total
+   edge demand :math:`L_H`.
+   This also applies to a rootless
+   or edgeless component.
+
+   Applying the threshold reduction
+   incurs all root floors and
+   internal private costs.
+   In each residual component
+   the regular maximum-demand
+   subgraph has a perfect matching
+   by the Hall argument of
+   :prf:ref:`prop-finite-design-regular-residual-matching-lift`.
+   That matching gives a lower
+   bound and assigning
+   :math:`q_C` on one shore
+   attains it, proving the
+   integer cost formula.
+
+   Lift those same matches
+   to the unshifted core
+   and add each internal
+   private matching. They
+   are pairwise disjoint.
+   The core lift restores
+   the root shifts once
+   at every vertex in
+   :math:`A`. This gives
+   the weight :math:`W`.
+   Each endpoint maximum
+   is at least its matched
+   demand, and both directed
+   lifts of every matching
+   edge are disjoint in the
+   double. Summing these
+   lower bounds proves the
+   two normalized inequalities.
+
+
+.. prf:corollary:: Collapsing private attachments in the mutual-maximum double
+   :label: cor-finite-design-private-equality-double-collapse
+
+   Take an unshifted positive-demand
+   graph with a designated core.
+   Each private component has at
+   most one neighboring core vertex.
+   Discard vertices of
+   zero incident maximum, and form
+   the bipartite double of the
+   edges whose demand equals both
+   endpoint maxima. All maxima
+   are computed on the original
+   unshifted graph, before this
+   equality graph is restricted.
+   For a private component,
+   test perfect matching on
+   its two private shores
+   alone and on those shores
+   with both copies of its
+   root included. In the
+   latter test retain the
+   internal private equality
+   edges and add the actual
+   root–private equality edges.
+   A root diagonal is excluded
+   from this local test. A rootless
+   component has only the
+   private test.
+
+   A rootless component must
+   pass its private test. A
+   rooted component that
+   fails both tests prevents
+   a perfect matching of
+   the full double. One
+   that passes only the
+   test with root copies
+   requires both copies.
+   At most one such
+   component is allowed
+   per root. If present,
+   delete both copies of
+   that root from the
+   remaining core double.
+   At each other root,
+   add a diagonal edge
+   between its copies if
+   some attachment passes
+   both tests.
+
+   Subject to these checks,
+   the full equality double
+   has a perfect matching
+   exactly when the remaining
+   core double with the
+   added diagonals does.
+
+.. prf:proof::
+
+   In a full perfect
+   matching, fix an
+   attachment with
+   :math:`h` private
+   vertices on each
+   doubled shore. If
+   :math:`j` internal
+   matching edges serve
+   it, each shore needs
+   :math:`h-j` further
+   matches at root copies.
+   Each root copy can
+   supply at most one
+   match. Thus the
+   attachment either
+   uses neither copy
+   or uses both within
+   that attachment.
+   This proves the
+   rejection rules and
+   removal of required
+   roots. Any other
+   attachment using both
+   copies can be replaced
+   by a diagonal between
+   those copies. The
+   leftover core edges
+   with these diagonals
+   form a perfect matching
+   of the reduced core.
+
+   Conversely, match each
+   required attachment
+   using both copies of
+   its root, and expand
+   every selected diagonal
+   through one attachment
+   that passed both tests.
+   Use private perfect
+   matchings for all
+   other attachments and
+   keep the remaining
+   core matches. Their
+   vertices are disjoint
+   and every doubled
+   vertex is covered.
+
+At unit prices this is
+an exact test of the
+incident-maximum assignment
+on the unshifted double.
+Assign half of each
+incident maximum at
+both copies of its
+vertex. Its positive
+coordinates are
+exactly the active
+copies, and its tight
+edges are exactly
+the mutual-maximum
+edges. If the assignment
+is optimal for the real
+problem, complementary
+slackness and bipartite
+dual integrality give
+a matching of tight
+edges saturating all
+active copies. Conversely
+such a matching certifies
+its cost. Normalizing
+the demands does not
+alter the equality
+graph.
+
+For a connected-core
+example, take the path
+:math:`a,r,b` and
+attach a private triangle
+at :math:`a` with two
+private vertices. All
+demands are one. The
+private edge has a
+perfect double matching,
+and the doubled triangle
+has one using both
+root copies. The core
+double alone fails
+because the left copies
+of :math:`a,b` share
+only one neighbor.
+The optional diagonal
+at :math:`a` makes
+the reduced core
+matchable, by using
+both lifts of
+:math:`rb`. Expanding
+the diagonal through
+the triangle gives
+a full equality
+matching. The shifts
+give :math:`\sigma_a=1`
+and leave only
+:math:`rb` positive
+in the residual core.
+The integer optimum
+is three and the
+lifted matching has
+weight two.
+
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
