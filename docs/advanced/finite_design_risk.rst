@@ -8244,6 +8244,76 @@ residual matching contributes :math:`3qr`, giving
 an exact total of :math:`(36+3q)r`.
 
 
+.. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
+   :label: cor-finite-design-tight-crossing-cover-labels
+
+   Let :math:`C` be a vertex cover of a finite graph with
+   positive integer demands :math:`d_{uv}` and positive
+   rational prices :math:`w_v`. At every cover vertex
+   :math:`u`, choose a positive integer label
+   :math:`m_u\ge d_{uv}` for each incident edge. Assign
+   these labels on :math:`C` and zero elsewhere.
+
+   This allocation is real optimal exactly when the crossing
+   edges with :math:`d_{uv}=m_u` for :math:`u\in C` admit
+   nonnegative weights with incident sums :math:`w_v`
+   on :math:`C` and at most :math:`w_v` outside it. The same criterion
+   characterizes integer optimality if every edge inside
+   :math:`C` has :math:`m_u+m_v\ge d_{uv}+2`. In particular,
+   this holds when the selected vertices are one color class
+   of a bipartite graph.
+
+.. prf:proof::
+
+   The labels meet every edge demand. If the crossing
+   weights exist, summing the demands they certify gives
+   lower bound :math:`\sum_{u\in C}w_u m_u`. Each positive
+   weight counts the label of its cover endpoint, and the
+   weights saturate every cover price. This is exactly the
+   allocation's cost.
+
+   Otherwise the source-sink cut used in
+   :prf:ref:`cor-finite-design-saturated-uniform-cover-certificate`
+   gives a deficient set :math:`S\subseteq C` whose price
+   exceeds that of its outside neighbors on tight crossing
+   edges. Lower the labels on :math:`S` by :math:`1/2`
+   and raise those neighbors by the same amount. Tight
+   crossing constraints are preserved. The remaining
+   crossing edges have at least one unit of slack before
+   the change, and an edge inside the cover has at least
+   :math:`d_{uv}\ge1` units of slack because each endpoint
+   alone meets its demand. Thus the move is feasible.
+   Its cost decreases by half the deficiency. With two
+   units of slack on each internal edge, perform the same
+   move with one unit to obtain a cheaper integer allocation.
+
+At unit prices on a bipartite component with positive
+edge demands, let each side's label at a vertex be its
+maximum incident demand. To test the two side allocations,
+choose the side with smaller sum of labels. Indeed, a
+matching saturating a side through its tight crossing edges
+has weight equal to that side's label sum. The opposite
+side's labels dominate the matching demands at its matched
+vertices, so their total is at least this large. If the
+sums tie, equality forces the matching to cover the
+opposite side too, with every matched edge attaining its
+label. Thus either orientation gives the same admission
+decision at a tie. Apply the choice to each connected
+component containing an edge.
+
+For example, on a bipartite core with :math:`r\ge3`
+vertices per side, give each edge :math:`L_iR_i` demand
+:math:`4+q_i`, where :math:`q_i\ge1` is integral.
+Join :math:`L_i` also to :math:`R_{(i+1)\bmod r}` and
+:math:`R_{(i+2)\bmod r}` with demand five. Attach the
+private pairs with demands :math:`(a,b,p)=(3,3,2)`
+from :prf:ref:`cor-finite-design-unit-price-attachment-floors`
+at zero floors. The shifted core has tight matched
+demands :math:`q_i` and weak demands one. The core floors
+and private pairs contribute :math:`8r`, and the matching
+certifies the exact total :math:`8r+\sum_i q_i`.
+
+
 .. prf:corollary:: Testing whether an odd uniform demand attains a dual bound
    :label: cor-finite-design-odd-demand-dual-attainment
 
