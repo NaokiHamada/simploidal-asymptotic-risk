@@ -8081,6 +8081,67 @@ has integer price two, while the real optimum is
 :math:`3/2`.
 
 
+.. prf:corollary:: Testing whether an odd uniform demand attains a dual bound
+   :label: cor-finite-design-odd-demand-dual-attainment
+
+   Give every edge of a finite graph the same odd positive
+   integer residual demand :math:`d` and every vertex a
+   positive rational price :math:`w_v`. Suppose nonnegative
+   rational edge weights :math:`\gamma_e` have incident sums
+   :math:`a_v\le w_v` at every vertex. An integer allocation
+   attains the lower bound :math:`d\sum_e\gamma_e` if and
+   only if the following clauses in Boolean variables
+   :math:`s_v` are satisfiable.
+
+   - Every edge :math:`uv` requires :math:`s_u\lor s_v`.
+   - An edge with :math:`\gamma_{uv}>0` also requires
+     :math:`\neg s_u\lor\neg s_v`.
+   - A vertex with :math:`a_v<w_v` requires :math:`\neg s_v`.
+
+   With the edge weights supplied, the decision and, when
+   possible, recovery of an optimal allocation use a linear
+   number of graph operations and rational additions or
+   comparisons.
+
+.. prf:proof::
+
+   For a feasible increment vector :math:`x`, write its
+   price difference from the bound as
+
+   .. math::
+
+      \sum_v(w_v-a_v)x_v+
+         \sum_{uv}\gamma_{uv}(x_u+x_v-d).
+
+   Every term is nonnegative. If equality holds, positive-weight
+   edges have sum :math:`d`, and vertices whose incident
+   weight is below their price have zero increment.
+   For integer counts set :math:`s_v=1` when
+   :math:`x_v\ge(d+1)/2`. On every edge at least one
+   endpoint reaches that threshold, since two smaller counts
+   sum to at most :math:`d-1`. A positive-weight edge has
+   exactly one such endpoint because its sum is :math:`d`.
+   Every vertex with unused price has :math:`s_v=0`.
+   This satisfies all the clauses.
+
+   Conversely, given a satisfying assignment, set
+   :math:`x_v=d s_v`. The first clauses enforce feasibility.
+   The other clauses make every term in the price difference
+   zero, giving the desired optimum. The clauses have one or
+   two literals and take linear work to build. The implication
+   graph and its strongly connected components give the
+   decision and a satisfying assignment in linear graph work.
+
+At unit prices, any ordinary matching supplies edge weights
+one on its edges and zero elsewhere. The clauses then test
+whether the integer optimum equals :math:`d` times the matching
+size. They require one selected endpoint of each matching edge
+and fix unmatched vertices at zero. For instance, the three
+unit-demand constraints on a triangle with edge weights
+:math:`1/2` give an unsatisfiable system. Its real bound is
+:math:`3/2`, and its integer minimum is two.
+
+
 .. prf:corollary:: An odd-cycle certificate for skipping deletion search
    :label: cor-finite-design-disjoint-odd-cycle-work-skip
 
