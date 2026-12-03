@@ -605,6 +605,7 @@ class _ChartFamilyCurves(NamedTuple):
     available: Fraction
     knots: list[_ChartFamilyKnot]
     references: tuple[tuple[Fraction, ...], tuple[Fraction, ...]] | None = None
+    unshifted: tuple[_ChartMassCurve, _ChartMassCurve, Fraction] | None = None
 
 
 def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fraction | None:
@@ -1054,20 +1055,41 @@ def _chart_family_reflection_shift(
     floor_bits = floor.denominator.bit_length()
     shifted = available + floor
     savings = bits - shifted.denominator.bit_length()
-    # Only move the short curve when doing so avoids more replicated
-    # denominator bits than adding its fixed mass to its own knots.
-    if savings * len(other[0]) <= floor_bits * len(masses):
+    if savings <= 0 or floor_bits > _CHART_FAMILY_PREFIX_BIT_BUDGET:
         return curve, available
+
+    # Count feasible reflections and keep the neighboring short-curve
+    # knots needed to interpolate at the endpoints.
+    other_masses = other[0]
+    reflected_start = bisect_left(other_masses, available - masses[-1])
+    reflected_end = bisect_right(other_masses, available)
+    start = max(0, bisect_right(masses, available - other_masses[-1]) - 1)
+    end = min(len(masses), bisect_left(masses, available - other_masses[0]) + 1)
+    copied = end - start
+    reflected = reflected_end - reflected_start
+    # Ties may use the direct coordinate, with at most one tie per
+    # retained short-curve knot.
+    credit = savings * (reflected - min(copied, reflected))
+    cost = floor_bits * copied
+    if credit <= cost:
+        return curve, available
+    # With reduced denominators B and D, the reflected difference has
+    # denominator at least B*D/gcd(B,D)**2 >= B/D. Its shifted denominator
+    # is at most B'*D. Deduct the possible cancellation on the old grid.
+    width = sum(other_masses[i].denominator.bit_length() for i in range(reflected_start, reflected_end))
+    if credit - 2 * width <= cost:
+        return curve, available
+
+    retained = masses[start:end]
     # The denominator after adding the floor must contain at least its
     # denominator divided by the gcd with the input mass denominator.
-    if floor_bits > _CHART_FAMILY_PREFIX_BIT_BUDGET or sum(
-        max(1, floor_bits - mass.denominator.bit_length()) for mass in masses
-    ) > _CHART_FAMILY_PREFIX_BIT_BUDGET:
+    if sum(max(1, floor_bits - mass.denominator.bit_length()) for mass in retained) > _CHART_FAMILY_PREFIX_BIT_BUDGET:
         return curve, available
-    shifted_masses = _chart_family_shifted_masses(masses, floor)
+    shifted_masses = _chart_family_shifted_masses(retained, floor)
     if shifted_masses is None:
         return curve, available
-    return (shifted_masses, moments, slopes), shifted
+    return (shifted_masses, moments[start:end], slopes[start : end - 1]), shifted
+
 
 
 def _chart_family_knots(
@@ -1095,6 +1117,14 @@ def _chart_family_knots(
     knots.extend(_ChartFamilyKnot(second[j], True) for j in range(j, second_end - 1, -1))
     knots.append(_ChartFamilyKnot(high, False))
     return knots
+
+
+def _chart_family_feasible_knots(
+    first: _ChartMassCurve, second: _ChartMassCurve, available: Fraction
+) -> list[_ChartFamilyKnot]:
+    low = max(first[0][0], available - second[0][-1])
+    high = min(first[0][-1], available - second[0][0])
+    return _chart_family_knots(first[0], second[0], available, low, high)
 
 
 def _two_chart_family_frontier(
@@ -1138,11 +1168,13 @@ def _two_chart_family_frontier(
         raise _ChartFamilyArithmeticLimit("the chart family exceeds the arithmetic budget")
     reserved = mandatory - curve_a[0][0] - curve_b[0][0]
     available = min(1 - reserved, curve_a[0][-1] + curve_b[0][-1])
+    original = curve_a, curve_b, available
     curve_a, available = _chart_family_reflection_shift(curve_a, curve_b, a, available, check_start)
+    # A second-family shift adds the same amount to both available
+    # mass and the reflected native knots, leaving each first mass fixed.
+    first_shifted = available != original[2]
     curve_b, available = _chart_family_reflection_shift(curve_b, curve_a, b, available, check_start)
-    low = max(curve_a[0][0], available - curve_b[0][-1])
-    high = min(curve_a[0][-1], available - curve_b[0][0])
-    knots = _chart_family_knots(curve_a[0], curve_b[0], available, low, high)
+    knots = _chart_family_feasible_knots(curve_a, curve_b, available)
     remaining = _CHART_FAMILY_FRONTIER_BIT_BUDGET
     frontier = []
     previous = None
@@ -1162,8 +1194,9 @@ def _two_chart_family_frontier(
             remaining -= value.numerator.bit_length() + value.denominator.bit_length()
             if remaining < 0:
                 references = reference_rows[0], reference_rows[1]
+                unshifted = original if first_shifted else None
                 raise _ChartFamilyExpansionLimit(
-                    _ChartFamilyCurves((first, second), curve_a, curve_b, available, knots, references)
+                    _ChartFamilyCurves((first, second), curve_a, curve_b, available, knots, references, unshifted)
                 )
             profile.append(value)
         frontier.append(tuple(profile))
@@ -1265,6 +1298,20 @@ def _chart_family_column_groups(directions: tuple[tuple[Fraction, ...], tuple[Fr
 def _chart_family_candidate_cuts(
     search: _ChartFamilyCurves, floors: Sequence[int], maximum_rows: int
 ) -> Iterator[_ChartFamilyCut]:
+    # At the common maximizing floor risk, the first moment fixes the second.
+    tried: dict[Fraction, bool] = {}
+    yield from _chart_family_grid_candidate_cuts(search, floors, maximum_rows, tried)
+    if search.unshifted is not None:
+        # A shift preserves the moment pairs but can hide a simple mass.
+        first, second, available = search.unshifted
+        knots = _chart_family_feasible_knots(first, second, available)
+        original = _ChartFamilyCurves(search.directions, first, second, available, knots, search.references)
+        yield from _chart_family_grid_candidate_cuts(original, floors, maximum_rows, tried)
+
+
+def _chart_family_grid_candidate_cuts(
+    search: _ChartFamilyCurves, floors: Sequence[int], maximum_rows: int, tried: dict[Fraction, bool]
+) -> Iterator[_ChartFamilyCut]:
     first, second = search.directions
     overlap = any(a and b for a, b in zip(first, second, strict=True))
     first_risk, second_risk = _chart_risks(search.directions, floors)
@@ -1291,7 +1338,6 @@ def _chart_family_candidate_cuts(
         return
     low = search.knots[left].first_mass(search.available)
     high = search.knots[right].first_mass(search.available)
-    tried: dict[Fraction, bool] = {}
     column_groups: list[list[int] | None] = [None, None]
 
     def expand(
@@ -1453,6 +1499,7 @@ def _chart_family_candidate_cuts(
     if not tried.get(midpoint_weights[0], False):
         cut, _ = bounded_expand(*midpoint_weights, Fraction(1), _CHART_FAMILY_EXACT_CUT_STORAGE_BITS)
         if cut is not None:
+            tried[midpoint_weights[0]] = True
             yield cut
 
 

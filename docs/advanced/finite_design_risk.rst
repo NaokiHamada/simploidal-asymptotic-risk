@@ -4210,6 +4210,16 @@ the assumptions of any one solver.
    If the compact candidates fail, a separate storage budget allows
    one exact midpoint cut before the solver tries multiple wide
    constraints. The midpoint can be evaluated directly on the two curves.
+   When the first-family coordinate has shifted and none of those
+   cuts certifies the result, the solver also searches the original
+   mass coordinates. A second-family shift leaves the first coordinate
+   unchanged because it adds the same amount to the second-family
+   knots and the available mass. Translating the maximizing interval preserves
+   every coefficient vector and can change which masses meet the denominator
+   limit. The floor risk on the interval is constant and both directional
+   floor risks are positive. The first moment therefore determines the
+   second, so the solver can use it to identify a cut already generated
+   in either coordinate.
    If a wide integer divides every nonzero coefficient denominator,
    the solver can multiply the coefficients and target by that integer
    for boxes eligible for the family-frontier search after the
@@ -4234,6 +4244,16 @@ the assumptions of any one solver.
    Adding the same fixed mass to that curve's knots and to the combined
    mass preserves both moment values and can keep the other curve's
    reflected knots on its original narrow grid.
+   To admit a reflection shift, the solver compares feasible
+   reflected knots with the short-curve knots needed to bracket the
+   feasible interval. A tie can use the direct coordinate. For reduced
+   denominators :math:`B,D`, the denominator of their difference is at
+   least :math:`BD/\gcd(B,D)^2\ge B/D`: after taking a common
+   denominator, the numerator is coprime to both :math:`B/\gcd(B,D)`
+   and :math:`D/\gcd(B,D)`. If the shifted available mass has
+   denominator :math:`B'`, the new denominator is at most
+   :math:`B'D`. The resulting saving bound discounts cancellations
+   already present on the original reflected grid.
    The solver checks the total denominator width of the shifted curve
    before keeping it. When trying absolute coordinates to cancel a
    fixed floor, it charges the extra width over the optional prefixes.
