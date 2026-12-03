@@ -3916,6 +3916,29 @@ def test_chart_family_complement_grid_mean_replays_an_original_accepted_slice(mo
     assert replays == [tuple(span)]
 
 
+def test_chart_family_complement_grid_mean_leaves_wide_products_to_the_original_pass(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    denominator = 9 * ((1 << 4096) + 1)
+    available = 1 - Fraction(1, denominator)
+    native = Fraction(2 * denominator // 3 - 1, 2 * denominator)
+    grid = 1 << 130
+    assert native.denominator == 2 * denominator
+    assert (2 * denominator - native.numerator * grid % (2 * denominator)).bit_length() > 256
+    knots = [charts._ChartFamilyKnot(native, True)]
+    expected = (available - native) * grid // 1
+    raw = charts._chart_family_grid_total
+    replays = []
+
+    def record(knots, *args, **kwargs):
+        replays.append(tuple(knots))
+        return raw(iter(replays[-1]), *args, **kwargs)
+
+    monkeypatch.setattr(charts, "_chart_family_grid_total", record)
+    assert charts._chart_family_grid_mean_total(knots, 0, 1, available, grid) == expected
+    assert replays == [tuple(knots)]
+
+
 def test_chart_family_complement_grid_mean_does_not_borrow_on_a_strict_tie(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets as charts
 

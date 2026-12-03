@@ -1194,6 +1194,7 @@ _CHART_FAMILY_COMPACT_WORK_LIMIT = 16_384
 _CHART_FAMILY_COMPACT_ARITHMETIC_BITS = 8 << 20
 _CHART_FAMILY_PRECOMBINATION_BITS = 32 << 20
 _CHART_FAMILY_GRID_COMPARISON_WORK = 1 << 30
+_CHART_FAMILY_GRID_COMPLEMENT_BITS = 256
 _CHART_FAMILY_GRID_REDUCTION_WORK = 1 << 22
 _CHART_FAMILY_EXACT_CUT_STORAGE_BITS = 8 << 20
 
@@ -1726,16 +1727,16 @@ def _chart_family_complement_grid_total(
             else:
                 # The strict order reverses under complementation.
                 gap = den - remainder
+                gap_bits = gap.bit_length()
+                if gap_bits > _CHART_FAMILY_GRID_COMPLEMENT_BITS:
+                    return None
                 denominator_words = (den.bit_length() + 63) // 64
                 raw = remainder_words * denominator_words + ((remainder.bit_length() + 63) // 64) * available_words
-                complement = gap_words * denominator_words + ((gap.bit_length() + 63) // 64) * available_words
-                remaining -= min(raw, complement)
-                if remaining < 0:
+                complement = gap_words * denominator_words + ((gap_bits + 63) // 64) * available_words
+                if complement >= raw or complement > remaining:
                     return None
-                if complement < raw:
-                    borrow = gap * available_den < available_gap * den
-                else:
-                    borrow = available_remainder * den < remainder * available_den
+                remaining -= complement
+                borrow = gap * available_den < available_gap * den
             steps = available_steps - steps - borrow
         total += steps
     return total
@@ -1748,12 +1749,10 @@ def _chart_family_grid_mean_total(
     scaled = divmod(available.numerator * grid, den)
     steps, remainder = scaled
     gap = den - remainder
-    gap_words = (gap.bit_length() + 63) // 64
+    gap_bits = gap.bit_length()
     remainder_words = (remainder.bit_length() + 63) // 64
     span = range(start, stop)
-    if 2 * gap_words <= remainder_words and any(
-        knots[i].reflected and knots[i].mass.denominator != den for i in span
-    ):
+    if gap_bits <= _CHART_FAMILY_GRID_COMPLEMENT_BITS and 2 * ((gap_bits + 63) // 64) <= remainder_words:
         total = _chart_family_complement_grid_total(
             (knots[i] for i in span), den, steps, remainder, gap, grid
         )

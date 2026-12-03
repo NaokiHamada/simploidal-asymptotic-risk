@@ -4298,10 +4298,12 @@ the assumptions of any one solver.
    remainders. For remainders :math:`a/b` and :math:`c/d` the strict
    comparison :math:`a/b<c/d` is equivalent to
    :math:`(d-c)/d<(b-a)/b`, so equality never incurs a borrow.
-   Each comparison charges the smaller word-product estimate of the
-   original and complemented products before forming either pair.
-   This pass uses no denominator reduction. If its comparison allowance
-   is exhausted, the original pass starts with fresh allowances and
+   The complemented products are formed only if both complements
+   fit within 256 bits and their combined word-product estimate is
+   smaller than that of the original products. The solver charges this
+   estimate before multiplication, so neither product in this pass
+   multiplies two wide integers. The pass uses no denominator reduction.
+   If a bound fails, the original pass starts with fresh allowances and
    reads the same knots in their original order.
    The result differs from the true mean by less than the grid spacing.
    For denominators below :math:`2^b`, distinct reduced rationals
