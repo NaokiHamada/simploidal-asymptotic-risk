@@ -13868,6 +13868,196 @@ weight two.
 
 
 
+.. prf:corollary:: Testing attachment states on one bipartite copy
+   :label: cor-finite-design-private-equality-mirror-tests
+
+   In the local tests of
+   :prf:ref:`cor-finite-design-private-equality-double-collapse`,
+   suppose the active private
+   equality graph :math:`J`
+   is bipartite, and fix
+   shores :math:`P,Q`.
+   Let :math:`r` be its
+   core root. Use the
+   original mutual-maximum
+   edges throughout. Then
+   the attachment states
+   are determined as
+   follows.
+
+   * If :math:`|P|=|Q|`,
+     test for an internal
+     perfect matching in
+     :math:`J`. If it fails,
+     neither local state
+     is possible. Otherwise
+     the private state is
+     possible. The rooted
+     state is also possible
+     exactly when adding a
+     root copy to each shore
+     admits an augmenting
+     path between the copies,
+     using that internal
+     perfect matching.
+   * If one shore is larger
+     by one, add the root
+     to the smaller shore,
+     retaining its equality
+     edges to the larger
+     shore. The attachment
+     requires the two root
+     copies exactly when
+     this graph has a
+     perfect matching.
+     Otherwise neither
+     state is possible.
+   * For a shore size
+     difference of at least
+     two, neither state is
+     possible.
+
+.. prf:proof::
+
+   The private double splits
+   into two copies with
+   shore pairs
+   :math:`P_L,Q_R` and
+   :math:`Q_L,P_R`.
+   Each is a copy of
+   :math:`J` with its
+   respective orientation.
+   This splitting uses
+   only the fixed
+   bipartition, even if
+   :math:`J` is disconnected.
+   It gives the private
+   state exactly when
+   :math:`J` has a
+   perfect matching.
+
+   In a rooted perfect
+   matching, write
+   :math:`\alpha=1`
+   if :math:`r_R` is
+   matched to
+   :math:`P_L`, and
+   zero otherwise.
+   Write :math:`\beta=1`
+   if :math:`r_L` is
+   matched to
+   :math:`Q_R`, and
+   zero otherwise.
+   Internal matching edges
+   of the first copy
+   balance the remaining
+   vertices, so
+
+   .. math::
+
+      |P|-|Q|=\alpha-\beta.
+
+   If the shore sizes
+   agree, either both
+   root copies are used
+   in the first copy
+   or both in the other
+   copy. The copy without
+   root edges must have
+   an internal perfect
+   matching. In the
+   augmented copy, the
+   root added to the
+   :math:`P` shore has
+   its neighbors in
+   :math:`Q` and the
+   one on the
+   :math:`Q` shore has
+   its neighbors in
+   :math:`P`.
+   There is no edge
+   between the copies.
+   From an internal
+   perfect matching
+   only those two new
+   vertices are unmatched.
+   An augmenting path
+   between them gives
+   a perfect matching
+   of the augmented
+   copy. Conversely
+   the symmetric
+   difference with
+   any augmented
+   perfect matching
+   contains such a
+   path. The augmented
+   copy and the
+   mirrored internal
+   matching give the
+   rooted state.
+   Thus after the
+   internal solve,
+   optionality uses
+   just one alternating
+   path search.
+
+   If :math:`|P|=|Q|+1`,
+   the count forces
+   :math:`\alpha=1`
+   and :math:`\beta=0`.
+   The first copy
+   must match with
+   :math:`r_R` on
+   its smaller
+   shore, and the
+   second requires
+   the mirrored
+   condition with
+   :math:`r_L`.
+   An ordinary
+   perfect matching
+   after adding
+   :math:`r` to
+   :math:`Q`
+   can therefore
+   be used twice.
+   The opposite
+   imbalance is
+   symmetric.
+   Larger imbalances
+   violate the
+   displayed count.
+
+For example, take private
+vertices :math:`a,b,c,d`
+with demands two on
+:math:`ab,cd` and one
+on :math:`bc`. Root
+edges have demand two.
+The internal equality
+graph is two disjoint
+edges, even though
+the unshifted private
+graph is connected.
+Root neighbors
+:math:`a,b` make the
+attachment optional:
+the single edge
+:math:`ab` supplies
+the interior of the
+augmenting path.
+Root neighbors
+:math:`a,d` are on
+opposite shores but
+in distinct equality
+components, so no
+such path exists and
+only the internal
+state is possible.
+
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
