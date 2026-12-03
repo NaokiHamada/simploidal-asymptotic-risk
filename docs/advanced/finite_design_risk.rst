@@ -10475,6 +10475,290 @@ every integral port assignment.
 
 
 
+.. prf:proposition:: Positive vertex-cover child costs
+   :label: prop-finite-design-positive-cover-message
+
+   Consider only edge rows
+   :math:`x_u+x_v\ge1` on distinct
+   vertices in the unit box, with
+   strictly positive vertex prices.
+   A child table conditions on the
+   selected port set :math:`x` and
+   counts only private vertex prices.
+   Its finite support :math:`D` is
+   the collection of covers of the
+   edges assigned to the child whose
+   two endpoints are ports. In
+   particular, with no such edges
+   the support is the full cube.
+
+   Up to an additive constant, the
+   finite costs on any such :math:`D`
+   are exactly the coordinatewise
+   nonincreasing functions. Every such
+   table has a realization for which
+   the full real problem has a unique
+   all-half optimum. With rational
+   costs one may use unit vertex
+   prices, up to a positive integer
+   scale and an additive constant.
+
+.. prf:proof::
+
+   Selecting all private vertices
+   extends any port state that
+   covers the assigned port-only
+   edges. Enlarging the selected
+   port set only relaxes child
+   constraints on the private
+   vertices, so the conditioned
+   cost cannot increase. The parent
+   accounts for any port prices.
+
+   For sufficiency, create one
+   private selector for each
+   :math:`s\in D` and join it
+   to exactly the ports in
+   :math:`s`. Make the selectors
+   a clique. If necessary repeat
+   selectors with the same port
+   adjacencies and prices to have
+   :math:`k\ge3`. This also handles
+   the single state of a separator
+   with no ports. List the states
+   as :math:`s_1,\ldots,s_k`,
+   write :math:`f_i=f(s_i)`,
+   and set selector prices
+   :math:`w_i=M-f_i>0` with
+   :math:`W=\sum_i w_i`.
+
+   A private cover can omit at
+   most one selector. Selector
+   :math:`i` can be omitted
+   exactly when :math:`s_i\subseteq x`.
+   At a feasible port state
+   :math:`x` a selector for
+   :math:`x` is eligible. Each
+   other eligible selector has
+   :math:`f_i\ge f(x)` and hence
+   :math:`w_i\le M-f(x)`.
+   The conditioned price is
+   therefore :math:`W-M+f(x)`.
+
+   Give each selector clique edge
+   a dual multiplier
+
+   .. math::
+
+      y_{ij}
+      =\frac{w_i+w_j-W/(k-1)}{k-2}.
+
+   For fixed :math:`i` their
+   sum over :math:`j\ne i` is
+   :math:`w_i`. Each numerator
+   has coefficient
+   :math:`(k-2)/(k-1)>0` as
+   a function of :math:`M`,
+   so all these multipliers
+   are strictly positive for
+   sufficiently large :math:`M`.
+
+   At each port add a parent
+   triangle consisting of the
+   port and two parent-private
+   vertices, all with unit
+   prices. Either integral
+   value of the port has
+   optimized triangle cost two.
+   On each parent triangle
+   edge put multiplier one-half.
+   Give the port-only edges and
+   the selector–port edges
+   zero multipliers. The sum
+   of incident multipliers
+   at each vertex equals its
+   price. The half-vector is
+   tight on every row and
+   attains the resulting dual
+   lower bound. In every real
+   optimum the positive-multiplier
+   rows must be tight. Each
+   parent triangle fixes all
+   its coordinates to one-half,
+   and the selector clique
+   also has a triangle, fixing
+   every selector to one-half.
+   Thus the whole half-vector
+   optimum is unique.
+
+   For rational :math:`f` take
+   rational :math:`M` and scale
+   only the selector prices
+   by a positive integer
+   :math:`Q` such that
+   :math:`w'_i=Qw_i` is integral.
+   Replace selector :math:`i`
+   by :math:`w'_i` unit-price
+   independent twins with its
+   port adjacencies. Join every
+   pair of twins from distinct
+   groups. The omitted private
+   vertices lie in a single
+   eligible group and its
+   full size can be omitted.
+   The new child price is
+   :math:`Q(W-M+f(x))`. Give
+   each edge between groups
+   :math:`i,j` multiplier
+   :math:`Qy_{ij}/(w'_iw'_j)`.
+   The incident sum at each
+   twin is one. Three groups
+   give a triangle of positive
+   multipliers and the cross
+   equalities fix all other
+   twins to one-half. The
+   parent triangle prices and
+   multipliers are unchanged.
+
+This scope uses no hard unary
+constraints or fixed ports. With
+distinct endpoints one can omit
+one port and still cover every
+port-only edge by selecting all
+other ports. Empty support is
+also impossible in this setting.
+Unit-price costs are integral,
+and the twin construction gives
+a scaled realization whose
+size depends on the integer
+prices, not just their bit
+lengths.
+
+The additive constant qualification
+matters for literal positive costs.
+If the child price at the
+all-selected port state is zero,
+the private graph must be edgeless
+because every private price is
+positive. The child price at
+any boundary then counts the
+private vertices adjacent to
+at least one omitted port,
+weighted by their prices.
+Thus the two-port table
+:math:`(2,0,0,0)` on
+:math:`(00,01,10,11)` has the
+required monotonicity but
+cannot have this exact absolute
+baseline. Neither singleton
+omission forces a positive cost,
+so omitting both cannot force
+one either.
+
+For a positive unit-price cut
+obstruction, take four ports
+and the function
+:math:`\theta_{1100}` from
+:prf:ref:`cor-finite-design-signed-four-separator-cuts`
+with values :math:`-1` at
+:math:`0000,1111`, value one
+at :math:`1100`, and zeros
+elsewhere. Put
+:math:`f(x)=\theta_{1100}(x)-|x|`.
+The value of :math:`\theta_{1100}`
+increases by at most one
+when adding a port, so
+:math:`f` is nonincreasing.
+The affine subtraction changes
+neither the second differences
+nor the Sep conditions in
+any polarity. Thus :math:`f`
+still has no cut representation
+under any polarity.
+
+Retain selectors for the empty
+set, the five pairs other than
+:math:`1100`, all four triples,
+and the full set. The omitted
+singletons and :math:`1100` have
+the same value as the empty
+state, so its eligible reward
+suffices for them. With
+:math:`M=0` the retained
+selector prices are one
+price-one, five price-two,
+four price-three, and one
+price-five. Here :math:`k=11`
+and :math:`W=28`. The prices
+at two distinct selectors
+sum to at least three, strictly
+greater than :math:`W/(k-1)`,
+so the clique dual is strictly
+positive. The unit-price
+realization has 28 private
+vertices and 12 vertices
+in the four parent triangles.
+The child table is
+:math:`28+f`, the full integer
+optimum is :math:`31`, and
+the unique relaxed optimum
+is the half-vector of cost
+:math:`20`.
+
+The same graph yields a finite
+skeleton-design example. Replace
+each of its 40 vertices by a block
+of eight vertex faces, start with
+one row per face, and let every
+edge define a chart with uniform
+weight :math:`1/16` on each of
+its sixteen faces. With risk
+normalized by total noise variance,
+a row lowers a chart's risk by at most
+:math:`1/32`, so target :math:`29/32`
+requires at least three additions
+across each chart's two blocks.
+
+In any feasible integer vector of
+block additions, every neighbor
+of a zero has at least three
+additions. The fractional perfect
+matching just constructed implies
+that there are at least as many
+such high blocks as zeros. Clamping
+all block additions to the interval
+:math:`[1,2]` preserves edge demands
+and cannot raise the total. The
+blocks with two additions then form
+a vertex cover. Hence at least
+:math:`40+31=71` additions are
+necessary. This bound is attained
+by a minimum cover, placing its
+block additions on distinct faces
+so all chart reductions are exact.
+The total is :math:`320+71=391`
+rows.
+
+For the PyTorch-BSF replay, label
+the four ports first, then the
+twin groups in lexicographic order
+of their selector states, then the
+two private vertices of each parent
+triangle in port order. Use one
+chart per edge in lexicographic
+order, with equal input weights
+on every face in a chart. With
+``minimum_robust_skeleton_risk_counts``
+at `PyTorch-BSF revision 8f1a63a <https://github.com/opthub-org/pytorch-bsf/commit/8f1a63a160413c9c04852c52710a33f9ff44fafe>`__,
+caps 71 and 72 both returned 391
+rows and all 439 chart risks
+passed the exact rational checks.
+Cap 70 returned infeasibility.
+Reversing vertex labels and chart
+order gave the same cap outcomes.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
