@@ -8636,6 +8636,176 @@ no capped dual for the integer test in this
 example.
 
 
+.. prf:proposition:: Exact convex rounding for signed two-variable constraints
+   :label: prop-finite-design-signed-convex-rounding
+
+   In a finite integer-bounded box, impose integer
+   inequalities :math:`s_{ei}x_i+s_{ej}x_j\ge d_e`
+   on distinct endpoints, with
+   :math:`s_{ei},s_{ej}\in\{-1,1\}`.
+   Parallel rows may occur. Give each coordinate
+   a continuous convex cost :math:`H_i` that is affine
+   between consecutive integers.
+   Every vertex of the feasible polytope is
+   half-integral. A nonempty polytope admits a
+   half-integral minimum of the separable cost.
+
+   For any such minimizer :math:`z`, the integer
+   problem is equivalent to rounding each
+   coordinate to :math:`\lfloor z_i\rfloor` or
+   :math:`\lceil z_i\rceil`. This is an exact
+   weighted Boolean problem on two-literal
+   clauses. If no rounding is feasible, the
+   integer problem is infeasible.
+
+.. prf:proof::
+
+   Within a connected component of the tight
+   rows, each equation expresses one endpoint
+   as :math:`\pm x_i` plus an integer. Propagation
+   on a spanning tree reduces the component
+   to one starting coordinate. A tight
+   coordinate bound fixes it to an integer.
+   Otherwise a tight row outside the tree
+   either imposes no root equation or forces
+   twice the root coordinate to equal an
+   integer. If every such coefficient is
+   zero, the tree signs give a nonzero
+   perturbation preserving all tight rows.
+   Small steps in both directions then
+   contradict extremality. This proves
+   half-integrality. To choose a half-integral
+   optimum, take a closed integer-coordinate
+   cell containing an optimum, restrict to
+   that cell, and minimize the affine
+   objective at a vertex of the intersection.
+   The new coordinate bounds are integers.
+
+   Let :math:`y` be any integer feasible point.
+   Clamp it to the rounding intervals of
+   :math:`z` to obtain :math:`q`.
+   For each row separately, reflect any
+   endpoint having sign minus. Reflection
+   commutes with clamping, since it swaps
+   the lower and upper interval endpoints.
+   In these signed coordinates the row is
+   a lower bound on the sum of two counts.
+   The clamping argument in
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`
+   then gives feasibility of :math:`q` and
+   shows that :math:`y-q` preserves the row
+   to first order whenever it is tight
+   at :math:`z`. At a tight coordinate bound,
+   :math:`q_i=z_i` and :math:`y_i-q_i` points
+   into the box. Thus :math:`r=y-q` is a
+   feasible direction from :math:`z`.
+
+   At each fractional coordinate, the slope
+   on its rounding interval supports the
+   convex cost at either endpoint. At an
+   integral coordinate :math:`q_i=z_i`,
+   compare the directional derivative with
+   the secant from :math:`q_i` to :math:`y_i`.
+   Exactly as in
+   :prf:ref:`cor-finite-design-weighted-private-floor-dual-capacity`,
+   the result is
+
+   .. math::
+
+      \sum_i (H_i(y_i)-H_i(q_i))
+      \ge \sum_i H_i'(z_i;r_i)\ge0.
+
+   Hence any integer solution can be clamped
+   without increasing its cost.
+
+   Give each fractional coordinate a Boolean
+   variable :math:`b_i` that is true at its
+   upper endpoint. In a given row the signed
+   upper endpoint is the literal :math:`b_i`
+   when :math:`s_{ei}=1` and :math:`\neg b_i`
+   when :math:`s_{ei}=-1`. Only tight rows with
+   two fractional endpoints impose a clause,
+   requiring at least one signed upper
+   endpoint. The objective is the sum of
+   costs at the lower endpoints plus
+
+   .. math::
+
+      \sum_{i:\,z_i\notin\mathbb Z}
+         \bigl(H_i(\lceil z_i\rceil)-H_i(\lfloor z_i\rfloor)\bigr)b_i.
+
+   These Boolean weights may have either sign.
+
+Satisfiability of the clauses tests integer
+feasibility by the implication graph. To
+represent the weighted optimization as a cut,
+one may flip selected Boolean variables.
+Writing :math:`\eta_i=-1` for a flip and
+:math:`\eta_i=1` otherwise, every clause becomes
+an implication if
+
+.. math::
+
+   \eta_i\eta_j=-s_{ei}s_{ej}
+
+on each clause edge. This is equivalent to
+consistency of signs around every cycle of
+that multigraph. A hard directed arc encodes
+each implication, and signed unary weights
+use the terminal arcs in the threshold-cost
+construction of
+:prf:ref:`cor-finite-design-conditioned-bipartite-core`.
+
+After substituting all globally forced values
+in a satisfiable formula, this sign condition
+is necessary as well as sufficient for
+representing the exact feasible set by hard
+cuts in some polarity, even with auxiliary
+nodes. If a same-positive clause survives,
+there are feasible assignments with a zero
+at each respective endpoint. Their
+coordinatewise meet violates the clause. A
+same-negative clause gives a join violation
+using ones. Source sides of cuts respecting all
+hard arcs are closed under union and
+intersection, and projection preserves that closure.
+Implications give this closure directly.
+
+At a fractional vertex, every connected
+fractional tight component has an
+inconsistent cycle. Indeed, the polarity
+equations are exactly the equations for a
+preserving perturbation of its tight rows.
+No active integer bound can pin a fractional
+coordinate. A nonvertex half-integral
+optimum or elimination of forced variables
+can still give a cut.
+
+For example, on the unit box take
+
+.. math::
+
+   x-y\ge0,\qquad y+z\ge1,\qquad -x-z\ge-1.
+
+The half-vector minimizes :math:`x+z`, which is
+identically one on the feasible set. There
+are two integer roundings, :math:`(0,0,1)`
+and :math:`(1,1,0)`. Flipping the third
+variable makes all three clauses implications,
+despite the odd cycle in the support graph.
+
+For a different example, take
+:math:`x+y\ge1`, :math:`x-y\ge0`,
+:math:`x+z\ge1`, and :math:`y+z\ge1`
+in the unit box, minimizing :math:`2x+y+z`.
+The half-vector is an optimal vertex.
+Its first two clauses force the upward
+rounding of :math:`x`. The remaining
+clause :math:`b_y\lor b_z` becomes an
+implication by flipping one endpoint. The
+integer optimum costs three.
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
