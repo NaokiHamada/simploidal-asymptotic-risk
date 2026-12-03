@@ -12316,6 +12316,134 @@ For every such :math:`k`, unit-price ports allow hardening while
 retaining the constant :math:`2k-1` for the private vertices.
 
 
+.. prf:proposition:: Hardening both signs of a monotone two-port table
+   :label: prop-finite-design-signed-two-port-hardening
+
+   Consider port bits with an upward-closed hard feasible
+   family and an affine port objective with coordinate
+   prices :math:`w_i`. Add a finite collection of two-port
+   cost tables on distinct ports, each with four finite
+   entries nonincreasing in both bits. For a table
+   :math:`f(p,q)`, put
+
+   .. math::
+
+      B=f(1,1),\quad
+      a=f(0,1)-B,\quad b=f(1,0)-B,\quad
+      h=f(0,0)+B-f(0,1)-f(1,0).
+
+   The following constraints can be imposed simultaneously
+   while preserving the minimum.
+
+   * If :math:`h>0`, impose :math:`p+q\ge1` whenever
+     :math:`w_p\le a+h` or :math:`w_q\le b+h`.
+   * If :math:`h<0`, impose :math:`p\ge q` whenever
+     :math:`w_p\le a`, and impose :math:`q\ge p` whenever
+     :math:`w_q\le b`. When both hold, the ports can be
+     identified.
+
+   On the imposed constraints each corresponding table
+   becomes affine. Tables with :math:`h=0` are already
+   affine. The same replacements preserve the real minimum
+   on the unit box if the original real hard feasible set
+   is nonempty, closed, and upward-closed and each table is
+   replaced by its own convex envelope. The envelopes are
+   added before optimizing.
+
+.. prf:proof::
+
+   Write :math:`u=1-p,v=1-q`. For :math:`h\ge0` the
+   envelope is :math:`B+au+bv+h(u+v-1)_+`. If
+   :math:`h<0`, put :math:`s=-h`. Monotonicity at the
+   two sides incident to :math:`00` gives :math:`a,b\ge s`,
+   and the envelope is
+
+   .. math::
+
+      B+(a-s)u+(b-s)v+s\max\{u,v\}.
+
+   Each displayed function is convex and agrees with the
+   table at the corners. The first is affine on each triangle
+   cut by :math:`p+q=1`; the second on each triangle cut by
+   :math:`p=q`. A convex function bounded by the table at
+   the corners is bounded by their affine interpolation on
+   each triangle, which proves the envelope claims. All
+   these functions are nonincreasing in both ports.
+
+   If :math:`p+q<1`, repairing at :math:`p` raises
+   it to :math:`1-q` and saves :math:`a+h` on that
+   table per unit of increase. The repair at :math:`q`
+   is symmetric. The hinge is zero when the constraint
+   holds. For a negative interaction, while :math:`p<q`
+   the maximum in the second envelope is :math:`u`. Raising
+   :math:`p` to :math:`q` saves :math:`a` per unit,
+   and likewise raising :math:`q` to :math:`p` when
+   :math:`q<p` saves :math:`b` per unit. Each imposed
+   inequality selects one affine piece of the envelope.
+   The stated price bound pays for the coordinate increase.
+   Other tables can only decrease and the original hard
+   constraints remain feasible.
+
+   Impose the cover edges first. Their repairs only
+   increase coordinates, so a covered edge remains covered.
+   Then repair the order constraints, which can become
+   violated again after an increase at a different port.
+   Every such update strictly increases a coordinate and
+   copies the value of another port. Even for real ports,
+   only the finite set of values present at the start of
+   the order repairs can occur. Thus the repairs terminate.
+   Starting from an optimizer produces a point with no
+   greater cost satisfying all the replacements. On their
+   feasible set the retained affine terms agree with the
+   original tables or envelopes, which gives equality of
+   the minima.
+
+.. prf:corollary:: An unweighted quotient for integer tables at unit prices
+   :label: cor-finite-design-signed-two-port-cover-quotient
+
+   Suppose the initial binary port constraints are ordinary
+   positive cover edges, the port prices are all one, and
+   all the monotone two-port tables have integer entries.
+   Positive interactions give ordinary cover edges, all
+   negative interactions give port identifications, and
+   zero interactions give affine costs. After the
+   identifications, each class of ports with positive
+   adjusted price has price one. Selecting classes with
+   nonpositive price and classes with an internal cover
+   edge reduces the problem to an unweighted vertex cover
+   on the remaining quotient graph plus a constant.
+
+.. prf:proof::
+
+   If :math:`h>0`, its integer value is at least one.
+   If :math:`h<0`, then :math:`a,b\ge -h\ge1`.
+   Hence all indicated replacements are eligible. A class
+   of :math:`k` ports comes from a connected component of
+   the graph of negative interactions and has at least
+   :math:`k-1` negative tables internal to the class.
+   Each such table gives a decrease of
+   :math:`f(0,0)-f(1,1)=a+b+h\ge1` when selecting the
+   class. The other affine terms from tables have
+   nonpositive slopes in each selected bit. Added to the
+   original price :math:`k`, they leave an integer price
+   of at most one. Cover constraints between classes are
+   upward-closed, so selecting a class of nonpositive
+   price cannot increase the minimum. An internal edge
+   requires its class to be selected. Removing these
+   classes and their incident edges leaves only unit
+   prices and ordinary cover edges. Lifting the quotient
+   solution sets all members of each class to its bit.
+
+For example, a single private degree-two vertex with unit
+price and two distinct neighbors has table
+:math:`(1,1,1,0)`. The two ports can be identified, with
+constant one and adjusted price one. For nonadjacent ports
+this recovers the usual degree-two vertex-cover folding
+described in :cite:t:`akiba2016vertexcover`. If a private
+component had an exact table, choosing a private optimizer
+at the lifted port state reconstructs its contribution.
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
