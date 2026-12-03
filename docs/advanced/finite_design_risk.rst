@@ -6162,6 +6162,85 @@ for the relaxation. The floors sum to seven, so
 integer total of ten.
 
 
+.. prf:corollary:: Block-tree rounding with positive row prices
+   :label: cor-finite-design-weighted-block-tight-rounding
+
+   Suppose every block of the tight rounding graph is bipartite,
+   a clique, a simple cycle, or a split graph. With positive rational
+   row prices, the integer minimum from an optimal half-integral
+   witness is obtained with at most two weighted bipartite covers
+   per bipartite block. Given the decomposition and block types, all
+   other work to compute the cover is linear in the size of the
+   tight rounding graph. Obtaining the full integer allocation and
+   its cost adds one pass over the original vertices. The operation
+   counts treat each rational addition, subtraction, multiplication,
+   or comparison as one operation.
+
+.. prf:proof::
+
+   Use the rooted incidence forest and the states :math:`F_v(s)`
+   and :math:`G_B(s)` of
+   :prf:ref:`prop-finite-design-mixed-block-rounding-cover`.
+   With price :math:`w_v`, the vertex recurrence is
+
+   .. math::
+
+      F_v(s)=w_v s+\sum_{B\text{ child of }v}G_B(s).
+
+   In a block with parent :math:`p`, selecting a nonparent vertex
+   :math:`v` adds :math:`\Delta_v=F_v(1)-F_v(0)` to the cost with
+   that vertex omitted. Include the neighbors of :math:`p` when
+   :math:`p` is omitted. Include every vertex with
+   :math:`\Delta_v\le0`, since this weakly decreases cost and covers
+   more edges. After paying for these forced choices and deleting
+   them and the parent, the residual cover has positive prices
+   :math:`\Delta_v`.
+
+   A bipartite residual uses a weighted cover. A clique can omit at
+   most one vertex, so omit one of greatest price if the residual
+   is nonempty. Removing the parent from a cycle leaves a path,
+   and deleting the forced vertices leaves paths. On a path with
+   vertex prices :math:`q_1,\dots,q_m`, the greatest omitted price
+   among the first :math:`i` vertices is
+
+   .. math::
+
+      A_i=\max(A_{i-1},A_{i-2}+q_i),\qquad A_0=A_{-1}=0.
+
+   In a split residual with clique :math:`C'` and independent set
+   :math:`I'`, the same two types of independent sets as in
+   :prf:ref:`cor-finite-design-split-block-tight-rounding` give the
+   greatest omitted price
+
+   .. math::
+
+      \sum_{v\in I'}\Delta_v+\max\left(\{0\}\cup
+       \left\{\Delta_u-\sum_{v\in I'\cap N(u)}\Delta_v:u\in C'\right\}\right).
+
+   Scan the crossing edges to obtain the neighbor-price sums and
+   keep a maximizing choice. Complement the omitted sets to obtain
+   covers. The path recurrence and split formula also handle empty
+   residuals. Each block is solved for the two parent states. The
+   stored choices reconstruct a minimum weighted cover on the
+   incidence forest, with each price paid once. Each state scans
+   the vertices and edges of its block a fixed number of times,
+   apart from a bipartite cover solve. Edges occur in one block,
+   and the total vertex memberships of nontrivial blocks are at most
+   twice the edge count. Isolated vertices contribute zero. The weighted
+   rounding rule of :prf:ref:`prop-finite-design-mixed-cover-rounding`
+   converts this cover to a minimum integer chart allocation by adding
+   one at exactly its selected vertices. Sum the costs of the floors
+   on all original vertices and add the cover cost.
+
+For the split example above, take the prices of :math:`a,b,c,u,v`
+to be :math:`3,13,15,6,5`, respectively. The edge weights
+:math:`1,2,3,10,5` around :math:`u,a,v,b,c,u` sum to these prices at
+their incident vertices and certify the same fractional allocation.
+The unique cheapest cover omits :math:`c` and includes the other
+four vertices, for an increase costing :math:`27`. The floors cost
+:math:`79`, giving an integer optimum of :math:`106`.
+
+
 .. prf:corollary:: Scaling a doubled chart cover by a common demand factor
    :label: cor-finite-design-common-chart-demand-factor
 
