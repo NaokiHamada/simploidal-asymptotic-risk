@@ -4283,9 +4283,10 @@ the assumptions of any one solver.
    the first fractional remainder is smaller than the second. A shared
    denominator permits a direct comparison of the remainders.
    For unequal denominators, dividing both by their positive greatest
-   common divisor preserves the cross-product inequality. The solver
-   tries this reduction when the direct comparison exceeds the remaining
-   work budget. It charges each Euclidean division before computing the
+   common divisor preserves the cross-product inequality. A shared
+   power of two is removed by shifts before charging the products.
+   The solver probes for further reduction when the comparison exceeds
+   the remaining work budget. It charges each Euclidean division before computing the
    remainder and reuses reduced factors on the same grid.
    The result differs from the true mean by less than the grid spacing.
    For denominators below :math:`2^b`, distinct reduced rationals
@@ -4380,9 +4381,10 @@ the assumptions of any one solver.
    The merged knots retain their original coordinates. The merge
    holds a single reflected second-family coordinate for comparison
    and updates it as that grid advances. Comparing against it orders
-   the knots and removes duplicates exactly. On a dyadic grid the
-   width of an optional prefix follows from the trailing zero bits
-   of its difference numerator.
+   the knots and removes duplicates exactly. With unequal dyadic
+   denominators, shifts align the numerators to a common denominator.
+   On a dyadic grid the width of an optional prefix follows from the
+   trailing zero bits of its difference numerator.
    The optional curves accumulate only capacities and their
    weighted gains. If the least common multiple of the individual
    gain denominators fits the arithmetic budget, every optional

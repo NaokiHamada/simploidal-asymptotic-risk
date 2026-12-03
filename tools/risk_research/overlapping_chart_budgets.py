@@ -1150,6 +1150,16 @@ def _chart_family_reflection_shift(
 
 
 
+def _chart_family_mass_precedes(direct: Fraction, reflected: Fraction) -> bool:
+    first_den, second_den = direct.denominator, reflected.denominator
+    if first_den & (first_den - 1) or second_den & (second_den - 1):
+        return direct < reflected
+    difference = second_den.bit_length() - first_den.bit_length()
+    if difference >= 0:
+        return direct.numerator << difference < reflected.numerator
+    return direct.numerator < reflected.numerator << -difference
+
+
 def _chart_family_knots(
     first: Sequence[Fraction], second: Sequence[Fraction], available: Fraction, low: Fraction, high: Fraction
 ) -> list[_ChartFamilyKnot]:
@@ -1169,7 +1179,10 @@ def _chart_family_knots(
             reflected_index = j
         direct = first[i]
         same_denominator = direct.denominator == reflected.denominator
-        before_or_equal = direct.numerator <= reflected.numerator if same_denominator else direct < reflected
+        before_or_equal = (
+            direct.numerator <= reflected.numerator
+            if same_denominator else _chart_family_mass_precedes(direct, reflected)
+        )
         if before_or_equal:
             knots.append(_ChartFamilyKnot(direct, False))
             if same_denominator and direct.numerator == reflected.numerator:
@@ -1334,6 +1347,7 @@ def _chart_family_grid_total(
     comparison_work = _CHART_FAMILY_GRID_COMPARISON_WORK
     reduction_work = _CHART_FAMILY_GRID_REDUCTION_WORK
     previous_den = 0
+    available_twos = (available_den & -available_den).bit_length() - 1
     available_cofactor = knot_cofactor = 0
     total = 0
     for knot in knots:
@@ -1346,20 +1360,25 @@ def _chart_family_grid_total(
                 borrow = available_rem < remainder
             else:
                 knot_remainder_words = (remainder.bit_length() + 63) // 64
-                left, right = (available_cofactor, knot_cofactor) if den == previous_den else (available_den, den)
+                if den != previous_den:
+                    # A shared power of two can be removed by shifts before
+                    # charging any cross-products or probing an odd factor.
+                    common_twos = min(available_twos, (den & -den).bit_length() - 1) if available_twos else 0
+                    available_cofactor, knot_cofactor = available_den >> common_twos, den >> common_twos
+                    previous_den = den
+                left, right = available_cofactor, knot_cofactor
                 work = (
                     remainder_words * ((right.bit_length() + 63) // 64)
                     + knot_remainder_words * ((left.bit_length() + 63) // 64)
                 )
-                if work > comparison_work and den != previous_den:
+                if work > comparison_work:
                     if remainder_words + knot_remainder_words > comparison_work:
                         return None
-                    factor, reduction_work = _chart_family_grid_factor(available_den, den, reduction_work)
+                    factor, reduction_work = _chart_family_grid_factor(left, right, reduction_work)
                     if factor is None or factor == 1:
                         return None
-                    left = available_cofactor = available_den // factor
-                    right = knot_cofactor = den // factor
-                    previous_den = den
+                    left = available_cofactor = left // factor
+                    right = knot_cofactor = right // factor
                     work = (
                         remainder_words * ((right.bit_length() + 63) // 64)
                         + knot_remainder_words * ((left.bit_length() + 63) // 64)

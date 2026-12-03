@@ -2539,8 +2539,8 @@ def test_chart_family_rounding_reduces_shared_factors_on_unequal_grids(monkeypat
     expected = sum(item.first_mass(available) * grid // 1 for item in knots)
     assert overlapping_chart_budgets._chart_family_grid_total(iter(knots), available, grid) == expected
 
-    # Force a fresh factor reduction after every grid change. Corrections
-    # above and below 1/den exercise both possible borrow decisions.
+    # Change cofactors between successive knots. Corrections above and
+    # below 1/den exercise both possible borrow decisions.
     factors = (3, 5, 15, 3, 7, 5)
     holdout = [
         knot(Fraction(i, 1024) - Fraction(factor + (-2 if i % 2 else 2), factor * den), True)
@@ -2562,7 +2562,41 @@ def test_chart_family_rounding_reduces_shared_factors_on_unequal_grids(monkeypat
     monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_grid_factor", checked)
     expected = sum(item.first_mass(available) * grid // 1 for item in holdout)
     assert overlapping_chart_budgets._chart_family_grid_total(iter(holdout), available, grid) == expected
-    assert probes == [(den, factor * den) for factor in factors]
+    assert probes == []
+
+
+def test_chart_family_reduces_three_extremely_wide_reflected_knots():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    den = 1 << 1_048_566
+    available = 1 - Fraction(1, den)
+    grid = 1 << 130
+    knots = [
+        charts._ChartFamilyKnot(Fraction(i, 1024) - Fraction(1, 3 * den), True) for i in range(1, 4)
+    ]
+    expected = sum(item.first_mass(available) * grid // 1 for item in knots)
+    assert charts._chart_family_grid_total(iter(knots), available, grid) == expected
+
+
+def test_chart_family_reduces_odd_shared_grids_after_the_direct_limit(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    den = 3**4096
+    grid = 1 << 130
+    available = 1 - Fraction(1, den)
+    factors = (5, 7, 11, 5, 13, 7)
+    knots = []
+    for i, factor in enumerate(factors):
+        size = factor * den
+        step = (-1)**i
+        remainder = factor * (den - grid) + step
+        while remainder % 3 == 0 or remainder % factor == 0:
+            remainder += step
+        numerator = remainder * pow(grid, -1, size) % size
+        knots.append(charts._ChartFamilyKnot(Fraction(numerator, size), True))
+    monkeypatch.setattr(charts, "_CHART_FAMILY_GRID_COMPARISON_WORK", 4096)
+    expected = sum(item.first_mass(available) * grid // 1 for item in knots)
+    assert charts._chart_family_grid_total(iter(knots), available, grid) == expected
 
 
 def test_chart_family_bounds_comparisons_on_unrelated_wide_grids(monkeypatch):
@@ -3571,6 +3605,29 @@ def test_chart_family_knot_merge_keeps_one_reflection_for_a_run_of_direct_knots(
         charts._ChartFamilyKnot(high, False),
     ]
     assert reflections == [low, high, second[-2]]
+
+
+def test_chart_family_merge_aligns_unequal_wide_dyadic_denominators():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    class ShiftOnlyMass(Fraction):
+        def __lt__(self, other):
+            pytest.fail("the merge should align dyadic numerators with a shift")
+
+    den = 1 << 131_072
+    pivot = (Random(23).getrandbits(131_070) + den // 2) | 1
+    first = [Fraction(pivot + 2 * i, den) for i in range(200)]
+    second = [Fraction(2 * den - 2 * pivot - 4 * i - 1, 2 * den) for i in reversed(range(200))]
+    low, high = Fraction(1, 4), Fraction(3, 4)
+    expected = [charts._ChartFamilyKnot(low, False)]
+    expected.extend(
+        knot for direct, native in zip(first, reversed(second), strict=True)
+        for knot in (charts._ChartFamilyKnot(direct, False), charts._ChartFamilyKnot(native, True))
+    )
+    expected.append(charts._ChartFamilyKnot(high, False))
+    assert charts._chart_family_knots(first, second, Fraction(1), low, high) == expected
+    assert charts._chart_family_mass_precedes(ShiftOnlyMass(first[0]), 1 - second[-1])
+    assert not charts._chart_family_mass_precedes(ShiftOnlyMass(1 - second[-1]), first[0])
 
 
 def test_chart_family_reflection_keeps_narrow_interpolation_coordinates_after_cancellation(monkeypatch):
