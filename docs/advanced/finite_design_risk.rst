@@ -16557,6 +16557,146 @@ algorithm for the tree components.
    minimum counts add.
 
 
+
+.. prf:corollary:: Approximation scheme for fixed charges on cactus cores
+   :label: cor-finite-design-cactus-fixed-charge-fptas
+
+   In :prf:ref:`prop-finite-design-cactus-fixed-charge-saturation`,
+   allow arbitrary nonnegative rational opening fees
+   and ineligible openings. For every rational
+   :math:`0<\varepsilon\le1` there is a fully
+   polynomial approximation scheme. It reports
+   infeasibility exactly, or returns a saturated
+   transport and an opening set of cost at most
+   :math:`(1+\varepsilon)\operatorname{OPT}`.
+   When the optimum is zero, the returned cost
+   is zero.
+
+.. prf:proof::
+
+   First fix nonnegative integer fees
+   :math:`q_v` and a cap :math:`H` on the
+   total fee. Replace the opening-count
+   indices of the cactus computation by
+   at-most cost budgets from zero to
+   :math:`H`. Closing a vertex uses
+   zero units of budget, and opening
+   uses :math:`q_v`. Ineligible
+   vertices retain the closed mode
+   and its free diagonal. A local
+   open band enters as soon as the
+   budget reaches its fee, so every
+   family of local bands is nested.
+   This also applies to a zero fee.
+
+   The bridge-interval proposition
+   holds for any family of opening
+   sets, hence for those within
+   each cost budget. The generalized
+   forest and cycle computations
+   need only nested budget bands
+   and splits of an at-most
+   budget. On a cycle of length
+   :math:`d`, the local activation
+   tables have
+   :math:`O(d(H+1)^2)` endpoints,
+   by the same activation count as in
+   :prf:ref:`prop-finite-design-unicyclic-fixed-charge-search`.
+   A block uses at most
+   :math:`O((H+1)\log(R+2))`
+   local oracle calls, with
+   :math:`R` the largest scaled
+   margin, and each call uses
+   only the already computed
+   descendant bands. Binary
+   search and witness recovery
+   are unchanged, including
+   the bound of one new
+   denominator bit per cycle
+   in a reconstruction descent.
+   Thus the capped exact
+   computation has time
+   polynomial in the binary
+   input length and
+   :math:`H+1`. Use
+   the least feasible budget
+   at each component root.
+   If one is absent or their
+   sum exceeds :math:`H`,
+   the global budget fails.
+   Otherwise their witnesses
+   combine into a global
+   minimum integer-fee solution.
+
+   Apply the scaling of
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`
+   to the original rational fees
+   :math:`p_v`. First use
+   budget zero tests that
+   temporarily give integer
+   fee zero to all eligible
+   openings, and then to
+   only the true zero-fee
+   eligible openings. These
+   detect infeasibility and
+   the zero optimum,
+   respectively. Return the
+   zero-fee witness if present.
+
+   Otherwise find the least
+   positive threshold
+   :math:`M` for which
+   the eligible openings of
+   original fees at most
+   :math:`M` suffice.
+   Then
+   :math:`M\le\operatorname{OPT}\le nM`.
+   Try guesses :math:`U`
+   from :math:`M` to
+   :math:`nM` by doubling and
+   capping the last guess.
+   For each guess omit openings
+   with :math:`p_v>U`, put
+   :math:`\Delta=\varepsilon U/(2n)`,
+   and use integer fees
+   :math:`q_v=\lfloor p_v/\Delta\rfloor`
+   with cap
+   :math:`H=\lfloor 2n/\varepsilon\rfloor`.
+   A rounded fee of zero
+   admits a mode only in
+   the scaled run.
+   Compare recovered witnesses
+   by their original rational
+   costs.
+
+   For the first guess at least
+   :math:`\operatorname{OPT}`,
+   we have :math:`U\le2\operatorname{OPT}`.
+   An original optimum is
+   allowed by the restrictions
+   and fits the scaled cap.
+   The returned scaled
+   minimum at that guess costs
+   at most
+   :math:`\operatorname{OPT}+n\Delta
+   \le(1+\varepsilon)\operatorname{OPT}`
+   in original fees, since
+   each fee rounds down by
+   at most one unit of
+   :math:`\Delta`. The final
+   original-cost comparison
+   can only improve it.
+   With :math:`O(\log(n+1))`
+   guesses, a cap polynomial
+   in :math:`n/\varepsilon`,
+   and the polynomial
+   bit-length bounds for
+   both fee scaling and
+   transport reconstruction,
+   the scheme is fully
+   polynomial.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
