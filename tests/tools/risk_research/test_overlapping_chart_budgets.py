@@ -3861,6 +3861,33 @@ def test_chart_family_retries_exactly_when_the_clipped_scan_is_too_wide():
     assert charts._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
 
 
+def test_chart_family_reflects_raw_numerators_on_a_shared_odd_grid():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    denominator = 3**41_350
+    numerator = Random(42).getrandbits(65_534) | 1
+    numerator += (1 - numerator) % 3
+    pivot = Fraction(numerator, denominator)
+    available = Fraction(denominator - 2, denominator)
+    native = [Fraction(denominator - numerator + 3 * i + 2, denominator) for i in range(1, 81)]
+    tie = available - native[40]
+    assert tie.denominator < denominator
+
+    class SharedAvailable(Fraction):
+        def __sub__(self, value):
+            assert value is zero or value is self
+            return super().__sub__(value)
+
+    zero = Fraction(0)
+    guarded = SharedAvailable(available)
+    reflected = [charts._ChartFamilyKnot(value, True) for value in reversed(native)]
+    reflected[len(native) - 1 - 40] = charts._ChartFamilyKnot(tie, False)
+    assert charts._chart_family_knots([tie, pivot], native, guarded, zero, guarded) == [
+        charts._ChartFamilyKnot(zero, False), *reflected,
+        charts._ChartFamilyKnot(pivot, False), charts._ChartFamilyKnot(guarded, False),
+    ]
+
+
 def test_chart_family_guarded_reflection_avoids_an_unrelated_wide_grid():
     from tools.risk_research import overlapping_chart_budgets as charts
 

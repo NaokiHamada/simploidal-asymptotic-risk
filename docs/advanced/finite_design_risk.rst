@@ -4386,8 +4386,10 @@ the assumptions of any one solver.
    cofactor bounds this additional width. On unrelated grids the
    merge instead compares the sum of the native coordinates with the
    available mass. Both comparisons order the knots and remove
-   duplicates exactly. With unequal dyadic
-   denominators, shifts align the numerators to a common denominator.
+   duplicates exactly. On a shared denominator the reflected numerator
+   is an integer difference, which can be compared without reducing the
+   fraction. With unequal dyadic denominators, shifts align the
+   numerators to a common denominator.
    On other grids, the merge reuses bounded denominator reductions.
    If two wide denominators cannot be reduced within the work bound,
    comparing the sum of the native coordinates with the available mass

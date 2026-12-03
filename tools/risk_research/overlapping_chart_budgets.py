@@ -1338,7 +1338,8 @@ def _chart_family_knots(
     # transient reflection for comparisons and native coordinates in knots.
     i, first_end = bisect_right(first, low), bisect_left(first, high)
     j, second_end = bisect_left(second, available - low) - 1, bisect_right(second, available - high)
-    reflected: Fraction | None = None
+    available_grid = available.denominator
+    reflected_numerator = reflected_denominator = 0
     reflected_index = -1
     native_grid = 0
     cache_reflection = False
@@ -1351,34 +1352,39 @@ def _chart_family_knots(
             if native.denominator != native_grid:
                 native_grid = native.denominator
                 cache_reflection, reduction_work = _chart_family_can_cache_reflection(
-                    available.denominator, native_grid, reduction_work
+                    available_grid, native_grid, reduction_work
                 )
-            reflected = available - native if cache_reflection else None
+            if native_grid == available_grid:
+                # The difference is exact on the shared grid. Its
+                # normalization could require an expensive unrelated GCD.
+                reflected_numerator = available.numerator - native.numerator
+                reflected_denominator = available_grid
+            elif cache_reflection:
+                reflected = available - native
+                reflected_numerator, reflected_denominator = reflected.numerator, reflected.denominator
+            else:
+                reflected_denominator = 0
             reflected_index = j
         direct = first[i]
-        tied = False
-        if reflected is None:
-            total = direct + native
-            tied = total == available
-            before_or_equal = tied or total < available
-        elif direct.denominator == reflected.denominator:
-            tied = direct.numerator == reflected.numerator
-            before_or_equal = direct.numerator <= reflected.numerator
+        left: int | Fraction
+        right: int | Fraction
+        if direct.denominator == reflected_denominator:
+            left, right = direct.numerator, reflected_numerator
         else:
-            pair = direct.denominator, reflected.denominator
-            if pair != grids:
+            pair = direct.denominator, reflected_denominator
+            if reflected_denominator and pair != grids:
                 cofactors, reduction_work = _chart_family_knot_cofactors(pair[0], pair[1], reduction_work)
                 grids = pair
-            if cofactors is None:
-                # Retain the original sum comparison when factor reduction
-                # cannot cheaply avoid two wide cross-products.
-                before_or_equal = direct + native < available
+            if not reflected_denominator or cofactors is None:
+                # If reflection or comparison cannot be reduced cheaply,
+                # order the sum in the native coordinates instead.
+                left, right = direct + native, available
             else:
-                left, right = cofactors
-                before_or_equal = (
-                    _chart_family_scale_numerator(direct.numerator, right)
-                    < _chart_family_scale_numerator(reflected.numerator, left)
-                )
+                left_factor, right_factor = cofactors
+                left = _chart_family_scale_numerator(direct.numerator, right_factor)
+                right = _chart_family_scale_numerator(reflected_numerator, left_factor)
+        tied = left == right
+        before_or_equal = tied or left < right
         if before_or_equal:
             knots.append(_ChartFamilyKnot(direct, False))
             if tied:
