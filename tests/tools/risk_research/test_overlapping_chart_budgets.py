@@ -3630,6 +3630,57 @@ def test_chart_family_merge_aligns_unequal_wide_dyadic_denominators():
     assert not charts._chart_family_mass_precedes(ShiftOnlyMass(1 - second[-1]), first[0])
 
 
+@pytest.mark.parametrize("saturated", [False, True])
+def test_chart_family_skips_width_measurements_below_the_feasible_absolute_grid(monkeypatch, saturated):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    den = (1 << 131_072) - 1
+    zero = Fraction(0)
+    floor = Fraction(Random(12).getrandbits(131_069), den)
+    start = Fraction(den // 2, den)
+    tail = Fraction(1, den)
+    last_wide = start + 120 * tail
+    last = Fraction(15, 16)
+    first = [(Fraction(3), floor, zero), (Fraction(3), zero, start - floor)]
+    first.extend([(Fraction(1), zero, tail)] * 120)
+    first.append((Fraction(1, 2), zero, last - last_wide))
+    opposite_cap = Fraction(1, 32) if saturated else Fraction(1, 8)
+    rows = [(scale, 2 * scale) for scale, _, _ in first] + [(Fraction(2), Fraction(1)), (zero, zero)]
+    lower = [lo for _, lo, _ in first] + [zero, zero]
+    upper = [lo + capacity for _, lo, capacity in first] + [opposite_cap, Fraction(1)]
+    checked_masses = []
+    measure = charts._chart_family_added_mass_bits
+
+    def checked(absolute, *args):
+        checked_masses.append(absolute)
+        return measure(absolute, *args)
+
+    monkeypatch.setattr(charts, "_chart_family_added_mass_bits", checked)
+    available = min(Fraction(1), last + opposite_cap)
+    masses = (last,) if saturated else (Fraction(7, 8), last)
+    expected = []
+    for mass in masses:
+        moment = 3 * start + 120 * tail + (mass - last_wide) / 2
+        other = available - mass
+        expected.append((moment + 2 * other, 2 * moment + other))
+
+    assert charts._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
+    assert checked_masses == ([last] if saturated else [last_wide, last])
+
+
+def test_chart_family_checks_denominators_of_skipped_absolute_prefixes():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    floor = Fraction(1, 2**500 - 1)
+    early = Fraction(1, 3**250)
+    changes = [(Fraction(2), early), (Fraction(1), Fraction(1, 2) - floor - early)]
+    assert (floor + early).denominator.bit_length() > 700
+    assert charts._chart_family_absolute_masses(
+        changes, floor, 700, late_cancellation=False,
+        require_cancellation=True, minimum_absolute=Fraction(1, 2),
+    ) is None
+
+
 def test_chart_family_reflection_keeps_narrow_interpolation_coordinates_after_cancellation(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

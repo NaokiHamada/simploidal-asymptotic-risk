@@ -586,6 +586,11 @@ def _minimum_separated_profile_counts(
 _ChartMassCurve = tuple[list[Fraction], list[Fraction], list[Fraction]]
 
 
+class _ChartMassCurveData(NamedTuple):
+    curve: _ChartMassCurve
+    origin: Fraction
+
+
 class _ChartFamilyKnot(NamedTuple):
     mass: Fraction
     reflected: bool
@@ -763,24 +768,52 @@ def _chart_family_added_mass_bits(absolute: Fraction, floor: Fraction, bits: int
     return max(0, bits - added_bits)
 
 
+def _chart_family_absolute_bracket(
+    prefixes: Iterator[Fraction], minimum: Fraction, mass_bits: int | None
+) -> tuple[tuple[Fraction, ...], int | None] | None:
+    previous = None
+    smallest = None
+    for mass in prefixes:
+        if mass >= minimum:
+            bracket = (previous, mass) if previous is not None and mass != minimum else (mass,)
+            return bracket, smallest
+        bits = mass.denominator.bit_length()
+        if mass_bits is not None and bits > mass_bits:
+            return None
+        smallest = bits if smallest is None else min(smallest, bits)
+        previous = mass
+    assert previous is not None
+    return (previous,), smallest
+
+
 def _chart_family_absolute_masses(
     changes: Sequence[tuple[Fraction, Fraction]],
     floor: Fraction,
     mass_bits: int | None,
     *,
     late_cancellation: bool,
+    require_cancellation: bool = False,
+    minimum_absolute: Fraction | None = None,
 ) -> list[Fraction] | None:
     remaining = _CHART_FAMILY_PREFIX_BIT_BUDGET
     probe = _CHART_FAMILY_CANCELLATION_BIT_BUDGET
     floor_bits = floor.denominator.bit_length()
     narrow_bits = floor_bits - _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
-    canceled = not late_cancellation
+    canceled = False
+    prefixes: Iterator[Fraction] = accumulate((capacity for _, capacity in changes), initial=floor)
+    if minimum_absolute is not None:
+        leading = _chart_family_absolute_bracket(prefixes, minimum_absolute, mass_bits)
+        if leading is None:
+            return None
+        bracket, smallest = leading
+        canceled = smallest is not None and smallest < narrow_bits
+        prefixes = chain(bracket, prefixes)
     shifted = []
-    for absolute in accumulate((capacity for _, capacity in changes), initial=floor):
+    for absolute in prefixes:
         bits = absolute.denominator.bit_length()
         if mass_bits is not None and bits > mass_bits:
             return None
-        if canceled:
+        if not late_cancellation or canceled:
             remaining -= _chart_family_added_mass_bits(absolute, floor, bits, floor_bits)
             if remaining < 0:
                 return None
@@ -789,32 +822,52 @@ def _chart_family_absolute_masses(
             probe -= bits
             if probe < 0:
                 return None
-            canceled = bits < narrow_bits
+        canceled = canceled or bits < narrow_bits
         shifted.append(absolute)
-    return shifted if canceled else None
+    return shifted if canceled or not (require_cancellation or late_cancellation) else None
 
 
 def _chart_family_mass_curve(
     charts: Sequence[tuple[Fraction, Fraction, Fraction]], check_start: bool, check_growth: bool, zero_grid: int = 1
 ) -> _ChartMassCurve | None:
+    data = _chart_family_mass_curve_data(charts, check_start, check_growth, zero_grid)
+    return None if data is None else data.curve
+
+
+def _chart_family_mass_curve_data(
+    charts: Sequence[tuple[Fraction, Fraction, Fraction]],
+    check_start: bool,
+    check_growth: bool,
+    zero_grid: int,
+    *,
+    minimum_absolute: Fraction | None = None,
+) -> _ChartMassCurveData | None:
     wide_floor = any(lo.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS for _, lo, _ in charts)
     if wide_floor:
-        absolute = _chart_family_fixed_prefix_curve(charts, check_start, check_growth, require_cancellation=True)
+        absolute = _chart_family_fixed_prefix_curve(
+            charts, check_start, check_growth, require_cancellation=True, minimum_absolute=minimum_absolute
+        )
         if absolute is not None:
             return absolute
     try:
         curve = _chart_family_optional_curve(charts, check_start, check_growth, zero_grid)
     except _ChartFamilyArithmeticLimit:
         if wide_floor and check_growth:
-            absolute = _chart_family_fixed_prefix_curve(charts, check_start, check_growth, late_cancellation=True)
+            absolute = _chart_family_fixed_prefix_curve(
+                charts, check_start, check_growth, late_cancellation=True, minimum_absolute=minimum_absolute
+            )
             if absolute is not None:
                 return absolute
         raise
-    if curve is not None or not check_growth:
-        return curve
-    absolute = _chart_family_fixed_prefix_curve(charts, check_start, check_growth)
+    if curve is not None:
+        return _ChartMassCurveData(curve, Fraction(0))
+    if not check_growth:
+        return None
+    absolute = _chart_family_fixed_prefix_curve(charts, check_start, check_growth, minimum_absolute=minimum_absolute)
     if absolute is None and wide_floor:
-        return _chart_family_fixed_prefix_curve(charts, check_start, check_growth, late_cancellation=True)
+        return _chart_family_fixed_prefix_curve(
+            charts, check_start, check_growth, late_cancellation=True, minimum_absolute=minimum_absolute
+        )
     return absolute
 
 
@@ -825,7 +878,8 @@ def _chart_family_fixed_prefix_curve(
     *,
     require_cancellation: bool = False,
     late_cancellation: bool = False,
-) -> _ChartMassCurve | None:
+    minimum_absolute: Fraction | None = None,
+) -> _ChartMassCurveData | None:
     mass = _chart_family_starting_sum((lo for _, lo, _ in charts if lo), check_start)
     if mass is None:
         return None
@@ -836,11 +890,16 @@ def _chart_family_fixed_prefix_curve(
         mass_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(
             mass.denominator.bit_length(), max(capacity.denominator.bit_length() for _, capacity in changes)
         )
-    if require_cancellation and not _chart_family_mass_prefix_cancels(mass, changes, mass_bits):
-        return None
-    if late_cancellation and not _chart_family_mass_has_shared_grid(mass.denominator, changes):
-        return None
-    masses = _chart_family_absolute_masses(changes, mass, mass_bits, late_cancellation=late_cancellation)
+    if require_cancellation and minimum_absolute is None:
+        if not _chart_family_mass_prefix_cancels(mass, changes, mass_bits):
+            return None
+    elif late_cancellation or require_cancellation:
+        if not _chart_family_mass_has_shared_grid(mass.denominator, changes):
+            return None
+    masses = _chart_family_absolute_masses(
+        changes, mass, mass_bits, late_cancellation=late_cancellation,
+        require_cancellation=require_cancellation, minimum_absolute=minimum_absolute,
+    )
     if masses is None:
         return None
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
@@ -850,15 +909,17 @@ def _chart_family_fixed_prefix_curve(
     if check_prefixes:
         gain_bits = _CHART_FAMILY_DENOMINATOR_GROWTH_BITS + max(gain.denominator.bit_length() for gain in gains)
         moment_bits = max(moment.denominator.bit_length() + _CHART_FAMILY_DENOMINATOR_GROWTH_BITS, gain_bits)
-    moments = [moment]
-    for gain in gains:
+    start = len(changes) + 1 - len(masses)
+    moments = [moment] if start == 0 else []
+    for index, gain in enumerate(gains, start=1):
         moment += gain
         if check_prefixes:
             if moment.denominator.bit_length() > moment_bits:
                 return None
             _check_widened_chart_prefix(moment.denominator, gain_bits, len(changes))
-        moments.append(moment)
-    return masses, moments, [scale for scale, _ in changes]
+        if index >= start:
+            moments.append(moment)
+    return _ChartMassCurveData((masses, moments, [scale for scale, _ in changes[start:]]), mass)
 
 
 def _chart_family_mass_has_shared_grid(denominator: int, changes: Sequence[tuple[Fraction, Fraction]]) -> bool:
@@ -1205,6 +1266,29 @@ def _chart_family_feasible_knots(
     return _chart_family_knots(first[0], second[0], available, low, high)
 
 
+def _chart_family_absolute_minimum(
+    charts: Sequence[tuple[Fraction, Fraction, Fraction]],
+    other: Sequence[tuple[Fraction, Fraction, Fraction]],
+    zero: Sequence[Fraction],
+    check_start: bool,
+) -> Fraction | None:
+    if not any(
+        lo.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS and lo.denominator & (lo.denominator - 1)
+        for _, lo, _ in charts
+    ):
+        return None
+    maximum_other = _chart_family_starting_sum((lo + capacity for _, lo, capacity in other), check_start)
+    zero_floor = _chart_family_starting_sum(zero, check_start)
+    if maximum_other is None or zero_floor is None:
+        return None
+    # When both families saturate all their upper bounds, retaining the
+    # final mass is enough even if this minimum lies beyond that endpoint.
+    minimum = 1 - zero_floor - maximum_other
+    if minimum.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+        return None
+    return minimum
+
+
 def _two_chart_family_frontier(
     rows: Sequence[Sequence[Fraction]],
     lower: Sequence[Fraction],
@@ -1238,13 +1322,16 @@ def _two_chart_family_frontier(
     if mandatory is None:
         raise _ChartFamilyArithmeticLimit("mandatory chart mass exceeds the arithmetic budget")
     zero_grid = _chart_zero_capacity_grid(zero_denominators) if check_growth else 1
-    curve_a = _chart_family_mass_curve(a, check_start, check_growth, zero_grid)
-    if curve_a is None:
+    first_minimum = _chart_family_absolute_minimum(a, b, zero, check_start) if check_growth else None
+    first_data = _chart_family_mass_curve_data(a, check_start, check_growth, zero_grid, minimum_absolute=first_minimum)
+    if first_data is None:
         raise _ChartFamilyArithmeticLimit("the first chart family exceeds the arithmetic budget")
-    curve_b = _chart_family_mass_curve(b, check_start, check_growth, zero_grid)
-    if curve_b is None:
+    second_minimum = _chart_family_absolute_minimum(b, a, zero, check_start) if check_growth else None
+    second_data = _chart_family_mass_curve_data(b, check_start, check_growth, zero_grid, minimum_absolute=second_minimum)
+    if second_data is None:
         raise _ChartFamilyArithmeticLimit("the chart family exceeds the arithmetic budget")
-    reserved = mandatory - curve_a[0][0] - curve_b[0][0]
+    curve_a, curve_b = first_data.curve, second_data.curve
+    reserved = mandatory - first_data.origin - second_data.origin
     available = min(1 - reserved, curve_a[0][-1] + curve_b[0][-1])
     original = curve_a, curve_b, available
     curve_a, available = _chart_family_reflection_shift(curve_a, curve_b, a, available, check_start)

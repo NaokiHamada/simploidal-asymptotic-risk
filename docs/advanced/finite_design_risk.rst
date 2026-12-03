@@ -4385,6 +4385,13 @@ the assumptions of any one solver.
    denominators, shifts align the numerators to a common denominator.
    On a dyadic grid the width of an optional prefix follows from the
    trailing zero bits of its difference numerator.
+   For a wide non-dyadic floor, a guarded lower bound on the feasible
+   absolute mass allows the solver to discard the earlier prefixes
+   except for the last predecessor needed for interpolation.
+   Per-prefix denominator checks still apply, and only retained knots
+   pay for added width. The original floor remains the curve origin.
+   If both families saturate their maximum masses, retaining the final
+   knot preserves the resulting single feasible mass.
    The optional curves accumulate only capacities and their
    weighted gains. If the least common multiple of the individual
    gain denominators fits the arithmetic budget, every optional
