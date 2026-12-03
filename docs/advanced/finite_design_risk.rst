@@ -8314,6 +8314,85 @@ and private pairs contribute :math:`8r`, and the matching
 certifies the exact total :math:`8r+\sum_i q_i`.
 
 
+.. prf:corollary:: A work bound for the direct bipartite row-demand cut
+   :label: cor-finite-design-direct-bipartite-demand-cut-quote
+
+   Consider a bipartite residual graph with positive integer
+   edge demands :math:`d_{uv}`, zero floors and unit prices.
+   Let :math:`m_v` be the largest incident demand at vertex
+   :math:`v`, or zero at an isolated vertex. For any
+   orientation of its bipartition, put
+
+   .. math::
+
+      T=\sum_v m_v,\qquad
+      B=\sum_{v\text{ on the right}}m_v,\qquad
+      A=2T+\sum_{uv}d_{uv}.
+
+   Charge one unit per inserted arc and per residual entry
+   scanned. For integral augmenting paths found by
+   breadth-first search, the direct threshold cut fits these
+   charges within :math:`A+2A(B+1)` units. Graph preparation,
+   cap computation, network initialization, and allocation
+   reconstruction have separate work allowances.
+
+.. prf:proof::
+
+   Reducing a count above :math:`m_v` to :math:`m_v`
+   preserves every adjacent demand. Use one chain with
+   :math:`m_v` threshold nodes for each vertex, as in
+   :prf:ref:`cor-finite-design-conditioned-bipartite-core`.
+   At most :math:`T` arcs charge the counts and at most
+   :math:`T` enforce the chains. On an edge oriented from
+   left :math:`u` to right :math:`v`, for each
+   :math:`0\le k<d_{uv}` require that
+   :math:`x_v<d_{uv}-k` implies :math:`x_u\ge k+1`.
+   Both thresholds exist because both caps are at least
+   :math:`d_{uv}`. These implications connect chain
+   nodes, so the only arcs leaving the source are the
+   :math:`B` unit cost arcs for the right vertices.
+   The total number of constructed arcs is at most
+   :math:`A`.
+
+   The capacities are integral and every augmentation adds
+   at least one to a flow of value at most :math:`B`.
+   Each search visits at most two residual entries per
+   constructed arc, counting the reverse entries. There
+   are at most :math:`B` successful searches and one final
+   search, giving the stated quote. Choosing the right side
+   of each component to have the smaller cap sum can lower
+   :math:`B`.
+
+If :math:`g\ge1` divides all the residual demands, solve
+for demands divided by :math:`g` and multiply the resulting
+increments by :math:`g`. The two real optima scale by
+:math:`g` under the same change of variables. Both relaxations
+have integer optima by bipartite incidence integrality, as used in
+:prf:ref:`cor-finite-design-unit-price-attachment-floors`.
+The normalized cut uses parameters :math:`A/g,B/g`.
+
+For example, form a bipartite core from :math:`r\ge2`
+copies of a four-vertex path with successive demands
+:math:`2,3,2` on
+:math:`L_0R_0,L_1R_0,L_1R_1`. Join each :math:`L_0`
+and :math:`L_1` to the next copy's :math:`R_1` by
+edges of demand one. The outer path edges form a matching
+of weight :math:`4r`. The increments
+:math:`(1,1,2,0)` in the order
+:math:`(L_0,R_0,L_1,R_1)` satisfy all demands and attain
+that bound. Each color class has incident-maxima cost
+:math:`5r`. Here :math:`T=10r`, :math:`B=5r`, and
+:math:`A=29r`. Starting at zero floors, raise these core
+demands by four and attach a private pair with demands
+:math:`(a,b,p)=(3,3,2)` at every core vertex. The floor
+reduction adds :math:`16r` rows before solving the stated
+residual core, giving the full minimum :math:`20r`.
+Scaling those residual demands by :math:`g` before
+adding four to each gives total minimum
+:math:`(16+4g)r`. Dividing the residual demands by
+:math:`g` recovers the same cut quote as at :math:`g=1`.
+
+
 .. prf:corollary:: Testing whether an odd uniform demand attains a dual bound
    :label: cor-finite-design-odd-demand-dual-attainment
 
