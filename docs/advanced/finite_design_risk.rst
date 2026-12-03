@@ -5642,6 +5642,58 @@ of the tight graph on half-integral vertices, with vertex
 weights :math:`w_i`.
 
 
+.. prf:proposition:: Demand parity gives bipartite rounding deficits
+   :label: prop-finite-design-parity-bipartite-rounding
+
+   Let :math:`d_{uv}\geq0` be integer demands on the edges of a
+   finite graph. Suppose there are labels :math:`c_v\in\{0,1\}`
+   with :math:`c_u\oplus c_v=d_{uv}\bmod 2` on every edge,
+   where :math:`\oplus` is addition modulo two. This is equivalent
+   to every cycle containing an even number of odd demands.
+
+   For any nonnegative half-integral vector :math:`z` satisfying
+   :math:`z_u+z_v\geq d_{uv}` on every edge, let :math:`H` consist
+   of the edges whose demands fail after rounding both endpoints
+   down. Then :math:`H` is bipartite. The exact minimum
+   among the feasible roundings of :math:`z` to its coordinatewise
+   floors or ceilings is
+
+   .. math::
+
+      \sum_v\lfloor z_v\rfloor + \nu(H),
+
+   where :math:`\nu(H)` is the maximum matching size.
+
+.. prf:proof::
+
+   Summing the label equations around any cycle gives zero modulo
+   two. Conversely, in each component take a spanning tree and
+   assign each vertex the parity sum along its tree path from the
+   root. Every non-tree edge closes a cycle, so its demand parity
+   agrees with the sum of its endpoint labels.
+
+   Put :math:`l_v=\lfloor z_v\rfloor`. On a deficit edge the
+   integer gap :math:`d_{uv}-l_u-l_v` is positive and is at most
+   the sum of the two fractional parts, which is at most one.
+   Both endpoints therefore have fractional part one half and
+   :math:`d_{uv}=l_u+l_v+1`. Hence the colors
+   :math:`c_v\oplus(l_v\bmod 2)` are opposite on every edge of
+   :math:`H`. A rounding is feasible exactly when the rounded-up
+   vertices cover :math:`H`. By K?nig's theorem a minimum
+   cover of this bipartite graph has size :math:`\nu(H)`.
+
+For example, on the square of a six-cycle give first-neighbor edges
+demand three and second-neighbor edges demand two. Alternating
+labels give the demand parities despite the triangles in the
+support graph. The witness :math:`z_v=3/2` has the six-cycle as
+its deficit graph. Rounding up three alternating vertices attains
+the minimum budget :math:`6+3=9` among its roundings. Three
+disjoint first-neighbor edges also give the lower bound nine on
+the real objective, so this witness is optimal. For a relaxation
+optimum in general, the global integer conclusion follows from
+:prf:ref:`prop-finite-design-mixed-cover-rounding`.
+
+
 .. prf:corollary:: Scaling a doubled chart cover by a common demand factor
    :label: cor-finite-design-common-chart-demand-factor
 

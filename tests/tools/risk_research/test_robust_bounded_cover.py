@@ -1,6 +1,6 @@
 """Check bounded graph search against independent subset enumeration."""
 
-from itertools import combinations
+from itertools import combinations, product
 from random import Random
 
 import pytest
@@ -64,6 +64,58 @@ def test_round_certified_half_integral_budget_uses_matching_for_bipartite_tight_
     assert sum(counts) == 2
     assert all(counts[i] + counts[j] >= demand for (i, j), demand in demands.items())
 
+
+
+def test_mixed_parity_cycle_square_rounds_by_matching(monkeypatch):
+    from tools.risk_research import robust_bounded_cover
+
+    size = 6
+    demands: dict[tuple[int, int], int] = {}
+    for step, demand in ((1, 3), (2, 2)):
+        for i in range(size):
+            j = (i + step) % size
+            demands[min(i, j), max(i, j)] = demand
+    # Both first-neighbor edges and a second-neighbor edge make this triangle.
+    assert all(edge in demands for edge in ((0, 1), (1, 2), (0, 2)))
+
+    def unexpected(*args):
+        pytest.fail("The deficit cycle is bipartite")
+
+    monkeypatch.setattr(robust_bounded_cover, "_minimum_cover", unexpected)
+    matching = [(u, v) for i in range(0, size, 2) for u, v in ((i, i + 1), (i + 1, i))]
+    counts = robust_bounded_cover.minimum_rounded_cover_increments([3] * size, demands, matching)
+    assert sum(counts) == 9
+    assert set(counts) == {1, 2}
+    assert all(counts[u] + counts[v] >= demand for (u, v), demand in demands.items())
+
+
+def test_parity_coloring_and_matching_formula_on_all_small_doubled_witnesses():
+    size = 4
+    edges = tuple(combinations(range(size), 2))
+    for tail in product((0, 1), repeat=size - 1):
+        labels = (0, *tail)
+        for twice in product(range(1, 5), repeat=size):
+            demands = {}
+            for u, v in edges:
+                largest = (twice[u] + twice[v]) // 2
+                demands[u, v] = largest - ((largest - (labels[u] ^ labels[v])) % 2)
+            floors = tuple(value // 2 for value in twice)
+            deficits = [(u, v) for (u, v), demand in demands.items() if floors[u] + floors[v] < demand]
+            colors = tuple(label ^ (floor % 2) for label, floor in zip(labels, floors, strict=True))
+            assert all(colors[u] != colors[v] for u, v in deficits)
+
+            choices = (range(lo, (value + 1) // 2 + 1) for lo, value in zip(floors, twice, strict=True))
+            minimum = min(
+                sum(candidate)
+                for candidate in product(*choices)
+                if all(candidate[u] + candidate[v] >= demand for (u, v), demand in demands.items())
+            )
+            matching_size = max(
+                k
+                for k in range(size // 2 + 1)
+                if any(len({vertex for edge in group for vertex in edge}) == 2 * k for group in combinations(deficits, k))
+            )
+            assert minimum == sum(floors) + matching_size
 
 
 def test_round_certified_half_integral_budget_keeps_bipartite_components_on_matching(monkeypatch):
