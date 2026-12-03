@@ -5992,16 +5992,18 @@ the allowance during planning.
    row it visits, including zero-capacity entries. The source has
    exactly :math:`S` outgoing arcs, all of unit capacity, and no
    incoming original arcs. Their heads are pairwise distinct vertices
-   outside source and sink. Each head has a row of length at least
-   :math:`D` and has no entry
-   for the sink. If an integer :math:`F\geq0` lower-bounds the maximum
+   outside source and sink. None of their adjacency rows has an entry
+   for the sink. Let :math:`r_1\leq\cdots\leq r_S` be the sorted lengths
+   of those rows. If an integer :math:`F\geq0` lower-bounds the maximum
    flow, the breadth-first augmenting-path algorithm charges at least
 
    .. math::
 
-      (F+1)S + D\,\frac{F(2S-F+1)}{2}
+      (F+1)S + \sum_{j=1}^{S} r_j\min(F,S-j+1)
 
-   search units. This excludes the cost of building the network.
+   search units. The work to build the network is separate. If only a
+   common row lower bound :math:`r_j\geq D` is available, this implies
+   the lower bound :math:`(F+1)S + D F(2S-F+1)/2`.
 
 .. prf:proof::
 
@@ -6013,29 +6015,32 @@ the allowance during planning.
    search together charge at least :math:`(F+1)S`.
 
    Immediately after the source visit, the queue contains at least
-   :math:`S-i` distinct unsaturated neighbors. None can reach the sink in one
-   step, so the algorithm visits every one of them before discovering
-   the sink. These rows charge at least :math:`D(S-i)` in addition to
-   the source row. Summing this contribution for :math:`0\leq i<F`
-   gives the second term.
+   :math:`S-i` distinct unsaturated neighbors. None can reach the sink
+   in one step, so the algorithm visits them all before discovering the
+   sink. Their total row length is at least the sum of the smallest
+   :math:`S-i` lengths. In the first :math:`F` augmentations the
+   length at position :math:`j` appears in this bound whenever
+   :math:`0\leq i<F` and :math:`i\leq S-j`. This gives the stated
+   coefficient of :math:`r_j`. Replacing each length by :math:`D`
+   gives :math:`D\sum_{i=0}^{F-1}(S-i)`.
 
 In an unsplit doubled chart cover with unit threshold costs, combine
 repeated requirements on a block pair by taking their maximum demand.
-In this simple demand graph, the maximum incident demand of a block
-is the number of source neighbors in its right copy. Each such
-neighbor has a reverse source arc and a
-chain neighbor when that number exceeds one. It also has a distinct
-implication for every incident edge attaining that maximum demand.
-Taking the minimum of these counts over nonempty blocks gives a valid
-:math:`D`. Any matching in the original demand graph gives a flow
+In this simple demand graph, the maximum incident demand :math:`m_i`
+at block :math:`i` gives the number of source neighbors in its right
+copy. The row for threshold :math:`k\in\{1,\ldots,m_i\}` has a reverse
+source entry, one chain entry for each adjacent threshold, and a
+separate implication for every incident demand at least :math:`k`.
+These counts give the row lengths by threshold. Any matching in the
+original demand graph gives a flow
 lower bound :math:`F` equal to twice the sum of its demands. In each
 of the two orientations of a matched edge of demand :math:`d`, its
 :math:`d` threshold implications yield distinct unit paths from
 source to sink, and matching edges use disjoint blocks.
 
 If the solver first splits the network into nonterminal components,
-apply the bound to each residual search with its own :math:`S`,
-:math:`D`, and :math:`F`, then sum. Each of the certified unit paths
+apply the bound to each residual search with its own row lengths,
+:math:`S`, and :math:`F`, then sum. Each of the certified unit paths
 has both internal vertices in one component, so its contribution to
 :math:`F` belongs to that component's search.
 
