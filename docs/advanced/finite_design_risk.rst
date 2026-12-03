@@ -12014,6 +12014,123 @@ the hinge relaxation only.
 
 
 
+.. prf:proposition:: Eliminating the private vertices of a uniform-demand path
+   :label: prop-finite-design-uniform-path-ports
+
+   Let a path have two distinct ports of fixed counts
+   :math:`p,q\ge0`. Its internal vertices have common row
+   price :math:`w>0`, no outside incidences, and nonnegative
+   counts. Every path edge requires the sum of its endpoint
+   counts to be at least :math:`d>0`. For :math:`k\ge1`, the
+   minimum price of the private counts is
+
+   .. math::
+
+      \begin{cases}
+        w\bigl(kd+(d-p-q)_+\bigr), & 2k+1\text{ edges},\\
+        w\bigl(kd-\min\{p,q,d\}\bigr), & 2k\text{ edges}.
+      \end{cases}
+
+   These are real optima. If :math:`p,q,d` are integers,
+   the same prices are attained by integer private counts.
+
+.. prf:proof::
+
+   Number the path from the port with count :math:`p`, starting
+   with vertex zero. For an odd path, summing the :math:`k`
+   edges between consecutive private pairs gives a private
+   total of at least :math:`kd`. Summing the other
+   :math:`k+1` edges counts each port once and gives the
+   second bound :math:`(k+1)d-p-q`.
+   Put :math:`t=\min(p,d)`. Give the odd private vertices
+   count :math:`d-t` and the even private vertices count
+   :math:`t`. Raise the last private count to
+   :math:`\max(t,d-q)`. Every edge meets its demand.
+   The final raise is exactly :math:`(d-p-q)_+`, attaining
+   the larger bound.
+
+   For an even path, the first private count is at least
+   :math:`(d-p)_+`. The remaining :math:`2k-2` private
+   vertices can be paired by path edges, giving a lower
+   bound of :math:`(k-1)d+(d-p)_+`. Reversing the path
+   gives :math:`(k-1)d+(d-q)_+`. Their maximum is
+   :math:`kd-s`, where :math:`s=\min(p,q,d)`.
+   Assign :math:`d-s` to every odd private vertex and
+   :math:`s` to every even private vertex to attain the bound.
+   The formulas in both constructions use integer counts when
+   the data are integral.
+
+In a network where paths may share ports and each private vertex
+belongs only to its own path, the private minima can be added at
+fixed ports. Assume the other
+constraints on the ports are upward-closed. An odd path can be
+replaced by a hard edge of demand :math:`d` and its constant
+:math:`wkd` if a free port of the path has linear price at most
+:math:`w`. At a violated pair increase that port by
+:math:`(d-p-q)_+`. The path's saved charge pays for the
+increase, and all other private path costs are nonincreasing.
+The repair remains integral for integer data. The same argument
+applies to port bounds if they leave room for the full repair,
+for example a free port capped at or above :math:`d`. Repairs
+preserve previously met demands, so all eligible odd paths can
+be replaced simultaneously. All deleted private counts can be
+reconstructed from the final ports by the formulas in the proof.
+
+.. prf:proposition:: A weighted tripartite two-port cover
+   :label: prop-finite-design-tripartite-two-port-cover
+
+   Take a positive unit-demand vertex cover with binary counts.
+   A private complete tripartite graph has three nonempty
+   shores of total prices :math:`A,B,C>0`, respectively.
+   The first port is adjacent to the entire first shore and
+   the second port to the entire second shore. These are the
+   only edges from private vertices to ports or other vertices.
+   Put :math:`T=A+B+C`, :math:`M=\max(A,B,C)`, and let
+   :math:`p,q\in\{0,1\}` be the selected port bits.
+   The optimal private price is
+
+   .. math::
+
+      T-M
+      +\bigl(M-\max(B,C)\bigr)(1-p)
+      +\bigl(M-\max(A,C)\bigr)(1-q)
+      +\bigl(\min(A,B)-C\bigr)_+\,\mathbf 1_{p=q=0}.
+
+.. prf:proof::
+
+   The omitted private vertices form an independent set, so
+   their total price is maximized by omitting one whole shore.
+   The third shore is always eligible. The first is eligible
+   exactly when :math:`p=1`, and the second exactly when
+   :math:`q=1`. The private price is therefore :math:`T`
+   minus the largest eligible shore price. At states
+   :math:`00,01,10,11` the largest eligible prices are
+   :math:`C,\max(B,C),\max(A,C),M`. The binary interaction
+   in the corresponding costs is
+
+   .. math::
+
+      \max(B,C)+\max(A,C)-M-C
+      =\bigl(\min(A,B)-C\bigr)_+.
+
+   Reading off the constant and unary terms gives the formula.
+   Selecting the complement of an eligible largest shore
+   reconstructs a private optimizer.
+
+The unary terms can be added to the port objective before
+testing the remaining penalty for hardening by
+:prf:ref:`prop-finite-design-positive-penalty-hardening`.
+If the combined port graph is bipartite and its adjusted prices
+are nonnegative, the global criterion in
+:prf:ref:`prop-finite-design-bipartite-global-hardening`
+also applies. For unit prices and shore sizes
+:math:`k,k,k-1` with :math:`k\ge2`, both unary shifts vanish
+and the private table is :math:`2k-1+\mathbf 1_{p=q=0}`.
+The earlier five-private-vertex example is the case :math:`k=2`.
+For every such :math:`k`, unit-price ports allow hardening while
+retaining the constant :math:`2k-1` for the private vertices.
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
