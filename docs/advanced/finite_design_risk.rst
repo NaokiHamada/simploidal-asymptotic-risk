@@ -11028,6 +11028,311 @@ three private vertices.
 
 
 
+.. prf:corollary:: Absolute unit-price child costs
+   :label: cor-finite-design-unit-cover-message
+
+   In :prf:ref:`prop-finite-design-positive-absolute-message`,
+   a table is realizable with unit
+   private vertex prices exactly
+   when the pattern program admits
+   nonnegative integer values for
+   all :math:`w_p` and for
+   :math:`c`. This concerns the
+   integer child cost and makes
+   no assumption on the fractional
+   relaxation.
+
+.. prf:proof::
+
+   Starting with a unit-price
+   graph, the pattern quotient
+   assigns counts to the pattern
+   groups and to the always-selected
+   group. These are integers.
+   Conversely start with an
+   integer solution and remove
+   zero-price vertices as in the
+   weighted proof. Replace a
+   pattern vertex of price
+   :math:`w_p` by :math:`w_p`
+   independent unit-price twins
+   with identical port adjacencies.
+   Every edge between positive-price
+   pattern vertices becomes all
+   cross edges between their
+   corresponding groups.
+
+   A cover in the pattern graph
+   lifts by selecting its chosen
+   groups entirely. Conversely,
+   for a cover in the twin graph,
+   take the groups it selects
+   entirely. For any edge between
+   groups at least one must have
+   been selected entirely, since
+   otherwise two omitted twins
+   form an uncovered edge. The
+   same argument applies to a
+   group incident to an omitted
+   port. This gives a cover of
+   the pattern graph with cost
+   at most the original cover's
+   count. Thus both conditioned
+   optima agree. Add :math:`c`
+   isolated private unit-price
+   edges for the constant.
+
+For an integer table, minimizing
+a nonnegative common shift in
+this program requires an integer
+shift variable, since attaining
+even one finite integer entry
+forces the shift to be integral.
+For the support and monotonicity
+conditions of
+:prf:ref:`prop-finite-design-positive-cover-message`,
+some integer shift exists by
+the selector construction with
+an integer :math:`M` and the
+unit twins. Therefore a minimum
+integer shift is attained. For
+the two-port full-support case
+in :prf:ref:`cor-finite-design-positive-absolute-two-ports`,
+the weighted criterion suffices
+for integer unit-price data.
+The prices in both constructive
+cases of that proof are integers.
+The minimum integer shift
+therefore equals the weighted
+minimum :math:`\max(0,-a,d-b-c)`
+for integer input. If the two
+ports have an assigned edge,
+only the empty omission and two
+singleton omissions are feasible.
+A nonnegative integer baseline
+and nonnegative integer increments
+then use a constant edge
+multiplicity and independent
+single-neighbor private vertices.
+
+Scaling is a separate operation.
+A rational table realizable
+with positive weighted costs
+has a rational pattern solution.
+Clearing the denominators of
+that solution gives a unit-price
+realization of the scaled
+table. Conversely a unit-price
+realization at a positive
+integer scale gives a rational
+weighted one by dividing
+prices by the scale. Clearing
+the denominators of the table
+entries alone need not suffice.
+The pattern program can be
+very large, and the twin group
+sizes depend on the magnitudes
+of the resulting integers.
+
+There is another integrality
+case at absolute baseline zero.
+Suppose all port subsets are
+feasible, the price with no
+omitted port is zero, and
+the table is integer-valued and
+weighted-realizable. Its
+private graph is edgeless,
+by the zero baseline and
+positivity. Write :math:`g(A)`
+for the price with omitted
+set :math:`A`, let :math:`P`
+be all ports, and aggregate
+private prices by their
+nonempty neighbor sets
+:math:`N\subseteq P`. Then
+
+.. math::
+
+   g(P)-g(P\setminus B)
+     =\sum_{\varnothing\ne N\subseteq B} w_N
+        \qquad (B\subseteq P).
+
+The left side is integral,
+so Boolean Möbius inversion
+makes every aggregate
+:math:`w_N` integral as well.
+Replace each price by that
+many unit neighbors of the
+same set. Full support is used
+in evaluating all complements
+in this inversion.
+
+
+.. prf:example:: Positive gaps for unit-price scaling and shifting
+   :label: ex-finite-design-unit-cover-message-gap
+
+   Take 11 ports
+   :math:`X_1,\ldots,X_4`,
+   :math:`Y_{ij}` for
+   :math:`1\le i<j\le4`,
+   and :math:`Z`. Define the
+   allowed omitted sets as
+   the cliques of a graph
+   on those ports: each
+   :math:`Y_{ij}` is adjacent
+   to :math:`X_i,X_j` and
+   :math:`Z` is adjacent to
+   every other port, with
+   no other edges. Thus the
+   assigned port-only graph
+   consists of the remaining
+   pairs. Without :math:`Z`,
+   the allowed omitted sets
+   are empty, singletons, and
+   pairs :math:`\{X_i,Y_{ij}\}`
+   or :math:`\{X_j,Y_{ij}\}`.
+   The sets containing :math:`Z`
+   are precisely the preceding
+   sets with :math:`Z` adjoined.
+
+   Give the empty omission cost
+   zero, all non-:math:`Z`
+   singletons cost two, each
+   pair :math:`\{X_i,Y_{ij}\}`
+   cost two, and each pair
+   :math:`\{X_j,Y_{ij}\}` cost
+   three. Give every allowed
+   set containing :math:`Z`
+   cost four. Call this
+   integer-valued table
+   :math:`g`. It is realizable
+   with positive rational
+   prices, its least positive
+   integer scale for a
+   unit-price realization is
+   two, and its minimum
+   nonnegative unit-price
+   shift is one.
+
+Use eight independent private vertices
+indexed by :math:`v\in\mathbb F_2^3`.
+Choose four distinct nonzero linear
+forms :math:`\ell_i`, and make the
+neighbors of :math:`X_i` those with
+:math:`\ell_i(v)=1`. Use the same
+neighbors for :math:`Y_{ij}` as for
+:math:`X_i`. Join :math:`Z` to
+all private vertices. Every form
+takes value one at four vertices,
+and two distinct forms jointly
+take value one at two vertices,
+by linear independence. With
+price one-half at each private
+vertex the forced-neighbor
+counts give exactly :math:`g`.
+Unit prices on the same
+vertices give :math:`2g`.
+
+For a unit-price realization
+of :math:`g` itself, the zero
+baseline would force the
+private graph to be edgeless.
+Let :math:`N(V)` denote the
+private neighbor set of a port
+:math:`V`. Since
+:math:`g(\{Z\})=4`, there are
+four neighbors of :math:`Z`,
+and the cost four on every
+:math:`\{Z,V\}` forces
+:math:`N(V)\subseteq N(Z)`.
+Every :math:`N(X_i)` has size
+two. The two pair prices
+give :math:`N(Y_{ij})=N(X_i)`
+and :math:`|N(X_i)\cap N(X_j)|=1`.
+Assign a :math:`+1` at
+the two neighbors of each
+:math:`X_i` and :math:`-1`
+at the other two coordinates
+of :math:`N(Z)`. The four
+resulting vectors have zero
+sum and are pairwise
+orthogonal, which is
+impossible in the
+three-dimensional zero-sum
+subspace. This excludes scale
+one and zero shift.
+
+To attain shift one, take five
+unit-price private vertices
+:math:`u,a,b,c,d` whose only
+internal edge is :math:`ua`.
+Give the ports the following
+private neighbor sets:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Ports
+     - Neighbors
+   * - :math:`X_1,Y_{12},Y_{13},Y_{14}`
+     - :math:`\{u,a,b\}`
+   * - :math:`X_2,Y_{23},Y_{24}`
+     - :math:`\{u,a,c\}`
+   * - :math:`X_3`
+     - :math:`\{b,c\}`
+   * - :math:`X_4`
+     - :math:`\{u,b,c\}`
+   * - :math:`Y_{34}`
+     - :math:`\{a,b,c\}`
+   * - :math:`Z`
+     - :math:`\{u,a,b,c,d\}`
+
+For each omission the price is
+the size of the forced neighbor
+union plus one if this union
+misses both :math:`u,a`.
+This gives one for the empty
+omission, three for singletons
+other than :math:`Z`, three
+or four for the two types
+of incidence pairs, and five
+for every allowed omission
+containing :math:`Z`,
+including the triples.
+Thus it realizes :math:`g+1`.
+
+The required exact integer scale
+can grow with the number of
+ports even while all table
+entries lie in
+:math:`\{0,2,3,4\}`.
+For an integer :math:`r\ge3`,
+take :math:`p=2^r-1` ports
+:math:`X_i` and one
+:math:`Y_{ij}` per pair
+in the same construction.
+Use the :math:`2^r` private
+vertices of :math:`\mathbb F_2^r`
+and all its nonzero linear
+forms at price
+:math:`4/2^r` per vertex.
+The same incidence counts give
+the stated four values.
+At a unit-price scale
+:math:`s`, the argument with
+:math:`Z` gives :math:`p`
+pairwise orthogonal zero-sum
+vectors on :math:`4s`
+coordinates, so
+:math:`p\le4s-1`.
+Consequently :math:`s\ge2^{r-2}`.
+At equality the displayed
+rational realization already
+scales to unit prices, giving
+the exact least scale.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
