@@ -7407,6 +7407,74 @@ rounding for :math:`k=1`, and for :math:`k=2` when
 :math:`n` is odd. The construction only needs a
 bipartite coloring in these cases.
 
+.. prf:corollary:: Local bipartite deletion in tight rounding blocks
+   :label: cor-finite-design-block-local-bipartite-deletion
+
+   For each block :math:`B` of a tight rounding graph, suppose a
+   vertex set :math:`T_B` is supplied such that removing :math:`T_B`
+   leaves a bipartite graph. Use the block-tree recurrence with
+   positive rational row prices. In a block with parent :math:`p`,
+   the two conditioned states together require at most
+
+   .. math::
+
+      C_B(p)=2^{|T_B\setminus\{p\}|}
+       +2^{|T_B\setminus(\{p\}\cup N_B(p))|}
+
+   weighted bipartite cover solves. In each connected component,
+   a root minimizing the sum of these bounds can be found with
+   a linear number of graph and arithmetic operations, given the
+   decomposition and the sets :math:`T_B`.
+
+.. prf:proof::
+
+   Pay for the forced vertices and delete them and the parent as in
+   :prf:ref:`cor-finite-design-weighted-block-tight-rounding`.
+   Let :math:`R_s` be the surviving vertices when the parent has
+   state :math:`s`. Removing :math:`R_s\cap T_B` makes this residual
+   bipartite, since what remains is induced in :math:`B-T_B`.
+   Apply :prf:ref:`cor-finite-design-chart-demand-small-odd-cycle-transversal`
+   to the residual cover with its positive induced prices. This
+   takes at most :math:`2^{|R_s\cap T_B|}` solves. Both states remove
+   the parent. The state in which the parent is omitted also removes
+   all its neighbors because they are included. These two mandatory
+   deletions give the bound :math:`C_B(p)`. Further vertices forced by
+   the prices can only reduce the bound. The recurrence reconstructs
+   the cover using the minimizing choices in each block.
+
+   Mark :math:`T_B` and scan each block edge once to count the marked
+   neighbors of every vertex. This gives :math:`C_B(p)` for every
+   possible parent using the membership of :math:`p` and its marked
+   neighbor count. Powers of two up to the maximum set size can be
+   tabulated in a linear number of arithmetic operations.
+
+   Fix an initial root at an original vertex and add the bounds
+   for all rooted blocks. For two vertices :math:`p,q` of one block
+   :math:`B`, moving the root from :math:`p` to :math:`q` in the
+   incidence tree changes the parent of :math:`B` from :math:`p`
+   to :math:`q`. For any other block, the path between the roots
+   avoids that block, so its parent stays the same. Hence the new
+   total is the old total plus :math:`C_B(q)-C_B(p)`. A traversal
+   computing all root totals visits each block membership once.
+   The minimum gives the claimed root, and summing the work over
+   connected components gives the forest bound.
+
+For example, add an edge within the side of size three of the
+complete bipartite graph :math:`K_{2,3}`. This block has an odd
+cycle and an induced four-cycle. Deleting one endpoint of the added
+edge leaves a bipartite graph. Connect :math:`m` disjoint copies by
+bridges whose endpoints lie on the sides of size three. Each copy
+still contains an odd cycle, so a set meeting every odd cycle of
+the whole graph needs at least :math:`m` vertices. Every block needs
+at most one deletion, and each of the :math:`m` nonbipartite blocks
+uses at most four bipartite covers. For unit prices and demand three
+on every edge, assign :math:`3/2` to every vertex. A five-cycle in
+each copy certifies this witness by assigning dual weight :math:`1/2`
+along its edges. The side of size three covers its copy and all bridge edges.
+Each copy needs three selected vertices because a cover must meet
+the five-cycle. Thus the integer minimum is :math:`8m`.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of
