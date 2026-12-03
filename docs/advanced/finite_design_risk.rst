@@ -8393,6 +8393,74 @@ adding four to each gives total minimum
 :math:`g` recovers the same cut quote as at :math:`g=1`.
 
 
+.. prf:corollary:: Separately normalized demand cuts on residual components
+   :label: cor-finite-design-componentwise-normalized-demand-cuts
+
+   In the setting of
+   :prf:ref:`cor-finite-design-direct-bipartite-demand-cut-quote`,
+   let :math:`C_i` range over the connected components of
+   the positive-demand graph that contain an edge. Use
+   :math:`A_i,B_i` for their arc and right-cap bounds, choosing
+   the cheaper orientation separately in each component.
+   Let :math:`g_i` be the greatest common divisor of the
+   demands in :math:`C_i`. Normalize the demands by
+   :math:`g_i`, solve each cut on its own, and restore the
+   original units by multiplying its counts by :math:`g_i`.
+   The resulting counts give a minimum integer allocation.
+   The total work allowance for inserted arcs and residual
+   entry scans is
+
+   .. math::
+
+      \sum_i \frac{A_i}{g_i}\left(2\frac{B_i}{g_i}+3\right).
+
+   Work to identify components, prepare and initialize
+   each network, and reconstruct the counts has a separate
+   allowance.
+
+.. prf:proof::
+
+   The constraints and the sum of increments decompose
+   across the demand components. An isolated vertex needs
+   zero increments. Each normalized optimum can be
+   restored exactly by bipartite incidence integrality,
+   and the separate minima sum to the original minimum.
+   The normalized incident maxima and arc bounds are
+   :math:`B_i/g_i` and :math:`A_i/g_i`, so summing the
+   per-component scan bounds yields the claim.
+
+   For comparison, let :math:`g` be the greatest common
+   divisor over the whole graph with at least one edge.
+   Since :math:`g\mid g_i` for each component, the sum
+   above is at most
+
+   .. math::
+
+      \sum_i \frac{A_i}{g}\left(2\frac{B_i}{g}+3\right)
+      \le
+      \frac{\sum_i A_i}{g}
+      \left(2\frac{\sum_i B_i}{g}+3\right).
+
+   The second inequality drops positive cross-component
+   terms from the whole-network work bound. It is strict
+   when at least two components contain an edge.
+
+For example, take two of the weak-link rings from
+:prf:ref:`cor-finite-design-direct-bipartite-demand-cut-quote`,
+each of length :math:`r\ge2`, with residual scales two and
+three. Add the same private pairs as before, and join the
+two rings by a core edge of demand four. The core floors
+rise to two on both ends, so that edge disappears from the
+positive-demand graph. The two residual components have
+greatest common divisors two and three. The combined
+residual demands have greatest common divisor one.
+The full minimum is :math:`(24+28)r=52r`. The two
+normalized networks each have :math:`A=29r` and
+:math:`B=5r`. At :math:`r=12`, their combined arc and scan
+bound is :math:`85\,608`, while the whole-network bound
+is :math:`1\,049\,220`.
+
+
 .. prf:corollary:: Testing whether an odd uniform demand attains a dual bound
    :label: cor-finite-design-odd-demand-dual-attainment
 
