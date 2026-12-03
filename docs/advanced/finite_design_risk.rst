@@ -14417,6 +14417,122 @@ on the private edge. The mass interval becomes
 :math:`[2,2]`, leaving just root amount one.
 
 
+
+.. prf:proposition:: Maximum-flow tests for mandatory transportation margins
+   :label: prop-finite-design-mandatory-transport-endpoints
+
+   In the one-copy network of
+   :prf:ref:`cor-finite-design-weighted-private-bipartite-interval`,
+   call a vertex mandatory if its internal margin must
+   equal its price. Let :math:`A_P,A_Q` be the total
+   mandatory prices on the two shores.
+
+   To test feasibility, compute a maximum flow with
+   only the mandatory vertices on the left, retaining
+   all vertices on the right. Also compute a maximum
+   flow with only the mandatory vertices on the right,
+   retaining all vertices on the left. Each flow has
+   vertex capacities given by the original prices.
+   The one-copy network is feasible exactly when
+   the two values are :math:`A_P` and :math:`A_Q`,
+   respectively.
+
+   When it is feasible, let :math:`B` be the maximum
+   flow on the full network with price capacities,
+   and let :math:`M` be the maximum flow restricted
+   to edges with both endpoints mandatory. The minimum
+   and maximum feasible internal masses are
+
+   .. math::
+
+      \alpha=A_P+A_Q-M,\qquad \beta=B.
+
+   In particular, the local root interval can be
+   computed by ordinary maximum-flow tests.
+
+.. prf:proof::
+
+   Use the usual network with arcs from the source
+   to the left shore and from the right shore to the
+   sink, both with the vertex prices as capacities.
+   Internal arcs can use the smaller of their
+   endpoint prices as capacity. A feasible flow
+   supplies each one-shore test after discarding
+   edges incident to optional vertices on the
+   tested shore.
+
+   Conversely, each successful one-shore test
+   gives a flow on the full network saturating the
+   mandatory arcs of that shore. Extend each to a
+   maximum flow by source-to-sink augmentations.
+   The paths can be simple, so they never decrease
+   flow on arcs from the source or into the sink.
+   Each extended maximum therefore still saturates
+   its mandatory shore. Start with the maximum
+   saturating the left shore and take its signed
+   edgewise difference to the maximum saturating
+   the right shore, directed toward the latter.
+   Forward increases and reverse decreases give
+   a circulation in the residual graph of the
+   starting maximum. Decompose it into directed
+   cycles. No residual cycle can contain both
+   source and sink, since it would include a
+   source-to-sink path. Apply the difference flows
+   of the cycles through the sink. Their combined
+   change stays within the starting residual
+   capacities because all cycle amounts come from
+   the signed difference. They preserve the source
+   arcs and reproduce the desired sink arcs, giving
+   both mandatory margins. This also constructs a
+   feasible flow of mass :math:`B`.
+
+   For the lower endpoint, in any feasible flow
+   let :math:`m` be the mass between two mandatory
+   endpoints, and let :math:`z` be the mass between
+   two optional endpoints. Summing the mandatory
+   margins counts the first mass twice and the
+   second mass zero times, so the total flow is
+   :math:`A_P+A_Q-m+z`. Since :math:`m\le M`,
+   this gives the lower bound.
+
+   Start from any feasible flow and drop all
+   optional-to-optional edges from its support.
+   Use augmenting paths on the network restricted
+   to mandatory endpoints until its internal mass
+   reaches :math:`M`. For each simple augmenting
+   path, the starting mandatory left vertex and
+   ending mandatory right vertex have sufficient
+   residual margin in the restricted network.
+   These two residual margins are exactly their
+   current amounts on edges to optional vertices.
+   Reduce those amounts by the path increment at
+   each end. Interior mandatory vertices already
+   keep their margins under the augmentation,
+   and optional margins only decrease. Thus every
+   step preserves feasibility on the full network.
+   At termination :math:`m=M` and :math:`z=0`,
+   attaining the lower bound. For rational data
+   all augmentations in both arguments can be
+   done in finite time after scaling to integers.
+
+For example, take left prices :math:`a=2,b=2`
+and right prices :math:`c=1,d=2`, with mandatory
+vertices :math:`a,c` and internal edges
+:math:`ac,ad,bd`. The tests give
+:math:`A_P=2,A_Q=1,M=1,B=3`, so the feasible
+mass interval is :math:`[2,3]`. For root price
+two this gives root interval :math:`[1,2]`.
+
+The feasibility tests matter even when the endpoint
+expressions are ordered. Make only :math:`a`
+mandatory, with left prices :math:`a=2,b=3`,
+right prices :math:`c=1,d=3`, and internal edges
+:math:`ac,bd`. The expressions give two and
+four, but the required price-two margin at
+:math:`a` exceeds the price-one capacity at its
+only internal neighbor.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
