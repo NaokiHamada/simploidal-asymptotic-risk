@@ -1339,7 +1339,9 @@ def _chart_family_knots(
     i, first_end = bisect_right(first, low), bisect_left(first, high)
     j, second_end = bisect_left(second, available - low) - 1, bisect_right(second, available - high)
     available_grid = available.denominator
+    available_is_dyadic = not (available_grid & (available_grid - 1))
     reflected_numerator = reflected_denominator = 0
+    binary_grid = binary_numerator = binary_shift = 0
     reflected_index = -1
     native_grid = 0
     cache_reflection = False
@@ -1351,14 +1353,24 @@ def _chart_family_knots(
         if j != reflected_index:
             if native.denominator != native_grid:
                 native_grid = native.denominator
-                cache_reflection, reduction_work = _chart_family_can_cache_reflection(
-                    available_grid, native_grid, reduction_work
-                )
+                binary_grid = 0
+                if available_is_dyadic and not (native_grid & (native_grid - 1)):
+                    binary_grid = max(available_grid, native_grid)
+                    bits = binary_grid.bit_length()
+                    binary_numerator = available.numerator << (bits - available_grid.bit_length())
+                    binary_shift = bits - native_grid.bit_length()
+                else:
+                    cache_reflection, reduction_work = _chart_family_can_cache_reflection(
+                        available_grid, native_grid, reduction_work
+                    )
             if native_grid == available_grid:
                 # The difference is exact on the shared grid. Its
                 # normalization could require an expensive unrelated GCD.
                 reflected_numerator = available.numerator - native.numerator
                 reflected_denominator = available_grid
+            elif binary_grid:
+                reflected_numerator = binary_numerator - (native.numerator << binary_shift)
+                reflected_denominator = binary_grid
             elif cache_reflection:
                 reflected = available - native
                 reflected_numerator, reflected_denominator = reflected.numerator, reflected.denominator

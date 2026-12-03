@@ -3632,7 +3632,7 @@ def test_chart_family_knot_merge_keeps_one_reflection_for_a_run_of_direct_knots(
 
     available = AvailableMass(1 - Fraction(1, 2**65_536))
     first = [NativeMass(0), *(NativeMass(i, 1024) for i in range(1, 81)), NativeMass(1)]
-    second = [Fraction(0), Fraction(1, 8), Fraction(1, 4), Fraction(1, 2), Fraction(available)]
+    second = [Fraction(0), Fraction(1, 8), Fraction(1, 4), Fraction(1, 3), Fraction(available)]
     low, high = Fraction(0), Fraction(available)
     assert charts._chart_family_knots(first, second, available, low, high) == [
         *(charts._ChartFamilyKnot(x, False) for x in first[:-1]),
@@ -3885,6 +3885,33 @@ def test_chart_family_reflects_raw_numerators_on_a_shared_odd_grid():
     assert charts._chart_family_knots([tie, pivot], native, guarded, zero, guarded) == [
         charts._ChartFamilyKnot(zero, False), *reflected,
         charts._ChartFamilyKnot(pivot, False), charts._ChartFamilyKnot(guarded, False),
+    ]
+
+
+@pytest.mark.parametrize("available_grid_larger", [False, True])
+def test_chart_family_reflects_unequal_dyadic_grids_without_normalization(available_grid_larger):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    denominator = 1 << 65_536
+    available_grid = 2 * denominator if available_grid_larger else denominator
+    native_grid = denominator if available_grid_larger else 2 * denominator
+    random = Random(123)
+    available = Fraction(7 * available_grid // 8 + (random.getrandbits(65_532) | 1), available_grid)
+    direct = Fraction(3 * native_grid // 4 + (random.getrandbits(65_532) | 1), native_grid)
+    native = [Fraction(i, 512) - direct for i in range(480, 640)]
+    zero = Fraction(0)
+
+    class DyadicAvailable(Fraction):
+        def __sub__(self, value):
+            assert value is zero or value is self
+            return super().__sub__(value)
+
+    guarded = DyadicAvailable(available)
+    assert charts._chart_family_knots([direct], native, guarded, zero, guarded) == [
+        charts._ChartFamilyKnot(zero, False),
+        *(charts._ChartFamilyKnot(value, True) for value in reversed(native)),
+        charts._ChartFamilyKnot(direct, False),
+        charts._ChartFamilyKnot(guarded, False),
     ]
 
 
