@@ -10759,6 +10759,275 @@ order gave the same cap outcomes.
 
 
 
+.. prf:proposition:: Absolute positive vertex-cover child costs
+   :label: prop-finite-design-positive-absolute-message
+
+   Fix the port-only edges of a positive
+   weighted vertex-cover child, and let
+   :math:`D` be their feasible port
+   states as in
+   :prf:ref:`prop-finite-design-positive-cover-message`.
+   Assume :math:`D` is nonempty and
+   set :math:`m=|D|`. Index a private
+   vertex by each nonconstant selection
+   pattern :math:`p:D\to\{0,1\}`.
+   Give each port its actual bit
+   pattern on :math:`D` and keep
+   the ports distinct. Join distinct
+   private vertices, or a private
+   vertex and a port, exactly when
+   at least one endpoint is selected
+   in every state of :math:`D`.
+   Keep the prescribed port-only
+   edges. For each :math:`x\in D`
+   let :math:`W_x=\{p:p(x)=1\}`.
+
+   A table :math:`f` on :math:`D`
+   equals the absolute conditioned
+   integer child prices of a graph
+   with strictly positive vertex
+   prices exactly when there are
+   nonnegative pattern prices
+   :math:`w_p` and a nonnegative
+   constant :math:`c` satisfying
+
+   .. math::
+
+      c+\sum_{p\in W_x}w_p=f(x)
+         \qquad (x\in D),
+
+   and, for every private cover
+   :math:`T` of the pattern graph
+   conditioned on :math:`x`,
+
+   .. math::
+
+      c+\sum_{p\in T}w_p\ge f(x).
+
+   This characterization uses
+   integer covers with no hypothesis
+   on the real relaxation's optimum.
+
+.. prf:proof::
+
+   Suppose a positively priced graph
+   realizes :math:`f`. Choose one
+   minimizing private cover for each
+   state in :math:`D` and assign each
+   private vertex its membership
+   pattern in those covers. First
+   remove all always-selected
+   vertices to the constant
+   :math:`c`, the sum of their
+   prices. They will all be
+   selected in any lift. Next
+   remove the always-unselected
+   vertices. Every neighbor of such
+   a vertex is either a private
+   vertex already accounted for in
+   :math:`c` or a port that is
+   selected in every boundary state,
+   because the edge is covered in
+   each chosen cover. Thus selecting
+   the constant group and omitting
+   the always-unselected vertices
+   covers their removed edges.
+
+   Merge each remaining private
+   pattern group, summing its prices
+   and keeping its inherited edges.
+   There is no edge within such a
+   group, because some original
+   chosen cover omits all its
+   vertices. Every conditioned
+   cover of this quotient lifts by
+   selecting all members of its
+   chosen groups and restoring the
+   always-selected group. Its
+   lifted cost includes :math:`c`
+   and is at least :math:`f(x)`.
+   The designated cover attains
+   :math:`f(x)`. Add the missing
+   pattern vertices at zero price
+   and all compatible edges.
+   Each designated cover remains
+   feasible by the compatibility
+   test. Any cover of the enlarged
+   graph restricts to one of the
+   inherited graph at the same
+   cost. Hence the two displayed
+   conditions hold.
+
+   Conversely, given a solution of
+   the inequalities, remove each
+   zero-price pattern vertex and
+   its incident edges. A cover of
+   the remaining graph lifts by
+   selecting those vertices for
+   free, preserving the minimum
+   costs. If :math:`c>0`, add a
+   disjoint private edge whose
+   two vertices both cost
+   :math:`c`. Its optimized cost
+   is :math:`c` in every state.
+   If :math:`c=0` omit it. The
+   designated covers give the
+   upper bounds and the
+   conditioned inequalities give
+   the lower bounds. Thus the
+   remaining positively priced
+   graph realizes the absolute
+   table.
+
+This finite linear program has at
+most :math:`2^m-2` pattern prices
+and :math:`m\,2^{2^m-2}` cover
+inequalities. For the minimum
+nonnegative shift substitute
+:math:`f(x)+t` for :math:`f(x)`
+and minimize :math:`t\ge0`.
+If the table is nonincreasing
+on selected port sets, the
+realization modulo a constant in
+:prf:ref:`prop-finite-design-positive-cover-message`
+gives a feasible shift after
+increasing the constant by a
+disjoint edge if necessary.
+A finite feasible linear program
+bounded below attains its minimum,
+so the least shift is attained.
+For rational data a realizing
+graph can be rationally priced.
+The linear program describes
+weighted costs.
+
+
+.. prf:corollary:: Absolute prices with two ports
+   :label: cor-finite-design-positive-absolute-two-ports
+
+   Suppose all four states of
+   two ports are feasible.
+   In omitted-port notation,
+   write :math:`(a,b,c,d)` for
+   the costs at
+   :math:`\varnothing,\{1\},\{2\},\{1,2\}`.
+   These are absolute positive
+   weighted child costs exactly
+   when
+
+   .. math::
+
+      0\le a\le\min(b,c),\qquad
+      \max(b,c)\le d\le b+c.
+
+   For a monotone table in these
+   coordinates, the minimum
+   nonnegative shift is
+   :math:`\max(0,-a,d-b-c)`.
+
+.. prf:proof::
+
+   Nonnegativity and monotonicity
+   give the first bounds. The
+   union of optimum private
+   covers at the two singleton
+   omissions is a cover at the
+   double omission, giving
+   :math:`d\le b+c`.
+
+   For sufficiency put
+   :math:`B=b-a`, :math:`C=c-a`,
+   and :math:`E=d-a`.
+   If :math:`E\le B+C`, use
+   a constant price :math:`a`
+   via a disjoint edge, and
+   three independent private
+   vertices. The one adjacent
+   to both ports has price
+   :math:`B+C-E`. The two
+   adjacent respectively to
+   ports one and two have
+   prices :math:`E-C` and
+   :math:`E-B`. Omitted ports
+   force precisely their
+   private neighbors, giving
+   the desired costs.
+
+   If :math:`E>B+C`, put
+   :math:`e=E-B-C`. A private
+   edge with equal endpoint
+   prices :math:`e` and its
+   endpoints attached to
+   different ports has costs
+   :math:`(e,e,e,2e)`. Add a
+   constant :math:`a-e` and
+   two single-neighbor vertices
+   of prices :math:`B,C`.
+   Here :math:`e\le a` follows
+   from :math:`d\le b+c`.
+   In both cases omit any
+   zero-price terms. Substituting
+   a common nonnegative shift
+   into the inequalities gives
+   the formula.
+
+For more ports, let :math:`g(A)`
+denote the cost at omitted
+port set :math:`A`. The union
+argument gives
+:math:`g(A\cup B)\le g(A)+g(B)`
+whenever the union is allowed.
+For three allowed omissions
+:math:`A,B,C`, let :math:`T`
+be their coordinatewise
+majority. It is always
+allowed. If two endpoints
+of a port-only edge each
+appear among at least two of
+the three omitted sets, one
+set omits both. Take the
+private vertices present in
+a majority of optimal
+conditioned covers for
+:math:`A,B,C`. This covers
+private edges by the same
+counting argument on omitted
+private endpoints. It covers
+the constraints of :math:`T`
+because a neighbor of a
+majority-omitted port must
+have been selected in at
+least two covers. Each
+selected vertex has appeared
+at least twice, so
+
+.. math::
+
+   2g(T)\le g(A)+g(B)+g(C).
+
+For a positive-baseline
+obstruction, take three
+unconstrained ports and set
+:math:`g(A)=3/2` on proper
+omitted subsets and
+:math:`g(\{1,2,3\})=5/2`.
+This is monotone and satisfies
+all the union inequalities.
+The majority of the three
+pairs is the full set, and
+the majority inequality
+requires a common shift of
+at least one-half. This is
+attained by a unit-price
+private triangle with each
+vertex adjacent to its own
+port. Its price is two
+unless all three ports are
+omitted, which forces all
+three private vertices.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
