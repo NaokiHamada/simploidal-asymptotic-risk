@@ -7806,6 +7806,52 @@ constructs a cover of size five.
    :math:`6M+4r-1`, which gives the stated integer optimum.
 
 
+.. prf:corollary:: When subdivided links preserve the half-integral optimum
+   :label: cor-finite-design-center-link-half-witness
+
+   Use the same cycle and triangle groups as in
+   :prf:ref:`cor-finite-design-tree-linked-tight-deletions`, but
+   connect their centers by subdividing every edge of a connected
+   simple graph with :math:`r\ge2` vertices and :math:`e` edges.
+   All demands are three and all prices are one. The allocation
+   assigning :math:`3/2` to every vertex is optimal for the real
+   relaxation exactly when :math:`e\le r`. It is the unique real
+   optimum exactly when the center graph is a tree. In the
+   unicyclic case, the integer optimum is :math:`9M+6r`, where
+   :math:`M` is the total number of seven-cycles.
+
+.. prf:proof::
+
+   Connectivity gives :math:`e\ge r-1`. The case :math:`e=r-1`
+   is the tree construction in the preceding corollary.
+   If :math:`e=r`, the center graph has exactly one cycle.
+   Orient that cycle cyclically and orient each tree attached
+   to it away from the cycle. Each original center has one
+   incoming edge. Match each subdivision vertex to the head of
+   its original edge. This covers every center and every
+   subdivision vertex once. Deleting the center from a
+   seven-cycle leaves a path on six vertices, whose consecutive
+   pairs give a matching. The two remaining vertices of each
+   triangle form a matched edge. Together these edges give a
+   perfect matching of the whole demand graph. Its dual lower
+   bound equals the cost of the all-:math:`3/2` allocation.
+
+   Deleting all centers leaves the paths, triangle edges, and
+   isolated subdivision vertices. Select the centers and the
+   smaller color classes of those components. The cover uses
+   :math:`3M+2r` vertices, exactly half the :math:`6M+4r`
+   vertices. Adding the floors gives the integer cost
+   :math:`9M+6r`, equal to the real optimum. In particular,
+   there is a different real optimum.
+
+   If :math:`e>r`, change each center count from :math:`3/2`
+   to two and each subdivision count from :math:`3/2` to one.
+   Leave the other counts at :math:`3/2`. Each link edge still
+   meets demand three, and no edge in a cycle or triangle group
+   loses mass. The total changes by :math:`(r-e)/2<0`, so the
+   all-:math:`3/2` allocation cannot be optimal in this case.
+
+
 .. prf:corollary:: Local bipartite deletion in tight rounding blocks
    :label: cor-finite-design-block-local-bipartite-deletion
 
