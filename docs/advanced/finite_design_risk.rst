@@ -6281,6 +6281,48 @@ demand-parity labels. A demand-two triangle is certified by its
 three-cycle and gives one additional row per block.
 
 
+.. prf:corollary:: Rounding a certified maximum-demand cover
+   :label: cor-finite-design-odd-maximum-rounding
+
+   Under the matching criterion of
+   :prf:ref:`cor-finite-design-maximum-demand-cover`, let
+   :math:`H_{\mathrm{odd}}` be the subgraph of :math:`H` induced
+   by the blocks with odd incident maxima. The exact integer budget is
+
+   .. math::
+
+      \sum_i \left\lfloor\frac{m_i}{2}\right\rfloor
+      + \operatorname{vc}(H_{\mathrm{odd}}).
+
+   Each connected component of :math:`H_{\mathrm{odd}}` lies in
+   a single odd demand level. If :math:`H_{\mathrm{odd}}` is
+   bipartite, the integer and fractional minimum budgets agree.
+
+.. prf:proof::
+
+   At the certified optimum :math:`x_i=m_i/2`, the fractional
+   vertices are exactly the vertices with odd maxima. An edge
+   between them is tight exactly when :math:`d_{ij}=m_i=m_j`.
+   These are the edges of :math:`H_{\mathrm{odd}}` and they join
+   equal demand levels. The budget formula follows from
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`.
+
+   Since every edge of :math:`H` joins equal levels, the perfect
+   matching on its double restricts to a perfect matching on
+   the double of :math:`H_{\mathrm{odd}}`. If the latter graph
+   before doubling has bipartition :math:`A,B`, keep the matched
+   edges from left copies of :math:`A` to right copies of :math:`B`.
+   They give a perfect matching of :math:`H_{\mathrm{odd}}`.
+   Its minimum vertex cover therefore has half as many vertices
+   as :math:`H_{\mathrm{odd}}`, which adds exactly the cost removed
+   by rounding the half-integer entries down.
+
+In particular, when there are exactly two odd maxima, their blocks
+are joined by a tight edge and one additional row over the floors
+suffices. With three equal odd demands on a triangle the exact cover
+adds two rows over those floors.
+
+
 .. prf:corollary:: Linear tree covers for arbitrary row demands
    :label: cor-finite-design-chart-demand-tree-recurrence
 
