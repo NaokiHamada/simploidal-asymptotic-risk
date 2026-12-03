@@ -3821,11 +3821,44 @@ def test_chart_family_bounds_the_clipped_scan_even_with_a_narrow_terminal(monkey
         (Fraction(1), step),
     ])
     monkeypatch.setattr(charts, "_CHART_FAMILY_CLIPPED_SCAN_BIT_BUDGET", 1 << 21)
-    assert charts._chart_family_absolute_masses(
-        changes, floor, 131_350, late_cancellation=False, require_cancellation=True,
-        minimum_absolute=minimum, terminal=terminal,
-    ) is None
+    with pytest.raises(charts._ChartFamilyClippedScanLimit):
+        charts._chart_family_absolute_masses(
+            changes, floor, 131_350, late_cancellation=False, require_cancellation=True,
+            minimum_absolute=minimum, terminal=terminal,
+        )
     assert 0 < changes.observed < 17
+
+
+def test_chart_family_retries_exactly_when_the_clipped_scan_is_too_wide():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    zero = Fraction(0)
+    floor = Fraction(1, 2**131_072)
+    start = Fraction(261, 2048)
+    early = Fraction(1, 1024) + floor
+    offsets = [Fraction(i, 16_384) for i in range(1, 131)]
+    low_scale_tail, high_scale_tail = Fraction(1, 3**170), Fraction(1, 5**116)
+    first = [
+        (3 - sum(offsets, zero), floor, zero),
+        *((3 + offset, zero, early) for offset in offsets),
+        (Fraction(3), zero, start - 130 * early - floor),
+        (Fraction(1), zero, low_scale_tail),
+        (Fraction(2), zero, high_scale_tail),
+    ]
+    rows = [(scale, 4 * scale) for scale, _, _ in first] + [(Fraction(1, 16), Fraction(1, 8))]
+    lower = [lo for _, lo, _ in first] + [zero]
+    upper = [lo + capacity for _, lo, capacity in first] + [1 - start]
+    start_moment = 3 * start + sum(offsets) / 1024
+    expected = []
+    for extra, gain in (
+        (zero, zero),
+        (high_scale_tail, 2 * high_scale_tail),
+        (low_scale_tail + high_scale_tail, low_scale_tail + 2 * high_scale_tail),
+    ):
+        moment = start_moment + gain
+        other = 1 - start - extra
+        expected.append((moment + other / 16, 4 * moment + other / 8))
+    assert charts._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
 
 
 def test_chart_family_guarded_reflection_avoids_an_unrelated_wide_grid():

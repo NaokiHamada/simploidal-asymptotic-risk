@@ -801,9 +801,11 @@ def _chart_family_absolute_bracket(
                 return _ChartAbsoluteBracket((previous, mass), canceled, probe, charged_predecessor)
             return _ChartAbsoluteBracket((mass,), canceled, probe, False)
         bits = mass.denominator.bit_length()
-        scan -= bits
-        if scan < 0 or (mass_bits is not None and bits > mass_bits):
+        if mass_bits is not None and bits > mass_bits:
             return None
+        scan -= bits
+        if scan < 0:
+            raise _ChartFamilyClippedScanLimit
         charged_predecessor = False
         if probe is not None and not canceled:
             probe -= bits
@@ -963,10 +965,19 @@ def _chart_family_fixed_prefix_curve(
             )
     if late_cancellation and not _chart_family_mass_has_shared_grid(mass.denominator, changes):
         return None
-    masses = _chart_family_absolute_masses(
-        changes, mass, mass_bits, late_cancellation=late_cancellation,
-        require_cancellation=require_cancellation, minimum_absolute=minimum_absolute, terminal=terminal,
-    )
+    try:
+        masses = _chart_family_absolute_masses(
+            changes, mass, mass_bits, late_cancellation=late_cancellation,
+            require_cancellation=require_cancellation, minimum_absolute=minimum_absolute, terminal=terminal,
+        )
+    except _ChartFamilyClippedScanLimit:
+        # If trimming is too expensive, the original added-width budget
+        # can still admit an untrimmed curve on a grid already in the inputs.
+        if require_cancellation and not _chart_family_mass_prefix_cancels(mass, changes, mass_bits):
+            return None
+        masses = _chart_family_absolute_masses(
+            changes, mass, mass_bits, late_cancellation=late_cancellation, require_cancellation=require_cancellation,
+        )
     if masses is None:
         return None
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
@@ -1189,6 +1200,10 @@ _CHART_FAMILY_EXACT_CUT_STORAGE_BITS = 8 << 20
 
 class _ChartFamilyArithmeticLimit(ArithmeticError):
     """A family curve exceeded the optional rational arithmetic budget."""
+
+
+class _ChartFamilyClippedScanLimit(_ChartFamilyArithmeticLimit):
+    pass
 
 
 class _ChartFamilyExpansionLimit(_ChartFamilyArithmeticLimit):

@@ -4402,7 +4402,9 @@ the assumptions of any one solver.
    cancellation occurs, permitting a clipped construction directly.
    Without this certificate, the early search retains its bounded
    discovery pass. A separate work bound limits the scan below the
-   feasible window. The late-cancellation probe still charges
+   feasible window. If that scan reaches its bound, the untrimmed
+   construction remains available under its original added-width budget.
+   The late-cancellation probe still charges
    every visited prefix until the first narrowing, including prefixes
    below the feasible interval. The original floor remains the curve origin.
    If both families saturate their maximum masses, retaining the final
