@@ -13486,6 +13486,118 @@ residual matching contributes :math:`3qr`, giving
 an exact total of :math:`(36+3q)r`.
 
 
+.. prf:proposition:: Lifting regular residual matchings before the core shifts
+   :label: prop-finite-design-regular-residual-matching-lift
+
+   Start with a finite core and disjoint private pairs at
+   unit prices in the incremental demand graph after
+   subtracting any input floors at both edge endpoints
+   and discarding nonpositive demands. Call this graph
+   unshifted. Each pair has one core root and positive
+   integer demands :math:`a,b,p` on its two root edges
+   and internal edge in this graph. Let
+   :math:`\sigma_v` be the greatest private-pair threshold
+   at core vertex :math:`v` from
+   :prf:ref:`cor-finite-design-unit-price-attachment-floors`,
+   with zero for a vertex without pairs. Keep the positive
+   residual demands after subtracting
+   :math:`\sigma_u+\sigma_v` from core edge :math:`uv`.
+   Let :math:`A` be the core vertices incident to these
+   positive demands.
+
+   Suppose each component :math:`C` on :math:`A` is
+   bipartite and its edges of maximum residual demand
+   :math:`q_C` form a spanning regular graph of positive
+   degree. The minimum additional integer cost is
+
+   .. math::
+
+      \sum_{v\ {\rm in\ the\ core}}\sigma_v
+      +\sum_{\rm pairs}p
+      +\frac12\sum_C q_C|V(C)|.
+
+   The unshifted incremental graph has a matching of weight
+
+   .. math::
+
+      W=\sum_{v\in A}\sigma_v+\sum_{\rm pairs}p
+      +\frac12\sum_C q_C|V(C)|.
+
+   If :math:`g` is the common divisor used to normalize
+   all unshifted demands, both the normalized sum of their
+   incident maxima and the normalized minimum cost on
+   the bipartite double of the unshifted graph are at
+   least :math:`2W/g`.
+
+.. prf:proof::
+
+   Within :math:`C`, the two shores of its regular
+   maximum-demand graph have equal size by degree counting.
+   For any subset of one shore, counting its incident
+   edges and the capacity of its neighbors proves Hall's
+   condition. Thus there is a perfect matching at demand
+   :math:`q_C`. Assigning increments :math:`q_C` on one
+   shore meets all demands and attains the lower bound from
+   that matching. Adding the root floors and recovering the
+   private pair costs proves the exact integer optimum.
+
+   Take the same core matchings in the unshifted graph.
+   Each vertex in :math:`A` appears once, so adding back
+   both root shifts on each matched edge increases their
+   total weight by :math:`\sum_{v\in A}\sigma_v`.
+   All internal private edges are disjoint from these
+   core edges and from one another. Adding them gives
+   exactly the matching weight :math:`W`.
+   For each edge of the matching, the two endpoint
+   maxima are each at least that edge's demand. In the
+   bipartite double, both lifted edges of every matched
+   edge are disjoint and impose their own lower bounds.
+   Summing and dividing by :math:`g` gives both inequalities.
+
+An order-independent obstruction to an earlier maximum-label
+certificate is available from the pairs alone. For the
+assignment of half the unshifted incident maximum at every
+vertex, a tight edge must have its demand equal to both
+endpoint maxima. If a private pair satisfies
+:math:`p<\max(a,b)`, its internal edge fails this requirement.
+Each private vertex then has only its root as a possible
+neighbor in the graph of such tight edges. A matching
+there cannot saturate both private
+vertices, and the same obstruction holds for their two
+copies on one side of the bipartite double.
+The test uses the existence of any such private pair. If
+the unshifted common divisor is unavailable, the greatest
+common divisor of the three demands of every private pair
+is an order-independent upper bound for :math:`g`, since
+every common divisor of the unshifted demands divides it.
+Using that upper bound in :math:`2W/g` still gives a
+valid lower bound.
+
+For example, use six core vertices in a path whose successive
+unshifted demands are :math:`6,4,8,4,9` and attach one private
+pair with demands :math:`(3,2,2)` to each core vertex. The
+root floors are all two, and the positive residual components
+are three disjoint edges with demands :math:`2,4,5`. The
+optimal budget is :math:`12+12+11=35`, also the weight of
+the lifted matching. For the normalized doubled graph
+the matching gives a lower bound of 70, and the unshifted
+maxima sum to 76. Each private pair triggers the
+obstruction even though its internal demand equals the
+smaller root-edge demand.
+
+To see why the input floors must be subtracted first, take
+core edge :math:`rs` and private pair :math:`x,y` rooted at
+:math:`r`. Let all four input demands be five and the only
+nonzero input floor be two at :math:`y`. The incremental
+pair has :math:`(a,b,p)=(5,3,3)`, giving root shift three.
+The core edge then has residual demand two. The lifted
+matching in the incremental graph has weight eight and
+the two rows in the input floor give total ten. The input
+edges :math:`rs,xy` before floor subtraction have weight
+five each and are mutually maximal there. In the incremental
+graph the private internal edge is no longer mutually maximal.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
