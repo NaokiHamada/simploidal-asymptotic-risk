@@ -11333,6 +11333,203 @@ the exact least scale.
 
 
 
+.. prf:proposition:: Unit-price cover messages and graph homomorphisms
+   :label: prop-finite-design-unit-cover-coloring
+
+   Let :math:`H` be any finite simple
+   graph with :math:`n` vertices and
+   :math:`m` edges. Orient each edge
+   for naming purposes, and use one
+   port :math:`X_i` per vertex, one
+   :math:`Y_{ij}` per oriented edge,
+   and one port :math:`Z`. Make
+   :math:`Y_{ij}` adjacent to
+   :math:`X_i,X_j` and :math:`Z`
+   adjacent to every other port
+   in the graph of allowed omitted
+   pairs, with no other edges.
+   The prescribed positive
+   port-only edges are the other
+   pairs. A feasible omitted set is
+   therefore a clique of the
+   allowed-pair graph.
+
+   Define the conditioned table
+   :math:`g` on these feasible
+   omissions by
+
+   * :math:`g(\varnothing)=0`,
+   * every singleton other than
+     :math:`Z` costs two,
+   * :math:`\{X_i,Y_{ij}\}` costs
+     two and :math:`\{X_j,Y_{ij}\}`
+     costs three for every oriented
+     edge :math:`ij`,
+   * every permitted set containing
+     :math:`Z` costs four.
+
+   The table admits positive rational
+   prices. For a positive integer
+   :math:`t` let :math:`J_t` be the
+   graph on the :math:`2t`-subsets
+   of a :math:`4t`-element universe,
+   with adjacency when the intersection
+   has size :math:`t`. Then
+   :math:`t g` is unit-price
+   realizable exactly when there is
+   a graph homomorphism from
+   :math:`H` to :math:`J_t`.
+
+.. prf:proof::
+
+   Choose :math:`r\ge2` minimally
+   with :math:`2^r>n`. Use
+   :math:`2^r` independent private
+   vertices indexed by
+   :math:`v\in\mathbb F_2^r`,
+   each of price :math:`4/2^r`.
+   Choose distinct nonzero linear
+   forms :math:`\ell_i` and attach
+   :math:`X_i` to each private
+   vertex with :math:`\ell_i(v)=1`.
+   Give :math:`Y_{ij}` the same
+   neighbors as :math:`X_i`, and
+   join :math:`Z` to every private
+   vertex. Each nonzero form is
+   balanced. Distinct nonzero
+   forms are linearly independent
+   over :math:`\mathbb F_2`, so
+   their common one set has
+   size :math:`2^{r-2}`. Since
+   the private set is independent,
+   the price is the weight of
+   the neighbors of the omitted
+   ports. This gives zero at
+   the empty set, two at each
+   non-:math:`Z` singleton, and
+   two or three at the two
+   respective incidence pairs.
+   Every omitted set containing
+   :math:`Z` forces the entire
+   private set, giving four.
+   Without :math:`Z` the
+   omitted-pair graph is
+   bipartite, so there are no
+   other clique types.
+
+   In any unit-price realization
+   of :math:`t g`, the zero
+   baseline forces the private
+   graph edgeless. Write
+   :math:`N(V)` for the private
+   neighbors of port :math:`V`.
+   The singleton :math:`\{Z\}`
+   and all pairs
+   :math:`\{Z,V\}` force
+   :math:`|N(Z)|=4t` and
+   :math:`N(V)\subseteq N(Z)`.
+   Every :math:`N(X_i)` and
+   :math:`N(Y_{ij})` has size
+   :math:`2t`. The pair
+   :math:`\{X_i,Y_{ij}\}`
+   has cost :math:`2t`, forcing
+   equality of these neighborhoods,
+   while :math:`\{X_j,Y_{ij}\}`
+   has cost :math:`3t`, forcing
+   :math:`|N(X_i)\cap N(X_j)|=t`.
+   Thus the vertex neighborhoods
+   define the required homomorphism.
+
+   Conversely, make one independent
+   unit private vertex for each
+   point in the universe of
+   :math:`J_t`. Give each
+   :math:`X_i` the neighborhood
+   prescribed by the homomorphism,
+   copy it to every
+   :math:`Y_{ij}` with that
+   first endpoint, and give
+   :math:`Z` the entire universe.
+   The two incidence cases have
+   union sizes :math:`2t` and
+   :math:`3t`. All states that
+   contain :math:`Z` cost
+   :math:`4t`, including the
+   triples formed by adjoining
+   :math:`Z` to an incidence
+   pair. Thus every table entry
+   is attained exactly.
+
+For :math:`t=1` the six two-subsets
+of four points partition into
+three complementary pairs.
+Two sets are adjacent precisely
+when they lie in different pairs.
+Thus :math:`J_1` is the
+complete tripartite graph with
+two vertices per part and
+has homomorphisms to and
+from a triangle. Unit-price
+recognition is exactly graph
+three-colorability, which is
+NP-complete even on planar
+graphs by :cite:t:`stockmeyer1973planar`.
+
+More generally, for any fixed
+positive integer :math:`t`
+the target :math:`J_t` is
+loopless and has a triangle.
+Partition its universe into
+four blocks of size :math:`t`
+and take the union of the
+first block with each of
+the other three in turn.
+The fixed-target graph
+homomorphism theorem of
+:cite:t:`hell1990coloring`
+therefore gives NP-hardness
+for recognition at each
+fixed scale on this family.
+The assigned :math:`2t`-sets
+at the :math:`X_i` are a
+polynomial-size certificate
+for fixed :math:`t`, so
+recognition on this family
+is NP-complete.
+
+The encoding here lists
+the finite entries and the
+prescribed port-only edges,
+with the port labels above.
+There are :math:`n+m+1` ports
+and :math:`2(1+n+3m)` finite
+entries, since adjoining
+:math:`Z` doubles the list
+without it. The list, with
+each state given by a bit
+vector, and the port-only
+edge list have size polynomial
+in :math:`n+m+1` for fixed
+:math:`t`. Multiplying the
+rational prices by :math:`t`
+realizes :math:`t g` with
+:math:`O(n+1)` private vertices.
+Its listed costs belong to
+:math:`\{0,2t,3t,4t\}`.
+For a three-vertex triangle
+as :math:`H`, the sets
+:math:`\{1,2\},\{1,3\},\{1,4\}`
+give a unit-price certificate
+at scale one. For
+:math:`H=K_4` scale one
+fails, and four distinct
+nonzero linear forms on
+:math:`\mathbb F_2^3`
+give an eight-vertex unit-price
+realization at scale two.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
