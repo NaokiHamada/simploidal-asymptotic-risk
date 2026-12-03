@@ -7541,6 +7541,65 @@ with a single coloring, even when the component contains many
 nonbipartite blocks.
 
 
+.. prf:corollary:: Color-class price imbalance after one tight vertex deletion
+   :label: cor-finite-design-tight-deletion-price-balance
+
+   Let :math:`H` be a connected tight rounding component of an
+   optimal half-integral witness with positive rational vertex
+   prices :math:`w`. Suppose :math:`H-a` is bipartite. For each
+   component of :math:`H-a`, write :math:`U_i,V_i` for its two
+   color classes and put :math:`d_i=w(U_i)-w(V_i)`.
+   Then :math:`\sum_i|d_i|\le w_a`. The cover consisting of
+   :math:`a` and the cheaper class in each component has cost
+
+   .. math::
+
+      \frac{w(V(H))}{2}+\frac{w_a-\sum_i|d_i|}{2}.
+
+   The first term lower-bounds the cost of every cover of :math:`H`.
+
+.. prf:proof::
+
+   The real solution has positive counts at every fractional
+   vertex. Thus an optimal dual has incident edge weights summing
+   to the vertex price there. The same tightness argument as in
+   :prf:ref:`cor-finite-design-single-tight-vertex-deletion`
+   confines these weights to :math:`H`. Their total is
+   :math:`w(V(H))/2`, a lower bound for every cover.
+
+   Subtract the total incident weights of the two classes of a
+   component of :math:`H-a`. Edges within that component cancel
+   between the two sums. The difference :math:`d_i` is the total
+   dual weight of edges from :math:`a` into :math:`U_i`, less the
+   total into :math:`V_i`. Therefore :math:`|d_i|` is at most the
+   total into the component. Summing gives at most the incident
+   weight :math:`w_a` at :math:`a`. The displayed cost follows by
+   writing each cheaper class price as
+   :math:`(w(U_i)+w(V_i)-|d_i|)/2` and adding :math:`w_a`.
+
+At unit prices, :math:`\sum_i|d_i|` is an integer of the same
+parity as :math:`|V(H)|-1`. It is at most one. If the tight
+component has odd order, each remaining color balance is zero.
+If it has even order, exactly one remaining component has an
+imbalance of one. In the latter case, all positive dual weight
+incident to the deleted vertex goes to the larger class of that
+component. This follows because the imbalance already accounts
+for its full unit weight.
+
+For a weighted example, take two triangles sharing an edge with
+endpoints :math:`a,x`, and call the other vertices :math:`u,v`.
+Use prices :math:`w_a=3` and :math:`w_x=w_u=w_v=2` and demand
+three on every edge. The dual weights :math:`1/2` on :math:`ax`,
+:math:`5/4` on each of :math:`au,av`, and :math:`3/4` on each of
+:math:`xu,xv` certify the all-:math:`3/2` real optimum of
+:math:`27/2`. After deleting :math:`a`, the color classes have
+prices two and four. Here the imbalance term reduces the bound
+on the integer allocation to fourteen. Select :math:`a,x` in
+the cover, at cost five, and add the floor cost nine. Since
+all prices are integers, :math:`\lceil27/2\rceil=14` is a lower
+bound as well.
+
+
 .. prf:corollary:: Local bipartite deletion in tight rounding blocks
    :label: cor-finite-design-block-local-bipartite-deletion
 
