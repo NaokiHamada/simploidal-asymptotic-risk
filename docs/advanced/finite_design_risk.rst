@@ -12418,6 +12418,61 @@ interior. Restricting any binary witness to the two original
 private graphs proves the additive lower bound.
 
 
+.. prf:corollary:: Two-port costs for two coupled even cycles
+   :label: cor-finite-design-coupled-even-cycle-two-port-cover
+
+   In a binary vertex cover with unit prices and demands, let
+   the private interior consist of vertex-disjoint cycles
+   :math:`C_{2m}` and :math:`C_{2k}`, where :math:`m,k\ge2`.
+   Choose distinct vertices :math:`a,b` of the first cycle
+   and a vertex :math:`g` of the second. The only edges between
+   the cycles are :math:`ga,gb`. Two distinct ports with bits
+   :math:`p,q` attach to :math:`a,b` respectively, with no other
+   edges from private vertices to the exterior. The conditional
+   private cost is
+
+   .. math::
+
+      m+k+\mathbf 1_{p=q=0}\,\mathbf 1_{a,b\text{ lie on opposite shores}}.
+
+   In particular, adjacent attachments give a nonbipartite
+   interior with a unit penalty. The smallest example is
+   :prf:ref:`ex-finite-design-two-square-two-port-cover`.
+
+.. prf:proof::
+
+   Each private cycle contains a perfect matching, giving a
+   lower bound of half its length for the number selected on
+   that cycle. On :math:`C_{2m}`, a cover of size :math:`m`
+   omits :math:`m` vertices. Each cyclic gap between consecutive
+   omitted vertices is at least two, and the gaps sum to
+   :math:`2m`. All gaps therefore equal two, so the only
+   size-:math:`m` covers are the alternating shores.
+
+   Choose the alternating shore of :math:`C_{2k}` that contains
+   :math:`g` to achieve its lower bound and cover both coupling
+   edges. In the first cycle, if exactly one port is unselected,
+   take the shore containing its attachment. Starting there and
+   selecting every other vertex reconstructs that shore. If both
+   ports are selected, either shore works. If neither is
+   selected, the cost on the first cycle is :math:`m` when
+   both attachments lie on one shore. When they lie on opposite
+   shores, a size-:math:`m` cover cannot contain both. Adding
+   the missing attachment to either shore attains :math:`m+1`.
+   If :math:`a,b` are adjacent, the edges :math:`ab,ag,bg` form
+   a private triangle.
+
+For interiors with opposite-shore attachments, replace each
+private part by its constant :math:`m+k` and an ordinary unit
+edge between its ports. By
+:prf:ref:`prop-finite-design-positive-penalty-hardening`,
+the optimum is preserved with unit-price ports and disjoint
+private interiors, even when ports are shared. If the exterior
+graph including these edges is bipartite, a matching gives the
+minimum cardinality exterior cover. Recover each removed
+interior from the selected ports as above.
+
+
 .. prf:proposition:: Hardening both signs of a monotone two-port table
    :label: prop-finite-design-signed-two-port-hardening
 
