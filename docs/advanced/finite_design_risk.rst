@@ -7475,6 +7475,68 @@ Each copy needs three selected vertices because a cover must meet
 the five-cycle. Thus the integer minimum is :math:`8m`.
 
 
+.. prf:corollary:: Minimum-price choices of shared deletion vertices
+   :label: cor-finite-design-cheapest-local-bipartite-deletion
+
+   Let :math:`H` be the tight graph of an optimal half-integral
+   chart allocation with positive rational row prices :math:`w`.
+   For each nonbipartite block :math:`B`, suppose a nonempty set
+   :math:`A_B` of admissible vertices is given, each of which alone
+   can be deleted to make :math:`B` bipartite. A minimum-price set
+   :math:`S` meeting each :math:`A_B` can be found in linear graph
+   and rational arithmetic operations. If the real optimum is
+   :math:`L`, this yields a feasible integer allocation of cost at
+   most :math:`L+w(S)/2`, where :math:`w(S)=\sum_{v\in S}w_v`.
+
+.. prf:proof::
+
+   Use the vertex-block incidence forest with edges only for
+   admissible memberships :math:`v\in A_B`. Each nonbipartite
+   block node requires one or more of its adjacent vertices to be
+   selected. Root each nontrivial component at a vertex node.
+   For a vertex :math:`v` with state :math:`s\in\{0,1\}`, the
+   cost of its subtree is :math:`w_v s` plus the costs of its
+   child blocks conditioned on :math:`s`.
+
+   For a child block :math:`B`, let :math:`F_v(0),F_v(1)` be the
+   two costs at each child vertex. With its parent selected, the
+   block constraint is satisfied and its cost is
+   :math:`\sum_v\min(F_v(0),F_v(1))`. With its parent omitted,
+   add the smallest of the differences
+   :math:`F_v(1)-\min(F_v(0),F_v(1))` over child vertices. If
+   there is no child, the omitted state is infeasible. The extra
+   cost forces at least one selected child and counts its cost
+   only once. It is finite whenever there is a child because the
+   state selecting all vertices satisfies every descendant block.
+   Each block requires a scan of its child memberships. Taking
+   the cheaper state at each root and following the recorded
+   choices recovers :math:`S`, with a shared vertex paid for only
+   at its own node.
+
+   Every odd cycle lies in a single block, so :math:`H-S` is
+   bipartite. Make a cover by selecting :math:`S` and the cheaper
+   side of a bipartition of each component of :math:`H-S`. Its
+   price is at most :math:`w(S)+w(V(H)\setminus S)/2`. Add the
+   full cost of the floors as in
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`. Since
+   :math:`L` is that floor cost plus :math:`w(V(H))/2`, the
+   resulting allocation has cost at most :math:`L+w(S)/2`.
+
+If all prices are multiples of :math:`h>0`, the integer cost is
+at least :math:`h\lceil L/h\rceil`. A constructed allocation of
+that cost certifies the integer optimum. For example, join two
+triangles at a common vertex of price one, and give each other
+vertex price two. Give every edge demand three. Assigning
+:math:`3/2` everywhere has cost :math:`27/2`. Dual edge weights
+:math:`1/4` on the four edges incident to the shared vertex
+and :math:`7/4` on the two other edges certify that cost.
+The cheapest set meeting the two admissible sets is the shared
+vertex alone. Select it and one endpoint of each remaining edge
+to obtain a cover costing five. The floors cost nine, so the
+integer allocation costs fourteen and attains the integer lower
+bound.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of
