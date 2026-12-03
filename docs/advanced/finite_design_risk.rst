@@ -8321,6 +8321,133 @@ dual gives weight :math:`1/2` on each of the three
 original edges and certifies the value :math:`9/2`.
 
 
+.. prf:corollary:: When weighted private components can raise a core floor
+   :label: cor-finite-design-weighted-private-floor-criterion
+
+   Use the same attachments and integer demands and
+   floors as in
+   :prf:ref:`cor-finite-design-half-integral-attachment-floors`,
+   with positive rational row prices. At a core vertex
+   :math:`i`, write :math:`w_i` for its price and
+   :math:`G_i(k)` for the sum of conditional private
+   costs at root count :math:`k`. Let :math:`f_i` be the
+   first real count at or above the original floor at
+   which all those costs attain their internal minima.
+   Put :math:`F_i=\lceil f_i\rceil`.
+
+   When the floor is raised, the real and integer tests
+   for imposing it at vertex :math:`i` are respectively
+
+   .. math::
+
+      -G_i'(f_i-) \ge w_i,\qquad
+      G_i(F_i-1)-G_i(F_i) \ge w_i.
+
+   Each test is sufficient for that floor change in
+   every core. If it fails, the same change can worsen
+   the respective optimum even on an isolated core
+   vertex with those attachments. The tests are vacuous
+   when the corresponding floor is unchanged.
+
+.. prf:proof::
+
+   At fixed root count the private feasible set
+   depends on the count through lower bounds. By
+   linear programming duality, each conditional cost
+   is convex, nonincreasing, and piecewise affine.
+   At integer root counts the private bipartite
+   program has an integral minimizer even at weighted
+   prices, by incidence total unimodularity.
+
+   Each breakpoint of :math:`G_i` above the original
+   floor is half-integral. Choose a slope strictly
+   between its two adjacent slopes. Subtracting that
+   slope times the root count exposes precisely the
+   given breakpoint among the minimizing root counts.
+   This is a linear objective on the covering
+   polyhedron of the root and its attachments. Its
+   minimum is attained at a vertex of that
+   polyhedron, which is half-integral by the argument
+   in :prf:ref:`prop-finite-design-mixed-cover-rounding`.
+   In particular, if the floor is raised, the plateau
+   threshold :math:`f_i` is half-integral and
+   :math:`-G_i'(f_i-)=2[G_i(f_i-1/2)-G_i(f_i)]`.
+
+   The real left derivative of :math:`G_i` at
+   :math:`f_i` is its largest slope below that point.
+   If it is at most :math:`-w_i`, increasing any lower
+   root count to :math:`f_i` saves at least the added
+   price. For integer root counts, the consecutive
+   differences of the convex cost are nondecreasing.
+   Thus the last step to :math:`F_i` gives the smallest
+   saving among the steps up to that floor, and the
+   integer test permits all of them. Raising a root
+   preserves all core demands and leaves other roots'
+   private costs unchanged. At the raised floor the
+   private objective is constant, so its minimum can
+   be added to the reduced core price.
+
+   If the real test fails, an isolated core vertex
+   can choose a count just below :math:`f_i` and pay less
+   than at :math:`f_i`. Larger counts keep the private
+   cost constant and strictly increase root cost.
+   If the integer test fails, the count :math:`F_i-1`
+   gives the same strict improvement over
+   :math:`F_i` on an isolated core.
+
+Suppose each private component's prices are integer
+multiples of :math:`\delta_C>0`. For the real test it
+suffices that :math:`w_i\le\sum_C\delta_C` over
+attachments with threshold :math:`f_i`. For the integer
+test the sum can include every attachment with real
+threshold greater than :math:`F_i-1`. In the private
+dual, scaling by :math:`1/\delta_C` gives integer
+capacities and a totally unimodular constraint
+matrix. An active negative slope is therefore at
+most :math:`-\delta_C` near a plateau. At integer
+counts the private optimum price is a multiple of
+:math:`\delta_C`, so any strict drop in the final
+integer step is at least that large. This includes
+the unit-price reduction.
+
+For a single attachment, the greatest common price
+unit is sharp as a bound uniform over all graphs
+using a fixed finite collection of private prices.
+After clearing denominators, B?zout's identity
+provides two multisets from that collection with
+total prices :math:`P_A=P_B+\delta`, where
+:math:`\delta` is the common price unit. Both multisets
+can be made nonempty by adding the same price to
+both. Use them as the two sides of a complete
+bipartite private graph with demand one on every
+edge. Connect the root to each vertex on side
+:math:`A`, also with demand one and zero floors.
+With root count :math:`0\le k\le1`, the optimum
+assigns :math:`1-k` on side :math:`A` and :math:`k`
+on side :math:`B`: it suffices to assign the smallest
+count on a side to all its vertices. The private cost
+is :math:`P_B+\delta(1-k)` and becomes constant for
+:math:`k\ge1`. Both floor tests therefore fail when
+the root price is greater than :math:`\delta`.
+
+For an example where the tests differ, let the root
+price be :math:`3/2`, with one private pair priced at
+one per row. Give its root edges demands three and
+four and its internal edge demand two, with zero
+floors. The plateau starts at :math:`5/2`. Its real
+left slope is :math:`-2`, while the integer drop
+from two to three is one. The real floor change is
+valid, but the integer optimum can use root count two
+with price six, below :math:`13/2` at the raised floor.
+Now attach a unit-price private leaf with demand
+three to the same root. The greatest threshold
+becomes three. The real left slope is only
+:math:`-1`, while the last integer drop is two.
+The integer floor change is valid, and in the real
+problem the root count :math:`5/2` costs
+:math:`25/4`, below :math:`13/2` at count three.
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
