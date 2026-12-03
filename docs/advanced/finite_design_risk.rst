@@ -7745,6 +7745,67 @@ constructs a cover of size five.
    integer optimum.
 
 
+.. prf:corollary:: Tree-linked tight components with many required deletions
+   :label: cor-finite-design-tree-linked-tight-deletions
+
+   Let :math:`T` be a tree with :math:`r\ge2` vertices. At each
+   tree vertex :math:`v`, attach :math:`m_v\ge1` seven-cycles
+   and a triangle, all sharing :math:`v` and otherwise disjoint.
+   Add one chord from :math:`v` to a nonneighbor of :math:`v`
+   in each seven-cycle. Subdivide every tree edge once. Give
+   every resulting edge demand three and every vertex price one.
+   Write :math:`M=\sum_v m_v`.
+
+   The unique real optimum assigns :math:`3/2` everywhere.
+   The unique minimum-size deletion set leaving a bipartite
+   graph is the original vertex set of :math:`T`. One coloring
+   after this deletion gives the exact integer optimum
+   :math:`9M+6r-1`.
+
+.. prf:proof::
+
+   For a tree edge :math:`uv`, let :math:`n_u,n_v` be the
+   numbers of vertices on the :math:`u` and :math:`v` sides
+   after removing the edge. Assign dual weights
+   :math:`n_v/r` on the edge from :math:`u` to its subdivision
+   vertex and :math:`n_u/r` on the edge from that vertex to
+   :math:`v`. They sum to one at each subdivision vertex.
+   At any original vertex, the far sides of its incident tree
+   edges partition the other :math:`r-1` original vertices.
+   The incident weight from subdivided edges is therefore
+   :math:`(r-1)/r`.
+
+   At original vertex :math:`v`, alternate dual weights
+   :math:`\epsilon_v,1-\epsilon_v` around each seven-cycle,
+   beginning and ending at :math:`v` with
+   :math:`\epsilon_v=1/(4r m_v)`. On the triangle, use
+   :math:`1/(4r)` on each edge at :math:`v` and
+   :math:`1-1/(4r)` on its other edge. The cycles and triangle
+   together contribute :math:`1/r` at :math:`v`. All vertex
+   prices are saturated. Give the chords weight zero.
+   The positive dual edges form a connected graph containing
+   odd cycles, so equality on these edges forces every count
+   to be :math:`3/2`. This feasible witness attains the dual
+   bound.
+
+   The cycles and triangle at distinct original vertices
+   are vertex-disjoint. Each such group contains two odd
+   cycles that intersect only at its original vertex. A
+   deletion set meeting every odd cycle needs one vertex
+   from each group, and with exactly one per group it must
+   use that common vertex. Deleting all original vertices
+   leaves six-vertex paths, one edge from each triangle,
+   and isolated subdivision vertices. Thus the required
+   deletion set has size :math:`r` and is unique.
+
+   The tight graph has :math:`6M+4r-1` vertices, including
+   :math:`r-1` subdivision vertices. Select the original
+   vertices and the smaller color classes of the remaining
+   components. This uses :math:`3M+2r` vertices, meeting the
+   rounded fractional cover lower bound. The floors contribute
+   :math:`6M+4r-1`, which gives the stated integer optimum.
+
+
 .. prf:corollary:: Local bipartite deletion in tight rounding blocks
    :label: cor-finite-design-block-local-bipartite-deletion
 
