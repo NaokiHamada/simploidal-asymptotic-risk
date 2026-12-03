@@ -3363,9 +3363,9 @@ def test_chart_family_frontier_keeps_capacity_factors_already_in_fixed_mass(monk
     assert exact is not None
     starting_sum = overlapping_chart_budgets._chart_family_starting_sum
 
-    def checked_sum(terms, guarded):
+    def checked_sum(terms, guarded, **options):
         assert guarded
-        return starting_sum(terms, guarded)
+        return starting_sum(terms, guarded, **options)
 
     monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_starting_sum", checked_sum)
     assert frontier(rows, lower, upper) == exact
@@ -3754,6 +3754,78 @@ def test_chart_family_keeps_a_bounded_frontier_after_wide_dyadic_prefixes():
         other = 1 - start - extra
         expected.append((moment + other / 16, 4 * moment + other / 8))
     assert charts._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
+
+
+def test_chart_family_bounds_the_opposite_mass_hint_on_unrelated_grids(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    denominators_seen = set()
+
+    class Capacity(Fraction):
+        @property
+        def denominator(self):
+            denominators_seen.add(super().denominator)
+            return super().denominator
+
+    primes = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67)
+    capacities = [Capacity(1, p ** (65_536 // p.bit_length())) for p in primes]
+    monkeypatch.setattr(charts, "_CHART_FAMILY_PREFIX_BIT_BUDGET", 1 << 19)
+    one, zero = Fraction(1), Fraction(0)
+    first = [(one, Fraction(1, 2**512), one)]
+    opposite = [(one, zero, capacity) for capacity in capacities]
+
+    assert charts._chart_family_absolute_minimum(first, opposite, []) is None
+    assert 0 < len(denominators_seen) < len(capacities)
+    assert charts._chart_family_absolute_minimum(first, [(one, zero, Fraction(3, 4))], []) == Fraction(1, 4)
+
+
+def test_chart_family_saturated_absolute_prefix_uses_the_proved_common_grid(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    repeat = 100
+    floor = Fraction(1, (1 << 131_072) - 1)
+    step = Fraction(1, (1 << 8_192) + 1)
+    last = Fraction(1, 2) - floor - repeat * step
+    first_scale = 1 / floor
+    rows = [(first_scale, 2 * first_scale), *[(Fraction(2), Fraction(4))] * repeat,
+            (Fraction(1), Fraction(2)), (Fraction(2), Fraction(1))]
+    lower = [floor, *[Fraction(0)] * (repeat + 2)]
+    upper = [floor, *[step] * repeat, last, Fraction(1, 2)]
+    moment = 1 + 2 * repeat * step + last
+
+    def no_prefixes(*args):
+        pytest.fail("The terminal mass and its common grid determine the saturated absolute curve")
+
+    monkeypatch.setattr(charts, "_chart_family_absolute_bracket", no_prefixes)
+    assert charts._two_chart_family_frontier(rows, lower, upper) == ((moment + 1, 2 * moment + Fraction(1, 2)),)
+
+
+def test_chart_family_bounds_the_clipped_scan_even_with_a_narrow_terminal(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    class Changes(list[tuple[Fraction, Fraction]]):
+        observed = 0
+
+        def __iter__(self):
+            for change in super().__iter__():
+                self.observed += 1
+                yield change
+
+    floor = Fraction(1, (1 << 131_072) - 1)
+    step = Fraction(1, 4096)
+    minimum = Fraction(1, 2)
+    terminal = minimum + step
+    changes = Changes([
+        *[(Fraction(2), step)] * 1000,
+        (Fraction(1), minimum - floor - 1000 * step),
+        (Fraction(1), step),
+    ])
+    monkeypatch.setattr(charts, "_CHART_FAMILY_CLIPPED_SCAN_BIT_BUDGET", 1 << 21)
+    assert charts._chart_family_absolute_masses(
+        changes, floor, 131_350, late_cancellation=False, require_cancellation=True,
+        minimum_absolute=minimum, terminal=terminal,
+    ) is None
+    assert 0 < changes.observed < 17
 
 
 def test_chart_family_guarded_reflection_avoids_an_unrelated_wide_grid():

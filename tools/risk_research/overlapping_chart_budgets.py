@@ -636,7 +636,7 @@ def _chart_family_starting_sum(
     )
     entries = [(denominator, Fraction(numerator, denominator)) for denominator, numerator in grouped.items() if numerator]
     values = [value for _, value in entries]
-    if len(values) <= _CHART_FAMILY_UNGUARDED_CHARTS:
+    if group_budget is None and len(values) <= _CHART_FAMILY_UNGUARDED_CHARTS:
         combined = sum(values, Fraction(0))
         return combined if combined.denominator.bit_length() <= limit else None
 
@@ -790,7 +790,8 @@ class _ChartAbsoluteBracket(NamedTuple):
 
 
 def _chart_family_absolute_bracket(
-    prefixes: Iterator[Fraction], minimum: Fraction, mass_bits: int | None, narrow_bits: int, probe: int | None
+    prefixes: Iterator[Fraction], minimum: Fraction, mass_bits: int | None, narrow_bits: int, probe: int | None,
+    scan: int,
 ) -> _ChartAbsoluteBracket | None:
     previous = None
     canceled = charged_predecessor = False
@@ -800,7 +801,8 @@ def _chart_family_absolute_bracket(
                 return _ChartAbsoluteBracket((previous, mass), canceled, probe, charged_predecessor)
             return _ChartAbsoluteBracket((mass,), canceled, probe, False)
         bits = mass.denominator.bit_length()
-        if mass_bits is not None and bits > mass_bits:
+        scan -= bits
+        if scan < 0 or (mass_bits is not None and bits > mass_bits):
             return None
         charged_predecessor = False
         if probe is not None and not canceled:
@@ -812,6 +814,21 @@ def _chart_family_absolute_bracket(
         previous = mass
     assert previous is not None
     return _ChartAbsoluteBracket((previous,), canceled, probe, charged_predecessor)
+
+
+def _chart_family_absolute_grid_fits(
+    floor: Fraction, changes: Sequence[tuple[Fraction, Fraction]], mass_bits: int | None
+) -> bool:
+    if mass_bits is None:
+        return True
+    grid = floor.denominator
+    if grid.bit_length() > mass_bits:
+        return False
+    for denominator in dict.fromkeys(capacity.denominator for _, capacity in changes):
+        grid = lcm(grid, denominator)
+        if grid.bit_length() > mass_bits:
+            return False
+    return True
 
 
 def _chart_family_absolute_masses(
@@ -831,13 +848,21 @@ def _chart_family_absolute_masses(
     if require_cancellation and minimum_absolute is not None:
         # A narrow terminal mass already certifies cancellation. Without
         # it, retain the original bounded early search for a narrowing.
-        terminal_narrows = terminal is not None and terminal.denominator.bit_length() < narrow_bits
-        if not terminal_narrows and not _chart_family_mass_prefix_cancels(floor, changes, mass_bits):
+        if terminal is not None and terminal.denominator.bit_length() < narrow_bits:
+            if terminal <= minimum_absolute and _chart_family_absolute_grid_fits(floor, changes, mass_bits):
+                # Only this endpoint can enter the feasible curve. The
+                # common grid already bounds every omitted denominator.
+                bits = terminal.denominator.bit_length()
+                added = _chart_family_added_mass_bits(terminal, floor, bits, floor_bits)
+                return [terminal] if added <= remaining else None
+        elif not _chart_family_mass_prefix_cancels(floor, changes, mass_bits):
             return None
     canceled = charged_predecessor = False
     prefixes: Iterator[Fraction] = accumulate((capacity for _, capacity in changes), initial=floor)
     if minimum_absolute is not None:
-        leading = _chart_family_absolute_bracket(prefixes, minimum_absolute, mass_bits, narrow_bits, probe)
+        leading = _chart_family_absolute_bracket(
+            prefixes, minimum_absolute, mass_bits, narrow_bits, probe, _CHART_FAMILY_CLIPPED_SCAN_BIT_BUDGET
+        )
         if leading is None:
             return None
         bracket, canceled, probe, charged_predecessor = leading
@@ -1152,6 +1177,7 @@ _CHART_FAMILY_DENOMINATOR_WORK = 1 << 20
 _CHART_FAMILY_UNGUARDED_CHARTS = 32
 _CHART_FAMILY_PREFIX_BIT_BUDGET = 1 << 20
 _CHART_FAMILY_CANCELLATION_BIT_BUDGET = 8 * _CHART_FAMILY_PREFIX_BIT_BUDGET
+_CHART_FAMILY_CLIPPED_SCAN_BIT_BUDGET = 16 * _CHART_FAMILY_PREFIX_BIT_BUDGET
 _CHART_FAMILY_FRONTIER_BIT_BUDGET = 8 << 20
 _CHART_FAMILY_COMPACT_WORK_LIMIT = 16_384
 _CHART_FAMILY_COMPACT_ARITHMETIC_BITS = 8 << 20
@@ -1364,17 +1390,20 @@ def _chart_family_absolute_minimum(
     charts: Sequence[tuple[Fraction, Fraction, Fraction]],
     other: Sequence[tuple[Fraction, Fraction, Fraction]],
     zero: Sequence[Fraction],
-    check_start: bool,
 ) -> Fraction | None:
     if not any(lo.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS for _, lo, _ in charts):
         return None
-    maximum_other = _chart_family_starting_sum((lo + capacity for _, lo, capacity in other), check_start)
-    zero_floor = _chart_family_starting_sum(zero, check_start)
-    if maximum_other is None or zero_floor is None:
+    # This hint is optional. Bound the grouped input and intermediate
+    # denominators even when only a few distinct grids are present.
+    other_masses = (mass for _, lo, capacity in other for mass in (lo, capacity) if mass)
+    unavailable = _chart_family_starting_sum(
+        chain(zero, other_masses), True, group_budget=_CHART_FAMILY_PREFIX_BIT_BUDGET
+    )
+    if unavailable is None:
         return None
     # When both families saturate all their upper bounds, retaining the
     # final mass is enough even if this minimum lies beyond that endpoint.
-    minimum = 1 - zero_floor - maximum_other
+    minimum = 1 - unavailable
     if minimum.denominator.bit_length() > _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
         return None
     return minimum
@@ -1413,11 +1442,11 @@ def _two_chart_family_frontier(
     if mandatory is None:
         raise _ChartFamilyArithmeticLimit("mandatory chart mass exceeds the arithmetic budget")
     zero_grid = _chart_zero_capacity_grid(zero_denominators) if check_growth else 1
-    first_minimum = _chart_family_absolute_minimum(a, b, zero, check_start) if check_growth else None
+    first_minimum = _chart_family_absolute_minimum(a, b, zero) if check_growth else None
     first_data = _chart_family_mass_curve_data(a, check_start, check_growth, zero_grid, minimum_absolute=first_minimum)
     if first_data is None:
         raise _ChartFamilyArithmeticLimit("the first chart family exceeds the arithmetic budget")
-    second_minimum = _chart_family_absolute_minimum(b, a, zero, check_start) if check_growth else None
+    second_minimum = _chart_family_absolute_minimum(b, a, zero) if check_growth else None
     second_data = _chart_family_mass_curve_data(b, check_start, check_growth, zero_grid, minimum_absolute=second_minimum)
     if second_data is None:
         raise _ChartFamilyArithmeticLimit("the chart family exceeds the arithmetic budget")

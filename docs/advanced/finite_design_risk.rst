@@ -4401,11 +4401,14 @@ the assumptions of any one solver.
    pay for added width. A narrow terminal mass can certify that a
    cancellation occurs, permitting a clipped construction directly.
    Without this certificate, the early search retains its bounded
-   discovery pass. The late-cancellation probe still charges
+   discovery pass. A separate work bound limits the scan below the
+   feasible window. The late-cancellation probe still charges
    every visited prefix until the first narrowing, including prefixes
    below the feasible interval. The original floor remains the curve origin.
    If both families saturate their maximum masses, retaining the final
-   knot preserves the resulting single feasible mass.
+   knot preserves the resulting single feasible mass. A common grid
+   that fits the denominator bound certifies the omitted mass prefixes
+   in this case. The solver still checks the full moment curve.
    The optional curves accumulate only capacities and their
    weighted gains. If the least common multiple of the individual
    gain denominators fits the arithmetic budget, every optional
