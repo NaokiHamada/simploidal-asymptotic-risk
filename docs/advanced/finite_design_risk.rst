@@ -8142,6 +8142,60 @@ unit-demand constraints on a triangle with edge weights
 :math:`3/2`, and its integer minimum is two.
 
 
+.. prf:corollary:: A maximum-degree vertex excluded by a matching certificate
+   :label: cor-finite-design-matching-endpoint-degree-decoy
+
+   For every :math:`m\ge7` there is a connected graph on
+   :math:`2m` vertices with minimum degree two and a unique
+   maximum-degree vertex. Its unique minimum vertex cover
+   has size :math:`m` and excludes that vertex. A greedy
+   matching in the stated vertex order gives the lower bound
+   and a satisfiable endpoint system as in
+   :prf:ref:`cor-finite-design-odd-demand-dual-attainment`.
+
+   With unit prices and uniform integer residual demand
+   :math:`d\ge1`, the minimum real and integer costs both
+   equal :math:`dm`. At every real optimum the cover
+   vertices all have one common increment
+   :math:`a\in[d/2,d]`, and all complementary vertices have
+   increment :math:`d-a`. The integer optima correspond to
+   integer values of :math:`a` in that interval.
+
+.. prf:proof::
+
+   Take pairs :math:`c_i,s_i` for :math:`0\le i<m`, and
+   join each pair. Join :math:`s_0` to every :math:`c_i`,
+   and join :math:`c_0` to :math:`s_1,s_2`. For
+   :math:`1\le i<m`, join :math:`s_i` to
+   :math:`c_{(i+1)\bmod m}`. Finally, join
+   :math:`c_0,c_1,c_2` in a triangle. The graph is
+   connected and each vertex belongs to at least two edges.
+   Vertex :math:`s_0` has degree :math:`m`, and all other
+   degrees are at most six.
+
+   In the order :math:`c_0,s_0,c_1,s_1,\ldots,c_{m-1},s_{m-1}`,
+   each :math:`c_i` can be matched to its first available
+   neighbor :math:`s_i`. Summing the demands on the matching
+   edges requires at least :math:`dm` increments. The set of all
+   :math:`c_i` is a cover, so assigning them :math:`d`
+   increments and the :math:`s_i` zero attains that bound.
+   This selects exactly one endpoint per matching edge.
+
+   At any real optimum, matching edges must have sum
+   :math:`d`. Write :math:`a_i=x_{c_i}`, so that
+   :math:`x_{s_i}=d-a_i`. The edges at :math:`s_0`
+   give :math:`a_i\ge a_0` for every :math:`i`.
+   The edges from :math:`c_0` to :math:`s_1,s_2`
+   give :math:`a_1,a_2\le a_0`. The cyclic succession
+   of edges from :math:`s_i` to :math:`c_{(i+1)\bmod m}`
+   gives :math:`a_1\le a_2\le\cdots\le a_{m-1}\le a_0`.
+   Hence all the :math:`a_i` agree. Triangle edges enforce
+   :math:`2a\ge d` and nonnegativity enforces :math:`a\le d`.
+   Every choice in the resulting interval is feasible.
+   For :math:`d=1` only :math:`a=1` is integral, proving
+   the unique minimum-cover statement.
+
+
 .. prf:corollary:: An odd-cycle certificate for skipping deletion search
    :label: cor-finite-design-disjoint-odd-cycle-work-skip
 
