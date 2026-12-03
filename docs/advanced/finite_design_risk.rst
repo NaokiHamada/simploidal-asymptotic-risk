@@ -7488,6 +7488,59 @@ rounding for :math:`k=1`, and for :math:`k=2` when
 :math:`n` is odd. The construction only needs a
 bipartite coloring in these cases.
 
+.. prf:corollary:: A linear cover certificate after one tight vertex deletion
+   :label: cor-finite-design-single-tight-vertex-deletion
+
+   Let :math:`H` be one connected component of the tight rounding
+   graph of an optimal half-integral solution for integer edge
+   demands and unit row prices. Given a vertex :math:`a` such that
+   :math:`H-a` is bipartite, a minimum cover is obtained with one
+   coloring of :math:`H-a`. It consists of :math:`a` and a smaller
+   side of each component of the coloring.
+
+.. prf:proof::
+
+   Write :math:`n=|V(H)|`. The dual weight incident at each
+   fractional vertex is one, since its row count is positive.
+   Edges with positive dual weight at that vertex stay in the
+   tight component, since an integer demand and one fractional
+   endpoint force another fractional endpoint on a tight edge.
+   This gives a fractional matching of weight :math:`n/2` in
+   :math:`H`, so every integer cover has size at least
+   :math:`\lceil n/2\rceil`. The proposed cover uses at most
+   :math:`1+\lfloor(n-1)/2\rfloor=\lceil n/2\rceil` vertices.
+   A coloring also verifies the proposed deletion. The work is
+   linear in the vertices and edges of the component.
+
+The construction can be applied when a block-cover plan exceeds
+its work allowance. A proposed deletion, for example a vertex
+of maximum degree, only needs to pass the coloring check. The
+lower bound uses the optimal half-integral witness, which is
+essential for concluding exactness from the size of the cover.
+
+For a family of examples, take :math:`k\ge1` seven-cycles sharing
+one common vertex and otherwise disjoint. In each cycle add a
+chord from the common vertex to a nonneighbor. Join one triangle
+to that same vertex. Give every edge demand three. Assign
+:math:`3/2` to every vertex. In each seven-cycle give its two
+edges at the common vertex weight :math:`\epsilon=1/(4k)` and
+alternate weights :math:`\epsilon,1-\epsilon` along the cycle,
+ending with :math:`\epsilon`. In the triangle give the edges at
+the common vertex weight :math:`1/4` each and its other edge
+weight :math:`3/4`. Give every chord weight zero. Every vertex
+has total incident weight one, so these weights prove optimality
+of the all-:math:`3/2` witness for the real relaxation. The
+positive edges span odd cycles, so equality in the dual bound
+also forces that witness.
+
+Deleting the common vertex leaves :math:`k` paths with six
+vertices and one edge. The common vertex has maximum degree.
+The cover uses :math:`3k+2` vertices, and the floors sum to
+:math:`6k+3`. This certifies the integer total :math:`9k+5`
+with a single coloring, even when the component contains many
+nonbipartite blocks.
+
+
 .. prf:corollary:: Local bipartite deletion in tight rounding blocks
    :label: cor-finite-design-block-local-bipartite-deletion
 
