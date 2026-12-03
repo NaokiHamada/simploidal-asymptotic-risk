@@ -9759,6 +9759,287 @@ in normalized coordinates.
 
 
 
+.. prf:proposition:: A single cut-representability test for unknown polarities
+   :label: prop-finite-design-signed-single-polarity
+
+   Let :math:`f` be an explicit Boolean cost
+   table with real costs and a nonempty
+   finite support. Pin all coordinates
+   constant on its support, and write
+   :math:`D` for the support on the
+   :math:`n` remaining coordinates. Form
+   its finite Hamming extension :math:`F`
+   as in
+   :prf:ref:`prop-finite-design-signed-hamming-cut-extension`.
+   The existence of a polarity making
+   :math:`f` cut-representable can be
+   decided by tests on these two tables,
+   pairwise XOR propagation, and at most
+   one test of finite cut representability.
+
+   First check that the pair projections,
+   together with any unary projections,
+   describe :math:`D` exactly. For each
+   forbidden pair of values :math:`(a,b)`
+   require :math:`e_i\oplus e_j=1\oplus a\oplus b`
+   for the flips of its coordinates.
+   For each pair of coordinates of
+   :math:`F`, compare its second
+   differences in all slices of the
+   other bits. Opposite nonzero signs
+   in the same pair rule out a solution.
+   A positive sign requires an XOR of
+   one, a negative sign an XOR of zero,
+   and zeros give no requirement.
+   If the support test passes and the
+   XOR equations are consistent, use
+   any solution to polarize :math:`F`
+   for the finite test.
+
+.. prf:proof::
+
+   The support of a represented table
+   is closed under coordinatewise meet
+   and join, hence also under majority.
+   Majority commutes with independent
+   bit complements, so the original
+   support must be majority-closed.
+   To show that this implies the
+   projection test at arbitrary arity,
+   consider a proposed state matching
+   all unary and pair projections.
+   By induction it can be matched on
+   any subset of :math:`k` coordinates.
+   For :math:`k\ge3`, drop one of three
+   distinct coordinates of that subset
+   in turn. The three witnesses on
+   the resulting subsets exist by the
+   induction hypothesis. Their majority
+   agrees on the whole subset because
+   each coordinate agrees in at least
+   two witnesses. Taking all coordinates
+   gives the proposed state itself.
+   The cases of zero or one unfixed
+   coordinate have their support
+   directly specified.
+
+   When the projections describe the
+   support, use the clauses forbidding
+   the missing pair values. Every
+   remaining coordinate takes both
+   values somewhere on the support.
+   A same-positive clause under the
+   proposed polarity would exclude
+   the meet of two support states
+   with the respective zero bits. A
+   same-negative clause would exclude
+   a join. Thus all clauses must
+   forbid opposite polarized bits,
+   which is precisely the stated
+   XOR condition. Conversely these
+   clauses are hard implications
+   and preserve meet and join.
+
+   The finite extension commutes with
+   flips because Hamming distance
+   does. Complementing a bit outside
+   a tested pair permutes its slices.
+   Complementing exactly one of the
+   pair negates every second
+   difference. Second differences
+   are all nonpositive exactly for
+   a finite submodular table, as in
+   :prf:ref:`prop-finite-design-signed-ternary-cut-costs`.
+   The combined XOR equations therefore
+   describe exactly the polarities
+   that make the support closed and
+   the finite extension submodular.
+   By
+   :prf:ref:`prop-finite-design-signed-hamming-cut-extension`,
+   cut representability additionally
+   requires that the polarized finite
+   extension be cut-representable.
+
+   To see that the choice of XOR
+   solution cannot change this last
+   result, form the graph of all
+   the imposed pair equations, with
+   isolated coordinates included.
+   Any two solutions differ by a
+   common complement on some of its
+   connected components. Across
+   distinct components all second
+   differences vanish, since a nonzero
+   one would impose an edge. Thus
+   each one-coordinate marginal
+   depends only on its own component.
+   In chosen polarized coordinates,
+   write :math:`x_C0_{-C}` for the
+   state equal to :math:`x` on
+   component :math:`C` and zero off
+   it. Telescoping the marginals gives
+
+   .. math::
+
+      F(x)=F(0)+\sum_C\bigl(F(x_C0_{-C})-F(0)\bigr).
+
+   A sum on disjoint variable sets
+   has a cut representation if and
+   only if each summand does. In
+   one direction fix the other
+   visible bits to zero and remove
+   the constant. In the other,
+   combine the component networks
+   with shared terminals and
+   disjoint auxiliaries. Simultaneously
+   complementing a component's visible
+   bits also preserves its cut
+   representability. Swap source and
+   sink and reverse every arc. The
+   complement of each old source
+   side realizes the new polarized
+   bits with the same capacity,
+   including the associated exchange
+   of auxiliary states. This proves
+   invariance of the finite test
+   under the choice of solution.
+
+For explicit tables, one can form the
+Hamming extension in :math:`O(n2^n)`
+minimum and addition operations.
+Start with :math:`f` and visit each
+coordinate once. For each pair of
+entries differing there, replace
+each by the minimum of its old
+value and its partner's old value
+plus the Hamming penalty. After each
+coordinate the minimizing state can
+differ only in coordinates visited
+so far. The support and slice tests
+take :math:`O(n^2 2^n)` comparisons
+and arithmetic operations. These
+bounds start after fixed coordinates
+have been found and pinned. If the
+original table has :math:`m` bits,
+one initial pass uses at most
+:math:`O(m2^m)` operations to locate
+the finite entries and detect fixed
+coordinates. The finite representability
+test can be much larger.
+
+For example, impose :math:`x_1=x_2`
+as the support constraint on four
+bits, and give every finite state
+cost :math:`-x_3x_4`. The finite
+extension is
+:math:`L|x_1-x_2|-x_3x_4` for
+:math:`L>1`. Admissible flips are
+constant on the two pairs
+:math:`\{1,2\}` and :math:`\{3,4\}`.
+The four choices therefore lead to
+a common representability answer.
+
+
+.. prf:corollary:: A finite linear test using monotone cut patterns
+   :label: cor-finite-design-signed-monotone-cut-test
+
+   A finite rational table on :math:`n`
+   Boolean bits can be tested for cut
+   representability by a finite linear
+   program. The network can be chosen
+   from a directed graph with one
+   vertex per monotone Boolean function
+   on the visible bits. This uses the
+   monotone auxiliary patterns and
+   Dedekind bound of
+   :cite:t:`ramalingam2017monotonic`,
+   Sections 3.1 and 4. A formulation
+   using designated cuts and flow
+   witnesses follows.
+
+.. prf:proof::
+
+   In any representation of a finite
+   table, a fixed visible state has
+   some finite realizing cut. Replace
+   any hard arc by a capacity exceeding
+   the sum of all finite capacities.
+   For visible state :math:`x`, let
+   :math:`S_x` be the inclusion-minimal
+   minimum source side among cuts
+   fixing those visible states. Such
+   a side exists and is unique
+   because the minimum sides for a
+   fixed state are closed under
+   intersection. For known capacities,
+   merge the visible vertices into
+   their assigned terminals before
+   computing a maximum flow. Then
+   :math:`S_x`, with pinned vertices
+   restored, is the set reachable from
+   the source in the residual network.
+   This reachable
+   side is minimum and every minimum
+   side contains it, since no residual
+   arc leaves a minimum side.
+   If :math:`x\le y`
+   coordinatewise, then
+   :math:`S_x\cap S_y` is admissible
+   for :math:`x` and
+   :math:`S_x\cup S_y` for :math:`y`.
+   The cut inequality and the
+   minimum values force both to
+   minimize their respective
+   capacities. Minimality gives
+   :math:`S_x\subseteq S_y`.
+
+   Each vertex's membership in
+   :math:`S_x` is therefore a
+   monotone Boolean pattern as a
+   function of :math:`x`. Contract
+   vertices with identical patterns,
+   including those matching a visible
+   vertex or terminal. Every
+   chosen minimum side survives and
+   the admissible cuts only decrease
+   in number, preserving the minimum
+   values. The source and sink have
+   the constant one and zero patterns.
+   The visible bits have the
+   coordinate projection patterns.
+
+   In the directed graph of all
+   monotone patterns, take a
+   nonnegative variable for each arc
+   capacity and one unrestricted
+   additive constant :math:`K`.
+   For each :math:`x` choose the
+   source side consisting of
+   patterns evaluating to one on
+   :math:`x`. Require its capacity
+   to be :math:`F(x)-K`. To certify
+   optimality for that state, merge
+   its fixed visible vertices with
+   their respective terminals and
+   require an independent feasible
+   flow of value :math:`F(x)-K`.
+   Flow conservation, capacity bounds,
+   and the prescribed value are
+   linear constraints. Equality of
+   the certified flow and cut values
+   proves the represented cost.
+   Conversely the contraction gives
+   the designated optimal sides
+   and maximum flows of the required
+   values if the table is representable.
+   Unused patterns can have zero
+   capacities. The linear program is
+   finite but the number of pattern
+   vertices is the Dedekind number
+   on :math:`n` bits.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
