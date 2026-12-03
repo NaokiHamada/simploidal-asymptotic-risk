@@ -4179,7 +4179,11 @@ the assumptions of any one solver.
    mass and scaled native knot. Subtract one further step exactly when
    the first fractional remainder is smaller than the second. A shared
    denominator permits a direct comparison of the remainders.
-   For unequal denominators, the solver bounds the work of the cross-products.
+   For unequal denominators, dividing both by their positive greatest
+   common divisor preserves the cross-product inequality. The solver
+   tries this reduction when the direct comparison exceeds the remaining
+   work budget. It charges each Euclidean division before computing the
+   remainder and reuses reduced factors on the same grid.
    The result differs from the true mean by less than the grid spacing.
    For denominators below :math:`2^b`, distinct reduced rationals
    differ by more than :math:`2^{-2b}`. A grid with spacing
@@ -4259,6 +4263,17 @@ the assumptions of any one solver.
    fixed floor, it charges the extra width over the optional prefixes.
    Late cancellation can therefore leave the curve in optional
    coordinates if too many earlier prefixes would be widened.
+   If the optional curve also exceeds its arithmetic budget, the solver
+   can retry with a separate bound on the total width of the leading
+   absolute prefixes. This retry requires an actual narrowing of the
+   reduced mass denominator. Later prefixes still pay for any added
+   width, and the moment budget applies throughout. Absolute prefixes
+   are accumulated directly. With denominator widths :math:`b` for the
+   fixed floor and :math:`a` for the absolute mass, the denominator of
+   their difference has width at least :math:`b-a`. This follows because
+   the floor denominator divides the least common multiple of the
+   other two denominators. Thus when :math:`2a\le b` there is no added
+   width to charge, and the optional mass need not be formed.
    The merged knots retain their original coordinates. To compare a
    first-family knot with a reflected second-family knot, compare
    their sum with the available mass. This orders the knots exactly
