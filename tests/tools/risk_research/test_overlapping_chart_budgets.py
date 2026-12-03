@@ -3856,6 +3856,106 @@ def test_chart_family_grid_mean_keeps_required_factors_across_a_speculative_redu
     ) == expected
 
 
+def test_chart_family_complement_grid_mean_recovers_four_near_one_remainders(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    odd = (1 << 768_000) - 1
+    shift = 1 << 512_000
+    available = 1 - Fraction(1, odd * shift)
+    coarse = 1 << 56
+    grid = 1 << 130
+    masses = [
+        Fraction(3, 4) + Fraction(offset, coarse) - Fraction(1, denominator)
+        for offset, denominator in zip((14, 12, 9, 5), (shift, (odd + 2) * shift, 3 * odd * shift, shift), strict=True)
+    ]
+    low = available - (Fraction(3, 4) + Fraction(15, coarse))
+    high = Fraction(1, 4) - Fraction(2, coarse)
+    knots = [
+        charts._ChartFamilyKnot(low, False),
+        *(charts._ChartFamilyKnot(mass, True) for mass in masses),
+        charts._ChartFamilyKnot(high, False),
+    ]
+    expected = sum(knot.first_mass(available) * grid // 1 for knot in knots)
+    assert charts._chart_family_grid_total(iter(knots), available, grid) is None
+
+    def no_replay(*args, **kwargs):
+        pytest.fail("All four complemented comparisons fit without the original pass")
+
+    monkeypatch.setattr(charts, "_chart_family_grid_total", no_replay)
+    assert charts._chart_family_grid_mean_total(knots, 0, len(knots), available, grid) == expected
+
+
+def test_chart_family_complement_grid_mean_replays_an_original_accepted_slice(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    odd = (1 << 2048) - 1
+    available = 1 - Fraction(1, odd)
+    grid = 1 << 130
+    first = Fraction(3, 4) - Fraction(1, 3 * odd)
+    second = Fraction(1, 2) - Fraction(1, 3 * odd)
+    knots = [
+        charts._ChartFamilyKnot(Fraction(0), False),
+        charts._ChartFamilyKnot(first, True),
+        charts._ChartFamilyKnot(second, True),
+        charts._ChartFamilyKnot(available, False),
+    ]
+    span = knots[1:3]
+    expected = sum(knot.first_mass(available) * grid // 1 for knot in span)
+    monkeypatch.setattr(charts, "_CHART_FAMILY_GRID_COMPARISON_WORK", 300)
+    raw = charts._chart_family_grid_total
+    assert raw(iter(span), available, grid) == expected
+
+    replays = []
+
+    def record(knots, *args, **kwargs):
+        replays.append(tuple(knots))
+        return raw(iter(replays[-1]), *args, **kwargs)
+
+    monkeypatch.setattr(charts, "_chart_family_grid_total", record)
+    assert charts._chart_family_grid_mean_total(knots, 1, 3, available, grid) == expected
+    assert replays == [tuple(span)]
+
+
+def test_chart_family_complement_grid_mean_leaves_wide_products_to_the_original_pass(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    denominator = 9 * ((1 << 4096) + 1)
+    available = 1 - Fraction(1, denominator)
+    native = Fraction(2 * denominator // 3 - 1, 2 * denominator)
+    grid = 1 << 130
+    assert native.denominator == 2 * denominator
+    assert (2 * denominator - native.numerator * grid % (2 * denominator)).bit_length() > 256
+    knots = [charts._ChartFamilyKnot(native, True)]
+    expected = (available - native) * grid // 1
+    raw = charts._chart_family_grid_total
+    replays = []
+
+    def record(knots, *args, **kwargs):
+        replays.append(tuple(knots))
+        return raw(iter(replays[-1]), *args, **kwargs)
+
+    monkeypatch.setattr(charts, "_chart_family_grid_total", record)
+    assert charts._chart_family_grid_mean_total(knots, 0, 1, available, grid) == expected
+    assert replays == [tuple(knots)]
+
+
+def test_chart_family_complement_grid_mean_does_not_borrow_on_a_strict_tie(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    odd = (1 << 768) - 1
+    available = 1 - Fraction(1, 2 * odd)
+    native = Fraction(1, 2) - Fraction(1, 2 * odd)
+    grid = 1 << 130
+    assert available.denominator != native.denominator
+    knots = [charts._ChartFamilyKnot(native, True)]
+
+    def no_replay(*args, **kwargs):
+        pytest.fail("The strict tie should be resolved by the complement pass")
+
+    monkeypatch.setattr(charts, "_chart_family_grid_total", no_replay)
+    assert charts._chart_family_grid_mean_total(knots, 0, 1, available, grid) == grid // 2
+
+
 def test_chart_family_grid_mean_reuses_a_coprime_result_to_preserve_later_reduction(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets as charts
 
