@@ -7541,6 +7541,52 @@ with a single coloring, even when the component contains many
 nonbipartite blocks.
 
 
+.. prf:corollary:: A valid tight vertex deletion can have smaller degree
+   :label: cor-finite-design-tight-deletion-degree-decoy
+
+   For integers :math:`k\ge1` and :math:`q\ge 3k+1`, there is a
+   connected tight rounding graph with :math:`6k+3+2q` vertices
+   whose only single-vertex deletion leaving a bipartite graph is
+   a vertex of smaller degree than a maximum-degree vertex. With
+   unit row prices and every edge demand equal to three, the
+   unique real optimum assigns :math:`3/2` everywhere and the
+   integer optimum is :math:`9k+5+3q`.
+
+.. prf:proof::
+
+   Start with the :math:`k` chorded seven-cycles and one triangle
+   sharing a vertex :math:`a`, as in
+   :prf:ref:`cor-finite-design-single-tight-vertex-deletion`.
+   Choose an edge :math:`de` of a seven-cycle that is away from
+   :math:`a`. Add :math:`q` internally disjoint three-edge paths
+   from :math:`d` to :math:`e`, with new internal vertices. The
+   direct edge :math:`de` stays in the graph.
+
+   In the earlier dual certificate, the edge :math:`de` has
+   weight :math:`y>0`. Put :math:`\eta=y/(2q)`. Replace its weight
+   by :math:`y-q\eta` and assign weights
+   :math:`\eta,1-\eta,\eta` on each new path. The total incident
+   dual weight remains one at every old vertex and is one at
+   every new vertex. All the old seven-cycle and triangle edges
+   keep positive weights. Together with the new paths they form
+   a connected spanning graph with an odd cycle. Dual equality
+   on its edges forces every count to be :math:`3/2`, and the
+   witness meets all demands.
+
+   Deleting :math:`a` leaves the earlier bipartite graph, with
+   new paths of odd length between vertices already on opposite
+   sides. This preserves bipartiteness. Deleting a different
+   vertex leaves the triangle or at least one seven-cycle
+   intact. The degree of :math:`a` stays :math:`3k+2`, whereas
+   each of :math:`d,e` has degree at least :math:`q+2>3k+2`.
+   Thus a maximum-degree candidate fails the deletion check.
+
+   The exact cover size follows from
+   :prf:ref:`cor-finite-design-single-tight-vertex-deletion`
+   and equals :math:`\lceil(6k+3+2q)/2\rceil=3k+2+q`.
+   Adding one floor unit per vertex gives :math:`9k+5+3q`.
+
+
 .. prf:corollary:: Color-class price imbalance after one tight vertex deletion
    :label: cor-finite-design-tight-deletion-price-balance
 
