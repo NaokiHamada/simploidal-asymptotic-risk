@@ -6731,8 +6731,9 @@ twice a half-integral optimum of the real cover.
    Suppose deleting the specified vertex :math:`v` leaves a
    forest of positive-demand edges. Let :math:`D` be the maximum
    demand incident to :math:`v`, or zero if it has no such edge.
-   An exact integer minimum with unit row prices takes
-   :math:`O((V+E)\log(2+D))` arithmetic operations.
+   An exact integer minimum with unit row prices takes at most
+   :math:`2\lceil\log_2(D+1)\rceil+1` conditional forest evaluations
+   and :math:`O((V+E)\log(2+D))` arithmetic operations.
 
 .. prf:proof::
 
@@ -6753,10 +6754,14 @@ twice a half-integral optimum of the real cover.
    combinations of feasible count vectors remain feasible.
    At integer :math:`t` the forest construction is integral.
    Its integer cost differences are therefore monotone,
-   and a binary search of adjacent costs finds a minimum
-   on :math:`[0,D]`. Larger counts of :math:`v` can be
-   reduced to :math:`D` while preserving feasibility.
-   The forest traversal can be built once and reused.
+   and a binary search of adjacent costs finds the least
+   minimizing count on the integer interval :math:`[0,D]`.
+   Each iteration evaluates two adjacent counts and keeps
+   at most half of the candidate counts, rounded up. The
+   final forest evaluation reconstructs the witness. Larger
+   counts of :math:`v` can be reduced to :math:`D` while
+   preserving feasibility. The forest traversal can be built
+   once and reused.
 
 For an unknown root in a connected graph, first remove
 vertices of degree at most one, since they lie on no
@@ -6773,7 +6778,13 @@ each of which can be tested by a traversal of the core.
 
 ``tools.risk_research.robust_bipartite_evaluation.minimum_row_cover_with_forest_without_root``
 also gives a doubled half-integral optimum when applied
-to doubled demands.
+to doubled demands. To obtain an integer witness in doubled
+coordinates, search only the even root labels. The root-imposed
+floors and all residual tree labels then remain even. The choice
+of count grid matters under demand scaling. A triangle of demand
+one requires two rows, and a triangle of demand three requires
+five. If an odd factor is removed from the demands for a real
+solve, an integer solve must still use the original count grid.
 
 .. prf:corollary:: An exact integer cover when one vertex meets every odd cycle
    :label: cor-finite-design-chart-demand-root-bipartite-cover
