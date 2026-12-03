@@ -10272,6 +10272,209 @@ the opposite shore.
 
 
 
+.. prf:proposition:: Realizing signed rounding messages
+   :label: prop-finite-design-signed-message-realization
+
+   Let :math:`f:\{0,1\}^n\to\mathbb R\cup\{+\infty\}`
+   be a table on shared port variables.
+   It is the conditioned child cost
+   of a signed two-variable rounding
+   instance at an optimal real
+   all-half vector exactly when its
+   finite support :math:`D` is closed
+   under coordinatewise ternary
+   majority. In the construction the
+   parent has optimized cost zero
+   at every integral port state, and
+   the all-half vector is the unique
+   real optimum. Affine costs suffice
+   to realize every specified finite
+   value.
+
+.. prf:proof::
+
+   By
+   :prf:ref:`prop-finite-design-signed-convex-rounding`,
+   the rounding's feasible states
+   satisfy a conjunction of two-literal
+   clauses. Each such clause is
+   majority-closed. If a majority
+   falsified both literals, each
+   literal would be false in at
+   least two of the three inputs,
+   and one input would falsify both.
+   Taking the intersection preserves
+   closure, and projecting to ports
+   also preserves it by taking the
+   majority of witnesses in the
+   child subtree. The projected
+   feasible states are exactly the
+   finite support of the child cost.
+
+   For the converse, first suppose
+   :math:`D` is nonempty and
+   :math:`n\ge1`. Use the clauses
+   excluding the missing unary and
+   pair projection values of :math:`D`.
+   They describe :math:`D` by the
+   argument in
+   :prf:ref:`prop-finite-design-signed-single-polarity`.
+   This correspondence between
+   majority and Boolean formulas
+   with at most two literals per
+   clause is classical. See
+   Proposition 5.4 and Example 5.8 of
+   :cite:t:`jeavons1997closure`.
+   Implement each required unit
+   literal :math:`\ell` by the two
+   clauses :math:`\ell\lor d` and
+   :math:`\ell\lor\neg d` with a
+   private auxiliary bit :math:`d`.
+   They enforce the unit on integer
+   points. Their real rows
+   :math:`\ell(x)+d\ge1` and
+   :math:`\ell(x)+1-d\ge1` are both
+   tight at the half-vector.
+   With the port at one-half,
+   they force :math:`d=1/2`.
+
+   Choose :math:`M>\max_{s\in D}f(s)`,
+   set :math:`w_s=M-f(s)>0`, and write
+   :math:`W=\sum_{s\in D}w_s`. For
+   each supported state :math:`s` add
+   a private variable :math:`t_s`
+   with rows
+
+   .. math::
+
+      t_s+\ell_{s,i}(x_i)\ge1
+          \qquad (1\le i\le n),
+
+   where :math:`\ell_{s,i}(x_i)` is
+   :math:`x_i` if :math:`s_i=1`
+   and :math:`1-x_i` otherwise.
+   Give the child the affine cost
+
+   .. math::
+
+      M-W+\sum_{s\in D}w_s t_s.
+
+   At any integral port state
+   :math:`x\in D`, every nonmatching
+   :math:`t_s` is forced to one and
+   the matching :math:`t_x` can
+   minimize at zero. The child cost
+   there is exactly :math:`M-w_x=f(x)`.
+   Outside :math:`D` the support
+   clauses prevent an integral
+   extension.
+
+   To certify the relaxed optimum
+   without changing the conditioned
+   integer values, choose one index
+   :math:`i(s)` for each :math:`s`
+   and put :math:`A_i=\sum_{s:i(s)=i}w_s`.
+   Add a parent-private variable
+   :math:`q_i` with
+   :math:`q_i\ge x_i` and
+   :math:`q_i\ge1-x_i` for each port.
+   All variables lie in the unit
+   box. For :math:`\delta>0` give
+   the parent the cost
+
+   .. math::
+
+      \sum_i (A_i+\delta)(q_i-1).
+
+   At integral port bits this cost
+   is zero, because each
+   :math:`q_i=1`. At the real
+   half-vector the total cost is
+   :math:`M-W-n\delta/2`. For
+   any real feasible point its
+   excess over that value is
+
+   .. math::
+
+      \sum_{s\in D}w_s\bigl(t_s+q_{i(s)}-1\bigr)
+      +\delta\sum_i(q_i-1/2).
+
+   The rows give
+   :math:`q_{i(s)}\ge\ell_{s,i(s)}(x_{i(s)})`,
+   so the first part is nonnegative.
+   The second is nonnegative since
+   each :math:`q_i\ge1/2`.
+   All rows are feasible at the
+   half-vector. Equality forces
+   each :math:`q_i=1/2` and then
+   every port and selector equal
+   to one-half. The unit-clause
+   dummy bits are also fixed at
+   one-half. Thus the optimum is
+   unique.
+
+   When :math:`n=0` and :math:`D`
+   is nonempty, let :math:`c` be
+   the sole finite value. Use two
+   private child variables with
+   :math:`q\ge x` and :math:`q\ge1-x`.
+   Give :math:`q` the affine unary
+   cost :math:`c+q-1`. The integer
+   minimum is :math:`c` since
+   integer states have :math:`q=1`.
+   The real minimum occurs only at
+   :math:`x=q=1/2`. If
+   :math:`D` is empty, add two
+   private bits and the four
+   clauses excluding all four
+   states of that pair. The real
+   rows force the bits to be
+   equal and complementary, so
+   they both equal one-half.
+   There is no integral extension.
+   Keep the parent :math:`q_i`
+   constraints with :math:`A_i=0`
+   and :math:`\delta>0` to fix the
+   real ports uniquely to one-half.
+   This also handles empty support
+   when there are no ports.
+
+The construction uses one selector
+per finite entry, at most one pin
+dummy per port, and one parent
+variable per port. The number of
+rows is :math:`O(n|D|+n^2)` for
+nonempty support with ports. These
+are bounds in terms of the explicit
+table. Every row has distinct
+endpoints, coefficients in
+:math:`\{-1,1\}`, and an integer
+right-hand side. The characterization
+is for signed rounding with affine
+costs and a parent-child split. It
+does not characterize tables from
+positive pair-cover rows alone.
+
+For example, take two ports with
+support :math:`\{00,01,11\}` and
+respective costs :math:`2,-1,4`.
+The support row is
+:math:`x_2\ge x_1`. With
+:math:`M=5` the selector weights
+are :math:`3,6,1`. Set
+:math:`A_1=10`, :math:`A_2=0`
+by assigning all three gate bounds
+to the first port, and use
+:math:`\delta=1`. The half-vector
+uniquely minimizes the relaxed
+cost at :math:`-6`. The integer
+optimum is :math:`-1` at port
+state :math:`01` because the
+parent correction vanishes at
+every integral port assignment.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
