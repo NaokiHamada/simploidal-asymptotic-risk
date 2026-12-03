@@ -8014,6 +8014,92 @@ around the core starting at the attachment, and by counts
 one and two on the private vertices in decreasing-price order.
 
 
+.. prf:corollary:: Absorbing unit-price bipartite attachments into core floors
+   :label: cor-finite-design-unit-price-attachment-floors
+
+   Give a row-demand graph nonnegative integer edge demands,
+   nonnegative integer vertex floors, and unit prices. Choose
+   a core. Every connected component outside it is bipartite
+   and has at most one neighboring core vertex. For each
+   component, let :math:`L` be the least integer cost for its
+   internal demands and private floors. If it attaches at :math:`i`, let
+   :math:`f` be the first integer count at or above the floor
+   of :math:`i` for which the conditional component cost is
+   :math:`L`. Raise each core floor to the greatest such
+   threshold among its attachments, or keep its original
+   floor when it has none.
+
+   The full integer minimum is the minimum on the core with
+   the raised floors plus the sum of all private costs
+   :math:`L`. Each threshold can be found by binary search,
+   using one bipartite solve per trial count. A bipartite core
+   then uses one more ordinary bipartite solve, even if its
+   attachments create odd cycles in the full graph.
+
+.. prf:proof::
+
+   Fix an attachment and write :math:`g(k)` for its conditional
+   real optimum at root count :math:`k`. Each edge to the
+   root imposes a private lower bound of the form
+   :math:`x_j\ge d_{ij}-k`. Increasing :math:`k` relaxes
+   all these inequalities, so :math:`g` is nonincreasing.
+   Interpolating two conditional solutions gives a feasible
+   solution at the interpolated count, which proves convexity.
+   At integer :math:`k` the constraint right-hand sides
+   are integer. Changing column signs on one side of the
+   private bipartition makes the edge rows oriented incidence
+   rows, and adjoining coordinate bounds preserves total
+   unimodularity. Thus the conditional real and integer
+   optima coincide at every integer :math:`k`. Their value
+   is an integer because the prices are one.
+
+   Once :math:`k` reaches the maximum of its floor and all
+   values :math:`d_{ij}-p_j` on its private edges, the
+   private floors meet every root edge. Hence :math:`g(k)=L`
+   by then. The predicate :math:`g(k)=L` is monotone and
+   gives the binary search. Every integer step before the
+   first such count strictly lowers :math:`g` by at least
+   one. Indeed, a zero difference would force all later
+   integer differences to be nonnegative by convexity and
+   nonpositive by monotonicity, making the sequence constant.
+
+   At a core vertex below its new floor, raise the count by
+   one. An attachment with greatest threshold reduces its
+   minimum cost by at least one, and the others weakly
+   reduce theirs. The root increment costs one and relaxes
+   all core edge constraints. Iterating gives a feasible
+   allocation respecting the raised floors at weakly lower
+   total cost. At those floors all private optimum costs are
+   :math:`L`, so minimizing on the core and recovering the
+   conditional private solutions attains the stated sum.
+
+For a root and private pair with all residual floors zero, let
+:math:`p` be its internal demand and :math:`a,b` its two
+demands to the same root. Here :math:`L=p` and
+
+.. math::
+
+   g(k)=\max\bigl(p,(a-k)_+ +(b-k)_+\bigr),\qquad
+   f=\max\left(0,a-p,b-p,\left\lceil\frac{a+b-p}{2}\right\rceil\right).
+
+The formula for :math:`f` follows by writing the sum of the
+two positive parts as the maximum of zero, either argument,
+and their sum. For example, take integers :math:`r\ge3`,
+:math:`q\ge1`, and :math:`0\le s\le q`. On a bipartite core with :math:`r`
+vertices on each side, join left vertex :math:`i` to
+right vertices :math:`i,i+1,i+2` modulo :math:`r` with
+respective demands :math:`4+q,4+q,4+s`.
+Attach a private pair to every core vertex with
+:math:`(a,b,p)=(3,3,2)`. Starting at zero floors, the
+core floors rise to two and the private pairs contribute
+:math:`4r`. The first two edge types form an even cycle at
+residual demand :math:`q`. Its perfect matching requires
+:math:`qr` increments. Assigning :math:`q` to each vertex
+on one side also meets the other edges' residual demand
+:math:`s`. Including the new core floors, the least total is
+:math:`(8+q)r`.
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
