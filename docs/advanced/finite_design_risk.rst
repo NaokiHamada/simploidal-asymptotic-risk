@@ -8806,6 +8806,132 @@ implication by flipping one endpoint. The
 integer optimum costs three.
 
 
+.. prf:corollary:: Blockwise cuts with local polarity deletion sets
+   :label: cor-finite-design-signed-block-rounding
+
+   Take the weighted two-literal clauses in
+   :prf:ref:`prop-finite-design-signed-convex-rounding`.
+   Form the simple support graph, retaining all
+   signed clauses on each edge. In each block
+   :math:`B` suppose a vertex set :math:`S_B`
+   is given such that the clauses avoiding it
+   admit consistent polarities on the rest of
+   the block. A bridge counts as a block.
+
+   Root each block-cut tree at a block. An exact
+   optimizer uses at most :math:`2^{|S_B|}`
+   cuts at a root block, and at most
+
+   .. math::
+
+      2^{|S_B|+\mathbf 1_{a\notin S_B}}
+
+   at a nonroot block with parent articulation
+   :math:`a`. It returns infeasibility if the
+   clause system has no satisfying assignment.
+
+.. prf:proof::
+
+   Assign each non-articulation variable's cost
+   to its unique block, and give an articulation
+   its own cost at its node of the block-cut tree.
+   A clause belongs to the block of its support
+   edge, so parallel clauses stay together.
+   A message from a block to its parent gives
+   the optimal subtree cost conditional on each
+   of the parent's two truth values. It excludes
+   the parent's own cost. An articulation's
+   message gives its own cost plus the child
+   block messages at each of its truth values.
+   These states refer to the original truth
+   values, independent of block polarities.
+
+   At a block, fix the parent value if present.
+   Minimize over the block's clauses, with unary
+   costs from its own variables and the messages
+   at its child articulations. Each child
+   subtree meets the block at its articulation
+   alone. For fixed truth values, its optimal
+   assignment can therefore be combined with
+   those of the other subtrees. Conversely a
+   feasible full assignment restricts to
+   feasible subtree states. This proves the
+   message rule and cost accounting by
+   induction. Store a minimizing local
+   assignment at each finite message state
+   and trace the selected states back to
+   recover a global optimizer.
+
+   For the local minimization, enumerate the
+   truth values of the deletion set, consistent
+   with the parent if it belongs to the set.
+   Substituting fixed values removes clauses,
+   gives unit constraints, or rejects a branch.
+   Also reject a branch if a fixed value has
+   infinite unary cost. Sum the unary costs of
+   all fixed values, counting each variable
+   once and giving the parent zero unary cost.
+   The remaining binary clauses admit the
+   given polarities and can use hard arcs.
+   Finite unary pairs give a terminal arc of
+   capacity equal to their absolute difference
+   and an additive constant equal to the lower
+   cost. A unary pair with one infeasible state
+   pins the other state by a hard arc and adds
+   the finite cost as a constant. With both
+   states infeasible discard the branch.
+
+   Choose every hard capacity larger than
+   the sum of the finite unary differences.
+   A feasible cut costs at most that sum,
+   while any cut violating a hard arc costs
+   at least its capacity. This detects
+   infeasibility and optimizes the remaining
+   unary costs, including negative ones
+   after their constants are extracted.
+   To compare feasible branches in a message
+   state, add the fixed unary costs and the
+   remaining unary constants to each cut value.
+   Testing polarities uses every surviving
+   clause, including any opposing parallel
+   constraints.
+
+   A fixed parent outside the deletion set
+   contributes a separate factor of two
+   across its two states. If the parent is
+   in the set, the deletion enumeration
+   already accounts for those states. This
+   yields the claimed counts. Isolated
+   variables minimize their own costs
+   directly, and disconnected components
+   have additive objectives.
+
+For example, make :math:`r` vertex-disjoint
+triangles :math:`(a_i,b_i,c_i)`, and add
+the bridges :math:`c_i a_{i+1}`. Give each
+edge the positive clause requiring at
+least one selected endpoint and each
+vertex unit price. The integer minimum
+is :math:`2r`, attained by selecting all
+:math:`a_i,c_i`. These clauses are the
+roundings of the half-vector, whose
+relaxed price :math:`3r/2` is a lower
+bound by summing the triangle rows.
+
+Each positive triangle requires a deletion
+for consistent polarities, so a global
+deletion set has size at least :math:`r`.
+Deleting all :math:`a_i` attains that size.
+Rooting the block-cut tree at the first
+triangle places the parent articulation
+of every later triangle in its deletion
+set. Each triangle and each bridge uses
+at most two cuts, giving at most
+:math:`4r-2` local cuts. Full enumeration
+on a global minimum deletion set would
+visit :math:`2^r` assignments.
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
