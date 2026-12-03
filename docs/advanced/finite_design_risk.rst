@@ -10040,6 +10040,238 @@ a common representability answer.
 
 
 
+.. prf:corollary:: Exact recognition on four effective separator bits
+   :label: cor-finite-design-signed-four-separator-cuts
+
+   Apply
+   :prf:ref:`prop-finite-design-signed-single-polarity`
+   to a nonempty separator cost table
+   after fixing any pinned bits and
+   compressing certified equality classes
+   as in
+   :prf:ref:`cor-finite-design-signed-adhesion-compression`.
+   Suppose four free bits remain. For a
+   consistent polarity, let :math:`F` be
+   the polarized finite Hamming extension
+   and write
+
+   .. math::
+
+      F(x)=\sum_{A\subseteq\{1,2,3,4\}}
+        a_A\prod_{i\in A}x_i,
+
+   with :math:`a_A` its Boolean
+   Möbius coefficients. The table
+   is cut-representable in some polarity
+   exactly when the earlier support
+   and polarity tests succeed and
+   the six inequalities
+
+   .. math::
+
+      a_{ij}+a_{k\ell}+a_{ijk}+a_{ij\ell}\le0
+
+   hold for the ordered complementary
+   pairs :math:`(\{i,j\},\{k,\ell\})`.
+
+.. prf:proof::
+
+   Each coefficient is
+   :math:`a_A=\sum_{B\subseteq A}(-1)^{|A\setminus B|}F(1_B)`,
+   where :math:`1_B` is the indicator
+   state of :math:`B`. For fixed pair
+   :math:`\{i,j\}` the four second
+   differences are
+
+   .. math::
+
+      a_{ij},\quad
+      a_{ij}+a_{ijk},\quad
+      a_{ij}+a_{ij\ell},\quad
+      a_{ij}+a_{ijk}+a_{ij\ell}+a_{1234}.
+
+   All are nonpositive by the finite
+   polarity test. The extra inequalities
+   are condition Sep in Theorem 22 of
+   :cite:t:`zivny2009expressive`.
+   That theorem characterizes which
+   finite submodular four-bit tables are
+   expressible by binary submodular
+   costs after auxiliary minimization.
+   Each binary submodular cost gives a
+   directed arc, unary costs, and a
+   constant, as in
+   :prf:ref:`prop-finite-design-signed-binary-separator-cuts`.
+   Hence Sep is exactly the remaining
+   condition for cut representability
+   of :math:`F`. By the single-polarity
+   result, its answer is independent
+   of the chosen consistent polarity.
+   Add the hard support indicator of
+   :prf:ref:`prop-finite-design-signed-hamming-cut-extension`
+   to recover the extended table.
+
+   At a bag one may therefore test
+   the child tables term by term
+   for simultaneous representation
+   in jointly consistent polarities.
+   A term that fails recognition calls
+   for the full-interface refinement
+   of
+   :prf:ref:`cor-finite-design-signed-separator-rounding`
+   if using this termwise method.
+
+
+.. prf:corollary:: Two auxiliary vertices for admitted four-bit costs
+   :label: cor-finite-design-signed-four-two-auxiliaries
+
+   An admitted four-bit table from
+   :prf:ref:`cor-finite-design-signed-four-separator-cuts`
+   can be represented using at most two
+   auxiliary cut vertices.
+
+.. prf:proof::
+
+   For the polarized finite table use
+   Theorem 2 and Figure 4 of the journal
+   version of :cite:t:`ramalingam2017monotonic`.
+   The first auxiliary pattern takes
+   value one on visible states with
+   at least three one bits. The second
+   takes value one on states with at
+   least two one bits, with one of
+   19 choices of exceptions among the
+   two-element states: none, one
+   two-element state, or two such
+   states sharing one element.
+   The two auxiliaries may interact.
+
+   For a candidate pair of patterns,
+   write a quadratic cost on six bits
+   with an unrestricted constant and
+   unary coefficients and all pair
+   coefficients nonpositive. Require
+   its value at each prescribed
+   auxiliary pair to equal the
+   finite table entry, and its values
+   at the other three auxiliary pairs
+   to be at least that entry.
+   These are linear constraints on
+   22 coefficients. The cited theorem
+   ensures some pattern pair succeeds.
+   The equalities and inequalities
+   certify that minimizing over the
+   two auxiliary bits gives the
+   finite table. Interpret the
+   quadratic as a directed cut and
+   add the hard support arcs and
+   pins for the original table,
+   which introduce no additional
+   auxiliary vertices.
+
+
+For a signed rounding obstruction,
+use the paper's function
+:math:`\theta_{1100}`, equal to
+:math:`-1` at :math:`0000` and
+:math:`1111`, :math:`1` at
+:math:`1100`, and zero elsewhere.
+Its coefficients
+:math:`a_{12}=0`, :math:`a_{34}=-1`,
+and :math:`a_{134}=a_{234}=1`
+give a positive Sep left side
+for :math:`\{i,j\}=\{3,4\}`.
+It is submodular, as in Definition 17
+and Corollary 19 of
+:cite:t:`zivny2009expressive`.
+Every pair has a strictly negative
+slice: at zero values of the other
+bits its difference is :math:`-1`
+except for pair :math:`\{1,2\}`,
+which has difference :math:`-1`
+when both other bits are one.
+Hence the only submodular polarities
+are the unflipped and globally
+complemented ones. A global complement
+preserves representability, so no
+polarity represents the table.
+
+This table is the conditional child
+cost of a signed convex rounding
+instance. Give four ports two private
+reward bits :math:`u,v` and four
+mismatch reward bits :math:`y_i`.
+The implications from :math:`u`
+require all ports zero, and those
+from :math:`v` require all ports
+one. Write :math:`\ell_i(x_i)`
+for the mismatch literal with
+respect to :math:`1100`:
+:math:`1-x_i` for the first two
+ports and :math:`x_i` for the
+last two. Impose :math:`y_i\to\ell_i`
+and pairwise at-most-one clauses
+among the :math:`y_i`. The child
+cost is :math:`1-u-v-\sum_i y_i`.
+Conditioned on ports, the endpoint
+reward is one at either endpoint,
+and the mismatch reward is one
+away from :math:`1100`. This gives
+exactly :math:`\theta_{1100}`.
+
+Use the real unit box and signed
+rows of the form literal minus
+reward bit at least zero for the
+implications, with :math:`y_i+y_j\le1`.
+Give the parent the affine cost
+:math:`\sum_i\ell_i`. Weight each
+endpoint implication row by
+:math:`1/4` and each mismatch
+implication row by one. Their sum
+is the complete cost
+:math:`1+\sum_i\ell_i-u-v-\sum_i y_i`.
+Thus its lower bound zero is attained
+at the half-vector, and these
+clauses are its exact rounding.
+The integer optimum is one: the
+cost given an integral port state
+is :math:`\theta_{1100}(x)+d_H(x,1100)`.
+
+For an admitted case, attach all four
+ports positively to each vertex of
+a private positive triangle of unit
+prices. The child table is
+:math:`3-pqrs`: any zero port
+forces all private vertices selected,
+and all ones leave a price-two
+triangle cover. It uses one auxiliary
+since :math:`-pqrs` equals the minimum
+of :math:`t(3-p-q-r-s)` over a bit
+:math:`t`.
+As in the three-port example,
+take a central :math:`K_{4r,4r}`
+with unit prices and partition one
+shore into :math:`r` port quadruples,
+each with its own attached triangle.
+A central matching and the triangle
+bounds give the integer optimum
+:math:`6r` and the relaxed optimum
+:math:`11r/2` at the half-vector.
+The integer upper bound selects all
+ports and two vertices per private
+triangle. The relaxed lower bound
+weights each matching edge by one
+and each triangle edge by
+:math:`1/2`. After flipping the
+opposite shore, one root cut
+absorbs all the child terms.
+Every one of the :math:`2^{4r}`
+port assignments extends through
+the central clauses by selecting
+the opposite shore.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
