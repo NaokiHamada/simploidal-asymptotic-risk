@@ -1317,6 +1317,36 @@ def _chart_family_scale_numerator(numerator: int, multiplier: int) -> int:
     return numerator * multiplier
 
 
+def _chart_family_scaling_fits(bits: int, multiplier: int) -> bool:
+    return (
+        not multiplier & (multiplier - 1)
+        or bits * multiplier.bit_length() <= _CHART_FAMILY_GRID_REDUCTION_WORK
+    )
+
+
+def _chart_family_native_threshold(
+    available: Fraction, native_den: int, divisor: int, numerator_multiplier: int
+) -> tuple[int, bool] | None:
+    # For a common native denominator D, compare the sum of numerators
+    # with available * D. Use the smaller side of the probability interval
+    # so a mass just below one does not require a wide quotient.
+    numerator = available.numerator
+    complement = numerator > available.denominator // 2
+    if complement:
+        numerator = available.denominator - numerator
+    if not _chart_family_scaling_fits(numerator.bit_length(), numerator_multiplier):
+        return None
+    scaled = _chart_family_scale_numerator(numerator, numerator_multiplier)
+    divisor_bits = divisor.bit_length()
+    quotient_bits = scaled.bit_length() - divisor_bits + 1
+    if quotient_bits > 0 and divisor_bits * quotient_bits > _CHART_FAMILY_GRID_REDUCTION_WORK:
+        return None
+    steps, remainder = divmod(scaled, divisor)
+    if complement:
+        steps = native_den - steps - bool(remainder)
+    return steps, not remainder
+
+
 def _chart_family_reflection_cofactors(
     available: int, native: int, work: int
 ) -> tuple[tuple[int, int] | None, int]:
@@ -1346,50 +1376,67 @@ def _chart_family_knots(
     reflected_available = native_multiplier = 0
     reflected_index = -1
     native_grid = 0
+    native_threshold = pending_threshold = None
     grids = 0, 0
     cofactors = None
     reduction_work = _CHART_FAMILY_GRID_REDUCTION_WORK
     while i < first_end and j >= second_end:
-        native = second[j]
-        if j != reflected_index:
-            if native.denominator != native_grid:
-                native_grid = native.denominator
-                reflection, reduction_work = _chart_family_reflection_cofactors(
-                    available_grid, native_grid, reduction_work
-                )
-                if reflection is None:
-                    reflected_denominator = 0
-                else:
-                    native_multiplier, available_multiplier = reflection
+        direct, native = first[i], second[j]
+        if native.denominator != native_grid:
+            native_grid = native.denominator
+            reflected_denominator = 0
+            native_threshold = pending_threshold = None
+            reflection, reduction_work = _chart_family_reflection_cofactors(
+                available_grid, native_grid, reduction_work
+            )
+            if reflection is not None:
+                native_multiplier, available_multiplier = reflection
+                available_bits = max(available_grid.bit_length(), available.numerator.bit_length())
+                if (
+                    _chart_family_scaling_fits(native_grid.bit_length(), native_multiplier)
+                    and _chart_family_scaling_fits(available_bits, available_multiplier)
+                ):
                     reflected_denominator = _chart_family_scale_numerator(available_grid, available_multiplier)
                     reflected_available = _chart_family_scale_numerator(available.numerator, available_multiplier)
-            if reflected_denominator:
-                # Keep the raw difference on the common grid. Reducing its
-                # numerator could require a new wide GCD for every knot.
-                reflected_numerator = reflected_available - _chart_family_scale_numerator(
-                    native.numerator, native_multiplier
-                )
-            reflected_index = j
-        direct = first[i]
-        left: int | Fraction
-        right: int | Fraction
-        if direct.denominator == reflected_denominator:
-            left, right = direct.numerator, reflected_numerator
-        else:
-            pair = direct.denominator, reflected_denominator
-            if reflected_denominator and pair != grids:
-                cofactors, reduction_work = _chart_family_knot_cofactors(pair[0], pair[1], reduction_work)
-                grids = pair
-            if not reflected_denominator or cofactors is None:
-                # If reflection or comparison cannot be reduced cheaply,
-                # order the sum in the native coordinates instead.
-                left, right = direct + native, available
+                else:
+                    pending_threshold = reflection
+        if pending_threshold is not None and direct.denominator == native_grid:
+            native_threshold = _chart_family_native_threshold(available, native_grid, *pending_threshold)
+            pending_threshold = None
+        pair = direct.denominator, reflected_denominator
+        if reflected_denominator and pair != grids:
+            if pair[0] == pair[1]:
+                cofactors = (1, 1)
             else:
-                left_factor, right_factor = cofactors
-                left = _chart_family_scale_numerator(direct.numerator, right_factor)
-                right = _chart_family_scale_numerator(reflected_numerator, left_factor)
-        tied = left == right
-        before_or_equal = tied or left < right
+                cofactors, reduction_work = _chart_family_knot_cofactors(pair[0], pair[1], reduction_work)
+            grids = pair
+        if native_threshold is not None and direct.denominator == native_grid:
+            steps, exact = native_threshold
+            total = direct.numerator + native.numerator
+            tied = exact and total == steps
+            before_or_equal = total <= steps
+        else:
+            # Skip the reflected numerator when the comparison needs the
+            # original sum. This also bounds non-dyadic crossing products.
+            if (
+                reflected_denominator
+                and cofactors is not None
+                and _chart_family_scaling_fits(direct.numerator.bit_length(), cofactors[1])
+                and _chart_family_scaling_fits(reflected_denominator.bit_length(), cofactors[0])
+            ):
+                if j != reflected_index:
+                    reflected_numerator = reflected_available - _chart_family_scale_numerator(
+                        native.numerator, native_multiplier
+                    )
+                    reflected_index = j
+                left = _chart_family_scale_numerator(direct.numerator, cofactors[1])
+                right = _chart_family_scale_numerator(reflected_numerator, cofactors[0])
+                tied = left == right
+                before_or_equal = tied or left < right
+            else:
+                native_sum = direct + native
+                tied = native_sum == available
+                before_or_equal = tied or native_sum < available
         if before_or_equal:
             knots.append(_ChartFamilyKnot(direct, False))
             if tied:

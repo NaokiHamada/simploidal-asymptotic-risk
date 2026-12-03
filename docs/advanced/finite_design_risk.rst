@@ -4394,6 +4394,12 @@ the assumptions of any one solver.
    reflected numerator as an integer difference and compares it without
    reducing the fraction. With unequal dyadic denominators, shifts align
    the numerators to the shared grid before subtraction or comparison.
+   The merge bounds non-dyadic scaling before forming a reflection.
+   With a shared native denominator :math:`D` and available mass
+   :math:`u`, it can compare the sum of the native numerators with
+   :math:`\lfloor Du\rfloor`. A tie requires :math:`Du` to be an integer.
+   The bounded quotient can be computed from the smaller of :math:`u`
+   and :math:`1-u`.
    On other grids, the merge reuses bounded denominator reductions.
    If two wide denominators cannot be reduced within the work bound,
    comparing the sum of the native coordinates with the available mass

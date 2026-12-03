@@ -4069,6 +4069,38 @@ def test_chart_family_reflects_wide_odd_cofactors_without_normalization():
     ]
 
 
+def test_chart_family_wide_odd_multiplier_uses_the_shared_native_grid(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    bits = 65_536
+    denominator = 1 << bits
+    odd = Random(1).getrandbits(bits) | 1 | (denominator >> 1)
+    epsilon = Fraction(1, denominator)
+    available = 1 - Fraction(1, odd * denominator)
+    direct = [Fraction(i, 1024) + epsilon for i in range(128, 192)]
+    native = [Fraction(i, 1024) - epsilon for i in range(832, 896)]
+    low, high = Fraction(0), available
+
+    class SharedMass(Fraction):
+        def __add__(self, value):
+            pytest.fail("Compare the numerator sum with the shared-grid threshold")
+
+    scale = charts._chart_family_scale_numerator
+
+    def checked_scale(numerator, multiplier):
+        assert multiplier != odd
+        return scale(numerator, multiplier)
+
+    monkeypatch.setattr(charts, "_chart_family_scale_numerator", checked_scale)
+    expected = {value: charts._ChartFamilyKnot(value, False) for value in direct}
+    expected.update({available - value: charts._ChartFamilyKnot(value, True) for value in native})
+    assert charts._chart_family_knots(list(map(SharedMass, direct)), native, available, low, high) == [
+        charts._ChartFamilyKnot(low, False),
+        *(expected[value] for value in sorted(expected)),
+        charts._ChartFamilyKnot(high, False),
+    ]
+
+
 def test_chart_family_guarded_reflection_avoids_an_unrelated_wide_grid(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets as charts
 
