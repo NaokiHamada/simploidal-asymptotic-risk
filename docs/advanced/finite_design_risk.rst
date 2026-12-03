@@ -4289,8 +4289,8 @@ the assumptions of any one solver.
    exceeds the remaining work budget. This can save work for later
    comparisons even when the shifted products fit on their own.
    It charges each Euclidean division before computing the
-   remainder and reuses the last Euclidean-reduced factors across
-   cheaper comparisons on other grids.
+   remainder and reuses the last reduced factors and last proved
+   coprime pair across cheaper comparisons on other grids.
    The result differs from the true mean by less than the grid spacing.
    For denominators below :math:`2^b`, distinct reduced rationals
    differ by more than :math:`2^{-2b}`. A grid with spacing

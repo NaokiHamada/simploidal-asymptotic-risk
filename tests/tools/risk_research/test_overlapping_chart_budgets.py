@@ -3799,6 +3799,35 @@ def test_chart_family_grid_mean_checks_odd_factors_before_spending_the_binary_bu
     assert calls == [(odd, 3 * odd)]
 
 
+def test_chart_family_grid_mean_reuses_a_coprime_result_to_preserve_later_reduction(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    odd = (1 << 100) + 1
+    shift = 512
+    available = 1 - Fraction(1, odd << shift)
+    grid = 1 << 64
+    masses = (
+        Fraction(3, 4) - Fraction(1, (odd + 2) << shift),
+        Fraction(1, 2) - Fraction(1, (odd + 2) << shift),
+        Fraction(1, 3) - Fraction(1, (3 * odd) << shift),
+    )
+    total = sum((available - mass) * grid // 1 for mass in masses)
+    monkeypatch.setattr(charts, "_CHART_FAMILY_GRID_COMPARISON_WORK", 100)
+    monkeypatch.setattr(charts, "_CHART_FAMILY_GRID_REDUCTION_WORK", 550)
+    calls = []
+    grid_factor = charts._chart_family_grid_factor
+
+    def record(left, right, work):
+        calls.append((left, right))
+        return grid_factor(left, right, work)
+
+    monkeypatch.setattr(charts, "_chart_family_grid_factor", record)
+    assert charts._chart_family_grid_total(
+        (charts._ChartFamilyKnot(mass, True) for mass in masses), available, grid
+    ) == total
+    assert calls == [(odd, odd + 2), (odd, 3 * odd)]
+
+
 def test_chart_family_bounds_the_opposite_mass_hint_on_unrelated_grids(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets as charts
 

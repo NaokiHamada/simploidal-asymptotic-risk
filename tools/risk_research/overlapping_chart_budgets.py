@@ -1581,7 +1581,7 @@ def _chart_family_grid_total(
     comparison_work = _CHART_FAMILY_GRID_COMPARISON_WORK
     reduction_work = _CHART_FAMILY_GRID_REDUCTION_WORK
     available_twos = _chart_family_twos(available_den)
-    binary_den = reduced_den = 0
+    binary_den = reduced_den = coprime_den = 0
     binary_factors = reduced_factors = (0, 0)
     total = 0
     for knot in knots:
@@ -1608,7 +1608,7 @@ def _chart_family_grid_total(
                     remainder_words * ((right.bit_length() + 63) // 64)
                     + knot_remainder_words * ((left.bit_length() + 63) // 64)
                 )
-                if den != reduced_den and min(left, right) > 1:
+                if den != reduced_den and den != coprime_den and min(left, right) > 1:
                     # If the unshifted products already need reduction,
                     # use the inexpensive odd factors when available before
                     # a fitting shifted comparison can consume that work.
@@ -1620,7 +1620,9 @@ def _chart_family_grid_total(
                         if remainder_words + knot_remainder_words > comparison_work:
                             return None
                         factor, reduction_work = _chart_family_grid_factor(left, right, reduction_work)
-                        if factor is not None and factor != 1:
+                        if factor == 1:
+                            coprime_den = den
+                        elif factor is not None:
                             left, right = left // factor, right // factor
                             reduced_den = den
                             reduced_factors = left, right
