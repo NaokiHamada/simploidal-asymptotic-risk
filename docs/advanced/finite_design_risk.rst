@@ -8176,6 +8176,86 @@ on one side also meets the other edges' residual demand
 :math:`(8+q)r`.
 
 
+.. prf:corollary:: Half-integral floors for the real private-component reduction
+   :label: cor-finite-design-half-integral-attachment-floors
+
+   Use the hypotheses of
+   :prf:ref:`cor-finite-design-unit-price-attachment-floors`.
+   For an attachment, let :math:`\phi` be the first *real*
+   root count at or above its original floor for which the
+   conditional private cost equals its internal minimum
+   :math:`L`. Then :math:`2\phi` is an integer. Raise each
+   core floor to the greatest real threshold of its
+   attachments, retaining the original floor when there
+   are no attachments. The real minimum equals
+   the core real minimum with these floors, plus the sum
+   of private costs :math:`L`. For the integer minimum,
+   take the ceilings of these same core floors and solve
+   the integer core problem.
+
+.. prf:proof::
+
+   At fixed real root count :math:`k`, the conditional
+   private dual has nonnegative variables on internal
+   demand edges, on the private floors, and on the
+   root-imposed lower bounds. Each variable consumes
+   one unit of capacity at each private vertex in its
+   constraint, and the total available at a vertex is
+   one. Changing signs on one side of the private
+   bipartition makes this an incidence system with
+   singleton columns for floors and root-imposed bounds.
+   Total unimodularity implies that the compact dual
+   feasible polytope has integer extreme points.
+
+   The conditional cost is therefore the maximum of
+   finitely many affine functions of :math:`k`. Their
+   slopes are nonpositive integers because each
+   root-imposed bound is of the form :math:`d-k`. A
+   zero-slope affine function uses no root-imposed
+   bounds and has value at most :math:`L`. Thus wherever
+   the cost is greater than :math:`L`, every active affine
+   function has slope at most minus one. Increasing the
+   root count to :math:`\phi` saves at least as much in
+   private cost as it adds to the cost of the root.
+
+   To see the half-integrality of :math:`\phi`, consider
+   the covering polyhedron of the private component
+   together with its root, including all its integer
+   floors and edge demands. The equality that the
+   private cost is :math:`L` defines a nonempty face:
+   :math:`L` is a lower bound throughout and is attained
+   for a sufficiently large root count. The minimum root
+   count on this face is attained at one of its vertices,
+   because the polyhedron is pointed and the objective
+   is bounded below. A face vertex is also a vertex of
+   the full covering polyhedron. After shifting the
+   integer floors, the half-integrality argument in
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`
+   applies to all its vertices. Hence :math:`2\phi`
+   is an integer.
+
+   At any root below its greatest real threshold, raising
+   it to that threshold decreases the cost of an
+   attachment attaining the greatest threshold by at
+   least the increase. Every other private cost weakly
+   decreases, and all edges on the core remain feasible.
+   Thus the real minimization can impose those floors.
+   An integer root count first reaches the private
+   minimum at :math:`\lceil\phi\rceil` because conditional
+   bipartite optima are integral at integer counts.
+   The integer floor reduction then gives the stated
+   integer minimum.
+
+For a private pair with root demands three and four,
+internal demand two, and zero floors, the real root
+threshold is :math:`5/2` and :math:`L=2`. The real and
+integer minima of the triangle are :math:`9/2` and five.
+If one more core vertex is connected to the root by
+demand three, both minima become five. The real core
+can meet that edge with counts :math:`(5/2,1/2)`, while
+the integer core can use :math:`(3,0)`.
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
