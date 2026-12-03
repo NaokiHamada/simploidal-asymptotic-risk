@@ -7600,6 +7600,57 @@ all prices are integers, :math:`\lceil27/2\rceil=14` is a lower
 bound as well.
 
 
+.. prf:corollary:: Color imbalance for a tight vertex deletion set
+   :label: cor-finite-design-tight-deletion-set-balance
+
+   Let :math:`H` be a connected tight rounding component of an
+   optimal half-integral witness with positive rational row prices
+   :math:`w`. Suppose that deleting :math:`S\subseteq V(H)` leaves
+   a bipartite graph. With color classes :math:`U_i,V_i` on its
+   components, put :math:`D=\sum_i |w(U_i)-w(V_i)|`. Selecting
+   all of :math:`S` and the cheaper class of each remaining
+   component gives a cover of cost
+
+   .. math::
+
+      \frac{w(V(H))}{2}+\frac{w(S)-D}{2}.
+
+   For an optimal real dual :math:`y`, one has
+   :math:`D\le w(S)-2\sum_{e\subseteq S}y_e`.
+
+.. prf:proof::
+
+   As in :prf:ref:`cor-finite-design-tight-deletion-price-balance`,
+   dual weights saturate the prices at fractional vertices and
+   stay in the tight component. Subtracting the incident dual
+   sums on the two classes of a remaining component leaves only
+   edges from that component to :math:`S`. Its price imbalance
+   is bounded by the dual weight of those edges. The total dual
+   weight crossing from :math:`S` to its complement is the sum
+   of the prices in :math:`S` less twice the weight internal to
+   :math:`S`. This proves the bound on :math:`D`. The cover cost
+   follows by adding :math:`w(S)` to the cheaper price for each
+   remaining component.
+
+At unit prices, :math:`D` has the parity of :math:`|V(H)|-|S|`.
+With two deleted vertices in an even-order component, it is zero
+or two. The all-deletions-and-colors cover meets the fractional
+lower bound exactly when :math:`D=2`. The choice of deletion set
+can therefore affect whether coloring alone certifies optimality.
+
+For example, use two disjoint triangles :math:`a,b,c` and
+:math:`a',b',c'`. Attach leaves :math:`d,d'` to :math:`a,a'`
+and join :math:`a` to :math:`a'`. Give every edge demand three
+and every vertex price one. The matching with edges
+:math:`ad,bc,a'd',b'c'` certifies the all-:math:`3/2` witness
+of real cost twelve. Deleting :math:`a,a'` leaves two edges
+and two isolated vertices, giving :math:`D=2`. The resulting
+cover has size four and gives integer cost twelve. Deleting
+:math:`b,b'` instead leaves a bipartite tree with two color
+classes of size three. Then :math:`D=0` and that coloring
+constructs a cover of size five.
+
+
 .. prf:corollary:: Local bipartite deletion in tight rounding blocks
    :label: cor-finite-design-block-local-bipartite-deletion
 
