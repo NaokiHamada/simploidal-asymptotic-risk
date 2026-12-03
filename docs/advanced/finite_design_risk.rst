@@ -8932,6 +8932,283 @@ on a global minimum deletion set would
 visit :math:`2^r` assignments.
 
 
+.. prf:corollary:: Exact rounding on a tree of bags
+   :label: cor-finite-design-signed-separator-rounding
+
+   Take the weighted clauses of
+   :prf:ref:`prop-finite-design-signed-convex-rounding`
+   and a tree decomposition of their simple
+   support graph. Each vertex occurs in a
+   nonempty connected set of bags, and each
+   edge occurs within a bag. Assign each
+   unary cost and each clause to one bag
+   containing all its variables. Parallel
+   signed clauses retain their individual
+   constraints. Suppose each bag :math:`B`
+   is given a set :math:`S_B` such that
+   its assigned clauses avoiding
+   :math:`S_B` admit consistent polarities.
+
+   Root the tree and let :math:`U_B`
+   be the union of intersections of
+   :math:`B` with its adjacent bags.
+   An exact optimizer returns an assignment
+   or infeasibility using at most
+   :math:`2^{|S_B\cup U_B|}` local cuts
+   at each bag, across all parent states.
+
+.. prf:proof::
+
+   Deleting an edge of the bag tree splits
+   it into two parts. Their variable sets
+   intersect exactly in the intersection
+   of the incident bags by the connected
+   occurrence of each vertex. Thus for a
+   given bag assignment each child
+   subtree can be optimized independently
+   conditional on its intersection values.
+   Send the parent the minimal subtree
+   cost for each state on their intersection,
+   with :math:`+\infty` for infeasibility.
+   Add the costs assigned to the current
+   bag and the chosen child table entries.
+   This counts each original cost and
+   constraint once even when the child
+   intersections overlap.
+
+   Enumerate values on :math:`S_B\cup U_B`
+   once and group minima by parent state.
+   Every child entry is fixed and
+   contributes a constant if finite.
+   Substitution can reject a branch
+   or give unit constraints. Remaining
+   binary clauses have consistent polarities.
+   Solve by the hard and terminal arcs of
+   :prf:ref:`cor-finite-design-signed-block-rounding`
+   and add the fixed costs to each feasible
+   cut value. The root has no parent state.
+   Store a minimizing bag assignment at
+   each finite entry and follow the chosen
+   child states to recover an optimizer.
+
+
+.. prf:proposition:: Binary separator costs in a signed rounding cut
+   :label: prop-finite-design-signed-binary-separator-cuts
+
+   In :prf:ref:`cor-finite-design-signed-separator-rounding`,
+   suppose adjacent bags intersect in at
+   most two vertices. Let :math:`A_B`
+   be the intersection of :math:`B`
+   with its parent, empty at the root.
+   Start by assigning :math:`S_B\cup A_B`.
+
+   Each remaining child table with two
+   variables has a cut representation
+   in the chosen polarities exactly when
+   its costs satisfy
+
+   .. math::
+
+      f_{00}+f_{11}\le f_{01}+f_{10},
+
+   where an infeasible state costs
+   :math:`+\infty`. Joint polarities for
+   the child tables and surviving binary
+   clauses can be tested by parity propagation.
+   A branch with joint polarities uses at
+   most one cut. A branch without them can
+   be refined by fixing the remaining
+   variables of :math:`U_B`. The bound
+   :math:`2^{|S_B\cup U_B|}` still holds,
+   and improves to :math:`2^{|S_B\cup A_B|}`
+   if every initial branch admits joint
+   polarities or is rejected without a cut.
+
+.. prf:proof::
+
+   For polarized bits :math:`p,q`,
+   value one means the source side. With
+   four finite entries put
+   :math:`\delta=f_{01}+f_{10}-f_{00}-f_{11}`.
+   Then
+
+   .. math::
+
+      f(p,q)=f_{00}+(f_{10}-f_{00})p
+            +(f_{11}-f_{10})q
+            +\delta\,\mathbf 1_{p=0,\ q=1}.
+
+   The last term is an arc from :math:`q`
+   to :math:`p` with capacity
+   :math:`\delta\ge0`. An empty finite
+   support rejects the branch, equivalent
+   to a hard arc from source to sink. For a
+   nonempty proper support the inequality
+   amounts to closure under coordinatewise
+   meet and join. The only incomparable
+   states are :math:`01` and :math:`10`,
+   and admitting both requires the two
+   diagonal states. If a coordinate is
+   fixed, pin it by a hard arc, pinning
+   both for a singleton support. If both
+   coordinates vary, the proper closed
+   supports are :math:`\{00,11\}`,
+   :math:`\{00,01,11\}`, and
+   :math:`\{00,10,11\}`. These are
+   represented by hard implications.
+   An affine function matches the finite
+   values on each proper support because
+   any three distinct vertices of the
+   Boolean square are affinely independent.
+
+   For necessity, a directed cut capacity
+   satisfies the submodular inequality
+   on source sides under intersection and
+   union. This holds arc by arc, also
+   for hard arcs interpreted as infinite
+   capacities, and is unaffected by any
+   additive constant. If the two crossed
+   states have finite costs, take minimum
+   cuts realizing them. Intersecting and
+   uniting these source sides gives cuts
+   for the diagonal states, so the
+   inequality holds even when the network
+   minimizes over auxiliary nodes. If a
+   crossed state has infinite cost, the
+   inequality already holds in the
+   extended reals.
+
+   Simultaneously flipping both bits
+   exchanges the entries within each
+   diagonal. At least one parity of the
+   flips satisfies the inequality, since
+   flipping one bit exchanges its sides.
+   Thus the table either imposes no
+   restriction or fixes the XOR of the two
+   flips. The surviving binary clauses
+   impose their edge parities as in
+   :prf:ref:`prop-finite-design-signed-convex-rounding`.
+   Propagate all requirements together.
+   Alternatively, on one pair replace all
+   binary child tables and assigned clauses
+   there by their pointwise sum, giving
+   each clause cost zero when satisfied
+   and infinity otherwise. Test the new
+   table in place of the individual
+   parity requirements for those terms.
+
+   Substitution can leave a child table
+   with zero or one variable. Add each
+   finite fixed cost as a constant.
+   Combine affine terms and other unary
+   costs at each variable. A finite unary
+   pair gives its smaller cost as a
+   constant and a terminal arc for the
+   difference, including when the costs
+   are negative. A sole finite state
+   contributes its cost as a constant
+   and a hard terminal pin. Reject a
+   table with no remaining feasible
+   state. Choose every hard capacity
+   strictly greater than the sum of all
+   finite arc capacities, including the
+   soft binary arcs. A feasible cut
+   costs at most this sum and crossing
+   any hard arc exceeds it. Compare the
+   capacity with this bound before adding
+   the signed constants to a feasible
+   cut value.
+
+   Inconsistent parities require refinement.
+   Write :math:`T=S_B\cup A_B`. Each
+   assignment on :math:`T` uses at most
+   one cut if compressed or at most
+   :math:`2^{|U_B\setminus T|}` cuts
+   if refined. In a refined branch every
+   child entry is fixed, so the supplied
+   deletion set suffices for the remaining
+   assigned clauses. The refinements
+   partition assignments on :math:`S_B\cup U_B`
+   by their restriction to :math:`T`,
+   giving both bounds.
+
+For a support graph with no articulation,
+take the positive crown on shores
+:math:`\{a_i\}` and :math:`\{b_i\}` of
+size :math:`m\ge3`, with all cross
+edges except :math:`a_ib_i` and unit
+prices at the crown vertices. At each
+pair attach a positive triangle on
+:math:`y_i,z_i,w_i` with prices
+:math:`2,2,1`, adding the edges
+:math:`a_i y_i` and :math:`b_i z_i`.
+Each edge requires at least one selected
+endpoint.
+
+The crown matchings with cyclic shifts
+one and two form a spanning cycle.
+Deleting any central vertex leaves the
+center connected and every private
+triangle attached at least once.
+Deleting :math:`y_i` or :math:`z_i`
+leaves the other price-two vertex
+and :math:`w_i` joined to the center.
+Deleting :math:`w_i` leaves the edge
+:math:`y_i z_i` with both attachments.
+Thus there is no articulation. A global
+polarity deletion set must meet all
+:math:`m` private triangles, and deleting
+all :math:`w_i` suffices. The remaining
+private paths join opposite central
+shores and have length three.
+
+Use one central bag and one leaf bag
+per triangle with intersection
+:math:`\{a_i,b_i\}`. In each leaf
+delete :math:`w_i` for polarity.
+Its costs on pair states
+:math:`00,01,10,11` are
+:math:`4,3,3,3`. State :math:`00`
+forces both price-two vertices,
+whereas every other state permits
+one price-two vertex and :math:`w_i`.
+The costly state is feasible at the
+center by selecting all its other
+vertices. Flipping one shore makes
+every table submodular and the
+central clauses implications. There
+is one central cut and at most eight
+per leaf. A full interface enumeration
+has :math:`2^{2m}` states, of which
+:math:`2^{m+1}+m-1` already satisfy
+the central clauses. The omitted
+vertices either lie in one shore
+or form one pair :math:`a_i,b_i`.
+Each fixed feasible state can be
+evaluated without a cut.
+
+The integer optimum is :math:`4m`.
+A shifted perfect matching gives
+the central lower bound :math:`m`,
+and each triangle contributes at
+least three. Choosing the entire
+:math:`a_i` shore and all
+:math:`z_i,w_i` attains this
+price. In the real unit box with
+edge sums at least one, the half-vector
+is optimal and costs :math:`7m/2`.
+Assign multiplier one to the central
+matching and multipliers
+:math:`3/2,1/2,1/2` to the triangle
+edges :math:`y_i z_i,y_i w_i,z_i w_i`,
+respectively. Their sums at each
+vertex are its price, and all
+positive-multiplier rows are tight
+at the half-vector. These are thus
+actual signed convex rounding clauses.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
