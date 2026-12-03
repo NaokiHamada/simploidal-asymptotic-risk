@@ -2549,6 +2549,30 @@ def test_chart_family_rounding_reduces_shared_factors_on_unequal_grids():
     assert overlapping_chart_budgets._chart_family_grid_total(iter(holdout), available, grid) == expected
 
 
+def test_chart_family_bounds_comparisons_on_unrelated_wide_grids(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets
+
+    rng = Random(17)
+    bits = 2_200_000
+    small, large = sorted((1 << bits) | rng.getrandbits(bits) | 1 for _ in range(2))
+    grid = 1 << 130
+    factor = overlapping_chart_budgets._chart_family_grid_factor
+    probes = []
+
+    def checked(left, right, work):
+        result, remaining = factor(left, right, work)
+        probes.append((result, remaining))
+        return result, remaining
+
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_grid_factor", checked)
+    rounded = overlapping_chart_budgets._chart_family_grid_total
+    knot = overlapping_chart_budgets._ChartFamilyKnot
+    assert rounded([knot(Fraction(1, large), True)], Fraction(1, small), grid) == 0
+    assert not probes
+    assert rounded([knot(Fraction(small - 1, small), True)], Fraction(large - 1, large), grid) is None
+    assert probes == [(None, 0)]
+
+
 def test_chart_family_two_ties_keep_one_wide_exact_midpoint_cut(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
@@ -3341,6 +3365,46 @@ def test_chart_family_recovers_feasible_knots_after_a_bounded_absolute_prefix(ea
     monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_CANCELLATION_BIT_BUDGET", 1 << 20)
     with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
         overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
+
+
+def test_chart_family_does_not_rebuild_a_wide_optional_mass_after_early_cancellation():
+    from tools.risk_research import overlapping_chart_budgets
+
+    class AbsoluteMass(Fraction):
+        def __add__(self, other):
+            return AbsoluteMass(super().__add__(other))
+
+        def __sub__(self, other):
+            if self.denominator.bit_length() < other.denominator.bit_length():
+                pytest.fail("a narrow absolute mass should not reconstruct the wide optional mass")
+            return super().__sub__(other)
+
+    floor = AbsoluteMass(1, 2**65_536)
+    first = Fraction(1, 2) - Fraction(floor)
+    tail = Fraction(1, 3**100)
+    changes = [(Fraction(2), first)] + [(Fraction(1), tail)] * 4_000
+    masses = overlapping_chart_budgets._chart_family_absolute_masses(
+        changes, floor, None, late_cancellation=False
+    )
+    assert masses == [floor, *(Fraction(1, 2) + i * tail for i in range(4_001))]
+
+
+def test_chart_family_retries_a_late_absolute_curve_after_optional_moment_rejection():
+    from tools.risk_research import overlapping_chart_budgets
+
+    zero, floor = Fraction(0), Fraction(1, 2**65_536)
+    charts = [(Fraction(18 - i), zero, Fraction(1, 64)) for i in range(16)]
+    charts.append((Fraction(2), floor, Fraction(1, 128) - floor))
+    charts.extend((1 + Fraction(i, grid), zero, Fraction(1, 4096)) for grid in (3**170, 5**116) for i in (-1, 1))
+    charts.extend([(Fraction(1), zero, Fraction(1, 4096))] * 36)
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
+        overlapping_chart_budgets._chart_family_optional_curve(charts, True, True, 1)
+
+    rows = [(scale, 4 * scale) for scale, _, _ in charts] + [(Fraction(1, 16), Fraction(1, 8))]
+    lower = [lo for _, lo, _ in charts] + [zero]
+    upper = [lo + capacity for _, lo, capacity in charts] + [Fraction(95, 128)]
+    for n, expected in ((10**8, (806_556_401, 1_606_251_226)), (10**12, (8_065_564_010_343, 16_062_512_252_531))):
+        assert minimum_chart_box_profile_counts(rows, [1, 1], lower, upper, Fraction(1, n), 100 * n) == expected
 
 
 @pytest.mark.parametrize("reverse", [False, True])

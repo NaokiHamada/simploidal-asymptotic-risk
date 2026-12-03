@@ -732,28 +732,45 @@ def _check_widened_chart_prefix(denominator: int, local_bits: int, terms: int) -
         raise _ChartFamilyArithmeticLimit("the widened chart prefix exceeds the probe budget")
 
 
-def _chart_family_shifted_masses(
-    masses: Iterable[Fraction],
-    floor: Fraction,
-    *,
-    mass_bits: int | None = None,
-    added_only: bool = False,
-    late_cancellation: bool = False,
-) -> list[Fraction] | None:
+def _chart_family_shifted_masses(masses: Iterable[Fraction], floor: Fraction) -> list[Fraction] | None:
     remaining = _CHART_FAMILY_PREFIX_BIT_BUDGET
-    probe = _CHART_FAMILY_CANCELLATION_BIT_BUDGET
-    narrow_bits = floor.denominator.bit_length() - _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
-    canceled = not late_cancellation
     shifted = []
     for mass in masses:
         absolute = mass + floor
+        remaining -= absolute.denominator.bit_length()
+        if remaining < 0:
+            return None
+        shifted.append(absolute)
+    return shifted
+
+
+def _chart_family_added_mass_bits(absolute: Fraction, floor: Fraction, bits: int, floor_bits: int) -> int:
+    # The floor denominator divides lcm(den(absolute), den(absolute-floor)).
+    # With at most half the floor width, the added-width charge is zero.
+    if 2 * bits <= floor_bits:
+        return 0
+    return max(0, bits - (absolute - floor).denominator.bit_length())
+
+
+def _chart_family_absolute_masses(
+    changes: Sequence[tuple[Fraction, Fraction]],
+    floor: Fraction,
+    mass_bits: int | None,
+    *,
+    late_cancellation: bool,
+) -> list[Fraction] | None:
+    remaining = _CHART_FAMILY_PREFIX_BIT_BUDGET
+    probe = _CHART_FAMILY_CANCELLATION_BIT_BUDGET
+    floor_bits = floor.denominator.bit_length()
+    narrow_bits = floor_bits - _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
+    canceled = not late_cancellation
+    shifted = []
+    for absolute in accumulate((capacity for _, capacity in changes), initial=floor):
         bits = absolute.denominator.bit_length()
         if mass_bits is not None and bits > mass_bits:
             return None
         if canceled:
-            # Existing optional width does not count against the fixed
-            # origin. The reflection shift charges the full copy.
-            remaining -= max(0, bits - mass.denominator.bit_length()) if added_only else bits
+            remaining -= _chart_family_added_mass_bits(absolute, floor, bits, floor_bits)
             if remaining < 0:
                 return None
         else:
@@ -812,13 +829,7 @@ def _chart_family_fixed_prefix_curve(
         return None
     if late_cancellation and not _chart_family_mass_has_shared_grid(mass.denominator, changes):
         return None
-    masses = _chart_family_shifted_masses(
-        accumulate((capacity for _, capacity in changes), initial=Fraction(0)),
-        mass,
-        mass_bits=mass_bits,
-        added_only=True,
-        late_cancellation=late_cancellation,
-    )
+    masses = _chart_family_absolute_masses(changes, mass, mass_bits, late_cancellation=late_cancellation)
     if masses is None:
         return None
     moment = _chart_family_starting_sum((scale * lo for scale, lo, _ in charts if lo), check_start)
@@ -854,16 +865,16 @@ def _chart_family_mass_prefix_cancels(
     denominator = mass.denominator
     if not _chart_family_mass_has_shared_grid(denominator, changes):
         return False
-    limit = denominator.bit_length() - _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
-    optional = Fraction(0)
-    remaining = _CHART_FAMILY_PREFIX_BIT_BUDGET - denominator.bit_length() + 1
+    floor = mass
+    floor_bits = denominator.bit_length()
+    limit = floor_bits - _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
+    remaining = _CHART_FAMILY_PREFIX_BIT_BUDGET - floor_bits + 1
     if remaining < 0:
         return False
     for _, capacity in changes:
         mass += capacity
-        optional += capacity
         bits = mass.denominator.bit_length()
-        remaining -= max(0, bits - optional.denominator.bit_length())
+        remaining -= _chart_family_added_mass_bits(mass, floor, bits, floor_bits)
         if remaining < 0:
             return False
         if mass_bits is not None and bits > mass_bits:
@@ -1032,6 +1043,7 @@ _CHART_FAMILY_COMPACT_WORK_LIMIT = 16_384
 _CHART_FAMILY_COMPACT_ARITHMETIC_BITS = 8 << 20
 _CHART_FAMILY_PRECOMBINATION_BITS = 32 << 20
 _CHART_FAMILY_GRID_COMPARISON_WORK = 1 << 30
+_CHART_FAMILY_GRID_REDUCTION_WORK = 1 << 22
 _CHART_FAMILY_EXACT_CUT_STORAGE_BITS = 8 << 20
 
 
@@ -1282,6 +1294,19 @@ def _small_chart_weight_ratio(first: Fraction, second: Fraction) -> Fraction | N
     return None
 
 
+def _chart_family_grid_factor(left: int, right: int, work: int) -> tuple[int | None, int]:
+    larger, smaller = max(left, right), min(left, right)
+    while smaller:
+        bits = smaller.bit_length()
+        # Bound the division before taking a remainder. Similar widths
+        # allow a cheap quotient even when the shared factor is wide.
+        work -= bits * (larger.bit_length() - bits + 1)
+        if work < 0:
+            return None, 0
+        larger, smaller = smaller, larger % smaller
+    return larger, work
+
+
 def _chart_family_grid_total(
     knots: Iterable[_ChartFamilyKnot], available: Fraction, grid: int
 ) -> int | None:
@@ -1289,6 +1314,7 @@ def _chart_family_grid_total(
     available_steps, available_rem = divmod(available.numerator * grid, available_den)
     remainder_words = (available_rem.bit_length() + 63) // 64
     comparison_work = _CHART_FAMILY_GRID_COMPARISON_WORK
+    reduction_work = _CHART_FAMILY_GRID_REDUCTION_WORK
     previous_den = 0
     available_cofactor = knot_cofactor = 0
     total = 0
@@ -1301,19 +1327,29 @@ def _chart_family_grid_total(
             if den == available_den or not available_rem or not remainder:
                 borrow = available_rem < remainder
             else:
-                if den != previous_den:
-                    # Charge the factor reduction once for consecutive knots on this grid.
-                    comparison_work -= (available_den.bit_length() + den.bit_length() + 63) // 64
-                    if comparison_work < 0:
+                knot_remainder_words = (remainder.bit_length() + 63) // 64
+                left, right = (available_cofactor, knot_cofactor) if den == previous_den else (available_den, den)
+                work = (
+                    remainder_words * ((right.bit_length() + 63) // 64)
+                    + knot_remainder_words * ((left.bit_length() + 63) // 64)
+                )
+                if work > comparison_work and den != previous_den:
+                    if remainder_words + knot_remainder_words > comparison_work:
                         return None
-                    factor = gcd(available_den, den)
-                    available_cofactor, knot_cofactor = available_den // factor, den // factor
+                    factor, reduction_work = _chart_family_grid_factor(available_den, den, reduction_work)
+                    if factor is None or factor == 1:
+                        return None
+                    left = available_cofactor = available_den // factor
+                    right = knot_cofactor = den // factor
                     previous_den = den
-                comparison_work -= remainder_words * ((knot_cofactor.bit_length() + 63) // 64)
-                comparison_work -= ((available_cofactor.bit_length() + 63) // 64) * ((remainder.bit_length() + 63) // 64)
+                    work = (
+                        remainder_words * ((right.bit_length() + 63) // 64)
+                        + knot_remainder_words * ((left.bit_length() + 63) // 64)
+                    )
+                comparison_work -= work
                 if comparison_work < 0:
                     return None
-                borrow = available_rem * knot_cofactor < remainder * available_cofactor
+                borrow = available_rem * right < remainder * left
             steps = available_steps - steps - borrow
         total += steps
     return total
