@@ -11530,6 +11530,230 @@ realization at scale two.
 
 
 
+.. prf:proposition:: Hardening penalties for uncovered sets
+   :label: prop-finite-design-positive-penalty-hardening
+
+   Let :math:`V` be a finite
+   set of variables in the unit
+   box, and write
+   :math:`x(S)=\sum_{v\in S}x_v`.
+   Take nonempty, upward-closed
+   hard feasibility, both for
+   the integer model and for
+   its closed real feasible set.
+   In particular, adding selected
+   vertices preserves the
+   integer hard constraints,
+   and increasing coordinates
+   within the box preserves
+   real hard feasibility.
+   Use the objective
+
+   .. math::
+
+      K+\sum_v w_v x_v
+       +\sum_{T}\lambda_T(1-x(T))_+,
+
+   with a finite family of
+   nonempty penalized sets,
+   nonnegative penalties
+   :math:`\lambda_T`, and
+   affine costs. At integral
+   :math:`x` each penalty is
+   charged exactly when
+   :math:`T` is uncovered.
+
+   A penalized set :math:`S`
+   can be made a hard constraint
+   :math:`x(S)\ge1` if some
+   :math:`i\in S` satisfies
+
+   .. math::
+
+      w_i\le \sum_{\substack{T\subseteq S\\i\in T}}\lambda_T.
+
+   All sets meeting this test
+   can be made hard simultaneously,
+   dropping their now-zero
+   penalty terms. The exact
+   integer and real hinge-objective
+   minima are each preserved,
+   including the constant
+   :math:`K`. A strict inequality
+   for a set implies every
+   original optimizer satisfies
+   that set. At equality a
+   violating optimizer can
+   still tie.
+
+.. prf:proof::
+
+   At a violation of :math:`S`,
+   put :math:`d=1-x(S)>0`
+   and add :math:`d` to
+   coordinate :math:`i`.
+   This fits in the box
+   because :math:`x_i\le x(S)`,
+   and remains hard-feasible.
+   For each counted set
+   :math:`T\subseteq S` with
+   :math:`i\in T`, its
+   original deficit is at
+   least :math:`d`. Its
+   hinge penalty therefore
+   drops by exactly
+   :math:`d\lambda_T`.
+   Every other penalty is
+   nonincreasing under this
+   coordinate increase.
+   The linear cost increases
+   by :math:`d w_i`, so
+   the repair does not
+   increase total cost.
+   For integral points
+   the violation has
+   :math:`d=1`, making
+   this an integral repair.
+
+   Apply these repairs to an
+   original optimizer whenever
+   a requested set is violated.
+   Later repairs preserve all
+   previously satisfied
+   constraints. The resulting
+   feasible point has cost
+   no greater, and dropping
+   the hardened penalties does
+   not affect its cost.
+   Conversely the original
+   objective equals the
+   reduced one on the
+   hardened feasible set.
+   This gives equality of
+   the minima in both models.
+   If the threshold is strict,
+   a violation would have a
+   strictly improving repair.
+   Equality need not imply
+   that all optimizers cover
+   the set. For example,
+   two unit-price vertices
+   with one penalty of one
+   allow either leaving the
+   pair uncovered or selecting
+   one endpoint at cost one.
+
+   The test is sharp for a
+   guarantee from the contained
+   penalties alone. Take a
+   vertex set :math:`S` with
+   no hard constraints, and
+   retain only the penalties
+   contained in :math:`S`.
+   If every :math:`w_i`
+   strictly exceeds
+   :math:`\sum_{T\ni i}\lambda_T`,
+   the zero vector uniquely
+   minimizes the cost.
+   Moving from zero to
+   :math:`x` saves at
+   most :math:`\lambda_T x(T)`
+   on each set, so for
+   nonzero :math:`x`
+   the linear cost increase
+   strictly exceeds the
+   total saving. Hardening
+   :math:`S` then strictly
+   raises the minimum. With
+   just one pair this is
+   the bound
+   :math:`\lambda_{\{u,v\}}\ge\min(w_u,w_v)`.
+
+The fractional assertion is for
+the explicit hinge relaxation
+in the proposition. With linear
+hard constraints, epigraph slack
+variables for the hinges make it
+a linear program. At integral
+points other upward-closed hard
+families can be used. For
+example, with some bits fixed
+to zero, require the threshold
+for each hardened set to hold
+at a free member :math:`i`.
+Use that same member for the
+repair, leaving the fixed bits
+unchanged.
+
+For a two-port application,
+take the child table
+:math:`(4,3,3,3)` on
+:math:`00,01,10,11` from the
+crown example following
+:prf:ref:`prop-finite-design-signed-binary-separator-cuts`.
+It has a unit-price realization
+using a private complete
+tripartite graph with groups
+of sizes two, two, and one.
+Each port is adjacent to
+an entire different size-two
+group. If neither port is
+selected, both size-two
+groups are forced selected,
+which costs four. If exactly
+one port is selected, take
+the group forced by the other
+port and the singleton,
+which costs three. If both
+are selected, take either
+size-two group and the
+singleton. A cover in each
+of these last cases costs
+at least three, since omitted
+vertices must lie in one
+group of size at most two.
+
+The child term is exactly
+three plus a unit penalty
+on the port pair. For unit
+core prices the threshold
+holds at equality, so all
+such pairs can be hardened
+while retaining the additive
+three for each child.
+If the resulting core is
+bipartite, as when all added
+pairs cross its existing
+shores, one ordinary
+minimum bipartite vertex
+cover suffices. A maximum
+matching yields a cover of
+the same cardinality. At
+this cover every hardened
+child has a selected port,
+and the corresponding
+three-vertex witness above
+recovers a global rounding
+optimizer. The child interiors
+are separate except for
+their shared ports.
+
+For the crown on two shores
+of size :math:`m\ge3`,
+hardening the missing
+port pairs produces
+:math:`K_{m,m}`. The
+core optimum is :math:`m`
+and the child constants
+sum to :math:`3m`, giving
+the full optimum :math:`4m`.
+This uses the ordinary
+bipartite cover routine
+after a value-preserving
+integer reduction.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
