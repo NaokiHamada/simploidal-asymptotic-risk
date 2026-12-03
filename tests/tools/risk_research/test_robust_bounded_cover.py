@@ -1,6 +1,6 @@
 """Check bounded graph search against independent subset enumeration."""
 
-from itertools import combinations, product
+from itertools import combinations, permutations, product
 from random import Random
 
 import pytest
@@ -116,6 +116,77 @@ def test_parity_coloring_and_matching_formula_on_all_small_doubled_witnesses():
                 if any(len({vertex for edge in group for vertex in edge}) == 2 * k for group in combinations(deficits, k))
             )
             assert minimum == sum(floors) + matching_size
+
+
+def test_blockwise_parity_certificate_is_stronger_than_either_global_condition():
+    demands = {(0, 1): 1, (1, 2): 2, (2, 3): 2, (0, 3): 2, (0, 4): 3, (0, 5): 3, (4, 5): 2}
+    assert sum(demands[edge] for edge in ((0, 1), (1, 2), (2, 3), (0, 3))) % 2 == 1
+    assert all(edge in demands for edge in ((0, 4), (0, 5), (4, 5)))
+
+    twice = (3, 1, 3, 1, 3, 3)
+    assert all(twice[u] + twice[v] >= 2 * demand for (u, v), demand in demands.items())
+    lower = tuple(value // 2 for value in twice)
+    deficit = {edge for edge, demand in demands.items() if sum(lower[i] for i in edge) < demand}
+    assert deficit == {(1, 2), (2, 3), (0, 3), (0, 4), (0, 5)}
+    assert all((u in {0, 2}) != (v in {0, 2}) for u, v in deficit)
+    assert min(
+        sum(y)
+        for y in product(*(range(n, n + 2) for n in lower))
+        if all(y[u] + y[v] >= demand for (u, v), demand in demands.items())
+    ) == sum(lower) + 2
+
+
+def _has_admissible_odd_cycle(size: int, demands: dict[tuple[int, int], int]) -> bool:
+    for length in range(3, size + 1, 2):
+        for cycle in permutations(range(size), length):
+            if cycle[0] != min(cycle) or cycle[1] > cycle[-1]:
+                continue
+            edges = [tuple(sorted((u, v))) for u, v in zip(cycle, (*cycle[1:], cycle[0]), strict=True)]
+            if any(edge not in demands for edge in edges):
+                continue
+            values = [demands[min(u, v), max(u, v)] for u, v in edges]
+            if sum(values) % 2 == 0:
+                continue
+            twice = {cycle[0]: sum((-1)**i * d for i, d in enumerate(values))}
+            for i in range(1, length):
+                twice[cycle[i]] = 2 * values[i - 1] - twice[cycle[i - 1]]
+            if min(twice.values()) >= 0 and all(
+                twice[u] + twice[v] >= 2 * demand
+                for (u, v), demand in demands.items() if u in twice and v in twice
+            ):
+                return True
+    return False
+
+
+def _has_nonbipartite_deficit_witness(size: int, demands: dict[tuple[int, int], int]) -> bool:
+    # Coordinates on tight edges are at most the largest demand. Other
+    # coordinates may be capped there while preserving feasibility.
+    cap = max(demands.values(), default=0)
+    colorings = tuple(product((0, 1), repeat=size))
+    for twice in product(range(2 * cap + 1), repeat=size):
+        if any(twice[u] + twice[v] < 2 * d for (u, v), d in demands.items()):
+            continue
+        deficits = [(u, v) for (u, v), d in demands.items() if twice[u] // 2 + twice[v] // 2 < d]
+        if len(deficits) >= 3 and not any(all(c[u] != c[v] for u, v in deficits) for c in colorings):
+            return True
+    return False
+
+
+def test_odd_cycle_obstruction_matches_half_integral_witness_enumeration():
+    edges = tuple(combinations(range(4), 2))
+    for weights in product((0, 1, 2), repeat=len(edges)):
+        demands = {edge: weight for edge, weight in zip(edges, weights, strict=True) if weight}
+        assert _has_admissible_odd_cycle(4, demands) == _has_nonbipartite_deficit_witness(4, demands)
+
+    cycle = {(0, 1): 1, (1, 2): 1, (2, 3): 1, (3, 4): 1, (0, 4): 1}
+    for vertex_count, demands, has_obstruction in (
+        (5, cycle, True),
+        (6, {**cycle, (0, 5): 2}, True),
+        (5, {**cycle, (0, 2): 2}, False),
+        (3, {(0, 1): 1, (1, 2): 1, (0, 2): 5}, False),
+    ):
+        assert _has_admissible_odd_cycle(vertex_count, demands) == has_obstruction
+        assert _has_nonbipartite_deficit_witness(vertex_count, demands) == has_obstruction
 
 
 def test_round_certified_half_integral_budget_keeps_bipartite_components_on_matching(monkeypatch):

@@ -5694,6 +5694,82 @@ optimum in general, the global integer conclusion follows from
 :prf:ref:`prop-finite-design-mixed-cover-rounding`.
 
 
+.. prf:corollary:: A blockwise certificate for bipartite rounding deficits
+   :label: cor-finite-design-block-parity-rounding
+
+   Suppose every biconnected block of the support graph either
+   is bipartite or admits the demand-parity labels of
+   :prf:ref:`prop-finite-design-parity-bipartite-rounding`.
+   Then the rounding-deficit graph of every feasible half-integral
+   witness is bipartite, and the same matching formula applies.
+   Bridges may be treated as two-vertex blocks.
+
+.. prf:proof::
+
+   Every simple cycle lies in a single block. In a bipartite block
+   the support has no odd cycle. In a block with demand-parity
+   labels the deficit edges are bipartite by
+   :prf:ref:`prop-finite-design-parity-bipartite-rounding`,
+   applied to the restriction of the witness. Thus the full deficit
+   graph has no odd cycle.
+
+For a strict example, glue a square with successive demands
+:math:`(1,2,2,2)` to a triangle with demands :math:`(3,3,2)`
+at a vertex incident to both demand-three edges. The square is
+bipartite and has odd total demand. The triangle admits the
+parity labels. The full graph therefore satisfies the blockwise
+certificate even though it contains an odd cycle and its demands
+have no global parity labels.
+
+
+.. prf:proposition:: Odd-cycle obstruction for bipartite rounding deficits
+   :label: prop-finite-design-odd-cycle-rounding-obstruction
+
+   There is a nonnegative feasible half-integral witness with a
+   nonbipartite rounding-deficit graph if and only if the support
+   contains an odd simple cycle of odd total demand whose unique
+   solution obtained by making all cycle edges tight is
+   nonnegative and satisfies every chord demand.
+
+.. prf:proof::
+
+   Take an odd simple cycle in a nonbipartite deficit graph.
+   The deficit-edge calculation in
+   :prf:ref:`prop-finite-design-parity-bipartite-rounding` shows
+   that each edge is tight and has two fractional endpoints.
+   On an odd cycle of length :math:`k`,
+   write :math:`d_i` for the demand on its edge from vertex
+   :math:`i` to vertex :math:`i+1`, with indices modulo :math:`k`.
+   Alternating the tight equalities gives the unique solution
+
+   .. math::
+
+      2z_i=\sum_{j=0}^{k-1}(-1)^j d_{i+j}.
+
+   Conversely, adjacent alternating sums add to :math:`2d_i`,
+   so these values satisfy the tight equalities. The parity of
+   every doubled value equals the parity of the total cycle
+   demand. Thus the solution from a fractional deficit cycle
+   has odd total demand, and its nonnegativity and chord
+   inequalities follow from feasibility of the witness.
+
+   If a cycle satisfies the stated conditions, its tight
+   solution has strictly half-integral coordinates. Assign
+   every vertex outside the cycle the maximum edge demand as
+   a nonnegative integer. This satisfies all other constraints
+   because the cycle coordinates are nonnegative and all chords
+   have been checked. Rounding down misses every cycle edge,
+   so the deficit graph contains that odd cycle.
+
+The chord condition can decide the outcome. A five-cycle with
+unit demands has a deficit cycle at the constant witness
+:math:`z_v=1/2`. Adding a chord of demand two makes this witness
+infeasible. The new triangle has even total demand, and the
+five-cycle is the only remaining odd-total odd cycle. Every
+feasible half-integral witness on the chorded graph therefore has
+a bipartite deficit graph.
+
+
 .. prf:corollary:: Scaling a doubled chart cover by a common demand factor
    :label: cor-finite-design-common-chart-demand-factor
 
