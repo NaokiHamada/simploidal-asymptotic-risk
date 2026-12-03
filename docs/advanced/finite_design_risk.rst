@@ -6281,6 +6281,82 @@ and contribute no edges to the tight rounding graph. Isolated blocks
 contribute zero increments.
 
 
+.. prf:corollary:: Exact budgets for affine families of mixed row demands
+   :label: cor-finite-design-affine-demand-rounding
+
+   Let :math:`b_{ij}\ge0` be integer base edge demands and
+   let :math:`w_i>0` be rational row prices. Choose an optimal
+   half-integral real allocation :math:`z` and optimal dual
+   edge weights :math:`\gamma_{ij}\ge0`. Write
+   :math:`a_i=\sum_{j\sim i}\gamma_{ij}\le w_i` and
+   :math:`L=\sum_i w_i z_i`. Let :math:`I` be the minimum
+   integer price for the base demands.
+
+   For an integer :math:`g\ge1` and an integer vector
+   :math:`t`, set
+
+   .. math::
+
+      b_{ij}(g,t)=g b_{ij}+t_i+t_j.
+
+   Suppose :math:`g z+t\ge0` and :math:`t_i=0` when
+   :math:`a_i<w_i`. An edge with a nonpositive updated
+   demand is automatically feasible. The least integer
+   price is
+
+   .. math::
+
+      gL+\sum_i w_i t_i+
+      \begin{cases}
+        0, & g\text{ even},\\
+        I-L, & g\text{ odd}.
+      \end{cases}
+
+   One can reuse a single weighted tight-edge cover of
+   :math:`z` to construct an optimum for every admissible
+   odd :math:`g` and shift :math:`t`.
+
+.. prf:proof::
+
+   The vector :math:`g z+t` satisfies each updated edge by
+   the original slack multiplied by :math:`g`. It is
+   nonnegative by assumption. The original dual weights
+   remain feasible since the prices and incidence matrix
+   are unchanged. Their objective for the updated demands is
+
+   .. math::
+
+      g\sum_{ij} b_{ij}\gamma_{ij}+\sum_i a_i t_i
+      =gL+\sum_i w_i t_i.
+
+   This equals the price of :math:`g z+t` and proves its
+   real optimality. If :math:`g` is even, the vector is
+   integer. If :math:`g` is odd, the fractionally valued
+   vertices and their tight edges are exactly those of
+   :math:`z`. A fractional edge that is tight has positive
+   demand, since both endpoints are nonnegative half-integers.
+   Dropping nonpositive edges therefore leaves that graph
+   unchanged.
+
+   Let :math:`S` be a least-price vertex cover of the tight
+   graph on the fractional vertices. By
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`,
+   :math:`\lfloor g z+t\rfloor+\mathbf 1_S`
+   is optimal. Its price exceeds the real optimum by the
+   price of :math:`S` minus half the price of all fractional
+   vertices. This is the same difference :math:`I-L` as at
+   the base demands.
+
+For example, take a triangle with demands :math:`1,3,3`
+on edges :math:`12,13,23` and prices :math:`2,3,4`.
+The count vector :math:`(1/2,1/2,5/2)` and edge weights
+:math:`(1/2,3/2,5/2)` certify real cost :math:`25/2`.
+The least-price tight cover consists of vertices one and
+two, so :math:`I=13`. Under shift :math:`t=(2,1,0)`
+the exact prices for :math:`g=1,2,3,4` are
+:math:`20,32,45,57`.
+
+
 .. prf:proposition:: Reserving work for independent component solves
    :label: prop-finite-design-component-work-reserve
 
