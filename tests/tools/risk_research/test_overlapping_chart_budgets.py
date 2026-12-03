@@ -4012,7 +4012,7 @@ def test_chart_family_reflects_wide_odd_cofactors_without_normalization():
     ]
 
 
-def test_chart_family_guarded_reflection_avoids_an_unrelated_wide_grid():
+def test_chart_family_guarded_reflection_avoids_an_unrelated_wide_grid(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets as charts
 
     bits = 131_072
@@ -4020,14 +4020,11 @@ def test_chart_family_guarded_reflection_avoids_an_unrelated_wide_grid():
     other = (1 << bits) | Random(42).getrandbits(bits) | 1
     pivot = denominator // 2
     interior = [Fraction(denominator - pivot - i, denominator) for i in range(100, 0, -1)]
-    native_ids = {id(value) for value in interior}
+    def scale(*args):
+        pytest.fail("Unrelated wide grids should not build a scaled reflection")
 
-    class AvailableMass(Fraction):
-        def __sub__(self, value):
-            assert id(value) not in native_ids
-            return super().__sub__(value)
-
-    available = AvailableMass(Fraction(3, 4) + Fraction(1, other))
+    monkeypatch.setattr(charts, "_chart_family_scale_numerator", scale)
+    available = Fraction(3, 4) + Fraction(1, other)
     direct = Fraction(pivot, denominator)
     low, high = Fraction(1, other), Fraction(3, 4)
     first = [Fraction(0), direct, high]
@@ -4115,9 +4112,10 @@ def test_chart_family_checks_denominators_of_skipped_absolute_prefixes():
     early = Fraction(1, 3**250)
     changes = [(Fraction(2), early), (Fraction(1), Fraction(1, 2) - floor - early)]
     assert (floor + early).denominator.bit_length() > 700
+    terminal = Fraction(1, 2)
     assert charts._chart_family_absolute_masses(
         changes, floor, 700, late_cancellation=False,
-        require_cancellation=True, minimum_absolute=Fraction(1, 2),
+        require_cancellation=True, minimum_absolute=terminal, terminal=terminal,
     ) is None
 
 
