@@ -14058,6 +14058,255 @@ state is possible.
 
 
 
+.. prf:proposition:: Bounded diagonal transport for private attachments
+   :label: prop-finite-design-weighted-attachment-transport
+
+   Take an unshifted positive-demand
+   graph with positive rational
+   vertex prices :math:`w_v` and
+   a designated core. Each
+   private component has at
+   most one neighboring core
+   vertex. Delete vertices
+   with zero incident maximum
+   and form the bipartite
+   double on the mutual-maximum
+   edges, using maxima
+   computed before restricting
+   the edge set. A saturated
+   transportation flow on
+   this double has nonnegative
+   edge flows and incident
+   flow exactly :math:`w_v`
+   at each copy of :math:`v`.
+
+   For a private component
+   rooted at :math:`r`, require
+   private saturation and
+   allow each root copy
+   to use at most
+   :math:`w_r`. The feasible
+   amounts of flow supplied
+   by the left root copy
+   are either empty or
+   a closed interval
+   :math:`[\ell_H,u_H]`.
+   The right root copy
+   receives the same
+   amount. Reject an
+   empty local interval,
+   and reject a rootless
+   component unless its
+   private double can
+   be saturated.
+
+   At every core root
+   :math:`r` replace the
+   private attachments by
+   one diagonal arc from
+   its left copy to its
+   right copy with bounds
+
+   .. math::
+
+      \sum_{H\ {\rm at}\ r}\ell_H
+      \ \le t_r\le\
+      \min\!\left(w_r,\sum_{H\ {\rm at}\ r}u_H\right).
+
+   Empty sums are zero,
+   and inconsistent bounds
+   are infeasible.
+   A saturated transport
+   exists on the full
+   double exactly when
+   one exists on the
+   reduced core with
+   those bounded
+   diagonals.
+
+.. prf:proof::
+
+   Half the incident maximum
+   at each copy is feasible
+   for the weighted real
+   cover on the unshifted
+   double. The edge rows
+   tight at this assignment
+   are exactly the
+   mutual-maximum edges.
+   By complementary
+   slackness, it is
+   optimal if and only if
+   the dual is supported
+   on these edges and
+   saturates every active
+   copy. The dual bound
+   at that copy is its
+   vertex price. This
+   gives the stated
+   transportation test.
+
+   In a rooted attachment
+   write :math:`J` for
+   its total internal
+   transport. The total
+   required private
+   margin is the same
+   on both shores,
+   since the two private
+   vertex sets are
+   copies. Subtracting
+   :math:`J` from
+   the common total shows
+   that the root supply
+   and root receipt in
+   this attachment agree.
+   Local feasible flows
+   form a bounded closed
+   convex set: the private
+   margins are fixed
+   and the two root
+   margins are bounded.
+   Its projection onto
+   the common root amount
+   is therefore a compact
+   interval, with extrema
+   given by two linear
+   optimizations. This
+   local test keeps the
+   actual private and
+   root–private equality
+   edges. It has no
+   root diagonal.
+
+   Restrict any full
+   saturated flow to
+   its attachments.
+   Replace their amounts
+   by a single sum on
+   each core diagonal.
+   This supplies exactly
+   the missing margin
+   at each copy of the
+   root. Conversely an
+   amount within the
+   bounds of the
+   diagonal decomposes
+   into local amounts
+   in the respective
+   intervals. Start at
+   all lower endpoints
+   and distribute the
+   excess up to the
+   remaining capacities.
+   The selected local
+   flows and the
+   remaining core flows
+   then saturate all
+   copies. Components
+   without roots can
+   be solved separately.
+
+For integer prices the
+local interval endpoints
+are integers. The
+transportation matrix
+is a bipartite
+incidence matrix with
+exact private margins
+and integer root
+upper bounds. Signing
+one shore makes it
+a directed incidence
+matrix, so total
+unimodularity gives
+integer optimizers
+for both endpoints.
+For any integer
+:math:`t` between
+them, fix both root
+margins to
+:math:`t`. The
+same integrality
+argument gives an
+integer local flow.
+The interval
+decomposition can
+likewise be done
+integrally. On the
+reduced graph,
+subtract each lower
+diagonal bound from
+the two corresponding
+root margins and its
+arc capacity. The
+remaining bounded
+transportation test
+also has integer
+solutions whenever
+feasible. Multiplying
+all rational prices
+by a common
+denominator reduces
+the rational case
+to these tests.
+For unit prices the
+local integer
+possibilities are
+zero and one,
+recovering the
+private and rooted
+matching states of
+:prf:ref:`cor-finite-design-private-equality-double-collapse`.
+
+For example, give
+private vertices
+:math:`x,y` prices
+three and two,
+and their root
+:math:`r` price
+two. Use demand
+one on all edges
+of the triangle
+:math:`rxy`.
+If the two directed
+lifts of the internal
+edge carry
+:math:`a,b`, then
+:math:`0\le a,b\le2`
+and the common
+root amount is
+:math:`5-a-b`.
+The root cap of
+two gives the
+local interval
+:math:`[1,2]`.
+Adding a core
+neighbor :math:`s`
+of price one
+with edge demand
+one uses one unit
+in each direction
+on the core edge.
+The attachment
+therefore uses
+exactly one unit
+of the root price.
+If :math:`s` instead
+has price two,
+the core edge
+requires both root
+margins in full
+and leaves zero
+for the attachment.
+Ignoring the lower
+diagonal bound
+would accept this
+infeasible
+saturation test.
+
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
