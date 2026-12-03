@@ -4381,8 +4381,12 @@ the assumptions of any one solver.
    width to charge, and the optional mass need not be formed.
    The merged knots retain their original coordinates. The merge
    holds a single reflected second-family coordinate for comparison
-   and updates it as that grid advances. Comparing against it orders
-   the knots and removes duplicates exactly. With unequal dyadic
+   when the least common multiple of the native and available mass
+   denominators adds only a bounded width. The smaller reduced
+   cofactor bounds this additional width. On unrelated grids the
+   merge instead compares the sum of the native coordinates with the
+   available mass. Both comparisons order the knots and remove
+   duplicates exactly. With unequal dyadic
    denominators, shifts align the numerators to a common denominator.
    On other grids, the merge reuses bounded denominator reductions.
    If two wide denominators cannot be reduced within the work bound,
@@ -4390,11 +4394,14 @@ the assumptions of any one solver.
    gives the same order.
    On a dyadic grid the width of an optional prefix follows from the
    trailing zero bits of its difference numerator.
-   For a wide non-dyadic floor, a guarded lower bound on the feasible
+   For a wide floor, a guarded lower bound on the feasible
    absolute mass allows the solver to discard the earlier prefixes
    except for the last predecessor needed for interpolation.
    Per-prefix denominator checks still apply, and only retained knots
-   pay for added width. The late-cancellation probe still charges
+   pay for added width. A narrow terminal mass can certify that a
+   cancellation occurs, permitting a clipped construction directly.
+   Without this certificate, the early search retains its bounded
+   discovery pass. The late-cancellation probe still charges
    every visited prefix until the first narrowing, including prefixes
    below the feasible interval. The original floor remains the curve origin.
    If both families saturate their maximum masses, retaining the final

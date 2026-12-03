@@ -3443,6 +3443,11 @@ def test_chart_family_recovers_feasible_knots_after_a_bounded_absolute_prefix(ea
     assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
 
     monkeypatch.setattr(overlapping_chart_budgets, "_CHART_FAMILY_CANCELLATION_BIT_BUDGET", 1 << 20)
+    assert overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
+
+    # Without a feasible-window hint the untrimmed curve still needs the
+    # separate late-discovery allowance and refuses this narrower budget.
+    monkeypatch.setattr(overlapping_chart_budgets, "_chart_family_absolute_minimum", lambda *args: None)
     with pytest.raises(overlapping_chart_budgets._ChartFamilyArithmeticLimit, match="probe budget"):
         overlapping_chart_budgets._two_chart_family_frontier(rows, lower, upper)
 
@@ -3723,6 +3728,83 @@ def test_chart_family_skips_width_measurements_below_the_feasible_absolute_grid(
 
     assert charts._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
     assert checked_masses == ([last] if saturated else [last_wide, last])
+
+
+def test_chart_family_keeps_a_bounded_frontier_after_wide_dyadic_prefixes():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    zero = Fraction(0)
+    floor = Fraction(1, 2**65_536)
+    start = Fraction(1, 4)
+    early = Fraction(1, 1024)
+    first_tail, second_tail = sorted((Fraction(1, 3**170), Fraction(1, 5**116)), reverse=True)
+    first = [
+        *[(Fraction(3), zero, early)] * 130,
+        (Fraction(2), floor, start - 130 * early - floor),
+        (Fraction(1), zero, first_tail),
+        (Fraction(1), zero, second_tail),
+    ]
+    rows = [(scale, 4 * scale) for scale, _, _ in first] + [(Fraction(1, 16), Fraction(1, 8))]
+    lower = [lo for _, lo, _ in first] + [zero]
+    upper = [lo + capacity for _, lo, capacity in first] + [Fraction(3, 4)]
+    fixed_moment = 2 * start + 130 * early
+    expected = []
+    for extra in (zero, first_tail, first_tail + second_tail):
+        moment = fixed_moment + extra
+        other = 1 - start - extra
+        expected.append((moment + other / 16, 4 * moment + other / 8))
+    assert charts._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
+
+
+def test_chart_family_guarded_reflection_avoids_an_unrelated_wide_grid():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    bits = 131_072
+    denominator = (1 << bits) - 1
+    other = (1 << bits) | Random(42).getrandbits(bits) | 1
+    pivot = denominator // 2
+    interior = [Fraction(denominator - pivot - i, denominator) for i in range(100, 0, -1)]
+    native_ids = {id(value) for value in interior}
+
+    class AvailableMass(Fraction):
+        def __sub__(self, value):
+            assert id(value) not in native_ids
+            return super().__sub__(value)
+
+    available = AvailableMass(Fraction(3, 4) + Fraction(1, other))
+    direct = Fraction(pivot, denominator)
+    low, high = Fraction(1, other), Fraction(3, 4)
+    first = [Fraction(0), direct, high]
+    second = [Fraction(0), *interior, high]
+    assert charts._chart_family_knots(first, second, available, low, high) == [
+        charts._ChartFamilyKnot(low, False),
+        *(charts._ChartFamilyKnot(value, True) for value in reversed(interior)),
+        charts._ChartFamilyKnot(direct, False),
+        charts._ChartFamilyKnot(high, False),
+    ]
+
+
+def test_chart_family_feasible_hint_preserves_bounded_early_discovery():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    class Changes(list[tuple[Fraction, Fraction]]):
+        observed = 0
+
+        def __iter__(self):
+            for change in super().__iter__():
+                self.observed += 1
+                yield change
+
+    floor = Fraction(1, 16 * ((1 << 131_071) - 1))
+    changes = Changes([
+        (Fraction(3), floor),
+        (Fraction(2), Fraction(1, 16) - floor),
+        *[(Fraction(1), Fraction(1, 4096))] * 1000,
+    ])
+    assert charts._chart_family_absolute_masses(
+        changes, floor, 131_340, late_cancellation=False, require_cancellation=True, minimum_absolute=Fraction(3, 4)
+    ) is None
+    assert changes.observed == 10
 
 
 def test_chart_family_late_probe_charges_skipped_wide_prefixes_once(monkeypatch):
