@@ -8256,6 +8256,71 @@ can meet that edge with counts :math:`(5/2,1/2)`, while
 the integer core can use :math:`(3,0)`.
 
 
+.. prf:corollary:: Lifting a reduced real cover's dual certificate
+   :label: cor-finite-design-lift-private-floor-dual
+
+   In
+   :prf:ref:`cor-finite-design-half-integral-attachment-floors`,
+   let :math:`f_i` be the raised real floor at core
+   vertex :math:`i`, and let :math:`\lambda_i` be the
+   corresponding floor weight in an optimal dual of the
+   reduced real problem. An optimal dual of the original
+   problem can be constructed from this dual, an internal
+   dual optimum for each private component, and at most
+   one extra conditional dual solution per core vertex.
+
+.. prf:proof::
+
+   In the dual, each vertex has incident edge weights
+   plus any floor weight bounded by one. Keep all core
+   edge weights. When :math:`f_i` equals the original
+   floor, assign :math:`\lambda_i` to that floor and use
+   internal optimal duals for its attachments, with
+   weight zero on root edges. A component without an
+   attachment also keeps its internal optimum.
+
+   When :math:`f_i` exceeds the original floor, choose
+   one attachment whose threshold equals :math:`f_i`.
+   Its conditional objective has an active affine
+   piece just below :math:`f_i` with slope :math:`-s`
+   for some integer :math:`s\ge1`. The corresponding
+   dual remains optimal at :math:`f_i` by continuity.
+   Its weights on the root-imposed private bounds
+   sum to :math:`s`, and its conditional value there
+   is the internal minimum :math:`L`. An internal
+   optimum has the same value with all root-imposed
+   weights zero.
+
+   Since :math:`0\le\lambda_i\le1\le s`, take the
+   convex combination with weight :math:`\lambda_i/s`
+   on the conditional dual and the remaining weight
+   on the internal dual. Interpret the root-imposed
+   weights as original edge weights to the root.
+   Their sum is now :math:`\lambda_i`, which replaces
+   the raised-floor weight in the root capacity.
+   Private capacities remain feasible. The conditional
+   objective uses right-hand sides :math:`d_{ij}-f_i`
+   on those root-imposed bounds; the original edge
+   demands are :math:`d_{ij}`. Lifting the combination
+   therefore adds :math:`f_i\lambda_i` to its value
+   :math:`L`. Use the internal dual for each
+   remaining attachment.
+
+   The resulting dual is feasible on the full graph
+   and its objective is the reduced core optimum plus
+   the sum of internal minima. The real floor reduction
+   proves that this is the original real optimum.
+
+For the private triangle with edge demands three and
+four to the root and internal demand two, the raised
+floor is :math:`5/2` and has weight one in the dual for
+the isolated core vertex. At that threshold the two
+root-imposed bounds both have weight one in a conditional
+dual, so :math:`s=2`. Mixing equally with the internal
+dual gives weight :math:`1/2` on each of the three
+original edges and certifies the value :math:`9/2`.
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
