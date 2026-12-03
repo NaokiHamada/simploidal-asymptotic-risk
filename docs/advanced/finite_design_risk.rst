@@ -15742,6 +15742,219 @@ the upper endpoint. This proves
 the claim for each budget.
 
 
+
+.. prf:proposition:: Polynomial search for uniform fixed charges on a unicyclic core
+   :label: prop-finite-design-unicyclic-fixed-charge-search
+
+   In the symmetric uniform fixed-charge model of
+   :prf:ref:`prop-finite-design-cut-edge-fixed-charge-expansion`,
+   suppose a connected core has one simple cycle of
+   length :math:`d`. Residual margins, diagonal
+   capacities and any finite edge capacities may be
+   nonnegative rationals. One can decide feasibility,
+   minimize the opening count, and recover a transport
+   in time polynomial in the binary input length.
+   For a fixed at-most opening budget, the feasible
+   cut-edge load set has :math:`O(dn^2)` connected
+   components, where :math:`n` is the number of
+   vertices.
+
+.. prf:proof::
+
+   Cut a cycle edge and number the resulting path
+   :math:`v_1,\ldots,v_d`. Let :math:`q` be the
+   imposed load at :math:`v_1` on the removed
+   edge and reserve the same load at :math:`v_d`
+   for closure. Write :math:`u` for the smaller
+   of the two endpoint margins and any capacity
+   of the removed edge. Restrict :math:`q` to
+   :math:`[0,u]`. Each internal path edge uses
+   its original bound, or the smaller endpoint
+   margin if no bound was given. Denote by
+   :math:`C_i` the bound on the path edge
+   leaving :math:`v_i`, with
+   :math:`C_d=u` for the external output
+   at the last vertex.
+
+   The trees hanging off the path are disjoint.
+   At :math:`v_i` use the child-table merges
+   of :prf:ref:`prop-finite-design-forest-fixed-charge-expansion`
+   to compute the attainable sum of their edge
+   loads at each budget :math:`b`. Write this
+   interval as :math:`[A_{i,b},B_{i,b}]` when
+   nonempty. For each allowed opening mode
+   :math:`z\in\{0,1\}` at :math:`v_i`,
+   let :math:`L_i^z` be its degree lower
+   bound before accounting for the branches.
+   The sum of its two path loads must then lie
+   in the interval
+
+   .. math::
+
+      [L,U]
+      =[\max(0,L_i^z-B_{i,b}),\ r_i-A_{i,b}].
+
+   This interval is exact by addition of
+   intervals. Omit this choice if it is empty.
+
+   For fixed :math:`q`, the prefix through
+   :math:`v_i`, including its hanging trees,
+   has an attainable output interval at every
+   at-most budget :math:`k`, or an empty set.
+   Indeed, treat the first boundary load as
+   fixed by subtracting :math:`q` from the
+   first margin and clipping its diagonals
+   as in the cut-edge proposition. Then
+   root this prefix forest at :math:`v_i`
+   and use its output edge as the parent load.
+   The forest interval theorem applies, with
+   the output also bounded by :math:`C_i`.
+   For the empty prefix the output is
+   just :math:`q` at every budget.
+
+   A recurrence for the output interval at
+   :math:`i,k` uses all splits
+   :math:`a+b+z=k` into a preceding prefix
+   budget :math:`a`, a branch budget
+   :math:`b`, and the mode :math:`z`.
+   The at-most budgets allow unused slack.
+   If the preceding interval is
+   :math:`[l(q),h(q)]` and the local
+   band is :math:`[L,U]`, the candidate
+   output is
+
+   .. math::
+
+      [\max(0,L-h(q)),\ \min(C_i,U-l(q))],
+
+   if nonempty. Combine nonempty candidates
+   by taking their minimum lower and maximum
+   upper endpoints. Their union is exactly
+   the prefix output interval proved above.
+
+   For each fixed :math:`i,b,z`, find the
+   activation domain of this candidate for
+   every incoming budget :math:`a`. An
+   activation means that some incoming load
+   and some output in :math:`[0,C_i]` can
+   meet the band :math:`[L,U]`. Extend the
+   preceding prefix by a fixed vertex at
+   :math:`v_i` with degree interval
+   :math:`[\max(0,L-C_i),U]`. Its
+   branches have already been accounted
+   for in the band, so omit them from this
+   auxiliary forest. The fixed degree
+   interval is realized by upper margin
+   :math:`U`, a free diagonal of
+   capacity :math:`U-\max(0,L-C_i)`,
+   and no offered diagonal. The incoming
+   path edge retains its bound. Root
+   this auxiliary forest at
+   :math:`v_1`; the possible parent
+   loads at budget :math:`a` are
+   exactly the possible :math:`q`
+   for the candidate, after intersection
+   with :math:`[0,u]`. In particular,
+   each activation domain is an interval,
+   and one forest computation gives all
+   incoming budgets. For :math:`i=1`
+   the auxiliary forest is just its
+   fixed vertex.
+
+   Partition :math:`[0,u]` at the
+   endpoints of all the nonempty activation
+   domains, from every stage and every
+   budget split, together with zero and
+   :math:`u`. Within an open interval
+   of the partition every active candidate
+   list is fixed, including those of the
+   preceding states used in later stages.
+   A nonempty state has two
+   :math:`1`-Lipschitz endpoints there.
+   This follows by induction from the
+   empty prefix, since negation, adding
+   a constant, and taking the minimum
+   or maximum of a fixed finite list
+   preserve this Lipschitz bound.
+   States with no active candidates
+   throughout the interval are empty.
+
+   For budget :math:`k` at the
+   last vertex, let the output endpoints
+   be :math:`l(q),h(q)` on such
+   an interval. The two functions
+   :math:`q-l(q)` and
+   :math:`q-h(q)` are nondecreasing.
+   Closure asks for
+   :math:`q-l(q)\ge0` and
+   :math:`q-h(q)\le0`. Each
+   open interval of the partition
+   therefore contributes an interval
+   of feasible loads or no loads.
+   The partition endpoints can
+   contribute additional singletons.
+
+   For exact decision, scale the capacities
+   and margins by a common denominator.
+   For any feasible opening set, the
+   cut-edge proposition gives a witness
+   on the half-integer grid, or on the
+   integer grid for a bipartite core.
+   For an open interval :math:`(a,b)`
+   on the scaled grid of denominator
+   :math:`s\in\{1,2\}`, the first and last
+   possible grid points are
+   :math:`(\lfloor sa\rfloor+1)/s` and
+   :math:`(\lceil sb\rceil-1)/s`.
+   Skip the interval if the first
+   exceeds the last. Binary search for the first such
+   point with :math:`q-l(q)\ge0`,
+   then check :math:`q-h(q)\le0`
+   there. If the second check fails
+   there, it fails at all later grid
+   points of that interval. Test
+   partition endpoints separately
+   when they belong to the grid.
+   A successful point can be used
+   in the forest witness recovery
+   by prescribing equal boundary
+   loads :math:`q` and restoring
+   the cut edge.
+
+   There are :math:`O(dn)`
+   auxiliary forest computations,
+   taking :math:`O(dn^3)`
+   arithmetic operations, and
+   :math:`O(dn^2)` activation
+   endpoints. This proves the
+   component bound. Each evaluation
+   of the prefix recurrence takes
+   :math:`O(dn^2)` operations.
+   A decision at one budget uses
+   at most :math:`O(\log(u+2))`
+   evaluations per partition interval
+   after scaling, as well as the
+   endpoint tests. Opening budget
+   feasibility is monotone, so one
+   can find the minimum budget by
+   another binary search. The common
+   denominator has bit length bounded
+   by the sum of the original
+   denominator lengths. Scaled
+   parameters and the interval
+   calculations use numbers of bit
+   length polynomial in the input
+   length. The dependence on the
+   grid width is logarithmic.
+
+
+The same approach applies when each
+connected component is a tree or has
+one cycle. Saturation must hold in
+each component and the minimum
+opening counts add. Use the forest
+algorithm for the tree components.
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
