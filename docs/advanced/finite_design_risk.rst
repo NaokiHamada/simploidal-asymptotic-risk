@@ -12316,6 +12316,108 @@ For every such :math:`k`, unit-price ports allow hardening while
 retaining the constant :math:`2k-1` for the private vertices.
 
 
+.. prf:proposition:: A two-port penalty from matching reachability
+   :label: prop-finite-design-matching-reachability-two-port-cover
+
+   Let the private graph have bipartite shores
+   :math:`A=\{a_1,\ldots,a_m\}` and :math:`B=\{b_1,\ldots,b_m\}`,
+   with perfect matching :math:`\{a_i b_i:1\le i\le m\}`.
+   Counts are bits, all private prices and edge demands are one,
+   and two distinct ports have bits :math:`p,q`. The first port
+   meets a nonempty set :math:`S\subseteq A`, the second meets a
+   nonempty set :math:`T\subseteq B`, and there are no other
+   edges from private vertices to the outside.
+
+   On the matching pairs draw an arc :math:`j\to i` for every
+   private edge :math:`a_i b_j`. There is a positive private penalty
+   at :math:`p=q=0` exactly when some :math:`i` with :math:`a_i\in S`
+   can reach some :math:`j` with :math:`b_j\in T`, including a path
+   of length zero.
+   The other three private values are :math:`m`. At an uncovered
+   pair the penalty is at most :math:`\min(|S|,|T|)`, and hence
+   exactly one if either attachment has size one and the reachability
+   obstruction holds.
+
+.. prf:proof::
+
+   The matching gives a lower bound of :math:`m` and either
+   shore attains it. In a private cover of size :math:`m`, each
+   matched pair has exactly one selected member. Let :math:`x_i=1`
+   select :math:`a_i` and :math:`x_i=0` select :math:`b_i`.
+   A private edge :math:`a_i b_j` requires :math:`x_j\le x_i`.
+   If both ports are zero, :math:`S` prescribes ones and
+   :math:`T` prescribes zeros. Propagation of the ones shows
+   that a conflicting path prevents a minimum cover. Conversely,
+   the reachable closure of the prescribed ones satisfies every
+   implication and avoids all prescribed zeros when no such path
+   exists. Its bits reconstruct the minimum private cover.
+   Given the matching, the reachability test and reconstruction
+   take linear time in the number of private vertices and edges.
+
+   When at least one port is selected, the appropriate whole
+   shore contains the vertices forced by the other port. When
+   both ports are zero, taking a whole shore and adding the forced
+   vertices of the other shore proves the upper bound.
+
+For unit-price ports in a network with upward-closed hard cover
+constraints and otherwise nonincreasing private costs, a positive
+penalty from this proposition can be replaced by an ordinary
+edge between the two ports. If both are absent, adding one port
+costs one and saves at least one private row. With independent
+private interiors these repairs preserve the total optimum even
+when ports are shared, by
+:prf:ref:`prop-finite-design-positive-penalty-hardening`.
+Reconstruct each private interior with a hardened edge by
+choosing the shore that covers the attachment of an unselected port.
+Either shore works when both ports are selected. If the reachability
+obstruction is absent, the constant :math:`m` suffices and a single cover
+containing both attachment sets works for every port state.
+
+The reachability condition is necessary even for connected
+interiors. On the path with edges :math:`a_0b_0,a_0b_1,a_1b_1`,
+attachments :math:`S=\{a_0\}` and :math:`T=\{b_1\}` have
+constant private cost two. Attaching an entire opposite shore to
+each port of :math:`K_{2,2}` instead gives penalty two.
+
+.. prf:example:: A nonbipartite two-port interior with two squares
+   :label: ex-finite-design-two-square-two-port-cover
+
+   All vertex prices and edge demands, including those on or
+   between the ports, are one. Take two disjoint private copies
+   of :math:`K_{2,2}`. The main square has shores :math:`A=\{a_0,a_1\}`
+   and :math:`B=\{b_0,b_1\}`. The guard square has shores
+   :math:`C=\{c_0,c_1\}` and :math:`D=\{d_0,d_1\}`.
+   Join :math:`c_0` to :math:`a_0` and :math:`b_0`,
+   and attach the two ports to :math:`a_0` and :math:`b_0`
+   respectively. The three vertices :math:`c_0,a_0,b_0`
+   form a private triangle.
+
+   The guard square always costs at least two. Choosing its
+   entire shore :math:`C` attains this bound and covers both
+   coupling edges. Thus the private cost is exactly two plus the
+   conditional cost of the main square. A cover of the main
+   square of size two is one of its shores. Both forced main
+   vertices at :math:`(p,q)=(0,0)` belong to different shores and thus
+   require three selected main vertices. The four private values at
+   :math:`00,01,10,11` are :math:`5,4,4,4`. A witness
+   selects :math:`C\cup A` if the second port is selected,
+   and :math:`C\cup B` if only the first is selected.
+   At :math:`00` use :math:`C\cup A\cup\{b_0\}`.
+   Both squares have disjoint perfect matchings. This gives a
+   fractional optimum equal to half the vertex count whenever
+   the original graph on the ports has a perfect matching.
+   That matching and the private matchings yield the lower
+   bound, which the all-half cover attains.
+
+For binary covers, take a separate private graph with a known
+minimum integer cover. Couple it to the main interior by edges
+whose endpoint in the separate graph lies in that cover.
+Selecting that cover meets all coupling edges and adds its
+minimum integer price to the conditional optimum of the main
+interior. Restricting any binary witness to the two original
+private graphs proves the additive lower bound.
+
+
 .. prf:proposition:: Hardening both signs of a monotone two-port table
    :label: prop-finite-design-signed-two-port-hardening
 
