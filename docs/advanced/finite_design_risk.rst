@@ -8448,6 +8448,194 @@ problem the root count :math:`5/2` costs
 :math:`25/4`, below :math:`13/2` at count three.
 
 
+.. prf:corollary:: A dual test for weighted private floors on a fixed core
+   :label: cor-finite-design-weighted-private-floor-dual-capacity
+
+   Use the positive rational prices, integer demands and
+   floors, and bipartite private attachments of
+   :prf:ref:`cor-finite-design-weighted-private-floor-criterion`.
+   At root :math:`i`, let :math:`a_i` be the original floor,
+   :math:`G_i` the sum of conditional private costs, and
+   :math:`f_i` the first count at or above :math:`a_i`
+   at which that sum reaches its minimum. Put
+   :math:`F_i=\lceil f_i\rceil`.
+
+   Raising the real floors to :math:`f_i` preserves the
+   optimum if and only if the raised-core linear
+   program has an optimal dual whose floor weights
+   satisfy
+
+   .. math::
+
+      \lambda_i\le -G_i'(f_i-)
+
+   at each genuinely raised floor. Raising the
+   integer floors to :math:`F_i` preserves the integer
+   optimum if the raised-core linear program has an
+   optimal dual with
+
+   .. math::
+
+      \lambda_i\le G_i(F_i-1)-G_i(F_i)
+
+   at each genuinely raised floor. This integer
+   condition is also necessary on a bipartite core.
+
+.. prf:proof::
+
+   First consider any convex piecewise-affine
+   private cost :math:`\Gamma_i` on
+   :math:`[a_i,\infty)` that is nonincreasing and
+   constant with value :math:`L_i` from a raised
+   floor :math:`m_i` onward. The full core objective
+   is the sum of :math:`w_i k_i+\Gamma_i(k_i)`,
+   up to the costs of unattached components.
+   Keep all core demand inequalities. Write the
+   reduced linear dual with nonnegative edge
+   weights :math:`y_e` and floor weights
+   :math:`\lambda_i`, satisfying
+   :math:`\sum_{e\ni i}y_e+\lambda_i=w_i`.
+   If :math:`\lambda_i\le-\Gamma_i'(m_i-)` at
+   each raised floor, the subgradient inequality
+   gives
+
+   .. math::
+
+      \Gamma_i(k_i)\ge L_i-\lambda_i(k_i-m_i).
+
+   At an unchanged floor this follows from
+   :math:`\Gamma_i=L_i` and :math:`k_i\ge m_i`.
+   Adding the core prices and using the edge
+   constraints gives the reduced dual price plus
+   :math:`\sum_i L_i` as a lower bound. It is
+   attained when the reduced primal and dual are
+   optimal.
+
+   Conversely, suppose a raised optimum also
+   minimizes the full convex objective. Express
+   each :math:`\Gamma_i` as a maximum of finitely
+   many affine pieces of slopes :math:`B_{ij}`.
+   In an optimal epigraph dual let :math:`\alpha_{ij}`
+   be the nonnegative weights on these pieces,
+   summing to one at each vertex, and let
+   :math:`\eta_i` price the original floors.
+   The stationarity equations give
+
+   .. math::
+
+      \sum_{e\ni i} y_e
+      +\eta_i-\sum_j B_{ij}\alpha_{ij}=w_i.
+
+   Use :math:`\lambda_i=\eta_i-\sum_j B_{ij}\alpha_{ij}`
+   as the reduced floor weight. Only active pieces
+   can carry positive weight. At a raised floor
+   the original floor is slack, and active slopes
+   lie between :math:`\Gamma_i'(m_i-)` and zero.
+   At a count above the reduced floor, both the
+   original floor price and the active slopes
+   vanish. Thus the reduced dual is feasible,
+   satisfies the caps, and is complementary to
+   the reduced primal. Applying this argument to
+   :math:`\Gamma_i=G_i` and :math:`m_i=f_i`
+   proves the real claim.
+
+   For integer counts, interpolate :math:`G_i`
+   linearly between consecutive integers. The
+   interpolated :math:`\Gamma_i` is convex, agrees
+   with the exact private optimum at integer
+   counts by private incidence integrality, and
+   is constant from :math:`F_i`. Its left
+   derivative there is the negative of the
+   stated last integer decrease. A capped dual
+   therefore gives an unraised continuous
+   optimum satisfying the raised integer floors.
+
+   This optimum can be chosen half-integral.
+   Intersect the raised core polyhedron with an
+   integer-coordinate cell containing an
+   optimum. The objective is affine there.
+   A vertex has each connected component of its
+   tight demand edges anchored by an integer
+   bound or containing an odd cycle, by the
+   alternating-perturbation argument in
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`.
+   Integer bounds propagate integer values,
+   and odd cycles give half-integer values.
+
+   Let :math:`z` be that half-integral optimum.
+   Clamp any unraised integer optimum
+   :math:`y` to the coordinate intervals
+   :math:`[\lfloor z_i\rfloor,\lceil z_i\rceil]`
+   to obtain :math:`q`. The same rounding proof
+   shows that :math:`q` is feasible and
+   :math:`r=y-q` is a feasible direction at
+   :math:`z`. Set :math:`H_i(k)=w_i k+\Gamma_i(k)`.
+   At a fractional coordinate the affine slope
+   on the cell is a subgradient at both
+   endpoints. At an integer coordinate
+   :math:`q_i=z_i`, so convexity gives the
+   directional secant inequality. In both cases,
+
+   .. math::
+
+      H_i(y_i)-H_i(q_i)\ge H_i'(z_i;r_i).
+
+   Here the derivative on the right is one-sided
+   in direction :math:`r_i`. Its sum is nonnegative
+   by optimality along :math:`r`. Hence :math:`q`
+   is an integer optimum and satisfies the
+   raised floors since both endpoints of each
+   interval do. This proves sufficiency on
+   any core.
+
+   On a bipartite core, truncate each count at
+   an integer at least its raised floor and
+   largest incident demand. This preserves
+   optima since later private costs are
+   constant and row prices are positive.
+   Replace the count above its original floor
+   by a sum of unit-bounded segment variables
+   with prices given by successive differences
+   of :math:`H_i`. These prices are
+   nondecreasing. Filling segments in this
+   order realizes the interpolated objective.
+   The core-edge matrix repeats columns of a
+   signed incidence matrix. Repeating columns
+   and adding coordinate bounds preserves total
+   unimodularity, and the right-hand sides
+   are integer. The interpolation and the
+   reduced bipartite linear program both have
+   integer optima. Equality in the integer
+   problem therefore implies equality of the
+   relaxed values and hence the capped dual.
+
+For example, on the core edge :math:`x+y\ge1` take
+prices :math:`2,3/2` and attach a unit-price private
+leaf to :math:`x` with demand one. Start at zero
+floors. The raised floor is :math:`x\ge1`, and
+both optima cost two. A reduced dual with edge
+weight :math:`3/2` prices the raised floor at
+:math:`1/2`, within the cap of one. The dual with
+edge weight zero also attains the reduced value
+but prices the floor at two.
+
+Integer necessity can fail on a nonbipartite
+core. Use a unit-price triangle with unit edge
+demands and attach a private leaf of price
+:math:`1/2` by a single demand-one edge.
+Both integer optima cost two. The raised
+relaxation also costs two. The unraised
+interpolated relaxation costs :math:`7/4`
+at the all-half vector on the core. Truncating
+counts at one preserves feasibility and cannot
+raise the cost. On the unit cube its objective is :math:`1/2` plus
+a linear price vector :math:`(1/2,1,1)`.
+Dual edge weights :math:`1/4,1/4,3/4` attain
+the linear minimum :math:`5/4`. Thus there is
+no capped dual for the integer test in this
+example.
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
