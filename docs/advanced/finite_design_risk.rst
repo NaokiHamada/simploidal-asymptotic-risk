@@ -7618,6 +7618,71 @@ integer allocation costs fourteen and attains the integer lower
 bound.
 
 
+.. prf:corollary:: Minimum-price choices from families of local deletions
+   :label: cor-finite-design-weighted-local-deletion-families
+
+   For each nonbipartite block :math:`B` of the tight graph :math:`H`,
+   suppose an explicit nonempty family :math:`\mathcal T_B` of valid
+   deletion sets is supplied. Each set in the family leaves a
+   bipartite graph when deleted from :math:`B`. With positive
+   rational row prices :math:`w`, the least-price set :math:`S`
+   containing at least one member of each family can be found with
+   a linear number of graph and rational arithmetic operations in
+   the graph and the explicitly listed sets. This gives a feasible
+   integer allocation of cost at most :math:`L+w(S)/2`, where
+   :math:`L` is the real optimum.
+
+.. prf:proof::
+
+   Keep the vertex-block incidence edges for vertices appearing
+   in at least one member of :math:`\mathcal T_B` at its block.
+   This is a subforest of the incidence forest. Root its components
+   at vertex nodes and use the same two states as in
+   :prf:ref:`cor-finite-design-cheapest-local-bipartite-deletion`.
+   At each child vertex :math:`v` of a block, let :math:`F_v(0)`
+   and :math:`F_v(1)` be the prices of the two subtree states.
+   Put :math:`a_v=\min(F_v(0),F_v(1))` and
+   :math:`\delta_v=F_v(1)-a_v`. Selecting all descendant vertices
+   satisfies their constraints, so :math:`F_v(1)` is finite.
+
+   Fix a state :math:`s` of the parent vertex :math:`p` of the
+   current block. A listed set containing :math:`p` is admissible
+   in this state only if :math:`s=1`. For each admissible listed set
+   :math:`T`, its extra price over :math:`\sum_v a_v` is
+   :math:`\sum_{v\in T\setminus\{p\}}\delta_v`. The chosen set
+   forces its child vertices into state one. The other children
+   keep their cheaper state. Taking the minimum extra price over
+   the admissible listed sets gives the block cost. If no listed
+   set is admissible, that state is infeasible.
+
+   Evaluate the two states by scanning each listed set twice.
+   At each vertex add its own price in the selected state and
+   the conditioned costs of child blocks. Following the minimizing
+   decisions at the roots reconstructs :math:`S` and pays for a
+   shared vertex once. Isolated unused vertices can be omitted.
+   Each remaining odd cycle would lie in a nonbipartite block
+   and avoid its chosen deletion set, contradicting admissibility.
+   Thus :math:`H-S` is bipartite. Choose :math:`S` and the cheaper
+   color class of each remaining component, then round up these
+   vertices to obtain the claimed upper bound.
+
+For example, join two four-vertex cliques at a common vertex.
+Give every edge demand three, the shared vertex price one, and
+each other vertex price two. A deletion set for either clique
+can be any pair of its vertices. Selecting the common vertex
+and one other vertex in each clique costs five and minimizes
+the deletion price. The real optimum :math:`39/2` assigns
+:math:`3/2` to every vertex. Dual edge weights :math:`1/6` on
+edges incident to the common vertex and :math:`11/12` on the
+other edges give the same value. The bound :math:`39/2+5/2=22`
+is attained by selecting the common vertex and two other
+vertices per clique in the tight-graph cover. The floor cost is
+thirteen and the cover costs nine. Any cover omitting the shared
+vertex must select all six others, and any cover including it
+must select two others in each clique. Hence twenty-two is
+the integer optimum.
+
+
 Positive rational row prices also admit matching certificates.
 Multiply the prices by a common denominator so the resulting
 prices :math:`w_i` are positive integers. Give each copy of
