@@ -3514,6 +3514,65 @@ def test_chart_family_reflection_skips_copying_knots_outside_the_feasible_window
     )
 
 
+def test_chart_family_wide_dyadic_prefixes_keep_the_exact_width_charge(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    class DyadicMass(Fraction):
+        def __add__(self, other):
+            return DyadicMass(super().__add__(other))
+
+        def __sub__(self, other):
+            pytest.fail("Dyadic prefix width uses the difference numerator without normalization")
+
+    bits = 131_072
+    den = 1 << bits
+    floor = DyadicMass(Random(127).getrandbits(bits - 2) | 1, den)
+    start = Fraction(den // 2 + 1, den)
+    step = Fraction(2, den)
+    near = [start + i * step for i in range(251)]
+    changes = [
+        (Fraction(3), start - floor),
+        *[(Fraction(2), step)] * 250,
+        (Fraction(1), Fraction(3, 4) - near[-1]),
+    ]
+    differences = (mass.numerator - floor.numerator for mass in near)
+    budget = bits + sum((delta - 1).bit_count() - delta.bit_count() + 1 for delta in differences)
+    monkeypatch.setattr(charts, "_CHART_FAMILY_PREFIX_BIT_BUDGET", budget)
+    assert charts._chart_family_mass_prefix_cancels(floor, changes, None)
+    assert charts._chart_family_absolute_masses(changes, floor, None, late_cancellation=False) == [
+        floor, *near, Fraction(3, 4)
+    ]
+    monkeypatch.setattr(charts, "_CHART_FAMILY_PREFIX_BIT_BUDGET", budget - 1)
+    assert not charts._chart_family_mass_prefix_cancels(floor, changes, None)
+    assert charts._chart_family_absolute_masses(changes, floor, None, late_cancellation=False) is None
+
+
+def test_chart_family_knot_merge_keeps_one_reflection_for_a_run_of_direct_knots():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    reflections: list[Fraction] = []
+
+    class NativeMass(Fraction):
+        def __add__(self, other):
+            pytest.fail("The merge compares against one reflected coordinate")
+
+    class AvailableMass(Fraction):
+        def __sub__(self, other):
+            reflections.append(other)
+            return super().__sub__(other)
+
+    available = AvailableMass(1 - Fraction(1, 2**65_536))
+    first = [NativeMass(0), *(NativeMass(i, 1024) for i in range(1, 81)), NativeMass(1)]
+    second = [Fraction(0), Fraction(1, 8), Fraction(1, 4), Fraction(1, 2), Fraction(available)]
+    low, high = Fraction(0), Fraction(available)
+    assert charts._chart_family_knots(first, second, available, low, high) == [
+        *(charts._ChartFamilyKnot(x, False) for x in first[:-1]),
+        *(charts._ChartFamilyKnot(y, True) for y in reversed(second[1:-1])),
+        charts._ChartFamilyKnot(high, False),
+    ]
+    assert reflections == [low, high, second[-2]]
+
+
 def test_chart_family_reflection_keeps_narrow_interpolation_coordinates_after_cancellation(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 

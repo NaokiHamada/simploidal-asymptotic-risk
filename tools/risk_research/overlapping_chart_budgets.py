@@ -749,7 +749,18 @@ def _chart_family_added_mass_bits(absolute: Fraction, floor: Fraction, bits: int
     # With at most half the floor width, the added-width charge is zero.
     if 2 * bits <= floor_bits:
         return 0
-    return max(0, bits - (absolute - floor).denominator.bit_length())
+    absolute_den, floor_den = absolute.denominator, floor.denominator
+    if not (absolute_den & (absolute_den - 1) or floor_den & (floor_den - 1)):
+        common_bits = max(bits, floor_bits)
+        numerator = (absolute.numerator << (common_bits - bits)) - (floor.numerator << (common_bits - floor_bits))
+        # On this grid, reducing the difference removes its trailing zeros.
+        added_bits = max(1, common_bits + 1 - (numerator & -numerator).bit_length()) if numerator else 1
+    elif absolute_den == floor_den:
+        numerator = absolute.numerator - floor.numerator
+        added_bits = (absolute_den // gcd(numerator, absolute_den)).bit_length()
+    else:
+        added_bits = (absolute - floor).denominator.bit_length()
+    return max(0, bits - added_bits)
 
 
 def _chart_family_absolute_masses(
@@ -1146,17 +1157,24 @@ def _chart_family_knots(
     if low == high:
         return knots
 
-    # Merge the first grid forward and the second backward. Comparing the
-    # sum to the available mass avoids retaining any reflected fractions.
+    # Merge the first grid forward and the second backward. Keep one
+    # transient reflection for comparisons and native coordinates in knots.
     i, first_end = bisect_right(first, low), bisect_left(first, high)
     j, second_end = bisect_left(second, available - low) - 1, bisect_right(second, available - high)
+    reflected = low
+    reflected_index = -1
     while i < first_end and j >= second_end:
-        total = first[i] + second[j]
-        if total <= available:
-            knots.append(_ChartFamilyKnot(first[i], False))
-            i += 1
-            if total == available:
+        if j != reflected_index:
+            reflected = available - second[j]
+            reflected_index = j
+        direct = first[i]
+        same_denominator = direct.denominator == reflected.denominator
+        before_or_equal = direct.numerator <= reflected.numerator if same_denominator else direct < reflected
+        if before_or_equal:
+            knots.append(_ChartFamilyKnot(direct, False))
+            if same_denominator and direct.numerator == reflected.numerator:
                 j -= 1
+            i += 1
         else:
             knots.append(_ChartFamilyKnot(second[j], True))
             j -= 1

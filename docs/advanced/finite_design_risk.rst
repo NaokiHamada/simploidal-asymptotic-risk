@@ -4377,11 +4377,12 @@ the assumptions of any one solver.
    the floor denominator divides the least common multiple of the
    other two denominators. Thus when :math:`2a\le b` there is no added
    width to charge, and the optional mass need not be formed.
-   The merged knots retain their original coordinates. To compare a
-   first-family knot with a reflected second-family knot, compare
-   their sum with the available mass. This orders the knots exactly
-   and removes duplicates without storing a separate wide reflected
-   grid when a large denominator persists in the available mass.
+   The merged knots retain their original coordinates. The merge
+   holds a single reflected second-family coordinate for comparison
+   and updates it as that grid advances. Comparing against it orders
+   the knots and removes duplicates exactly. On a dyadic grid the
+   width of an optional prefix follows from the trailing zero bits
+   of its difference numerator.
    The optional curves accumulate only capacities and their
    weighted gains. If the least common multiple of the individual
    gain denominators fits the arithmetic budget, every optional
