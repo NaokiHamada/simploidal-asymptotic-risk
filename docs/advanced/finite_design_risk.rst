@@ -7251,6 +7251,74 @@ number of retained vectors can grow with the cell width.
    omission gains and for risk-only states.
 
 
+.. prf:corollary:: Indexed dominance scan for three active vertices
+   :label: cor-finite-design-three-vertex-rounding-skyline
+
+   With exactly three active probability vertices, a merged
+   update with :math:`m` gain vectors admits an exact dominance
+   scan in :math:`O(m\log(m+1))` comparisons and :math:`O(m)`
+   storage. The scan preserves the retained vectors and row
+   witnesses of the direct dominance scan.
+
+.. prf:proof::
+
+   In descending lexicographic order every earlier candidate's first
+   gain is at least the current first gain. Rank the distinct second
+   gains in decreasing order. For a candidate of rank :math:`r`, an
+   earlier retained candidate dominates it exactly when the maximum
+   third gain over the rank prefix :math:`1,\ldots,r` is at least
+   its third gain. An empty prefix of retained candidates gives no
+   dominator.
+
+   A Fenwick tree stores the maximum of the retained third gains over
+   each of its rank intervals. A query partitions the prefix into
+   at most :math:`O(\log(m+1))` intervals. A retained candidate updates
+   only the intervals containing its rank, also at most
+   :math:`O(\log(m+1))` intervals. The initial comparison sort of second
+   gains has the same total comparison order as the queries and
+   updates combined.
+
+   Equal second gains share a rank and the maximum test is inclusive.
+   The stable merge and identical retention decisions therefore
+   preserve the first row witness at equality. The argument uses
+   only order and applies also to signed omission gains and to
+   risk-only states.
+
+   The implementation first checks earlier groups of strictly
+   larger first gain using at most two coordinates per pair. Within
+   a tied group the second gains are already in descending order,
+   so the retained third gains are strictly increasing. One
+   comparison with their maximum decides whether that group
+   contains a dominator. When this comparison finds none, the
+   original scan would have checked the entire tied group. When it
+   finds one, the original scan would have checked at least one
+   pair there. These lower bounds and the original three-unit pair
+   charge give a running lower bound :math:`s` on the savings,
+   after paying for detecting changes in the first gain.
+
+   For :math:`r` unprocessed candidates the original scan would
+   charge at least another :math:`3r` units because a survivor
+   already exists. Writing :math:`n` for the number of survivors
+   plus :math:`r` and :math:`b` for the bit length of :math:`n`,
+   the indexed remainder costs at most :math:`n(2+2b)+rb` units.
+   This includes ranking and updating every indexed item and
+   querying only the unprocessed candidates. The solver seeds the
+   index with the stable survivors only when this bound fits
+   :math:`s+3r`. Consequently each merge charges at most the work
+   of the original direct scan. The decision depends on the candidates.
+
+   Each pair check in an earlier group earns one unit toward
+   :math:`s`, and the first-gain and tied-group checks together use
+   at most two comparisons per candidate. While at least 32
+   candidates remain, the index is admitted before the direct
+   prefix performs more than :math:`O(m\log(m+1))` earlier-group
+   checks. The candidate that first reaches this threshold uses at
+   most :math:`m` checks, and a suffix shorter than 32 contributes
+   at most :math:`31m` more. The hybrid therefore has the same
+   asymptotic comparison bound as the index.
+
+
+
 .. prf:corollary:: Removing probability vertices at a fixed row allowance
    :label: cor-finite-design-fixed-count-vertex-dominance
 

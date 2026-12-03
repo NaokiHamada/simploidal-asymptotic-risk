@@ -1607,6 +1607,111 @@ def test_two_vertex_rounding_scans_a_wide_frontier_within_budget():
     ) == expected_curve
 
 
+def test_three_vertex_rounding_scans_a_wide_frontier_within_budget():
+    from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk, three_chart_rounding_risk_curve
+
+    size, count, limit = 20, 3, 60_000
+    first = tuple(range(1, size + 1))
+    gains = first, first[::-1], tuple(8 + i % 5 for i in range(size))
+    baseline = sum(first)
+    scores = baseline, baseline, baseline + 3
+    lo, hi = (0, 0, 0), (1, 1, 1)
+
+    def rank(rows, omitted=False):
+        totals = tuple(sum(gain[i] for i in rows) for gain in gains)
+        if omitted:
+            risks = [score - sum(gain) + total for score, gain, total in zip(scores, gains, totals, strict=True)]
+        else:
+            risks = [score - total for score, total in zip(scores, totals, strict=True)]
+        # Vertices are ordered third, second, first. Equal projected gains
+        # keep the smallest subset mask of the selected or omitted rows.
+        gains_in_order = tuple(total if omitted else -total for total in reversed(totals))
+        return max(risks), gains_in_order, sum(1 << i for i in rows)
+
+    for omitted in (False, True):
+        subset = min(combinations(range(size), count), key=lambda rows: rank(rows, omitted))
+        chosen = tuple(i for i in range(size) if (i in subset) != omitted)
+        allowance = size - count if omitted else count
+        assert minimum_three_chart_rounding_risk(scores, gains, lo, hi, allowance, work_limit=limit) == (
+            rank(subset, omitted)[0], chosen
+        )
+
+    expected = tuple(min(rank(rows)[0] for rows in combinations(range(size), k)) for k in range(count + 1))
+    assert expected == (213, 201, 190, 180)
+    assert expected[-1] > baseline - count * (size + 1) // 2  # The third vertex matters.
+    assert three_chart_rounding_risk_curve(scores, gains, lo, hi, count, work_limit=limit) == expected
+
+
+def test_three_vertex_rounding_has_the_same_curve_at_adjacent_work_limits():
+    from tools.risk_research.robust_box_charts import three_chart_rounding_risk_curve
+
+    dominant = (1000,) * 30
+    gains = (
+        tuple(range(1, 64)) + dominant,
+        tuple(range(63, 0, -1)) + dominant,
+        (1,) * 63 + dominant,
+    )
+    scores = sum(gains[0]), sum(gains[1]), sum(gains[2])
+    for limit in (270_723, 270_724):
+        assert three_chart_rounding_risk_curve(scores, gains, (0, 0, 0), (1, 1, 1), 2, work_limit=limit) == (
+            32_016, 31_016, 30_016
+        )
+
+
+@pytest.mark.parametrize(("padding", "limit"), ((0, 14_412), (1060, 65_536)))
+def test_three_vertex_rounding_preserves_the_direct_work_allowance_on_an_easy_suffix(padding, limit):
+    from tools.risk_research.robust_box_charts import three_chart_rounding_risk_curve
+
+    prefix = (0,) * padding
+    first = tuple(1 << i for i in range(11))
+    gains = (
+        prefix + first + (10_000,),
+        prefix + tuple(1025 - x for x in first) + (10_000,),
+        prefix + (1,) * 11 + (10_000,),
+    )
+    scores = sum(gains[0]), sum(gains[1]), sum(gains[2])
+    assert three_chart_rounding_risk_curve(scores, gains, (0, 0, 0), (1, 1, 1), 2, work_limit=limit) == (
+        19_228, 9_228, 8_204
+    )
+
+
+def test_three_vertex_scan_indexes_a_long_antichain_within_the_direct_comparison_bound():
+    from tools.risk_research.robust_box_charts import _three_vertex_rounding_front
+
+    size = 512
+    candidates = [((Fraction(size - i), Fraction(i), Fraction(1)), i) for i in range(size)]
+    charges: list[int] = []
+    assert _three_vertex_rounding_front(iter(candidates), size, charges.append) == candidates
+    # A direct scan must compare every pair, including when it skips the first coordinate.
+    assert sum(charges) < size * (size - 1) // 2
+
+
+def test_three_vertex_index_matches_direct_stable_dominance_on_signed_ties():
+    from tools.risk_research.robust_box_charts import _three_vertex_rounding_front
+
+    rng = Random(95672)
+    for size in (64, 97, 221):
+        for _ in range(12):
+            vectors = [
+                tuple(Fraction(rng.randrange(-8, 8), rng.randrange(1, 5)) for _ in range(3))
+                for _ in range(size // 2)
+            ]
+            vectors.extend(vectors[rng.randrange(size // 2)] for _ in range(size - len(vectors)))
+            candidates = sorted(zip(vectors, range(size), strict=True), key=lambda item: item[0], reverse=True)
+            expected: list[tuple[tuple[Fraction, ...], int]] = []
+            old_work = 0
+            for vector, mask in candidates:
+                for previous, _ in expected:
+                    old_work += 3
+                    if all(a >= b for a, b in zip(previous, vector, strict=True)):
+                        break
+                else:
+                    expected.append((vector, mask))
+            charges: list[int] = []
+            assert _three_vertex_rounding_front(iter(candidates), size, charges.append) == expected
+            assert sum(charges) <= old_work
+
+
 def test_two_vertex_rounding_curve_and_complements_match_subset_enumeration():
     from tools.risk_research.robust_box_charts import minimum_three_chart_rounding_risk, three_chart_rounding_risk_curve
 
