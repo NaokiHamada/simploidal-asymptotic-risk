@@ -15349,6 +15349,109 @@ diagonal supplies the remaining unit at that leaf.
    and :math:`1/\varepsilon`.
 
 
+
+.. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
+   :label: prop-finite-design-fixed-charge-packing-hardness
+
+   Let :math:`\mathcal{F}` be a family of
+   three-element subsets of a finite universe
+   :math:`U`, with every element of
+   :math:`U` in at least one member.
+   In the fixed-charge model of
+   :prf:ref:`prop-finite-design-fixed-charge-diagonal-expansion`,
+   take the symmetric incidence graph with
+   one vertex per set and one per element.
+   The only non-diagonal edges connect a set
+   to its three elements. Give set vertices
+   margin three, no free diagonal, and offered
+   diagonal capacity three at fee one. Give
+   element vertices margin one and no diagonal
+   capacity. Then the minimum number of
+   openings is
+
+   .. math::
+
+      |\mathcal{F}|-\nu(\mathcal{F}),
+
+   where :math:`\nu(\mathcal{F})` is the
+   maximum number of pairwise disjoint
+   members of :math:`\mathcal{F}`.
+   Deciding whether a given opening budget
+   suffices is strongly NP-complete on this
+   family of symmetric bipartite cores.
+
+.. prf:proof::
+
+   Fix an opening set and average a saturated
+   transport with its transpose. The support and
+   diagonal capacities are preserved, so each
+   incidence edge now has the same load in both
+   directions. Each such load is at most one
+   because its element vertex has margin one.
+   A closed set vertex has margin three, no
+   diagonal, and exactly three incidence
+   edges. It must put one unit on every edge.
+   Two closed sets therefore cannot share an
+   element.
+
+   Conversely, take any family of pairwise
+   disjoint sets to keep closed and open the
+   rest. Assign each covered element to the
+   closed set containing it. Assign every
+   remaining element to any set containing it.
+   Such a set exists by hypothesis and must
+   be open, since the element belongs to no
+   closed set. Send one unit in each direction
+   on every assigned incidence edge. This
+   saturates each element and every closed
+   set. Each open set receives at most three
+   assigned elements and uses its diagonal
+   for the rest of its margin. This constructs
+   a saturated transport and proves the
+   optimum formula.
+
+   Reduce from three-dimensional matching
+   :cite:p:`karp1972reducibility`. Tag the
+   coordinate positions to give three disjoint
+   copies of its ground set, each of size
+   :math:`q`. Each input triple becomes a
+   three-element set. A packing of
+   :math:`q` such sets is exactly a
+   complete three-dimensional matching.
+   If every tagged label occurs and
+   :math:`m=|\mathcal{F}|`, then
+   :math:`m\ge q` and the opening budget
+   :math:`m-q` gives the required
+   equivalence.
+
+   If a tagged label is missing, the source
+   input is a no-instance. Map it to the
+   fixed incidence instance from
+   :math:`000,011,101,110` on three
+   tagged binary coordinates with budget two.
+   All six labels occur, and any two triples
+   share some coordinate value, so at least
+   three of its four sets must open.
+   A packing of at least :math:`m-K`
+   disjoint sets certifies a yes-instance
+   for an opening budget :math:`K`.
+   The reduction has polynomial size.
+   Margins and diagonal capacities are
+   at most three, the fees are one, and
+   the budgets used are at most :math:`m`,
+   so the hardness persists with unary
+   numerical data.
+
+Consequently a fully polynomial approximation
+scheme on general symmetric bipartite cores
+would give exact optima on these instances.
+The opening count is an integer at most
+:math:`m`, so taking
+:math:`\varepsilon=1/(m+1)` makes the
+permitted error less than one. Such a
+scheme would imply :math:`\mathrm{P}=\mathrm{NP}`.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
