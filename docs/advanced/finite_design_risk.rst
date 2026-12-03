@@ -14637,6 +14637,127 @@ certifies the maximum deficit :math:`1/4`.
 Both cases use demand one on the core edge.
 
 
+
+.. prf:proposition:: Minimum diagonal expansion after attachment collapse
+   :label: prop-finite-design-attachment-diagonal-expansion
+
+   In :prf:ref:`cor-finite-design-attachment-hall-deficiency`,
+   let :math:`D` be the free residual transport deficit.
+   Suppose additional diagonal capacity :math:`x_v`
+   can be bought on each vertex at nonnegative
+   unit price :math:`k_v`, with
+   :math:`0\le x_v\le b_v\le r_v-c_v`.
+   For symmetric non-diagonal core adjacency,
+   a purchase permits saturation exactly when
+
+   .. math::
+
+      x(I)\ \ge\ (r-c)(I)-r(N(I))
+
+   for every independent set :math:`I`.
+   A feasible purchase exists exactly when
+   buying all offered capacity :math:`b` permits
+   saturation. In that case a minimum-cost
+   purchase is obtained from
+   a minimum-cost saturated transport with one
+   free diagonal arc of capacity :math:`c_v`
+   and a parallel arc of capacity :math:`b_v`
+   and cost :math:`k_v` per unit of flow.
+   All other arcs have zero cost.
+
+   Moreover, every feasible purchase :math:`x`
+   admits a feasible purchase :math:`y\le x`
+   with :math:`y(V_{\rm core})=D`. Whenever
+   saturation is possible, a minimum-cost
+   purchase can be chosen
+   with total capacity :math:`D`. At a common
+   per-unit price :math:`k`, the minimum cost is
+   :math:`kD`. For integral residual margins and
+   capacities, the minimum-cost network admits
+   integral solutions whenever feasible. Under
+   these integrality assumptions, if :math:`x`
+   is integral, the smaller purchase :math:`y`
+   can also be chosen integral.
+
+.. prf:proof::
+
+   Substitute :math:`c+x` for the diagonal
+   capacities in the Hall condition. The
+   upper bounds on purchases guarantee
+   :math:`c+x\le r`, as required there.
+   Given a saturated transport for a purchase,
+   split the diagonal flows between their
+   free and paid capacities. The amount paid
+   is at most the purchased capacity on each
+   vertex. Conversely, a saturated transport
+   with the parallel arcs gives a purchase of
+   exactly the paid loads. With nonnegative
+   prices these observations prove equality
+   of the minimum costs.
+
+   Dropping the paid flows from any saturation
+   leaves at most :math:`r(V_{\rm core})-D`
+   units of free flow. Every feasible purchase
+   therefore buys at least :math:`D` in total.
+   Now take a saturated transport for
+   :math:`x` and drop its paid flow. At each
+   vertex, the lost margin on both clones is
+   the same and is at most :math:`x_v`.
+   Augment the remaining free transport to
+   a maximum. Simple source-to-sink paths
+   never decrease any source or sink arc
+   flow, so the missing margin is still at
+   most :math:`x_v` on each clone of
+   :math:`v`. Average this maximum with
+   its transpose on the free network.
+   Symmetric adjacency, equal clone margins,
+   and the same diagonal capacities make the
+   transpose feasible with the same total.
+   The average has common missing margin
+   :math:`y_v\le x_v` on both clones of
+   :math:`v`. Filling those margins with
+   paid diagonals gives saturation, and
+   their sum on one shore is exactly
+   :math:`D`. Since :math:`y\le x`,
+   no nonnegative purchase cost increases.
+
+   Finite capacity bounds on internal arcs
+   may be taken as the total residual margin.
+   With integral margins and capacities,
+   the directed incidence matrix of the
+   bounded transportation network, including
+   parallel arcs, gives integrality. In
+   particular, for an integral :math:`x`,
+   minimize total paid flow using these bounds
+   in place of :math:`b`. The argument above
+   identifies the value as :math:`D`, and
+   an integral optimum supplies the desired
+   integer purchase. Rational capacities can
+   be scaled to integral units.
+
+For example, a symmetric three-vertex path
+with unit margins and no free diagonals has
+free deficit one. A purchase of one unit
+at either end suffices, since the remaining
+two vertices can fill both directions of
+their edge. Capacity offered only at the
+middle cannot help the independent set
+consisting of the two ends.
+
+Symmetry is needed for equality between
+the deficit and the minimum expansion.
+For three labels with unit margins and
+only the directed non-diagonal arcs
+:math:`0\to1` and :math:`1\to2`, the free
+deficit is one when no free diagonals are
+available. In any saturation, column zero
+needs its own diagonal and row two needs
+its own diagonal. Row and column one
+must then use the remaining diagonal,
+so this directed example needs three
+units of paid capacity.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
