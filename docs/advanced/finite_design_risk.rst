@@ -7925,6 +7925,95 @@ constructs a cover of size five.
    and the total equals the lower bound.
 
 
+.. prf:corollary:: Exact row demands on a bipartite core with attachments
+   :label: cor-finite-design-conditioned-bipartite-core
+
+   Consider edge constraints :math:`x_i+x_j\ge d_{ij}` with
+   nonnegative integer demands, positive integer floors
+   :math:`p_i`, and positive rational row prices :math:`w_i`.
+   Let a set of vertices induce a bipartite core. Suppose each
+   connected component outside the core is bipartite and has
+   at most one neighboring core vertex. Components with a
+   neighbor can attach to that vertex by any number of edges.
+   The least price of an integer allocation can be found by
+   computing one table for each attached component and solving
+   one threshold cut on the core. Computing the table requires
+   at most one bipartite solve per allowed attachment count.
+
+.. prf:proof::
+
+   Let :math:`U_i=\max(\{p_i\}\cup\{d_{ij}-p_j:j\sim i\})`.
+   A count exceeding :math:`U_i` can be reduced to that value:
+   the neighboring floors suffice on all incident edges.
+   Thus use :math:`p_i\le x_i\le U_i` throughout.
+
+   For a component attached at :math:`i`, fix
+   :math:`x_i=k`. An incident edge to :math:`j` only raises
+   the private floor to :math:`\max(p_j,d_{ij}-k)`, which
+   is at most :math:`U_j`. All other private constraints still
+   form the original bipartite graph. Their exact cost at
+   each :math:`k` is obtained by the bipartite cut below with
+   linear costs. Keep a minimizing allocation for each count
+   or solve again at the selected count. Solve any component
+   with no attachment once and add its price as a constant.
+   Define :math:`c_i(k)` as :math:`w_i k` plus the sum of
+   the table entries at :math:`k` for all components attached
+   to :math:`i`.
+
+   For the core cut, put :math:`t_i=x_i-p_i` on the left
+   and :math:`t_j=U_j-x_j` on the right of the bipartition.
+   A Boolean threshold node for :math:`t_v\ge h` has value
+   one on the source side of the cut. Consecutive nodes give
+   the implications from higher to lower thresholds. For an
+   edge from left :math:`i` to right :math:`j`, write
+   :math:`\alpha=p_i+U_j-d_{ij}\ge0`. The edge demand is
+   equivalent to :math:`t_j\le t_i+\alpha`. For each
+   right threshold :math:`h>\alpha`, add the implication
+   to left threshold :math:`h-\alpha`. The left threshold
+   is available because :math:`U_i+p_j\ge d_{ij}`.
+
+   In the oriented order of :math:`t_v`, consecutive
+   differences of the unary cost can have either sign.
+   For a difference :math:`\Delta\ge0`, put an arc of
+   capacity :math:`\Delta` from its threshold node to
+   the sink. For :math:`\Delta<0`, put an arc of capacity
+   :math:`-\Delta` from the source to that node and add
+   :math:`\Delta` to the objective constant. With the
+   value of each unary cost at :math:`t_v=0` included
+   in the constant, these costs telescope to the tabulated
+   objective. Make every implication capacity larger than the
+   sum of the finite cost capacities. The all-zero oriented
+   state satisfies every implication, so a minimum cut meets
+   the hard constraints. Its counts and the minimizing table
+   allocations together give a feasible design of the cut
+   price plus the constants. Every feasible design costs at
+   least its core counts' tabulated objective.
+
+The final cut uses :math:`\sum_i(U_i-p_i)` threshold nodes
+over the core, and each core edge contributes at most the
+smaller of its endpoint widths in implications. A common
+denominator for the prices has bit length bounded by the sum
+of their input bit lengths. Scaling by it makes all cut costs
+integers. The bit complexity, including the table solves,
+is polynomial in the integer widths and the binary input
+length. To compute the real
+optimum, shift by the integer floors and use half-integrality
+from :prf:ref:`prop-finite-design-mixed-cover-rounding` with
+positive row prices. Doubling the demands and floors and
+then dividing the optimum integer counts and cost by two
+recovers a real optimum for the original instance.
+
+For example, take a four-cycle core with unit floors and
+prices and edge demands five. At one core vertex attach
+two private vertices with prices three and one, floors one,
+and mutual demand three. Give each of their edges to the
+core vertex demand four. The unary values for that core
+vertex at counts one through four are :math:`13,10,8,9`.
+The exact price is 15, attained by counts :math:`3,2,3,2`
+around the core starting at the attachment, and by counts
+one and two on the private vertices in decreasing-price order.
+
+
 .. prf:corollary:: An odd-cycle certificate for skipping deletion search
    :label: cor-finite-design-disjoint-odd-cycle-work-skip
 
