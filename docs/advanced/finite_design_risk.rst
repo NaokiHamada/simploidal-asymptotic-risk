@@ -12798,6 +12798,167 @@ its one private vertex.
 
 
 
+.. prf:corollary:: Completion in an incidence forest is linear span
+   :label: cor-finite-design-acyclic-completion-span
+
+   Consider the completion rules of
+   :prf:ref:`prop-finite-design-symmetric-completion-rounding`
+   with explicit nonempty sets
+   :math:`T\subseteq V`. Suppose
+   their bipartite incidence graph,
+   with vertices for both variables
+   and checks, is a forest.
+   Let :math:`R` be the span
+   over :math:`\mathbb F_2`
+   of the check vectors
+   :math:`\mathbf 1_T`, and write
+   :math:`v_i` for the image
+   of the coordinate vector
+   :math:`e_i` in
+   :math:`\mathbb F_2^V/R`.
+   Then for every initial set
+   :math:`S\subseteq V`,
+
+   .. math::
+
+      \operatorname{cl}(S)
+       =\left\{i:v_i\in
+          \operatorname{span}\{v_j:j\in S\}\right\}.
+
+   In particular this is the
+   closure of a binary matroid.
+
+.. prf:proof::
+
+   For each check the images
+   satisfy
+   :math:`\sum_{i\in T}v_i=0`.
+   If every coordinate but
+   one in :math:`T` is
+   already in the span,
+   that last coordinate also
+   belongs to it. Induction
+   on the completions gives
+   containment in the span
+   closure.
+
+   For the reverse inclusion
+   put :math:`C=\operatorname{cl}(S)`
+   and :math:`U=V\setminus C`.
+   Project the check vectors
+   onto the remaining coordinates
+   :math:`U` and discard the
+   zero rows. Every surviving
+   check has at least two
+   unknown variables, since
+   the completion process
+   has stopped. Its incidence
+   graph is still a forest.
+
+   Take any nonempty selection
+   of surviving rows and its
+   incidence subgraph on the
+   selected checks and all
+   their neighbors in
+   :math:`U`. Each component
+   has an edge and is a tree.
+   It has at least two leaves,
+   all on the variable side
+   because the selected checks
+   retain degree at least two.
+   Each such leaf coordinate
+   appears in just one selected
+   row, so it remains nonzero
+   in their sum. Consequently
+   no linear combination of
+   the projected rows can
+   be a singleton on
+   :math:`U`.
+
+   If an :math:`i\in U`
+   belonged to the span
+   closure of :math:`S`,
+   then :math:`e_i` would lie
+   in :math:`R` plus the
+   span of the original
+   coordinate vectors on
+   :math:`S`. Projecting
+   this relation onto
+   :math:`U` would express
+   the singleton :math:`i`
+   as a combination of the
+   surviving rows, which
+   is impossible.
+
+For a fixed initial set the
+same argument applies if
+the residual incidence graph
+is a forest, even when the
+original graph has cycles.
+The proof also works over
+any field with arbitrary
+nonzero coefficients at
+the check incidences. A
+completion then uses the
+nonzero coefficient of
+the last variable, and
+a leaf still contributes
+one nonzero summand.
+For an explicit check
+family, the closure can
+be evaluated by keeping
+the number of unknown
+neighbors per check and
+queuing those whose
+counts reach one. Each
+known variable updates
+its incidences once,
+and each triggered
+check can be scanned
+once to retrieve its
+last unknown variable.
+This evaluates closure
+with linear incidence
+work. The identification
+with span concerns the
+closure operation.
+
+Cycles can obstruct both
+span completeness and
+matroid exchange. Use
+the checks
+
+.. math::
+
+   \{a,u,x_1\},\qquad
+   \{b,u,x_2\},\qquad
+   \{x_1,x_2,y\}.
+
+For :math:`S=\{a,b\}`
+all checks have at least
+two unknowns, so
+:math:`\operatorname{cl}(S)=S`.
+The binary sum of the
+three check vectors is
+:math:`e_a+e_b+e_y`.
+Thus :math:`v_y` is
+already in the span
+of :math:`v_a,v_b` but
+:math:`y` is not inferred
+by completion. Adding
+:math:`u` to :math:`S`
+lets completion infer
+:math:`x_1,x_2` and then
+:math:`y`. Adding only
+:math:`y` leaves all checks
+with two unknowns and
+does not infer :math:`u`.
+This violates the exchange
+property for matroid
+closure.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
