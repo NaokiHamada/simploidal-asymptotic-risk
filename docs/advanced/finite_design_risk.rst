@@ -15507,6 +15507,190 @@ permitted error less than one. Such a
 scheme would imply :math:`\mathrm{P}=\mathrm{NP}`.
 
 
+
+.. prf:proposition:: Cut-edge enumeration for uniform fixed charges
+   :label: prop-finite-design-cut-edge-fixed-charge-expansion
+
+   In the symmetric fixed-charge model, take
+   nonnegative integral residual margins and
+   diagonal capacities. Non-diagonal edges may
+   additionally have integral capacities equal
+   in both directions. Let :math:`F` be a
+   set of edges whose removal leaves a forest,
+   and let :math:`u_e` be the smaller of
+   the two endpoint margins and any capacity
+   on edge :math:`e`. Saturation and a
+   minimum opening count can be found in
+
+   .. math::
+
+      O\!\left(n^2\prod_{e\in F}(2u_e+1)\right)
+
+   exact operations, including recovery of
+   a transport witness when one exists.
+   If the original non-diagonal graph is
+   bipartite, replace each factor by
+   :math:`u_e+1`. For a connected
+   graph with one cycle, a single edge
+   from that cycle suffices.
+
+.. prf:proof::
+
+   For any fixed opening set admitting
+   saturation, the original doubled
+   transportation network has an integral
+   saturated flow by network integrality.
+   Averaging it with its transpose gives
+   a symmetric flow with half-integer
+   edge loads and the same opened
+   diagonals. In a bipartite core there
+   is an integral symmetric witness:
+   orient the undirected edges from
+   one shore to the other and impose
+   the degree intervals of
+   :prf:ref:`prop-finite-design-forest-fixed-charge-expansion`
+   as bounds on the source and sink arcs.
+   The bounded circulation with a return
+   arc has integral capacities and
+   integral vertices. An integral edge
+   load vector restores both directions
+   and the integral diagonal remainders.
+
+   Enumerate loads :math:`t_e` on the
+   cut edges from zero to :math:`u_e`
+   in steps of one half or, in the
+   bipartite case, one. Subtract their
+   incident contributions from each
+   margin, obtaining :math:`r'_v`,
+   and discard tuples with a negative
+   remaining margin. The free and
+   opened diagonal capacities must
+   be clipped separately to
+   :math:`c'_v=\min(c_v,r'_v)` and
+   :math:`d'_v=\min(c_v+b_v,r'_v)`.
+   The forest has offered capacity
+   :math:`b'_v=d'_v-c'_v` at the
+   original fee. Its feasible transports
+   are exactly the restrictions of
+   transports with the prescribed cut
+   loads. Any forest witness can restore
+   those loads with the same opening set.
+
+   Use the forest computation of
+   :prf:ref:`prop-finite-design-forest-fixed-charge-expansion`
+   at each tuple. For a remaining edge
+   with a finite capacity, intersect
+   both parent-load mode intervals
+   with the same capacity interval.
+   Nested intervals remain nested,
+   and two overlapping intervals that
+   each meet this common interval
+   still overlap there. The forest
+   proof and its quadratic bound
+   therefore also hold with these
+   limits. The grid contains a witness
+   for any feasible optimum, so taking
+   the smallest opening count over all
+   tuples is exact.
+
+For one cut edge, the projection at a fixed
+opening set is a closed interval when
+nonempty. Its endpoints are on the same grid.
+In the general case, optimize the mean of
+the two directed cut-edge flows over the
+integral doubled network. An integral optimum
+gives the symmetric endpoint after averaging.
+In the bipartite case use the integral
+circulation above. Thus the projection at
+an at-most opening budget has at most
+:math:`2u_e+1` connected components,
+or :math:`u_e+1` for a bipartite core,
+since each component contains a grid point.
+
+The projection can have a gap even with
+only one cycle. On a square with shores
+:math:`A_1,A_2` and :math:`B_1,B_2`,
+use margins :math:`(4,4)` and
+:math:`(5,1)`, no free diagonals,
+and offered capacity two at the
+:math:`A` vertices only. The shore
+totals force the opened diagonal to
+carry two units at budget one. If
+:math:`A_1` opens, its off-diagonal
+degree is two while that of
+:math:`A_2` is four. The
+:math:`A_1B_1` load then ranges from
+one to two. If :math:`A_2` opens, that
+load ranges from three to four.
+Hence the projection is
+:math:`[1,2]\cup[3,4]`.
+All non-diagonal edges may be unlimited.
+
+With finite edge capacities a triangle
+already suffices. Use margins
+:math:`(1,2,2)`, free capacities zero,
+offered capacities :math:`(0,1,1)`,
+and cap every edge at one. At budget
+one, opening vertex one leaves vertex
+two closed, forcing the load on edge
+:math:`02` to be one. Opening vertex
+two leaves vertex one closed, forcing
+the load on edge :math:`02` to be
+zero. Both assignments saturate and
+the closed triangle cannot saturate.
+The projection is :math:`\{0,1\}`.
+These examples use the fewest vertices
+possible for a simple cycle in the
+bipartite and general cases respectively.
+
+For comparison, the pure triangle with
+unlimited edges always has an interval
+projection. Write :math:`L_i` for
+the degree lower bound after fixing
+the opening modes and use
+:math:`r_i` for the upper bound.
+For cut edge :math:`02` the other
+loads can be chosen in
+:math:`[\max(0,L_i-t),r_i-t]` for
+:math:`i=0,2`, with sum between
+:math:`L_1` and :math:`r_1`.
+This gives the projection endpoints
+
+.. math::
+
+   \max\!\left(0,L_0-r_1,L_2-r_1,
+               \frac{L_0+L_2-r_1}{2}\right),
+   \qquad
+   \min\!\left(r_0,r_2,\frac{r_0+r_2-L_1}{2}\right).
+
+For each mode at vertex one all feasible
+endpoint choices share the same upper
+endpoint. If both middle modes are
+feasible, the open mode's lower endpoint
+is at most the closed mode's upper endpoint.
+To see this, put :math:`L_1^{\rm cl}`
+for the closed lower degree bound.
+The sum term of the open lower endpoint
+is at most
+:math:`(r_0+r_2-L_1^{\rm cl})/2`
+because :math:`L_i\le r_i`.
+For the term :math:`L_0-r_1`,
+open feasibility bounds it above
+by :math:`r_2`, and it is also
+at most :math:`r_0-r_1`. Their
+minimum is at most their average,
+which is at most
+:math:`(r_0+r_2-L_1^{\rm cl})/2`.
+The other single-vertex term is
+symmetric. Open feasibility also
+bounds the lower endpoint by
+:math:`r_0,r_2`. Thus the two
+mode intervals overlap since opening lowers
+the middle degree bound and only increases
+the upper endpoint. This proves
+the claim for each budget.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
