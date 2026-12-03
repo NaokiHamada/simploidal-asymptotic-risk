@@ -15955,6 +15955,204 @@ each component and the minimum
 opening counts add. Use the forest
 algorithm for the tree components.
 
+
+.. prf:corollary:: Approximation scheme for fixed charges on pseudoforest cores
+   :label: cor-finite-design-pseudoforest-fixed-charge-fptas
+
+   Suppose each connected component of the symmetric
+   simple non-diagonal core has at most one cycle. With
+   nonnegative rational margins, symmetric edge
+   capacities and diagonal capacities, and arbitrary
+   nonnegative rational opening fees, the fixed-charge
+   saturation problem has a fully polynomial
+   approximation scheme in the diagonal model of
+   :prf:ref:`prop-finite-design-fixed-charge-diagonal-expansion`. Ineligible vertices retain
+   their free diagonal capacities. For a rational
+   :math:`0<\varepsilon\le1`, the scheme either
+   reports infeasibility or returns a saturated
+   transport and opening set with total fee at most
+   :math:`(1+\varepsilon)\operatorname{OPT}`.
+   It attains the exact value when
+   :math:`\operatorname{OPT}=0`.
+
+.. prf:proof::
+
+   First assign nonnegative integer opening fees
+   :math:`q_v` and a budget cap :math:`H`.
+   A tree component uses the cost-budget interval
+   algorithm of
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`.
+   For a one-cycle component, use the path
+   and cut-edge search of
+   :prf:ref:`prop-finite-design-unicyclic-fixed-charge-search`.
+   Replace opening-count indices by at-most fee
+   budgets from zero to :math:`H`.
+   A closed vertex consumes zero budget.
+   Opening vertex :math:`v_i` consumes
+   :math:`q_{v_i}`, including zero when
+   its integer fee vanishes. If a vertex
+   is ineligible or its fee exceeds the
+   current budget, omit its open mode.
+   The closed mode remains available.
+
+   At each path vertex combine the prefix
+   budget :math:`a`, hanging-tree budget
+   :math:`b`, and mode :math:`z`
+   by
+
+   .. math::
+
+      a+b+w_i(z)=k,\qquad
+      w_i(0)=0,\quad w_i(1)=q_{v_i}.
+
+   These at-most budgets can absorb unused
+   budget. The hanging-tree sum interval
+   gives the same local degree band
+   :math:`[L,U]`. For fixed
+   :math:`i,b,z`, use the weighted
+   forest algorithm on the auxiliary
+   prefix to obtain the activation domain
+   for every :math:`a`. As before, the
+   last vertex in that forest has fixed
+   degree band
+   :math:`[\max(0,L-C_i),U]`,
+   where :math:`C_i` bounds its
+   external output. The vertex's
+   mode fee has already been allocated
+   outside this forest. For any fixed
+   input load, the candidate output
+   union is again an interval by the
+   weighted forest result. A fee of
+   zero leaves the closed and open
+   child budgets equal, which preserves
+   the nesting used in that result.
+
+   For a component with cycle length
+   :math:`d` there are
+   :math:`O(d(H+1))` auxiliary forest
+   computations, with a table of
+   :math:`H+1` incoming budgets
+   per computation. Thus there are
+   :math:`O(d(H+1)^2)` activation
+   endpoints. Use all of them to
+   partition the cut-load interval.
+   The two closure tests retain
+   their monotonicity on each open
+   partition interval, because the
+   fixed candidate lists preserve
+   the same Lipschitz bound. Scale
+   transport data by a common
+   denominator and search the
+   half-integer cut-load grid, or
+   the integer grid in a bipartite
+   component, as in the unweighted
+   search. The number of grid
+   evaluations per interval is
+   logarithmic in the scaled cut
+   bound. Each evaluation enumerates
+   :math:`O(d(H+1)^2)` budget
+   splits. Each auxiliary forest run
+   uses :math:`O(n(H+1)^2)` exact
+   operations on at most :math:`n`
+   vertices. These bounds are
+   polynomial in :math:`H+1` and
+   the binary length of the transport
+   data.
+
+   Find the minimum feasible
+   integer budget for each component
+   by binary search up to
+   :math:`H`. A successful cut
+   load gives a weighted forest
+   witness after subtracting the
+   prescribed boundary loads and
+   clipping the diagonals. Restore
+   the cut edge. If some component
+   has no feasible budget or the
+   sum of the component minima
+   exceeds :math:`H`, the global
+   budget fails. Otherwise the
+   component opening sets and
+   flows combine into a global
+   minimum integer-fee witness.
+   No fee is shared between
+   components.
+
+   Now use the original rational
+   fees :math:`p_v`. Check all
+   eligible openings for feasibility,
+   and check only the true zero-fee
+   openings for a zero-cost solution.
+   Both tests use integer budget
+   zero by giving the openings
+   allowed for that test integer
+   fee zero and omitting all other
+   open modes. If all eligible
+   openings fail, the original
+   problem is infeasible. If the zero-fee
+   test succeeds, return its witness.
+
+   In the remaining positive-cost
+   case, let :math:`M` be the
+   smallest positive fee threshold
+   at which enabling all eligible
+   vertices of fee at most
+   :math:`M` suffices. Use the
+   same zero-budget threshold tests
+   to find it by binary search among
+   the distinct positive fees. As in the
+   forest approximation scheme,
+   :math:`M\le\operatorname{OPT}\le nM`.
+   Try geometric guesses
+   :math:`U` from :math:`M` up to
+   :math:`nM` by doubling and
+   capping the last guess. For
+   each guess disable openings
+   with :math:`p_v>U` and use
+
+   .. math::
+
+      \Delta=\frac{\varepsilon U}{2n},\qquad
+      q_v=\left\lfloor\frac{p_v}{\Delta}\right\rfloor,
+      \qquad H=\left\lfloor\frac{2n}{\varepsilon}\right\rfloor.
+
+   A positive fee may round to
+   zero here, without making the
+   true zero-cost test pass.
+   Recover a scaled optimum
+   for every guess that fits the
+   global budget cap. Choose the
+   recovered opening set of least
+   original fee, using exact
+   rational cost comparisons.
+
+   For the first guess with
+   :math:`U\ge\operatorname{OPT}`,
+   we have :math:`U\le2\operatorname{OPT}`.
+   Every vertex of an original
+   optimum remains eligible,
+   and that optimum has scaled
+   cost at most :math:`H`.
+   The recovered scaled optimum
+   has true cost at most
+   :math:`\operatorname{OPT}+n\Delta
+   \le(1+\varepsilon)\operatorname{OPT}`
+   by the same per-vertex rounding
+   bound. The final comparison
+   cannot increase this cost.
+   There are :math:`O(\log(n+1))`
+   guesses. The common denominator
+   for the transport data has
+   bit length bounded by their
+   total denominator lengths.
+   Scaling the fee ratios and
+   comparing original fee sums
+   also use polynomial bit lengths,
+   as in the forest case. Since
+   :math:`H=O(n/\varepsilon)`,
+   the scheme is fully polynomial.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
