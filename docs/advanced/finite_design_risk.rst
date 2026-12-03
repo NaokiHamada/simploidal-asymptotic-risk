@@ -6324,6 +6324,87 @@ It can apply even when their upper bounds would have exhausted
 the allowance during planning.
 
 
+.. prf:corollary:: An aggregate work check for disconnected tight covers
+   :label: cor-finite-design-disconnected-tight-cover-work
+
+   Fix an optimal half-integral witness and its tight rounding
+   graph :math:`H`. Suppose that the remaining allowance is :math:`W`
+   and :math:`R` units suffice to reconstruct the rows for every
+   minimum-total rounding of this witness. For each component
+   :math:`H_i`, attempt to prepare an exact cover plan with
+   a certified solve bound :math:`b_i`. Preparation reads the graph
+   and stores a plan without consuming the solve allowance.
+
+   If every component has a plan and :math:`\sum_i b_i\le W-R`,
+   executing the plans gives a minimum cover of :math:`H` and retains
+   at least :math:`R` work units. If a component has no plan or the
+   running sum exceeds :math:`W-R`, the existing cover algorithm can
+   start with its original inputs and full allowance.
+
+.. prf:proof::
+
+   The tight edges are partitioned by components with pairwise
+   disjoint vertex sets. Restricting a cover to each component gives
+   a feasible cover there. Conversely, the union of minimum covers
+   is feasible, with total size equal to the sum of the component
+   minima. The union is therefore minimum and the rounding rule of
+   :prf:ref:`prop-finite-design-mixed-cover-rounding` applies.
+
+   After solving the first :math:`j` components, the spent work is
+   at most :math:`\sum_{i\le j}b_i`. The remaining allowance covers
+   :math:`R` plus the bound for the unsolved components. These
+   inequalities apply to every starting order of the plans. They
+   leave enough work to reconstruct any of the certified roundings,
+   including when separate solves use different choices at ties.
+   Preparing all plans before executing any of them ensures the
+   original inputs and solve allowance are available on refusal.
+
+The planning pass is a scan of the tight components and the data
+needed for their bounds. A direct cover needs a fixed number of
+scans. A bipartite plan can use
+:prf:ref:`cor-finite-design-matching-phase-work`. For a mixed block
+plan with supplied deletion sets, the bound can add the work of
+the conditioned matching solves from
+:prf:ref:`cor-finite-design-block-local-bipartite-deletion`.
+It also includes the block-state bookkeeping, witness recovery,
+and the work for each deletion-set choice, including choices
+rejected before matching. For the reference unit-price remainder
+solver, on a conditioned residual with :math:`v` vertices,
+:math:`e` edges, and :math:`k` supplied deletion vertices, a safe
+charge for that solve is
+
+.. math::
+
+   v+k+e+2^k\bigl(4v+2e+(b+1)(v+2e)\bigr),
+
+where :math:`b` bounds the successful phases by
+:prf:ref:`cor-finite-design-matching-phase-work`. This reference
+solver charges at most :math:`v+2e` for each phase and the final
+search. The first terms
+build the graph. Each choice charges at most :math:`4v+2e` before
+any match because edges are assigned to disjoint groups and are
+counted at most twice. Its remaining matching graph has no more
+vertices or edges than the conditioned residual.
+
+The separate reconstruction allowance can be obtained from
+:prf:ref:`cor-finite-design-batched-reconstruction-work`.
+If the original cover solver has already solved some components
+exactly, keep those covers and apply the check to the remaining
+components with the work allowance at that point.
+
+The demand graph may be connected when its tight graph is
+disconnected. Take two copies of the five-vertex block from
+:prf:ref:`cor-finite-design-block-local-bipartite-deletion` and add
+a common vertex with a floor of two and one demand-three edge to
+each copy. Use demand three on the remaining edges. The real witness
+has value two at the common vertex and :math:`3/2` on both copies.
+It attains the lower bound of two from the common vertex and
+:math:`15/2` from each copy. The two added edges already meet demand
+at the floors. The tight fractional components are the original
+copies, and their minimum integer totals of eight give an overall
+minimum of eighteen.
+
+
 .. prf:corollary:: A work lower bound for the unit threshold cut
    :label: cor-finite-design-unit-threshold-cut-work
 
