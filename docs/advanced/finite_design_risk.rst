@@ -4287,7 +4287,8 @@ the assumptions of any one solver.
    power of two is removed by shifts before charging the products.
    The solver probes for further reduction when the comparison exceeds
    the remaining work budget. It charges each Euclidean division before computing the
-   remainder and reuses reduced factors on the same grid.
+   remainder and reuses the last Euclidean-reduced factors across
+   cheaper comparisons on other grids.
    The result differs from the true mean by less than the grid spacing.
    For denominators below :math:`2^b`, distinct reduced rationals
    differ by more than :math:`2^{-2b}`. A grid with spacing
@@ -4383,13 +4384,19 @@ the assumptions of any one solver.
    and updates it as that grid advances. Comparing against it orders
    the knots and removes duplicates exactly. With unequal dyadic
    denominators, shifts align the numerators to a common denominator.
+   On other grids, the merge reuses bounded denominator reductions.
+   If two wide denominators cannot be reduced within the work bound,
+   comparing the sum of the native coordinates with the available mass
+   gives the same order.
    On a dyadic grid the width of an optional prefix follows from the
    trailing zero bits of its difference numerator.
    For a wide non-dyadic floor, a guarded lower bound on the feasible
    absolute mass allows the solver to discard the earlier prefixes
    except for the last predecessor needed for interpolation.
    Per-prefix denominator checks still apply, and only retained knots
-   pay for added width. The original floor remains the curve origin.
+   pay for added width. The late-cancellation probe still charges
+   every visited prefix until the first narrowing, including prefixes
+   below the feasible interval. The original floor remains the curve origin.
    If both families saturate their maximum masses, retaining the final
    knot preserves the resulting single feasible mass.
    The optional curves accumulate only capacities and their

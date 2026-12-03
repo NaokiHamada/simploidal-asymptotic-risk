@@ -2599,6 +2599,36 @@ def test_chart_family_reduces_odd_shared_grids_after_the_direct_limit(monkeypatc
     assert charts._chart_family_grid_total(iter(knots), available, grid) == expected
 
 
+def test_chart_family_cheap_comparisons_keep_a_reduced_odd_grid(monkeypatch):
+    from math import gcd
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    den = (1 << 800_000) - 1
+    available = 1 - Fraction(1, den)
+    grid = 1 << 130
+    wide_den = 3 * den
+    knots: list[charts._ChartFamilyKnot] = []
+    for i in reversed(range(1, 9)):
+        numerator = i * wide_den // 17 - 1
+        while gcd(numerator, wide_den) != 1 or numerator * grid % wide_den < wide_den // 2:
+            numerator -= wide_den // grid // 4 + 1
+        knots.extend((
+            charts._ChartFamilyKnot(Fraction(i, 17), True),
+            charts._ChartFamilyKnot(Fraction(numerator, wide_den), True),
+        ))
+    probes = []
+    reduce = charts._chart_family_grid_factor
+
+    def checked(left, right, work):
+        probes.append((left, right))
+        return reduce(left, right, work)
+
+    monkeypatch.setattr(charts, "_chart_family_grid_factor", checked)
+    expected = sum(item.first_mass(available) * grid // 1 for item in knots)
+    assert charts._chart_family_grid_total(iter(knots), available, grid) == expected
+    assert probes == [(den, wide_den)]
+
+
 def test_chart_family_bounds_comparisons_on_unrelated_wide_grids(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets
 
@@ -3610,10 +3640,6 @@ def test_chart_family_knot_merge_keeps_one_reflection_for_a_run_of_direct_knots(
 def test_chart_family_merge_aligns_unequal_wide_dyadic_denominators():
     from tools.risk_research import overlapping_chart_budgets as charts
 
-    class ShiftOnlyMass(Fraction):
-        def __lt__(self, other):
-            pytest.fail("the merge should align dyadic numerators with a shift")
-
     den = 1 << 131_072
     pivot = (Random(23).getrandbits(131_070) + den // 2) | 1
     first = [Fraction(pivot + 2 * i, den) for i in range(200)]
@@ -3626,8 +3652,39 @@ def test_chart_family_merge_aligns_unequal_wide_dyadic_denominators():
     )
     expected.append(charts._ChartFamilyKnot(high, False))
     assert charts._chart_family_knots(first, second, Fraction(1), low, high) == expected
-    assert charts._chart_family_mass_precedes(ShiftOnlyMass(first[0]), 1 - second[-1])
-    assert not charts._chart_family_mass_precedes(ShiftOnlyMass(1 - second[-1]), first[0])
+    assert charts._chart_family_scale_numerator(first[0].numerator, 2) < (1 - second[-1]).numerator
+
+
+def test_chart_family_merges_unequal_wide_binary_and_odd_cofactors():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    den = 1 << 262_144
+    pivot = (den // 2 + Random(5).getrandbits(262_140)) | 1
+    available = Fraction(6, 7)
+    direct = Fraction(pivot, den)
+    reflected = [Fraction(den - pivot + 2 * i, den) for i in range(1, 101)]
+    assert charts._chart_family_knots([direct], reflected, available, Fraction(0), available) == [
+        charts._ChartFamilyKnot(Fraction(0), False),
+        *(charts._ChartFamilyKnot(x, True) for x in reversed(reflected)),
+        charts._ChartFamilyKnot(direct, False),
+        charts._ChartFamilyKnot(available, False),
+    ]
+    assert charts._chart_family_knot_cofactors(den, 7 * den, 0) == ((1, 7), 0)
+
+    den = (1 << 131_072) - 1
+    pivot = den // 2 + Random(12).getrandbits(131_069)
+    first = [Fraction(3 * pivot + 30 * i + 1, 3 * den) for i in range(120)]
+    second = [Fraction(5 * (den - pivot) - 50 * i - 3, 5 * den) for i in reversed(range(120))]
+    low, high = Fraction(1, 4), Fraction(3, 4)
+    expected = [charts._ChartFamilyKnot(low, False)]
+    expected.extend(
+        knot for x, y in zip(first, reversed(second), strict=True)
+        for knot in (charts._ChartFamilyKnot(x, False), charts._ChartFamilyKnot(y, True))
+    )
+    expected.append(charts._ChartFamilyKnot(high, False))
+    assert charts._chart_family_knots(first, second, Fraction(1), low, high) == expected
+    factors, _ = charts._chart_family_knot_cofactors(3 * den, 5 * den, 1 << 22)
+    assert factors == (3, 5)
 
 
 @pytest.mark.parametrize("saturated", [False, True])
@@ -3666,6 +3723,51 @@ def test_chart_family_skips_width_measurements_below_the_feasible_absolute_grid(
 
     assert charts._two_chart_family_frontier(rows, lower, upper) == tuple(expected)
     assert checked_masses == ([last] if saturated else [last_wide, last])
+
+
+def test_chart_family_late_probe_charges_skipped_wide_prefixes_once(monkeypatch):
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    class Changes(list[tuple[Fraction, Fraction]]):
+        observed = 0
+
+        def __iter__(self):
+            for change in super().__iter__():
+                self.observed += 1
+                yield change
+
+    floor = Fraction(1, (1 << 131_072) - 1)
+    changes = Changes([(Fraction(2), Fraction(1, 1024))] * 240)
+    assert charts._chart_family_absolute_masses(
+        changes, floor, 131_328, late_cancellation=True, minimum_absolute=Fraction(1, 2),
+    ) is None
+    assert changes.observed == 63
+
+    floor = Fraction(1, 2**600 - 1)
+    first = Fraction(1, 16)
+    predecessor = floor + first
+    late = Fraction(1, 2) - predecessor
+    budget = floor.denominator.bit_length() + predecessor.denominator.bit_length() + 2
+    monkeypatch.setattr(charts, "_CHART_FAMILY_CANCELLATION_BIT_BUDGET", budget)
+    assert charts._chart_family_absolute_masses(
+        [(Fraction(2), first), (Fraction(1), late)],
+        floor, None, late_cancellation=True, minimum_absolute=Fraction(3, 8),
+    ) == [predecessor, Fraction(1, 2)]
+
+
+def test_chart_family_coprime_dyadic_and_odd_grids_add_no_width():
+    from tools.risk_research import overlapping_chart_budgets as charts
+
+    class NoSubtraction(Fraction):
+        def __sub__(self, other):
+            pytest.fail("coprime denominators need no difference arithmetic")
+
+    pure = NoSubtraction(1, 2**65_536)
+    odd = NoSubtraction(1, 2**65_536 - 1)
+    for absolute, floor in ((pure, odd), (odd, pure)):
+        assert charts._chart_family_added_mass_bits(
+            absolute, floor, absolute.denominator.bit_length(), floor.denominator.bit_length()
+        ) == 0
 
 
 def test_chart_family_checks_denominators_of_skipped_absolute_prefixes():

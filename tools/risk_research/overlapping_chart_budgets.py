@@ -755,7 +755,12 @@ def _chart_family_added_mass_bits(absolute: Fraction, floor: Fraction, bits: int
     if 2 * bits <= floor_bits:
         return 0
     absolute_den, floor_den = absolute.denominator, floor.denominator
-    if not (absolute_den & (absolute_den - 1) or floor_den & (floor_den - 1)):
+    absolute_dyadic = not absolute_den & (absolute_den - 1)
+    floor_dyadic = not floor_den & (floor_den - 1)
+    if (absolute_dyadic and floor_den & 1) or (floor_dyadic and absolute_den & 1):
+        # Coprime input denominators survive subtraction in full.
+        return 0
+    if absolute_dyadic and floor_dyadic:
         common_bits = max(bits, floor_bits)
         numerator = (absolute.numerator << (common_bits - bits)) - (floor.numerator << (common_bits - floor_bits))
         # On this grid, reducing the difference removes its trailing zeros.
@@ -768,22 +773,36 @@ def _chart_family_added_mass_bits(absolute: Fraction, floor: Fraction, bits: int
     return max(0, bits - added_bits)
 
 
+class _ChartAbsoluteBracket(NamedTuple):
+    masses: tuple[Fraction, ...]
+    canceled: bool
+    probe: int | None
+    charged_predecessor: bool
+
+
 def _chart_family_absolute_bracket(
-    prefixes: Iterator[Fraction], minimum: Fraction, mass_bits: int | None
-) -> tuple[tuple[Fraction, ...], int | None] | None:
+    prefixes: Iterator[Fraction], minimum: Fraction, mass_bits: int | None, narrow_bits: int, probe: int | None
+) -> _ChartAbsoluteBracket | None:
     previous = None
-    smallest = None
+    canceled = charged_predecessor = False
     for mass in prefixes:
         if mass >= minimum:
-            bracket = (previous, mass) if previous is not None and mass != minimum else (mass,)
-            return bracket, smallest
+            if previous is not None and mass != minimum:
+                return _ChartAbsoluteBracket((previous, mass), canceled, probe, charged_predecessor)
+            return _ChartAbsoluteBracket((mass,), canceled, probe, False)
         bits = mass.denominator.bit_length()
         if mass_bits is not None and bits > mass_bits:
             return None
-        smallest = bits if smallest is None else min(smallest, bits)
+        charged_predecessor = False
+        if probe is not None and not canceled:
+            probe -= bits
+            if probe < 0:
+                return None
+            charged_predecessor = True
+        canceled = canceled or bits < narrow_bits
         previous = mass
     assert previous is not None
-    return (previous,), smallest
+    return _ChartAbsoluteBracket((previous,), canceled, probe, charged_predecessor)
 
 
 def _chart_family_absolute_masses(
@@ -796,31 +815,32 @@ def _chart_family_absolute_masses(
     minimum_absolute: Fraction | None = None,
 ) -> list[Fraction] | None:
     remaining = _CHART_FAMILY_PREFIX_BIT_BUDGET
-    probe = _CHART_FAMILY_CANCELLATION_BIT_BUDGET
+    probe = _CHART_FAMILY_CANCELLATION_BIT_BUDGET if late_cancellation else None
     floor_bits = floor.denominator.bit_length()
     narrow_bits = floor_bits - _CHART_FAMILY_DENOMINATOR_GROWTH_BITS
-    canceled = False
+    canceled = charged_predecessor = False
     prefixes: Iterator[Fraction] = accumulate((capacity for _, capacity in changes), initial=floor)
     if minimum_absolute is not None:
-        leading = _chart_family_absolute_bracket(prefixes, minimum_absolute, mass_bits)
+        leading = _chart_family_absolute_bracket(prefixes, minimum_absolute, mass_bits, narrow_bits, probe)
         if leading is None:
             return None
-        bracket, smallest = leading
-        canceled = smallest is not None and smallest < narrow_bits
+        bracket, canceled, probe, charged_predecessor = leading
         prefixes = chain(bracket, prefixes)
-    shifted = []
+    shifted: list[Fraction] = []
     for absolute in prefixes:
         bits = absolute.denominator.bit_length()
         if mass_bits is not None and bits > mass_bits:
             return None
-        if not late_cancellation or canceled:
-            remaining -= _chart_family_added_mass_bits(absolute, floor, bits, floor_bits)
-            if remaining < 0:
-                return None
-        else:
-            # Bound the full width of leading knots until the grid narrows.
+        if charged_predecessor and not shifted:
+            # The bracket already paid the cancellation probe for this knot.
+            pass
+        elif probe is not None and not canceled:
             probe -= bits
             if probe < 0:
+                return None
+        else:
+            remaining -= _chart_family_added_mass_bits(absolute, floor, bits, floor_bits)
+            if remaining < 0:
                 return None
         canceled = canceled or bits < narrow_bits
         shifted.append(absolute)
@@ -1211,14 +1231,27 @@ def _chart_family_reflection_shift(
 
 
 
-def _chart_family_mass_precedes(direct: Fraction, reflected: Fraction) -> bool:
-    first_den, second_den = direct.denominator, reflected.denominator
-    if first_den & (first_den - 1) or second_den & (second_den - 1):
-        return direct < reflected
-    difference = second_den.bit_length() - first_den.bit_length()
-    if difference >= 0:
-        return direct.numerator << difference < reflected.numerator
-    return direct.numerator < reflected.numerator << -difference
+def _chart_family_twos(value: int) -> int:
+    return (value & -value).bit_length() - 1
+
+
+def _chart_family_knot_cofactors(
+    first: int, second: int, work: int
+) -> tuple[tuple[int, int] | None, int]:
+    shift = min(_chart_family_twos(first), _chart_family_twos(second)) if not (first & 1 or second & 1) else 0
+    left, right = (first >> shift, second >> shift) if shift else (first, second)
+    if min(left.bit_length(), right.bit_length()) <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+        return (left, right), work
+    common, work = _chart_family_grid_factor(left, right, work)
+    if common is None or common == 1:
+        return None, work
+    return (left // common, right // common), work
+
+
+def _chart_family_scale_numerator(numerator: int, multiplier: int) -> int:
+    if not multiplier & (multiplier - 1):
+        return numerator << (multiplier.bit_length() - 1)
+    return numerator * multiplier
 
 
 def _chart_family_knots(
@@ -1234,16 +1267,32 @@ def _chart_family_knots(
     j, second_end = bisect_left(second, available - low) - 1, bisect_right(second, available - high)
     reflected = low
     reflected_index = -1
+    grids = 0, 0
+    cofactors = None
+    reduction_work = _CHART_FAMILY_GRID_REDUCTION_WORK
     while i < first_end and j >= second_end:
         if j != reflected_index:
             reflected = available - second[j]
             reflected_index = j
         direct = first[i]
         same_denominator = direct.denominator == reflected.denominator
-        before_or_equal = (
-            direct.numerator <= reflected.numerator
-            if same_denominator else _chart_family_mass_precedes(direct, reflected)
-        )
+        if same_denominator:
+            before_or_equal = direct.numerator <= reflected.numerator
+        else:
+            pair = direct.denominator, reflected.denominator
+            if pair != grids:
+                cofactors, reduction_work = _chart_family_knot_cofactors(pair[0], pair[1], reduction_work)
+                grids = pair
+            if cofactors is None:
+                # Retain the original sum comparison when factor reduction
+                # cannot cheaply avoid two wide cross-products.
+                before_or_equal = direct + second[j] < available
+            else:
+                left, right = cofactors
+                before_or_equal = (
+                    _chart_family_scale_numerator(direct.numerator, right)
+                    < _chart_family_scale_numerator(reflected.numerator, left)
+                )
         if before_or_equal:
             knots.append(_ChartFamilyKnot(direct, False))
             if same_denominator and direct.numerator == reflected.numerator:
@@ -1433,9 +1482,9 @@ def _chart_family_grid_total(
     remainder_words = (available_rem.bit_length() + 63) // 64
     comparison_work = _CHART_FAMILY_GRID_COMPARISON_WORK
     reduction_work = _CHART_FAMILY_GRID_REDUCTION_WORK
-    previous_den = 0
-    available_twos = (available_den & -available_den).bit_length() - 1
-    available_cofactor = knot_cofactor = 0
+    available_twos = _chart_family_twos(available_den)
+    binary_den = reduced_den = 0
+    binary_factors = reduced_factors = (0, 0)
     total = 0
     for knot in knots:
         den = knot.mass.denominator
@@ -1447,13 +1496,16 @@ def _chart_family_grid_total(
                 borrow = available_rem < remainder
             else:
                 knot_remainder_words = (remainder.bit_length() + 63) // 64
-                if den != previous_den:
-                    # A shared power of two can be removed by shifts before
-                    # charging any cross-products or probing an odd factor.
-                    common_twos = min(available_twos, (den & -den).bit_length() - 1) if available_twos else 0
-                    available_cofactor, knot_cofactor = available_den >> common_twos, den >> common_twos
-                    previous_den = den
-                left, right = available_cofactor, knot_cofactor
+                if den == reduced_den:
+                    left, right = reduced_factors
+                else:
+                    if den != binary_den:
+                        # Cheap comparisons may change this grid without
+                        # evicting a pair that needed Euclidean reduction.
+                        shift = min(available_twos, _chart_family_twos(den)) if available_twos else 0
+                        binary_factors = (available_den >> shift, den >> shift) if shift else (available_den, den)
+                        binary_den = den
+                    left, right = binary_factors
                 work = (
                     remainder_words * ((right.bit_length() + 63) // 64)
                     + knot_remainder_words * ((left.bit_length() + 63) // 64)
@@ -1464,8 +1516,9 @@ def _chart_family_grid_total(
                     factor, reduction_work = _chart_family_grid_factor(left, right, reduction_work)
                     if factor is None or factor == 1:
                         return None
-                    left = available_cofactor = left // factor
-                    right = knot_cofactor = right // factor
+                    left, right = left // factor, right // factor
+                    reduced_den = den
+                    reduced_factors = left, right
                     work = (
                         remainder_words * ((right.bit_length() + 63) // 64)
                         + knot_remainder_words * ((left.bit_length() + 63) // 64)
