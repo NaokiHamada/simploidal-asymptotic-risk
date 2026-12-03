@@ -14855,6 +14855,118 @@ Thus :math:`L=nD` and
 upper bounds sharp.
 
 
+
+.. prf:proposition:: Fixed charges for diagonal expansion
+   :label: prop-finite-design-fixed-charge-diagonal-expansion
+
+   In the expansion network of
+   :prf:ref:`prop-finite-design-attachment-diagonal-expansion`,
+   suppose each nonnegative fee :math:`p_i`
+   opens the entire paid diagonal of
+   capacity :math:`b_i` at vertex :math:`i`.
+   The fee is independent of the flow on
+   that diagonal.
+
+   Consider a symmetric star with center
+   margin :math:`B`, leaf margins :math:`a_i>0`,
+   no free diagonal, and no offered diagonal
+   at the center. The offered capacity of
+   every leaf is :math:`b_i=a_i`. Let
+   :math:`W=\sum_i a_i` and assume
+   :math:`0<B<W`. Opening the leaves
+   :math:`S` permits saturation exactly when
+
+   .. math::
+
+      \sum_{i\in S}a_i\ \ge\ D,\qquad D=W-B.
+
+   Thus minimum fixed cost on the star is a
+   covering knapsack with target :math:`D`.
+   With binary encoded positive integer
+   margins and fees, deciding whether a given
+   budget suffices is weakly NP-complete even
+   when :math:`p_i=a_i` for every leaf. For
+   integer margins, the star optimum can be
+   computed in :math:`O(n(D+1))` arithmetic
+   operations with :math:`O(D+1)` value
+   storage, where :math:`n` is the number
+   of leaves.
+
+   In contrast, on any residual core with
+   integral margins and free capacities, if
+   all offered capacities are zero or one,
+   ordinary minimum-cost saturation with
+   cost :math:`p_i` per unit on a paid arc
+   gives the minimum fixed cost whenever
+   saturation is possible.
+
+.. prf:proof::
+
+   At a leaf, the diagonal flow is common
+   to its two margins. Thus the flow in
+   each direction on the free edge to the
+   center is the same amount. This amount
+   must be :math:`a_i` at unopened leaves
+   and can be anywhere between zero and
+   :math:`a_i` at opened leaves. The
+   center requires the sum of these amounts
+   to be :math:`B`. The feasible sums
+   range from :math:`W-\sum_{i\in S}a_i`
+   to :math:`W`, which proves the condition.
+
+   For the decision reduction, take positive
+   integer weights :math:`a_i` and a
+   subset-sum target :math:`T` strictly
+   between zero and :math:`W`. The other
+   targets can be decided directly. Set
+   :math:`B=W-T`, choose :math:`p_i=a_i`,
+   and use budget :math:`T`. A feasible
+   subset costs at most the budget exactly
+   when its weight is :math:`T`. This is
+   the subset-sum equality in Karp's
+   problem list :cite:p:`karp1972reducibility`.
+   The star description has polynomial
+   binary length, and the subset itself
+   certifies feasibility and cost.
+
+   For the dynamic program, keep the
+   minimum cost for each capped weight
+   :math:`t\in\{0,\ldots,D\}`. Initially
+   only zero has finite cost, equal to
+   zero. At leaf :math:`i`, copy each
+   current cost to the same state for
+   skipping the leaf, or add :math:`p_i`
+   and update state :math:`\min(D,t+a_i)`
+   for opening it. Keep the lower value
+   at each state in the new array. State
+   :math:`D` after the last leaf gives
+   the minimum fixed cost. The two arrays
+   give the claimed bounds.
+
+   Finally, suppose the offered paid
+   capacities on a general core are zero
+   or one. A feasible fixed-charge
+   selection admits an integral saturated
+   transport on its enabled network,
+   by transportation integrality. Its
+   linear paid cost is at most the sum
+   of enabled fees, since only the used
+   paid arcs carry one unit. Conversely,
+   take an integral optimum of the linear
+   minimum-cost network with all paid
+   arcs available and open precisely
+   the paid arcs carrying one unit.
+   The fees equal the linear optimum,
+   so the two objective values agree.
+
+For example, with leaf margins two and
+three and center margin four, the target
+weight is one. Fees equal to the leaf
+margins give a minimum fixed cost of two,
+while a linear unit price requires a
+purchase of only one unit.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
