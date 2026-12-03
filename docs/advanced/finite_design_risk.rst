@@ -12367,6 +12367,77 @@ For every such :math:`k`, unit-price ports allow hardening while
 retaining the constant :math:`2k-1` for the private vertices.
 
 
+.. prf:corollary:: Uniform demands on mixed tripartite interiors
+   :label: cor-finite-design-mixed-tripartite-uniform-cover
+
+   Let an original bipartite core with :math:`r` vertices on
+   each shore have a perfect matching. Attach disjoint private
+   tripartite interiors of sizes :math:`k_i,k_i,k_i-1`, where
+   :math:`k_i\ge2`, as in
+   :prf:ref:`prop-finite-design-tripartite-two-port-cover`.
+   Each pair of ports lies on opposite core shores. Give
+   every original edge the same odd demand :math:`2h+1`,
+   with :math:`h\ge0` an integer and unit vertex prices.
+   With :math:`N=2r+\sum_i(3k_i-1)` original vertices, the
+   exact minimum integer increment is
+
+   .. math::
+
+      hN+r+\sum_i(2k_i-1).
+
+.. prf:proof::
+
+   The original graph has a fractional perfect matching.
+   On the core take its perfect matching. In a private
+   interior with part sizes :math:`k,k,k-1`, distribute
+   total edge weight :math:`(k+1)/2` uniformly between the
+   first and second parts, and weight :math:`(k-1)/2`
+   uniformly between the first and third and between the
+   second and third. Every vertex then has incident weight
+   one. Give the attachment edges weight zero. These edge
+   weights certify the constant real optimum :math:`h+1/2`
+   at every vertex. By
+   :prf:ref:`prop-finite-design-mixed-cover-rounding`, the
+   integer optimum equals :math:`hN` plus the minimum
+   cardinality of a cover of the original graph.
+
+   Each private interior costs :math:`2k_i-1` once at
+   least one port is selected. Its extra cost of one when
+   both are unselected can be hardened to an ordinary port
+   edge at unit port prices. All inserted edges cross the
+   core shores. The augmented core still contains the
+   original perfect matching and has a cover of size
+   :math:`r` given by either shore, so its minimum is
+   :math:`r`. Choose one shore and recover each private
+   cover using its selected port, then add one unit to
+   :math:`h` at each selected vertex.
+
+For a skeleton-design example, use a balanced core with
+:math:`r=a+b` ports on each shore. Join left port :math:`j`
+to right ports :math:`j+t\bmod r` for shifts
+:math:`1\le t\le14` and let the left and right ports with the
+same index attach to one private interior. For :math:`r>14`
+the shift-one edges give a core perfect matching. Choose
+:math:`a` interiors with :math:`k=2` and :math:`b` with
+:math:`k=3`. Replace each vertex by a block of eight vertex
+faces, starting with one row per face. Each edge has a
+chart of equal weights on the sixteen faces of its two
+blocks and normalized target :math:`29/32`. Each extra
+row decreases one chart's risk by at most :math:`1/32`,
+so the two blocks require at least three rows between
+them. At the integer optimum of the edge problem each
+block receives one or two additional rows. Place them on
+distinct faces within each block to achieve the first-row
+decrease :math:`1/32` for each. This attains the edge bound
+for every chart.
+
+The minimum number of added rows is :math:`11a+16b`.
+At :math:`(a,b)=(15,20)` there are 305 blocks and 1,210 charts.
+The minimum is 485 added rows and 2,925 rows in total.
+At :math:`(a,b)=(32,12)` the corresponding counts are
+544 additions and 3,296 rows.
+
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
