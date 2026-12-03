@@ -6074,6 +6074,82 @@ conclusion follows from
 :prf:ref:`prop-finite-design-mixed-cover-rounding`.
 
 
+.. prf:corollary:: Split blocks in tight-graph rounding
+   :label: cor-finite-design-split-block-tight-rounding
+
+   The block-tree cover method of
+   :prf:ref:`prop-finite-design-mixed-block-rounding-cover` also
+   accepts split blocks, whose vertices can be partitioned into a
+   clique and an independent set.
+   A split block with :math:`v` vertices and :math:`e` edges needs
+   :math:`O(v+e)` graph operations to recognize the partition, solve
+   both conditioned residual covers, and store the choices for
+   reconstruction. The other block types have their previous costs.
+
+.. prf:proof::
+
+   Let :math:`d_1\ge\cdots\ge d_v` be the degrees in a nonempty block
+   and let :math:`k` be the largest index with :math:`d_k\ge k-1`.
+   The degree condition for split graphs goes back to
+   :cite:t:`hammer1981splittance`. To see that it gives a partition
+   even when degrees tie, suppose a split partition exists and take
+   one with a maximum clique part :math:`K`. Write :math:`r=|K|`.
+   Every vertex in :math:`K` has degree at least :math:`r-1`.
+   Each outside vertex has degree at most :math:`r-1` because the
+   outside is independent and a vertex adjacent to all of :math:`K`
+   could join it. Hence :math:`k=r`.
+
+   Take any :math:`k` highest-degree vertices as :math:`C` and let
+   :math:`I` be the rest. The degree sums on the two sides equal
+   those of the original split partition. Subtracting the two sums
+   cancels every crossing edge, so, writing :math:`e(S)` for the
+   number of edges induced by :math:`S`,
+
+   .. math::
+
+      2e(C)-2e(I)=k(k-1).
+
+   Since :math:`2e(C)\le k(k-1)` and :math:`e(I)\ge0`, the set
+   :math:`C` is a clique and :math:`I` is independent. On an arbitrary
+   block the same equality verifies the computed partition. Counting
+   degrees and grouping vertices by degree :math:`0,\ldots,v-1`
+   identifies :math:`C` and verifies the equality in linear time.
+
+   In either conditioned state of the parent vertex, delete the
+   parent and the vertices forced into the cover by the block-tree
+   recurrence. The surviving subsets :math:`C'` and :math:`I'`
+   still split the residual graph. An independent set either lies
+   within :math:`I'` or contains one vertex :math:`u` of :math:`C'`.
+   In the latter case it can also contain every vertex of :math:`I'`
+   outside the neighbor set :math:`N(u)`. Thus the largest independent
+   set has size
+
+   .. math::
+
+      \max\bigl(\{|I'|\}\cup
+        \{1+|I'|-|N(u)\cap I'|:u\in C'\}\bigr).
+
+   Scan residual edges once to count these neighbors and reconstruct
+   an independent set from a maximizing choice. Its complement is a
+   minimum residual cover. This calculation also handles an empty
+   residual and a residual with only one of the two parts. Each of
+   the two states therefore uses linear work. Summing block edge
+   counts and memberships gives the claimed bound for the added
+   block type.
+
+For example, a triangle with two independent vertices each joined to
+all three triangle vertices is a single split block. The triangle is a
+minimum cover, and its size is certified by the maximum independent
+set of size two. Assign the triangle vertices :math:`a,b,c` the
+values :math:`3/2,5/2,7/2` and the independent vertices :math:`u,v`
+the values :math:`1/2,3/2`. Give each edge the sum of its endpoint
+values as demand. The whole block is tight, and weighting the edges
+of the cycle :math:`u,a,v,b,c,u` by :math:`1/2` certifies optimality
+for the relaxation. The floors sum to seven, so
+:prf:ref:`prop-finite-design-mixed-cover-rounding` certifies a minimum
+integer total of ten.
+
+
 .. prf:corollary:: Scaling a doubled chart cover by a common demand factor
    :label: cor-finite-design-common-chart-demand-factor
 
