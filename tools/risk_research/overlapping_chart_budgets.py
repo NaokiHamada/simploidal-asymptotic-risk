@@ -6,7 +6,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from fractions import Fraction
 from functools import lru_cache
 from itertools import accumulate, chain, pairwise
-from math import ceil, gcd, lcm
+from math import ceil, gcd, isqrt, lcm
 from typing import NamedTuple
 
 from tools.risk_research.endpoint_marginals import (
@@ -604,6 +604,7 @@ class _ChartFamilyCurves(NamedTuple):
     second: _ChartMassCurve
     available: Fraction
     knots: list[_ChartFamilyKnot]
+    references: tuple[tuple[Fraction, ...], tuple[Fraction, ...]] | None = None
 
 
 def _chart_family_starting_sum(terms: Iterable[Fraction], check: bool) -> Fraction | None:
@@ -987,9 +988,15 @@ def _chart_family_moment(curve: _ChartMassCurve, mass: Fraction) -> Fraction:
 
 
 _CHART_FAMILY_DENOMINATOR_GROWTH_BITS = 256
+_CHART_FAMILY_DENOMINATOR_WORK = 1 << 20
 _CHART_FAMILY_UNGUARDED_CHARTS = 32
 _CHART_FAMILY_PREFIX_BIT_BUDGET = 1 << 20
 _CHART_FAMILY_FRONTIER_BIT_BUDGET = 8 << 20
+_CHART_FAMILY_COMPACT_WORK_LIMIT = 16_384
+_CHART_FAMILY_COMPACT_ARITHMETIC_BITS = 8 << 20
+_CHART_FAMILY_PRECOMBINATION_BITS = 32 << 20
+_CHART_FAMILY_GRID_COMPARISON_WORK = 1 << 30
+_CHART_FAMILY_EXACT_CUT_STORAGE_BITS = 8 << 20
 
 
 class _ChartFamilyArithmeticLimit(ArithmeticError):
@@ -1098,6 +1105,7 @@ def _two_chart_family_frontier(
     check_growth: bool = True,
 ) -> tuple[tuple[Fraction, ...], ...] | None:
     families: dict[tuple[Fraction, ...], list[tuple[Fraction, Fraction, Fraction]]] = {}
+    reference_rows = []
     zero = []
     zero_denominators = []
     scales = [next((cost for cost in row if cost), Fraction(0)) for row in rows]
@@ -1109,6 +1117,8 @@ def _two_chart_family_frontier(
             zero_denominators.append(chart[2].denominator)
             continue
         direction = tuple(c / scale for c in row)
+        if direction not in families:
+            reference_rows.append(tuple(row))
         families.setdefault(direction, []).append(chart)
         if len(families) > 2:
             return None
@@ -1151,14 +1161,112 @@ def _two_chart_family_frontier(
             value = first_moment * ca + second_moment * cb
             remaining -= value.numerator.bit_length() + value.denominator.bit_length()
             if remaining < 0:
-                raise _ChartFamilyExpansionLimit(_ChartFamilyCurves((first, second), curve_a, curve_b, available, knots))
+                references = reference_rows[0], reference_rows[1]
+                raise _ChartFamilyExpansionLimit(
+                    _ChartFamilyCurves((first, second), curve_a, curve_b, available, knots, references)
+                )
             profile.append(value)
         frontier.append(tuple(profile))
     return tuple(frontier)
 
 
-def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[int]) -> Iterator[tuple[Fraction, ...]]:
+def _simplest_chart_family_mass(lower: Fraction, upper: Fraction, limit: int) -> Fraction | None:
+    # Each reciprocal step shares one continued-fraction term. The
+    # accumulated map sends a reduced p/q back to (ap+bq)/(cp+dq).
+    low_num, low_den = lower.as_integer_ratio()
+    high_num, high_den = upper.as_integer_ratio()
+    a, b, c, d = 1, 0, 0, 1
+    while True:
+        part, low_remainder = divmod(low_num, low_den)
+        high_part, high_remainder = divmod(high_num, high_den)
+        integer = part + bool(low_remainder)
+        if integer <= high_part:
+            denominator = c * integer + d
+            if denominator <= limit:
+                return Fraction(a * integer + b, denominator)
+            return None
+
+        low_num, low_den, high_num, high_den = high_den, high_remainder, low_den, low_remainder
+        a, b, c, d = part * a + b, a, part * c + d, c
+        # After inversion both the numerator and denominator are at
+        # least one. The map preserves reducedness, so cp+dq is exact.
+        if c + d > limit:
+            return None
+
+
+class _ChartFamilyCut(NamedTuple):
+    profile: tuple[Fraction, ...]
+    unit: Fraction
+
+
+def _small_chart_weight_ratio(first: Fraction, second: Fraction) -> Fraction | None:
+    if first == second:
+        return Fraction(1)
+    if not first or not second:
+        return None
+    first_bits = max(first.numerator.bit_length(), first.denominator.bit_length())
+    second_bits = max(second.numerator.bit_length(), second.denominator.bit_length())
+    if first_bits + second_bits > _CHART_FAMILY_COMPACT_ARITHMETIC_BITS:
+        return None
+    ratio = first / second
+    if max(ratio.numerator.bit_length(), ratio.denominator.bit_length()) <= 64:
+        return ratio
+    return None
+
+
+def _chart_family_grid_total(
+    knots: Iterable[_ChartFamilyKnot], available: Fraction, grid: int
+) -> int | None:
+    available_den = available.denominator
+    available_steps, available_rem = divmod(available.numerator * grid, available_den)
+    available_words = (available_den.bit_length() + 63) // 64
+    remainder_words = (available_rem.bit_length() + 63) // 64
+    comparison_work = _CHART_FAMILY_GRID_COMPARISON_WORK
+    total = 0
+    for knot in knots:
+        den = knot.mass.denominator
+        steps, remainder = divmod(knot.mass.numerator * grid, den)
+        if knot.reflected:
+            # floor(grid * (available - mass)) subtracts one more step
+            # exactly when the difference of the two remainders is negative.
+            if den == available_den or not available_rem or not remainder:
+                borrow = available_rem < remainder
+            else:
+                comparison_work -= remainder_words * ((den.bit_length() + 63) // 64)
+                comparison_work -= available_words * ((remainder.bit_length() + 63) // 64)
+                if comparison_work < 0:
+                    return None
+                borrow = available_rem * den < remainder * available_den
+            steps = available_steps - steps - borrow
+        total += steps
+    return total
+
+
+def _chart_family_column_groups(directions: tuple[tuple[Fraction, ...], tuple[Fraction, ...]]) -> list[int]:
+    # Sort numerator/denominator pairs directly. Fraction hashes can
+    # all coincide on a valid grid, while ordering Fractions would
+    # multiply their potentially wide numerators and denominators.
+    keys = [
+        (a.numerator, a.denominator, b.numerator, b.denominator)
+        for a, b in zip(*directions, strict=True)
+    ]
+    groups = [0] * len(keys)
+    previous = None
+    group = -1
+    for i in sorted(range(len(keys)), key=keys.__getitem__):
+        key = keys[i]
+        if key != previous:
+            previous = key
+            group += 1
+        groups[i] = group
+    return groups
+
+
+def _chart_family_candidate_cuts(
+    search: _ChartFamilyCurves, floors: Sequence[int], maximum_rows: int
+) -> Iterator[_ChartFamilyCut]:
     first, second = search.directions
+    overlap = any(a and b for a, b in zip(first, second, strict=True))
     first_risk, second_risk = _chart_risks(search.directions, floors)
 
     def score(knot: _ChartFamilyKnot) -> Fraction:
@@ -1183,31 +1291,169 @@ def _chart_family_candidate_cuts(search: _ChartFamilyCurves, floors: Sequence[in
         return
     low = search.knots[left].first_mass(search.available)
     high = search.knots[right].first_mass(search.available)
-    mass = ((low + high) / 2).limit_denominator(65_536)
-    compact_weight = None
-    if low <= mass <= high:
-        compact_weight = _chart_family_moment(search.first, mass)
-        other = _chart_family_moment(search.second, search.available - mass)
-        yield tuple(compact_weight * ca + other * cb for ca, cb in zip(first, second, strict=True))
+    tried: dict[Fraction, bool] = {}
+    column_groups: list[list[int] | None] = [None, None]
 
-    # On the maximizing interval, one scalar determines the other.
-    # Each positive family has positive slopes, so distinct knots in
-    # this interval give distinct weights. Pair opposite knots before
-    # testing the accumulated width to retain exact cancellations.
-    total = Fraction(0)
+    def expand(
+        weight: Fraction, other: Fraction, unit: Fraction, remaining: int, *, original: bool
+    ) -> tuple[_ChartFamilyCut | None, Fraction]:
+        if unit != 1:
+            unit_bits = unit.numerator.bit_length() + unit.denominator.bit_length()
+            remaining -= unit_bits
+            operand_bits = max(
+                weight.numerator.bit_length(), weight.denominator.bit_length(),
+                other.numerator.bit_length(), other.denominator.bit_length(),
+            )
+            if remaining <= 0 or unit_bits + operand_bits > _CHART_FAMILY_COMPACT_ARITHMETIC_BITS:
+                return None, Fraction(0)
+            weight /= unit
+            other /= unit
+        arithmetic = _CHART_FAMILY_COMPACT_ARITHMETIC_BITS
+        precombination = _CHART_FAMILY_PRECOMBINATION_BITS
+        first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
+        other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
+        first_nonzero = Fraction(0)
+        directions = first, second
+        if original:
+            references = search.references
+            assert references is not None
+            first_scale, second_scale = (next(cost for cost in row if cost) for row in references)
+            scale_bits = sum(max(scale.numerator.bit_length(), scale.denominator.bit_length())
+                             for scale in (first_scale, second_scale))
+            if first_bits + other_bits + scale_bits > arithmetic:
+                return None, first_nonzero
+            weight /= first_scale
+            other /= second_scale
+            first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
+            other_bits = max(other.numerator.bit_length(), other.denominator.bit_length())
+            directions = references
+        ratio = _small_chart_weight_ratio(weight, other) if overlap else None
+        if ratio is not None:
+            weight = other / ratio.denominator
+            other = Fraction(0)
+            first_bits = max(weight.numerator.bit_length(), weight.denominator.bit_length())
+        groups = column_groups[original]
+        if groups is None:
+            groups = _chart_family_column_groups(directions)
+            column_groups[original] = groups
+        expanded: list[Fraction | None] = [None] * len(groups)
+        cut = []
+        for group, ca, cb in zip(groups, *directions, strict=True):
+            value = expanded[group]
+            if value is None:
+                if ratio is not None:
+                    # The product charge below sees only the reduced sum.
+                    # Meter the input widths separately before combining.
+                    precombination -= (
+                        ratio.numerator.bit_length() + max(ca.numerator.bit_length(), ca.denominator.bit_length())
+                        + ratio.denominator.bit_length() + max(cb.numerator.bit_length(), cb.denominator.bit_length())
+                    )
+                    if precombination < 0:
+                        return None, first_nonzero
+                    ca, cb = ratio.numerator * ca + ratio.denominator * cb, Fraction(0)
+                if ca and weight:
+                    arithmetic -= first_bits + max(ca.numerator.bit_length(), ca.denominator.bit_length())
+                if cb and other:
+                    arithmetic -= other_bits + max(cb.numerator.bit_length(), cb.denominator.bit_length())
+                if arithmetic < 0:
+                    return None, first_nonzero
+                value = weight * ca + other * cb
+                expanded[group] = value
+                remaining -= value.numerator.bit_length() + value.denominator.bit_length()
+            if not first_nonzero:
+                first_nonzero = value
+            # Each column stores one tuple reference to its group's value.
+            remaining -= 64
+            if remaining < 0:
+                return None, first_nonzero
+            cut.append(value)
+        return _ChartFamilyCut(tuple(cut), unit), first_nonzero
+
+    def bounded_expand(
+        weight: Fraction, other: Fraction, unit: Fraction, remaining: int
+    ) -> tuple[_ChartFamilyCut | None, Fraction]:
+        cut, first_nonzero = expand(weight, other, unit, remaining, original=False)
+        if cut is not None or search.references is None:
+            return cut, first_nonzero
+        # The original references can expose smaller weights or smaller
+        # directional coefficients even when the normalized ratio is small.
+        original_cut, original_scale = expand(weight, other, unit, remaining, original=True)
+        return original_cut, first_nonzero or original_scale
+
+    def form_cut(weight: Fraction, other: Fraction) -> _ChartFamilyCut | None:
+        if weight in tried:
+            return None
+        budget = 64 * _CHART_FAMILY_COMPACT_WORK_LIMIT
+        cut, unit = bounded_expand(weight, other, Fraction(1), budget)
+        if cut is None and unit and unit != 1:
+            # Store a common risk scale once when the reduced ratios
+            # fit the budget. The caller scales the cut target as well.
+            cut, _ = bounded_expand(weight, other, unit, budget)
+        tried[weight] = cut is not None
+        return cut
+
+    def weights_at(mass: Fraction) -> tuple[Fraction, Fraction]:
+        return (
+            _chart_family_moment(search.first, mass),
+            _chart_family_moment(search.second, search.available - mass),
+        )
+
+    def compact_cut(mass: Fraction) -> _ChartFamilyCut | None:
+        if not low <= mass <= high:
+            return None
+        return form_cut(*weights_at(mass))
+
+    limit = 65_536
+    simple = _simplest_chart_family_mass(low, high, limit)
+    midpoint = (low + high) / 2
+    if simple is not None:
+        cut = compact_cut(midpoint.limit_denominator(limit))
+        if cut is not None:
+            yield cut
+
     count = right - left + 1
-    for offset in range((count + 1) // 2):
-        first_index, last_index = left + offset, right - offset
-        value = _chart_family_moment(search.first, search.knots[first_index].first_mass(search.available))
-        if first_index < last_index:
-            value += _chart_family_moment(search.first, search.knots[last_index].first_mass(search.available))
-        total += value
-        if total.numerator.bit_length() + total.denominator.bit_length() > _CHART_FAMILY_PREFIX_BIT_BUDGET:
-            return
-    average = total / count
-    if average != compact_weight:
-        other = (score(search.knots[left]) - first_risk * average) / second_risk
-        yield tuple(average * ca + other * cb for ca, cb in zip(first, second, strict=True))
+    midpoint_weights = weights_at(midpoint)
+    if count <= 2:
+        # Grouped inputs have at most two maximizing knots. Their
+        # midpoint gives the exact mean without adding endpoint moments.
+        cut = form_cut(*midpoint_weights)
+        if cut is not None:
+            yield cut
+
+    if simple is not None:
+        cut = compact_cut(simple)
+        if cut is not None:
+            yield cut
+
+    # Use more precision for narrower ties and larger row counts, while
+    # allowing a word-squared charge per knot on the fixed grid.
+    width = high - low
+    budget_bits = 64 * isqrt(_CHART_FAMILY_COMPACT_WORK_LIMIT // count)
+    width_bits = width.denominator.bit_length() - width.numerator.bit_length()
+    bits = min((budget_bits - 3) // 2, max(64, width_bits + maximum_rows.bit_length() + 1))
+    grid_mean = midpoint
+    if bits >= 1:
+        grid = 1 << (2 * bits + 2)
+        rounded_mass = _chart_family_grid_total((search.knots[i] for i in range(left, right + 1)), search.available, grid)
+        if rounded_mass is not None:
+            grid_mean = Fraction(rounded_mass, count * grid)
+            near_mean = grid_mean.limit_denominator((1 << bits) - 1)
+            cut = compact_cut(near_mean)
+            if cut is not None:
+                yield cut
+
+    # Keep an admissible grid point even when denominator rounding
+    # moves it outside the tie.
+    for mass in dict.fromkeys((grid_mean, midpoint)):
+        cut = compact_cut(mass)
+        if cut is not None:
+            yield cut
+
+    # One exact midpoint cut can be cheaper than two wide constraints.
+    if not tried.get(midpoint_weights[0], False):
+        cut, _ = bounded_expand(*midpoint_weights, Fraction(1), _CHART_FAMILY_EXACT_CUT_STORAGE_BITS)
+        if cut is not None:
+            yield cut
 
 
 def _try_chart_family_certificate(
@@ -1275,6 +1521,65 @@ def _meets_chart_box(
     return sum(w * risk for w, risk in zip(weights, risks, strict=True)) <= target
 
 
+def _wide_common_chart_denominator(rows: Sequence[Sequence[Fraction]]) -> int:
+    denominator = 0
+    work = _CHART_FAMILY_DENOMINATOR_WORK
+    for row in rows:
+        for cost in row:
+            if not cost or cost.denominator == denominator:
+                continue
+            candidate = cost.denominator
+            if candidate.bit_length() <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+                return 1
+            if not denominator:
+                denominator = candidate
+                continue
+            larger, smaller = max(denominator, candidate), min(denominator, candidate)
+            while smaller:
+                bits = smaller.bit_length()
+                if bits <= _CHART_FAMILY_DENOMINATOR_GROWTH_BITS:
+                    return 1
+                # Meter Euclidean steps before dividing unrelated large
+                # denominators. A refused probe leaves the original units.
+                work -= (1 + (larger.bit_length() - bits) // 64) * ((bits + 63) // 64)
+                if work < 0:
+                    return 1
+                larger, smaller = smaller, larger % smaller
+            denominator = larger
+    return denominator or 1
+
+
+def _bounded_rescale_chart_rows(
+    rows: Sequence[Sequence[Fraction]], unit: int
+) -> list[tuple[Fraction, ...]] | None:
+    scaled: dict[int, Fraction] = {}
+    remaining = _CHART_FAMILY_FRONTIER_BIT_BUDGET
+    removed_bits = unit.bit_length() - 1
+    result = []
+    for row in rows:
+        values = []
+        for cost in row:
+            remaining -= 64
+            if remaining < 0:
+                return None
+            if not cost:
+                values.append(cost)
+                continue
+            key = id(cost)
+            value = scaled.get(key)
+            if value is None:
+                # Fraction normalization can allocate its own integer
+                # payload even when a quotient integer is shared.
+                remaining -= cost.numerator.bit_length() + cost.denominator.bit_length() - removed_bits
+                if remaining < 0:
+                    return None
+                value = Fraction(cost.numerator, cost.denominator // unit)
+                scaled[key] = value
+            values.append(value)
+        result.append(tuple(values))
+    return result
+
+
 def _minimum_separated_chart_counts(
     rows: Sequence[Sequence[Fraction]],
     floors: Sequence[int],
@@ -1285,14 +1590,15 @@ def _minimum_separated_chart_counts(
 ) -> tuple[int, ...] | None:
     counts = tuple(floors)
     profiles: list[tuple[Fraction, ...]] = []
-    probe_structure = len(rows) > 2 and sum(lower, Fraction(0)) < 1 < sum(upper, Fraction(0))
+    fixed = lower if sum(lower, Fraction(0)) == 1 else upper if sum(upper, Fraction(0)) == 1 else None
+    probe_structure = len(rows) > 2 and fixed is None
     use_dense_reductions = len(rows) * len(floors) <= 65_536
     def sparse_rows() -> Iterator[tuple[tuple[int, Fraction], ...]]:
         return (tuple((i, cost) for i, cost in enumerate(row) if cost) for row in rows)
 
     while True:
         risks = _chart_risks(rows, counts)
-        weights = _separating_chart_weights(risks, lower, upper)
+        weights = fixed if fixed is not None else _separating_chart_weights(risks, lower, upper)
         if (
             sum(
                 (weight * risk for weight, risk in zip(weights, risks, strict=True)),
@@ -1303,6 +1609,14 @@ def _minimum_separated_chart_counts(
             return counts
         if not target or not allowance:
             return None
+        if probe_structure and use_dense_reductions:
+            unit = _wide_common_chart_denominator(rows)
+            if unit > 1:
+                rescaled = _bounded_rescale_chart_rows(rows, unit)
+                if rescaled is not None:
+                    rows = rescaled
+                    target *= unit
+                    risks = [risk * unit for risk in risks]
         violated = tuple(
             sum(
                 (weight * cost for weight, cost in zip(weights, column, strict=True)),
@@ -1310,6 +1624,8 @@ def _minimum_separated_chart_counts(
             )
             for column in zip(*rows, strict=True)
         )
+        if fixed is not None:
+            return _minimum_separated_profile_counts((violated,), floors, target, allowance)
         witness = None
         if probe_structure:
             probe_structure = False
@@ -1427,10 +1743,10 @@ def _minimum_separated_chart_counts(
                         except _ChartFamilyExpansionLimit as error:
                             search = error.search
                     if search is not None:
-                        for cut in _chart_family_candidate_cuts(search, floors):
-                            if cut == violated:
+                        for cut, scale in _chart_family_candidate_cuts(search, floors, sum(floors) + allowance):
+                            if scale == 1 and cut == violated:
                                 continue
-                            refined = _minimum_separated_profile_counts((cut,), floors, target, allowance)
+                            refined = _minimum_separated_profile_counts((cut,), floors, target / scale, allowance)
                             if refined is None or _meets_chart_box(rows, refined, lower, frontier_upper, target):
                                 return refined
                         del search
@@ -1599,7 +1915,7 @@ def minimum_chart_box_profile_counts(
         raise ValueError("Provide one pair of probability bounds per evaluation chart.")
     if type(allowance) is not int or allowance < 0:
         raise ValueError("The allowance must be a nonnegative integer.")
-    rows = [tuple(map(_rational, row)) for row in coefficients]
+    rows = [tuple(cost if type(cost) is Fraction else _rational(cost) for cost in row) for row in coefficients]
     goal = _rational(target)
     if goal < 0:
         raise ValueError("The target must be nonnegative.")
