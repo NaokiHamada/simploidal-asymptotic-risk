@@ -4293,6 +4293,16 @@ the assumptions of any one solver.
    It charges each Euclidean division before computing the
    remainder. It reuses the last factors from each allowance and the
    last proved coprime pair across cheaper comparisons on other grids.
+   If the available remainder is close to its denominator, the solver
+   first tries a pass on the original denominators using complemented
+   remainders. For remainders :math:`a/b` and :math:`c/d` the strict
+   comparison :math:`a/b<c/d` is equivalent to
+   :math:`(d-c)/d<(b-a)/b`, so equality never incurs a borrow.
+   Each comparison charges the smaller word-product estimate of the
+   original and complemented products before forming either pair.
+   This pass uses no denominator reduction. If its comparison allowance
+   is exhausted, the original pass starts with fresh allowances and
+   reads the same knots in their original order.
    The result differs from the true mean by less than the grid spacing.
    For denominators below :math:`2^b`, distinct reduced rationals
    differ by more than :math:`2^{-2b}`. A grid with spacing

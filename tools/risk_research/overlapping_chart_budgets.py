@@ -1619,10 +1619,13 @@ def _chart_family_grid_factor(left: int, right: int, work: int) -> tuple[int | N
 
 
 def _chart_family_grid_total(
-    knots: Iterable[_ChartFamilyKnot], available: Fraction, grid: int
+    knots: Iterable[_ChartFamilyKnot], available: Fraction, grid: int,
+    *, available_scaled: tuple[int, int] | None = None,
 ) -> int | None:
     available_den = available.denominator
-    available_steps, available_rem = divmod(available.numerator * grid, available_den)
+    if available_scaled is None:
+        available_scaled = divmod(available.numerator * grid, available_den)
+    available_steps, available_rem = available_scaled
     remainder_words = (available_rem.bit_length() + 63) // 64
     available_den_words = (available_den.bit_length() + 63) // 64
     comparison_work = unshifted_work_remaining = _CHART_FAMILY_GRID_COMPARISON_WORK
@@ -1703,6 +1706,62 @@ def _chart_family_grid_total(
             steps = available_steps - steps - borrow
         total += steps
     return total
+
+
+def _chart_family_complement_grid_total(
+    knots: Iterable[_ChartFamilyKnot], available_den: int, available_steps: int,
+    available_remainder: int, available_gap: int, grid: int,
+) -> int | None:
+    available_words = (available_den.bit_length() + 63) // 64
+    remainder_words = (available_remainder.bit_length() + 63) // 64
+    gap_words = (available_gap.bit_length() + 63) // 64
+    remaining = _CHART_FAMILY_GRID_COMPARISON_WORK
+    total = 0
+    for knot in knots:
+        den = knot.mass.denominator
+        steps, remainder = divmod(knot.mass.numerator * grid, den)
+        if knot.reflected:
+            if den == available_den or not remainder:
+                borrow = available_remainder < remainder
+            else:
+                # The strict order reverses under complementation.
+                gap = den - remainder
+                denominator_words = (den.bit_length() + 63) // 64
+                raw = remainder_words * denominator_words + ((remainder.bit_length() + 63) // 64) * available_words
+                complement = gap_words * denominator_words + ((gap.bit_length() + 63) // 64) * available_words
+                remaining -= min(raw, complement)
+                if remaining < 0:
+                    return None
+                if complement < raw:
+                    borrow = gap * available_den < available_gap * den
+                else:
+                    borrow = available_remainder * den < remainder * available_den
+            steps = available_steps - steps - borrow
+        total += steps
+    return total
+
+
+def _chart_family_grid_mean_total(
+    knots: Sequence[_ChartFamilyKnot], start: int, stop: int, available: Fraction, grid: int
+) -> int | None:
+    den = available.denominator
+    scaled = divmod(available.numerator * grid, den)
+    steps, remainder = scaled
+    gap = den - remainder
+    gap_words = (gap.bit_length() + 63) // 64
+    remainder_words = (remainder.bit_length() + 63) // 64
+    span = range(start, stop)
+    if 2 * gap_words <= remainder_words and any(
+        knots[i].reflected and knots[i].mass.denominator != den for i in span
+    ):
+        total = _chart_family_complement_grid_total(
+            (knots[i] for i in span), den, steps, remainder, gap, grid
+        )
+        if total is not None:
+            return total
+    # A declined fast pass does not spend the original comparison or
+    # reduction allowances. Reiterate the retained knots in the same order.
+    return _chart_family_grid_total((knots[i] for i in span), available, grid, available_scaled=scaled)
 
 
 def _chart_family_column_groups(directions: tuple[tuple[Fraction, ...], tuple[Fraction, ...]]) -> list[int]:
@@ -1910,7 +1969,7 @@ def _chart_family_grid_candidate_cuts(
     grid_mean = midpoint
     if bits >= 1:
         grid = 1 << (2 * bits + 2)
-        rounded_mass = _chart_family_grid_total((search.knots[i] for i in range(left, right + 1)), search.available, grid)
+        rounded_mass = _chart_family_grid_mean_total(search.knots, left, right + 1, search.available, grid)
         if rounded_mass is not None:
             grid_mean = Fraction(rounded_mass, count * grid)
             near_mean = grid_mean.limit_denominator((1 << bits) - 1)
