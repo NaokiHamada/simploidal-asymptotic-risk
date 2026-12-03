@@ -7938,6 +7938,49 @@ the certificate applies when the chosen triangle and residual
 coloring prove the same disjointness condition.
 
 
+.. prf:corollary:: Reserving a third coloring after a failed complete search
+   :label: cor-finite-design-negative-single-deletion-quote
+
+   Use the three coloring trials and the reconstruction reserve
+   in :prf:ref:`cor-finite-design-disjoint-odd-cycle-work-skip`.
+   Assume no single deletion works and the proposed pair also
+   fails. Let :math:`Q` bound a coloring. Run the complete
+   single-deletion search at residual allowance :math:`2Q+S`
+   or above. If a completed search returning no vertex costs
+   at most :math:`A\le S-Q`, then the schedule can admit
+   the third coloring at every allowance of at least :math:`3Q`.
+
+.. prf:proof::
+
+   Below :math:`2Q+S`, the schedule spends at most :math:`3Q`
+   on the three colorings. At or above that threshold, it can
+   first use the original quote :math:`S`. If the complete
+   search and the pair both fail and a third coloring would
+   exceed the allowance, charge the completed search at its
+   negative-result bound. The new total including the third
+   coloring is at most :math:`3Q+A\le2Q+S`. This leaves
+   the fixed reconstruction reserve intact. The cover is
+   accepted when it attains the rounded fractional lower
+   bound as in the preceding corollary.
+
+For a connected component with cached simple adjacency lists,
+the single-deletion recognition in
+:prf:ref:`cor-finite-design-chart-demand-common-odd-cycle-vertices`
+fits :math:`A=10v+2e` in the scan model, where :math:`v`
+and :math:`e` count vertices and edges. Allow three vertex
+scans to initialize the parity counters. The depth-first
+traversal scans at most :math:`2e` adjacency entries and
+pops each vertex once. Creating and scanning the reverse
+discovery order costs at most two further vertex scans.
+Sum the odd-cycle counts and inspect the candidates in one
+vertex scan each. The quote includes two more vertex scans
+for root setup and traversal state. Each visit makes a
+bounded number of changes to that state or the counters.
+With :math:`Q=8v+6e` and :math:`S=32v+16e`, one can use
+:math:`S-Q=24v+10e` as the negative-result quote and keep
+the original quotes for successful recognition and coloring.
+
+
 .. prf:corollary:: Local bipartite deletion in tight rounding blocks
    :label: cor-finite-design-block-local-bipartite-deletion
 
