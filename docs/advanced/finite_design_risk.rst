@@ -14758,6 +14758,103 @@ so this directed example needs three
 units of paid capacity.
 
 
+
+.. prf:corollary:: Bounds on diagonal expansion for directed cores
+   :label: cor-finite-design-directed-diagonal-expansion
+
+   Retain the residual margins, free diagonals,
+   paid capacities, and nonnegative prices of
+   :prf:ref:`prop-finite-design-attachment-diagonal-expansion`,
+   but allow directed non-diagonal adjacency.
+   Suppose the offered capacities permit
+   saturation. Let :math:`D` be the free
+   deficit, and write :math:`J=\{v:b_v>0\}`.
+   For the minimum total paid mass :math:`L`
+   and minimum purchase cost :math:`K`,
+
+   .. math::
+
+      D\le L\le |J|D,\qquad
+      K\le D\sum_{v\in J}k_v.
+
+   Feasibility and the two optima decompose
+   over the strongly connected components
+   of the directed non-diagonal graph.
+   If :math:`D_C` is the free deficit within
+   a component :math:`C`, computed using
+   only its internal arcs, the same bounds
+   apply there with :math:`D_C` and
+   :math:`J\cap C`. The sum of the local
+   deficits can exceed the global free
+   deficit because an unsaturated free
+   transport may use cross-component arcs.
+
+.. prf:proof::
+
+   As in the symmetric case, any feasible
+   purchase can be represented by free and
+   paid parallel arcs. Deleting the paid
+   flow leaves a free transport, giving the
+   lower bound on paid mass. For the upper
+   bounds, start with a maximum free flow
+   and take the signed edgewise change to
+   any saturated flow in the expanded
+   network. It is a residual flow of
+   value :math:`D`. Decompose it into simple
+   source-to-sink paths and cycles.
+   Apply only the paths. Their combined
+   change respects the residual capacities
+   since it uses part of the signed
+   difference, and their total value
+   suffices for saturation. A simple
+   source-to-sink
+   path uses each forward paid diagonal at
+   most once. An increment :math:`\delta`
+   along it increases paid mass by at most
+   :math:`\delta |J|` and paid cost by at
+   most :math:`\delta\sum_{v\in J}k_v`.
+   Reverse paid arcs only reduce those
+   quantities. The increments sum to the
+   missing transport :math:`D`, since the
+   starting flow uses no paid arcs.
+
+   In a saturated transport, each label
+   supplies and receives its residual
+   margin. The left-to-right flows therefore
+   give a circulation on the original
+   labels, with diagonals contributing the
+   same amount to both sides of the balance.
+   Contract the strongly connected
+   components. The resulting directed
+   acyclic graph carries no cross-component
+   flow in a nonnegative circulation: its
+   source components have no incoming flow
+   and hence no outgoing flow, and deleting
+   them gives the same argument on the
+   remaining components. Thus every
+   saturated transport splits into local
+   saturated transports. The local choices
+   can also be combined, proving the
+   decomposition of feasibility and of the
+   two additive objectives.
+
+For a directed acyclic core, every component
+is a single vertex, so saturation requires
+buying exactly the shortfall :math:`r_v-c_v`
+at each vertex in a minimum-mass purchase.
+In particular, take an :math:`n`-vertex
+directed chain with unit margins, no free
+diagonals, and one unit of paid capacity
+at every vertex. The chain arcs supply
+:math:`n-1` units in a free transport,
+and the first column has no incoming free
+arc, so :math:`D=1`. Every vertex must
+purchase one unit in a saturation.
+Thus :math:`L=nD` and
+:math:`K=D\sum_v k_v`, making both
+upper bounds sharp.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
