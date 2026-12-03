@@ -16918,6 +16918,205 @@ two port variables per path, plus the common slack
 when needed.
 
 
+
+.. prf:corollary:: Fixed charges on blocks with bounded path decompositions
+   :label: cor-finite-design-fixed-path-block-charges
+
+   In the rational symmetric fixed-charge model, fix
+   a constant :math:`p`. Suppose each nontrivial
+   block is a bridge, a simple cycle, or has an
+   edge partition into at most :math:`p` paths
+   with pairwise disjoint interiors. The endpoints
+   lie in a set of branch vertices disjoint from
+   all interiors. A path with coincident endpoints
+   may represent a subdivided loop, with distinct
+   internal vertices. This includes subdivisions
+   of fixed-size multigraphs as non-diagonal
+   blocks of a simple core graph.
+
+   For nonnegative integer fees and budget cap
+   :math:`H`, one can find a minimum-fee
+   saturated transport if one fits the cap, or
+   certify that the cap fails, in time polynomial
+   in :math:`H+1` and the binary input length.
+   In particular, the minimum opening count and
+   a witness for uniform fees are polynomial-time
+   computable. For nonnegative rational fees and
+   rational :math:`0<\varepsilon\le1`, a fully
+   polynomial approximation scheme returns a
+   saturated witness costing at most
+   :math:`(1+\varepsilon)\operatorname{OPT}`, with
+   exact infeasibility and zero-cost detection.
+
+.. prf:proof::
+
+   Use the degree-band formulation and the block
+   tree of
+   :prf:ref:`prop-finite-design-cactus-fixed-charge-saturation`.
+   At integer budget cap :math:`H`, each local
+   degree band is indexed by an at-most cost
+   budget. The open mode first enters when the
+   budget reaches its fee. A forbidden opening
+   retains only its closed band, and a zero fee
+   permits the open band at budget zero. The
+   bands are nested, as are the vertex messages
+   obtained from descendant blocks.
+
+   For a block with a path partition, assign
+   one budget to each path's internal vertices
+   and one budget to each physical branch
+   vertex. The decomposition has at most
+   :math:`2p` branch vertices. Its budgets
+   sum to at most the block budget. Each
+   internal vertex occurs in exactly one
+   path, and a shared endpoint has a single
+   band and budget. For each path choose
+   one piece from the relation of
+   :prf:ref:`prop-finite-design-two-port-path-fixed-charge-relation`
+   at the assigned budget. Give each path
+   two port variables, even if it has
+   the same endpoints as another path.
+   At a branch vertex constrain the sum
+   of all its incident ports by its
+   chosen band. A path that starts and
+   ends there contributes both of its
+   port variables to that sum. A direct
+   edge uses equal port loads.
+
+   There are polynomially many piece
+   and budget tuples for fixed
+   :math:`p`. Each tuple gives a
+   linear feasibility problem in at
+   most :math:`2p` load variables.
+   As in the theta test of
+   :prf:ref:`cor-finite-design-theta-block-fixed-charge`,
+   if any piece bounds are strict,
+   maximize a common bounded slack
+   and require its optimum to be
+   positive. This keeps the dimension
+   fixed and gives an exact rational
+   test. From successful ports recover
+   each path's internal loads and
+   local budgets by the forest
+   calculation with both port loads
+   prescribed. The branch degree
+   constraints couple exactly the
+   resulting paths.
+
+   The path partition can be supplied
+   or found by suppressing degree-two
+   vertices inside a noncycle block.
+   Each vertex of degree at least
+   three must already be an endpoint
+   of a path in any such partition.
+   Trace the chains through degree-two
+   vertices from these vertices.
+   Suppressing any extra degree-two
+   endpoints can only decrease the
+   number of paths. Bridges and pure
+   cycles use their previous local
+   oracles. An articulation at an
+   internal path vertex needs no
+   additional path endpoint.
+
+   Use this bounded-path oracle
+   at each applicable block of
+   the block tree. For a message
+   query the root articulation
+   has a relaxed or fixed degree
+   band at zero local charge,
+   whether it lies at a branch
+   or in a path interior. The
+   charge at an articulation
+   is counted in its vertex
+   message only. Descendant
+   constraints enter the block
+   through their stored degree
+   bands. Since the block
+   message describes the
+   original symmetric descendant
+   graph, the parent-bridge
+   interval theorem gives its
+   interval and integral
+   endpoints after common
+   scaling. The same local
+   endpoint searches and
+   upward budget merges
+   apply. After the least
+   feasible root budgets
+   are found, recover each
+   block with its prescribed
+   articulation load. The
+   fixed-dimensional linear
+   oracle has bounded
+   integer coefficients
+   after clearing the
+   denominators of its
+   right-hand sides, so
+   it adds at most a
+   :math:`p`-dependent
+   constant to the common
+   denominator bit length
+   at each descent. Path
+   and vertex splits
+   use only sums,
+   differences and
+   comparisons.
+   This preserves
+   polynomial bit lengths
+   across all blocks.
+   To minimize the opening
+   count under uniform fees,
+   use artificial fee one
+   at every eligible vertex.
+   Then :math:`H=n` suffices.
+   Evaluate the recovered
+   witness in its original fees.
+
+   For rational fees use
+   the geometric threshold
+   and integer rounding of
+   :prf:ref:`cor-finite-design-cactus-fixed-charge-fptas`
+   with the new capped
+   oracle. Run the zero-budget
+   tests for all eligible
+   openings and for only
+   the genuine zero-fee
+   openings. Failure of the
+   first test proves
+   infeasibility. Success of
+   the second returns a
+   zero-cost witness. In the
+   remaining positive-cost
+   case a geometric guess
+   :math:`U` satisfies
+   :math:`\operatorname{OPT}\le U\le2\operatorname{OPT}`.
+   The scaled fees are
+   rounded down with step
+   :math:`\varepsilon U/(2n)`
+   and budget cap
+   :math:`\lfloor2n/\varepsilon\rfloor`.
+   This guess retains and
+   fits an original
+   optimum. A minimum
+   scaled witness incurs
+   at most
+   :math:`\varepsilon U/2`
+   extra original cost.
+   Compare recovered
+   witnesses from all
+   successful guesses in
+   original fees.
+   Independent components
+   use summed integer
+   minima when testing
+   the common scaled cap.
+   The cap, guess count,
+   and exact arithmetic
+   bounds give the claimed
+   approximation scheme.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
