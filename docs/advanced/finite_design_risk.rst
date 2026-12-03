@@ -12076,6 +12076,191 @@ preserve previously met demands, so all eligible odd paths can
 be replaced simultaneously. All deleted private counts can be
 reconstructed from the final ports by the formulas in the proof.
 
+.. prf:proposition:: Eliminating a path with varying edge demands
+   :label: prop-finite-design-heterogeneous-path-ports
+
+   Take a path of length :math:`m\ge3` with distinct ports of
+   fixed counts :math:`p,q\ge0` and edge demands
+   :math:`d_1,\ldots,d_m\ge0`. As in
+   :prf:ref:`prop-finite-design-uniform-path-ports`,
+   the private vertices have a common price :math:`w>0`
+   and no outside incidences. Let :math:`C_{ab}` be the
+   maximum weight of a path matching, using the demands as
+   edge weights, that includes the first edge exactly when
+   :math:`a=1` and the last exactly when :math:`b=1`.
+   These four classes are nonempty. Put
+
+   .. math::
+
+      A=C_{00},\quad L=C_{10}-A,\quad R=C_{01}-A,\quad
+      \Delta=C_{11}+C_{00}-C_{10}-C_{01}.
+
+   Then the minimum private price is
+
+   .. math::
+
+      w\bigl(A+\max\{0,L-p,R-q,L+R+\Delta-p-q\}\bigr).
+
+   The interaction :math:`\Delta` is nonnegative for an odd
+   path and nonpositive for an even path. For an odd path
+   the price divided by :math:`w` can also be written
+
+   .. math::
+
+      A+(L-p)_++(R-q)_+
+      +\bigl(\Delta-(p-L)_+-(q-R)_+\bigr)_+ .
+
+   For an even path, write :math:`\gamma=-\Delta\ge0`.
+   The price divided by :math:`w` then equals
+
+   .. math::
+
+      A+(L-p)_++(R-q)_+
+      -\min\{\gamma,(L-p)_+,(R-q)_+\}.
+
+   All four matching weights and an optimal private witness
+   take a linear number of arithmetic operations. If the
+   demands and port counts are integers, the same optimal
+   price is achieved by integer private counts.
+
+.. prf:proof::
+
+   Subtract the fixed port counts from the first and last
+   edge demands. The dual of minimizing the sum of private
+   nonnegative counts assigns nonnegative weights to path
+   edges and caps the incident sum at one at each private
+   vertex. This is the bipartite matching constraint matrix
+   with the port rows omitted. It is totally unimodular, and
+   every dual variable already has an upper bound of one
+   from a private endpoint. Thus an integral dual vertex is
+   the incidence vector of a matching. The first and last
+   edge weights in its objective differ from the original
+   ones by :math:`p` and :math:`q`. Taking the best of the four
+   classes gives the claimed maximum by linear programming
+   duality. Each class is a weighted path matching with its
+   endpoint edges forced or forbidden, solved by the usual
+   recurrence taking the larger value from skipping the last
+   edge or including it and skipping its neighbor.
+
+   For odd :math:`m`, take optimal matchings of classes
+   :math:`10` and :math:`01`. Their symmetric difference
+   consists of alternating intervals. The first and last edges
+   cannot be in the same interval, because they belong to
+   different matchings and an interval spanning this entire
+   odd path has its outer edges in the same matching.
+   Exchanging the interval of the first edge gives matchings
+   of classes :math:`00` and :math:`11` with the same sum
+   of weights. This proves :math:`\Delta\ge0`.
+   For even :math:`m` start with classes :math:`00` and
+   :math:`11`. The outer edges belong to the same matching,
+   whereas a spanning alternating interval of even length has
+   its outer edges in different matchings. Exchanging the first
+   interval yields classes :math:`10` and :math:`01`, proving
+   :math:`\Delta\le0`. The two expressions follow by
+   taking the positive and negative parts of :math:`L-p`
+   and :math:`R-q` in the four-term maximum.
+
+   A primal witness can be found without a demand-sized
+   graph. From left to right, set each private count to
+   the nonnegative deficit on its edge to the preceding
+   vertex, also meeting the edge to the fixed right port
+   when setting the last private count. To see optimality,
+   start with any optimizer. At each private vertex except
+   the last, an excess over the greedy count can be moved
+   to the next private vertex without changing the total or
+   violating an edge. At the last, lower any remaining
+   excess to the smaller feasible count. This yields exactly
+   the greedy witness and verifies that it is optimal. Its
+   counts are integral for integral demands and port counts.
+
+.. prf:corollary:: Replacing an odd path by floors and an ordinary edge
+   :label: cor-finite-design-heterogeneous-odd-path-hardening
+
+   In a positive row-cover network with unbounded nonnegative
+   counts, consider any collection of odd paths as in
+   :prf:ref:`prop-finite-design-heterogeneous-path-ports`.
+   Paths may share ports, with each private vertex belonging
+   only to its own path. For each path, the first port's
+   price is at most :math:`w`
+   if :math:`L>0`, the last port's price is at most :math:`w`
+   if :math:`R>0`, and some port's price is at most :math:`w`
+   if :math:`C_{11}>C_{00}`. Then all these paths can be
+   replaced by port floors :math:`p\ge(L)_+`, :math:`q\ge(R)_+`,
+   an ordinary edge of demand :math:`(C_{11}-C_{00})_+`,
+   and an additive constant :math:`wC_{00}` per path.
+   Both the real optimum and, for integral demands, the
+   integer optimum are preserved.
+
+.. prf:proof::
+
+   While :math:`p<L`, increasing :math:`p` up to :math:`L`
+   reduces the path price at rate :math:`w`, independently
+   of the other port. This follows from the odd-path expression,
+   whose last term is constant in that interval. The same
+   holds for :math:`q<R`. The decreases fund the floor
+   repairs, and all other private path prices are nonincreasing
+   in their ports. Positive hard demands are preserved by
+   increasing port counts. Once the floors hold, the price is
+   :math:`w\bigl(A+(C_{11}-A-p-q)_+\bigr)`. The same
+   monotone repair funds the remaining edge demand at a port
+   of price at most :math:`w`. All repairs preserve earlier
+   floors and edge constraints, including at shared ports.
+   With the floors and edge demand satisfied the path price is
+   the stated constant, and the greedy construction recovers
+   the private optimum at the resulting ports. All repaired
+   counts and reconstructed counts are integers for integer
+   inputs.
+
+
+.. prf:corollary:: Replacing an even path by one private vertex
+   :label: cor-finite-design-heterogeneous-even-path-compression
+
+   Under the same network assumptions, let a path as in
+   :prf:ref:`prop-finite-design-heterogeneous-path-ports`
+   have even length and write :math:`\gamma=-\Delta`.
+   Require each port to have price at most :math:`w` if
+   its respective floor :math:`(L-\gamma)_+` or
+   :math:`(R-\gamma)_+` is positive. The path can be
+   replaced by these port floors, the constant
+   :math:`w C_{00}`, and a single private vertex of count
+   :math:`t\ge0` and price :math:`w` with edge demands
+   :math:`p+t\ge(L)_+` and :math:`q+t\ge(R)_+`.
+   The real and integer optima are preserved in the same
+   respective domains. These replacements can be combined
+   with each other and with the odd-path reductions.
+
+.. prf:proof::
+
+   If :math:`p<L-\gamma`, then :math:`(L-p)_+>\gamma`.
+   In the even-path expression the minimum is therefore
+   independent of :math:`p` until the floor is reached.
+   Increasing the first port to its floor saves :math:`w`
+   per unit, and the same holds at the second port. When
+   both floors hold, each positive-part term is at most
+   :math:`\gamma`. Their sum minus their minimum is
+   their maximum. This maximum is exactly the smallest
+   feasible :math:`t`. At any port increase, every other
+   path's private optimum is nonincreasing, so the same
+   simultaneous repair argument applies across both
+   parities. At the final port counts the greedy witness
+   reconstructs the original private optimum. Integral
+   demands admit integral floors, :math:`t`, and greedy
+   counts at integral ports.
+
+The same reductions preserve the optimum with port caps
+that are at least the largest original demand incident to
+each port. For instance, removing the first edge from a
+matching of class :math:`10` or :math:`11` shows
+:math:`L\le d_1` and :math:`C_{11}-C_{01}\le d_1`.
+Thus the first port floor is at most :math:`d_1` in both
+parities. If an odd-path edge is violated after the second
+port floor holds, the repair at the first port raises it to
+at most :math:`C_{11}-C_{00}-(R)_+\le d_1`.
+The symmetric bounds hold at the second port. Each actual
+increase therefore stays within the original cap even when
+the new edge demand exceeds either individual cap.
+
+
 .. prf:proposition:: A weighted tripartite two-port cover
    :label: prop-finite-design-tripartite-two-port-cover
 
