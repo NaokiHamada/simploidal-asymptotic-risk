@@ -7697,6 +7697,54 @@ classes of size three. Then :math:`D=0` and that coloring
 constructs a cover of size five.
 
 
+.. prf:corollary:: A tight witness requiring two vertex deletions
+   :label: cor-finite-design-certified-two-tight-deletions
+
+   For positive integers :math:`k,l`, there is a connected demand
+   graph whose unique real optimum assigns :math:`3/2` to each
+   vertex. All demands equal three and prices equal one. Its
+   tight graph has :math:`6(k+l)+7` vertices and requires two
+   deletions to become bipartite. Its unique valid pair consists
+   of the two vertices of greatest degree. A coloring after
+   deleting them certifies the integer optimum :math:`9(k+l)+11`.
+
+.. prf:proof::
+
+   Take two disjoint copies of the construction of
+   :prf:ref:`cor-finite-design-single-tight-vertex-deletion`, with
+   :math:`k` and :math:`l` chorded seven-cycles, respectively.
+   Let their common vertices be :math:`a,b`. Join them by a
+   two-edge path through a new vertex :math:`c`.
+
+   In the copy with :math:`m` seven-cycles, alternate dual
+   weights :math:`\epsilon_m,1-\epsilon_m` on the edges of each
+   cycle, starting and ending at the common vertex with weight
+   :math:`\epsilon_m=1/(8m)`. In its triangle, use :math:`1/8`
+   on each edge at the common vertex and :math:`7/8` on the
+   opposite edge. Give each of the two new edges weight
+   :math:`1/2` and every chord weight zero. These weights
+   saturate every vertex. Since the graph of positive weights
+   is connected and contains odd cycles, equality on those
+   edges forces the all-:math:`3/2` solution.
+
+   Each copy contains an odd seven-cycle and a triangle with
+   only its common vertex in their intersection. A deletion pair
+   must meet both copies. Hence one deletion must be the common
+   vertex of each copy. These vertices have degrees
+   :math:`3k+3` and :math:`3l+3`, and the remaining degrees are
+   at most three.
+
+   After the two deletions, each seven-cycle contributes a
+   six-vertex path, each triangle contributes an edge, and
+   :math:`c` is isolated. The smaller color classes contribute
+   three vertices per path and one per edge. Together with the
+   two deleted vertices this is a cover of size :math:`3(k+l)+4`.
+   It attains the rounded fractional lower bound from
+   :prf:ref:`cor-finite-design-tight-deletion-set-balance`.
+   The floors contribute :math:`6(k+l)+7`, giving the stated
+   integer optimum.
+
+
 .. prf:corollary:: Local bipartite deletion in tight rounding blocks
    :label: cor-finite-design-block-local-bipartite-deletion
 
