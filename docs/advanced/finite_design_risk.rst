@@ -13149,6 +13149,199 @@ empty set.
 
 
 
+.. prf:proposition:: Binary span closure with bounded incidence cycle rank
+   :label: prop-finite-design-cycle-rank-completion-span
+
+   Let :math:`V` be a finite
+   variable set, with any finite
+   family of nonempty subsets
+   of :math:`V` as binary checks.
+   Their incidence graph may
+   have cycles. From an initial
+   known set :math:`S\subseteq V`,
+   apply the ordinary rules of
+   :prf:ref:`prop-finite-design-symmetric-completion-rounding`.
+   Keep only the remaining
+   unknown columns and discard
+   empty rows. Let
+   :math:`N` and :math:`I`
+   count vertices and edges of
+   this residual incidence
+   graph, and let :math:`k`
+   be its cycle rank, the
+   number of edges outside a
+   spanning forest. The
+   additional binary span
+   inferences can be computed in
+   :math:`O((k+1)^2(N+I))`
+   field operations, with
+   linear graph work.
+
+.. prf:proof::
+
+   The columns already known
+   by ordinary completion
+   belong to the span closure
+   from :math:`S`. Adding
+   them to the initial set
+   does not change that span.
+   In the residual system
+   :math:`A x=0`, an unknown
+   column :math:`i` is in
+   the desired span exactly
+   when :math:`e_i` belongs to
+   the row span of :math:`A`.
+   Equivalently, every solution
+   has :math:`x_i=0`. This
+   follows from orthogonality
+   of the kernel and the
+   row span. Restricting the
+   matrix to unknown columns
+   implements the quotient
+   by the already known
+   coordinate vectors.
+
+   Choose a spanning forest
+   of the residual incidence
+   graph. For every edge
+   outside it put its column
+   endpoint into a boundary
+   set :math:`B`, removing
+   duplicates. There are
+   :math:`b=|B|\le k`
+   such columns. Deleting
+   them leaves a forest.
+   Write their values as
+   parameters :math:`z`, and
+   transfer their contributions
+   to the right sides of the
+   remaining rows. These
+   right sides are homogeneous
+   linear forms in :math:`z`.
+
+   In the forest, solve
+   each row with one
+   remaining column for
+   that variable as a
+   form in :math:`z`.
+   Substitute this form in
+   all its other rows and
+   delete the solved column.
+   A row with no remaining
+   column gives an equation
+   in :math:`z`. Collect
+   all such equations in
+   a system :math:`H z=0`.
+   The transformations
+   preserve the solutions
+   together with the recorded
+   formula for each solved
+   variable.
+
+   After these operations,
+   every remaining row has
+   degree at least two
+   in a forest. In any
+   nonempty row combination,
+   the selected-check
+   subgraph has at least
+   two variable leaves
+   in each component.
+   The leaf coordinates
+   cannot cancel, as in
+   :prf:ref:`cor-finite-design-acyclic-completion-span`.
+   Hence the remaining rows
+   are linearly independent
+   and their row span
+   contains no singleton.
+   Full row rank means
+   that for every
+   :math:`z` satisfying
+   :math:`H z=0` the
+   remaining equations
+   have a solution with
+   their prescribed right
+   sides. Moreover, each
+   remaining coordinate
+   can take both binary
+   values for this fixed
+   :math:`z`: because its
+   coordinate vector is
+   outside the row span,
+   some kernel vector
+   toggles that coordinate
+   in any solution.
+
+   Thus no remaining
+   column is forced zero.
+   Each boundary or solved
+   variable is a recorded
+   linear form on
+   :math:`z`. It vanishes
+   for every allowed
+   :math:`z` if and
+   only if the form
+   belongs to the row
+   span of :math:`H`.
+   These are exactly the
+   remaining binary span
+   inferences.
+
+   Computing the forest
+   and maintaining the
+   degree-one queue
+   take linear graph
+   work. Each incidence
+   participates in at
+   most one substitution
+   of a form of length
+   :math:`b`. With
+   Gaussian elimination
+   on the boundary,
+   each collected equation
+   or membership query
+   takes at most
+   :math:`O((b+1)^2)`
+   field operations.
+   There are at most
+   :math:`N` equations
+   and queries up to
+   a constant factor.
+   Consequently
+   :math:`O((b+1)(N+I)+(b+1)^2N)`
+   field operations suffice,
+   giving the stated bound.
+
+For example, consider the
+checks :math:`\{a,b\}`,
+:math:`\{a,b,c\}`,
+:math:`\{c,d\}`, and
+:math:`\{a,d\}` from
+an empty known set.
+Ordinary completion
+cannot start and the
+incidence cycle rank
+is two. In the spanning
+tree omit the incidences
+of :math:`a` in the
+second check and
+:math:`c` in the third,
+giving boundary
+:math:`\{a,c\}`.
+The forest rows express
+:math:`b=z_a` and
+:math:`d=z_c`; the
+remaining empty rows
+give :math:`z_c=0`
+and :math:`z_c+z_a=0`.
+Thus all four columns
+are inferred. The
+algorithm computes
+span closure for the
+specified checks.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
