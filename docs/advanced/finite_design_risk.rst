@@ -8617,6 +8617,117 @@ bound is :math:`85\,608`, while the whole-network bound
 is :math:`1\,049\,220`.
 
 
+.. prf:corollary:: A rectangular assignment for bipartite row demands
+   :label: cor-finite-design-rectangular-demand-assignment
+
+   Take a bipartite residual graph with positive integer
+   demands, zero floors and unit row prices. Isolated
+   vertices need zero increments. If an edge remains,
+   put the smaller color class on the left,
+   with :math:`k` left and :math:`m\ge k` right vertices.
+   Assign weight :math:`d_{ij}` to each physical edge and
+   zero to each missing pair. A maximum-weight assignment
+   of every left vertex to a distinct right vertex gives
+   the minimum row count. Its integral dual potentials
+   can be converted to a minimizing nonnegative integer
+   allocation. A rectangular augmenting assignment uses
+   :math:`O(k^2m)` arithmetic operations for nonempty
+   classes, independently of the demand magnitudes.
+
+.. prf:proof::
+
+   In the completed rectangle, delete zero-weight pairs
+   from an assignment to obtain an equally valuable
+   matching on physical edges. Conversely, the left
+   vertices left unmatched by a maximum-weight matching
+   can be matched arbitrarily to distinct unused right
+   vertices. There are enough such vertices since
+   :math:`k\le m`. Every pair between unused vertices has
+   weight zero, or adding it would improve the matching.
+   Hence the completion preserves the optimum value.
+
+   The assignment linear program imposes equality for
+   each left row and an upper bound of one on each right
+   column. Its constraint matrix is bipartite incidence.
+   With the integer weights, there are integral optimal
+   dual potentials :math:`a_i,b_j` with :math:`b_j\ge0`,
+   :math:`a_i+b_j\ge d_{ij}`, and cost equal to the
+   assignment weight. If :math:`m>k`, an unmatched right
+   vertex has potential zero by complementary slackness.
+   The constraints on all pairs to that vertex force
+   :math:`a_i\ge0`. If :math:`m=k`, put
+   :math:`s=\min_j b_j` and replace
+   :math:`a_i,b_j` by :math:`a_i+s,b_j-s`. The cost and
+   pair sums stay unchanged. The zero minimum on the
+   right and nonnegative weights then force the same
+   nonnegativity on the left. These counts meet every
+   demand. Summing inequalities on the positive matching
+   edges shows their total is minimum.
+
+   Use the augmenting assignment from
+   :prf:ref:`cor-finite-design-chart-demand-assignment`
+   with :math:`k` rows and :math:`m` columns. Before
+   inserting row :math:`i`, at most :math:`i-1` columns
+   are matched. Each search iteration either visits a
+   new matched column or finds an unmatched one. It
+   scans the :math:`m` column slacks and updates them
+   in time linear in :math:`m`. At most :math:`i`
+   iterations and :math:`i` predecessor steps suffice
+   for the insertion. Charge one unit per inspected
+   slot in the scan of the :math:`m` columns, per slot
+   in the update of :math:`m+1` entries including the
+   dummy column, and per predecessor step. Summing
+   over :math:`i` bounds these charges by
+   :math:`(m+1)k(k+1)`. Allocate and initialize the
+   arrays separately. With missing weights read as zero
+   at lookup, the assignment needs only :math:`O(k+m)`
+   working storage beyond the edge data.
+
+In particular the optimization can choose a separate
+orientation and a separate assignment for each connected
+component, paying :math:`O(\sum_i k_i^2m_i)` arithmetic
+operations after preparing the components.
+
+For example, use the weak-link ring from
+:prf:ref:`cor-finite-design-direct-bipartite-demand-cut-quote`.
+Scale all its residual demands by :math:`g\ge2` and then
+raise one of the weak links from :math:`L_1` to the next
+:math:`R_1` from :math:`g` to :math:`g+1`. The residual
+demands have greatest common divisor one. The scaled
+witness :math:`(g,g,2g,0)` on each copy is still feasible
+because :math:`2g\ge g+1`. The outer path edges certify
+the same optimum :math:`4gr`. With private pairs attached
+as before, the full minimum is :math:`(16+4g)r`. The
+direct cut parameters are :math:`A=29gr+1` and
+:math:`B=5gr`, while the assignment has
+:math:`k=m=2r`. At :math:`r=20` and :math:`g=3`, the
+cut bound is :math:`1\,049\,823` and the assignment
+scan and predecessor bound is :math:`67\,240`.
+
+For an unequal bipartition, add one right vertex and
+join it to the first :math:`L_0` and :math:`L_1` with
+residual demands :math:`g` and :math:`g+1`, respectively.
+It can use zero residual increments in the same witness.
+Its private pair and floor add four rows to the full
+minimum. At :math:`r=20` and :math:`g=3`, the direct cut
+uses the displayed left class as its right shore for
+:math:`A=1756` and :math:`B=300`. The assignment keeps
+the displayed class order. Its :math:`40\times41`
+rectangle has scan and predecessor bound
+:math:`68\,880`.
+
+For a larger imbalance, use a complete bipartite graph
+with :math:`k\le m`, demand 19 on the edges incident to
+one right vertex, and demand 18 on all other edges.
+A matching meets the exceptional vertex once and has
+weight :math:`18k+1`. Giving each left vertex 18 rows
+and the exceptional right vertex one attains the bound.
+At :math:`k=5,m=100`, the rectangular scan and
+predecessor bound is :math:`3030`. A square assignment
+on all 105 vertex copies per shore in the bipartite
+double has the corresponding bound :math:`1\,179\,780`.
+
+
 .. prf:corollary:: A doubled cut for even-scale residual components
    :label: cor-finite-design-even-scale-conditioned-core-cut
 
