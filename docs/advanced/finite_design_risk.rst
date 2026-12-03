@@ -12959,6 +12959,196 @@ closure.
 
 
 
+.. prf:corollary:: One-cycle completion by a binary row sum
+   :label: cor-finite-design-unicyclic-completion-span
+
+   In the binary setting of
+   :prf:ref:`cor-finite-design-acyclic-completion-span`,
+   first perform ordinary
+   completion from an initial
+   set :math:`S`. Delete the
+   known columns from the
+   incidence graph and discard
+   empty check rows. Every
+   surviving check has at
+   least two incident unknown
+   columns.
+
+   In a residual component
+   with exactly one cycle,
+   a binary row sum supported
+   on a single column exists
+   if and only if exactly one
+   off-cycle edge is incident
+   to a check on that cycle.
+   In that case summing the
+   cycle checks infers the
+   column at the other end
+   of that edge. After inferring
+   this column and completing
+   again, descendants of this
+   component need no further
+   binary row-sum step.
+
+   Consequently, if every
+   residual component has
+   at most one cycle, one
+   batch of these cycle
+   inferences followed by
+   completion computes the
+   binary span closure.
+
+.. prf:proof::
+
+   A proposed singleton row
+   sum selects some checks.
+   Take their incidence
+   subgraph, retaining every
+   edge from each selected
+   check to its unknown
+   columns. A column is
+   nonzero in the row
+   sum exactly when its
+   degree in this subgraph
+   is odd. If the subgraph
+   has no cycle, its
+   nonempty components
+   each have at least two
+   variable leaves by the
+   forest argument of
+   :prf:ref:`cor-finite-design-acyclic-completion-span`.
+   Hence any singleton
+   row sum in the one-cycle
+   component must select
+   all its cycle checks.
+
+   Every off-cycle edge
+   from a cycle check is
+   now present. Such edges
+   lead into distinct tree
+   branches. Each branch
+   reached in the selected
+   subgraph has a variable
+   leaf off the cycle:
+   take a vertex of maximal
+   distance from the cycle
+   in that branch, using
+   the fact that a selected
+   check has degree at
+   least two. The leaves
+   of distinct branches
+   give distinct odd
+   columns. Thus there can
+   be at most one off-cycle
+   edge from a cycle check.
+
+   Suppose there are no
+   such edges. If at least
+   two off-cycle branches
+   from cycle columns are
+   selected, they already
+   give two variable leaves.
+   If exactly one such branch
+   is selected, it gives a
+   leaf and its root cycle
+   column has odd degree
+   three in the selected
+   subgraph. If no branch
+   is selected, the cycle
+   itself contributes zero
+   over :math:`\mathbb F_2`.
+   Any disjoint component
+   of selected rows off
+   the cycle would be a
+   forest and contribute
+   at least two odd
+   columns. This excludes
+   a singleton in all
+   cases with zero check
+   attachments.
+
+   If there is exactly
+   one off-cycle edge from
+   a cycle check, select
+   just the cycle checks.
+   Each cycle column then
+   occurs twice, and the
+   neighbor off the cycle
+   occurs once. The row
+   sum infers exactly that
+   neighbor. Deleting
+   it removes the only
+   off-cycle edge from
+   any cycle check. Further
+   completion only deletes
+   incidence vertices and
+   edges. Each surviving
+   component is a forest,
+   or retains the same
+   cycle with zero off-cycle
+   edges from its checks.
+   Neither has a singleton
+   row sum at the next
+   completion fixed point.
+
+   All columns inferred by
+   these operations lie in
+   the span closure of
+   :math:`S`. For an inferred
+   residual singleton, the
+   corresponding original row
+   sum differs from it only
+   on already known columns,
+   so it certifies span
+   membership. Distinct
+   residual components have
+   disjoint column sets.
+   After the batch and
+   subsequent completion,
+   there is no singleton
+   in any component's row
+   span, hence none in
+   their sum. Projecting
+   off the final known
+   set as in the forest
+   proof shows that no
+   remaining column belongs
+   to the span closure.
+
+The criterion concerns the number of
+extra cycle steps. A component may
+already have several singleton row
+sums, with ordinary completion
+inferring the others after the
+designated neighbor is known.
+The cycles can be located by
+discarding leaves in the first
+residual incidence graph. Thus this
+evaluates closure on the given
+check family with linear incidence
+work.
+
+For example, checks
+:math:`\{a,b\}` and
+:math:`\{a,b,c\}` have
+a four-edge incidence cycle
+and one pendant column
+:math:`c` at the second
+check. From an empty
+initial set ordinary
+completion infers nothing,
+while the binary row sum
+infers :math:`c`.
+After adding it,
+ordinary completion
+stops again. Neither
+:math:`a` nor :math:`b`
+belongs to the binary
+span closure of the
+empty set.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
