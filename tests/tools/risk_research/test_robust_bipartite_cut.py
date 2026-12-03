@@ -37,6 +37,42 @@ def test_star_optimum_can_use_more_than_the_uniform_count_on_its_center():
     assert minimum_bipartite_edge_target_counts(4, (), Fraction(1, 2)) == (1, 1, 1, 1)
 
 
+def test_bipartite_soft_cover_has_sharp_global_hardening_thresholds():
+    from tools.risk_research.robust_bipartite_cut import _Cut
+
+    def optima(size, hard, soft, penalty):
+        scale = penalty.denominator
+        far = 2 * size * scale + 1
+        left = range(2, size + 2)
+        right = range(size + 2, 2 * size + 2)
+        arcs = [(0, u, scale) for u in left] + [(v, 1, scale) for v in right]
+        arcs.extend((left[u], right[v], far) for u, v in hard)
+        arcs.extend((left[u], right[v], penalty.numerator) for u, v in soft)
+        graph = _Cut(2 * size + 2)
+        for arc in arcs:
+            graph.add(*arc)
+        source = graph.source_side()
+        cut_value = Fraction(sum(c for u, v, c in arcs if u in source and v not in source), scale)
+        brute = min(
+            sum(bits) + penalty * sum(not (bits[u] or bits[size + v]) for u, v in soft)
+            for bits in product((0, 1), repeat=2 * size)
+            if all(bits[u] or bits[size + v] for u, v in hard)
+        )
+        assert cut_value == brute
+        return cut_value
+
+    square = tuple(product(range(2), repeat=2))
+    assert optima(2, (), square, Fraction(1, 3)) == Fraction(4, 3)
+    assert optima(2, (), square, Fraction(1, 2)) == optima(2, square, (), Fraction(0)) == 2
+
+    hard_rows = tuple((0, v) for v in range(3))
+    soft_rows = tuple((u, v) for u in (1, 2) for v in range(3))
+    assert optima(3, hard_rows, soft_rows, Fraction(1, 4)) == Fraction(5, 2)
+    assert optima(3, hard_rows, soft_rows, Fraction(1, 3)) == optima(
+        3, hard_rows + soft_rows, (), Fraction(0)
+    ) == 3
+
+
 def test_weighted_cut_handles_unequal_profiles_parallel_support_and_floors():
     profiles = [{0: Fraction(3, 4), leaf: Fraction(1, 4)} for leaf in range(1, 8)]
     profiles.extend(({1: Fraction(1)}, {0: Fraction(2, 3), 2: Fraction(1, 3)}))

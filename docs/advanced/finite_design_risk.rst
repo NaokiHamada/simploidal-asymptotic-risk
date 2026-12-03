@@ -11754,6 +11754,266 @@ integer reduction.
 
 
 
+.. prf:proposition:: Global hardening by bipartite edge flows
+   :label: prop-finite-design-bipartite-global-hardening
+
+   Suppose the combined support
+   of hard and penalized pairs
+   is bipartite. Vertex prices
+   :math:`w_v` and uncovered-pair
+   penalties :math:`\lambda_e`
+   are nonnegative. The integer
+   optimum, less any additive
+   constant, equals
+
+   .. math::
+
+      \max_{z_e\ge0}\left\{
+         \sum_e z_e:
+         \sum_{e\ni v}z_e\le w_v,\quad
+         z_e\le\lambda_e\ \text{on soft edges}
+      \right\}.
+
+   The real hinge relaxation
+   has the same value. Hardening
+   a prescribed set of soft
+   edges removes their upper
+   capacities in this maximum.
+   The minimum is preserved
+   exactly when at least one
+   optimal flow after removal
+   obeys the original caps of
+   the hardened edges.
+
+.. prf:proof::
+
+   Linearize each soft hinge
+   by a nonnegative variable
+   :math:`y_e` and the row
+   :math:`x_u+x_v+y_e\ge1`.
+   A hard edge has the same
+   row without :math:`y_e`.
+   With nonnegative prices,
+   truncating coordinates at
+   one preserves feasibility
+   and does not increase cost.
+   The edge-by-vertex
+   incidence matrix becomes
+   the transpose of a
+   directed node-arc incidence
+   matrix upon signing one
+   vertex shore, so it is
+   totally unimodular. Appending
+   the single-entry slack
+   columns preserves total
+   unimodularity. The right
+   sides are integral and
+   the bounded relaxation
+   has an integral optimum.
+   Ignoring upper bounds
+   for dualization is valid
+   by the truncation argument.
+   The dual gives the stated
+   capacity constraints.
+
+   This dual is a maximum
+   flow on a network with
+   the two shores directed
+   from left to right.
+   The source-to-left and
+   right-to-sink arc capacities
+   are the vertex prices,
+   and the internal arcs
+   have the soft caps.
+   On a hard edge one can
+   use a capacity greater
+   than the sum of vertex
+   prices. A cut selects
+   left vertices on its sink
+   side and right vertices
+   on its source side.
+   Its crossing internal
+   arcs correspond to
+   uncovered edges, and an
+   optimal cut crosses no
+   hard arc, since all
+   selected is a feasible
+   comparison. This also
+   verifies the integer
+   optimum by max-flow/min-cut.
+
+   The original feasible
+   flow set is contained
+   in the one after
+   removal. If the values
+   agree, an original
+   maximum remains maximum
+   and obeys the removed
+   caps. Conversely any
+   such cap-respecting
+   maximum is feasible in
+   the original problem.
+   This is an existence
+   condition on the new
+   optimum, since different
+   maximum flows can obey
+   different caps.
+
+For a uniform soft penalty
+:math:`\lambda`, let :math:`F_*`
+be the all-hard optimum
+excluding constants. Consider
+any cut crossing no original
+hard arc. If its finite
+terminal capacity is
+:math:`c` and it crosses
+:math:`k` soft arcs, its
+capacity is :math:`c+k\lambda`.
+The cuts with :math:`k=0`
+already have capacity at
+least :math:`F_*`. Thus the
+exact uniform threshold
+for hardening all soft arcs
+is the maximum of zero and
+:math:`(F_*-c)/k` over the
+cuts with :math:`k>0` and
+no original hard crossing.
+One can decide preservation
+for a supplied penalty
+by comparing flow values.
+
+For unit vertex prices on
+a nonempty :math:`d`-regular
+bipartite graph with
+:math:`d\ge1` and all
+edges soft with penalty
+:math:`\lambda`, both
+shores have the same
+size :math:`n`. Giving
+each edge flow
+:math:`\min(\lambda,1/d)`
+attains the upper bounds
+from the vertex or edge
+capacities, whichever is
+smaller. The soft
+optimum is
+:math:`n\min(d\lambda,1)`.
+Hence the uniform
+hardening threshold is
+exactly :math:`1/d`.
+
+For a mixed case, in
+:math:`K_{n,n}` with unit
+prices, declare all edges
+of :math:`p` left vertices
+hard, with :math:`1\le p<n`.
+The remaining edges are
+soft with common cap
+:math:`\lambda`. Send
+:math:`1/n` on each hard
+edge and
+:math:`\min(\lambda,1/n)`
+on each soft edge.
+The right loads are
+at most one, and the
+left row bounds give
+a matching upper bound
+of
+:math:`p+(n-p)\min(1,n\lambda)`.
+The all-hard value is
+:math:`n`, so the sharp
+threshold is
+:math:`1/n` even with
+hard and soft edges
+sharing the entire right
+shore.
+
+
+.. prf:corollary:: Maximum matching certificates at reciprocal penalties
+   :label: cor-finite-design-bipartite-reciprocal-hardening
+
+   In the bipartite model
+   with unit vertex prices
+   and common soft cap
+   :math:`1/r`, for a
+   positive integer :math:`r`,
+   hardening all soft
+   edges preserves the
+   optimum if and only if
+   the combined graph has
+   a list of :math:`r`
+   maximum matchings using
+   each soft edge at most
+   once in total. Hard
+   edges can repeat.
+
+.. prf:proof::
+
+   Let :math:`\nu` be the
+   maximum matching size,
+   which is the all-hard
+   optimum. Averaging the
+   matchings in such a list
+   gives a cap-respecting
+   flow of value :math:`\nu`.
+
+   Conversely, if the
+   capped value is
+   :math:`\nu`, multiply
+   the network capacities
+   by :math:`r` and take
+   an integral maximum
+   flow of value
+   :math:`r\nu`. Use the
+   internal flow values
+   as edge multiplicities
+   in a bipartite multigraph.
+   It has degree at most
+   :math:`r` and at most
+   one copy of each soft
+   edge. Its edges split
+   into :math:`r` matchings:
+   add dummy vertices to
+   balance the shores and
+   pair all remaining
+   degree deficits across
+   them, allowing parallel
+   edges. The resulting
+   regular bipartite
+   multigraph has a
+   perfect matching by
+   Hall's condition. Repeated
+   removal yields the
+   decomposition. On
+   restricting to the
+   original edges each
+   matching has size at
+   most :math:`\nu`, and
+   their sizes sum to
+   :math:`r\nu`. Hence
+   each is maximum.
+
+The flow equality can fail
+to preserve the integer optimum
+outside the bipartite case.
+For a triangle with unit
+prices and three soft
+penalties of one-half, the
+edge flow one-half on
+each edge respects every
+original cap and attains
+the upper bound :math:`3/2`
+both before and after
+hardening. The integer
+values are :math:`3/2`
+before, attained by
+omitting all vertices,
+and two after. The flow
+comparison here certifies
+the hinge relaxation only.
+
+
+
 .. prf:corollary:: A matching certificate from a cover for uniform residual demands
    :label: cor-finite-design-saturated-uniform-cover-certificate
 
