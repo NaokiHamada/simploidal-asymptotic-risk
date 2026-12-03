@@ -5959,6 +5959,57 @@ magnitudes. The integer optimum uses the same tight-edge
 rounding as :prf:ref:`prop-finite-design-mixed-cover-rounding`.
 
 
+.. prf:corollary:: When half the maximum incident demand is optimal
+   :label: cor-finite-design-maximum-demand-cover
+
+   Let :math:`m_i` be the maximum incident demand at block :math:`i`
+   in a simple graph of nonnegative integer demands, with
+   :math:`m_i=0` when the block has no incident edges. On the blocks
+   with positive maxima let :math:`H` have exactly the edges
+   :math:`ij` with :math:`d_{ij}=m_i=m_j`. Then the feasible vector
+   :math:`x_i=m_i/2` minimizes the fractional cover cost if and only
+   if the bipartite double of :math:`H` has a perfect matching.
+   Equivalently, the positive blocks can be partitioned into disjoint
+   edges and odd cycles of :math:`H`. When every :math:`m_i` is even,
+   either certificate also proves that :math:`x` is an integer optimum.
+
+.. prf:proof::
+
+   Both endpoint maxima of edge :math:`ij` are at least
+   :math:`d_{ij}`, so :math:`x_i+x_j\geq d_{ij}`. Equality at a
+   positive edge holds exactly when :math:`d_{ij}=m_i=m_j`. Put
+   :math:`x_i` on both copies of block :math:`i` in the doubled
+   graph. Every matching has weight at most the sum of the copied
+   coordinates. Equality holds exactly when it saturates every
+   positive copy and every matched edge is tight. A tight
+   edge of zero demand has only zero endpoints, so it cannot help
+   saturate a positive copy. By the doubled matching certificate
+   :prf:ref:`cor-finite-design-half-integral-cover-matching-certificate`,
+   the proposed feasible vector is optimal precisely when a matching
+   in the double of :math:`H` saturates all its copies.
+
+   Such a perfect matching maps each left block to a neighboring
+   right block and defines a permutation of the positive blocks.
+   A two-cycle of this permutation uses the two copies of a single
+   edge of :math:`H`. A longer permutation cycle gives a simple
+   cycle in :math:`H`. Every even cycle can be replaced by disjoint
+   alternating edges. Conversely, orient each odd cycle and use both
+   orientations of each single edge. These directed edges give the
+   required perfect matching in the double. When the proposed vector
+   is integral, its fractional lower bound certifies the same cost
+   for the integer problem.
+
+A greedy scan that matches every positive block using edges of
+:math:`H` certifies the integer optimum directly when every maximum
+is even. For example, in the square of an even cycle of length at
+least six, give every edge demand six except one demand-five edge.
+The remaining demand-six edges still contain a perfect matching, so
+three additional rows per block are optimal. A cycle through the
+modified edge has odd total demand, so this example has inconsistent
+demand-parity labels. A demand-two triangle is certified by its
+three-cycle and gives one additional row per block.
+
+
 .. prf:corollary:: Linear tree covers for arbitrary row demands
    :label: cor-finite-design-chart-demand-tree-recurrence
 
