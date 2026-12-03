@@ -4210,10 +4210,12 @@ the assumptions of any one solver.
    If the compact candidates fail, a separate storage budget allows
    one exact midpoint cut before the solver tries multiple wide
    constraints. The midpoint can be evaluated directly on the two curves.
-   When a coordinate shift has been applied and none of those cuts
-   certifies the result, the solver also searches the original mass
-   coordinates. Translating the maximizing interval preserves every
-   coefficient vector, but can change which masses meet the denominator
+   When the first-family coordinate has shifted and none of those
+   cuts certifies the result, the solver also searches the original
+   mass coordinates. A second-family shift leaves the first coordinate
+   unchanged because it adds the same amount to the second-family
+   knots and the available mass. Translating the maximizing interval preserves
+   every coefficient vector and can change which masses meet the denominator
    limit. The floor risk on the interval is constant and both directional
    floor risks are positive. The first moment therefore determines the
    second, so the solver can use it to identify a cut already generated

@@ -3039,6 +3039,13 @@ def test_chart_box_retries_compact_cuts_before_a_reflection_shift(monkeypatch):
     assert grids == [(4, 17), (300_001, 17)]
     assert charges == [55_775, 55_965, 55_965, 56_000]
 
+    with pytest.raises(overlapping_chart_budgets._ChartFamilyExpansionLimit) as oversized:
+        overlapping_chart_budgets._two_chart_family_frontier(rows[::-1], lower[::-1], upper[::-1])
+    search = oversized.value.search
+    assert search is not None
+    assert search.available.denominator.bit_length() == 4
+    assert search.unshifted is None
+
 
 def test_chart_box_skips_denominator_search_when_fitting_floors_are_feasible(monkeypatch):
     from tools.risk_research import overlapping_chart_budgets

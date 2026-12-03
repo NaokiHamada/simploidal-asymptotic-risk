@@ -1170,6 +1170,9 @@ def _two_chart_family_frontier(
     available = min(1 - reserved, curve_a[0][-1] + curve_b[0][-1])
     original = curve_a, curve_b, available
     curve_a, available = _chart_family_reflection_shift(curve_a, curve_b, a, available, check_start)
+    # A second-family shift adds the same amount to both available
+    # mass and the reflected native knots, leaving each first mass fixed.
+    first_shifted = available != original[2]
     curve_b, available = _chart_family_reflection_shift(curve_b, curve_a, b, available, check_start)
     knots = _chart_family_feasible_knots(curve_a, curve_b, available)
     remaining = _CHART_FAMILY_FRONTIER_BIT_BUDGET
@@ -1191,7 +1194,7 @@ def _two_chart_family_frontier(
             remaining -= value.numerator.bit_length() + value.denominator.bit_length()
             if remaining < 0:
                 references = reference_rows[0], reference_rows[1]
-                unshifted = original if available != original[2] else None
+                unshifted = original if first_shifted else None
                 raise _ChartFamilyExpansionLimit(
                     _ChartFamilyCurves((first, second), curve_a, curve_b, available, knots, references, unshifted)
                 )
