@@ -20075,6 +20075,96 @@ the true prefix order.
 
 
 
+.. rubric:: Choosing an algorithm for hub--leaf opening costs
+
+The results below concern a hub shore with no diagonals and a leaf shore
+that can buy increases to diagonal capacities. A full opening makes
+the leaf margin available on its diagonal. A capacity profile is the
+vector of a leaf's capacities to the hubs. In the symmetric case the
+two clone margins agree at every vertex and opposite off-diagonal
+capacities are equal. Transport data and opening fees are nonnegative
+rationals unless a stronger restriction is given. When feasible,
+the algorithms recover the chosen levels and a saturated transport.
+
+For integer transport data with at most two effective paid diagonal
+units per site, :prf:ref:`symmetric capacities and equal clone margins
+<cor-finite-design-reciprocal-two-unit-diagonal-matching>` permit exact
+matching on arbitrary support. For :prf:ref:`directed capacities or
+unequal clone margins
+<cor-finite-design-directional-excess-two-unit-matching>`, the exact
+running time depends on directional capacity excess, clone imbalance,
+and the cycle rank of the support with positive capacities in both
+directions.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 42 58
+
+   * - Transport assumptions
+     - Guarantee
+   * - Integer margins and capacities, with a paid diagonal increase
+       of at most one
+     - :prf:ref:`Exact minimum-cost flow
+       <cor-finite-design-asymmetric-unit-increment-threshold>`.
+       An increase of two gives strong NP-completeness with either
+       symmetric capacities or equal clone margins alone.
+   * - Symmetric integer transport, with a reduction of at most two
+       in the required non-diagonal load at each leaf that can both
+       stay closed and open
+     - :prf:ref:`Exact capacitated matching
+       <cor-finite-design-b-matching-small-leaf-lowers>`, including
+       partial openings. :prf:ref:`Several usable levels
+       <cor-finite-design-multi-level-leaf-relief-two>` can be handled
+       when the range of their lower bounds is at most two. For
+       binary openings with a positive integer bound :math:`K`
+       on the reductions, :prf:ref:`greedy costs at most
+       H_K times the optimum <cor-finite-design-bounded-leaf-relief-greedy>`.
+       At :math:`K=3` the problem is already APX-hard.
+   * - Symmetric full openings, a common capacity profile, and
+       rational transport data
+     - :prf:ref:`FPTAS for arbitrary rational fees and any hub count
+       <cor-finite-design-variable-hub-common-profile-fptas>`.
+       Unit capacities and integral closed lower bounds give an exact
+       polynomial algorithm for those fees. For rational lowers and
+       rational fees, even
+       :prf:ref:`unary numerators and denominators
+       <cor-finite-design-bounded-height-rational-full-opening>`
+       permit exact hardness at one hub.
+   * - Symmetric full openings, with one rational fee within each
+       profile
+     - :prf:ref:`Exact fixed-parameter algorithm in the number of profiles
+       <cor-finite-design-profile-count-mixed-integer-full-open>`,
+       allowing arbitrarily many hubs.
+   * - Symmetric full openings, arbitrary rational fees, and a fixed
+       number of different profiles
+     - :prf:ref:`FPTAS for a fixed hub count
+       <cor-finite-design-bounded-capacity-profiles-full-open>`.
+       A suitable :prf:ref:`supplied leaf order
+       <cor-finite-design-ordered-capacity-profiles-fptas>` also
+       allows any hub count. For each subset of hubs, the optional
+       leaves whose closed lower bounds exceed their total capacity
+       to that subset must form an initial segment.
+   * - Symmetric full openings and profiles given by unary integer
+       multipliers of one common vector
+     - :prf:ref:`FPTAS with any number of profiles or hubs
+       <cor-finite-design-proportional-capacity-profiles>`.
+       With binary multipliers, even two hubs and unit fees allow
+       :prf:ref:`weak NP-completeness
+       <cor-finite-design-two-hub-leaf-dependent-equal-capacity>`.
+   * - Symmetric full openings and unrestricted profiles and hub count
+     - :prf:ref:`Strong NP-completeness with unit fees
+       <cor-finite-design-full-opening-set-cover>`. With rational
+       transport and fees, :prf:ref:`weighted greedy
+       <cor-finite-design-full-opening-submodular-greedy>` gives a
+       harmonic guarantee in the integer-scaled initial deficit.
+   * - Symmetric partial openings, common edge capacities at two hubs,
+       and unit fees
+     - :prf:ref:`Weak NP-completeness with integer transport data
+       <cor-finite-design-two-hub-partial-diagonal-hardness>`.
+       The common-profile FPTAS applies when an eligible opening
+       makes the full leaf margin available on the diagonal.
+
+
 .. prf:corollary:: Two-hub fixed-charge hardness with singleton components
    :label: cor-finite-design-two-hub-singleton-hardness
 
@@ -21430,6 +21520,352 @@ optimal in this two-profile example.
    bit length, and greedy uses at most a quadratic number
    of exact max-flow calls in the number of leaves.
 
+
+.. prf:corollary:: The paid diagonal increment threshold with asymmetry
+   :label: cor-finite-design-asymmetric-unit-increment-threshold
+
+   Consider hub--leaf clone transport with integer margins
+   and capacities, no hub diagonals, and nonnegative rational
+   fixed opening fees at eligible leaves. If every paid opening
+   increases its diagonal cap by at most one, minimum-cost
+   saturation is computable by ordinary min-cost flow. Allowing
+   an increase of two gives a strongly NP-complete decision
+   problem with unit fees, variable hub count and all-open
+   feasibility. This holds in each of the following two cases.
+
+   * The capacities in the two directions may differ, and the
+     two clone margins at every vertex are equal.
+   * The capacities are symmetric, and the two clone margins
+     at a hub may differ.
+
+   In both cases every clone margin is one or two and every
+   nonzero off-diagonal capacity is one.
+
+.. prf:proof::
+
+   For a paid increment of one, represent the free diagonal
+   by a zero-cost transport arc and the increment by a parallel
+   unit arc priced at the opening fee. All other arcs have zero
+   cost. Impose the original row and column margins. An integer
+   minimum-cost saturated flow uses each priced arc either zero
+   or one times. Opening exactly the leaves using those arcs
+   recovers that cost in the original problem. In the other
+   direction, integer margins and capacities give an integer
+   saturated flow for any feasible fixed mode. Split each
+   diagonal into its free part and at most one paid unit. This
+   costs at most the original fees. Integrality of min-cost flow
+   gives equality of the optima and the algorithm also detects
+   infeasibility.
+
+   For hardness, use perfect three-dimensional matching on
+   sets :math:`X,Y,Z` each of size :math:`q>0`, with :math:`n`
+   triples :cite:p:`karp1972reducibility`. We may take
+   :math:`n\ge q`. Smaller lists are known no-instances and
+   can be mapped to a fixed no-instance with :math:`q=2` and
+   the two triples :math:`(1,1,1),(1,2,2)`.
+   In both constructions, each triple has a leaf with both
+   margins two, zero free diagonal and a full diagonal opening
+   at unit fee. The opening budget is :math:`n-q`.
+
+   We use ineligible filler leaves of equal unit margins and
+   a free unit diagonal. Connect every filler to every hub
+   with unit capacity in both directions. After routing closed
+   triple leaves, any unused unit hub row can be paired with
+   any unused unit hub column through its own filler. Such a
+   filler receives and sends one unit. The remaining fillers
+   use just their free diagonal. We use enough fillers to
+   pair even the entire hub supply when all triples open.
+
+   **Equal clone margins.** Use hubs :math:`X\cup Y` with both
+   margins one and identify :math:`Z` with :math:`X` by a fixed
+   bijection. For a triple :math:`(x,y,z)`, its leaf has two
+   unit incoming arcs from :math:`x,y` and two unit outgoing
+   arcs to the hub identified with :math:`z` and to :math:`y`.
+   Give it no other off-diagonal arcs. A closed leaf has to use
+   both incoming and both outgoing arcs at capacity. Thus
+   closed triples cannot share an :math:`x` or :math:`y` by
+   the hub row margins, or a :math:`z` by the hub column
+   margins. Conversely, disjoint closed triples can be routed
+   on the stated arcs, every open triple can use its full
+   diagonal, and :math:`2q` fillers complete the remaining
+   unit hub margins. The budget forces at least :math:`q`
+   closed leaves. They exist exactly for a perfect matching.
+
+   **Symmetric capacities.** Start with :math:`X,Y` as hubs
+   of column margin one and row margin zero. Give each
+   :math:`Z` hub and each of :math:`n` private triple hubs
+   :math:`t_i` row margin one and column margin zero. Add
+   :math:`n-q` further column-only unit hubs to balance the
+   total row and column hub margins at :math:`q+n` each.
+   Connect triple leaf :math:`i=(x,y,z)` by reciprocal unit
+   capacities to :math:`x,y,z,t_i`. Its closed mode sends
+   one unit to each of :math:`x,y` and receives one from each
+   of :math:`z,t_i`, since the other available margins are
+   zero. Closed triples must therefore be pairwise disjoint
+   in :math:`X,Y,Z`. Any disjoint set can be routed as stated
+   and the :math:`q+n` fillers cover the unused unit hub
+   margins, while the open triples use their full diagonals.
+   Again the budget is feasible exactly for a perfect matching.
+
+   To make every hub clone margin positive, add one to each
+   hub's two margins and give it one private ineligible leaf
+   with both margins one, zero diagonal capacity and only a
+   reciprocal unit edge to that hub. The new leaf forces one
+   unit on each directed arc. Removing those two loads
+   recovers exactly the preceding residual margins for every
+   opening set. This preserves symmetric capacities and all
+   opening costs.
+
+   Both reductions construct positive margins in the claimed
+   range, have polynomial size, and use a budget of at most
+   the number of leaves. Any proposed opening set can be
+   checked by one max-flow saturation test. The reductions
+   give strong NP-completeness in each case.
+
+
+.. prf:corollary:: A price threshold for two paid diagonal levels
+   :label: cor-finite-design-asymmetric-tiered-diagonal-prices
+
+   In the integer hub--leaf transport of
+   :prf:ref:`cor-finite-design-asymmetric-unit-increment-threshold`,
+   let an eligible leaf with free diagonal cap :math:`c` buy
+   capacity :math:`c+1` or :math:`c+2` at respective rational
+   total prices :math:`p_1,p_2`, where :math:`0<p_1\le p_2`.
+   When :math:`p_2\ge2p_1` at every eligible leaf, exact
+   minimum-cost saturation is a min-cost flow problem.
+   When the two prices are common and :math:`p_2<2p_1`,
+   the decision problem is strongly NP-complete. This holds
+   with equal positive clone margins, directed unit edge caps,
+   all leaves eligible and initially zero diagonal capacity,
+   on instances that saturate with every cap set to two.
+   Strong NP-completeness also holds with symmetric unit edge
+   caps and unequal positive hub clone margins if fixed
+   ineligible auxiliary leaves are allowed.
+
+.. prf:proof::
+
+   For the polynomial case, put two parallel unit arcs on
+   the diagonal in addition to the free capacity arc. Charge
+   the unit arcs :math:`p_1` and :math:`p_2-p_1`, respectively.
+   The latter price is at least the former. An integer flow
+   can send each diagonal total on the free arc first, then
+   on the cheaper unit arc, then on the other, without
+   changing any margin. This is a cheapest split and costs
+   exactly zero, :math:`p_1`, or :math:`p_2` according to the
+   required paid capacity. Conversely a saturated original
+   mode has an integer witness, which can be split in this
+   way at cost at most that mode's fees. Min-cost flow
+   integrality gives an exact optimum and an original mode.
+
+   For hardness, use the equal-clone directed construction
+   of :prf:ref:`cor-finite-design-asymmetric-unit-increment-threshold`
+   on :math:`q` elements per ground set and :math:`n\ge q`
+   triples, omitting the fillers. Every leaf is a triple leaf
+   and offers the three caps :math:`0,1,2`. Use the fee budget
+   :math:`(n-q)p_2`. For any feasible purchased mode take an
+   integer saturated flow, and let :math:`d_i\in\{0,1,2\}`
+   be the diagonal flow at triple leaf :math:`i`. Hub row
+   saturation delivers exactly :math:`2q` to the triple
+   columns, whose total margin is :math:`2n`. Thus
+
+   .. math::
+
+      \sum_i d_i=2(n-q).
+
+   The purchased fee at leaf :math:`i` is at least
+   :math:`p_2d_i/2`, with a strict inequality when
+   :math:`d_i=1`. Summing at the proposed budget forces
+   equality and excludes all diagonals of one. Consequently
+   there are exactly :math:`q` zero diagonals. The
+   corresponding leaves use their two incoming and two
+   outgoing arcs at capacity and give a perfect matching.
+   Conversely, route a perfect matching on these arcs and
+   buy capacity two for all other leaves. This saturates the
+   entire transport at the proposed budget.
+
+   To retain all-cap-two feasibility in the restricted
+   family, first test that mode by ordinary flow. An input
+   failing the test cannot have a perfect matching, by the
+   preceding construction of a witness. Map it to a fixed
+   all-cap-two feasible no-instance. For instance take
+   :math:`q=2` and the triples :math:`000,011,101,110` with
+   binary element labels. No pair is disjoint because their
+   bitwise complements have odd parity. Give every triple
+   diagonal one. The four leftover incoming units, in the
+   order of the displayed triples, can come from
+   :math:`x_0,y_1,y_0,x_1`. Their outgoing units can go to
+   :math:`y_0,y_1,z_1,z_0`, identifying the :math:`z` labels
+   with their hubs as before. This saturates every clone.
+   Known no-instances with :math:`n<q` can use the same
+   replacement.
+
+   For symmetric edges with unequal hub clone margins, use
+   the reciprocal construction of the same corollary and
+   give the triple leaves the three caps. After removing
+   the forced padding loads, only the :math:`2q` unit
+   columns of :math:`X,Y` can receive non-diagonal flow
+   from triple leaves. Hence :math:`\sum_i d_i\ge2(n-q)`.
+   The same fee bound forces equality, excludes diagonal
+   ones, and yields exactly :math:`q` disjoint zero-diagonal
+   triples. Perfect matchings and all-cap-two saturation
+   use the same filler flows as in the reciprocal proof.
+
+   A proposed set of levels is verifiable by max flow. For
+   any fixed rational prices in the stated strict regime,
+   one common scaling of prices gives fixed integers and
+   a budget linear in the number of triples. The transport
+   data have constant numerical bounds and polynomial size,
+   which gives strong NP-completeness. In particular the
+   fixed prices :math:`p_1=2,p_2=3` suffice.
+
+
+.. prf:corollary:: Classification by marginal diagonal prices
+   :label: cor-finite-design-asymmetric-diagonal-price-curves
+
+   In the integer hub--leaf transport of
+   :prf:ref:`cor-finite-design-asymmetric-unit-increment-threshold`,
+   a leaf with free diagonal cap :math:`c` can buy a cap
+   :math:`c+s` at rational price :math:`p_s` for each
+   :math:`s=0,\ldots,K`, with
+   :math:`0=p_0\le p_1\le\cdots\le p_K`. If the marginal
+   prices :math:`p_s-p_{s-1}` are nondecreasing, exact
+   minimum-cost saturation is a min-cost flow problem, even
+   with different price lists at different leaves. Convex
+   lists can also be encoded by binary lengths of constant
+   marginal-price runs.
+
+   For any fixed common list with a strict drop between
+   consecutive marginal prices, the decision problem is
+   strongly NP-complete. This holds with every leaf eligible,
+   zero free caps, directed unit edge caps, equal positive
+   row and column margins at each label, and feasibility
+   when every leaf buys its largest cap.
+
+.. prf:proof::
+
+   In the convex case, replace each priced diagonal by its
+   zero-cost free capacity and one parallel unit arc of
+   cost :math:`p_s-p_{s-1}` for every extra unit :math:`s`.
+   For an integer diagonal total, a cheapest split fills
+   free capacity first and then uses the marginal arcs from
+   cheapest to dearest. It pays exactly for the required
+   capacity. Conversely an integer witness for a purchased
+   mode can be split at cost at most that mode's price.
+   Integer margins and caps give integral feasible and
+   minimum-cost flows, so the two minimum costs coincide.
+   A constant marginal-price run uses one parallel arc
+   whose capacity is its run length and whose unit cost is
+   the common marginal price. The network then has one
+   arc per run, with capacities encoded in binary, so
+   ordinary min-cost flow is polynomial in the compressed
+   encoding length as well.
+
+   For hardness let :math:`1\le t<K` satisfy
+
+   .. math::
+
+      p_t-p_{t-1}>p_{t+1}-p_t.
+
+   Define :math:`q_1=p_t-p_{t-1}` and
+   :math:`q_2=p_{t+1}-p_{t-1}`. Monotonicity and the strict
+   drop imply :math:`0<q_1\le q_2<2q_1`. Take an instance
+   of the all-eligible directed reduction in
+   :prf:ref:`cor-finite-design-asymmetric-tiered-diagonal-prices`
+   at prices :math:`q_1,q_2`. The triple leaves have both
+   margins two, at most two incident unit capacities in
+   each direction, and no free diagonals. Increase both
+   margins at each leaf by :math:`t-1`, keeping all hub
+   margins and off-diagonal arcs. Replace the previous
+   three modes by the fixed price list.
+
+   Every saturated new flow uses at least :math:`t-1`
+   units of the leaf diagonal, because at most two units
+   can enter or leave that leaf off the diagonal. A bought
+   cap greater than :math:`t+1` can be reduced to
+   :math:`t+1` without affecting feasibility or increasing
+   the fee, because the new leaf margins are
+   :math:`t+1`. Thus restrict to caps
+   :math:`t-1,t,t+1`. Subtract :math:`t-1` from the
+   diagonal flow and its cap at every leaf. This maps
+   exactly to the previous transport and previous three
+   modes, with the inverse obtained by adding the same
+   amounts. The fees of these three modes are precisely
+   the earlier fees plus :math:`p_{t-1}` per leaf. Shift
+   the decision budget by that fixed payment times the
+   number of leaves. The costs and witnesses therefore
+   transfer in both directions, including a witness for
+   the mode buying the largest cap at every leaf.
+
+   The new margins are positive and bounded by a constant
+   depending on the fixed list. All edge capacities stay
+   one. Clearing the fixed price denominators gives
+   constant integer prices, and the budgets grow at most
+   linearly in the number of leaves. A proposed list of
+   bought caps is verifiable by max flow. This gives
+   strong NP-completeness for each such fixed price list.
+
+
+.. prf:example:: Complementary opening gains in asymmetric transport
+   :label: ex-finite-design-asymmetric-opening-complementarity
+
+   The increase in maximum transshipment from paid
+   diagonal openings can be complementary when
+   capacities or clone margins are asymmetric. This
+   happens with no hub diagonals and paid increments
+   of one unit.
+
+   Begin with hubs :math:`U,V` of row and column
+   margins :math:`(1,0),(0,1)` and leaves
+   :math:`A,B,F` of margins one on both clones.
+   The reciprocal unit edges are
+   :math:`UA,UF,VF,VB`. Only :math:`F` has a
+   unit free diagonal. The leaves :math:`A,B`
+   may open unit diagonals. Without both openings,
+   either the row of :math:`A` has no available
+   destination or the column of :math:`B` has no
+   available source, so the maximum is at most
+   three of four units. Sending one unit along
+   each of :math:`U\to A,F\to F,B\to V`
+   attains three without any openings. With both
+   openings, the four unit entries are
+   :math:`A\to A,U\to F,F\to V,B\to B`.
+
+   To make all clone margins positive while
+   retaining reciprocal capacities, add any positive
+   integer :math:`L` to both margins of each hub.
+   Attach a private leaf to each hub with both
+   margins :math:`L`, no diagonal and a reciprocal
+   edge of capacity :math:`L`. A saturated
+   transport must use :math:`L` along each
+   direction of both private edges, recovering the
+   original excess problem. These four entries
+   can be added to each displayed transport.
+   The maximum is therefore short by exactly
+   one unit until both sites open. At each hub
+   the ratio of larger to smaller clone margin
+   is :math:`1+1/L`.
+
+   To instead keep all clone margins equal,
+   return to the first network and raise the column
+   margin of :math:`U` and the row margin of
+   :math:`V` to one. Add a leaf :math:`G`
+   of unit row and column margins with no diagonal
+   and just the directed unit entries
+   :math:`V\to G,G\to U`. They are mandatory
+   in a saturated transport, and adding them to
+   the displayed witnesses again leaves exactly
+   one unmet unit unless both sites open. Every
+   clone margin and every present edge capacity
+   in this variant is one.
+
+   In both variants the gains at the empty set
+   from opening :math:`A` or :math:`B` alone
+   are zero, whereas their joint gain is one.
+   This gives a strict violation of the
+   submodular inequality for the increase in
+   maximum transshipment.
+
+
 .. prf:corollary:: A matching threshold at two units of leaf demand relief
    :label: cor-finite-design-b-matching-small-leaf-lowers
 
@@ -21787,6 +22223,201 @@ optimal in this two-profile example.
    choices per split, and the work for each branch is
    polynomial. On a reciprocal forest the bound is
    independent of the numerical value of :math:`K`.
+
+
+.. prf:corollary:: A harmonic bound for bounded paid leaf relief
+   :label: cor-finite-design-bounded-leaf-relief-greedy
+
+   In :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`,
+   suppose each leaf with two usable modes has an integer
+   decrease in lower bound of at most :math:`K\ge1`.
+   Greedily minimizing price per unit of current deficit
+   reduction gives a polynomial-time
+   :math:`H_K=\sum_{r=1}^K1/r` approximation to the
+   minimum fee. The guarantee applies to partial openings
+   and is sharp for this greedy rule when :math:`K\ge2`.
+   When :math:`K=3`, minimizing the fee is APX-hard even
+   under the unit-price and unit-capacity restrictions of
+   the binary leaf-opening threshold.
+
+.. prf:proof::
+
+   Check the fixed upper flow, discard unusable modes, and
+   pay for obligatory openings as in the binary
+   leaf-opening threshold. Take all free openings and keep these modes
+   fixed. Check lower-flow feasibility when all remaining
+   optional leaves are open. If this check fails, no
+   eligible modes give saturation. Otherwise, write
+   :math:`l_i^0` for the lower bound with every optional
+   leaf open, keeping the lower bounds of fixed leaves.
+   A set :math:`C` of optional leaves kept closed raises
+   the bounds by :math:`\Delta_i` for :math:`i\in C`.
+   Let :math:`F(C)` be the maximum lower-only flow and
+   :math:`D(C)=\sum_i l_i^0+\sum_{i\in C}\Delta_i-F(C)`
+   the deficit. It is a nondecreasing integer function
+   of :math:`C` because raising sink capacities by a
+   total amount can increase the flow by at most that amount.
+
+   For a source-side cut :math:`X`, let :math:`g(X)`
+   be its capacity with all optional leaves open. The
+   max-flow min-cut identity gives
+   :math:`F(C)=\min_X(g(X)+\sum_{i\in C\cap X}\Delta_i)`.
+   For two closed sets :math:`C,T` with minimizing cuts
+   :math:`X,Y`, use :math:`X\cap Y` for :math:`C\cup T`
+   and :math:`X\cup Y` for :math:`C\cap T`. The function
+   :math:`g` is submodular as a cut capacity. Also, for
+   each leaf, the sum of the two inclusion indicators
+   in :math:`C\cap X` and :math:`T\cap Y` is at least
+   the sum for the two new cuts and their closed sets.
+   Indeed, membership on either new side requires one
+   old membership, and membership on both new sides
+   requires both old memberships. Weighting these
+   inequalities by :math:`\Delta_i` proves that
+   :math:`F` is submodular and :math:`D` is supermodular.
+   On opening sets the initial deficit minus the current
+   deficit therefore defines a monotone submodular relief
+   function. Opening leaf :math:`i` can reduce the
+   deficit by at most :math:`\Delta_i\le K`, since
+   its lower requirement drops by exactly :math:`\Delta_i`
+   and the maximum lower-only flow cannot increase.
+
+   Suppose greedy uses :math:`T` steps. Let :math:`R_t`
+   be the residual deficit before step :math:`t`,
+   so :math:`R_{T+1}=0`. Write :math:`\lambda_t` for
+   the price per unit of relief of the chosen leaf and
+   let :math:`\lambda_0=0`. Diminishing returns imply
+   that :math:`\lambda_t` is nondecreasing. For an optimum
+   additional opening set :math:`O`, let :math:`d_{jt}`
+   be the marginal relief of :math:`j\in O` before
+   step :math:`t`, with zero for an already open leaf.
+   These integers are nonincreasing in :math:`t`, are at
+   most :math:`K`, and have :math:`d_{j,T+1}=0`.
+   Diminishing returns give
+   :math:`R_t\le\sum_{j\in O}d_{jt}`, since opening
+   all of :math:`O` would eliminate the deficit.
+   Greedy's choice gives :math:`\lambda_t d_{jt}\le a_j`
+   for each price :math:`a_j`. Summing by parts twice
+   bounds the additional greedy charge by
+
+   .. math::
+
+      \begin{aligned}
+      \sum_{t=1}^T\lambda_t(R_t-R_{t+1})
+      &=\sum_{t=1}^T(\lambda_t-\lambda_{t-1})R_t\\
+      &\le\sum_{j\in O}\sum_{t=1}^T
+           \lambda_t(d_{jt}-d_{j,t+1})\\
+      &\le\sum_{j\in O}a_j H_K .
+      \end{aligned}
+
+   In the last step, each positive :math:`d=d_{jt}`
+   that falls to :math:`d'` contributes at most
+   :math:`a_j(d-d')/d\le a_j\sum_{r=d'+1}^{d}1/r`.
+   The intervals of integer gains are disjoint for
+   each leaf. Obligatory fees are shared by the two
+   solutions and preserve the ratio. Greedy uses at
+   most a quadratic number of ordinary max-flow calls
+   in the number of leaves. Increase the final
+   lower-flow sink caps to their uppers and augment
+   to obtain a saturation witness.
+
+   To see sharpness for :math:`K\ge2`, use one hub of
+   margin :math:`K`, one leaf of margin :math:`K`
+   priced at one, and :math:`K` unit-margin leaves with
+   prices :math:`(1-\eta)/r` for :math:`r=1,\ldots,K`.
+   Every edge has capacity :math:`K` and every leaf
+   opens fully from zero free diagonal. At residual
+   deficit :math:`r`, the large leaf's ratio is
+   :math:`1/r` and the cheapest remaining unit leaf's
+   ratio is :math:`(1-\eta)/r`. Thus for positive
+   rational :math:`\eta` near zero, greedy opens all the
+   unit leaves and pays :math:`(1-\eta)H_K`. An optimum
+   opens the large leaf alone for one.
+
+   For hardness, use Maximum 3-Dimensional Matching
+   with each element in at most three triples
+   :cite:p:`kann1991bounded`. Remove isolated elements
+   and apply that threshold's hub--leaf construction. For
+   :math:`n` input triples the optimum fee is
+   :math:`n-\nu`, where :math:`\nu` is the maximum
+   matching size. Any maximal matching meets all triples,
+   and each of its members meets at most
+   :math:`1+3(3-1)=7` triples including itself. Hence
+   :math:`n\le7\nu` and the optimum fee is at most
+   :math:`6\nu`. A feasible opening set of fee
+   :math:`a` gives the matching of unopened triples
+   of size :math:`n-a`. The absolute errors from optimum
+   of the two solutions are equal. These bounds give an
+   L-reduction with constants :math:`6` and :math:`1`.
+
+
+.. prf:corollary:: Several opening levels within two units of leaf relief
+   :label: cor-finite-design-multi-level-leaf-relief-two
+
+   In the symmetric integer transport of
+   :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`,
+   let each leaf offer a finite list of diagonal
+   capacities and nonnegative rational fees. Discard any
+   capacity whose lower bound exceeds the leaf upper
+   bound. Also discard duplicate or dominated levels,
+   keeping the cheapest offer for each lower bound.
+   If the difference between the largest and smallest
+   remaining lower bounds is at most two at each leaf,
+   minimum-cost saturation is polynomial-time solvable.
+   With at most :math:`k` exceptional leaves having at
+   most :math:`d` levels each, the running time is
+   :math:`d^k` times a polynomial in the input length.
+
+.. prf:proof::
+
+   A smaller lower bound at the same or a lower fee
+   dominates a larger one because the mode changes
+   only the lower bound in the two flow tests.
+   A leaf with no remaining level makes saturation
+   impossible. Otherwise, write :math:`l_i` for its
+   largest remaining lower bound and add its
+   corresponding fee to the constant objective.
+   Each remaining mode has an incremental fee
+   :math:`p_s` for relief :math:`s` from
+   :math:`l_i`, with :math:`p_0=0`. The remaining
+   prices are strictly increasing with relief.
+   Use :math:`l_i` as the required degree in the
+   capacitated matching. The private edges for the
+   chosen mode contribute exactly its relief.
+
+   The existing one-unit edge and two-unit triangle
+   handle a leaf with just one remaining positive
+   relief. For a leaf that offers both one and
+   two units, make the two private vertices
+   :math:`y,z` of required degree one. Add the
+   triangle edges :math:`yz,iy,iz` and one further
+   edge :math:`yw` to a private vertex of degree
+   at most one. All four edges have unit capacity.
+   Use costs zero on :math:`yz,iy`,
+   :math:`p_2` on :math:`iz`, and
+   :math:`p_1-p_2` on :math:`yw`.
+   If :math:`yz` is used, the relief and cost
+   are zero. Otherwise :math:`z` uses
+   :math:`iz`. The vertex :math:`y` then
+   uses :math:`yw` for relief one and total
+   cost :math:`p_1`, or uses :math:`iy` for
+   relief two and total cost :math:`p_2`.
+   This gives precisely the three offered levels.
+
+   The auxiliary edge with signed cost is
+   compatible with the weighted matching reduction.
+   A reward per incidence at required vertices
+   greater than twice the sum of the absolute
+   private-edge costs enforces all their degrees
+   whenever a feasible matching exists. Once those
+   degrees hold, the matching cost is the sum of
+   the selected mode fees up to the constant.
+   Recover the lower flow from the hub--leaf edges
+   and use the original upper flow to augment to
+   a saturated transport. For exceptional leaves,
+   enumerate their choices, treat the corresponding
+   lower bounds and fees as fixed, and retain the
+   cheapest feasible branch.
+
 
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
