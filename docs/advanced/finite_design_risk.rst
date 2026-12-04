@@ -17117,6 +17117,194 @@ when needed.
    approximation scheme.
 
 
+
+.. prf:proposition:: Weak NP-completeness on parallel length-four paths
+   :label: prop-finite-design-parallel-band-fixed-charge-hardness
+
+   In the symmetric fixed-charge model, consider a
+   graph formed by arbitrarily many length-four
+   paths between the same two hubs, with pairwise
+   disjoint path interiors. With integer margins
+   and capacities and a unit fee per eligible
+   opening, deciding whether an opening budget
+   suffices is weakly NP-complete on this class.
+   For arbitrary integer margins, capacities and
+   nonnegative integer fees on this same class,
+   let :math:`m` be the number of paths and
+   :math:`U` the largest vertex margin.
+   A saturated witness of minimum fee, or
+   infeasibility, can be found in
+   :math:`O(m(U+1)^4)` arithmetic operations.
+
+.. prf:proof::
+
+   Reduce from subset sum on positive integer
+   weights. This is the zero-one equality problem
+   in
+   :cite:p:`karp1972reducibility`,
+   whose reduction from exact cover uses
+   nonnegative radix weights. Zero weights
+   can be discarded. Write :math:`w_i`
+   for the item weights, :math:`W=\sum_iw_i`
+   for their sum, and :math:`B` for the
+   target. Targets outside
+   :math:`[0,W]` can be mapped to the
+   fixed no-instance below with weights
+   two and two and target one.
+
+   Give the left and right hubs margins
+   :math:`B` and :math:`W-B` and no
+   diagonal capacity. For each item of
+   weight :math:`w`, use a path
+   :math:`L-a-b-c-R` capped at
+   :math:`w` on every edge.
+   Give the three internal vertices
+   margins :math:`2w,w,2w`,
+   respectively. There is no free
+   diagonal. Only :math:`a,c`
+   can open, each with offered
+   diagonal capacity :math:`2w`.
+   Set the opening budget to
+   :math:`m`.
+
+   For a fixed opening set, average a
+   saturated transport with its
+   transpose. This preserves
+   feasibility and makes each edge
+   carry the same load in both
+   directions. Write
+   :math:`x,p,q,y` for the four
+   loads on one path, and
+   :math:`d_a,d_c` for the two
+   diagonal loads. The middle
+   margin gives :math:`p+q=w`.
+   If both endpoints of the path
+   interior stay closed, their
+   margins force
+   :math:`p=q=w` because every
+   edge is capped at :math:`w`.
+   This is impossible. Thus the
+   budget permits exactly one
+   opening on each path.
+
+   Adding the two outer internal
+   margin equations gives
+
+   .. math::
+
+      x+y=3w-d_a-d_c\ge w,
+
+   since only one diagonal may
+   be used and its capacity is
+   :math:`2w`. The sum of the
+   hub margins is :math:`W`,
+   so the inequality is tight
+   on every path. The opened
+   diagonal must carry :math:`2w`.
+   If :math:`a` opens, then
+   :math:`x=p=0`, so
+   :math:`q=y=w`. If
+   :math:`c` opens instead,
+   then :math:`q=y=0` and
+   :math:`x=p=w`. Conversely
+   each such path assignment
+   is feasible with its one
+   opening. Therefore the paths
+   with :math:`c` open give
+   exactly a weight-:math:`B`
+   subset and any such subset
+   constructs a saturation.
+   The construction uses
+   polynomial binary input length.
+
+   For the algorithm and membership
+   in NP, observe that the whole
+   graph is bipartite because all
+   paths have even length. For
+   fixed openings, the symmetric
+   edge loads obey integral degree
+   bands. Orient them between the
+   two shores and use a bounded
+   circulation with the degree
+   bands on its terminal arcs,
+   as in
+   :prf:ref:`prop-finite-design-cut-edge-fixed-charge-expansion`.
+   Circulation integrality gives
+   integral edge loads whenever
+   the openings are feasible. Hence an opening
+   set and those bounded edge
+   loads certify a yes-instance
+   with polynomial bit length.
+
+   Clip each edge cap to the
+   smaller of its incident
+   margins. For a path, enumerate
+   its integer edge loads and
+   the allowed opening modes
+   of its three internal
+   vertices. Store the cheapest
+   internal choice for each
+   feasible pair :math:`(x,y)`
+   of hub loads. Its cost
+   excludes both hubs.
+   Each local enumeration
+   costs :math:`O((U+1)^4)`
+   operations.
+
+   The global table keeps the
+   minimum internal cost for
+   each pair of accumulated
+   hub loads. Initialize
+   :math:`(0,0)` at cost zero.
+   Merge a path by adding
+   one of its feasible pairs
+   and its cost, retaining
+   the smallest cost at
+   each resulting pair.
+   No coordinate needs to
+   exceed its hub margin.
+   At the end test the
+   allowed modes at the
+   two hubs against the
+   accumulated loads and
+   add their fees once.
+   Local witnesses and
+   predecessor entries
+   recover the transport.
+   There are
+   :math:`O((U+1)^2)`
+   states and at most that
+   many local choices per
+   merge. This gives the
+   claimed pseudopolynomial
+   bound, with costs of polynomial
+   bit length because they are
+   sums of input fees. The hardness
+   on this integer class
+   is weak.
+
+
+Consequently, even on this length-four band class a
+fully polynomial approximation scheme for unit
+opening fees would imply :math:`\mathrm{P}=\mathrm{NP}`.
+Every constructed instance with an in-range target
+is feasible on opening both eligible vertices of
+every path. Choose left loads
+:math:`x_i\in[0,w_i]` summing to :math:`B`
+and right loads :math:`y_i=w_i-x_i`.
+Use middle loads :math:`p_i=w_i` and
+:math:`q_i=0` and supply the remaining
+outer internal margins with the open
+diagonals. This gives
+:math:`\operatorname{OPT}\le2m`.
+A scheme called with
+:math:`\varepsilon=1/(2m+1)` would
+return an integer cost less than
+:math:`\operatorname{OPT}+1` and
+hence solve the decision problem
+exactly.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
