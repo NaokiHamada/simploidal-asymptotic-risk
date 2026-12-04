@@ -17474,9 +17474,15 @@ reciprocal cycle when its number of vertices is bounded.
    of eligible vertices for a common positive fee.
    For a common zero fee enable every eligible
    opening at budget zero. For nonuniform rational
-   fees the integer-budget solver supplies the same
-   exact tests and scaling FPTAS as in
+   fees, test saturation feasibility with every opening
+   enabled and test zero optimum with only zero-fee
+   openings enabled. The integer-budget solver then
+   gives the fee-scaling FPTAS of
    :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`.
+   For an exact test against a specified rational
+   budget, clear the denominators of the fees and
+   budget and apply the integer-budget solver. Its
+   budget dependence is on the resulting integer value.
 
 
 .. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
