@@ -13287,6 +13287,127 @@ results and debits on the preceding bipartite and
 one-vertex controls.
 
 
+.. prf:corollary:: Bounded conflict covers for an augmented boundary
+   :label: cor-finite-design-clique-boundary-bounded-conflicts
+
+   Use the rank-two setting of
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+   Delete the forced singleton ports and color the surviving
+   original boundary with two colors. Let :math:`F` be the
+   list of added edges with endpoints of the same color.
+   For any integer :math:`k\geq0`, one can find a set
+   :math:`T` of at most :math:`k` vertices meeting all edges
+   of :math:`F`, or certify its absence for this coloring, by
+   at most :math:`2^{k+1}-1` search nodes inspecting at most
+   :math:`|F|` edges each. If such a set is found, at most
+   :math:`2^k` bipartite matching problems give a minimum
+   cover of the augmented boundary. In particular, three
+   conditioning vertices give at most fifteen search nodes
+   and eight matching problems.
+
+.. prf:proof::
+
+   At each node scan the conflict list for an edge
+   :math:`\{u,v\}` disjoint from the set selected so far.
+   If every edge has been met, the selected set is a
+   certificate. If there is an unmet edge and the remaining
+   allowance is zero, that branch is infeasible. Otherwise
+   branch on adding :math:`u` or adding :math:`v`. Any extension
+   covering the edge must contain one of its endpoints.
+   Each branch uses one selection and reaches depth at most
+   :math:`k`. The stated node and edge bounds follow for this
+   binary tree. An edgeless conflict list terminates at the
+   root with an empty certificate.
+
+   Let :math:`J` be the surviving augmented boundary. Since
+   every edge within a color is incident to :math:`T`, the
+   original coloring is valid on :math:`J-T`. Apply the
+   conditional-cover formula in
+   :prf:ref:`cor-finite-design-clique-boundary-small-transversal`.
+   For each subset :math:`U\subseteq T` omitted from an
+   augmented cover, reject the choice if an edge has both
+   endpoints in :math:`U`. Otherwise include the other pivots
+   and every vertex in :math:`N_J(U)\setminus T`, then solve the
+   induced residual graph by bipartite matching. Every
+   feasible cover has one of these choices, and each
+   completion is a cover. Taking the least cardinality and
+   recovering the private clique covers gives an exact
+   result.
+
+The excluded-pivot states can share an incidence pass
+for their matching quotes. Let :math:`R=2^{|T|}` and let
+:math:`e_0` be the edge count of :math:`J-T`, which is
+the entire residual from the choice :math:`U=\varnothing`.
+Once pivot neighbor masks are available, each additional
+state can form its forced-neighbor mask by union with a
+single new pivot's mask. This takes :math:`R-1` mask unions.
+A residual with vertices in only one color has no edges.
+All other residual edge counts can be obtained in one
+traversal of the body by checking each edge against at
+most :math:`R` induced vertex sets. For masks fitting a
+machine word, this adds at most :math:`Re_0` membership
+tests to the body scan. After counting, reserve the output
+and setup work for all viable branches and sum the matching
+bounds for their nonempty graphs. Only start the branch
+solves if that sum and the reconstruction reserve fit the
+remaining allowance. With discovery charged to existing
+preparation work, exhaustion of the discovery credit or
+refusal of the branch quote leaves the original solve
+allowance available.
+
+The absence certificate depends on the supplied coloring.
+For example, when the surviving original boundary is
+disconnected, flipping a component's colors can change
+the set of same-color added edges.
+
+In the 34-hub example of
+:prf:ref:`cor-finite-design-clique-port-augmented-boundary`,
+replace only the triangle port pairs at indices two, four,
+six, and eight by
+:math:`(L_2,L_3),(L_3,L_4),(R_2,R_3),(R_4,R_5)`,
+repeating one port in each triangle. The four-cliques
+still restore the missing crossing matching. The surviving
+crossing graph after singleton selection is :math:`K_{16,16}`.
+On the left there is a conflict path of length two, and on
+the right there are two disjoint conflict edges. Together
+they require three conditioning vertices, for example
+:math:`\{L_3,R_2,R_4\}`. Every cover selects a complete shore of
+:math:`K_{16,16}`. Selecting the right shore and :math:`L_3`
+costs seventeen, and selecting the complete left shore
+requires at least two right vertices. Adding the two
+singletons and the private baseline of 85 gives tight
+cover size 104. The unchanged demand-three dual certifies
+the optimality of assigning :math:`3/2` to all 153 blocks.
+The additional budget is :math:`153+104=257` and the total row
+count is 1,481.
+
+A second variant uses five triangles to insert a cycle of
+length five on :math:`L_2,L_3,L_4,L_5,L_6`, leaving every
+four-clique unchanged. This conflict graph requires three
+conditioning vertices even though its maximum matching
+has size two. The crossing graph still has a perfect
+matching of size sixteen, and its whole left shore also
+covers the five added edges. With the two singleton ports
+and the private baseline, the tight cover size is 103.
+The additional budget is 256 and the total row count is
+1,480.
+
+The PyTorch-BSF candidate
+``c14c5639759a3d4a3ca555a74754e2116bdb165d``
+used respectively 2,145 and 2,144 discovery units for the
+two-shore example, and 2,160 and 2,156 for the five-cycle
+example, under the original order and ``Random(3)``
+relabeling. Both used a discovery cap of 2,176.
+The two-shore example returned 1,481 rows at allowance
+257 and certified infeasibility at 256. The five-cycle
+example returned 1,480 rows at 256 and certified
+infeasibility at 255. In both label orders the preceding
+two-vertex candidate reached its work limit at both
+allowances. The preceding bipartite, one-vertex, and
+two-vertex control runs kept their earlier witnesses
+and solve debits.
+
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
