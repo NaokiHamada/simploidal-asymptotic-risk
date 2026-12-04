@@ -17193,6 +17193,129 @@ diagonal supplies the remaining unit at that leaf.
    witness and approximation guarantees.
 
 
+.. prf:corollary:: Fixed charges with bounded reciprocal cycle blocks
+   :label: cor-finite-design-bounded-reciprocal-cycle-blocks
+
+   In the directed unicyclic model of
+   :prf:ref:`cor-finite-design-one-way-cycle-fixed-charges`,
+   allow a cycle edge to support both directions. On
+   the cycle vertices retain just the edges supporting
+   both directions. Call each connected component of
+   this graph a reciprocal block, including singleton
+   vertices, and suppose each block has at most
+   :math:`w` vertices. For fixed :math:`w` there
+   is an exact polynomial-time algorithm for uniform
+   fees and an FPTAS for nonnegative rational fees.
+   More generally, with nonnegative integer fees and
+   a budget :math:`B`, minimum-fee saturation within
+   budget is computable in time polynomial in the
+   binary input length and :math:`B`. The algorithms
+   recover directed witnesses and detect infeasibility
+   exactly.
+
+.. prf:proof::
+
+   Determine the fixed tree nets and the affine cycle
+   nets in a common parameter :math:`t` as in the
+   preceding corollary. On each cycle edge the net is
+   between minus its reverse capacity and its forward
+   capacity. Intersect these bounds. Partition the
+   resulting bounded interval at the zeros of the
+   signed cycle nets, using closed intervals with
+   shared endpoints. A singleton interval can be
+   treated separately. There are at most a linear
+   number of sign regimes.
+
+   In each regime the two directed reservations on
+   a cycle edge and its two remaining directional
+   caps are affine in :math:`t`. The remaining clone
+   margins agree by the divergence equations. Clip
+   the regime further by their nonnegativity, which
+   leaves a closed interval or makes the regime
+   infeasible. Write :math:`m_v(t)` for the common
+   remaining margin at a cycle vertex. The attached
+   trees have fixed reciprocal capacities and fixed
+   nonroot margins. A cycle edge supporting only one
+   direction has zero reciprocal capacity throughout.
+
+   For each cycle vertex :math:`v`, set the root
+   margin of its attached tree to
+   :math:`M_v=\max_t m_v(t)` on the clipped regime.
+   Use a virtual parent edge with cap :math:`M_v`,
+   and clip its root diagonal caps to :math:`M_v`.
+   Clip other diagonal caps to the fixed remaining
+   margins. By the forest budget algorithm, each local
+   budget :math:`b_v\in\{0,\ldots,B\}` gives a
+   feasible parent-load interval :math:`I_v(b_v)`,
+   or an empty state.
+
+   Now fix a reciprocal block and a tuple of its local
+   budgets with sum at most :math:`B`. Introduce one
+   common reciprocal load :math:`x_e` on each of its
+   cycle edges. Require :math:`x_e\ge0` and bound it
+   above by both remaining directional caps at
+   :math:`t`. At each block vertex require
+
+   .. math::
+
+      M_v-m_v(t)+\sum_{e\ni v}x_e\ \in\ I_v(b_v),
+
+   where the sum uses only cycle edges of the block.
+   Use the clipped regime as the range of :math:`t`.
+   An empty state rejects the tuple. These conditions
+   form a bounded rational linear program. Its
+   projection onto :math:`t` is empty or a closed
+   interval, with endpoints given by minimizing and
+   maximizing :math:`t`.
+
+   To verify equivalence, start with any feasible
+   residual in the block and reserve its reciprocal
+   cycle loads in the displayed expression. With that
+   parent load, the attached tree reaches its artificial
+   margin. Conversely recover the trees for the
+   specified parent loads and drop these loads. After
+   restoring the reciprocal cycle loads, each root
+   reaches exactly :math:`m_v(t)`. The sum of its
+   actual attached-edge loads, reciprocal cycle loads
+   and diagonal is then :math:`m_v(t)`, so the
+   diagonal automatically obeys that margin despite
+   the larger cap in the artificial instance. The
+   opening choices and their fees are unchanged.
+
+   At fixed :math:`t`, the minimum budget for each
+   block is the least sum of a tuple whose interval
+   contains :math:`t`. The tables produce a witness
+   spending at most the tuple budget, and any feasible
+   witness supplies its actual local costs as such a
+   tuple. Different blocks share only the parameter.
+   Sum the minimum block budgets and minimize over
+   all parameter endpoints and a midpoint of each
+   gap, as in the one-way case. If the least sum
+   exceeds :math:`B` or there is no feasible sum,
+   no solution fits the budget. For a successful
+   parameter, solve each selected block system with
+   :math:`t` fixed and reconstruct the forest
+   witnesses. Restore the reciprocal cycle loads and
+   the original directed reservations.
+
+   There are at most :math:`(B+1)^w` tuples per
+   block in each regime. The forest tables, exact
+   rational linear programs, and interval sweep have
+   polynomial bit complexity for fixed :math:`w`.
+   Unit fees use a budget at most the number of
+   eligible vertices. For general rational fees use
+   the integer-budget solver in the existing fee
+   scaling, including the exact zero-budget tests.
+
+When the cycle contains a one-way edge, every reciprocal
+block is a path or singleton. One reciprocal cycle edge
+gives width two, as do arbitrarily many separated
+reciprocal edges. More generally a run of at most
+:math:`k` consecutive reciprocal edges gives
+:math:`w\le k+1`. The proof also applies to an entirely
+reciprocal cycle when its number of vertices is bounded.
+
+
 .. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
    :label: prop-finite-design-fixed-charge-packing-hardness
 
