@@ -16976,6 +16976,106 @@ diagonal supplies the remaining unit at that leaf.
 
 
 
+.. prf:corollary:: Fixed charges on directed forests
+   :label: cor-finite-design-directed-forest-fixed-charges
+
+   Let the undirected support of the non-diagonal
+   arcs be a forest. Row and column clone margins
+   and all finite capacities are nonnegative rationals.
+   Opposite arcs may have different capacities or be
+   absent. Each vertex has a free diagonal cap and
+   may offer one paid enlargement of arbitrary size.
+   The uniform-fee saturation problem
+   has an exact polynomial-time algorithm. Arbitrary
+   nonnegative rational fees admit an FPTAS. Both
+   recover saturated directed transports and detect
+   infeasibility exactly.
+
+.. prf:proof::
+
+   Write :math:`r_v^+,r_v^-` for the row and
+   column margins and :math:`\delta_v=r_v^+-r_v^-`.
+   A diagonal entry contributes equally to the two
+   margins. Consequently the off-diagonal net flow
+   :math:`y_{vu}=x_{vu}-x_{uv}` must have divergence
+   :math:`\delta_v` at :math:`v`, independently
+   of the opening modes. Root each tree. For the
+   edge from a child :math:`v` to its parent, the
+   net flow is the sum of :math:`\delta_w` over
+   the subtree rooted at :math:`v`. The divergence
+   can hold only when each component has imbalance
+   sum zero, and these signed edge values then give
+   its unique net flow.
+
+   Use zero capacity for an absent direction and clip
+   an unlimited arc to its two applicable clone margins.
+   Reserve :math:`(y_{vu})_+` units on each directed
+   edge, rejecting a required reservation above its
+   capacity. Subtract the reserved loads from the
+   respective clone margins. The remaining margins
+   agree at each vertex by the divergence identity.
+   Reject negative remaining margins. Denote the
+   common remaining margin at :math:`v` by
+   :math:`m_v`. The two reciprocal remaining entries
+   of an edge must agree. Their common capacity is
+   the smaller of the two remaining directed caps:
+
+   .. math::
+
+      \min\{C_{vu}-(y_{vu})_+,C_{uv}-(y_{uv})_+\}.
+
+   For any fixed choice of opening modes, retain
+   each diagonal cap and clip it to :math:`m_v`.
+   This produces symmetric free and paid levels with
+   the same fees. Subtracting the reservations and
+   adding them back give inverse maps between
+   feasible transports at that choice.
+
+   Use the symmetric :prf:ref:`uniform-fee forest algorithm
+   <prop-finite-design-forest-fixed-charge-expansion>`
+   or the scaled-budget recurrence of the
+   :prf:ref:`forest FPTAS
+   <cor-finite-design-forest-fixed-charge-fptas>`.
+   For each mode and budget at a nonroot vertex,
+   intersect its parent-load interval with the interval
+   from zero to the residual capacity of its parent edge
+   before passing the table to its parent. This is the
+   capacity intersection in
+   :prf:ref:`prop-finite-design-cut-edge-fixed-charge-expansion`,
+   and the same interval argument works for rational data.
+   Surviving mode intervals overlap, since both meet the
+   same capacity interval and they previously intersected.
+   At-most-budget intervals remain nested. Thus the child
+   merges and witness recovery use the clipped intervals
+   with the same operation bounds. This adjustment changes
+   no fee or rounding step. Subtree sums, capacities and
+   retained margins have polynomial binary size.
+
+   With integer margins and capacities on a pseudoforest,
+   the same reduction applies after guessing one signed net value per
+   cyclic component. Pick a cycle edge and enumerate
+   its net flow between the negative of its reverse
+   capacity and its forward capacity. Subtract its
+   contribution from the divergence requirements
+   to determine the other net flows on a tree.
+   Retain the guessed edge when forming the symmetric
+   residual. An integral saturation exists at any
+   feasible opening mode by ordinary max-flow
+   integrality, so these guesses include one for
+   each feasible mode. Solve each resulting symmetric
+   component and retain the least feasible original
+   fee computed for it. The symmetric
+   :prf:ref:`uniform-fee unicyclic search
+   <prop-finite-design-unicyclic-fixed-charge-search>`
+   and :prf:ref:`pseudoforest FPTAS
+   <cor-finite-design-pseudoforest-fixed-charge-fptas>`
+   give pseudopolynomial time after accounting for
+   the net guesses. When the two capacities of the
+   chosen edge in each component are polynomially
+   bounded in the input length, the latter method
+   remains an FPTAS for the directed instance.
+
+
 .. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
    :label: prop-finite-design-fixed-charge-packing-hardness
 
@@ -23208,6 +23308,89 @@ optimal in this two-profile example.
    vertex needing two units from :math:`s`,
    whose common residual margin is only one.
 
+.. prf:corollary:: Tighter directional layers in balanced transport blocks
+   :label: cor-finite-design-blockwise-directed-cap-dominance
+
+   Consider nonnegative integer equal clone margins
+   at every label, finite nonnegative integer
+   directed off-diagonal capacities, and the
+   two-unit diagonal fee tiers of
+   :prf:ref:`cor-finite-design-directional-excess-two-unit-matching`.
+   The original simple undirected support has an
+   edge if either direction has positive capacity.
+   Missing directions have capacity zero. In every
+   block with any unequal opposite capacities,
+   suppose there is a bipartition :math:`L_B,R_B`
+   such that
+
+   .. math::
+
+      C_{uv}\ge C_{vu}\qquad
+      (u\in L_B,\ v\in R_B,\ uv\in B).
+
+   No bipartition is required in blocks whose
+   opposite capacities all agree. Replace the
+   capacity in both directions of each pair by
+   their minimum. This preserves the entire
+   feasible diagonal-mode family and permits
+   exact minimum-fee saturation with an integer
+   witness in polynomial time.
+
+.. prf:proof::
+
+   Fix a feasible mode and take an integral
+   original witness. Its signed net has zero
+   divergence at every vertex. The block-side cut
+   identity in
+   :prf:ref:`cor-finite-design-blockwise-concentrated-clone-imbalance`
+   implies zero divergence within each original
+   block at each of its vertices. The identity is
+   an edge-cut sum and does not require equal
+   opposite capacities. Thus the incoming and
+   outgoing loads contributed by a block agree
+   at every vertex, including at an articulation.
+
+   In an asymmetric block keep the loads from
+   :math:`R_B` to :math:`L_B`, which use the
+   smaller capacity on every pair. Set each
+   opposite load equal to its kept load. At a
+   left vertex the kept layer supplies its
+   original incoming load from the block. At a
+   right vertex it supplies its original outgoing
+   load into the block. Mirroring preserves both
+   incidences because they were equal at every
+   vertex. The new loads satisfy the minimum
+   caps and remain integral. In a block whose
+   opposite capacities all agree keep its loads
+   unchanged. Every diagonal load stays fixed,
+   and the block incidences still sum to the
+   original clone margins at articulation
+   vertices.
+
+   In the other direction, a witness using the
+   smaller capacities already satisfies the
+   original directed ones. Thus all feasible
+   modes and their fees are preserved. The
+   resulting reciprocal equal-margin problem is
+   solved by
+   :prf:ref:`cor-finite-design-reciprocal-two-unit-diagonal-matching`.
+   Blocks, bipartitions and the uniform direction
+   inequalities can be checked in polynomial time,
+   even if some minimum caps are zero. The
+   reduced integer witness lifts directly to the
+   original problem.
+
+   The direction condition matters. On a
+   four-cycle give capacity one to each arc
+   around the directed cycle and zero to its
+   reverse. With common margins one and closed
+   diagonal caps zero, following this cycle
+   is feasible. All pairwise minimum caps are
+   zero. If every label has a paid unit
+   diagonal of price one, the minimum-cap
+   problem costs four while the directed
+   problem costs zero.
+
 .. prf:corollary:: A harmonic bound for bounded paid leaf relief
    :label: cor-finite-design-bounded-leaf-relief-greedy
 
@@ -23400,6 +23583,326 @@ optimal in this two-profile example.
    enumerate their choices, treat the corresponding
    lower bounds and fees as fixed, and retain the
    cheapest feasible branch.
+
+
+.. prf:corollary:: Saturation with one unit of hub clone imbalance
+   :label: cor-finite-design-single-unit-hub-imbalance
+
+   Consider integer clone margins and symmetric integer
+   off-diagonal capacities on a bipartite hub--leaf
+   support with no hub diagonals. Use only positive-capacity
+   edges in the support. Each leaf has equal clone margins
+   and integer diagonal caps.
+   At two distinct hubs :math:`s,t` the row minus column
+   margins are respectively :math:`1,-1`, and they agree
+   at every other hub. For any fixed choice of leaf
+   diagonal caps, saturation exists exactly when at least
+   one simple :math:`s`--:math:`t` path has a feasible
+   symmetric residual instance as defined below.
+
+   Suppose each leaf offers at most one paid diagonal increase
+   of size at most two, with a nonnegative rational fee.
+   The fee can be minimized in polynomial time whenever the
+   number of simple :math:`s`--:math:`t` paths is polynomially
+   bounded. This includes forest supports and supports
+   with only two hubs. The same method is fixed-parameter
+   tractable in the cycle rank of the endpoint component.
+
+.. prf:proof::
+
+   Fix the diagonal modes. If those modes admit
+   saturation, the integral clone-flow theorem gives a
+   saturated integer allocation :math:`x`. For each
+   off-diagonal edge :math:`uv` of symmetric capacity
+   :math:`C_{uv}`, set :math:`q_{uv}=x_{uv}+x_{vu}`.
+   Then :math:`0\le q_{uv}\le2C_{uv}`. The sum of these
+   totals at a hub is its row plus column margin, while
+   at a leaf :math:`i` of margin :math:`r_i` and realized
+   diagonal :math:`z_i` it is :math:`2(r_i-z_i)`.
+   The subgraph of odd edges therefore has exactly two
+   vertices of odd degree, :math:`s,t`.
+
+   Every cycle of odd edges has even length because the
+   support is bipartite. Add and subtract one alternately
+   around such a cycle. Its edge totals were strictly
+   between their even bounds, so this preserves all
+   bounds and vertex totals and makes the cycle's edge
+   totals even. Repeat until the odd-edge subgraph is a
+   forest. A nontrivial tree in that forest has at least
+   two leaves of odd degree. Thus all nontrivial edges
+   are in a single tree with exactly two leaves, a simple
+   path from :math:`s` to :math:`t`.
+
+   Use :math:`q_{uv}/2` units in each direction on
+   an even edge. On an odd path edge, use
+   :math:`(q_{uv}-1)/2` units in each direction and
+   send one further unit in the path direction from
+   :math:`s` to :math:`t`. Since :math:`q_{uv}`
+   is odd and at most :math:`2C_{uv}-1`, each direction
+   respects the capacity. The row and column sums add to
+   the prescribed sum at every vertex and have exactly
+   the prescribed differences. Keeping all diagonals
+   :math:`z_i` therefore gives a saturated allocation.
+
+   Once the path is fixed, remove its one directed unit.
+   For the remaining symmetric allocation reduce the
+   common capacity on every path edge by one. Reduce
+   the common margin at each internal path vertex by
+   one, and give each endpoint its smaller clone margin.
+   At an internal leaf keep both diagonal caps, clipping
+   them to its new margin. A negative reduced margin
+   rejects the path. The preceding construction yields
+   a feasible symmetric instance for some path. Conversely
+   a symmetric solution to these reduced margins and caps
+   extends by adding the directed path unit. The opening
+   choices and fees are the same. Clipping cannot increase
+   the paid increment, so the symmetric minimum fee
+   for each path is given by
+   :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`.
+
+   Simple paths can be listed with polynomial work per
+   path. Extend simple prefixes only when the new endpoint
+   can still reach :math:`t` after deleting the earlier
+   prefix vertices. The initial path existence test and
+   the tests for each prefix are ordinary reachability.
+   Every surviving prefix belongs to a reported path
+   and has length at most the number of vertices. The
+   minimum over path optima proves the complexity claim.
+   With two hubs, each path uses just one common leaf.
+   For a connected endpoint component of cycle rank
+   :math:`\beta`, fix one simple path and take its
+   binary symmetric difference with each of the
+   :math:`2^\beta` subsets of a fundamental cycle basis.
+   A difference between any two simple paths lies in
+   the binary cycle space, since their degree parities
+   agree. Retaining only simple paths thus gives total
+   time :math:`2^\beta` times a polynomial in input size.
+
+The parity argument also gives a test in terms of symmetric
+witnesses. Give each hub its smaller clone margin, then add
+one unit to either :math:`s` or :math:`t`, making two
+symmetric instances. A fixed mode saturates the asymmetric
+instance exactly when the two symmetric instances have
+integral witnesses whose realized diagonals agree at every leaf.
+Indeed, starting from the modified edge totals in the
+proof, add or subtract one alternately along the odd
+path and divide the resulting even totals by two.
+The path has even length, so the two choices give the
+extra endpoint unit to opposite hubs. Internal margins
+and the realized diagonals agree. Conversely, summing
+such two witnesses gives the required integral edge totals
+with even degrees at internal vertices and odd degrees
+only at :math:`s,t`. The same reorientation applies.
+For integral witnesses it also suffices that their
+realized diagonals have equal parity at each leaf, since their mean is then an
+allowable integer diagonal.
+
+Independent symmetric optima can give a strict lower
+bound. Take the chain :math:`s-i-h-j-t` with hubs
+:math:`s,h,t`, unit edge capacities and margin-one
+leaves :math:`i,j` with free unit diagonals. At
+:math:`s,t` add private margin-one leaves with zero
+diagonal capacity and unit incident edge capacities.
+Their reciprocal loads account for one unit of each
+endpoint's margins. Give :math:`s,t` margins
+:math:`(2,1),(1,2)` and give :math:`h` common margin
+one. Place one more private margin-one leaf at
+:math:`h` with zero free diagonal and a paid unit
+diagonal. Both symmetric instances can use the extra
+unit at their own endpoint, serving its adjacent chain
+leaf, while keeping the paid leaf closed. That closed
+leaf saturates :math:`h` in both directions. The
+asymmetric instance needs the entire chain, so it must
+open the paid leaf and can then route the directed
+path unit. Thus allowing different realized diagonals
+changes the synchronized test even on connected support.
+
+When the two imbalanced hubs lie in one block, they are
+on the same shore. The adjacent-pair reservation in
+:prf:ref:`cor-finite-design-general-blockwise-clone-imbalance`
+requires adjacent local endpoints and cannot be applied
+to this pair. The general blockwise net bound still
+applies, with its cycle-rank dependence. Selecting a path
+and opening modes jointly in polynomial time on unrestricted
+hub--leaf support remains unresolved here.
+
+
+.. prf:corollary:: Total hub imbalance and cycle rank
+   :label: cor-finite-design-hub-imbalance-cycle-rank
+
+   Keep the integral margins and symmetric capacities of
+   :prf:ref:`cor-finite-design-single-unit-hub-imbalance`,
+   with equal clone margins at each leaf and no hub
+   diagonals. Require integer leaf diagonal caps in
+   every available mode, including the free cap.
+   Allow any integer differences
+   :math:`\delta_v=R_v-S_v` between the row and column
+   margins at hubs, with total difference zero. Let
+   :math:`K=\sum_v(\delta_v)_+` and let :math:`\beta`
+   be the cycle rank of the positive-capacity support.
+   For nonnegative rational leaf opening fees and paid
+   diagonal capacity increments at most two, exact
+   minimum-fee saturation can be found in time
+   :math:`(2K+1)^\beta` times a polynomial in input
+   bit size. On a forest this is polynomial even when
+   the margins and :math:`K` are encoded in binary.
+
+.. prf:proof::
+
+   Fix the leaf diagonal caps and take an integral
+   saturated clone allocation :math:`x`, if one exists.
+   On each supported edge define the signed net by
+   :math:`y_{uv}=x_{uv}-x_{vu}=-y_{vu}`. Its divergence
+   at each vertex is :math:`\delta_v`, with zero at
+   leaves. Orient nonzero net edges positively.
+
+   If the positive net contains a directed cycle, let
+   :math:`m` be its smallest positive net amount. On
+   each edge of that cycle subtract :math:`m/2` from the
+   forward allocation and add it to the reciprocal
+   allocation. Both entries remain between the old
+   entries and hence within their common edge capacity.
+   Every row and column total is preserved, since at
+   each cycle vertex one outgoing entry gains what
+   another loses, and the same holds for incoming entries.
+   The net on each cycle edge drops by the integer
+   :math:`m`, with at least one positive net disappearing.
+   Repeating gives an acyclic integral net, even though
+   the individual entries of :math:`x` may now be
+   half-integral. The integral leaf diagonals have not
+   changed.
+
+   An acyclic positive net decomposes into :math:`K`
+   directed unit paths from positive to negative
+   divergence vertices. For example, add a source and
+   sink supplying and absorbing the integer divergence
+   at each endpoint and apply ordinary acyclic flow
+   decomposition with integral path amounts. Each path
+   is simple, so every edge has :math:`|y_{uv}|\le K`.
+   This decomposition is only a bound on candidate
+   net amounts and need not be constructed.
+
+   For a fixed signed net with the prescribed divergence,
+   put :math:`o_v=\sum_u(y_{vu})_+` and
+   :math:`i_v=\sum_u(y_{uv})_+`. Subtract the directed
+   net loads from the two clone margins, giving one
+   common margin
+
+   .. math::
+
+      r'_v=R_v-o_v=S_v-i_v.
+
+   Reject if some reduced margin is negative or some
+   :math:`|y_{uv}|` exceeds its common edge capacity
+   :math:`C_{uv}`. Use the reduced symmetric edge
+   capacity :math:`C_{uv}-|y_{uv}|`, and clip each
+   diagonal cap to its common reduced leaf margin.
+   Removing the positive directed net from the
+   cycle-adjusted allocation leaves a symmetric
+   feasible solution for this residual. If integral
+   entries are required, keep the same integral
+   realized diagonals and subtract them from the
+   reduced leaf margins. The off-diagonal problem
+   is an ordinary bipartite transportation with
+   integral edge capacities and exact integral degrees
+   on both sides. Its feasible symmetric loads can
+   therefore be replaced by integral ones.
+
+   Conversely, any feasible symmetric residual extends
+   by adding the directed net loads, with all original
+   clone margins and bounds restored. This implication
+   holds for any candidate net, including cyclic ones.
+   Clipping the two diagonal caps cannot increase their
+   paid increment. Thus the minimum fee for a fixed
+   net can be computed by the capacitated matching
+   method of
+   :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`.
+
+   Each component must have zero total divergence.
+   Fix a spanning forest of the support and orient its
+   edges and the remaining edges arbitrarily. Enumerate
+   the signed amounts on the :math:`\beta` nonforest
+   edges in the integer ranges
+   :math:`[-\min(C_{uv},K),\min(C_{uv},K)]`. For each
+   assignment, subtract its divergence from the required
+   vertex divergence. Then each tree edge has a uniquely
+   determined signed amount, given by the sum of these
+   remaining divergences on one side of its tree cut.
+   A postorder traversal gives all amounts in polynomial
+   time using binary integer arithmetic. These candidates
+   contain an acyclic net of any feasible opening mode
+   by the cycle removal argument. Testing them and taking
+   the least feasible residual fee gives the stated
+   complexity. On a forest the unique net comes from
+   the tree cuts, without any path or chord enumeration.
+   The separate :prf:ref:`directed forest result
+   <cor-finite-design-directed-forest-fixed-charges>`
+   uses that uniqueness with arbitrary enlargement
+   sizes and rational transport data.
+
+For a feasible mode, the integral diagonal caps are used to
+obtain an integral net. For a fractional example, take two hubs with
+row and column margins :math:`(1,0)` and :math:`(0,1)`, and
+two common leaves with both margins one. All four edges have
+unit capacity in both directions and each leaf has free
+diagonal cap :math:`1/2`. Send half a unit from the first hub
+through each leaf to the second hub and fill the rest of each
+leaf's margin on its diagonal. Each leaf must carry at least
+half a unit from the first hub, so the two path nets are
+forced to be one half. An integer net on either single path
+would instead require a unit diagonal at the other leaf.
+
+
+.. prf:proposition:: A four-terminal restriction on local matching charges
+   :label: prop-finite-design-four-terminal-matching-charges
+
+   Let :math:`G` be a finite weighted graph with four
+   distinguished terminals :math:`T`. For
+   :math:`S\subseteq T`, let :math:`c(S)` be the
+   minimum weight of a perfect matching of :math:`G-S`,
+   or :math:`+\infty` if there is none.
+   If :math:`c(\varnothing)` and :math:`c(T)` are
+   finite, some two-element :math:`S\subset T` satisfies
+
+   .. math::
+
+      c(S)+c(T\setminus S)
+      \le c(\varnothing)+c(T).
+
+   Thus a local graph in which external use of a
+   terminal deletes it cannot encode a fee
+   :math:`p>0` for releasing either two or four
+   terminals, uniformly over the choice of the two,
+   with zero fee for releasing none.
+
+.. prf:proof::
+
+   Take minimum matchings :math:`M_0,M_4` in
+   :math:`G` and :math:`G-T`. Regard
+   :math:`M_4` as a matching in :math:`G`
+   leaving all four terminals free.
+   In the symmetric difference, the vertices of
+   degree one are exactly the four terminals.
+   There are two alternating paths with terminal
+   endpoints, and all other nontrivial components
+   are alternating cycles. Choose a path whose
+   endpoints form :math:`S`. Give its
+   :math:`M_4` edges to :math:`M_0` in place of
+   its :math:`M_0` edges, and give its
+   :math:`M_0` edges to :math:`M_4` in place of
+   its :math:`M_4` edges. The first matching
+   now leaves precisely :math:`S` free and the
+   second leaves precisely :math:`T\setminus S`
+   free. Their total weight is unchanged.
+   Taking minima gives the inequality.
+
+   The proposed fees would make the left side
+   :math:`2p` and the right side :math:`p`. In
+   particular the two-unit relaxation device in
+   :prf:ref:`cor-finite-design-multi-level-leaf-relief-two`
+   cannot be replaced by a gadget of this type
+   that naively doubles the number of terminals
+   and charges the same fee at two and four.
 
 
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
