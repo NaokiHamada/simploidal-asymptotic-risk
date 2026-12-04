@@ -18468,6 +18468,231 @@ and one remain possible, leaving an open gap between
    that the grid includes a globally optimal witness.
 
 
+
+.. prf:corollary:: Robust directed one-hub fixed-charge hardness
+   :label: cor-finite-design-directed-one-hub-reciprocal-hardness
+
+   The weak NP-completeness and no-FPTAS consequence of
+   :prf:ref:`prop-finite-design-directed-one-hub-fixed-charge-hardness`
+   hold with positive integral non-diagonal capacities on
+   reciprocal bipartite support and equal clone margins. They also
+   hold with symmetric capacities if clone margins may
+   differ. In the latter family the private margins
+   still have equal totals on the two shores within
+   each component.
+
+.. prf:proof::
+
+   In the equal-clone construction, add a reverse arc
+   of capacity :math:`\eta=1/(4m+1)` to every
+   four-cycle arc for the :math:`m` items.
+   Write :math:`t_i` for the total load from
+   the hub to the component for item
+   :math:`i`. It equals the return load,
+   since all private clone margins agree.
+   If :math:`b_i` stays closed, the arcs
+   to and from :math:`b_i` exhaust both
+   margins of :math:`c_i`. The only
+   remaining non-diagonal flow at
+   :math:`a_i` is to and from the hub.
+   Balance there bounds both such loads
+   by the reverse cap :math:`\eta`.
+   The hub's outgoing arc to
+   :math:`d_i` also has capacity
+   :math:`\eta`. Thus
+   :math:`0\le t_i\le2\eta`.
+   In this case :math:`a_i` cannot
+   also stay closed, since its
+   margin is :math:`w_i>\eta`.
+
+   If :math:`a_i` stays closed,
+   its incoming margin is
+   :math:`w_i` and its only
+   incoming arc apart from the
+   one from the hub has capacity
+   :math:`\eta`. The two
+   outgoing hub arcs have total
+   cap :math:`w_i+\eta`, so
+
+   .. math::
+
+      w_i-\eta\le t_i\le w_i+\eta.
+
+   Budget :math:`m` still forces
+   exactly one opening per item.
+   Let :math:`S` be the set of
+   items with :math:`a_i` closed.
+   The integral target
+   :math:`B=\sum_i t_i` differs
+   from :math:`\sum_{i\in S}w_i`
+   by at most :math:`2m\eta<1`,
+   so the two integers agree.
+   Conversely all original
+   witnesses remain feasible by
+   leaving reverse arcs unused.
+   Multiplying the margins and
+   capacities by
+   :math:`4m+1` makes all
+   data integral without
+   adding more than
+   :math:`O(\log(m+1))` bits
+   to each number. The graph
+   retains its original
+   bipartite support.
+
+   To obtain symmetric capacities,
+   start from the original
+   directed construction. Replace
+   a directed arc
+   :math:`u\to v` of cap
+   :math:`w` by the three
+   symmetric cap-:math:`w`
+   edges :math:`u-P-Q-v`,
+   with fresh private vertices
+   :math:`P,Q`. Give
+   :math:`P` left and right
+   margins :math:`(0,w)` and
+   :math:`Q` margins
+   :math:`(w,0)`, both with
+   no diagonals. The only
+   usable arc directions in
+   this chain are
+   :math:`u\to P`,
+   :math:`Q\to P` and
+   :math:`Q\to v`.
+   Saturation forces the two
+   end loads equal; the
+   middle load is their
+   remainder up to
+   :math:`w`. Thus the
+   chain represents the
+   original directed arc
+   exactly, with no change
+   to the loads at
+   its original endpoints.
+   Already symmetric pairs
+   may be kept.
+
+   Each inserted pair has
+   equal combined left and
+   right margins and adds
+   no paid site. It lies
+   in its arc's private
+   component after hub
+   deletion. The
+   odd-length replacement
+   preserves bipartiteness.
+   Hence this exact
+   simulation preserves
+   the optimum and the
+   constant bound on
+   private component size.
+
+   In both families, a
+   proposed opening set
+   can be checked by
+   bounded flow.
+   The :math:`m` versus
+   :math:`m+1` optimum
+   bound of the original
+   reduction still holds,
+   since the reverse caps
+   preserve the
+   :math:`m+1`
+   witness and the chain
+   replacement is exact.
+   The integer grid
+   algorithm below gives
+   a pseudopolynomial
+   bound for both
+   families. The
+   original tolerance
+   :math:`1/(m+2)`
+   still forces an
+   exact optimum.
+
+
+.. prf:corollary:: Affine port grid for unequal clone margins
+   :label: cor-finite-design-directed-one-hub-affine-grid
+
+   The grid of
+   :prf:ref:`cor-finite-design-directed-one-hub-fixed-charge-grid`
+   also applies when the clone margins differ.
+   With integer margins and capacities, left
+   hub margin :math:`U`, :math:`m`
+   private components and at most
+   :math:`p` eligible paid sites per
+   component, the global table takes
+   :math:`O((m2^p+1)(U+1))`
+   arithmetic operations after preparing
+   the mode intervals. Fees may be
+   nonnegative rationals.
+
+.. prf:proof::
+
+   For a fixed private mode, write
+   :math:`L_j,R_j` for the sums of
+   the private left and right margins
+   in component :math:`j`.
+   If :math:`x,y` are the outgoing
+   and incoming loads at its local
+   hub copy, summing the margins
+   gives
+
+   .. math::
+
+      x-y=R_j-L_j.
+
+   Allow the two hub terminal
+   arcs to vary up to the
+   corresponding original
+   hub margins, with no local
+   hub diagonal. All private
+   margins are exact.
+   Optimizing :math:`x` in
+   this bounded integral
+   circulation gives
+   integral interval
+   endpoints, and
+   :math:`y` is forced
+   by the displayed
+   difference. Fixing an
+   integer :math:`x`
+   in the interval fixes
+   an integer :math:`y`
+   and admits an integral
+   local witness.
+
+   Combine these mode
+   intervals using the
+   outgoing load only.
+   The sliding interval
+   minima are unchanged.
+   At the end, the total
+   outgoing load and
+   the sum of the
+   differences
+   :math:`R_j-L_j`
+   determine the total
+   incoming load.
+   Test both hub margins
+   with one common
+   diagonal remainder
+   and pay the hub
+   fee if needed.
+   The predecessor
+   choices restore
+   both terminal
+   loads and all
+   local witnesses.
+   This uses the
+   same global
+   integrality
+   guarantee and
+   the stated
+   operation bound.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
