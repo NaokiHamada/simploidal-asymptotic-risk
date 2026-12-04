@@ -20075,6 +20075,83 @@ the true prefix order.
 
 
 
+.. rubric:: Choosing an algorithm for hub--leaf opening costs
+
+The results below concern a hub shore with no diagonals and a leaf shore
+that can buy increases to diagonal capacities. A full opening makes
+the leaf margin available on its diagonal. A capacity profile is the
+vector of a leaf's capacities to the hubs. In the symmetric case the
+two clone margins agree at every vertex and the capacities are
+reciprocal. Transport data and opening fees are nonnegative rationals
+unless a stronger restriction is given. When feasible, the algorithms
+recover an opening set and a saturated transport.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 42 58
+
+   * - Transport assumptions
+     - Guarantee
+   * - Integer margins and capacities, with a paid diagonal increase
+       of at most one
+     - :prf:ref:`Exact minimum-cost flow
+       <cor-finite-design-asymmetric-unit-increment-threshold>`.
+       An increase of two gives strong NP-completeness with either
+       reciprocal capacities or equal clone margins alone.
+   * - Symmetric integer transport, with a reduction of at most two
+       in the required non-diagonal load at each leaf that can both
+       stay closed and open
+     - :prf:ref:`Exact capacitated matching
+       <cor-finite-design-b-matching-small-leaf-lowers>`, including
+       partial openings. With a positive integer bound :math:`K` on the
+       reductions, :prf:ref:`greedy costs at most
+       H_K times the optimum <cor-finite-design-bounded-leaf-relief-greedy>`.
+       At :math:`K=3` the problem is already APX-hard.
+   * - Symmetric full openings, a common capacity profile, and
+       rational transport data
+     - :prf:ref:`FPTAS for arbitrary rational fees and any hub count
+       <cor-finite-design-variable-hub-common-profile-fptas>`.
+       Unit capacities and integral closed lower bounds give an exact
+       polynomial algorithm for those fees. For rational lowers and
+       rational fees, even
+       :prf:ref:`unary numerators and denominators
+       <cor-finite-design-bounded-height-rational-full-opening>`
+       permit exact hardness at one hub.
+   * - Symmetric full openings, with one rational fee within each
+       profile
+     - :prf:ref:`Exact fixed-parameter algorithm in the number of profiles
+       <cor-finite-design-profile-count-mixed-integer-full-open>`,
+       allowing arbitrarily many hubs.
+   * - Symmetric full openings, arbitrary rational fees, and a fixed
+       number of different profiles
+     - :prf:ref:`FPTAS for a fixed hub count
+       <cor-finite-design-bounded-capacity-profiles-full-open>`.
+       A suitable :prf:ref:`supplied leaf order
+       <cor-finite-design-ordered-capacity-profiles-fptas>` also
+       allows any hub count. For each subset of hubs, the optional
+       leaves whose closed lower bounds exceed their total capacity
+       to that subset must form an initial segment.
+   * - Symmetric full openings and profiles given by unary integer
+       multipliers of one common vector
+     - :prf:ref:`FPTAS with any number of profiles or hubs
+       <cor-finite-design-proportional-capacity-profiles>`.
+       With binary multipliers, even two hubs and unit fees allow
+       :prf:ref:`weak NP-completeness
+       <cor-finite-design-two-hub-leaf-dependent-equal-capacity>`.
+   * - Symmetric full openings and unrestricted profiles and hub count
+     - :prf:ref:`Strong NP-completeness with unit fees
+       <cor-finite-design-full-opening-set-cover>`. With rational
+       transport and fees, :prf:ref:`weighted greedy
+       <cor-finite-design-full-opening-submodular-greedy>` gives a
+       harmonic guarantee in the integer-scaled initial deficit.
+   * - Symmetric partial openings, common edge capacities at two hubs,
+       and unit fees
+     - :prf:ref:`Weak NP-completeness with integer transport data
+       <cor-finite-design-two-hub-partial-diagonal-hardness>`.
+       The common-profile FPTAS applies when an eligible opening
+       makes the full leaf margin available on the diagonal.
+
+
 .. prf:corollary:: Two-hub fixed-charge hardness with singleton components
    :label: cor-finite-design-two-hub-singleton-hardness
 
