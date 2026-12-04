@@ -25353,6 +25353,87 @@ would instead require a unit diagonal at the other leaf.
    logarithms.
 
 
+.. prf:corollary:: Directional excess bounds for chord-projection components
+   :label: cor-finite-design-directional-excess-chord-components
+
+   Let a simple directed clone support have nonnegative
+   integer row and column margins, finite nonnegative
+   integer arc capacities, and integer capacities in each
+   allowed diagonal mode. Write :math:`K` for the sum of
+   positive row-minus-column margins. For each unordered
+   off-diagonal pair :math:`f`, let :math:`m_f` be the
+   smaller directional capacity and :math:`d_f` their
+   absolute difference, with zero capacity for an absent
+   arc. Put :math:`D=\sum_f d_f` and let :math:`\beta_R`
+   be the cycle rank of the support with :math:`m_f>0`.
+   Choose block spanning trees on that reciprocal support
+   and extend their union to a spanning forest of the
+   full undirected support.
+
+   Project real feasible transports onto the signed nets
+   on edges outside this full spanning forest. For any
+   collection of allowed diagonal mode assignments, the
+   projection has at most
+
+   .. math::
+
+      \sum_{e} G(e)\ \le\ \prod_f(d_f+1)\,
+          \bigl(2(K+D)+1\bigr)^{\beta_R}
+
+   connected components. Here :math:`e` ranges over
+   integer excess loads :math:`0\le e_f\le d_f` in the
+   larger-capacity direction of each pair. Subtract these
+   loads from the tail row and head column margins and
+   use common reciprocal caps :math:`m_f`. For a branch
+   with negative residual margins or unbalanced residual
+   support components set :math:`G(e)=0`. Otherwise
+   :math:`G(e)` is the product of the reciprocal block
+   grid sizes in
+   :prf:ref:`cor-finite-design-reciprocal-integer-block-components`
+   for the adjusted margins, with the cap-clipped factor
+   available on each simple cycle.
+
+.. prf:proof::
+
+   Fix a feasible original mode. By integral clone flow
+   it has an integer witness. Split off each larger-direction
+   load in excess of :math:`m_f`, as in the first step of
+   :prf:ref:`cor-finite-design-directional-excess-imbalance-cycle-rank`.
+   The result is a feasible reciprocal transport for the
+   same diagonal mode in one of the considered branches.
+   Its adjusted margins are integral and nonnegative, and
+   their totals balance on each reciprocal component.
+
+   Apply the reciprocal block grid construction to this
+   fixed-mode residual transport. It puts the reciprocal
+   chord nets on the branch grid and preserves the adjusted
+   margins and the realized diagonals. Add back the excess
+   loads to obtain an original feasible transport in the
+   same mode. On every reciprocal chord its original net
+   is its residual net plus the signed excess on that edge.
+   On a chord without a reciprocal arc pair the original
+   net is the signed excess itself. The full spanning forest
+   extends the reciprocal forest using only the latter
+   edges, so the branch contributes at most :math:`G(e)`
+   distinct original chord tuples from this construction.
+
+   Each original fixed-mode projection is convex and
+   contains one of the constructed tuples. Therefore every
+   connected component of the union over modes contains
+   such a tuple. Counting the union by the sum of the
+   branch grid sizes gives the first bound.
+
+   Removing the directed excess loads increases the sum
+   of positive differences by at most :math:`\sum_f e_f`:
+   each load raises the head's difference by its amount
+   and lowers the tail's by the same amount. Thus the
+   positive imbalance of any residual block is at most
+   :math:`K+D`, by the block-side partition. Each of the
+   :math:`\beta_R` reciprocal chord factors is at most
+   :math:`2(K+D)+1`, and the number of excess-load
+   vectors is :math:`\prod_f(d_f+1)`.
+
+
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
 
