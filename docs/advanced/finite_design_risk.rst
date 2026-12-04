@@ -21610,6 +21610,67 @@ optimal in this two-profile example.
    give strong NP-completeness in each case.
 
 
+.. prf:example:: Complementary opening gains in asymmetric transport
+   :label: ex-finite-design-asymmetric-opening-complementarity
+
+   The increase in maximum transshipment from paid
+   diagonal openings can be complementary when
+   capacities or clone margins are asymmetric. This
+   happens with no hub diagonals and paid increments
+   of one unit.
+
+   Begin with hubs :math:`U,V` of row and column
+   margins :math:`(1,0),(0,1)` and leaves
+   :math:`A,B,F` of margins one on both clones.
+   The reciprocal unit edges are
+   :math:`UA,UF,VF,VB`. Only :math:`F` has a
+   unit free diagonal. The leaves :math:`A,B`
+   may open unit diagonals. Without both openings,
+   either the row of :math:`A` has no available
+   destination or the column of :math:`B` has no
+   available source, so the maximum is at most
+   three of four units. Sending one unit along
+   each of :math:`U\to A,F\to F,B\to V`
+   attains three without any openings. With both
+   openings, the four unit entries are
+   :math:`A\to A,U\to F,F\to V,B\to B`.
+
+   To make all clone margins positive while
+   retaining reciprocal capacities, add any positive
+   integer :math:`L` to both margins of each hub.
+   Attach a private leaf to each hub with both
+   margins :math:`L`, no diagonal and a reciprocal
+   edge of capacity :math:`L`. A saturated
+   transport must use :math:`L` along each
+   direction of both private edges, recovering the
+   original excess problem. These four entries
+   can be added to each displayed transport.
+   The maximum is therefore short by exactly
+   one unit until both sites open. At each hub
+   the ratio of larger to smaller clone margin
+   is :math:`1+1/L`.
+
+   To instead keep all clone margins equal,
+   return to the first network and raise the column
+   margin of :math:`U` and the row margin of
+   :math:`V` to one. Add a leaf :math:`G`
+   of unit row and column margins with no diagonal
+   and just the directed unit entries
+   :math:`V\to G,G\to U`. They are mandatory
+   in a saturated transport, and adding them to
+   the displayed witnesses again leaves exactly
+   one unmet unit unless both sites open. Every
+   clone margin and every present edge capacity
+   in this variant is one.
+
+   In both variants the gains at the empty set
+   from opening :math:`A` or :math:`B` alone
+   are zero, whereas their joint gain is one.
+   This gives a strict violation of the
+   submodular inequality for the increase in
+   maximum transshipment.
+
+
 .. prf:corollary:: A matching threshold at two units of leaf demand relief
    :label: cor-finite-design-b-matching-small-leaf-lowers
 
