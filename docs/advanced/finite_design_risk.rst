@@ -20644,6 +20644,98 @@ the true prefix order.
    weak form of NP-completeness.
 
 
+.. prf:corollary:: Exact hardness with bounded rational input and one hub
+   :label: cor-finite-design-bounded-height-rational-full-opening
+
+   In :prf:ref:`cor-finite-design-variable-hub-common-profile-fptas`,
+   the exact decision problem with rational fees is
+   NP-complete with one hub of margin one, unit edge
+   capacities, positive leaf margins, no free diagonals,
+   and all leaves eligible for full openings. This holds
+   even if each rational input is written as a reduced
+   numerator and denominator, each encoded separately
+   in unary. The fee-minimization FPTAS still applies.
+
+.. prf:proof::
+
+   Start from Exact Cover by 3-Sets on a nonempty universe
+   of :math:`m` elements and :math:`M\ge1` triples.
+   This problem contains 3-Dimensional Matching
+   :cite:p:`karp1972reducibility` by using the three
+   disjoint shores as the universe and the allowed triples
+   as the sets. Require each element to occur in a triple.
+   A missing element makes an instance a no-instance and
+   can be mapped to a fixed covered-universe no-instance.
+   For example, the triples :math:`\{1,2,3\}`,
+   :math:`\{1,4,5\}` and :math:`\{1,2,6\}` cover six
+   elements but always intersect.
+
+   Choose distinct primes :math:`p_e>\max(M,3)`, one for
+   each element :math:`e`. Polynomially bounded primes can
+   be found by sieving. Indeed, the central binomial
+   coefficient is at least :math:`2^{2s}/(2s+1)` and every
+   prime exponent in it is at most
+   :math:`\lfloor\log_p(2s)\rfloor` by the floor-difference
+   formula for factorial valuations. If :math:`\pi(x)`
+   counts the primes up to :math:`x`, then
+   :math:`(2s)^{\pi(2s)}\ge 2^{2s}/(2s+1)`. Taking
+   :math:`s=(M+m+4)^2` gives enough primes above the
+   threshold for all sufficiently large :math:`M+m`.
+   A fixed larger bound handles the remaining inputs.
+
+   Use one weight for each triple and each element filler,
+
+   .. math::
+
+      w_T=\sum_{e\in T}\frac1{p_e},\qquad
+      w_e=1-\frac1{p_e}.
+
+   All weights are strictly between zero and one. For a
+   subset of these weights, write :math:`t_e` for the
+   number of selected triples containing :math:`e` and
+   :math:`f_e\in\{0,1\}` for its filler choice. The sum
+   is :math:`\sum_e f_e+\sum_e(t_e-f_e)/p_e`. If it
+   equals :math:`m`, multiplying the equality by
+   :math:`\prod_e p_e` and reducing modulo :math:`p_e`
+   gives :math:`t_e\equiv f_e\bmod p_e`. Since
+   :math:`0\le t_e\le M<p_e`, these two integers agree.
+   Thus :math:`\sum_e f_e=m`, and the chosen triples
+   form an exact cover. Conversely, any exact cover
+   together with all fillers gives weight :math:`m`.
+
+   For each weight :math:`w` make an eligible leaf of
+   margin and fee :math:`w/M` and a complementary leaf of
+   margin :math:`(1-w)/M` and fee :math:`(m+1)/M`.
+   Both clone margins at each leaf equal its stated margin.
+   Give the hub margin one and set the fee budget to
+   :math:`m/M`. Each pair contributes :math:`1/M` to
+   total leaf margin, so the upper-flow test holds.
+   Each leaf has margin at most one, and the edge to the
+   sole hub has unit capacity. Therefore the lower-flow
+   test holds exactly when the still-closed margin is
+   at most one. Within budget no complementary leaf can
+   open, so feasibility requires opening weight at least
+   :math:`m` and the fee cap requires weight at most
+   :math:`m`. The exact-cover equivalence follows.
+   Even without opening complementary leaves, opening
+   every weight leaf gives a feasible mode because
+   every element occurs in a triple.
+
+   A fixed-mode flow check proves NP membership. The
+   denominators of the weight leaves divide :math:`M`
+   times the product of at most three of the chosen
+   primes. The complementary margins have the same
+   bound. The other data are integers or have denominator
+   dividing :math:`M`, and all reduced numerators
+   are also polynomially bounded. This proves the unary
+   input claim without bounding the common denominator.
+   In fact, each filler fee has a reduced denominator
+   divisible by its own :math:`p_e`. The integer fee
+   table obtained by clearing all denominators can still
+   have an exponentially large budget, while the FPTAS
+   rounds fees and retains exact rational flow tests.
+
+
 .. prf:corollary:: Full diagonal openings for a bounded set of capacity profiles
    :label: cor-finite-design-bounded-capacity-profiles-full-open
 
