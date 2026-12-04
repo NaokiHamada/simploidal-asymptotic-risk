@@ -15135,6 +15135,89 @@ upper bounds sharp.
 
 
 
+.. rubric:: Fixed charges on symmetric cores
+
+After attachment collapse, opening a diagonal makes additional
+capacity available at a fixed cost. The graph conditions below
+apply to the non-diagonal support of the collapsed core.
+Left and right clone margins coincide. Each non-diagonal arc
+has a reverse arc of the same capacity, including unlimited
+capacity. Margins, finite capacities, and opening fees are
+nonnegative rationals.
+The grid algorithms require integral margins and free and
+offered diagonal capacities. Each finite edge capacity is
+also integral. An unlimited edge is clipped to the smaller
+endpoint margin.
+Each algorithm returns an opening set and a saturated transport
+when it finds a feasible solution.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 37 37
+
+   * - Core
+     - Equal opening fees
+     - Unequal opening fees
+   * - Forest
+     - :prf:ref:`Exact polynomial-time interval algorithm
+       <prop-finite-design-forest-fixed-charge-expansion>`
+     - :prf:ref:`Fully polynomial approximation scheme
+       <cor-finite-design-forest-fixed-charge-fptas>`
+   * - At most one cycle per component
+     - :prf:ref:`Exact polynomial-time search over a cut edge
+       <prop-finite-design-unicyclic-fixed-charge-search>`
+     - :prf:ref:`Fully polynomial approximation scheme
+       <cor-finite-design-pseudoforest-fixed-charge-fptas>`
+   * - Cactus
+     - :prf:ref:`Exact polynomial-time block-cut algorithm
+       <prop-finite-design-cactus-fixed-charge-saturation>`
+     - :prf:ref:`Fully polynomial approximation scheme
+       <cor-finite-design-cactus-fixed-charge-fptas>`
+   * - A fixed bound on the paths partitioning each block other than a
+       bridge or simple cycle. Their interiors are disjoint, all endpoints
+       are outside the interiors, and coincident endpoints can represent
+       a subdivided loop.
+     - :prf:ref:`Exact polynomial-time search over path regions
+       <cor-finite-design-fixed-path-block-charges>`
+     - :prf:ref:`Fully polynomial approximation scheme on the same blocks
+       <cor-finite-design-fixed-path-block-charges>`
+   * - A fixed bound on vertices of degree at least three within
+       each block
+     - :prf:ref:`Pseudopolynomial exact grid algorithm for integer transport data
+       <prop-finite-design-bounded-branch-fixed-charge-grid>`
+     - The same grid algorithm minimizes the original rational fees.
+   * - A supplied tree decomposition of fixed width
+     - :prf:ref:`Pseudopolynomial exact algorithm for integer transport data
+       <prop-finite-design-treewidth-fixed-charge-grid>`
+     - The same decomposition algorithm minimizes the original rational fees.
+
+The :prf:ref:`parent-bridge interval
+<prop-finite-design-parent-bridge-fixed-charge-interval>`
+holds on arbitrary symmetric cores and supports block-cut
+reconstruction. Finite forest edge caps clip the parent-load interval
+at each edge, with the same rule for count and fee budgets. See the
+:prf:ref:`finite-cap recurrence <prop-finite-design-cut-edge-fixed-charge-expansion>`.
+A :prf:ref:`cut through a cycle
+<prop-finite-design-cut-edge-fixed-charge-expansion>` can
+give separated feasible load intervals. The cycle and path algorithms
+use activation endpoints to handle these load sets.
+
+With unrestricted path counts, the
+:prf:ref:`length-four parallel paths
+<prop-finite-design-parallel-band-fixed-charge-hardness>`
+give weak NP-completeness of the opening-budget decision problem
+for integer margins and diagonal capacities, finite integer edge
+caps, and unit fees. This restricted family rules out an FPTAS unless
+:math:`\mathrm P=\mathrm{NP}`.
+Their explicit :prf:ref:`width-two decomposition
+<prop-finite-design-treewidth-fixed-charge-grid>` gives the
+same approximation obstruction at width two.
+General symmetric bipartite incidence cores give
+:prf:ref:`strong NP-completeness
+<prop-finite-design-fixed-charge-packing-hardness>` even
+with bounded capacities and uniform fees.
+
+
 .. prf:proposition:: Fixed charges for diagonal expansion
    :label: prop-finite-design-fixed-charge-diagonal-expansion
 
