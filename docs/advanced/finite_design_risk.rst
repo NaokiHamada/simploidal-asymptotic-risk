@@ -23733,7 +23733,9 @@ hub--leaf support remains unresolved here.
    Keep the integral margins and symmetric capacities of
    :prf:ref:`cor-finite-design-single-unit-hub-imbalance`,
    with equal clone margins at each leaf and no hub
-   diagonals. Allow any integer differences
+   diagonals. Require integer leaf diagonal caps in
+   every available mode, including the free cap.
+   Allow any integer differences
    :math:`\delta_v=R_v-S_v` between the row and column
    margins at hubs, with total difference zero. Let
    :math:`K=\sum_v(\delta_v)_+` and let :math:`\beta`
@@ -23837,6 +23839,18 @@ hub--leaf support remains unresolved here.
    <cor-finite-design-directed-forest-fixed-charges>`
    uses that uniqueness with arbitrary enlargement
    sizes and rational transport data.
+
+For a feasible mode, the integral diagonal caps are used to
+obtain an integral net. For a fractional example, take two hubs with
+row and column margins :math:`(1,0)` and :math:`(0,1)`, and
+two common leaves with both margins one. All four edges have
+unit capacity in both directions and each leaf has free
+diagonal cap :math:`1/2`. Send half a unit from the first hub
+through each leaf to the second hub and fill the rest of each
+leaf's margin on its diagonal. Each leaf must carry at least
+half a unit from the first hub, so the two path nets are
+forced to be one half. An integer net on either single path
+would instead require a unit diagonal at the other leaf.
 
 
 .. prf:proposition:: A four-terminal restriction on local matching charges
