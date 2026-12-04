@@ -18024,6 +18024,15 @@ the claim for each budget.
    :math:`C_d=u` for the external output
    at the last vertex.
 
+   In every forest computation below, use the parent-cap
+   intersections of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`.
+   This applies to the hanging trees, the prefix and
+   activation computations, and the final forest witness.
+   Intersect each nonroot state with its own retained edge
+   cap before it enters a child merge. The same interval
+   argument and operation counts apply after these intersections.
+
    The trees hanging off the path are disjoint.
    At :math:`v_i` use the child-table merges
    of :prf:ref:`prop-finite-design-forest-fixed-charge-expansion`
@@ -18201,7 +18210,8 @@ connected component is a tree or has
 one cycle. Saturation must hold in
 each component and the minimum
 opening counts add. Use the forest
-algorithm for the tree components.
+algorithm with the same parent-cap intersections
+for the tree components.
 
 
 .. prf:corollary:: Approximation scheme for fixed charges on pseudoforest cores
@@ -18229,10 +18239,14 @@ algorithm for the tree components.
    :math:`q_v` and a budget cap :math:`H`.
    A tree component uses the cost-budget interval
    algorithm of
-   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`.
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`
+   with the parent-cap intersections of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`.
    For a one-cycle component, use the path
    and cut-edge search of
    :prf:ref:`prop-finite-design-unicyclic-fixed-charge-search`.
+   Use its cap intersections in each weighted forest
+   computation as well.
    Replace opening-count indices by at-most fee
    budgets from zero to :math:`H`.
    A closed vertex consumes zero budget.
@@ -25073,8 +25087,9 @@ would instead require a unit diagonal at the other leaf.
    For the algorithms, enumerate those integers. The
    tree nets are forced by their cuts. For each chord
    net subtract every positive directed net load from
-   its tail row and head column margins, and subtract
-   its magnitude from both capacities on that edge.
+   its tail row and head column margins. Set the common
+   residual cap of an edge to its reciprocal cap minus
+   the magnitude of its net.
    Reject negative reduced margins or capacities. The
    residual clone margins now agree at every vertex.
    Clip the free and paid diagonal caps to these
@@ -25085,9 +25100,11 @@ would instead require a unit diagonal at the other leaf.
    net to leave reciprocal loads. In the other add
    the reserved loads back to a symmetric solution.
 
-   Use :prf:ref:`prop-finite-design-forest-fixed-charge-expansion`
-   and :prf:ref:`prop-finite-design-unicyclic-fixed-charge-search`
-   for exact uniform fees, or
+   Use the capped uniform-fee forest recurrence of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`
+   for tree components and the capped
+   :prf:ref:`unicyclic search <prop-finite-design-unicyclic-fixed-charge-search>`
+   for the cyclic component. For general fees use
    :prf:ref:`cor-finite-design-pseudoforest-fixed-charge-fptas`
    for general fees. The cancellation argument applies
    to an optimal original mode, so some candidate has
