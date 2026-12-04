@@ -20480,6 +20480,80 @@ optimal in this two-profile example.
    length, so the search preserves the parameter bound.
 
 
+.. prf:corollary:: Two hubs with equal leaf-dependent edge capacities
+   :label: cor-finite-design-two-hub-leaf-dependent-equal-capacity
+
+   Consider the fixed-charge saturation decision problem on
+   :math:`K_{2,n}`. Assume integer data and equal positive
+   row and column clone margins at each vertex. At each leaf
+   the two edges have one common positive capacity in both
+   directions. Hubs have no diagonals. Leaves have no free
+   diagonals and may open a diagonal of capacity equal to
+   their margin at unit cost. The decision problem is weakly
+   NP-complete. Minimizing the number of openings has no FPTAS
+   unless :math:`\mathrm{P}=\mathrm{NP}`.
+
+.. prf:proof::
+
+   Let :math:`a_i` be the common edge capacity at leaf
+   :math:`i`, :math:`r_i` its margin, and :math:`H_1,H_2`
+   the hub margins. The upper-flow check of
+   :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`
+   is independent of the opening choices. Force every
+   leaf with :math:`r_i>2a_i` to open and charge these
+   openings against the budget. Then the lower cuts say
+   that the set :math:`F` of leaves kept closed must satisfy
+   both
+
+   .. math::
+
+      \sum_{i\in F}r_i\le H_1+H_2,\qquad
+      \sum_{i\in F}(r_i-a_i)_+\le\min(H_1,H_2).
+
+   The empty hub subset requires :math:`r_i\le 2a_i`
+   for every closed leaf, already imposed. This gives
+   a two-coordinate integer table of the maximum
+   number of closed leaves attainable at each pair of
+   sums. For each eligible leaf, retain the old entry
+   for an opening or add both scores and one closed
+   leaf. Discard entries exceeding either bound. The
+   table gives an exact pseudo-polynomial algorithm,
+   including reconstruction by the flow criterion.
+   A list of openings checked by those flows is also
+   a polynomial-size NP certificate.
+
+   Reduce from Subset Sum :cite:p:`karp1972reducibility`.
+   For :math:`m\ge1` positive integer weights with
+   positive target :math:`T`, append :math:`m` zero
+   weights. The original target is attained exactly
+   when a set of :math:`m` out of the resulting
+   :math:`2m` weights has sum :math:`T`. Take
+   :math:`M=1+T+\sum_i w_i` and set
+
+   .. math::
+
+      r_i=4M+w_i,\qquad a_i=3M+2w_i,\qquad
+      H_1=mM-T,\qquad H_2=3mM+2T.
+
+   All margins and edge capacities are strictly
+   positive, with :math:`a_i<r_i<2a_i` and
+   :math:`r_i-a_i=M-w_i`. The upper cuts hold since
+   each hub margin is at most :math:`5mM`, whereas
+   :math:`\sum_i a_i\ge 6mM`, and total hub margin
+   :math:`4mM+T` is at most :math:`\sum_i r_i`.
+   An opening budget of :math:`m` requires at least
+   :math:`m` closed leaves. The first lower cut permits
+   at most :math:`m`, since :math:`T<M`. At exactly
+   :math:`m` closed leaves, the first cut requires
+   :math:`\sum_{i\in F}w_i\le T`, and the second, using
+   :math:`H_1<H_2`, requires :math:`\sum_{i\in F}w_i\ge T`.
+   The construction has polynomial binary size and
+   always admits saturation with all leaves open.
+   An FPTAS with accuracy :math:`1/(2n)` would determine
+   the integer optimum exactly since it is at most
+   :math:`n`, proving the last claim.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
