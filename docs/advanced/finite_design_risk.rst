@@ -25146,6 +25146,108 @@ would instead require a unit diagonal at the other leaf.
    budget region is exactly :math:`\{0,1,\ldots,K\}`.
 
 
+.. prf:corollary:: An integer imbalance bound for a cactus of reciprocal cycles
+   :label: cor-finite-design-reciprocal-integer-cactus-components
+
+   Let the undirected support of the non-diagonal arcs
+   be a cactus, so each edge belongs to at most one
+   simple cycle. The capacities in the two directions of
+   each edge are equal nonnegative integers. The clone
+   margins and the caps in every allowed diagonal mode
+   are nonnegative integers. Orient each cycle
+   :math:`Q` coherently and choose one of its signed edge
+   nets :math:`t_Q` as a coordinate. The divergence
+   equations determine integer offsets :math:`s_{Qi}`
+   for which the nets around that cycle are
+   :math:`t_Q+s_{Qi}`.
+
+   For any collection of allowed mode assignments,
+   the projection of the real feasible transports onto
+   all the coordinates :math:`t_Q` has at most
+
+   .. math::
+
+      \prod_Q \left(1+\max_i s_{Qi}-\min_i s_{Qi}\right)
+
+   connected components. The empty product is one.
+   For any finite list of positive integer spans, a
+   connected cactus with those spans attains the bound
+   under an opening budget with unit fees for full
+   diagonal openings.
+
+.. prf:proof::
+
+   Fix a cycle :math:`Q` and remove its edges from its
+   connected support component. Each resulting connected
+   part contains exactly one vertex of :math:`Q`. A path
+   outside the cycle joining two distinct cycle vertices
+   would combine with a cycle segment to put an edge of
+   :math:`Q` on a second simple cycle. Every vertex in
+   the original component can reach the cycle, so these
+   parts cover the component. Summing the row-minus-column
+   margins over the part at vertex :math:`i` gives the
+   difference of the outgoing and incoming cycle nets.
+   The part imbalances are integers, so the differences
+   determine integer offsets from the chosen coordinate,
+   as in the single-cycle proof of
+   :prf:ref:`cor-finite-design-reciprocal-integer-unicyclic-component-bound`.
+
+   Fix a feasible diagonal mode assignment. Integral
+   clone flow gives a feasible transport with every
+   :math:`t_Q` integral. If :math:`t_Q` is outside
+   :math:`[-\max_i s_{Qi},-\min_i s_{Qi}]`, all the signed
+   nets on :math:`Q` have the same strict sign. Cancel
+   the smallest absolute net around this coherently
+   directed cycle by transferring half that amount from
+   each forward load in the direction of cancellation to
+   its reverse. This keeps each load within the common
+   edge cap, preserves both clone margins and each
+   diagonal, and moves :math:`t_Q` to an integer at one
+   endpoint of its interval. Other cycles are edge-disjoint
+   from :math:`Q`, so their coordinates do not change.
+   Performing the cancellations on all cycles places the
+   projected point in the product of these integer grids.
+
+   At fixed modes the transport set is a compact convex
+   polytope. Its linear projection is connected and hence
+   lies in a single connected component of the union over
+   modes. Each nonempty connected component contains a
+   fixed-mode projection and therefore one grid point.
+   Disjoint components cannot share a grid point. Counting
+   them gives the stated product bound.
+
+   For sharpness, let the desired spans be :math:`k_Q`.
+   Take one integer sharpness cycle from the single-cycle
+   corollary for each :math:`k_Q`. Each has :math:`k_Q+1`
+   anchors with centers :math:`0,\ldots,k_Q`, and a free
+   buffer of imbalance :math:`k_Q` at the wrap from the
+   last anchor to the first. Identify all wrap buffers to
+   form one shared vertex. Give that vertex the sum of
+   their row margins, the sum of their column margins, and
+   the sum of their free diagonal caps. Its imbalance is
+   :math:`\sum_Q k_Q`. Deleting the edges of one cycle
+   puts the other cycles in the part at the shared vertex.
+   Their nonshared vertices contribute :math:`-\sum_{P\ne Q} k_P`,
+   so this part has imbalance :math:`k_Q`. All local cycle
+   offsets therefore agree with those of the separate
+   sharpness examples.
+
+   Choose each coordinate incident to its center-zero
+   anchor. A closed anchor forces the coordinate to its
+   center, so each cycle can have at most one closed
+   anchor. At an opening budget of :math:`\sum_Q k_Q`,
+   at least one anchor per cycle must close, since there
+   are :math:`\sum_Q(k_Q+1)` anchors. Thus every feasible
+   coordinate tuple is in the product of the center
+   grids. Conversely, select a center independently on
+   each cycle and take its single-cycle witness. Keep
+   the off-diagonal loads and sum the free diagonal
+   loads at the shared vertex. This gives a feasible
+   witness for the chosen tuple at the stated budget,
+   so the entire product consists of isolated feasible
+   points.
+
+
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
 
