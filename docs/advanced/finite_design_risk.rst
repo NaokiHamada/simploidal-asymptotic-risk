@@ -24801,6 +24801,94 @@ would instead require a unit diagonal at the other leaf.
    and reconstruction costs are polynomial in input length.
 
 
+.. prf:corollary:: Disconnected chord-net regions on one cycle
+   :label: cor-finite-design-unicyclic-signed-net-gaps
+
+   For unequal directional capacities on a single cycle,
+   the feasible signed chord nets under a uniform opening
+   budget can have arbitrarily many connected components.
+   For each :math:`m\ge2` a simple cycle of length
+   :math:`2m` suffices, even with equal positive clone
+   margins, positive capacities in both directions, and
+   unit fees for full openings. Its budget of :math:`m-1`
+   gives exactly :math:`m` disjoint intervals, which can
+   all have positive length on integer input data.
+
+.. prf:proof::
+
+   Orient the cycle coherently. Equal row and column
+   margins at every vertex imply zero net divergence,
+   so every coherently oriented edge has the same
+   signed net :math:`t`. With mean load :math:`q` on
+   an edge of capacities :math:`U,V`, its two directed
+   loads are :math:`q+t/2,q-t/2`. In particular,
+
+   .. math::
+
+      |t|/2\le q\le\min(U-t/2,V+t/2).
+
+   A small example is the cycle :math:`0,1,2,3,0` with
+   margins :math:`3,2,3,2` on each clone shore. Give
+   both edges incident to vertex zero coherent caps
+   :math:`(2,1)` and both edges incident to vertex two
+   caps :math:`(1,2)`. All free diagonals are zero and
+   vertices zero and two can open their full diagonals.
+   The common net lies in :math:`[-1,1]`. If vertex zero
+   is closed, its two means sum to three, while their
+   upper bounds sum to :math:`2+t`. Thus :math:`t=1`.
+   Closing vertex two instead forces :math:`t=-1` by
+   the bound :math:`2-t`. At :math:`t=1`, give the
+   first pair of edges mean :math:`3/2` and the second
+   mean :math:`1/2`. The diagonal at vertex two is two
+   and all the other diagonals are zero. At :math:`t=-1`
+   interchange the means and use the diagonal at vertex
+   zero. The budget-one feasible set is exactly
+   :math:`\{-1,1\}`.
+
+   For the general family alternate :math:`m` eligible
+   vertices, indexed by :math:`i=1,\ldots,m`, with
+   :math:`m` ineligible vertices on the cycle. Fix an
+   integer :math:`M\ge3m` and rational
+   :math:`0\le\eta<1`. Every clone margin is
+   :math:`r=2M-\eta`. Each eligible vertex has zero
+   free diagonal and a full opening. Each ineligible
+   vertex has free diagonal cap :math:`r`. Every edge
+   has exactly one eligible endpoint. For the two
+   edges at eligible vertex :math:`i`, give coherent
+   capacities :math:`U=M+i,V=M-i`. Their mean bounds
+   are both :math:`q\le M-|t-2i|/2`. Consequently
+   a closed vertex :math:`i` requires
+   :math:`|t-2i|\le\eta` to attain its margin
+   :math:`r` from the two incident edges. The budget
+   :math:`m-1` leaves at least one such closed vertex.
+
+   Conversely, fix :math:`i` and any
+   :math:`t\in[2i-\eta,2i+\eta]`. Leave vertex
+   :math:`i` closed and open every other eligible
+   vertex. Give both edges at :math:`i` mean
+   :math:`M-\eta/2` and every other edge mean :math:`t/2`.
+   The first two means obey their lower and upper bounds
+   by the choice of :math:`t` and :math:`M`. On the
+   remaining edges the forward load is :math:`t` and
+   the reverse load is zero, within capacity because
+   :math:`0<t\le2m+\eta\le M+1`. Every mean is at
+   most :math:`r/2`, so the diagonal equal to :math:`r`
+   minus the sum of incident means is nonnegative and
+   at most :math:`r`. It is zero at the closed vertex.
+   These are the original directed flows and diagonal
+   loads, rational whenever :math:`t` is rational.
+
+   The budget region is therefore precisely the union
+   of the :math:`m` intervals
+   :math:`[2i-\eta,2i+\eta]`, which are disjoint since
+   :math:`\eta<1`. Taking :math:`\eta=1/2` and
+   doubling the transport data gives integer margins
+   and caps and positive-length intervals. Taking
+   :math:`M` arbitrarily large compared with :math:`m`
+   makes the ratio of the two directional caps on each
+   edge arbitrarily close to one.
+
+
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
 
