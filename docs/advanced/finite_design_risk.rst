@@ -13219,6 +13219,74 @@ labels. The bipartite example from the preceding corollary
 retains the same exact witness and work debit.
 
 
+.. prf:corollary:: Two-vertex conditioning for added boundary edges
+   :label: cor-finite-design-clique-boundary-two-transversal
+
+   In the setting of
+   :prf:ref:`cor-finite-design-clique-boundary-small-transversal`,
+   color the surviving original boundary before adding the
+   port pairs. Let :math:`F` consist of the added edges
+   whose endpoints have the same original color. A set
+   of at most two vertices meeting every edge of :math:`F`
+   can be found, or ruled out for this coloring, in time
+   linear in the number of conflict edges. When it is
+   found, the exact augmented cover can be computed by
+   at most four conditional bipartite matching problems.
+
+.. prf:proof::
+
+   An empty list requires no conditioning. Otherwise take
+   an edge :math:`\{u,v\}\in F`. Any cover of :math:`F`
+   contains :math:`u` or :math:`v`. For each choice
+   :math:`z\in\{u,v\}`, discard the edges incident to
+   :math:`z`. An empty remainder gives the singleton
+   :math:`\{z\}`. For a nonempty remainder, intersect
+   the two-endpoint sets of all remaining edges. Each
+   vertex :math:`z'` in that intersection gives a cover
+   :math:`\{z,z'\}`, and a two-vertex cover containing
+   :math:`z` would require a member of the intersection.
+   This uses two passes over the list. Removing a found
+   set leaves a bipartite graph in the original coloring.
+   Apply the conditional-cover formula over its subsets,
+   retaining compatible matching witnesses and the
+   already forced singleton ports.
+
+In the 34-hub example of
+:prf:ref:`cor-finite-design-clique-boundary-small-transversal`,
+change the triangle at index four to ports :math:`L_4,L_5`
+instead of the original pair, again repeating one port.
+The two same-shore edges after singleton forcing are now
+disjoint: :math:`L_2L_3` and :math:`L_4L_5`. Take the
+conditioning set :math:`\{L_2,L_4\}`. Including both
+leaves the complete bipartite residual with 14 left and
+16 right vertices, giving boundary cost
+:math:`2+2+14=18`. Including only one forces all sixteen
+right vertices and the other endpoint of the excluded
+left vertex's same-shore edge. With the two prior
+singletons this costs twenty. Excluding both requires all
+sixteen right vertices and the two other left endpoints,
+again giving twenty. The minimum boundary cover remains
+eighteen. The dual certificate uses only the original
+boundary and clique edges, so its value is unchanged,
+and the row-budget optimum is again 256 additional rows and 1,480 rows
+in total.
+
+
+
+The PyTorch-BSF candidate
+``1261fbb2a4609a19706483349c16eec5acd41927``
+checked this instance with up to four conditional cover
+problems. The cover quotes before the row-reconstruction
+reserve were 17,610 work units for the original order and
+17,612 after ``Random(3)`` relabeling. The actual debits
+were 14,529 and 14,789. The preceding one-vertex candidate
+reached its work limit at both row caps. The new candidate
+returns 1,480 rows at allowance 256 and certifies
+infeasibility at 255 in both label orders, with unchanged
+results and debits on the preceding bipartite and
+one-vertex controls.
+
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
