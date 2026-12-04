@@ -17797,6 +17797,278 @@ imply :math:`\mathrm{P}=\mathrm{NP}`
 by that proposition.
 
 
+
+.. prf:proposition:: Approximation for uniform fixed charges on short parallel paths
+   :label: prop-finite-design-short-path-band-ptas
+
+   Fix constants :math:`h,L`. Suppose the
+   symmetric core consists of paths with
+   at most :math:`L` internal vertices
+   each. Their endpoints lie among
+   :math:`h` hubs, and their interiors
+   are pairwise disjoint and disjoint
+   from the hubs. The paths partition
+   the edges. Both endpoints of a
+   closed path may be the same hub.
+   The margins and capacities may be
+   rational. With uniform nonnegative
+   fixed fees there is a polynomial
+   time approximation scheme. In
+   opening-count units a polynomial
+   time algorithm already returns a
+   saturated witness with at most
+   :math:`hL` additional openings,
+   or reports infeasibility.
+
+.. prf:proof::
+
+   Use the symmetric edge loads and
+   degree bands of
+   :prf:ref:`prop-finite-design-cactus-fixed-charge-saturation`.
+   Caps can be clipped to incident
+   margins. Enumerate the allowed
+   opening modes of the hubs. For
+   each path and every allowed
+   internal opening mode, the
+   feasible path loads form a
+   bounded rational polytope.
+   Its coordinates are the loads
+   on at most :math:`L+1`
+   edges, subject to their
+   bounds and the internal
+   vertex degree bands. Enumerate
+   its vertices by choosing
+   independent active equations.
+   The dimension, number of
+   inequalities and number of
+   modes per path are fixed.
+   The resulting rational
+   vertices have polynomial
+   bit length. Each supplies a
+   column with its two port
+   loads, its internal opening
+   set, and its internal fee.
+   For uniform fees use the
+   opening count as the fee.
+
+   For fixed hub modes, put
+   one nonnegative variable
+   on each column and require
+   the variables of each path
+   to sum to one. The sum
+   of all incident weighted
+   ports at a hub must lie
+   in its degree band. A
+   path returning to a hub
+   contributes both of its
+   ports. Minimize the
+   weighted column fees,
+   adding the fixed hub
+   fees. This rational
+   linear program is a
+   relaxation because every
+   feasible path load is
+   a convex combination
+   of vertices in its
+   actual opening mode.
+   If no hub choice has
+   a feasible relaxation,
+   the original instance
+   is infeasible.
+
+   Take an optimal extreme
+   point for each feasible
+   hub choice. A polynomial
+   time rational linear
+   programming algorithm
+   suffices. To select an
+   extreme solution, one
+   can successively minimize
+   the coordinates on the
+   optimal face, fixing
+   each resulting value.
+   These optimizations
+   remain on faces of the
+   original bounded
+   polytope. The final
+   point is a vertex.
+   The bit lengths of
+   the fixed values are
+   bounded by those of
+   the original vertices.
+
+   If there are
+   :math:`m` paths, an
+   extreme point has at
+   most :math:`m+h`
+   positive variables.
+   Otherwise a nonzero
+   perturbation on the
+   support could preserve
+   all :math:`m` path
+   sums and all
+   :math:`h` hub loads.
+   A sufficiently small
+   perturbation in either
+   direction would stay
+   feasible, contradicting
+   extremality. Each path
+   has at least one
+   positive variable.
+   Therefore at most
+   :math:`h` paths
+   use several columns.
+
+   On each path open the
+   union of its supported
+   columns' opening sets
+   and use the weighted
+   average of their
+   edge loads. The union
+   only relaxes internal
+   degree bands, so all
+   supported edge
+   assignments and their
+   average are feasible
+   in the union mode.
+   Hub loads stay exactly
+   as in the relaxation.
+   A single-column path
+   uses its original
+   opening count. Every
+   mixed path incurs at
+   most :math:`L`
+   additional openings.
+   Rounding the relaxation
+   of the true optimal hub
+   modes and taking the
+   cheapest rounded
+   witness gives the
+   additive bound.
+
+   For rational
+   :math:`0<\varepsilon\le1`,
+   also enumerate all opening
+   sets of size at most
+   :math:`\lfloor hL/\varepsilon\rfloor`,
+   testing saturation by
+   rational flow with
+   those openings fixed.
+   Return an exact
+   minimum if one exists
+   in that range.
+   Otherwise any feasible
+   optimum has more than
+   :math:`hL/\varepsilon`
+   openings, and the
+   additive bound gives
+   the required
+   :math:`1+\varepsilon`
+   approximation. For
+   fixed :math:`h,L`
+   and :math:`\varepsilon`,
+   the enumeration and
+   linear programs use
+   polynomial time. A
+   positive common fee
+   rescales the count
+   without changing
+   the guarantee, and
+   a feasible witness
+   has cost zero when
+   the common fee is
+   zero.
+
+
+.. prf:corollary:: Approximation for nonuniform fixed charges on short parallel paths
+   :label: cor-finite-design-short-path-band-weighted-ptas
+
+   On the same class, arbitrary nonnegative rational
+   opening fees also admit a polynomial time approximation
+   scheme. It reports infeasibility exactly and attains
+   the exact cost when the optimum is zero.
+
+.. prf:proof::
+
+   Give each column its actual mode fee. The relaxation,
+   extreme-point bound and union construction of
+   :prf:ref:`prop-finite-design-short-path-band-ptas`
+   still apply. If :math:`hL=0`, the union incurs no
+   extra cost, so feasible
+   relaxations give exact
+   optima in that case.
+   Otherwise put :math:`A=hL` and fix
+   rational :math:`0<\varepsilon\le1`.
+
+   Enumerate thresholds :math:`\tau` from zero
+   and the fees of all local path modes. For each
+   threshold, enumerate at most
+   :math:`\lfloor A/\varepsilon\rfloor`
+   exceptional paths and fix one allowed opening
+   mode on each of them. Keep only that mode's
+   columns on each fixed path. On all remaining
+   paths keep only modes of fee at most
+   :math:`\tau`. As before, enumerate the hub
+   modes. Solve every feasible relaxation at
+   an optimal extreme point, round by unions,
+   and compare the rounded witnesses in
+   original fees.
+
+   In an original optimum, the number of paths
+   whose mode fee exceeds
+   :math:`\varepsilon\operatorname{OPT}/A`
+   is at most :math:`\lfloor A/\varepsilon\rfloor`.
+   For a positive optimum this follows by
+   summing their fees, which are nonnegative
+   and together cost at most the optimum.
+   For a zero optimum there are no such
+   paths. Take the largest listed threshold
+   at most :math:`\varepsilon\operatorname{OPT}/A`,
+   and fix precisely the exceptional paths
+   to their original optimal modes. All other
+   optimal modes have fees at most the listed
+   threshold, since their fees themselves
+   are candidates. The optimum is thus
+   feasible in this relaxation.
+
+   A fixed path can mix several vertices of
+   its mode polytope, and all columns have
+   the same opening set, so its fee does not
+   increase. For any remaining mixed path,
+   each opened interior vertex belongs to
+   some supported mode of fee at most
+   :math:`\tau`. By nonnegativity each
+   such vertex costs at most
+   :math:`\tau`, and there are at most
+   :math:`L` interiors. The fee increase
+   is at most :math:`L\tau` per mixed
+   path and at most
+   :math:`A\tau\le\varepsilon\operatorname{OPT}`
+   in total. The cheapest rounded result
+   therefore meets the approximation
+   guarantee, including the case
+   :math:`\tau=0` for a zero optimum.
+
+   Each path has a constant number of
+   modes. Since the number of exceptional
+   paths is bounded for fixed
+   :math:`h,L,\varepsilon`, all guesses
+   and rational linear programs take
+   polynomial time. Every rounded feasible
+   relaxation yields an original witness,
+   and the guess based on an original
+   optimum succeeds whenever one exists.
+   This proves exact infeasibility detection.
+
+The parallel length-four paths of
+:prf:ref:`prop-finite-design-parallel-band-fixed-charge-hardness`
+have two hubs and three internal
+vertices per path. That family
+is covered by the approximation
+scheme, and its no-FPTAS
+consequence continues to apply.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
