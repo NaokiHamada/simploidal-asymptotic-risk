@@ -12620,6 +12620,111 @@ recognition but has a cover quote of 1598024, exceeding the default
 work limit, so this specialization does not certify its execution.
 
 
+
+.. prf:corollary:: Updating boundary-conditioned covers in Gray order
+   :label: cor-finite-design-incremental-boundary-tight-cover
+
+   In :prf:ref:`prop-finite-design-small-boundary-tight-cover`,
+   suppose the supplied boundary induces a complete bipartite
+   graph. Fix a shore :math:`S` of size :math:`s>0` and let
+   :math:`d_0\le\cdots\le d_{s-1}` be the numbers of edges
+   from its vertices to the private components, in sorted
+   order. Once the local cover tables are available, all
+   excluded boundary subsets in :math:`S` can be tested in
+
+   .. math::
+
+      O\!\left(2^s+\sum_{j=0}^{s-1}2^{s-j-1}d_j\right)
+
+   word operations after preparing incidence lists, the
+   empty-set objective, and the shore order. The sum is the
+   exact number of
+   private incidences visited in the updates. The method gives
+   the same minimum as full recomputation and recovers an
+   attaining cover. The local masks and the shore enumeration
+   indices are assumed to fit machine words.
+
+.. prf:proof::
+
+   Start with the empty excluded set. At a private vertex
+   keep the count of its excluded boundary neighbors.
+   The vertex is forced into its private cover precisely
+   when that count is positive. For each component keep its
+   forced mask and the corresponding value of the precomputed
+   table. Their sum plus the number of selected boundary
+   vertices is the conditional objective.
+
+   Visit the subsets of the shore in binary reflected Gray
+   order. When a boundary vertex is added or removed, update
+   only the counts at its private neighbors. Whenever a
+   private count crosses between zero and positive, change its
+   bit in the corresponding forced mask and replace the old
+   table value in the sum by the updated value. Several
+   private vertices of one component can be changed during
+   an update. After all incidences of the toggled boundary
+   vertex have been processed, the objective equals the one
+   obtained by recomputing the component tables at the new
+   excluded set. Keep a best excluded set and recover the
+   private covers for it from their forced masks. The other
+   shore is processed in the same way.
+
+   Index the Gray words by :math:`g(k)=k\mathbin{\mathsf{xor}}
+   \lfloor k/2\rfloor` for :math:`0\le k<2^s`. At positive
+   :math:`k` the changed bit between :math:`g(k-1)` and
+   :math:`g(k)` is the position of the lowest set bit in
+   :math:`k`. Thus position :math:`j` changes exactly
+   :math:`2^{s-j-1}` times. To minimize the number of visited
+   private incidences, assign the smallest degrees to the
+   most frequently changed positions. Swapping an inverted
+   pair with degrees :math:`d>d'` and toggle counts
+   :math:`f>f'` saves :math:`(d-d')(f-f')` visits. The
+   sorted assignment therefore minimizes the sum over all
+   assignments of shore vertices to bit positions.
+   Each subset needs constant additional work for updating
+   the boundary count and comparing the objective.
+
+   For a complete bipartite boundary, a vertex's private
+   degree equals its full degree minus the size of the
+   opposite shore. Accordingly the incidence work sum can
+   be computed before building the private incidence lists.
+   It uses only the verified boundary and the original degree
+   counts.
+
+
+
+On the clique construction of
+:prf:ref:`prop-finite-design-small-boundary-tight-cover`
+with shore size twelve, either choice of a full shore leaves
+four opposite-shore-only triangles with disjoint port triples.
+Consequently a cover needs at least
+:math:`12+5\cdot12+4=76` vertices. Taking every left hub and
+the right hubs with indices :math:`1,4,7,10` makes every clique
+contribute its minimum, attaining 76. The real demand-three
+witness and its dual certificate extend to these shores,
+giving :math:`108+76=184` additional rows. With the same
+eight degree-one faces per block and chart target
+:math:`29/32`, the total is 1,048 rows.
+
+The incremental PyTorch-BSF candidate
+``98968da48473f687563d0fb01b8972812b907d38``
+computes private forced bits by intersecting each neighbor's
+stored boundary mask with the newly updated excluded set.
+It uses the previous streamed plan when its original work
+quote fits. Otherwise it can test the incremental quote while
+preserving the row-reconstruction reserve. The original
+boundary indexing breaks ties between equally cheap excluded
+sets in both enumeration orders.
+
+For the 24-hub example the two streams visit 8,192 states,
+including the empty set twice, and make 24,840 private-incidence
+updates. The earlier quote was 1,598,024 work units; the
+incremental quote is 516,576. The public path returns the
+1,048-row witness with an additional-row allowance of 184
+and reports infeasibility at 183, both with the original
+labels and after ``Random(3)`` relabeling. These finite counts
+refer to the package's work accounting.
+
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
