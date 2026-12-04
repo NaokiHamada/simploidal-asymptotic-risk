@@ -16976,6 +16976,89 @@ diagonal supplies the remaining unit at that leaf.
 
 
 
+.. prf:corollary:: Fixed charges on directed forests
+   :label: cor-finite-design-directed-forest-fixed-charges
+
+   Let the undirected support of the non-diagonal
+   arcs be a forest. Row and column clone margins
+   and all finite capacities are nonnegative rationals,
+   and reciprocal arcs may have different capacities
+   or be absent. The uniform-fee saturation problem
+   has an exact polynomial-time algorithm. Arbitrary
+   nonnegative rational fees admit an FPTAS. Both
+   recover saturated directed transports and detect
+   infeasibility exactly.
+
+.. prf:proof::
+
+   Write :math:`r_v^+,r_v^-` for the row and
+   column margins and :math:`\delta_v=r_v^+-r_v^-`.
+   A diagonal entry contributes equally to the two
+   margins. Consequently the off-diagonal net flow
+   :math:`y_{vu}=x_{vu}-x_{uv}` must have divergence
+   :math:`\delta_v` at :math:`v`, independently
+   of the opening modes. Root each tree. For the
+   edge from a child :math:`v` to its parent, the
+   net flow is the sum of :math:`\delta_w` over
+   the subtree rooted at :math:`v`. The divergence
+   can hold only when each component has imbalance
+   sum zero, and these signed edge values then give
+   its unique net flow.
+
+   Use zero capacity for an absent direction and clip
+   an unlimited arc to its two applicable clone margins.
+   Reserve :math:`(y_{vu})_+` units on each directed
+   edge, rejecting a required reservation above its
+   capacity. Subtract the reserved loads from the
+   respective clone margins. The remaining margins
+   agree at each vertex by the divergence identity.
+   Reject negative remaining margins. Denote the
+   common remaining margin at :math:`v` by
+   :math:`m_v`. The two reciprocal remaining entries
+   of an edge must agree. Their common capacity is
+   the smaller of the two remaining directed caps:
+
+   .. math::
+
+      \min\{C_{vu}-(y_{vu})_+,C_{uv}-(y_{uv})_+\}.
+
+   For any fixed choice of opening modes, retain
+   each diagonal cap and clip it to :math:`m_v`.
+   This produces symmetric free and paid levels with
+   the same fees. Subtracting the reservations and
+   adding them back give inverse maps between
+   feasible transports at that choice. Thus the
+   symmetric :prf:ref:`uniform-fee forest algorithm
+   <prop-finite-design-forest-fixed-charge-expansion>`
+   and :prf:ref:`forest FPTAS
+   <cor-finite-design-forest-fixed-charge-fptas>`
+   apply directly. Subtree sums, capacities and
+   retained margins have polynomial binary size.
+
+   In an integral pseudoforest the same reduction
+   applies after guessing one signed net value per
+   cyclic component. Pick a cycle edge and enumerate
+   its net flow between the negative of its reverse
+   capacity and its forward capacity. Subtract its
+   contribution from the divergence requirements
+   to determine the other net flows on a tree.
+   Retain the guessed edge when forming the symmetric
+   residual. An integral saturation exists at any
+   feasible opening mode by ordinary max-flow
+   integrality, so these guesses include one for
+   each feasible mode. Solve each resulting symmetric
+   component and retain the least feasible original
+   fee computed for it. This gives pseudopolynomial
+   time for uniform-fee exact optimization and for
+   approximation to any prescribed relative tolerance
+   with rational fees. When the two capacities of
+   the chosen edge in each component are polynomially
+   bounded in the input length, the latter algorithm
+   is an FPTAS by the
+   :prf:ref:`symmetric pseudoforest guarantee
+   <cor-finite-design-pseudoforest-fixed-charge-fptas>`.
+
+
 .. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
    :label: prop-finite-design-fixed-charge-packing-hardness
 
