@@ -21430,6 +21430,111 @@ optimal in this two-profile example.
    bit length, and greedy uses at most a quadratic number
    of exact max-flow calls in the number of leaves.
 
+.. prf:corollary:: A matching threshold at two units of leaf demand relief
+   :label: cor-finite-design-b-matching-small-leaf-lowers
+
+   Consider a symmetric hub--leaf transport with equal
+   clone margins at each vertex and no hub diagonals.
+   Margins and capacities are nonnegative integers,
+   and a paid opening may increase the diagonal capacity
+   at an eligible leaf for a nonnegative rational fee.
+   Minimum-cost saturation is computable in polynomial
+   time if every leaf with two usable modes has a decrease
+   of at most two in its lower bound when opened.
+   The closed lower bounds can be arbitrarily large.
+   Allowing a decrease of three makes the decision problem
+   strongly NP-complete, even for full openings with unit
+   fees, positive margins, zero free diagonals, and
+   nonzero edge capacities all equal to one.
+
+.. prf:proof::
+
+   A fixed mode gives each leaf an upper bound
+   :math:`u_i=\min(r_i,\sum_j C_{ji})` independent of
+   the mode, and a lower bound :math:`(r_i-c_i)_+`
+   for the diagonal cap :math:`c_i` of that mode.
+   The same flow argument as in
+   :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`
+   applies to these intervals. First check the upper
+   flow. Discard any mode with lower above upper,
+   rejecting a leaf without a usable mode. Charge
+   obligatory paid modes and treat them as fixed.
+   For a leaf with two remaining modes write
+   :math:`l_i,l_i-\Delta_i` for its closed and open
+   lower bounds. If :math:`\Delta_i=0` it can stay
+   closed. The remaining lower-flow test is equivalent
+   to selecting integer edge multiplicities that obey
+   capacities and hub supplies and attain the selected
+   lower bound at each leaf. The network's integer
+   capacities and demands give integrality.
+
+   Make a capacitated :math:`b`-matching instance on
+   the same hub--leaf edges with their original
+   capacities. Give each hub a degree upper bound
+   equal to its margin and require each fixed leaf
+   to attain its lower bound. For each optional leaf
+   require degree exactly :math:`l_i` including its
+   new edges. When :math:`\Delta_i=1`, add one edge
+   of capacity one to a private vertex of degree at
+   most one, at the cost of the leaf's opening. If
+   used, this edge replaces one hub incidence.
+
+   For :math:`\Delta_i=2`, add two private vertices
+   of required degree one and the three unit-capacity
+   edges of the triangle through the leaf and both
+   private vertices. Assign the opening price to
+   one edge incident to the leaf and cost zero to
+   the other two edges. The private vertices either
+   use their mutual edge, leaving the leaf's lower
+   bound to the hubs, or each uses its incident leaf
+   edge. In the latter case the required hub degree
+   is :math:`l_i-2` and the fee is paid once. These
+   are exactly the two lower-flow options.
+
+   To impose equalities within a maximum-weight
+   capacitated :math:`b`-matching with degree upper
+   bounds, give a reward larger than the sum of all
+   fees for every incidence at a vertex of required
+   degree, and subtract the indicated edge costs.
+   An optimum first maximizes the total incidence at
+   required vertices and, when all their bounds are
+   met, minimizes the opening fee. All weights and
+   capacities have polynomial encoding length. Exact
+   weighted capacitated :math:`b`-matching is polynomial
+   by blossom separation and linear optimization
+   :cite:p:`padberg1982odd`. This finds the minimum-fee
+   lower-flow witness or detects infeasibility.
+   Increase the leaf sink capacities to their original
+   uppers and augment to obtain a saturated transport.
+
+   For hardness, use the perfect three-dimensional
+   matching problem :cite:p:`karp1972reducibility`.
+   Its three ground sets each have :math:`q` elements.
+   Give each element a unit-margin hub and each
+   allowed triple a leaf of margin three. Give the
+   three incident edges capacity one in each direction,
+   leaving the other edges absent. Each leaf may open
+   its full diagonal at unit fee and starts with zero
+   free capacity. A closed leaf must use all three
+   of its hubs, so closed leaves are disjoint triples.
+   Conversely, for any such collection, route one unit
+   from each used hub to its closed leaf. Every
+   unused hub can route one unit to any incident
+   open leaf, and the open leaf's remaining margin
+   uses its diagonal. Here every element can be
+   assumed to occur in a triple: a missing element
+   makes the source instance a known no-instance.
+   One fixed no-instance with every element present
+   uses the triples :math:`(1,1,1),(1,2,2),(2,1,2)`
+   on three two-element ground sets.
+
+   If there are :math:`n` triples, a fee budget
+   :math:`n-q` permits saturation exactly when
+   :math:`q` disjoint triples exist. All numerical
+   data are bounded by a polynomial in the instance
+   size, and a fixed opening set can be verified by
+   ordinary flow. This proves strong NP-completeness.
+
 
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
