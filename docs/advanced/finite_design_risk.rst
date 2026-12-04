@@ -21536,6 +21536,150 @@ optimal in this two-profile example.
    ordinary flow. This proves strong NP-completeness.
 
 
+.. prf:corollary:: A two-unit matching threshold for symmetric capacities
+   :label: cor-finite-design-reciprocal-two-unit-diagonal-matching
+
+   Consider transport with symmetric integer off-diagonal
+   capacities :math:`C_{uv}=C_{vu}` for every distinct pair
+   of labels and equal integer clone margins at each label.
+   Every allowed diagonal cap is integral after clipping to
+   the common margin, including the closed cap. Choosing a
+   level can add at most two effective units to the closed
+   cap. A label may offer
+   only one paid level or both one- and two-unit levels,
+   with nondecreasing nonnegative rational fees. Exact
+   minimum-fee saturation and an integer original
+   transport are computable in polynomial time in the
+   binary input length. Allowing three effective units
+   is strongly NP-complete for the budget decision
+   problem, already in the symmetric hub--leaf family
+   of :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`.
+
+.. prf:proof::
+
+   Write :math:`r_v` for the common margin at
+   label :math:`v`. In any fixed mode with diagonal
+   cap :math:`c_v`, the off-diagonal degrees must
+   lie between :math:`(r_v-c_v)_+` and :math:`r_v`.
+   It suffices to test the row lower bounds against
+   the column upper bounds. Transposition gives a
+   successful column-lower test from any successful
+   row-lower test, since the capacities are symmetric
+   and the bounds agree at the two clones.
+
+   For completeness, apply the separate-shore
+   argument of
+   :prf:ref:`prop-finite-design-mandatory-transport-endpoints`
+   with these arbitrary lower bounds. With only
+   upper bounds imposed, augment both successful
+   test flows to maxima. Simple augmenting paths
+   never decrease loads on the source or sink
+   arcs, so the respective tested lower bounds
+   still hold. Their signed difference is a
+   circulation in the residual of the first
+   maximum. No residual directed cycle contains
+   both source and sink, because it would give
+   an augmenting path at this maximum. Apply the
+   difference cycles containing the sink. These
+   reproduce the column loads from the second
+   maximum while leaving the row loads from the
+   first one unchanged. They stay within residual
+   capacities because they use only amounts from
+   the signed difference. Averaging the resulting
+   off-diagonal flow with its transpose gives
+   equal off-diagonal degrees per label, each
+   within the required bounds. Fill the remaining
+   margins on the diagonals within the chosen
+   caps. This proves feasibility of the original
+   clone network, whose integer capacities and
+   margins yield an integer witness by ordinary
+   maximum flow.
+
+   Now impose the one-shore test and optimize the
+   modes jointly. Write :math:`\ell_v` for the
+   row lower bound with the diagonal closed.
+   Use row vertices with required degrees
+   :math:`\ell_v`, column vertices with degree
+   upper bounds :math:`r_v`, and an edge with
+   its original capacity for each off-diagonal
+   arc from a row to a column. For a site's maximum
+   relief :math:`d\le2`, let :math:`p_j` be the least
+   fee of a level providing at least :math:`j`
+   units, for :math:`0\le j\le d`. Then
+   :math:`p_0=0` and the prices are nondecreasing.
+   Omit the gadget when :math:`d=0`. When
+   :math:`d=1`, use one unit-capacity edge from
+   the row to a private vertex of degree at most
+   one, priced :math:`p_1`.
+
+   When :math:`d=2` and :math:`p_2\ge2p_1`,
+   use two such edges to distinct private
+   vertices, priced :math:`p_1` and
+   :math:`p_2-p_1`. Otherwise, add two private
+   vertices :math:`A,B` of required degree one
+   and a private vertex :math:`W` of degree at
+   most one. Use five unit-capacity edges.
+   The edge :math:`AB` is free. The two edges
+   from the row to :math:`A,B` each cost
+   :math:`p_2/2`, and :math:`AW,BW` each cost
+   :math:`p_1-p_2/2`. With zero row incidences
+   the gadget uses :math:`AB`. With one it
+   uses an edge to the row and one to
+   :math:`W`. With two it uses both row edges.
+   Thus its minimum costs for zero, one and
+   two incidences at the row are respectively
+   :math:`0,p_1,p_2`. At every site keep the
+   least fee when clipping produces duplicate
+   effective caps.
+
+   For a feasible original mode, take a
+   row-lower witness, trim each row's real
+   outgoing load to its lower bound in that
+   mode, and supply the difference from
+   :math:`\ell_v` in its gadget. This matching
+   has cost no greater than the mode fee.
+   Conversely, for each matching choose a
+   cheapest tier covering the relief supplied
+   by its gadget. The remaining row degree
+   routes at least the new lower bound to the
+   columns. This gives a successful row test,
+   and the fixed-mode argument supplies an
+   original transport. Its chosen tiers
+   cost no more than the matching.
+
+   As in the leaf matching bound, exact degrees
+   can be imposed by giving each incidence at a
+   required vertex a reward larger than the sum
+   of all possible gadget edge charges. Check
+   the required degrees of the optimum obtained.
+   The graph has only a constant number of
+   additional vertices and edges per label and
+   uses polynomial-length weights and caps.
+   Weighted capacitated :math:`b`-matching
+   therefore gives the optimum in polynomial
+   time. One ordinary clone maximum flow with
+   the recovered diagonal caps recovers an integer
+   original transport.
+
+   The two symmetry assumptions each matter to
+   the row test. For equal margins two at both
+   labels, take directional capacities two from
+   :math:`a` to :math:`b` and one in reverse,
+   and closed diagonals of capacities zero and
+   two. The row test succeeds by routing two
+   units from :math:`a` to :math:`b`, but the
+   first column cannot meet its margin until the
+   first diagonal admits one unit. Conversely,
+   take reciprocal capacities one, row margins
+   :math:`(2,1)`, column margins :math:`(1,2)`,
+   and closed diagonals of capacities two and
+   zero. The row test succeeds by routing one
+   unit from :math:`b` to :math:`a`, but the
+   second column cannot meet its margin until
+   its diagonal admits one unit. In either
+   example the corresponding unit increase
+   makes the original transport feasible.
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
