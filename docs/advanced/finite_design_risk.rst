@@ -20081,10 +20081,20 @@ The results below concern a hub shore with no diagonals and a leaf shore
 that can buy increases to diagonal capacities. A full opening makes
 the leaf margin available on its diagonal. A capacity profile is the
 vector of a leaf's capacities to the hubs. In the symmetric case the
-two clone margins agree at every vertex and the capacities are
-reciprocal. Transport data and opening fees are nonnegative rationals
-unless a stronger restriction is given. When feasible, the algorithms
-recover an opening set and a saturated transport.
+two clone margins agree at every vertex and opposite off-diagonal
+capacities are equal. Transport data and opening fees are nonnegative
+rationals unless a stronger restriction is given. When feasible,
+the algorithms recover the chosen levels and a saturated transport.
+
+For integer transport data with at most two effective paid diagonal
+units per site, :prf:ref:`symmetric capacities and equal clone margins
+<cor-finite-design-reciprocal-two-unit-diagonal-matching>` permit exact
+matching on arbitrary support. For :prf:ref:`directed capacities or
+unequal clone margins
+<cor-finite-design-directional-excess-two-unit-matching>`, the exact
+running time depends on directional capacity excess, clone imbalance,
+and the cycle rank of the support with positive capacities in both
+directions.
 
 .. list-table::
    :header-rows: 1
@@ -20097,14 +20107,17 @@ recover an opening set and a saturated transport.
      - :prf:ref:`Exact minimum-cost flow
        <cor-finite-design-asymmetric-unit-increment-threshold>`.
        An increase of two gives strong NP-completeness with either
-       reciprocal capacities or equal clone margins alone.
+       symmetric capacities or equal clone margins alone.
    * - Symmetric integer transport, with a reduction of at most two
        in the required non-diagonal load at each leaf that can both
        stay closed and open
      - :prf:ref:`Exact capacitated matching
        <cor-finite-design-b-matching-small-leaf-lowers>`, including
-       partial openings. With a positive integer bound :math:`K` on the
-       reductions, :prf:ref:`greedy costs at most
+       partial openings. :prf:ref:`Several usable levels
+       <cor-finite-design-multi-level-leaf-relief-two>` can be handled
+       when the range of their lower bounds is at most two. For
+       binary openings with a positive integer bound :math:`K`
+       on the reductions, :prf:ref:`greedy costs at most
        H_K times the optimum <cor-finite-design-bounded-leaf-relief-greedy>`.
        At :math:`K=3` the problem is already APX-hard.
    * - Symmetric full openings, a common capacity profile, and
@@ -22225,13 +22238,13 @@ optimal in this two-profile example.
    and is sharp for this greedy rule when :math:`K\ge2`.
    When :math:`K=3`, minimizing the fee is APX-hard even
    under the unit-price and unit-capacity restrictions of
-   the preceding corollary.
+   the binary leaf-opening threshold.
 
 .. prf:proof::
 
    Check the fixed upper flow, discard unusable modes, and
-   pay for obligatory openings as in the preceding
-   corollary. Take all free openings and keep these modes
+   pay for obligatory openings as in the binary
+   leaf-opening threshold. Take all free openings and keep these modes
    fixed. Check lower-flow feasibility when all remaining
    optional leaves are open. If this check fails, no
    eligible modes give saturation. Otherwise, write
@@ -22323,7 +22336,7 @@ optimal in this two-profile example.
    For hardness, use Maximum 3-Dimensional Matching
    with each element in at most three triples
    :cite:p:`kann1991bounded`. Remove isolated elements
-   and apply the preceding hub--leaf construction. For
+   and apply that threshold's hub--leaf construction. For
    :math:`n` input triples the optimum fee is
    :math:`n-\nu`, where :math:`\nu` is the maximum
    matching size. Any maximal matching meets all triples,
