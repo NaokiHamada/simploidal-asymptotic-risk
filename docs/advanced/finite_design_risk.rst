@@ -25023,9 +25023,10 @@ would instead require a unit diagonal at the other leaf.
    :label: cor-finite-design-reciprocal-integer-unicyclic-component-bound
 
    Suppose an undirected non-diagonal support has one
-   cycle, with reciprocal integer capacities, integer
-   clone margins, and integer caps in each allowed
-   diagonal mode. Write :math:`K=\sum_v(R_v-S_v)_+`
+   cycle, with equal integer capacities in the two
+   directions of each edge, integer clone margins, and
+   integer caps in each allowed diagonal mode.
+   Write :math:`K=\sum_v(R_v-S_v)_+`
    for total positive clone imbalance. The projection
    of the real feasible transports onto a signed cycle
    net has at most :math:`K+1` connected components for
@@ -25064,6 +25065,9 @@ would instead require a unit diagonal at the other leaf.
 
       I=[-\max_i s_i,-\min_i s_i].
 
+   A fixed mode assignment gives a compact convex
+   polytope of transports. Its image under the signed
+   chord-net map is empty or a closed interval.
    Fix any feasible diagonal mode assignment and take
    an integral original transport by max-flow integrality.
    Its chord net :math:`t` is integral. If :math:`t`
@@ -25105,8 +25109,8 @@ would instead require a unit diagonal at the other leaf.
    for tree components and the capped
    :prf:ref:`unicyclic search <prop-finite-design-unicyclic-fixed-charge-search>`
    for the cyclic component. For general fees use
-   :prf:ref:`cor-finite-design-pseudoforest-fixed-charge-fptas`
-   for general fees. The cancellation argument applies
+   :prf:ref:`cor-finite-design-pseudoforest-fixed-charge-fptas`.
+   The cancellation argument applies
    to an optimal original mode, so some candidate has
    that optimum cost. Every candidate witness lifts at
    its stated fee. Taking the cheapest lifted witness
@@ -25114,12 +25118,15 @@ would instead require a unit diagonal at the other leaf.
    exact zero in the latter case. If an integral witness
    is desired, solve the ordinary original clone max-flow
    for the chosen modes. Its integrality recovers a
-   saturated witness at the same fee.
+   saturated witness at the same fee, possibly with a
+   different chord net.
 
    For sharpness use the alternating cycle of
    :prf:ref:`cor-finite-design-reciprocal-unicyclic-signed-net-gaps`
    with :math:`K+1` anchors whose centers are
-   :math:`0,1,\ldots,K` in cyclic order. Take integer
+   :math:`0,1,\ldots,K` in cyclic order. Take the chord
+   coordinate on an edge incident to the center-zero anchor.
+   Take integer
    :math:`M\ge K+1`, zero radii, and keep the same
    reciprocal edge cap :math:`M`. At a buffer of
    divergence :math:`\delta` use clone margins
