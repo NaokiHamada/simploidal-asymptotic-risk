@@ -24313,6 +24313,117 @@ would instead require a unit diagonal at the other leaf.
    before this enumeration.
 
 
+.. prf:corollary:: Bounded reciprocal components at fixed support cycle rank
+   :label: cor-finite-design-bounded-reciprocal-cycle-arrangement
+
+   Consider clone transport on a finite directed support with
+   rational capacities and clone margins. Each label has an
+   explicit finite list of diagonal modes, with a rational
+   cap and fee in each mode. The row and column margins may
+   differ, the off-diagonal support need not be bipartite,
+   and off-diagonal arcs have no fees. Form the undirected
+   support by retaining a pair when either directed capacity
+   is positive. Let its cycle rank be :math:`\beta` and let
+   :math:`w` bound the number of vertices in any connected
+   component of the graph using only pairs with both caps
+   positive. Exact minimum-fee saturation, with a rational
+   transport witness, is polynomial in the binary input
+   length for each fixed :math:`\beta,w`.
+
+.. prf:proof::
+
+   Orient every off-diagonal support pair :math:`f`
+   arbitrarily. Write its capacities in and against this
+   direction as :math:`U_f,V_f`. For transport entries
+   :math:`x_f^+,x_f^-`, use their signed net :math:`y_f`
+   and mean load :math:`q_f`, so that
+
+   .. math::
+
+      x_f^+=q_f+y_f/2,\qquad x_f^-=q_f-y_f/2.
+
+   The divergence of the net is the row-minus-column
+   margin at each vertex. Reject any underlying component
+   for which those differences do not sum to zero. Fix
+   a spanning forest of the undirected support and use
+   the :math:`\beta` nonforest net amounts as variables
+   :math:`t`. The remaining nets are affine functions of
+   :math:`t`, obtained by tree cuts after subtracting the
+   nonforest contributions to divergence. Impose all
+   bounds :math:`-V_f\le y_f(t)\le U_f`. In particular
+   these bounds put :math:`t` in a bounded box. If only
+   one arc of a pair is present, its missing transport
+   entry is zero, so its mean load is fixed to
+   :math:`y_f(t)/2` or :math:`-y_f(t)/2` according to
+   the direction present.
+
+   Consider one component of the reciprocal graph, including
+   singleton vertices, and fix its diagonal modes. For each
+   internal reciprocal pair keep an unknown mean load, with
+   both directed entries constrained to their capacity
+   intervals by the displayed affine formulas. At each
+   component vertex :math:`v`, impose
+
+   .. math::
+
+      \sum_{f\ni v}q_f+z_v=(R_v+S_v)/2,
+      \qquad 0\le z_v\le c_v,
+
+   with :math:`z_v` its diagonal load and :math:`c_v` the
+   selected cap. Means on incident one-way pairs have
+   already been expressed in :math:`t`, regardless of
+   which components contain their endpoints. These sum
+   equations and the net divergence give the original row
+   and column margins separately. At any fixed :math:`t`,
+   the unknown reciprocal means and diagonals are local to
+   their respective components.
+
+   For each component and local mode tuple, eliminate its
+   mean and diagonal variables by Fourier--Motzkin
+   elimination, retaining exactly the feasible set of
+   :math:`t` as a rational list of closed halfspaces.
+   There are at most quadratically many local variables
+   and inequalities in :math:`w`, after summing the
+   one-way incidences in each vertex equation. Parallel
+   arcs in the same direction, if listed separately, can
+   first have their capacities added. The affine tree
+   coefficients and right sides have polynomial binary
+   length. The number of elimination steps is bounded in
+   :math:`w`, so the number and sizes of projected rows
+   per mode tuple are polynomial for fixed :math:`w`.
+   Explicit mode lists give only polynomially many tuples
+   per component for fixed :math:`w`.
+
+   Collect the boundary hyperplanes of all nonconstant
+   projected rows and global bounds. Enumerate solutions
+   of all independent :math:`\beta`-row systems from
+   that collection. For :math:`\beta=0`, test the
+   unique empty parameter vector. At any candidate
+   satisfying the global bounds, choose the cheapest
+   viable mode tuple at each component, checking every
+   projected inequality including constant rows. Reject
+   the candidate if some component has no viable tuple.
+
+   To prove completeness, choose any optimal global mode
+   assignment if saturation is possible. The intersection
+   of its projected halfspaces with the global bounds
+   is a nonempty bounded closed polyhedron and therefore
+   has a vertex. At a vertex the active normals span
+   :math:`\mathbb R^\beta`, even if the intersection has
+   smaller affine dimension: a nonzero direction orthogonal
+   to all active normals would permit a sufficiently short
+   move both ways, preserving the inactive inequalities as
+   well. Thus one enumerated candidate admits the optimal
+   assignment. For that candidate choosing the cheapest
+   viable tuple separately at each component cannot cost
+   more. Conversely every accepted candidate lifts to a
+   feasible transport by recovering local means and
+   diagonals, for example by back substitution in the
+   elimination. With fixed :math:`\beta,w`, both the
+   number of systems and their exact rational solution
+   and reconstruction costs are polynomial in input length.
+
+
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
 
