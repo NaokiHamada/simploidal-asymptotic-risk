@@ -20312,6 +20312,633 @@ the true prefix order.
    with recovery of an original feasible transport.
 
 
+
+.. prf:corollary:: Nonuniform fees with one capacity profile and any number of hubs
+   :label: cor-finite-design-variable-hub-common-profile-fptas
+
+   Assume the symmetric full-opening model of
+   :prf:ref:`cor-finite-design-multi-hub-common-capacity-full-open`
+   with rational transport data and nonnegative rational
+   opening fees. A common capacity vector for all leaves
+   gives an FPTAS even when the number of hubs is part of
+   the input. If each edge capacity is one and the closed
+   lower bounds are integers, there is an exact
+   polynomial-time algorithm for arbitrary rational fees.
+   In the restriction to integer opening fees, rational
+   lower bounds make the unit-capacity decision problem
+   weakly NP-complete already with one hub.
+
+.. prf:proof::
+
+   Keep ineligible leaves at their fixed lower bounds.
+   Reject any ineligible leaf that must open. Pay for
+   the mandatory eligible openings and remove them from
+   the optional list. An upper-flow test is independent of
+   the openings, and a lower-flow test with every eligible
+   leaf open detects any remaining infeasibility.
+   Sort the optional leaves by nonincreasing closed lower
+   bound :math:`l_i`. A prefix mode is provisionally
+   feasible if the lower-flow test passes with the future
+   optional leaves temporarily at lower bound zero.
+   This does not select or charge any future opening.
+
+   Compare two provisionally feasible modes of the same
+   prefix with :math:`k` closed optional leaves each.
+   Suppose the first has the smaller sum :math:`L` of
+   closed optional lowers. Every suffix that completes
+   the second mode to feasibility also completes the
+   first. Indeed, at a lower cut with threshold
+   :math:`t=C(J\setminus S)` at least the next optional
+   lower bound, no future leaf contributes. The first
+   mode already satisfies this cut. At a smaller
+   threshold all processed optional lowers exceed
+   :math:`t`, so their cut contribution is :math:`L-kt`.
+   This is no larger for the first mode. The ineligible
+   leaves and the chosen suffix have the same contributions
+   in both modes. The argument includes threshold ties
+   and an empty suffix.
+
+   For an integer fee budget :math:`B`, index each
+   prefix table by exact spent optional fee and exact
+   number closed. Store a provisionally feasible mode
+   with smallest closed sum at each key. Opening the next
+   leaf adds only its fee, and closing it increases the
+   closed count and sum and requires a lower-flow check.
+   Discard budgets above :math:`B`. If an optimum uses
+   a discarded feasible prefix, the dominance argument
+   replaces it by the stored mode with the same cost.
+   Repeating this at each layer preserves an optimum.
+   For :math:`m` optional leaves the table has at most
+   :math:`O((m+1)^2(B+1))` entries and flow tests across
+   all layers. Predecessors recover the openings. The two
+   flows then recover a saturated transport with the
+   original margins and capacities.
+
+   Apply the fee bracketing and rounding of
+   :prf:ref:`cor-finite-design-two-hub-full-diagonal-fptas`
+   to this exact integer-budget procedure. For each guess,
+   keep disabled leaves at their required closed lower
+   bounds and reject a guess disabling a mandatory
+   opening. Subtract the scaled mandatory charge from
+   the integer budget. This gives exact infeasibility
+   and zero-cost tests, and a feasible witness within
+   a factor :math:`1+\varepsilon` of the original price.
+   Each flow takes polynomial time in its rational input,
+   so the time is polynomial also in the number of hubs.
+
+   For integral optional lowers, index the table instead
+   by the closed count and closed sum and store a
+   provisionally feasible mode of minimum true fee. The
+   same dominance proof applies because equal closed sums
+   permit substitution in either direction. With unit
+   capacities the sum is at most :math:`mh`, since each
+   remaining optional lower is at most the number
+   :math:`h` of hubs. This table has polynomial size.
+
+   For hardness, take positive integer Subset Sum weights
+   :math:`w_i` of total :math:`W` and target
+   :math:`0<T<W`. This restriction preserves
+   NP-completeness because the boundary targets are
+   decidable directly :cite:p:`karp1972reducibility`.
+   Use one hub with margin :math:`(W-T)/W`, each leaf
+   of margin :math:`w_i/W`, unit edge capacities, and
+   zero free diagonals. A full leaf opening costs
+   :math:`w_i`. Leaf upper totals sum to one and are
+   individually at most one, so saturation is possible
+   exactly when the closed lower sum is at most the hub
+   margin. Equivalently the open weights sum to at least
+   :math:`T`. A budget of :math:`T` enforces equality.
+   All margins are strictly positive and have polynomial
+   binary length. The fixed-mode flow check gives NP
+   membership, and the integer fee table proves the
+   weak form of NP-completeness.
+
+
+.. prf:corollary:: Full diagonal openings for a bounded set of capacity profiles
+   :label: cor-finite-design-bounded-capacity-profiles-full-open
+
+   In
+   :prf:ref:`cor-finite-design-multi-hub-common-capacity-full-open`,
+   allow the capacity vector
+   :math:`(C_{ji})_{j\in J}` to depend on the leaf
+   :math:`i`. Suppose it takes at most :math:`G`
+   distinct values. Keep symmetric capacities, equal clone
+   margins, no hub diagonals, and full diagonal openings at
+   eligible leaves. For fixed :math:`G`, uniform fees
+   admit an exact polynomial-time algorithm even when the
+   number of hubs varies. For fixed :math:`h,G`,
+   arbitrary nonnegative rational fees admit an FPTAS.
+
+.. prf:proof::
+
+   With :math:`C_i(S)=\sum_{j\in S} C_{ji}`,
+   the leaf placement argument in the two flow cuts gives
+
+   .. math::
+
+      \sum_i(b_i-C_i(J\setminus S))_+
+      \ \le\ H(S)\ \le\
+      \sum_i\min(u_i,C_i(S))
+      \qquad(S\subseteq J),
+
+   with :math:`u_i=\min(r_i,C_i(J))`.
+   Each left side is determined by the fixed opening
+   modes, while the upper expressions are independent
+   of the openings. The two ordinary flow tests and
+   augmentation proof carry over with the given edge
+   capacities. If a closed lower bound exceeds
+   :math:`u_i`, force the corresponding eligible
+   opening, or reject an ineligible such site.
+
+   Among leaves of one capacity profile and for a fixed
+   number of allowed openings, taking the largest closed
+   lower bounds :math:`l_i` maximizes every lower-cut
+   relief simultaneously. This follows because the relief
+   :math:`(l_i-C_i(J\setminus S))_+` is nondecreasing in
+   :math:`l_i` and the threshold is common within a
+   profile. Therefore it suffices to enumerate the
+   opening count separately for each profile and test the
+   corresponding union of prefixes by bounded flow.
+   There are at most :math:`(n+1)^G` such tuples, and
+   taking a cheapest feasible one gives the exact
+   uniform-fee result without enumerating hub subsets.
+
+   For arbitrary fees and fixed :math:`h,G`,
+   partition leaves within each profile by the
+   thresholds :math:`C_i(J\setminus S)` for
+   :math:`S\subseteq J`. There are at most
+   :math:`2^h+1` groups per profile. Within any group
+   and at fixed opening count, the relief for a given
+   cut is either zero or the sum of the opened
+   :math:`l_i` minus that count times the cut's
+   threshold. Thus a single maximum-sum entry per
+   group cardinality and integer budget suffices for
+   all cuts, as in
+   :prf:ref:`cor-finite-design-two-hub-full-diagonal-fptas`.
+   Combining the bounded number of group tables gives
+   an exact budget solver. The same fee rounding and
+   bracketing give the stated approximation guarantee,
+   with saturation witnesses recovered by flow and
+   zero cost and infeasibility detected exactly.
+
+
+
+Pooling leaves of different profiles can lose the optimum.
+Take two leaves with margins three and two, free diagonal
+bounds zero, and respective edge-capacity vectors
+:math:`(1,3)` and :math:`(3,1)`. The hub margins are
+:math:`(1/2,3)`. Without openings the two leaf margins
+would require five units, exceeding total hub load.
+If only the first leaf opens, the second leaf has to
+send at least one unit to the first hub, beyond its
+margin. If only the second leaf opens, the first leaf
+can send its three units to the second hub and the
+opened leaf can supply the first hub's half unit.
+Thus opening the smaller closed lower bound alone is
+optimal in this two-profile example.
+
+
+.. prf:corollary:: Ordered capacity profiles with nonuniform fees
+   :label: cor-finite-design-ordered-capacity-profiles-fptas
+
+   Assume the rational full-opening model of
+   :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`.
+   After accounting for mandatory and ineligible leaves,
+   suppose there is a supplied order of the optional
+   leaves in which, for every hub subset :math:`A`,
+   the leaves with :math:`l_i>C_i(A)` form an initial
+   segment. For a fixed number :math:`G` of original
+   capacity profiles, arbitrary nonnegative rational fees
+   then admit an FPTAS even when the number of hubs varies.
+   It suffices for each consecutive pair :math:`i,j` that
+
+   .. math::
+
+      l_i-l_j\ge\sum_{s\in J}(C_{si}-C_{sj})_+.
+
+.. prf:proof::
+
+   For any :math:`A`, the right side bounds
+   :math:`C_i(A)-C_j(A)` from above. The consecutive
+   inequalities therefore make :math:`l_i-C_i(A)`
+   nonincreasing for every :math:`A` and imply the
+   required initial segments. These sufficient inequalities
+   take polynomial time to check.
+
+   Follow the prefix algorithm of
+   :prf:ref:`cor-finite-design-variable-hub-common-profile-fptas`,
+   indexing the table by exact spent fee and the vector
+   of closed counts by profile. To compare two
+   provisionally feasible modes at the same key, consider
+   a lower cut having :math:`A` as the complementary
+   hub set. If no future optional leaf can contribute
+   positively, both modes already pass this cut. If some
+   future leaf could contribute positively, every processed
+   optional leaf has positive coefficient by the initial
+   segment property. The cut contribution from processed
+   closed optional leaves is then
+
+   .. math::
+
+      L-\sum_{g=1}^G k_g C_g(A),
+
+   where :math:`L` is the sum of their closed lower
+   bounds, :math:`k_g` the closed count in profile
+   :math:`g`, and :math:`C_g(A)` its capacity sum.
+   Thus the mode with smaller :math:`L` can replace the
+   other in any feasible completion. Feasibility still
+   uses just the ordinary flow tests. The table with
+   :math:`m` optional leaves and integer budget :math:`B`
+   has at most :math:`(m+1)^{G+1}(B+1)` states and a
+   constant number of transitions per state. Fee scaling
+   with original-fee comparison therefore gives the
+   FPTAS. Deleting disabled sites preserves the relative
+   order of optional sites and their initial segments,
+   with their lower bounds counted among the fixed leaves.
+
+   Coordinatewise comparability of capacity profiles alone
+   gives no such dominance rule. For example, take hub
+   margins :math:`(3/5,5)`, profiles
+   :math:`A=(3,5/2)`, :math:`B=(1,1/2)`, and four
+   successive :math:`A` leaves with lower bounds and fees
+   :math:`(3,1),(11/5,2),(11/5,3),(1,4)`. A final
+   :math:`B` leaf has lower bound :math:`9/10` and
+   fee :math:`6`. Set the margins to these lower
+   bounds with zero free diagonals. The two ways to spend
+   :math:`5` on the first four leaves and close two
+   of them have closed lowers :math:`\{3,1\}` and
+   :math:`\{11/5,11/5\}`. Both are provisionally feasible.
+   The former has smaller sum, but after closing the
+   final leaf its lower cut at the first hub requires
+   :math:`1/2+2/5=9/10>3/5`. The other requires only
+   :math:`2/5` there and satisfies all lower cuts.
+   The mode with smaller sum thus loses a feasible
+   completion at the same counts and fee.
+
+
+.. prf:corollary:: A mixed-integer formulation using only profile counts
+   :label: cor-finite-design-profile-count-mixed-integer-full-open
+
+   In
+   :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`,
+   assume all transport data are rational, including clone margins,
+   edge capacities, and the free leaf-diagonal bounds.
+   Suppose all eligible leaves of a capacity profile have
+   the same nonnegative rational opening fee. The optimal
+   saturation cost is computable by mixed-integer linear
+   programming with only :math:`G` integer variables,
+   even when the numbers of hubs and leaves both vary.
+   The integer variables are the opening counts by profile.
+   In particular the problem is fixed-parameter tractable
+   in the number of distinct capacity profiles.
+
+.. prf:proof::
+
+   Select mandatory eligible openings, or reject a
+   mandatory ineligible leaf. Account for these fees as
+   a constant. Treat all remaining ineligible leaves as
+   unopenable. Check the upper cut conditions of
+   :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`
+   with one ordinary flow. They depend only on the upper
+   leaf bounds and are independent of opening choices.
+
+   Let :math:`p_i\in[0,1]` be a continuous opening
+   indicator. Use :math:`p_i=1` for a forced opening
+   and :math:`p_i=0` for a leaf that cannot open.
+   For each profile :math:`g`, let :math:`E_g` be the set
+   of eligible leaves whose openings are optional. Use the
+   integer count :math:`k_g=\sum_{i\in E_g}p_i`.
+   Nonnegative auxiliary flows :math:`f_{ji}` implement the lower
+   flow test with both demand and edge caps scaled
+   by the same factor:
+
+   .. math::
+
+      0\le f_{ji}\le(1-p_i)C_{ji},\qquad
+      \sum_j f_{ji}=(1-p_i)l_i,\qquad
+      \sum_i f_{ji}\le H_j.
+
+   Use the profile fees times :math:`k_g` as the
+   variable part of the objective. Any feasible
+   original opening set gives a feasible zero-one
+   assignment of the indicators, since the unopened
+   leaves' lower loads can be met under the hub supplies.
+
+   Conversely, at any mixed-integer feasible point
+   the scaled lower flow implies that every lower
+   cut demand fits the corresponding hub supply.
+   For each hub subset :math:`S`, the demand in the
+   scaled lower cut is
+
+   .. math::
+
+      \sum_i(1-p_i)(l_i-C_i(J\setminus S))_+.
+
+   Within a profile the thresholds :math:`C_i(J\setminus S)`
+   coincide, so the relief scores are nondecreasing
+   functions of :math:`l_i`. A fractional choice of
+   indicators on :math:`E_g` with sum :math:`k_g` removes
+   at most as much demand from any such cut as selecting
+   the :math:`k_g` largest lower bounds on :math:`E_g`.
+   This follows by moving weight to the largest scores
+   until their indicators are one. Replace the optional
+   indicators in every profile by this prefix, leaving
+   the fixed indicators at zero or one. All
+   the lower cuts remain satisfied, the upper tests
+   still hold, and the objective is unchanged.
+   The exact flow reconstruction of the preceding
+   corollaries then gives a saturated original
+   witness.
+
+   The system has polynomial binary size, with only the
+   :math:`G` counts integral. Use the fixed-integer-dimension
+   mixed linear programming theorem of
+   :cite:t:`lenstra1983integer` on the decision version.
+   Exact cost minimization follows by an objective-bound
+   search after clearing the rational fee denominators.
+   The resulting integer cost has polynomial binary
+   length, so the search preserves the parameter bound.
+
+
+.. prf:corollary:: Two hubs with equal leaf-dependent edge capacities
+   :label: cor-finite-design-two-hub-leaf-dependent-equal-capacity
+
+   Consider the fixed-charge saturation decision problem on
+   :math:`K_{2,n}`. Assume integer data and equal positive
+   row and column clone margins at each vertex. At each leaf
+   the two edges have one common positive capacity in both
+   directions. Hubs have no diagonals. Leaves have no free
+   diagonals and may open a diagonal of capacity equal to
+   their margin at unit cost. The decision problem is weakly
+   NP-complete. Minimizing the number of openings has no FPTAS
+   unless :math:`\mathrm{P}=\mathrm{NP}`.
+
+.. prf:proof::
+
+   Let :math:`a_i` be the common edge capacity at leaf
+   :math:`i`, :math:`r_i` its margin, and :math:`H_1,H_2`
+   the hub margins. The upper-flow check of
+   :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`
+   is independent of the opening choices. Force every
+   leaf with :math:`r_i>2a_i` to open and charge these
+   openings against the budget. Then the lower cuts say
+   that the set :math:`F` of leaves kept closed must satisfy
+   both
+
+   .. math::
+
+      \sum_{i\in F}r_i\le H_1+H_2,\qquad
+      \sum_{i\in F}(r_i-a_i)_+\le\min(H_1,H_2).
+
+   The empty hub subset requires :math:`r_i\le 2a_i`
+   for every closed leaf, already imposed. This gives
+   a two-coordinate integer table of the maximum
+   number of closed leaves attainable at each pair of
+   sums. For each eligible leaf, retain the old entry
+   for an opening or add both scores and one closed
+   leaf. Discard entries exceeding either bound. The
+   table gives an exact pseudo-polynomial algorithm,
+   including reconstruction by the flow criterion.
+   A list of openings checked by those flows is also
+   a polynomial-size NP certificate.
+
+   Reduce from Subset Sum :cite:p:`karp1972reducibility`.
+   For :math:`m\ge1` positive integer weights with
+   positive target :math:`T`, append :math:`m` zero
+   weights. The original target is attained exactly
+   when a set of :math:`m` out of the resulting
+   :math:`2m` weights has sum :math:`T`. Take
+   :math:`M=1+T+\sum_i w_i` and set
+
+   .. math::
+
+      r_i=4M+w_i,\qquad a_i=3M+2w_i,\qquad
+      H_1=mM-T,\qquad H_2=3mM+2T.
+
+   All margins and edge capacities are strictly
+   positive, with :math:`a_i<r_i<2a_i` and
+   :math:`r_i-a_i=M-w_i`. The upper cuts hold since
+   each hub margin is at most :math:`5mM`, whereas
+   :math:`\sum_i a_i\ge 6mM`, and total hub margin
+   :math:`4mM+T` is at most :math:`\sum_i r_i`.
+   An opening budget of :math:`m` requires at least
+   :math:`m` closed leaves. The first lower cut permits
+   at most :math:`m`, since :math:`T<M`. At exactly
+   :math:`m` closed leaves, the first cut requires
+   :math:`\sum_{i\in F}w_i\le T`, and the second, using
+   :math:`H_1<H_2`, requires :math:`\sum_{i\in F}w_i\ge T`.
+   The construction has polynomial binary size and
+   always admits saturation with all leaves open.
+   An FPTAS with accuracy :math:`1/(2n)` would determine
+   the integer optimum exactly since it is at most
+   :math:`n`, proving the last claim.
+
+
+.. prf:corollary:: Set Cover with unrestricted capacity profiles
+   :label: cor-finite-design-full-opening-set-cover
+
+   With the number of hubs part of the input, fixed-charge
+   saturation on a complete bipartite hub--leaf graph with
+   unrestricted capacity profiles is strongly NP-complete.
+   This holds with symmetric positive integer edge
+   capacities, equal positive row and column margins at each
+   vertex, a common margin for all leaves, no free diagonals,
+   and full leaf diagonals available at unit cost. For every
+   fixed :math:`0<\varepsilon<1`, no polynomial-time
+   :math:`(1-\varepsilon)\log h` approximation exists
+   unless :math:`\mathrm P=\mathrm{NP}`, where
+   :math:`h` is the number of hubs.
+   The construction also identifies the best closed-demand
+   deficit at a fixed opening count with maximum coverage.
+
+.. prf:proof::
+
+   Reduce from Set Cover :cite:p:`karp1972reducibility`
+   on a nonempty universe and :math:`n` sets whose union
+   is the universe. Restricting to these feasible inputs
+   preserves hardness because a missing element can be
+   detected by scanning the sets. Pad by one empty set if
+   needed to ensure :math:`n\ge2`. Write :math:`m` for
+   the universe size. Represent an element :math:`j` by a
+   hub and a set :math:`S_i` by a leaf. With :math:`B=n+1`,
+   put
+
+   .. math::
+
+      C_{ji}=\begin{cases}B,&j\in S_i,\\1,&j\notin S_i,\end{cases}
+      \qquad
+      r_i=\sum_{j=1}^m C_{ji},\qquad
+      H_j=\sum_{i=1}^n C_{ji}-B.
+
+   The capacity :math:`C_{ji}` applies in either direction,
+   and the leaf and hub clone margins are :math:`r_i`
+   and :math:`H_j`. If element :math:`j` occurs in
+   :math:`d_j\ge1` sets, its margin is
+   :math:`(d_j-1)B+n-d_j>0`. All numeric data are
+   polynomially bounded in the incidence input.
+
+   For any opening set, averaging a feasible allocation
+   with its transpose preserves the margins and capacities.
+   In the resulting symmetric allocation, a closed leaf
+   uses every incident capacity since these sum to its
+   margin and its diagonal is zero. The total decrease
+   from incident capacities required at hub :math:`j` is
+   :math:`B`. If no opened set contains :math:`j`, the
+   capacities toward the opened leaves sum to at most
+   :math:`n<B`, so this decrease is impossible.
+
+   Conversely, if the opened sets cover the universe, for
+   each hub choose one opened leaf whose set contains the
+   element. Decrease that edge by :math:`B` in each
+   direction. Keep all other edges at capacity and place
+   each opened leaf's total decrease on its diagonal.
+   Every such diagonal is at most the leaf margin, and
+   both clone margins of each vertex are attained.
+
+   To equalize leaf margins, choose
+   :math:`R=1+\max_i r_i` and add a hub with edge
+   capacities :math:`R-r_i` and margin
+   :math:`\sum_i(R-r_i)`. Increase every leaf margin to
+   :math:`R`. The new hub has no diagonal, so all its
+   edges must be saturated. The original allocation is
+   recovered by deleting these edges, and conversely it
+   extends by filling them. The new hub brings the total
+   to :math:`h=m+1`. Scaling the margins and capacities
+   by :math:`1/R` gives unit leaf margins with rational data.
+
+   A proposed opening set can be checked by polynomial-time
+   clone max flow, proving membership in NP. The bounded
+   integer reduction preserves the optimum exactly. It
+   also transfers the Set Cover approximation lower bound
+   of Dinur and Steurer :cite:p:`dinur2014parallel`, since
+   :math:`h=m+1` and
+   :math:`(1-\varepsilon)\log(m+1)\le
+   (1-\varepsilon/2)\log m` for sufficiently large
+   :math:`m`. The finitely many smaller universe sizes
+   can be solved exactly by a subset table.
+
+   For opening set :math:`A`, let :math:`D(A)` be the total
+   closed leaf margin less the maximum flow from the hubs
+   to closed leaves. In this flow the hub supplies are
+   upper bounds and every closed leaf has a sink capacity
+   equal to its margin. The latter equals its total incident
+   capacity, so each hub can send
+   :math:`\min(H_j,\sum_{i\notin A}C_{ji})` independently.
+   The balancing hub contributes zero deficit because its
+   supply equals its total capacity. Thus, for
+   :math:`|A|=k`,
+
+   .. math::
+
+      D(A)=\sum_{j=1}^m\left(B-\sum_{i\in A}C_{ji}\right)_+
+          =(B-k)\left(m-\left|\bigcup_{i\in A}S_i\right|\right).
+
+   Here :math:`B-k>0`. At each fixed :math:`k` the
+   minimum deficit gives the maximum number of covered
+   elements. The at-most-:math:`k` optimum is the same
+   because opening more leaves cannot increase the deficit.
+
+
+.. prf:corollary:: Weighted greedy for full leaf openings
+   :label: cor-finite-design-full-opening-submodular-greedy
+
+   In the symmetric hub--leaf model with equal row and
+   column margins at each vertex, suppose hub diagonals
+   are absent. Each leaf has a nonnegative free diagonal
+   capacity, and each eligible leaf can open its full
+   diagonal at a nonnegative price. Hub--leaf capacities
+   are arbitrary. The reduction in closed leaf deficit
+   as a function of openings is monotone submodular.
+
+   If all finite margins, capacities and prices are
+   rational, feasibility is decidable in polynomial time. In a
+   feasible instance, open all zero-price eligible leaves
+   first. If the remaining deficit is positive, greedily
+   minimizing the price per unit decrease gives a
+   polynomial-time :math:`H_Q\le 1+\log Q` approximation
+   for the total fee, with :math:`H_Q=\sum_{s=1}^Q1/s`
+   and :math:`Q` the initial deficit after clearing
+   denominators. If the remaining deficit is zero, the
+   initial openings give an exact zero-fee solution.
+
+.. prf:proof::
+
+   Let :math:`l_i=(r_i-c_i)_+`, where :math:`r_i` is
+   the margin of leaf :math:`i` and :math:`c_i` its free
+   diagonal cap. An unlimited edge capacity may first be
+   clipped to the smaller endpoint margin, and an unlimited
+   free diagonal cap to the leaf margin. After averaging
+   with the transpose, the hub margins must be saturated
+   by a transportation whose leaf column sums are bounded
+   above by their margins and below by :math:`l_i` for
+   closed leaves. Open leaves have lower bound zero. As
+   in :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`,
+   this is feasible exactly when the upper-only flow can
+   saturate the hubs and the lower-only flow can saturate
+   the lower bounds. For sufficiency, start with a flow
+   saturating the lower bounds, raise the leaf sink caps
+   to the upper bounds, and augment to full hub supply.
+   Simple augmenting paths do not reduce any leaf sink arc
+   flow, so the lower bounds are preserved.
+
+   For a closed set :math:`C`, let :math:`F(C)` be the
+   maximum flow in the lower-only network and define its
+   deficit as :math:`D(C)=\sum_{i\in C}l_i-F(C)`.
+   For a source-side cut set :math:`X`, let :math:`g(X)`
+   denote its capacity omitting the leaf sink arcs. Then
+
+   .. math::
+
+      F(C)=\min_X\left(g(X)+\sum_{i\in C\cap X}l_i\right).
+
+   The fixed cut function :math:`g` is submodular since
+   each directed arc contributes a nonnegative submodular
+   cut indicator. For closed sets :math:`C,T` and minimizing
+   cuts :math:`X,Y` respectively, use :math:`X\cap Y`
+   for :math:`C\cup T` and :math:`X\cup Y` for
+   :math:`C\cap T`. In addition to the submodular
+   inequality for :math:`g`, each leaf satisfies
+
+   .. math::
+
+      \mathbf{1}_{i\in C\cap X}+\mathbf{1}_{i\in T\cap Y}
+      \ge
+      \mathbf{1}_{i\in(C\cup T)\cap(X\cap Y)}
+      +\mathbf{1}_{i\in(C\cap T)\cap(X\cup Y)}.
+
+   This yields :math:`F(C)+F(T)\ge F(C\cup T)+F(C\cap T)`.
+   Thus :math:`D` is supermodular. It is also monotone
+   because adding a closed leaf can increase the flow by
+   at most the new sink arc capacity. Consequently, with
+   :math:`C_0` the initial closed set, the relief
+   :math:`D(C_0)-D(C_0\setminus A)` is monotone submodular
+   on sets :math:`A` of additional eligible openings.
+
+   First check the fixed upper-only test and the lower-only
+   test after opening every eligible site. If both pass,
+   zero deficit is attainable. Include all free openings
+   and clear the denominators of the margins and capacities
+   for the remaining algorithm. Integral max flow then makes
+   every deficit and every gain integral. Greedy uses the
+   least ratio of price to positive deficit drop until the
+   deficit reaches zero.
+
+   Let :math:`P` be the optimum fee. At an integer deficit
+   :math:`q>0`, adding the optimal openings would eliminate
+   the deficit. Submodularity implies that the sum of their
+   current individual gains is at least :math:`q`, while
+   their remaining prices sum to at most :math:`P`. Thus
+   greedy pays at most :math:`P(q-q')/q` to decrease the
+   deficit from :math:`q` to :math:`q'`. This is at most
+   :math:`P\sum_{s=q'+1}^q1/s`. Summing proves the claim
+   from initial deficit :math:`Q`. The bound is in the
+   numeric scaled deficit. It is the harmonic argument for
+   greedy submodular cover :cite:p:`wolsey1982greedy`.
+   The denominators have a common multiple of polynomial
+   bit length, and greedy uses at most a quadratic number
+   of exact max-flow calls in the number of leaves.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
