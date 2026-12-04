@@ -19623,6 +19623,108 @@ to both :math:`\{a,b\}` and :math:`\{b,f,g\}`, preserving
 the true prefix order.
 
 
+
+.. prf:corollary:: Strictly positive clone margins still permit one-hub hardness
+   :label: cor-finite-design-positive-clone-margin-hardness
+
+   The symmetric-capacity hardness in
+   :prf:ref:`cor-finite-design-directed-one-hub-reciprocal-hardness`
+   persists when both clone margins of every vertex are
+   strictly positive integers. One shared hub suffices,
+   and every private component has twelve vertices and two
+   eligible unit-fee sites. The underlying non-diagonal
+   graph is bipartite. Thus on this family the opening-budget
+   decision is weakly NP-complete, and an FPTAS would
+   imply :math:`\mathrm P=\mathrm{NP}`.
+
+.. prf:proof::
+
+   Use the subset-sum construction of
+   :prf:ref:`prop-finite-design-directed-one-hub-fixed-charge-hardness`
+   with positive integer weights :math:`w_i` and
+   :math:`0<B<\sum_i w_i`. The endpoint targets are
+   trivial. Write :math:`m` for the number of items
+   and set :math:`\epsilon=1/(2m+1)`. Replace each of
+   the four arcs :math:`u\to v` on an item's hub cycle
+   by a private path :math:`u-P-Q-v`, putting capacity
+   :math:`w_i` in both directions on each edge. At
+   :math:`P` use row and column margins
+   :math:`(\epsilon,w_i+\epsilon)` and at :math:`Q`
+   use :math:`(w_i+\epsilon,\epsilon)`. Give both
+   auxiliaries a free diagonal of capacity :math:`\epsilon`
+   and no offered opening. Keep the existing symmetric edge
+   between :math:`b_i,c_i`, the original margins, and
+   the original opening choices.
+
+   A directed witness of load :math:`x` on a replaced
+   arc extends with loads :math:`x,w_i-x,x` on
+   :math:`u\to P,Q\to P,Q\to v`, respectively, and with
+   auxiliary diagonal loads :math:`\epsilon`.
+   Conversely write :math:`f_{ab}` for entries in a
+   saturated expanded transport. The effective load across
+   a replacement path is
+
+   .. math::
+
+      x=f_{uP}-f_{Pu}=f_{Qv}-f_{vQ}.
+
+   The equality follows by summing the auxiliary
+   row-minus-column imbalances. At :math:`P` the imbalance
+   is :math:`-w_i`, so the signed middle load is
+   :math:`f_{PQ}-f_{QP}=x-w_i`. The middle and end
+   edge caps imply :math:`0\le x\le w_i`.
+   The two reverse end loads :math:`f_{Pu},f_{vQ}`
+   are each at most :math:`\epsilon`.
+
+   The original private vertices have equal row and
+   column margins. Their balance therefore equates the
+   effective loads around the hub cycle to a common
+   :math:`q_i` and the two directed loads on
+   :math:`b_ic_i` to a common :math:`s_i`.
+   The row at :math:`c_i` gives
+   :math:`q_i+s_i\le w_i`. At a closed :math:`a_i`,
+   at most :math:`\epsilon` of its row escapes into
+   the path toward its predecessor in the reverse
+   direction. Its other exit has load at least
+   :math:`w_i-\epsilon` and therefore
+   :math:`q_i\ge w_i-2\epsilon>0`. At a closed
+   :math:`b_i`, the entire row uses the unchanged
+   edge, so :math:`s_i=w_i` and :math:`q_i=0`.
+   Both sites cannot be closed.
+
+   A budget of :math:`m` thus opens exactly one site
+   per item. Let :math:`y_i=w_i` when :math:`a_i`
+   stays closed and :math:`y_i=0` otherwise. Then
+   :math:`0\le y_i-q_i\le2\epsilon`. The hub has
+   no diagonal. Its outgoing load is :math:`q_i`
+   plus the two reverse end corrections for each
+   item, each at most :math:`\epsilon`. It follows that
+   both :math:`B-\sum_iq_i` and
+   :math:`\sum_i y_i-\sum_iq_i` lie in
+   :math:`[0,2m\epsilon]`. In particular
+
+   .. math::
+
+      \left|B-\sum_i y_i\right|\le2m\epsilon<1.
+
+   Integrality of the target and the weights gives
+   :math:`\sum_i y_i=B`, proving the reverse implication.
+
+   Multiply all transport quantities by :math:`2m+1`
+   for strictly positive integer margins without changing
+   the opening decisions or fees. This uses polynomial
+   binary length. Each item has the four original private
+   vertices and eight auxiliary vertices. Replacing cycle
+   edges by paths of odd length preserves the original
+   bipartition. The pseudopolynomial grid in
+   :prf:ref:`cor-finite-design-directed-one-hub-affine-grid`
+   applies, and fixed-opening saturation is verifiable by
+   bounded flow. The original directed witnesses with at most
+   :math:`m+1` openings extend, so the optimum still lies
+   between :math:`m` and :math:`m+1`. An FPTAS with
+   :math:`\varepsilon=1/(m+2)` would return the exact
+   optimum and decide subset sum.
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
