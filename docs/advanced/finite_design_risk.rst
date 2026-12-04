@@ -23537,6 +23537,115 @@ on unrestricted support. Selecting a path and opening
 modes jointly in polynomial time remains unresolved here.
 
 
+.. prf:corollary:: Total hub imbalance and cycle rank
+   :label: cor-finite-design-hub-imbalance-cycle-rank
+
+   Keep the integral margins and symmetric capacities of
+   :prf:ref:`cor-finite-design-single-unit-hub-imbalance`,
+   with equal clone margins at each leaf and no hub
+   diagonals. Allow any integer differences
+   :math:`\delta_v=R_v-S_v` between the row and column
+   margins at hubs, with total difference zero. Let
+   :math:`K=\sum_v(\delta_v)_+` and let :math:`\beta`
+   be the cycle rank of the positive-capacity support.
+   For nonnegative rational leaf opening fees and paid
+   diagonal capacity increments at most two, exact
+   minimum-fee saturation can be found in time
+   :math:`(2K+1)^\beta` times a polynomial in input
+   bit size. On a forest this is polynomial even when
+   the margins and :math:`K` are encoded in binary.
+
+.. prf:proof::
+
+   Fix the leaf diagonal caps and take an integral
+   saturated clone allocation :math:`x`, if one exists.
+   On each supported edge define the signed net by
+   :math:`y_{uv}=x_{uv}-x_{vu}=-y_{vu}`. Its divergence
+   at each vertex is :math:`\delta_v`, with zero at
+   leaves. Orient nonzero net edges positively.
+
+   If the positive net contains a directed cycle, let
+   :math:`m` be its smallest positive net amount. On
+   each edge of that cycle subtract :math:`m/2` from the
+   forward allocation and add it to the reciprocal
+   allocation. Both entries remain between the old
+   entries and hence within their common edge capacity.
+   Every row and column total is preserved, since at
+   each cycle vertex one outgoing entry gains what
+   another loses, and the same holds for incoming entries.
+   The net on each cycle edge drops by the integer
+   :math:`m`, with at least one positive net disappearing.
+   Repeating gives an acyclic integral net, even though
+   the individual entries of :math:`x` may now be
+   half-integral. The integral leaf diagonals have not
+   changed.
+
+   An acyclic positive net decomposes into :math:`K`
+   directed unit paths from positive to negative
+   divergence vertices. For example, add a source and
+   sink supplying and absorbing the integer divergence
+   at each endpoint and apply ordinary acyclic flow
+   decomposition with integral path amounts. Each path
+   is simple, so every edge has :math:`|y_{uv}|\le K`.
+   This decomposition is only a bound on candidate
+   net amounts and need not be constructed.
+
+   For a fixed signed net with the prescribed divergence,
+   put :math:`o_v=\sum_u(y_{vu})_+` and
+   :math:`i_v=\sum_u(y_{uv})_+`. Subtract the directed
+   net loads from the two clone margins, giving one
+   common margin
+
+   .. math::
+
+      r'_v=R_v-o_v=S_v-i_v.
+
+   Reject if some reduced margin is negative or some
+   :math:`|y_{uv}|` exceeds its common edge capacity
+   :math:`C_{uv}`. Use the reduced symmetric edge
+   capacity :math:`C_{uv}-|y_{uv}|`, and clip each
+   diagonal cap to its common reduced leaf margin.
+   Removing the positive directed net from the
+   cycle-adjusted allocation leaves a symmetric
+   feasible solution for this residual. If integral
+   entries are required, keep the same integral
+   realized diagonals and subtract them from the
+   reduced leaf margins. The off-diagonal problem
+   is an ordinary bipartite transportation with
+   integral edge capacities and exact integral degrees
+   on both sides. Its feasible symmetric loads can
+   therefore be replaced by integral ones.
+
+   Conversely, any feasible symmetric residual extends
+   by adding the directed net loads, with all original
+   clone margins and bounds restored. This implication
+   holds for any candidate net, including cyclic ones.
+   Clipping the two diagonal caps cannot increase their
+   paid increment. Thus the minimum fee for a fixed
+   net can be computed by the capacitated matching
+   method of
+   :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`.
+
+   Each component must have zero total divergence.
+   Fix a spanning forest of the support and orient its
+   edges and the remaining edges arbitrarily. Enumerate
+   the signed amounts on the :math:`\beta` nonforest
+   edges in the integer ranges
+   :math:`[-\min(C_{uv},K),\min(C_{uv},K)]`. For each
+   assignment, subtract its divergence from the required
+   vertex divergence. Then each tree edge has a uniquely
+   determined signed amount, given by the sum of these
+   remaining divergences on one side of its tree cut.
+   A postorder traversal gives all amounts in polynomial
+   time using binary integer arithmetic. These candidates
+   contain an acyclic net of any feasible opening mode
+   by the cycle removal argument. Testing them and taking
+   the least feasible residual fee gives the stated
+   complexity. On a forest no nonforest-edge enumeration
+   is needed, and the algorithm uses the unique net
+   from the tree cuts rather than listing its unit paths.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
