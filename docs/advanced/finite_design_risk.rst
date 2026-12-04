@@ -23646,6 +23646,58 @@ modes jointly in polynomial time remains unresolved here.
    from the tree cuts rather than listing its unit paths.
 
 
+.. prf:proposition:: A four-terminal restriction on local matching charges
+   :label: prop-finite-design-four-terminal-matching-charges
+
+   Let :math:`G` be a finite weighted graph with four
+   distinguished terminals :math:`T`. For
+   :math:`S\subseteq T`, let :math:`c(S)` be the
+   minimum weight of a perfect matching of :math:`G-S`,
+   or :math:`+\infty` if there is none.
+   If :math:`c(\varnothing)` and :math:`c(T)` are
+   finite, some two-element :math:`S\subset T` satisfies
+
+   .. math::
+
+      c(S)+c(T\setminus S)
+      \le c(\varnothing)+c(T).
+
+   Thus a local graph in which external use of a
+   terminal deletes it cannot encode a fee
+   :math:`p>0` for releasing either two or four
+   terminals, uniformly over the choice of the two,
+   with zero fee for releasing none.
+
+.. prf:proof::
+
+   Take minimum matchings :math:`M_0,M_4` in
+   :math:`G` and :math:`G-T`. Regard
+   :math:`M_4` as a matching in :math:`G`
+   leaving all four terminals free.
+   In the symmetric difference, the vertices of
+   degree one are exactly the four terminals.
+   There are two alternating paths with terminal
+   endpoints, and all other nontrivial components
+   are alternating cycles. Choose a path whose
+   endpoints form :math:`S`. Give its
+   :math:`M_4` edges to :math:`M_0` in place of
+   its :math:`M_0` edges, and give its
+   :math:`M_0` edges to :math:`M_4` in place of
+   its :math:`M_4` edges. The first matching
+   now leaves precisely :math:`S` free and the
+   second leaves precisely :math:`T\setminus S`
+   free. Their total weight is unchanged.
+   Taking minima gives the inequality.
+
+   The proposed fees would make the left side
+   :math:`2p` and the right side :math:`p`. In
+   particular the two-unit relaxation device in
+   :prf:ref:`cor-finite-design-multi-level-leaf-relief-two`
+   cannot be replaced by a gadget of this type
+   that naively doubles the number of terminals
+   and charges the same fee at two and four.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
