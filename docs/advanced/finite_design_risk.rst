@@ -20397,6 +20397,89 @@ Thus opening the smaller closed lower bound alone is
 optimal in this two-profile example.
 
 
+.. prf:corollary:: A mixed-integer formulation using only profile counts
+   :label: cor-finite-design-profile-count-mixed-integer-full-open
+
+   In
+   :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`,
+   assume all transport data are rational, including clone margins,
+   edge capacities, and the free leaf-diagonal bounds.
+   Suppose all eligible leaves of a capacity profile have
+   the same nonnegative rational opening fee. The optimal
+   saturation cost is computable by mixed-integer linear
+   programming with only :math:`G` integer variables,
+   even when the numbers of hubs and leaves both vary.
+   The integer variables are the opening counts by profile.
+   In particular the problem is fixed-parameter tractable
+   in the number of distinct capacity profiles.
+
+.. prf:proof::
+
+   Select mandatory eligible openings, or reject a
+   mandatory ineligible leaf. Account for these fees as
+   a constant. Treat all remaining ineligible leaves as
+   unopenable. Check the upper cut conditions of
+   :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`
+   with one ordinary flow. They depend only on the upper
+   leaf bounds and are independent of opening choices.
+
+   Let :math:`p_i\in[0,1]` be a continuous opening
+   indicator. Use :math:`p_i=1` for a forced opening
+   and :math:`p_i=0` for a leaf that cannot open.
+   For each profile :math:`g`, its remaining
+   eligible leaves have an integer count
+   :math:`k_g=\sum_{i\in g}p_i`. Nonnegative
+   auxiliary flows :math:`f_{ji}` implement the lower
+   flow test with both demand and edge caps scaled
+   by the same factor:
+
+   .. math::
+
+      0\le f_{ji}\le(1-p_i)C_{ji},\qquad
+      \sum_j f_{ji}=(1-p_i)l_i,\qquad
+      \sum_i f_{ji}\le H_j.
+
+   Use the profile fees times :math:`k_g` as the
+   variable part of the objective. Any feasible
+   original opening set gives a feasible zero-one
+   assignment of the indicators, since the unopened
+   leaves' lower loads can be met under the hub supplies.
+
+   Conversely, at any mixed-integer feasible point
+   the scaled lower flow implies that every lower
+   cut demand fits the corresponding hub supply.
+   For each hub subset :math:`S`, the demand in the
+   scaled lower cut is
+
+   .. math::
+
+      \sum_i(1-p_i)(l_i-C_i(J\setminus S))_+.
+
+   Within a profile the thresholds :math:`C_i(J\setminus S)`
+   coincide, so the relief scores are nondecreasing
+   functions of :math:`l_i`. A fractional choice of
+   indicators of sum :math:`k_g` removes at most as much
+   demand from any such cut as selecting the
+   :math:`k_g` largest eligible lower bounds. This
+   follows by moving weight to the largest scores
+   until their indicators are one. Replace the
+   indicators in every profile by this prefix. All
+   the lower cuts remain satisfied, the upper tests
+   still hold, and the objective is unchanged.
+   The exact flow reconstruction of the preceding
+   corollaries then gives a saturated original
+   witness.
+
+   The system has polynomial binary size, with only the
+   :math:`G` counts integral. Use the fixed-integer-dimension
+   mixed linear programming theorem of
+   :cite:t:`lenstra1983integer` on the decision version.
+   Exact cost minimization follows by an objective-bound
+   search after clearing the rational fee denominators.
+   The resulting integer cost has polynomial binary
+   length, so the search preserves the parameter bound.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
