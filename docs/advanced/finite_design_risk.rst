@@ -20605,10 +20605,10 @@ optimal in this two-profile example.
    Let :math:`p_i\in[0,1]` be a continuous opening
    indicator. Use :math:`p_i=1` for a forced opening
    and :math:`p_i=0` for a leaf that cannot open.
-   For each profile :math:`g`, its remaining
-   eligible leaves have an integer count
-   :math:`k_g=\sum_{i\in g}p_i`. Nonnegative
-   auxiliary flows :math:`f_{ji}` implement the lower
+   For each profile :math:`g`, let :math:`E_g` be the set
+   of eligible leaves whose openings are optional. Use the
+   integer count :math:`k_g=\sum_{i\in E_g}p_i`.
+   Nonnegative auxiliary flows :math:`f_{ji}` implement the lower
    flow test with both demand and edge caps scaled
    by the same factor:
 
@@ -20637,12 +20637,13 @@ optimal in this two-profile example.
    Within a profile the thresholds :math:`C_i(J\setminus S)`
    coincide, so the relief scores are nondecreasing
    functions of :math:`l_i`. A fractional choice of
-   indicators of sum :math:`k_g` removes at most as much
-   demand from any such cut as selecting the
-   :math:`k_g` largest eligible lower bounds. This
-   follows by moving weight to the largest scores
-   until their indicators are one. Replace the
-   indicators in every profile by this prefix. All
+   indicators on :math:`E_g` with sum :math:`k_g` removes
+   at most as much demand from any such cut as selecting
+   the :math:`k_g` largest lower bounds on :math:`E_g`.
+   This follows by moving weight to the largest scores
+   until their indicators are one. Replace the optional
+   indicators in every profile by this prefix, leaving
+   the fixed indicators at zero or one. All
    the lower cuts remain satisfied, the upper tests
    still hold, and the objective is unchanged.
    The exact flow reconstruction of the preceding
