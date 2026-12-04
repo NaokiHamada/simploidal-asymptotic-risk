@@ -25258,8 +25258,8 @@ would instead require a unit diagonal at the other leaf.
 .. prf:corollary:: Block bounds for integer reciprocal chord projections
    :label: cor-finite-design-reciprocal-integer-block-components
 
-   Keep the integer margins, equal opposite capacities
-   and integer diagonal modes of
+   Keep the integer margins, finite equal opposite
+   capacities and integer diagonal modes of
    :prf:ref:`cor-finite-design-reciprocal-integer-cactus-components`,
    and allow any simple non-diagonal support. Assume the
    total row and column margins agree in each support
@@ -25273,6 +25273,8 @@ would instead require a unit diagonal at the other leaf.
    directions of edge :math:`e`.
 
    For each block choose a spanning tree :math:`T_B`.
+   Their union is a spanning forest of the support, since
+   any simple cycle would lie entirely within one block.
    Project real feasible transports onto the signed nets
    on the edges outside these trees. For any collection
    of allowed diagonal mode assignments, the projection
@@ -25331,6 +25333,9 @@ would instead require a unit diagonal at the other leaf.
    integer candidates in the clipped interval therefore
    contain a projected point of each feasible mode, and
    their count is at most the chord's original grid factor.
+   Reversing the cycle orientation or choosing a different
+   chord reflects or translates this interval by an integer
+   offset, preserving its integer point count.
 
    Each fixed-mode projection is convex and contains a
    joint integral tuple with the bounds just established.
