@@ -16697,6 +16697,227 @@ algorithm for the tree components.
    polynomial.
 
 
+
+.. prf:proposition:: Piecewise affine relations for two-ended paths
+   :label: prop-finite-design-two-port-path-fixed-charge-relation
+
+   Consider a path with :math:`m` internal vertices and
+   finite caps on its edge loads, including its two
+   external loads. Each internal vertex has nested degree
+   bands with rational endpoints indexed by at-most integer
+   budgets from zero to :math:`H`. Empty bands are
+   allowed. For each total budget the feasible pairs of
+   external loads form a union of
+   :math:`O(1+m^2(H+1)^3)` pieces computable in time
+   polynomial in the binary input length and
+   :math:`H+1`. A piece is either an open first-load
+   interval with two affine bounds on the second load,
+   or a single first load with an interval for the second.
+
+.. prf:proof::
+
+   Denote the edge loads by :math:`x_0,\ldots,x_m` with
+   external loads :math:`x_0=x` and :math:`x_m=y`.
+   Scale caps and band endpoints by a common denominator.
+   A path with no internal vertices uses the relation
+   :math:`x=y` within the edge cap, with endpoints
+   separated if necessary.
+
+   At internal vertex :math:`i`, split its prefix budget
+   into a preceding prefix budget :math:`a` and a local
+   band budget :math:`b`. At-most budgets absorb any slack.
+   Omit empty local bands before testing activation.
+   For a nonempty band :math:`[L,U]`, write
+   :math:`C_i` for the output cap. The candidate
+   output interval is nonempty exactly when the incoming
+   load can belong to :math:`[\max(0,L-C_i),U]`.
+   This is the activation test of
+   :prf:ref:`prop-finite-design-unicyclic-fixed-charge-search`,
+   using the nested-band forest computation of
+   :prf:ref:`prop-finite-design-cactus-fixed-charge-saturation`.
+   Root the auxiliary prefix at its first vertex and use
+   this fixed band at its last vertex with no local charge.
+   The forest calculation gives the possible first loads
+   for every :math:`a`. Each activation domain is one
+   interval when nonempty, and its endpoints are integral
+   in scaled units because the calculation uses sums,
+   differences, minima and maxima. Intersect each domain
+   with the common input cap. Partition the first-load
+   range at the :math:`O(m(H+1)^2)` endpoints for all
+   stages and budget splits.
+
+   At any fixed first load the true output union for each
+   prefix state is one interval by the same forest theorem,
+   after subtracting the prescribed load and clipping the
+   first vertex's degree bands to nonnegative degrees.
+   Therefore taking extreme endpoints over its active
+   candidates gives the exact interval.
+
+   Inside one open activation cell, put
+   :math:`z_i=(-1)^i x_i`. The local degree band becomes
+   a difference band :math:`z_i-z_{i-1}\in[A,B]`, with
+   :math:`[A,B]=[L,U]` for even :math:`i` and
+   :math:`[A,B]=[-U,-L]` for odd :math:`i`. Write
+   :math:`[c_i,d_i]` for the signed edge cap. With
+   preceding endpoints :math:`\ell_a(x),h_a(x)`, each
+   active candidate contributes
+
+   .. math::
+
+      [\max(c_i,\ell_a(x)+A),\
+        \min(d_i,h_a(x)+B)].
+
+   Both caps are common to all candidates. Thus the
+   combined lower endpoint is the maximum of
+   :math:`c_i` and the minimum uncapped lower endpoint.
+   The upper endpoint is the minimum of :math:`d_i`
+   and the maximum uncapped upper endpoint.
+
+   On the open activation cell all state dependencies are
+   fixed. Starting with the single load :math:`x` at the
+   empty prefix, all endpoint functions and their uncapped
+   extrema are continuous and nondecreasing. They consist
+   of pieces that are an integral constant or :math:`x`
+   plus an integral constant. This follows by induction
+   under translation and minimum or maximum. Distinct
+   slopes meet only at integers. Consequently the
+   comparison of an uncapped extremum with its cap changes
+   at most once, at an integer if the change is interior.
+   Take the comparison to be whether the extremum is at
+   least the cap, using a consistent choice at equality.
+   Binary search on the integers strictly inside the cell
+   finds the first such point when one exists. If the
+   comparison already holds throughout the cell, this
+   can insert a redundant split. There are at most
+   :math:`2m(H+1)` comparisons per activation cell.
+
+   Refine each activation cell at these cap switches for
+   all states. Each lower state is now a constant or a
+   minimum of translated lower states. Each upper state
+   is a constant or a maximum of translated upper states.
+   Induction gives the forms
+
+   .. math::
+
+      \min(c,x+d), \qquad \max(c',x+d'),
+
+   respectively, allowing an absent term in either.
+   In the lower recurrence, for example, take the minimum
+   of translated constants and separately the minimum of
+   translated offsets. For a chosen final budget at most
+   two further splits make both endpoints affine. Reverse
+   the sign of the output when needed. Evaluate the
+   original recurrence separately at all activation,
+   cap-switch, and final split points. This captures
+   singleton slices and additional loads that may not
+   occur in either adjacent open piece.
+
+   This proves the bound on the number of pieces.
+   One recurrence evaluation uses
+   :math:`O(m(H+1)^2)` splits. There are polynomially
+   many auxiliary forest computations, cap searches and
+   symbolic recurrences. The number of evaluations in a
+   cap search is logarithmic in the scaled input width.
+   The common denominator has bit length bounded by the
+   sum of the input denominator lengths. Scaled constants
+   and offsets have polynomial bit lengths, since they
+   are formed by path-length sums and differences.
+
+A single convex piece does not suffice in general.
+Give two internal vertices margin two, free diagonal
+zero and offered capacity one. Set all internal and
+external edge caps to one, and allow one opening.
+The port pairs :math:`(0,1)` and :math:`(1,0)` are
+feasible, using internal load one and opening the
+vertex whose external load is zero. At their midpoint
+a closed vertex needs degree two and can receive at
+most :math:`1+1/2`.
+
+
+.. prf:corollary:: Minimum uniform fixed charges with one theta block
+   :label: cor-finite-design-theta-block-fixed-charge
+
+   In the rational symmetric fixed-charge model, suppose
+   one block is a theta graph, the union of three
+   internally vertex-disjoint paths between two distinct
+   hubs. All other blocks are bridges or simple cycles.
+   With uniform nonnegative opening fees, feasibility,
+   the minimum opening count and a transport witness can
+   be found in time polynomial in the binary input length.
+
+.. prf:proof::
+
+   A theta block can use the nested budget-indexed degree
+   bands of
+   :prf:ref:`prop-finite-design-cactus-fixed-charge-saturation`
+   at all its vertices. An unlimited edge can use the
+   smaller endpoint margin as its cap. For a total budget,
+   enumerate its
+   allocations to the three paths' internal vertices and
+   the two hubs. Choose one piece of the corresponding
+   budget relation for each path. The six port loads
+   satisfy those pieces and the two hub degree bands,
+   each constraining the sum of its three incident port
+   loads.
+
+   This is a constant-dimensional linear feasibility test.
+   If a piece uses an open input interval, tighten each
+   strict inequality by a common slack
+   :math:`0\le\delta\le1` and maximize
+   :math:`\delta`. The original test succeeds exactly
+   when the maximum is positive. If there are no strict
+   inequalities, use ordinary feasibility. All load
+   variables are bounded. Thus one can, for example,
+   enumerate independent active equations and test their
+   rational vertex solutions. There are polynomially
+   many piece and budget tuples because the number of
+   paths and hubs is fixed.
+
+   The resulting port loads fix the boundary contributions
+   at the first and last internal vertices of each path.
+   Subtract them from those degree bands and clip to
+   nonnegative degrees, using their sum if the path has
+   one internal vertex. Then recover the internal edge
+   loads and local budgets by the forest computation.
+   A direct edge uses its common port load. The hub bands
+   and the recovered local bands give budgets and degrees
+   for reconstruction of the descendant transports.
+
+   In the block tree this is the local oracle for the
+   theta block. The root articulation may be a hub or
+   an internal vertex. Use a local degree band at zero
+   local charge, either the relaxed band from zero to its
+   margin or a prescribed singleton. The original
+   descendant network still has the parent-bridge
+   interval property of
+   :prf:ref:`prop-finite-design-parent-bridge-fixed-charge-interval`.
+   Its articulation-load endpoints are integral after
+   common scaling. A relaxed rational load witness can
+   therefore be rounded down to an integral feasible
+   starting point for the two endpoint searches. All
+   articulation queries use the previously stored
+   descendant bands.
+
+   To recover the global witness, obtain one local
+   solution at the prescribed articulation load and
+   recurse with the chosen budgets and degrees.
+   The rational linear test has a fixed dimension and
+   bounded integer coefficients after clearing a
+   common denominator from its right-hand sides.
+   A vertex solution increases the denominator bit
+   length by at most a constant. The subsequent
+   forest recovery uses sums and differences.
+   Hence the theta oracle preserves the polynomial
+   bit-length and running-time bounds of the cactus
+   computation, with budget cap :math:`H=n`.
+
+The local oracle works by the same proof for a fixed
+number of internally vertex-disjoint paths between
+two hubs. It enumerates one piece per path and uses
+two port variables per path, plus the common slack
+when needed.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
