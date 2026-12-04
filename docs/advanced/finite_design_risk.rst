@@ -18024,6 +18024,15 @@ the claim for each budget.
    :math:`C_d=u` for the external output
    at the last vertex.
 
+   In every forest computation below, use the parent-cap
+   intersections of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`.
+   This applies to the hanging trees, the prefix and
+   activation computations, and the final forest witness.
+   Intersect each nonroot state with its own retained edge
+   cap before it enters a child merge. The same interval
+   argument and operation counts apply after these intersections.
+
    The trees hanging off the path are disjoint.
    At :math:`v_i` use the child-table merges
    of :prf:ref:`prop-finite-design-forest-fixed-charge-expansion`
@@ -18201,7 +18210,8 @@ connected component is a tree or has
 one cycle. Saturation must hold in
 each component and the minimum
 opening counts add. Use the forest
-algorithm for the tree components.
+algorithm with the same parent-cap intersections
+for the tree components.
 
 
 .. prf:corollary:: Approximation scheme for fixed charges on pseudoforest cores
@@ -18229,10 +18239,14 @@ algorithm for the tree components.
    :math:`q_v` and a budget cap :math:`H`.
    A tree component uses the cost-budget interval
    algorithm of
-   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`.
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`
+   with the parent-cap intersections of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`.
    For a one-cycle component, use the path
    and cut-edge search of
    :prf:ref:`prop-finite-design-unicyclic-fixed-charge-search`.
+   Use its cap intersections in each weighted forest
+   computation as well.
    Replace opening-count indices by at-most fee
    budgets from zero to :math:`H`.
    A closed vertex consumes zero budget.
@@ -24799,6 +24813,337 @@ would instead require a unit diagonal at the other leaf.
    elimination. With fixed :math:`\beta,w`, both the
    number of systems and their exact rational solution
    and reconstruction costs are polynomial in input length.
+
+
+.. prf:corollary:: Disconnected chord-net regions on one cycle
+   :label: cor-finite-design-unicyclic-signed-net-gaps
+
+   For unequal directional capacities on a single cycle,
+   the feasible signed chord nets under a uniform opening
+   budget can have arbitrarily many connected components.
+   For each :math:`m\ge2` a simple cycle of length
+   :math:`2m` suffices, even with equal positive clone
+   margins, positive capacities in both directions, and
+   unit fees for full openings. Its budget of :math:`m-1`
+   gives exactly :math:`m` disjoint intervals, which can
+   all have positive length on integer input data.
+
+.. prf:proof::
+
+   Orient the cycle coherently. Equal row and column
+   margins at every vertex imply zero net divergence,
+   so every coherently oriented edge has the same
+   signed net :math:`t`. With mean load :math:`q` on
+   an edge of capacities :math:`U,V`, its two directed
+   loads are :math:`q+t/2,q-t/2`. In particular,
+
+   .. math::
+
+      |t|/2\le q\le\min(U-t/2,V+t/2).
+
+   A small example is the cycle :math:`0,1,2,3,0` with
+   margins :math:`3,2,3,2` on each clone shore. Give
+   both edges incident to vertex zero coherent caps
+   :math:`(2,1)` and both edges incident to vertex two
+   caps :math:`(1,2)`. All free diagonals are zero and
+   vertices zero and two can open their full diagonals.
+   The common net lies in :math:`[-1,1]`. If vertex zero
+   is closed, its two means sum to three, while their
+   upper bounds sum to :math:`2+t`. Thus :math:`t=1`.
+   Closing vertex two instead forces :math:`t=-1` by
+   the bound :math:`2-t`. At :math:`t=1`, give the
+   first pair of edges mean :math:`3/2` and the second
+   mean :math:`1/2`. The diagonal at vertex two is two
+   and all the other diagonals are zero. At :math:`t=-1`
+   interchange the means and use the diagonal at vertex
+   zero. The budget-one feasible set is exactly
+   :math:`\{-1,1\}`.
+
+   For the general family alternate :math:`m` eligible
+   vertices, indexed by :math:`i=1,\ldots,m`, with
+   :math:`m` ineligible vertices on the cycle. Fix an
+   integer :math:`M\ge3m` and rational
+   :math:`0\le\eta<1`. Every clone margin is
+   :math:`r=2M-\eta`. Each eligible vertex has zero
+   free diagonal and a full opening. Each ineligible
+   vertex has free diagonal cap :math:`r`. Every edge
+   has exactly one eligible endpoint. For the two
+   edges at eligible vertex :math:`i`, give coherent
+   capacities :math:`U=M+i,V=M-i`. Their mean bounds
+   are both :math:`q\le M-|t-2i|/2`. Consequently
+   a closed vertex :math:`i` requires
+   :math:`|t-2i|\le\eta` to attain its margin
+   :math:`r` from the two incident edges. The budget
+   :math:`m-1` leaves at least one such closed vertex.
+
+   Conversely, fix :math:`i` and any
+   :math:`t\in[2i-\eta,2i+\eta]`. Leave vertex
+   :math:`i` closed and open every other eligible
+   vertex. Give both edges at :math:`i` mean
+   :math:`M-\eta/2` and every other edge mean :math:`t/2`.
+   The first two means obey their lower and upper bounds
+   by the choice of :math:`t` and :math:`M`. On the
+   remaining edges the forward load is :math:`t` and
+   the reverse load is zero, within capacity because
+   :math:`0<t\le2m+\eta\le M+1`. Every mean is at
+   most :math:`r/2`, so the diagonal equal to :math:`r`
+   minus the sum of incident means is nonnegative and
+   at most :math:`r`. It is zero at the closed vertex.
+   These are the original directed flows and diagonal
+   loads, rational whenever :math:`t` is rational.
+
+   The budget region is therefore precisely the union
+   of the :math:`m` intervals
+   :math:`[2i-\eta,2i+\eta]`, which are disjoint since
+   :math:`\eta<1`. Taking :math:`\eta=1/2` and
+   doubling the transport data gives integer margins
+   and caps and positive-length intervals. Taking
+   :math:`M` arbitrarily large compared with :math:`m`
+   makes the ratio of the two directional caps on each
+   edge arbitrarily close to one.
+
+
+.. prf:corollary:: Disconnected chord nets with reciprocal capacities
+   :label: cor-finite-design-reciprocal-unicyclic-signed-net-gaps
+
+   The disconnected budget regions in
+   :prf:ref:`cor-finite-design-unicyclic-signed-net-gaps`
+   also occur with the same reciprocal capacity on every
+   edge. On a single cycle, all clone imbalance can be
+   confined to ineligible vertices with free diagonals.
+   For each :math:`m\ge2`, a budget region can have exactly
+   :math:`m` components while each absolute clone imbalance
+   is at most four on rational data. Positive-length
+   components are also possible with integer data and
+   imbalance at most eight. On rational data, even total
+   positive imbalance one, at just two vertices of unequal
+   clone margins, permits arbitrarily many positive-length
+   components. In all cases the fees are one for full
+   openings, and the strictly positive clone margins can
+   be made arbitrarily close to each other in ratio.
+
+.. prf:proof::
+
+   Alternate eligible vertices, called anchors, with
+   ineligible vertices, called buffers, in a coherent
+   cycle orientation. Denote the anchors by :math:`a_i`
+   in cyclic order and the buffer immediately after
+   :math:`a_i` by :math:`b_i`. Give every edge capacity
+   :math:`M` in both directions. Choose a center
+   :math:`s_i` and radius :math:`0\le\rho_i\le M`
+   for each anchor. Its common margin is
+   :math:`2M-\rho_i`, and it has zero free diagonal and
+   a full opening. At buffer :math:`b_i` use row and
+   column margins :math:`2M+\delta_i/2` and
+   :math:`2M-\delta_i/2`, with
+   :math:`\delta_i=s_i-s_{i+1}`, using cyclic indices.
+   Its free diagonal cap is its smaller clone margin.
+
+   The net divergence is zero at each anchor and
+   :math:`\delta_i` at buffer :math:`b_i`. Thus all
+   net assignments have the form :math:`y=t-s_i`
+   on both edges at :math:`a_i`, for one common
+   parameter :math:`t`. The chord net is this parameter
+   translated by the center of the incident anchor.
+   Each edge requires :math:`|y|\le M`, and its mean
+   :math:`q` must lie between :math:`|y|/2` and
+   :math:`M-|y|/2`. To leave :math:`a_i` closed,
+   its two means must sum to :math:`2M-\rho_i`,
+   which requires :math:`|t-s_i|\le\rho_i`.
+
+   These conditions also suffice simultaneously for
+   any chosen set of closed anchors. On both edges
+   at a closed anchor use mean :math:`M-\rho_i/2`.
+   On all other edges use mean :math:`|y|/2`.
+   Each edge has exactly one anchor endpoint. Its
+   mean obeys its bounds, and an open anchor needs a
+   diagonal of :math:`2M-\rho_i-|y|`, in its full
+   range since :math:`|y|\le M\le2M-\rho_i`.
+   At buffer :math:`b_i`, the two incident means sum
+   to a value in :math:`[|\delta_i|/2,2M]`: the lower
+   bound follows from the triangle inequality on the
+   two incident signed nets. Its remaining diagonal
+   is therefore nonnegative and at most the smaller
+   clone margin. Taking the directed loads
+   :math:`q+y/2,q-y/2` and these diagonals saturates
+   both clone margins, since their sums and differences
+   are as prescribed.
+
+   First take :math:`m` anchors and order their centers
+   as twice the odd indices in :math:`1,\ldots,m`
+   in increasing order, then twice the even indices
+   in decreasing order. Successive centers, including
+   the last and first, differ by at most four. Take
+   all radii equal to rational :math:`0\le\eta<1`
+   and integer :math:`M\ge3m`. The edge net bounds
+   hold throughout every interval
+   :math:`[2i-\eta,2i+\eta]`. A budget of :math:`m-1`
+   requires at least one closed anchor. The feasible parameter
+   region is exactly this union of :math:`m` disjoint
+   intervals. At :math:`\eta=0` the data are integral
+   and the components are singletons. At :math:`\eta=1/2`
+   double all margins and capacities, leaving the fees
+   unchanged, to obtain integer data with imbalance
+   at most eight and positive-length components.
+
+   For total positive imbalance one, use :math:`2m`
+   anchors, first :math:`m` at center zero and then
+   :math:`m` at center one, where :math:`m\ge1`.
+   The two transition buffers have imbalances
+   :math:`-1,1`, and all others are balanced. Write
+   :math:`N=2m+1`. Give the center-zero anchors radii
+   :math:`(2i-1)/N` and the center-one anchors radii
+   :math:`1-2i/N` for :math:`i=1,\ldots,m`.
+   Take :math:`M\ge2`. On :math:`[0,1]`, a center-zero
+   anchor can close up to its right endpoint
+   :math:`(2i-1)/N`, and a center-one anchor can
+   close from its left endpoint :math:`2i/N` onward.
+   The number that can close starts at :math:`m`,
+   drops to :math:`m-1` on each gap between these
+   successive endpoints, then returns to :math:`m`.
+   Outside :math:`[0,1]`, only the group at the nearer
+   center can close, so all :math:`m` in that group
+   are required at budget :math:`m`. The complete region is
+
+   .. math::
+
+      [-1/N,1/N]\cup
+      \bigcup_{i=1}^{m-1}[2i/N,(2i+1)/N]\cup[2m/N,1+1/N].
+
+   All these intervals obey the edge net bounds and
+   the witness above applies at every point. This gives
+   :math:`m+1` positive-length components with rational
+   margins and total positive imbalance one. In both
+   constructions the clone margins are in
+   :math:`[2M-2,2M+2]` before any integer scaling, so
+   increasing :math:`M` gives the claimed margin ratios.
+
+
+.. prf:corollary:: An integer imbalance bound for one reciprocal cycle
+   :label: cor-finite-design-reciprocal-integer-unicyclic-component-bound
+
+   Suppose an undirected non-diagonal support has one
+   cycle, with equal integer capacities in the two
+   directions of each edge, integer clone margins, and
+   integer caps in each allowed diagonal mode.
+   Write :math:`K=\sum_v(R_v-S_v)_+`
+   for total positive clone imbalance. The projection
+   of the real feasible transports onto a signed cycle
+   net has at most :math:`K+1` connected components for
+   any collection of allowed mode assignments, including
+   those within an opening budget. The bound is sharp
+   for every :math:`K\ge1` with full unit-fee openings.
+
+   In the two-mode fixed-charge model, one can find an
+   exact uniform-fee optimum in time :math:`K+1` times a
+   polynomial in the binary input length. With arbitrary
+   nonnegative rational fees the same factor multiplies
+   a polynomial in the input length and :math:`1/\varepsilon`
+   for a :math:`(1+\varepsilon)` approximation. These
+   algorithms allow arbitrary paid capacity increments
+   and detect infeasibility exactly.
+
+.. prf:proof::
+
+   First reject any connected support component whose
+   total row-minus-column margin is nonzero, since
+   every off-diagonal load stays in its component and
+   each diagonal contributes equally to both margins.
+   Orient the cycle coherently and write its edge nets
+   as :math:`y_i=t+s_i`, with one offset zero to fix the
+   signed chord coordinate. In that component, removing
+   the cycle edges leaves a tree at each cycle vertex. Summing the
+   vertex divergences over the tree at vertex :math:`i`
+   gives :math:`y_i-y_{i-1}`. These tree sums are
+   integers with total positive part at most :math:`K`.
+   Thus the offsets are integers, and
+   :math:`\max_i s_i-\min_i s_i\le K`: each difference
+   is the sum of the tree divergences along a cycle
+   segment. Define the integer-endpoint interval
+
+   .. math::
+
+      I=[-\max_i s_i,-\min_i s_i].
+
+   A fixed mode assignment gives a compact convex
+   polytope of transports. Its image under the signed
+   chord-net map is empty or a closed interval.
+   Fix any feasible diagonal mode assignment and take
+   an integral original transport by max-flow integrality.
+   Its chord net :math:`t` is integral. If :math:`t`
+   is outside :math:`I`, the cycle nets all point in
+   one direction. Cancel their minimum absolute amount
+   by transferring half of it from each of those directed
+   loads to its reverse, as in
+   :prf:ref:`cor-finite-design-hub-imbalance-cycle-rank`.
+   This preserves the reciprocal capacity bounds, the row
+   and column totals, and each realized diagonal. Some
+   cycle net becomes zero and the new chord net is an
+   integer in :math:`I`. Individual transport entries
+   may become half-integral, which suffices for the
+   real projection. Hence each nonempty fixed-mode
+   interval meets :math:`I` at an integer. Each component
+   of the budget union contains at least one such
+   interval. Disjoint components cannot share an integer
+   in :math:`I`, which contains at most :math:`K+1`
+   integers.
+
+   For the algorithms, enumerate those integers. The
+   tree nets are forced by their cuts. For each chord
+   net subtract every positive directed net load from
+   its tail row and head column margins. Set the common
+   residual cap of an edge to its reciprocal cap minus
+   the magnitude of its net.
+   Reject negative reduced margins or capacities. The
+   residual clone margins now agree at every vertex.
+   Clip the free and paid diagonal caps to these
+   margins. The support remaining is a pseudoforest,
+   and a mode permits the original transport at this
+   chord net exactly when it permits the symmetric
+   residual. In one direction, subtract the directed
+   net to leave reciprocal loads. In the other add
+   the reserved loads back to a symmetric solution.
+
+   Use the capped uniform-fee forest recurrence of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`
+   for tree components and the capped
+   :prf:ref:`unicyclic search <prop-finite-design-unicyclic-fixed-charge-search>`
+   for the cyclic component. For general fees use
+   :prf:ref:`cor-finite-design-pseudoforest-fixed-charge-fptas`.
+   The cancellation argument applies
+   to an optimal original mode, so some candidate has
+   that optimum cost. Every candidate witness lifts at
+   its stated fee. Taking the cheapest lifted witness
+   gives the exact or approximate guarantee, including
+   exact zero in the latter case. If an integral witness
+   is desired, solve the ordinary original clone max-flow
+   for the chosen modes. Its integrality recovers a
+   saturated witness at the same fee, possibly with a
+   different chord net.
+
+   For sharpness use the alternating cycle of
+   :prf:ref:`cor-finite-design-reciprocal-unicyclic-signed-net-gaps`
+   with :math:`K+1` anchors whose centers are
+   :math:`0,1,\ldots,K` in cyclic order. Take the chord
+   coordinate on an edge incident to the center-zero anchor.
+   Take integer
+   :math:`M\ge K+1`, zero radii, and keep the same
+   reciprocal edge cap :math:`M`. At a buffer of
+   divergence :math:`\delta` use clone margins
+   :math:`2M+(\delta)_+` and :math:`2M+(-\delta)_+`,
+   and free diagonal cap :math:`2M`. The divergences
+   are :math:`-1` at ordinary transitions and
+   :math:`K` at the wrap, so the total positive
+   imbalance is precisely :math:`K`. Budget :math:`K`
+   leaves at least one closed anchor, which requires
+   :math:`t` equal to its center. For each such center,
+   give the closed anchor's incident edges mean
+   :math:`M` and all other edges mean :math:`|y|/2`.
+   At each buffer the incident means sum to a number
+   in :math:`[|\delta|/2,2M]`, so the remaining
+   diagonal is within its free cap. The anchors are
+   saturated using their indicated modes. Thus the
+   budget region is exactly :math:`\{0,1,\ldots,K\}`.
 
 
 .. prf:proposition:: A four-terminal restriction on local matching charges
