@@ -13597,6 +13597,20 @@ matching survives here as well, so the same optimum is
 proved by that matching. There are now sixteen missing
 crossing edges, and the density certificate declines.
 
+The recorded work for this and the following crossing
+examples uses hub labels :math:`i` for :math:`L_i` and
+:math:`17+i` for :math:`R_i`. Private labels follow in
+increasing index order, with the triangle before the
+four-clique at each index. Assign spokes alternately
+to the listed ports, starting with the first, or use
+the sole port for a singleton. The edge list has the
+original crossing edges first in lexicographic order.
+For each private clique, append its internal edges in
+lexicographic order, then its spokes in private-label
+order. For the relabeled replay,
+shuffle the labels with Python's ``Random(3)`` and
+apply that permutation to the endpoints in place.
+
 
 The PyTorch-BSF candidate
 ``69ef6154e9629709abc515e335fac47c385a45dc``
