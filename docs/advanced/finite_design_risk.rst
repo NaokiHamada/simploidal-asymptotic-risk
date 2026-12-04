@@ -17327,6 +17327,164 @@ The proof also applies to an entirely
 reciprocal cycle when its number of vertices is bounded.
 
 
+.. prf:corollary:: Fixed charges with bounded cycle rank and reciprocal core blocks
+   :label: cor-finite-design-bounded-rank-reciprocal-core
+
+   In the rational directed model of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`,
+   let :math:`\beta` be the cycle rank of the undirected
+   non-diagonal support. In its undirected 2-core, keep
+   just the edges supporting both directions. Include
+   all core vertices, so isolated vertices also count as
+   reciprocal blocks. Suppose each of these blocks has
+   at most :math:`w` vertices. For fixed :math:`\beta,w`,
+   minimum-fee saturation within a nonnegative integer
+   budget :math:`B` and with nonnegative integer fees is
+   computable in time polynomial in input bit length and
+   :math:`B`. Uniform fees have an exact polynomial-time
+   algorithm, and nonnegative rational fees admit an
+   FPTAS. The algorithms recover directed witnesses and
+   detect infeasibility exactly.
+
+.. prf:proof::
+
+   Tree components can use the directed forest budget
+   algorithm and are independent of the other components.
+   In any component with nonempty 2-core, the vertices
+   outside the core form trees. Each such tree attaches
+   to the core by exactly one edge. A cycle outside the
+   core would itself survive the deletion of degree
+   zero or one vertices. Two attachments would likewise
+   give a path between their core endpoints that survives
+   these deletions, or a cycle if both endpoints coincide.
+
+   Clip unlimited arcs to their applicable clone
+   margins, and reject components with nonzero total
+   divergence. Choose a spanning forest of the support.
+   Assign signed net values :math:`t\in\mathbb R^\beta`
+   to its nonforest edges. The divergence equations
+   then determine all other nets by tree-cut sums, as in
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`.
+   Thus each signed net :math:`y_{uv}(t)` is affine in
+   :math:`t`. Intersect the net bounds
+   :math:`-C_{vu}\le y_{uv}(t)\le C_{uv}` over all
+   edges, with capacity zero for an absent direction.
+   This gives a common bounded rational polytope
+   :math:`P` since in particular each nonforest
+   value has finite upper and lower bounds.
+
+   Outside the core every edge is a bridge, so its net
+   is independent of :math:`t`. Reserve the positive
+   net along its direction and form the constant
+   symmetric residual capacity as in the forest proof.
+   Subtract these outside-core reservations from the
+   clone margins and reject negative remaining margins.
+   Noncore vertices have common remaining margins.
+   For a core vertex :math:`v`, let :math:`R'_v,S'_v`
+   be its remaining row and column margins, and set
+   :math:`M_v=(R'_v+S'_v)/2`.
+
+   For each core edge take a variable :math:`q_{uv}`
+   equal to the mean of its two directed loads. With
+   the orientation used for the signed net, the two
+   loads are :math:`q_{uv}+y_{uv}(t)/2` and
+   :math:`q_{uv}-y_{uv}(t)/2`. Impose their separate
+   nonnegativity and capacity constraints. For a
+   one-way edge the absent direction is zero, which
+   fixes :math:`q_{uv}` as an affine function of
+   :math:`t`. The corresponding bounds are already
+   in :math:`P`. Only edges within reciprocal blocks
+   require free :math:`q` variables.
+
+   Treat each core vertex as the root of the tree of
+   its attachments, with root margin :math:`M_v` and a
+   virtual parent load
+
+   .. math::
+
+      p_v=\sum_{u:\,uv\text{ in the core}} q_{uv}.
+
+   Clip its diagonal levels to :math:`M_v` and use
+   virtual parent capacity :math:`M_v`. The forest
+   budget algorithm gives a parent-load interval for
+   each local budget from zero to :math:`B`. The
+   equal root margin is justified by the net divergence.
+   The row and column loads on core edges at :math:`v`
+   are respectively
+   :math:`p_v+(R'_v-S'_v)/2` and
+   :math:`p_v-(R'_v-S'_v)/2`. Both require the same
+   remaining attached-tree and diagonal load
+   :math:`M_v-p_v`. Thus replacing the virtual parent
+   by the actual directed core loads preserves both
+   clone margins and leaves the same choices and fees.
+
+   Enumerate local budget tuples for the roots of each
+   reciprocal block, omitting sums above :math:`B`
+   and tuples with empty states. Each tuple requires
+   the core capacity constraints on its reciprocal
+   edges and the interval inequalities for :math:`p_v`
+   at its vertices. Substitute the affine values of
+   :math:`q` on one-way edges. The resulting linear
+   system couples only the block's reciprocal load
+   variables with the common :math:`t`. Eliminate
+   the load variables to obtain a finite rational
+   system of linear inequalities in :math:`t`.
+   There are at most :math:`\binom{w}{2}` eliminated
+   variables per block, so Fourier--Motzkin elimination
+   has polynomial size and bit complexity for fixed
+   :math:`w`. The resulting inequalities describe
+   exactly the parameter values admitting that tuple.
+
+   At a parameter :math:`t\in P` each block can use
+   its least feasible tuple sum. The total optimum is
+   the minimum of these sums plus the independent
+   tree-component costs. To find it, collect the
+   boundary hyperplanes of the inequalities from
+   :math:`P` and all projected tuple systems. Constant
+   inequalities can be evaluated directly. Enumerate
+   intersections of :math:`\beta` such hyperplanes
+   with independent normals and keep the points in
+   :math:`P`. If :math:`\beta=0` there is just the
+   empty parameter vector. To see sufficiency, fix any
+   feasible choice of one tuple per block. The joint
+   parameter set is a nonempty bounded polytope, so
+   it has a vertex. The active normals at that vertex
+   span the ambient parameter space. Otherwise a
+   sufficiently small step in either direction along
+   a nonzero vector orthogonal to the active normals
+   would stay feasible, contradicting extremality.
+   Thus the enumeration visits a point admitting
+   every chosen tuple, including when their common
+   parameter set has smaller affine dimension.
+
+   Reject if no joint point is feasible or if the
+   minimum combined sum, including the independent
+   tree components, exceeds :math:`B`. At the best
+   point within budget, solve each selected
+   block system for its reciprocal loads. Use the
+   resulting parent loads to recover forest witnesses,
+   remove those virtual loads, and insert the original
+   net reservations and the directed core loads.
+   There are at most :math:`(B+1)^w` tuples per block.
+   The hyperplane intersections and all membership
+   checks are polynomial in their total description
+   length for fixed :math:`\beta`. Forest tables and
+   witness recovery have polynomial bit complexity.
+   Use unit fees and a budget equal to the number
+   of eligible vertices for a common positive fee.
+   For a common zero fee enable every eligible
+   opening at budget zero. For nonuniform rational
+   fees, test saturation feasibility with every opening
+   enabled and test zero optimum with only zero-fee
+   openings enabled. The integer-budget solver then
+   gives the fee-scaling FPTAS of
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`.
+   For an exact test against a specified rational
+   budget, clear the denominators of the fees and
+   budget and apply the integer-budget solver. Its
+   budget dependence is on the resulting integer value.
+
+
 .. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
    :label: prop-finite-design-fixed-charge-packing-hardness
 
@@ -24311,6 +24469,117 @@ would instead require a unit diagonal at the other leaf.
    :prf:ref:`cor-finite-design-directed-clone-preprocessing`
    preserves all fixed diagonal modes and can reduce :math:`D`
    before this enumeration.
+
+
+.. prf:corollary:: Bounded reciprocal components at fixed support cycle rank
+   :label: cor-finite-design-bounded-reciprocal-cycle-arrangement
+
+   Consider clone transport on a finite directed support with
+   rational capacities and clone margins. Each label has an
+   explicit finite list of diagonal modes, with a rational
+   cap and fee in each mode. The row and column margins may
+   differ, the off-diagonal support need not be bipartite,
+   and off-diagonal arcs have no fees. Form the undirected
+   support by retaining a pair when either directed capacity
+   is positive. Let its cycle rank be :math:`\beta` and let
+   :math:`w` bound the number of vertices in any connected
+   component of the graph using only pairs with both caps
+   positive. Exact minimum-fee saturation, with a rational
+   transport witness, is polynomial in the binary input
+   length for each fixed :math:`\beta,w`.
+
+.. prf:proof::
+
+   Orient every off-diagonal support pair :math:`f`
+   arbitrarily. Write its capacities in and against this
+   direction as :math:`U_f,V_f`. For transport entries
+   :math:`x_f^+,x_f^-`, use their signed net :math:`y_f`
+   and mean load :math:`q_f`, so that
+
+   .. math::
+
+      x_f^+=q_f+y_f/2,\qquad x_f^-=q_f-y_f/2.
+
+   The divergence of the net is the row-minus-column
+   margin at each vertex. Reject any underlying component
+   for which those differences do not sum to zero. Fix
+   a spanning forest of the undirected support and use
+   the :math:`\beta` nonforest net amounts as variables
+   :math:`t`. The remaining nets are affine functions of
+   :math:`t`, obtained by tree cuts after subtracting the
+   nonforest contributions to divergence. Impose all
+   bounds :math:`-V_f\le y_f(t)\le U_f`. In particular
+   these bounds put :math:`t` in a bounded box. If only
+   one arc of a pair is present, its missing transport
+   entry is zero, so its mean load is fixed to
+   :math:`y_f(t)/2` or :math:`-y_f(t)/2` according to
+   the direction present.
+
+   Consider one component of the reciprocal graph, including
+   singleton vertices, and fix its diagonal modes. For each
+   internal reciprocal pair keep an unknown mean load, with
+   both directed entries constrained to their capacity
+   intervals by the displayed affine formulas. At each
+   component vertex :math:`v`, impose
+
+   .. math::
+
+      \sum_{f\ni v}q_f+z_v=(R_v+S_v)/2,
+      \qquad 0\le z_v\le c_v,
+
+   with :math:`z_v` its diagonal load and :math:`c_v` the
+   selected cap. Means on incident one-way pairs have
+   already been expressed in :math:`t`, regardless of
+   which components contain their endpoints. These sum
+   equations and the net divergence give the original row
+   and column margins separately. At any fixed :math:`t`,
+   the unknown reciprocal means and diagonals are local to
+   their respective components.
+
+   For each component and local mode tuple, eliminate its
+   mean and diagonal variables by Fourier--Motzkin
+   elimination, retaining exactly the feasible set of
+   :math:`t` as a rational list of closed halfspaces.
+   There are at most quadratically many local variables
+   and inequalities in :math:`w`, after summing the
+   one-way incidences in each vertex equation. Parallel
+   arcs in the same direction, if listed separately, can
+   first have their capacities added. The affine tree
+   coefficients and right sides have polynomial binary
+   length. The number of elimination steps is bounded in
+   :math:`w`, so the number and sizes of projected rows
+   per mode tuple are polynomial for fixed :math:`w`.
+   Explicit mode lists give only polynomially many tuples
+   per component for fixed :math:`w`.
+
+   Collect the boundary hyperplanes of all nonconstant
+   projected rows and global bounds. Enumerate solutions
+   of all independent :math:`\beta`-row systems from
+   that collection. For :math:`\beta=0`, test the
+   unique empty parameter vector. At any candidate
+   satisfying the global bounds, choose the cheapest
+   viable mode tuple at each component, checking every
+   projected inequality including constant rows. Reject
+   the candidate if some component has no viable tuple.
+
+   To prove completeness, choose any optimal global mode
+   assignment if saturation is possible. The intersection
+   of its projected halfspaces with the global bounds
+   is a nonempty bounded closed polyhedron and therefore
+   has a vertex. At a vertex the active normals span
+   :math:`\mathbb R^\beta`, even if the intersection has
+   smaller affine dimension: a nonzero direction orthogonal
+   to all active normals would permit a sufficiently short
+   move both ways, preserving the inactive inequalities as
+   well. Thus one enumerated candidate admits the optimal
+   assignment. For that candidate choosing the cheapest
+   viable tuple separately at each component cannot cost
+   more. Conversely every accepted candidate lifts to a
+   feasible transport by recovering local means and
+   diagonals, for example by back substitution in the
+   elimination. With fixed :math:`\beta,w`, both the
+   number of systems and their exact rational solution
+   and reconstruction costs are polynomial in input length.
 
 
 .. prf:proposition:: A four-terminal restriction on local matching charges
