@@ -20554,6 +20554,111 @@ optimal in this two-profile example.
    :math:`n`, proving the last claim.
 
 
+.. prf:corollary:: Set Cover with unrestricted capacity profiles
+   :label: cor-finite-design-full-opening-set-cover
+
+   With the number of hubs part of the input, fixed-charge
+   saturation on a complete bipartite hub--leaf graph with
+   unrestricted capacity profiles is strongly NP-complete.
+   This holds with symmetric positive integer edge
+   capacities, equal positive row and column margins at each
+   vertex, a common margin for all leaves, no free diagonals,
+   and full leaf diagonals available at unit cost. For every
+   fixed :math:`0<\varepsilon<1`, no polynomial-time
+   :math:`(1-\varepsilon)\log h` approximation exists
+   unless :math:`\mathrm P=\mathrm{NP}`, where
+   :math:`h` is the number of hubs.
+   The construction also identifies the best closed-demand
+   deficit at a fixed opening count with maximum coverage.
+
+.. prf:proof::
+
+   Reduce from Set Cover :cite:p:`karp1972reducibility`
+   on a nonempty universe and :math:`n` sets whose union
+   is the universe. Restricting to these feasible inputs
+   preserves hardness because a missing element can be
+   detected by scanning the sets. Pad by one empty set if
+   needed to ensure :math:`n\ge2`. Write :math:`m` for
+   the universe size. Represent an element :math:`j` by a
+   hub and a set :math:`S_i` by a leaf. With :math:`B=n+1`,
+   put
+
+   .. math::
+
+      C_{ji}=\begin{cases}B,&j\in S_i,\\1,&j\notin S_i,\end{cases}
+      \qquad
+      r_i=\sum_{j=1}^m C_{ji},\qquad
+      H_j=\sum_{i=1}^n C_{ji}-B.
+
+   The capacity :math:`C_{ji}` applies in either direction,
+   and the leaf and hub clone margins are :math:`r_i`
+   and :math:`H_j`. If element :math:`j` occurs in
+   :math:`d_j\ge1` sets, its margin is
+   :math:`(d_j-1)B+n-d_j>0`. All numeric data are
+   polynomially bounded in the incidence input.
+
+   For any opening set, averaging a feasible allocation
+   with its transpose preserves the margins and capacities.
+   In the resulting symmetric allocation, a closed leaf
+   uses every incident capacity since these sum to its
+   margin and its diagonal is zero. The total decrease
+   from incident capacities required at hub :math:`j` is
+   :math:`B`. If no opened set contains :math:`j`, the
+   capacities toward the opened leaves sum to at most
+   :math:`n<B`, so this decrease is impossible.
+
+   Conversely, if the opened sets cover the universe, for
+   each hub choose one opened leaf whose set contains the
+   element. Decrease that edge by :math:`B` in each
+   direction. Keep all other edges at capacity and place
+   each opened leaf's total decrease on its diagonal.
+   Every such diagonal is at most the leaf margin, and
+   both clone margins of each vertex are attained.
+
+   To equalize leaf margins, choose
+   :math:`R=1+\max_i r_i` and add a hub with edge
+   capacities :math:`R-r_i` and margin
+   :math:`\sum_i(R-r_i)`. Increase every leaf margin to
+   :math:`R`. The new hub has no diagonal, so all its
+   edges must be saturated. The original allocation is
+   recovered by deleting these edges, and conversely it
+   extends by filling them. The new hub brings the total
+   to :math:`h=m+1`. Scaling the margins and capacities
+   by :math:`1/R` gives unit leaf margins with rational data.
+
+   A proposed opening set can be checked by polynomial-time
+   clone max flow, proving membership in NP. The bounded
+   integer reduction preserves the optimum exactly. It
+   also transfers the Set Cover approximation lower bound
+   of Dinur and Steurer :cite:p:`dinur2014parallel`, since
+   :math:`h=m+1` and
+   :math:`(1-\varepsilon)\log(m+1)\le
+   (1-\varepsilon/2)\log m` for sufficiently large
+   :math:`m`. The finitely many smaller universe sizes
+   can be solved exactly by a subset table.
+
+   For opening set :math:`A`, let :math:`D(A)` be the total
+   closed leaf margin less the maximum flow from the hubs
+   to closed leaves. In this flow the hub supplies are
+   upper bounds and every closed leaf has a sink capacity
+   equal to its margin. The latter equals its total incident
+   capacity, so each hub can send
+   :math:`\min(H_j,\sum_{i\notin A}C_{ji})` independently.
+   The balancing hub contributes zero deficit because its
+   supply equals its total capacity. Thus, for
+   :math:`|A|=k`,
+
+   .. math::
+
+      D(A)=\sum_{j=1}^m\left(B-\sum_{i\in A}C_{ji}\right)_+
+          =(B-k)\left(m-\left|\bigcup_{i\in A}S_i\right|\right).
+
+   Here :math:`B-k>0`. At each fixed :math:`k` the
+   minimum deficit gives the maximum number of covered
+   elements. The at-most-:math:`k` optimum is the same
+   because opening more leaves cannot increase the deficit.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
