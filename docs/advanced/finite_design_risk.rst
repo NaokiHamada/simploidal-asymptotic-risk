@@ -25154,7 +25154,9 @@ would instead require a unit diagonal at the other leaf.
    simple cycle. The capacities in the two directions of
    each edge are equal nonnegative integers. The clone
    margins and the caps in every allowed diagonal mode
-   are nonnegative integers. Orient each cycle
+   are nonnegative integers. The projection is empty if a
+   support component has unequal total row and column
+   margins. In the balanced case orient each cycle
    :math:`Q` coherently and choose one of its signed edge
    nets :math:`t_Q` as a coordinate. The divergence
    equations determine integer offsets :math:`s_{Qi}`
@@ -25177,6 +25179,9 @@ would instead require a unit diagonal at the other leaf.
 
 .. prf:proof::
 
+   All loads stay within their support component, so the
+   row and column totals of a feasible component agree.
+   Assume this equality in each support component.
    Fix a cycle :math:`Q` and remove its edges from its
    connected support component. Each resulting connected
    part contains exactly one vertex of :math:`Q`. A path
@@ -25245,7 +25250,9 @@ would instead require a unit diagonal at the other leaf.
    loads at the shared vertex. This gives a feasible
    witness for the chosen tuple at the stated budget,
    so the entire product consists of isolated feasible
-   points.
+   points. For the empty list, a single balanced vertex
+   with a sufficient free diagonal gives one feasible
+   point in the zero-dimensional parameter space.
 
 
 .. prf:proposition:: A four-terminal restriction on local matching charges
