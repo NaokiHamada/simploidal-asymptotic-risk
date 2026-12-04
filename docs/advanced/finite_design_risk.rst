@@ -20644,6 +20644,98 @@ the true prefix order.
    weak form of NP-completeness.
 
 
+.. prf:corollary:: Exact hardness with bounded rational input and one hub
+   :label: cor-finite-design-bounded-height-rational-full-opening
+
+   In :prf:ref:`cor-finite-design-variable-hub-common-profile-fptas`,
+   the exact decision problem with rational fees is
+   NP-complete with one hub of margin one, unit edge
+   capacities, positive leaf margins, no free diagonals,
+   and all leaves eligible for full openings. This holds
+   even if each rational input is written as a reduced
+   numerator and denominator, each encoded separately
+   in unary. The fee-minimization FPTAS still applies.
+
+.. prf:proof::
+
+   Start from Exact Cover by 3-Sets on a nonempty universe
+   of :math:`m` elements and :math:`M\ge1` triples.
+   This problem contains 3-Dimensional Matching
+   :cite:p:`karp1972reducibility` by using the three
+   disjoint shores as the universe and the allowed triples
+   as the sets. Require each element to occur in a triple.
+   A missing element makes an instance a no-instance and
+   can be mapped to a fixed covered-universe no-instance.
+   For example, the triples :math:`\{1,2,3\}`,
+   :math:`\{1,4,5\}` and :math:`\{1,2,6\}` cover six
+   elements but always intersect.
+
+   Choose distinct primes :math:`p_e>\max(M,3)`, one for
+   each element :math:`e`. Polynomially bounded primes can
+   be found by sieving. Indeed, the central binomial
+   coefficient is at least :math:`2^{2s}/(2s+1)` and every
+   prime exponent in it is at most
+   :math:`\lfloor\log_p(2s)\rfloor` by the floor-difference
+   formula for factorial valuations. If :math:`\pi(x)`
+   counts the primes up to :math:`x`, then
+   :math:`(2s)^{\pi(2s)}\ge 2^{2s}/(2s+1)`. Taking
+   :math:`s=(M+m+4)^2` gives enough primes above the
+   threshold for all sufficiently large :math:`M+m`.
+   A fixed larger bound handles the remaining inputs.
+
+   Use one weight for each triple and each element filler,
+
+   .. math::
+
+      w_T=\sum_{e\in T}\frac1{p_e},\qquad
+      w_e=1-\frac1{p_e}.
+
+   All weights are strictly between zero and one. For a
+   subset of these weights, write :math:`t_e` for the
+   number of selected triples containing :math:`e` and
+   :math:`f_e\in\{0,1\}` for its filler choice. The sum
+   is :math:`\sum_e f_e+\sum_e(t_e-f_e)/p_e`. If it
+   equals :math:`m`, multiplying the equality by
+   :math:`\prod_e p_e` and reducing modulo :math:`p_e`
+   gives :math:`t_e\equiv f_e\bmod p_e`. Since
+   :math:`0\le t_e\le M<p_e`, these two integers agree.
+   Thus :math:`\sum_e f_e=m`, and the chosen triples
+   form an exact cover. Conversely, any exact cover
+   together with all fillers gives weight :math:`m`.
+
+   For each weight :math:`w` make an eligible leaf of
+   margin and fee :math:`w/M` and a complementary leaf of
+   margin :math:`(1-w)/M` and fee :math:`(m+1)/M`.
+   Both clone margins at each leaf equal its stated margin.
+   Give the hub margin one and set the fee budget to
+   :math:`m/M`. Each pair contributes :math:`1/M` to
+   total leaf margin, so the upper-flow test holds.
+   Each leaf has margin at most one, and the edge to the
+   sole hub has unit capacity. Therefore the lower-flow
+   test holds exactly when the still-closed margin is
+   at most one. Within budget no complementary leaf can
+   open, so feasibility requires opening weight at least
+   :math:`m` and the fee cap requires weight at most
+   :math:`m`. The exact-cover equivalence follows.
+   Even without opening complementary leaves, opening
+   every weight leaf gives a feasible mode because
+   every element occurs in a triple.
+
+   A fixed-mode flow check proves NP membership. The
+   denominators of the weight leaves divide :math:`M`
+   times the product of at most three of the chosen
+   primes. The complementary margins have the same
+   bound. The other data are integers or have denominator
+   dividing :math:`M`, and all reduced numerators
+   are also polynomially bounded. This proves the unary
+   input claim without bounding the common denominator.
+   In fact, each filler fee has a reduced denominator
+   divisible by its own :math:`p_e`. The integer fee
+   table obtained by clearing all denominators can still
+   have an exponentially large budget, while the FPTAS
+   rounds fees and retains exact rational flow tests.
+
+
 .. prf:corollary:: Full diagonal openings for a bounded set of capacity profiles
    :label: cor-finite-design-bounded-capacity-profiles-full-open
 
@@ -20804,6 +20896,176 @@ optimal in this two-profile example.
    :math:`2/5` there and satisfies all lower cuts.
    The mode with smaller sum thus loses a feasible
    completion at the same counts and fee.
+
+
+.. prf:corollary:: Proportional capacity vectors with bounded integer multipliers
+   :label: cor-finite-design-proportional-capacity-profiles
+
+   In the rational full-opening model, suppose each leaf
+   capacity vector has the form :math:`a_i C`, with a
+   nonnegative rational vector :math:`C` and supplied
+   positive integer multipliers :math:`a_i`. Write
+   :math:`W=\sum_i a_i`. For nonnegative integer fees
+   and an integer budget :math:`B`, feasibility with a
+   saturated witness can be decided in time polynomial
+   in the binary input
+   length, :math:`W`, and :math:`B`. In particular,
+   arbitrary nonnegative rational fees admit an FPTAS
+   when the multipliers are supplied in unary. The
+   number of distinct multipliers and the number of hubs
+   may both vary. If :math:`C_j=1` for each hub and the
+   closed lower bounds are integral, there is an exact
+   algorithm polynomial in the binary input length and
+   :math:`W`, even for arbitrary rational fees.
+
+.. prf:proof::
+
+   Apply the same mandatory-opening and fixed-leaf
+   treatment as in
+   :prf:ref:`cor-finite-design-variable-hub-common-profile-fptas`.
+   Order the remaining optional leaves by decreasing
+   :math:`l_i/a_i`. At a cut with complementary capacity
+   sum :math:`t=C(J\setminus S)`, a closed leaf
+   contributes :math:`a_i(l_i/a_i-t)_+`. If any future
+   optional leaf can contribute positively, every
+   processed optional leaf has :math:`l_i/a_i>t`.
+   Their closed contribution is therefore
+   :math:`L-tA`, where :math:`L` sums the closed lower
+   bounds and :math:`A` sums their multipliers. If
+   no future leaf could contribute, every provisionally
+   feasible mode already passes the cut.
+
+   At each prefix and exact fee, for each exact
+   :math:`A` keep a provisionally feasible mode of
+   smallest :math:`L`. The cut comparison shows that
+   the retained mode can replace every discarded mode
+   at that key in any feasible completion. Closing a
+   leaf increases :math:`A` and :math:`L`, and its
+   new prefix must pass the ordinary lower-flow test.
+   Opening increases just the fee. With :math:`m`
+   optional leaves this gives
+   :math:`O((m+1)(W+1)(B+1))` states and flow tests,
+   with a final transport obtained from the recorded
+   openings and the upper and lower flow tests.
+   Fee bracketing and rounding keep :math:`B`
+   polynomial in :math:`m` and :math:`1/\varepsilon`.
+   The bound is fully polynomial for unary multipliers.
+
+   Finally, for integral closed lowers and unit base
+   components :math:`C_j`, every optional lower obeys
+   :math:`l_i\le h a_i`, where :math:`h` is the hub
+   count. Index by :math:`A,L` and keep the smallest
+   true fee at each provisionally feasible key. Equal
+   :math:`A,L` give identical cut contributions whenever
+   a suffix leaf could contribute. This exact table
+   has at most :math:`O((m+1)(W+1)(hW+1))` entries
+   and flow tests. The binary-size restriction on time
+   depends on :math:`W`: the two-hub reduction in
+   :prf:ref:`cor-finite-design-two-hub-leaf-dependent-equal-capacity`
+   has proportional vectors with positive integer
+   multipliers given in binary.
+
+
+.. prf:corollary:: Recognizing orders for full diagonal openings
+   :label: cor-finite-design-recognizing-ordered-capacity-profiles
+
+   In the rational full-opening model, deciding whether a supplied
+   order satisfies the initial-segment condition of
+   :prf:ref:`cor-finite-design-ordered-capacity-profiles-fptas` is
+   coNP-complete when the hub count varies. This holds for two
+   leaves with positive integral data and proportional capacity
+   vectors, even when the order is nonincreasing in the closed
+   lower bounds. Deciding whether any such order exists is
+   coNP-complete for two leaves with positive integral data and
+   capacity vectors of rank two. Both recognition problems are
+   fixed-parameter tractable in the number of hubs. They are also
+   fixed-parameter tractable in the maximum number of distinct
+   capacity pairs across the leaf comparisons, and admit
+   pseudopolynomial recognition for integer data.
+
+.. prf:proof::
+
+   For each optional leaf :math:`i` define its family
+   :math:`\mathcal F_i=\{A\subseteq J:C_i(A)<l_i\}`. An order
+   satisfies the initial-segment condition exactly when every
+   adjacent comparison, with :math:`i` before :math:`j`, has
+   :math:`\mathcal F_j\subseteq\mathcal F_i`. Transitivity then
+   gives all earlier-to-later inclusions. A violating hub subset
+   satisfies
+
+   .. math::
+      C_j(A)<l_j,\qquad C_i(A)\ge l_i.
+
+   Some order exists exactly when the families are pairwise
+   comparable under inclusion. A chain can be ordered by reverse
+   inclusion, with arbitrary order among equal families. Thus a
+   certificate of nonexistence consists of an incomparable pair
+   and one violating subset in each direction. Both recognition
+   problems belong to coNP.
+
+   Take positive integer subset-sum weights :math:`w_k` and
+   target :math:`T` with :math:`0<T<\sum_k w_k`. Targets outside
+   this range are decided directly and can be mapped to fixed
+   interior yes or no instances. Use two leaves :math:`i,j` with
+   hub capacities :math:`2w_k,w_k`, respectively, and closed
+   lowers :math:`l_i=2T` and :math:`l_j=T+1`. For the supplied
+   order :math:`i,j` the violation criterion is
+   :math:`\sum_{k\in A}w_k=T`. The vectors are proportional and
+   :math:`l_i\ge l_j`. This reduces the complement of subset sum
+   to recognition of the supplied order, using the equality
+   version of knapsack in :cite:t:`karp1972reducibility`.
+
+   For existence of some order, append one hub whose capacities
+   to :math:`i,j` are :math:`2T-1,T+1`, respectively. The new
+   singleton belongs to :math:`\mathcal F_i` but not to
+   :math:`\mathcal F_j`. Every member of
+   :math:`\mathcal F_j\setminus\mathcal F_i` must omit the new
+   hub, so such a member exists precisely when a subset sums to
+   :math:`T`. Thus the two families are comparable precisely
+   for a no-instance. The new capacity pair is not proportional
+   to the previous pairs, giving rank two. For either reduction
+   the closed lowers do not exceed their respective sums of
+   edge caps. To obtain positive integral margins and free
+   leaf caps, scale the edge capacities and closed lowers by
+   :math:`2h` for :math:`h` hubs. Give each hub margin two. Give
+   each leaf free cap one and margin one more than its scaled
+   lower. With both leaves open, send one unit on every hub--leaf
+   edge in each direction and fill the remaining leaf margins
+   on their diagonals. Neither opening is mandatory by its leaf
+   upper bound, and scaling preserves all family comparisons.
+
+   Enumerating the :math:`2^h` hub subsets gives an exact
+   fixed-parameter algorithm in :math:`h`. For a chosen pair
+   with :math:`l_j>0`, clear denominators in the first inequality
+   using a common positive multiplier for its coefficients and
+   threshold. This makes the strict inequality an integer upper
+   bound of the scaled :math:`l_j` minus one. Independently
+   clear denominators in the second inequality. If
+   :math:`l_j=0` then :math:`\mathcal F_j` is empty and inclusion
+   holds. With integerized coefficients, a zero-one knapsack
+   table maximizing the second capacity sum at each admissible
+   first sum either returns a violating subset or certifies
+   inclusion. For integral data it gives a pseudopolynomial
+   comparison, hence a pseudopolynomial recognition algorithm
+   after at most quadratically many comparisons.
+
+   Alternatively, after this integerization, group hubs by
+   their identical pairs of coefficients. If a pair occurs
+   :math:`m_d` times, one integer variable in :math:`[0,m_d]`
+   counts the selected hubs of that pair. The two inequalities
+   are linear in these counts, and any solution lifts by taking
+   the indicated number of hubs from each group. The number of
+   variables is the number of distinct pairs. The rational
+   scaling has polynomial binary size and preserves equality
+   of pairs, so fixed-dimension integer programming gives the
+   claimed parameter bound in the number of pairs
+   :cite:p:`lenstra1983integer`. The consecutive sufficient
+   inequality of :prf:ref:`cor-finite-design-ordered-capacity-profiles-fptas`
+   gives a direct check without subset search. For proportional
+   profiles :math:`C_i=a_i C` with :math:`a_i>0`, decreasing
+   :math:`l_i/a_i` constructs a valid order directly, since each
+   family consists of the subsets below its scalar threshold
+   for the same capacity function :math:`C`.
 
 
 .. prf:corollary:: A mixed-integer formulation using only profile counts
