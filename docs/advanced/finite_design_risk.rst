@@ -99,6 +99,68 @@ counts. At total budget 12, :math:`(3,6,3)` attains the minimum
 Cauchy--Schwarz and equality requires counts proportional to
 :math:`(1,2,1)`.
 
+Risk moments with independent face designs
+------------------------------------------
+
+.. prf:theorem:: Local inverse moments characterize skeleton risk moments
+   :label: thm-finite-design-facewise-moments
+
+   In :prf:ref:`thm-finite-design-skeleton-risk`, let the designs be
+   independent across active cells, with fixed sample counts. Assume
+   that every proper design has full column rank almost surely, the
+   total noise variance is positive, and :math:`G_\mu` is positive
+   definite on the fitted controls. For every :math:`q>0`,
+
+   .. math::
+
+      \mathbb E[R(\mathcal X)^q]<\infty
+      \quad\Longleftrightarrow\quad
+      \mathbb E\!\left[
+        \lVert(Z_{s,T}^\top Z_{s,T})^{-1}\rVert_{\mathrm{op}}^q
+      \right]<\infty
+      \qquad\text{for every active cell }s.
+
+.. prf:proof::
+
+   Let :math:`L` send the stacked observation errors to the stacked
+   control errors. Its block columns are
+   :math:`L_s=\widehat E_s Z_{s,T}^+`. The risk divided by the total
+   noise variance is :math:`\lVert G_\mu^{1/2}L\rVert_F^2`, where
+   :math:`\lVert\cdot\rVert_F` is the Frobenius norm. The block of
+   :math:`L_s` in the proper controls of :math:`s` is
+   :math:`Z_{s,T}^+`, since the boundary transfer is strictly block
+   triangular in the fitting order. Thus, for each :math:`s`, the
+   normalized risk is at least
+   :math:`\lambda_{\min}(G_\mu)\lVert Z_{s,T}^+\rVert_F^2`, which is
+   at least :math:`\lambda_{\min}(G_\mu)M_s` for
+   :math:`M_s=\lVert Z_{s,T}^+\rVert_{\mathrm{op}}^2`. Here
+   :math:`M_s=\lVert(Z_{s,T}^\top Z_{s,T})^{-1}\rVert_{\mathrm{op}}`.
+
+   For the upper bound, expand the inverse of the finite block
+   triangular system as a finite sum over paths of boundary
+   transfers, allowing paths that consist of one cell. A term of
+   :math:`L_s` starts with :math:`Z_{s,T}^+`, then multiplies by
+   one transfer for each subsequent cell :math:`t` on the path.
+   Each transfer has operator norm at most
+   :math:`\lVert Z_{t,T}^+\rVert_{\mathrm{op}}\lVert Z_{t,B}\rVert_{\mathrm{op}}`.
+   The boundary blocks are uniformly bounded because their entries
+   are sums of finitely many bounded Bernstein values and their
+   sample counts are fixed. Since cells occur in strict fitting
+   order along a path, no cell repeats. The squared Frobenius norm
+   of a path term is bounded by a constant times
+   :math:`\prod_{t\text{ on the path}} M_t`, using fixed block
+   dimensions. The squared norm of a finite sum is bounded by the
+   number of terms times the sum of squared norms. With the
+   fixed upper eigenvalue of :math:`G_\mu`, the risk is therefore
+   bounded by a constant times a sum of these products.
+
+   For any :math:`q>0`, the :math:`q`-th power of this finite sum
+   is bounded by a constant times the sum of the :math:`q`-th
+   powers of the products. Independence across cells gives
+   :math:`\mathbb E[\prod_{t\text{ on the path}}M_t^q]
+   =\prod_{t\text{ on the path}}\mathbb E[M_t^q]`.
+   Each product is finite under the local moment assumptions.
+
 Risk tails with one proper control
 ----------------------------------
 
@@ -191,6 +253,45 @@ With two interior rows the tail is
 :math:`\Pr(R>x)\sim(\pi/1120)x^{-1}(\log x)^2`.
 The conclusion also describes the conditional contribution of the
 proper innovation alone when the boundary controls are estimated.
+
+.. prf:example:: Coupled face designs can give an infinite mean
+   :label: ex-finite-design-coupled-face-moments
+
+   Fit a biquadratic Bézier square with one proper control on each edge
+   and one in the square. Use at least one row at each vertex and three
+   uniform interior rows on each positive-dimensional face. Write
+   :math:`r(t)=2t(1-t)` and let the bottom edge coordinates be
+   :math:`T_1,T_2,T_3`. Use :math:`(X_i,T_i)` for the square
+   coordinates, where the :math:`X_i` and :math:`T_i` are independent
+   uniform draws. The other face designs can be independent of these.
+   Each face separately has an independent uniform design within the
+   face. With independent centered errors of fixed positive variance
+   conditional on all designs, and uniform evaluation on the square,
+   the mean prediction risk is infinite.
+
+   In fact, the bottom edge's proper innovation has normalized variance
+   :math:`(\sum_i r(T_i)^2)^{-1}`. The square's proper design column
+   has entries :math:`r(X_i)r(T_i)` and the bottom edge control has
+   column entries :math:`r(X_i)(1-T_i)^2` in the square fit. The
+   transfer from the bottom edge to the square is therefore
+
+   .. math::
+
+      \frac{\sum_i r(X_i)^2 r(T_i)(1-T_i)^2}
+           {\sum_i r(X_i)^2 r(T_i)^2}.
+
+   On the event that every :math:`T_i\in[t/2,t]` and every
+   :math:`X_i\in[1/4,3/4]`, the transfer is bounded below by a
+   positive constant times :math:`t^{-1}`, and the normalized
+   innovation variance is bounded below by a positive constant
+   times :math:`t^{-2}`. The full evaluation Gram is positive
+   definite, so the risk is at least a positive constant times the
+   resulting variance in the square control, of order at least
+   :math:`t^{-4}` on this event. The event has probability
+   :math:`(t/4)^3` for :math:`0<t\leq1/2`, which gives a
+   nonintegrable lower bound on the risk tail at infinity. Each local
+   inverse mean is finite by
+   :prf:ref:`thm-finite-design-one-proper-control-tail`.
 
 Inverse moments for a quartic triangle
 --------------------------------------
@@ -327,6 +428,38 @@ Inverse moments for a quartic triangle
    :math:`\Pr(\lambda_3\leq t^2)\leq C t^{9/4}`. Consequently
    :math:`\Pr(R>x)\leq C x^{-9/8}` for large :math:`x`, which
    gives a finite mean.
+
+.. prf:corollary:: Sharp sample counts for the full quartic triangle skeleton
+   :label: cor-finite-design-quartic-triangle-skeleton-mean
+
+   Fit all controls of a correctly specified quartic Bézier triangle
+   by skeleton least squares with known coordinates, using a fixed
+   positive sample count at each vertex and fixed counts of
+   independent uniform interior rows on each edge and on the
+   triangle. Take the designs on distinct faces to be independent.
+   Assume independent centered observation errors with the same fixed
+   output covariance of positive trace conditional on the design, and use
+   uniform evaluation on the triangle.
+
+   The proper designs are almost surely full rank when every edge has
+   at least three rows and the triangle has at least three interior
+   rows. In that rank range, the mean risk is finite exactly when
+   every edge has at least seven rows and the triangle has at least
+   five interior rows.
+
+.. prf:proof::
+
+   The vertex design blocks are deterministic and have finite inverse
+   moments. For the edges, :prf:ref:`thm-finite-design-interval-moments`
+   gives the rank and the inverse-mean threshold: its proof bounds
+   the interval risk above by a constant times one plus the inverse
+   norm, and below by a positive multiple of the inverse norm.
+   For the triangle, use the analogous comparison in the proof of
+   :prf:ref:`thm-finite-design-quartic-triangle-mean`. The full
+   evaluation Gram is positive definite because the degree-four
+   Bernstein basis is linearly independent and the uniform measure
+   has full support. The equivalence now follows from
+   :prf:ref:`thm-finite-design-facewise-moments`.
 
 Inverse moments for uniform interval designs
 --------------------------------------------
