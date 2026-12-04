@@ -21610,6 +21610,102 @@ optimal in this two-profile example.
    give strong NP-completeness in each case.
 
 
+.. prf:corollary:: A price threshold for two paid diagonal levels
+   :label: cor-finite-design-asymmetric-tiered-diagonal-prices
+
+   In the integer hub--leaf transport of
+   :prf:ref:`cor-finite-design-asymmetric-unit-increment-threshold`,
+   let an eligible leaf with free diagonal cap :math:`c` buy
+   capacity :math:`c+1` or :math:`c+2` at respective rational
+   total prices :math:`p_1,p_2`, where :math:`0<p_1\le p_2`.
+   When :math:`p_2\ge2p_1` at every eligible leaf, exact
+   minimum-cost saturation is a min-cost flow problem.
+   When the two prices are common and :math:`p_2<2p_1`,
+   the decision problem is strongly NP-complete. This holds
+   with equal positive clone margins, directed unit edge caps,
+   all leaves eligible and initially zero diagonal capacity,
+   on instances that saturate with every cap set to two.
+   Strong NP-completeness also holds with symmetric unit edge
+   caps and unequal positive hub clone margins if fixed
+   ineligible auxiliary leaves are allowed.
+
+.. prf:proof::
+
+   For the polynomial case, put two parallel unit arcs on
+   the diagonal in addition to the free capacity arc. Charge
+   the unit arcs :math:`p_1` and :math:`p_2-p_1`, respectively.
+   The latter price is at least the former. An integer flow
+   can send each diagonal total on the free arc first, then
+   on the cheaper unit arc, then on the other, without
+   changing any margin. This is a cheapest split and costs
+   exactly zero, :math:`p_1`, or :math:`p_2` according to the
+   required paid capacity. Conversely a saturated original
+   mode has an integer witness, which can be split in this
+   way at cost at most that mode's fees. Min-cost flow
+   integrality gives an exact optimum and an original mode.
+
+   For hardness, use the equal-clone directed construction
+   of :prf:ref:`cor-finite-design-asymmetric-unit-increment-threshold`
+   on :math:`q` elements per ground set and :math:`n\ge q`
+   triples, omitting the fillers. Every leaf is a triple leaf
+   and offers the three caps :math:`0,1,2`. Use the fee budget
+   :math:`(n-q)p_2`. For any feasible purchased mode take an
+   integer saturated flow, and let :math:`d_i\in\{0,1,2\}`
+   be the diagonal flow at triple leaf :math:`i`. Hub row
+   saturation delivers exactly :math:`2q` to the triple
+   columns, whose total margin is :math:`2n`. Thus
+
+   .. math::
+
+      \sum_i d_i=2(n-q).
+
+   The purchased fee at leaf :math:`i` is at least
+   :math:`p_2d_i/2`, with a strict inequality when
+   :math:`d_i=1`. Summing at the proposed budget forces
+   equality and excludes all diagonals of one. Consequently
+   there are exactly :math:`q` zero diagonals. The
+   corresponding leaves use their two incoming and two
+   outgoing arcs at capacity and give a perfect matching.
+   Conversely, route a perfect matching on these arcs and
+   buy capacity two for all other leaves. This saturates the
+   entire transport at the proposed budget.
+
+   To retain all-cap-two feasibility in the restricted
+   family, first test that mode by ordinary flow. An input
+   failing the test cannot have a perfect matching, by the
+   preceding construction of a witness. Map it to a fixed
+   all-cap-two feasible no-instance. For instance take
+   :math:`q=2` and the triples :math:`000,011,101,110` with
+   binary element labels. No pair is disjoint because their
+   bitwise complements have odd parity. Give every triple
+   diagonal one. The four leftover incoming units, in the
+   order of the displayed triples, can come from
+   :math:`x_0,y_1,y_0,x_1`. Their outgoing units can go to
+   :math:`y_0,y_1,z_1,z_0`, identifying the :math:`z` labels
+   with their hubs as before. This saturates every clone.
+   Known no-instances with :math:`n<q` can use the same
+   replacement.
+
+   For symmetric edges with unequal hub clone margins, use
+   the reciprocal construction of the same corollary and
+   give the triple leaves the three caps. After removing
+   the forced padding loads, only the :math:`2q` unit
+   columns of :math:`X,Y` can receive non-diagonal flow
+   from triple leaves. Hence :math:`\sum_i d_i\ge2(n-q)`.
+   The same fee bound forces equality, excludes diagonal
+   ones, and yields exactly :math:`q` disjoint zero-diagonal
+   triples. Perfect matchings and all-cap-two saturation
+   use the same filler flows as in the reciprocal proof.
+
+   A proposed set of levels is verifiable by max flow. For
+   any fixed rational prices in the stated strict regime,
+   one common scaling of prices gives fixed integers and
+   a budget linear in the number of triples. The transport
+   data have constant numerical bounds and polynomial size,
+   which gives strong NP-completeness. In particular the
+   fixed prices :math:`p_1=2,p_2=3` suffice.
+
+
 .. prf:example:: Complementary opening gains in asymmetric transport
    :label: ex-finite-design-asymmetric-opening-complementarity
 
