@@ -17076,6 +17076,257 @@ diagonal supplies the remaining unit at that leaf.
    remains an FPTAS for the directed instance.
 
 
+.. prf:corollary:: Fixed charges on a one-way cycle with attached trees
+   :label: cor-finite-design-one-way-cycle-fixed-charges
+
+   Use the rational directed model of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`.
+   Suppose the undirected non-diagonal support is connected
+   with one cycle, and each cycle edge supports just one
+   direction. The directions need not form a directed
+   cycle. On attached tree edges the two directional
+   capacities may differ, and a direction may be absent.
+   Uniform-fee saturation has an exact
+   polynomial-time algorithm. For nonnegative integer fees
+   and budget :math:`B`, a minimum-fee solution within
+   budget can be found in time polynomial in the binary
+   input length and :math:`B`. Arbitrary nonnegative
+   rational fees admit an FPTAS that detects infeasibility
+   and zero cost exactly. All algorithms recover a
+   saturated directed witness.
+
+.. prf:proof::
+
+   As in the directed forest reduction, clip unlimited arcs
+   to their applicable clone margins and write the required
+   net divergence at each vertex as its row minus column
+   margin. Reject nonzero total divergence. For an edge
+   of an attached tree, a subtree cut determines its net
+   amount. Subtract these fixed tree nets from the
+   divergence requirements. Choose an orientation around
+   the undirected cycle and let :math:`t` be its signed
+   net along one cycle edge. The divergence equations
+   determine the other signed cycle nets as affine
+   functions of :math:`t`, by passing once around the
+   cycle. Zero total divergence ensures consistency.
+
+   On a cycle edge with only the forward direction, the
+   signed net must lie between zero and the forward
+   capacity. On a reverse-only edge it must lie between
+   minus the reverse capacity and zero. The reservations
+   on the allowed directions are thus affine in :math:`t`
+   on the permitted range. Attachments use the fixed
+   reservations of the forest reduction. Reject a tree
+   reservation exceeding its capacity. At every vertex,
+   subtract the outgoing reservations from the row margin
+   and the incoming reservations from the column margin.
+   By the divergence equations the remaining margins
+   agree. Require them to be nonnegative. These tests
+   together give one closed bounded rational interval
+   :math:`I` of parameter values, or no values at all.
+
+   The two remaining reciprocal entries on any
+   off-diagonal edge must agree. Their common capacity
+   is the smaller remaining directional capacity, which
+   is constant on each tree edge. On the cycle it is zero
+   because one direction is absent. Thus after subtracting
+   reservations the symmetric problem splits into rooted
+   trees, one at each cycle vertex. Nonroot margins are
+   constant, and each root :math:`v` has common
+   remaining margin :math:`m_v(t)` affine in :math:`t`
+   on :math:`I`.
+
+   Let :math:`R_v=\max_{t\in I} m_v(t)`. In the tree
+   at :math:`v`, fix the root margin at :math:`R_v`
+   and allow an external parent load between zero and
+   :math:`R_v-\min_{t\in I}m_v(t)`. Clip the root
+   diagonal caps to :math:`R_v` and other caps to
+   their fixed remaining margins. Prescribing parent
+   load :math:`R_v-m_v(t)` accounts for exactly the
+   difference in root margin. The actual symmetric
+   tree edges and diagonal at the root then sum to
+   :math:`m_v(t)`. In particular, the diagonal cannot
+   exceed :math:`m_v(t)` regardless of the larger
+   fixed cap used in the table. Conversely a residual
+   tree witness at :math:`t` extends to the fixed
+   margin by including that parent load. Neither map
+   changes any opening choice or fee.
+
+   For each tree, use the capped forest budget
+   recurrence from
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`.
+   At each nonroot vertex, intersect every parent-load
+   interval with the range from zero to the residual
+   reciprocal cap of its parent edge before passing it
+   up the tree. Apply the same intersection with the
+   external parent cap at the root. This computes the
+   feasible parent-load interval for every budget from
+   zero to :math:`B`, including empty states. Under the
+   affine map from :math:`t` to parent load, each state
+   gives an interval in :math:`I`, possibly empty or all of
+   :math:`I` for a constant map. Collect the endpoints
+   of these intervals along with the endpoints of
+   :math:`I`. At any fixed :math:`t` the least
+   total fee is the sum of the least feasible tree
+   budgets, or is infeasible if any tree has no feasible
+   budget. This sum is constant on each open gap
+   between successive collected endpoints. Testing the
+   endpoints and one rational midpoint of each gap
+   therefore suffices. Accept the smallest witnessed
+   sum at most :math:`B`.
+
+   Recover the forest witnesses at the selected
+   parameter, using the recorded tree budgets and
+   actual parent loads. Drop those external loads
+   and restore the directed reservations. The resulting
+   transport meets the original margins, including
+   both root clone margins, and the original caps.
+
+   The forest tables take polynomial time in the input
+   length and :math:`B`, and there are at most two
+   parameter endpoints per tree and budget. All interval
+   arithmetic has polynomial bit size. The forest
+   arithmetic uses sums and differences of scaled
+   rational data as in the cited proof, and the affine
+   preimages and midpoints introduce only polynomial
+   bit lengths. With a common positive fee, use unit
+   costs and a budget equal to the number of eligible
+   vertices. When the common fee is zero, enable all
+   openings at budget zero. For arbitrary fees, the
+   zero-budget tests and the fee scaling in the forest
+   FPTAS apply to this budget solver, with the same
+   witness and approximation guarantees.
+
+
+.. prf:corollary:: Fixed charges with bounded reciprocal cycle blocks
+   :label: cor-finite-design-bounded-reciprocal-cycle-blocks
+
+   In the directed unicyclic model of
+   :prf:ref:`cor-finite-design-one-way-cycle-fixed-charges`,
+   allow a cycle edge to support both directions. On
+   the cycle vertices retain just the edges supporting
+   both directions. Call each connected component of
+   this graph a reciprocal block, including singleton
+   vertices, and suppose each block has at most
+   :math:`w` vertices. For fixed :math:`w` there
+   is an exact polynomial-time algorithm for uniform
+   fees and an FPTAS for nonnegative rational fees.
+   More generally, with nonnegative integer fees and
+   a budget :math:`B`, minimum-fee saturation within
+   budget is computable in time polynomial in the
+   binary input length and :math:`B`. The algorithms
+   recover directed witnesses and detect infeasibility
+   exactly.
+
+.. prf:proof::
+
+   Determine the fixed tree nets and the affine cycle
+   nets in a common parameter :math:`t` as in the
+   preceding corollary. Clip unlimited arcs to their
+   applicable clone margins and reject unequal total margins
+   or a fixed tree reservation above its directed cap.
+   On each cycle edge the net is
+   between minus its reverse capacity and its forward
+   capacity. Intersect these bounds. Partition the
+   resulting bounded interval at the zeros of the
+   signed cycle nets, using closed intervals with
+   shared endpoints. A singleton interval can be
+   treated separately. There are at most a linear
+   number of sign regimes.
+
+   In each regime the two directed reservations on
+   a cycle edge and its two remaining directional
+   caps are affine in :math:`t`. The remaining clone
+   margins agree by the divergence equations. Clip
+   the regime further by their nonnegativity, which
+   leaves a closed interval or makes the regime
+   infeasible. Write :math:`m_v(t)` for the common
+   remaining margin at a cycle vertex. The attached
+   trees have fixed reciprocal capacities and fixed
+   nonroot margins. A cycle edge supporting only one
+   direction has zero reciprocal capacity throughout.
+
+   For each cycle vertex :math:`v`, set the root
+   margin of its attached tree to
+   :math:`M_v=\max_t m_v(t)` on the clipped regime.
+   Use a virtual parent edge with cap :math:`M_v`,
+   and clip its root diagonal caps to :math:`M_v`.
+   Clip other diagonal caps to the fixed remaining
+   margins. Use the capped forest budget recurrence
+   as in the one-way case, with the fixed residual
+   reciprocal caps on the tree edges and cap
+   :math:`M_v` on the virtual edge. Each local budget
+   :math:`b_v\in\{0,\ldots,B\}` gives a
+   feasible parent-load interval :math:`I_v(b_v)`,
+   or an empty state.
+
+   Now fix a reciprocal block and a tuple of its local
+   budgets with sum at most :math:`B`. Introduce one
+   common reciprocal load :math:`x_e` on each of its
+   cycle edges. Require :math:`x_e\ge0` and bound it
+   above by both remaining directional caps at
+   :math:`t`. At each block vertex require
+
+   .. math::
+
+      M_v-m_v(t)+\sum_{e\ni v}x_e\ \in\ I_v(b_v),
+
+   where the sum uses only cycle edges of the block.
+   Use the clipped regime as the range of :math:`t`.
+   An empty state rejects the tuple. These conditions
+   form a bounded rational linear program. Its
+   projection onto :math:`t` is empty or a closed
+   interval, with endpoints given by minimizing and
+   maximizing :math:`t`.
+
+   To verify equivalence, start with any feasible
+   residual in the block and reserve its reciprocal
+   cycle loads in the displayed expression. With that
+   parent load, the attached tree reaches its artificial
+   margin. Conversely recover the trees for the
+   specified parent loads and drop these loads. After
+   restoring the reciprocal cycle loads, each root
+   reaches exactly :math:`m_v(t)`. The sum of its
+   actual attached-edge loads, reciprocal cycle loads
+   and diagonal is then :math:`m_v(t)`, so the
+   diagonal automatically obeys that margin despite
+   the larger cap in the artificial instance. The
+   opening choices and their fees are unchanged.
+
+   At fixed :math:`t`, the minimum budget for each
+   block is the least sum of a tuple whose interval
+   contains :math:`t`. The tables produce a witness
+   spending at most the tuple budget, and any feasible
+   witness supplies its actual local costs as such a
+   tuple. Different blocks share only the parameter.
+   Sum the minimum block budgets and minimize over
+   all parameter endpoints and a midpoint of each
+   gap, as in the one-way case. If the least sum
+   exceeds :math:`B` or there is no feasible sum,
+   no solution fits the budget. For a successful
+   parameter, solve each selected block system with
+   :math:`t` fixed and reconstruct the forest
+   witnesses. Restore the reciprocal cycle loads and
+   the original directed reservations.
+
+   There are at most :math:`(B+1)^w` tuples per
+   block in each regime. The forest tables, exact
+   rational linear programs, and interval sweep have
+   polynomial bit complexity for fixed :math:`w`.
+   Unit fees use a budget at most the number of
+   eligible vertices. For general rational fees use
+   the integer-budget solver in the existing fee
+   scaling, including the exact zero-budget tests.
+
+When the cycle contains a one-way edge, every reciprocal
+block is a path or singleton. One reciprocal cycle edge
+gives width two, as do arbitrarily many separated
+reciprocal edges. If every run of consecutive reciprocal
+edges has length at most :math:`k`, then :math:`w\le k+1`.
+The proof also applies to an entirely
+reciprocal cycle when its number of vertices is bounded.
+
+
 .. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
    :label: prop-finite-design-fixed-charge-packing-hardness
 
@@ -23942,6 +24193,124 @@ leaf's margin on its diagonal. Each leaf must carry at least
 half a unit from the first hub, so the two path nets are
 forced to be one half. An integer net on either single path
 would instead require a unit diagonal at the other leaf.
+
+
+.. prf:corollary:: Directional capacity excess, clone imbalance, and cycle rank
+   :label: cor-finite-design-directional-excess-imbalance-cycle-rank
+
+   Consider hub--leaf transport with nonnegative integer
+   clone margins and finite nonnegative integer capacities
+   on directed off-diagonal arcs and on each diagonal mode.
+   Hubs have no diagonals, and each eligible leaf has one
+   paid diagonal increment of at most two. Opening fees are
+   nonnegative rationals. The two clone
+   margins may differ at both hubs and leaves. Write
+   :math:`K=\sum_v(R_v-S_v)_+` for total positive clone
+   imbalance. For every hub--leaf pair :math:`f`, let
+   :math:`m_f` be the smaller directed capacity and
+   :math:`d_f` their absolute difference, treating missing
+   arcs as having zero capacity. Set :math:`D=\sum_f d_f`
+   and let :math:`\beta` be the cycle rank of the support
+   with :math:`m_f>0`. Exact minimum-cost saturation,
+   with an integer witness, takes time
+
+   .. math::
+
+      2^D\bigl(2(K+D)+1\bigr)^\beta
+
+   times a polynomial in input bit size. When the reciprocal
+   support is a forest, the bound does not depend on the
+   numerical value of :math:`K`.
+
+.. prf:proof::
+
+   Reject unequal total row and column margins. Regard the
+   greater capacity at each pair as the sum of a reciprocal
+   capacity :math:`m_f` and a directional excess :math:`d_f`.
+   Enumerate the integer load :math:`e_f\in[0,d_f]` carried
+   by that excess. For any feasible fixed opening mode,
+   integrality gives a saturated integer flow. Taking
+   :math:`e_f` as the positive part of the flow in the larger
+   direction minus :math:`m_f` leaves a feasible reciprocal
+   transport. Conversely, every feasible reciprocal solution
+   extends by adding back the chosen excess loads.
+
+   For each chosen excess load, subtract it from its tail
+   row margin and head column margin. Reject any negative
+   margin. The remaining positive imbalance :math:`K'`
+   satisfies :math:`K'\le K+\sum_f e_f\le K+D`: each
+   subtraction decreases the tail's row-minus-column
+   difference and increases the head's by the same amount.
+   Each connected component of the remaining reciprocal
+   support must have total difference zero.
+
+   The cycle cancellation of
+   :prf:ref:`cor-finite-design-hub-imbalance-cycle-rank`
+   applies to the reciprocal problem even when leaves have
+   unequal clone margins. Start from an integer witness of
+   a fixed opening mode. On a directed cycle of positive
+   net amounts, transfer half the minimum net around the
+   cycle from each forward entry to its reverse entry.
+   The common capacity bounds, all row and column margins,
+   and the realized integer diagonals are preserved. The net
+   stays integral and its divergence is the remaining row
+   minus column difference at every vertex, including at
+   leaves. Canceling such cycles makes the positive net
+   acyclic. In each component :math:`C` its path
+   decomposition bounds every absolute edge net by the
+   component's total positive imbalance :math:`K'_C`.
+
+   Fix a net with the required divergence. Subtract its
+   positive directed loads from the appropriate row and
+   column margins. The reduced margins at each vertex are
+   equal by the divergence identity. Reject negative
+   margins or nets exceeding the reciprocal edge capacity.
+   Use common edge caps :math:`m_f-|y_f|` for signed nets
+   :math:`y_f`, and clip both diagonal modes to the new
+   common leaf margin. Removing the net from a
+   cycle-adjusted witness leaves symmetric off-diagonal
+   loads, possibly half-integral. Keep its realized
+   integer leaf diagonals. The remaining exact degree at
+   each vertex is then integral, and ordinary bipartite
+   transportation with those degrees and integer edge
+   caps gives an integral replacement for the symmetric
+   loads. Conversely, an integral symmetric residual
+   extends by adding the net and then the excess. Clipping
+   does not increase the increment, so a least-cost
+   symmetric residual is obtained by
+   :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`.
+
+   Fix a spanning forest :math:`T` of the reciprocal support.
+   Within an excess branch, enumerate the net on each
+   nonforest edge :math:`f` in component :math:`C(f)` between
+   :math:`-\min(m_f,K'_{C(f)})` and
+   :math:`\min(m_f,K'_{C(f)})`. The remaining divergence
+   determines each tree-edge net by its tree cut. The
+   acyclic net of every feasible mode appears in this
+   enumeration for some excess branch. All retained residual
+   solutions lift, so taking the cheapest one is exact.
+
+   More precisely, the number of net candidates in each
+   surviving excess branch is at most
+   :math:`\prod_{f\notin T}(2\min(m_f,K'_{C(f)})+1)`, with
+   the product over supported nonforest edges. The sum of
+   these bounds over excess branches is at most
+
+   .. math::
+
+      \prod_f(d_f+1)\prod_{f\notin T}
+      \bigl(2\min(m_f,K+D)+1\bigr).
+
+   This is bounded by the stated factor since
+   :math:`d_f+1\le2^{d_f}`. Each excess branch and each
+   net candidate requires polynomial work. When there
+   are no nonforest edges, the net comes directly from
+   the tree cuts, even for binary-encoded margins.
+
+   The preprocessing in
+   :prf:ref:`cor-finite-design-directed-clone-preprocessing`
+   preserves all fixed diagonal modes and can reduce :math:`D`
+   before this enumeration.
 
 
 .. prf:proposition:: A four-terminal restriction on local matching charges
