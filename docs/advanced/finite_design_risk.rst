@@ -17321,9 +17321,9 @@ diagonal supplies the remaining unit at that leaf.
 When the cycle contains a one-way edge, every reciprocal
 block is a path or singleton. One reciprocal cycle edge
 gives width two, as do arbitrarily many separated
-reciprocal edges. More generally a run of at most
-:math:`k` consecutive reciprocal edges gives
-:math:`w\le k+1`. The proof also applies to an entirely
+reciprocal edges. If every run of consecutive reciprocal
+edges has length at most :math:`k`, then :math:`w\le k+1`.
+The proof also applies to an entirely
 reciprocal cycle when its number of vertices is bounded.
 
 
