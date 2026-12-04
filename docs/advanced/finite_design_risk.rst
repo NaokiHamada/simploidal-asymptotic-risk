@@ -25146,6 +25146,316 @@ would instead require a unit diagonal at the other leaf.
    budget region is exactly :math:`\{0,1,\ldots,K\}`.
 
 
+.. prf:corollary:: An integer imbalance bound for a cactus of reciprocal cycles
+   :label: cor-finite-design-reciprocal-integer-cactus-components
+
+   Let the undirected support of the non-diagonal arcs
+   be a cactus, so each edge belongs to at most one
+   simple cycle. The capacities in the two directions of
+   each edge are equal nonnegative integers. The clone
+   margins and the caps in every allowed diagonal mode
+   are nonnegative integers. The projection is empty if a
+   support component has unequal total row and column
+   margins. In the balanced case orient each cycle
+   :math:`Q` coherently and choose one of its signed edge
+   nets :math:`t_Q` as a coordinate. The divergence
+   equations determine integer offsets :math:`s_{Qi}`
+   for which the nets around that cycle are
+   :math:`t_Q+s_{Qi}`.
+
+   For any collection of allowed mode assignments,
+   the projection of the real feasible transports onto
+   all the coordinates :math:`t_Q` has at most
+
+   .. math::
+
+      \prod_Q \left(1+\max_i s_{Qi}-\min_i s_{Qi}\right)
+
+   connected components. The empty product is one.
+   For any finite list of positive integer spans, a
+   connected cactus with those spans attains the bound
+   under an opening budget with unit fees for full
+   diagonal openings.
+
+.. prf:proof::
+
+   All loads stay within their support component, so the
+   row and column totals of a feasible component agree.
+   Assume this equality in each support component.
+   Fix a cycle :math:`Q` and remove its edges from its
+   connected support component. Each resulting connected
+   part contains exactly one vertex of :math:`Q`. A path
+   outside the cycle joining two distinct cycle vertices
+   would combine with a cycle segment to put an edge of
+   :math:`Q` on a second simple cycle. Every vertex in
+   the original component can reach the cycle, so these
+   parts cover the component. Summing the row-minus-column
+   margins over the part at vertex :math:`i` gives the
+   difference of the outgoing and incoming cycle nets.
+   The part imbalances are integers, so the differences
+   determine integer offsets from the chosen coordinate,
+   as in the single-cycle proof of
+   :prf:ref:`cor-finite-design-reciprocal-integer-unicyclic-component-bound`.
+
+   Fix a feasible diagonal mode assignment. Integral
+   clone flow gives a feasible transport with every
+   :math:`t_Q` integral. If :math:`t_Q` is outside
+   :math:`[-\max_i s_{Qi},-\min_i s_{Qi}]`, all the signed
+   nets on :math:`Q` have the same strict sign. Cancel
+   the smallest absolute net around this coherently
+   directed cycle by transferring half that amount from
+   each forward load in the direction of cancellation to
+   its reverse. This keeps each load within the common
+   edge cap, preserves both clone margins and each
+   diagonal, and moves :math:`t_Q` to an integer at one
+   endpoint of its interval. Other cycles are edge-disjoint
+   from :math:`Q`, so their coordinates do not change.
+   Performing the cancellations on all cycles places the
+   projected point in the product of these integer grids.
+
+   At fixed modes the transport set is a compact convex
+   polytope. Its linear projection is connected and hence
+   lies in a single connected component of the union over
+   modes. Each nonempty connected component contains a
+   fixed-mode projection and therefore one grid point.
+   Disjoint components cannot share a grid point. Counting
+   them gives the stated product bound.
+
+   For sharpness, let the desired spans be :math:`k_Q`.
+   Take one integer sharpness cycle from the single-cycle
+   corollary for each :math:`k_Q`. Each has :math:`k_Q+1`
+   anchors with centers :math:`0,\ldots,k_Q`, and a free
+   buffer of imbalance :math:`k_Q` at the wrap from the
+   last anchor to the first. Identify all wrap buffers to
+   form one shared vertex. Give that vertex the sum of
+   their row margins, the sum of their column margins, and
+   the sum of their free diagonal caps. Its imbalance is
+   :math:`\sum_Q k_Q`. Deleting the edges of one cycle
+   puts the other cycles in the part at the shared vertex.
+   Their nonshared vertices contribute :math:`-\sum_{P\ne Q} k_P`,
+   so this part has imbalance :math:`k_Q`. All local cycle
+   offsets therefore agree with those of the separate
+   sharpness examples.
+
+   Choose each coordinate incident to its center-zero
+   anchor. A closed anchor forces the coordinate to its
+   center, so each cycle can have at most one closed
+   anchor. At an opening budget of :math:`\sum_Q k_Q`,
+   at least one anchor per cycle must close, since there
+   are :math:`\sum_Q(k_Q+1)` anchors. Thus every feasible
+   coordinate tuple is in the product of the center
+   grids. Conversely, select a center independently on
+   each cycle and take its single-cycle witness. Keep
+   the off-diagonal loads and sum the free diagonal
+   loads at the shared vertex. This gives a feasible
+   witness for the chosen tuple at the stated budget,
+   so the entire product consists of isolated feasible
+   points. For the empty list, a single balanced vertex
+   with a sufficient free diagonal gives one feasible
+   point in the zero-dimensional parameter space.
+
+
+.. prf:corollary:: Block bounds for integer reciprocal chord projections
+   :label: cor-finite-design-reciprocal-integer-block-components
+
+   Keep the integer margins, finite equal opposite
+   capacities and integer diagonal modes of
+   :prf:ref:`cor-finite-design-reciprocal-integer-cactus-components`,
+   and allow any simple non-diagonal support. Assume the
+   total row and column margins agree in each support
+   component. For each biconnected block :math:`B`,
+   including a bridge as a single-edge block, write
+   :math:`b_B(v)` for the sum of row-minus-column margins
+   in the part containing :math:`v` after removing the
+   block's edges from its support component. Put
+   :math:`K_B=\sum_{v\in B}(b_B(v))_+` and write
+   :math:`C_e` for the common capacity of the two
+   directions of edge :math:`e`.
+
+   For each block choose a spanning tree :math:`T_B`.
+   Their union is a spanning forest of the support, since
+   any simple cycle would lie entirely within one block.
+   Project real feasible transports onto the signed nets
+   on the edges outside these trees. For any collection
+   of allowed diagonal mode assignments, the projection
+   has at most
+
+   .. math::
+
+      \prod_B\prod_{e\in E(B)\setminus E(T_B)}
+      \bigl(2\min(C_e,K_B)+1\bigr)
+
+   connected components. A simple-cycle block's factor
+   may instead use the number of integers in the interval
+
+   .. math::
+
+      [-\max_e s_e,-\min_e s_e]\ \cap\!
+      \bigcap_{e\in E(B)}[-C_e-s_e,C_e-s_e],
+
+   where :math:`t+s_e` are its coherently oriented nets
+   and :math:`t` is the net on its selected chord. A bridge
+   contributes a factor of one.
+
+.. prf:proof::
+
+   The block-cut tree gives exactly one vertex of
+   :math:`B` in each part after the block's edges are
+   removed from its support component. Summing the
+   margin differences over this part gives the net
+   divergence contributed by the block at that vertex,
+   so it equals :math:`b_B(v)` at every feasible transport.
+
+   In each feasible fixed mode, start from an integral
+   clone flow. Within a block orient the edges with
+   nonzero net in the direction of the positive net.
+   Whenever there is a directed cycle, subtract the
+   minimum net on that cycle by transferring half of it
+   from each forward load to its reverse. This preserves
+   capacities, both clone margins and the realized
+   diagonals. The nets remain integral, and at least one
+   edge disappears from the positive-net support with
+   no new positive orientation created. At termination
+   the orientation in that block is acyclic. This
+   argument works independently in all blocks because
+   their edges are disjoint and the cancellations keep
+   the incident row and column loads at shared vertices.
+
+   In a topological ordering of an acyclic block net,
+   any positive edge crosses a prefix containing its
+   tail and omitting its head. The total positive net
+   leaving that prefix equals its sum of :math:`b_B(v)`
+   and is at most :math:`K_B`. The edge net is bounded by
+   both that sum and its capacity. On a simple cycle,
+   the absence of a directed net cycle also means that
+   :math:`t` is in the offset interval. Its edge capacities
+   require :math:`|t+s_e|\le C_e` for every edge. The
+   integer candidates in the clipped interval therefore
+   contain a projected point of each feasible mode, and
+   their count is at most the chord's original grid factor.
+   Reversing the cycle orientation or choosing a different
+   chord reflects or translates this interval by an integer
+   offset, preserving its integer point count.
+
+   Each fixed-mode projection is convex and contains a
+   joint integral tuple with the bounds just established.
+   Every connected component of the union contains one
+   such tuple, and no tuple belongs to two distinct
+   components. Counting the tuples in the enclosing
+   product gives the result.
+
+   In a block that is not a simple cycle, choosing a
+   spanning tree to maximize the product of the factors
+   :math:`2\min(C_e,K_B)+1` on its tree edges minimizes the
+   product over chords. The usual maximum spanning-tree
+   algorithm in decreasing order of these factors makes
+   that choice, since it gives the same order as their
+   logarithms.
+
+
+.. prf:corollary:: Directional excess bounds for chord-projection components
+   :label: cor-finite-design-directional-excess-chord-components
+
+   Let a simple directed clone support have nonnegative
+   integer row and column margins, finite nonnegative
+   integer arc capacities, and integer capacities in each
+   allowed diagonal mode. Write :math:`K` for the sum of
+   positive row-minus-column margins. For each unordered
+   off-diagonal pair :math:`f`, let :math:`m_f` be the
+   smaller directional capacity and :math:`d_f` their
+   absolute difference, with zero capacity for an absent
+   arc. Put :math:`D=\sum_f d_f` and let :math:`\beta_R`
+   be the cycle rank of the support with :math:`m_f>0`.
+   Choose block spanning trees on that reciprocal support
+   and extend their union to a spanning forest of the
+   full undirected support.
+
+   Project real feasible transports onto the signed nets
+   on edges outside this full spanning forest. For any
+   collection of allowed diagonal mode assignments, the
+   projection has at most
+
+   .. math::
+
+      \sum_{e} G(e)\ \le\ \prod_f(d_f+1)\,
+          \bigl(2(K+D)+1\bigr)^{\beta_R}
+
+   connected components. Here :math:`e` ranges over
+   integer excess loads :math:`0\le e_f\le d_f` in the
+   larger-capacity direction of each pair. Subtract these
+   loads from the tail row and head column margins and
+   use common reciprocal caps :math:`m_f`. For a branch
+   with negative residual margins or unbalanced residual
+   support components set :math:`G(e)=0`. Otherwise
+   :math:`G(e)` is the product of the reciprocal block
+   grid sizes in
+   :prf:ref:`cor-finite-design-reciprocal-integer-block-components`
+   for the adjusted margins, with the cap-clipped factor
+   available on each simple cycle.
+
+.. prf:proof::
+
+   Fix a feasible original mode. By integral clone flow
+   it has an integer witness. Split off each larger-direction
+   load in excess of :math:`m_f`, as in the first step of
+   :prf:ref:`cor-finite-design-directional-excess-imbalance-cycle-rank`.
+   The result is a feasible reciprocal transport for the
+   same diagonal mode in one of the considered branches.
+   Its adjusted margins are integral and nonnegative, and
+   their totals balance on each reciprocal component.
+
+   Apply the reciprocal block grid construction to this
+   fixed-mode residual transport. It puts the reciprocal
+   chord nets on the branch grid and preserves the adjusted
+   margins and the realized diagonals. Add back the excess
+   loads to obtain an original feasible transport in the
+   same mode. On every reciprocal chord its original net
+   is its residual net plus the signed excess on that edge.
+   On a chord without a reciprocal arc pair the original
+   net is the signed excess itself. The full spanning forest
+   extends the reciprocal forest using only the latter
+   edges, so the branch contributes at most :math:`G(e)`
+   distinct original chord tuples from this construction.
+
+   Each original fixed-mode projection is convex and
+   contains one of the constructed tuples. Therefore every
+   connected component of the union over modes contains
+   such a tuple. Counting the union by the sum of the
+   branch grid sizes gives the first bound.
+
+   Removing the directed excess loads increases the sum
+   of positive differences by at most :math:`\sum_f e_f`:
+   each load raises the head's difference by its amount
+   and lowers the tail's by the same amount. Thus the
+   positive imbalance of any residual block is at most
+   :math:`K+D`, by the block-side partition. Each of the
+   :math:`\beta_R` reciprocal chord factors is at most
+   :math:`2(K+D)+1`, and the number of excess-load
+   vectors is :math:`\prod_f(d_f+1)`.
+
+   For a common block forest minimizing the noncycle
+   factors simultaneously across branches, use Kruskal's
+   order of decreasing :math:`m_f`. This order refines
+   the decreasing order of :math:`2\min(m_f,K_B)+1` for
+   every branch's block imbalance :math:`K_B`. The
+   cap-clipped cycle factor is independent of chord choice.
+   In addition, the branch range can be truncated at
+   :math:`\min\{d_f,(\min(R_u,S_v)-m_f)_+\}` when the
+   larger direction has tail :math:`u` and head :math:`v`.
+   The canonical split of any integer witness lies in
+   that range because its load is at most both applicable
+   clone margins. With these ranges one may use their
+   sum in place of :math:`D` and their corresponding
+   product of range sizes in the upper bound.
+
+For example, take a directed three-cycle with unit arc capacities,
+unit row and column margins, and a free unit diagonal at each
+vertex. The real chord projection is :math:`[0,1]`, with off-diagonal
+loads :math:`t` and diagonals :math:`1-t`. The integer excess branches
+give the endpoints. Either endpoint suffices to represent the sole
+connected component of the real projection.
+
+
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
 
