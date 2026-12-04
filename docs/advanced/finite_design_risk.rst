@@ -17233,15 +17233,18 @@ diagonal supplies the remaining unit at that leaf.
    :math:`U` of the optimum, keep options at or
    below price :math:`U` and round their fees
    down in units of :math:`\varepsilon U/(2n)`.
-   Run the integer procedure with cap
-   :math:`\lfloor 2n/\varepsilon\rfloor` and
-   compare reconstructed candidates at original fees.
-   A guess between the optimum and twice that value
-   includes an optimal solution. Restoring fees at
-   its at most :math:`n` selected levels loses
-   at most one scaling unit per vertex, giving the
-   relative guarantee. Rational arithmetic has
-   polynomial bit length throughout.
+   Use the integer procedure to find the least feasible
+   scaled budget up to :math:`\lfloor 2n/\varepsilon\rfloor`
+   and reconstruct a witness at that budget. Compare the
+   witnesses for all feasible guesses at their original fees.
+   For a guess between the optimum and twice that value,
+   every level used by an optimal solution is retained
+   and its scaled fee sum fits the budget. The reconstructed
+   witness thus has scaled cost at most that of the optimum.
+   Restoring its original fees adds at most one scaling unit
+   per vertex, for a total at most :math:`\varepsilon U/2`.
+   This gives the relative guarantee. Rational arithmetic
+   has polynomial bit length throughout.
 
 
 .. prf:corollary:: Fixed charges on a one-way cycle with attached trees
