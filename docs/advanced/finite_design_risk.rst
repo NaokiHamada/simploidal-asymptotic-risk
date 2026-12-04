@@ -19928,6 +19928,390 @@ the true prefix order.
    boundary.
 
 
+
+
+.. prf:corollary:: Exact uniform fees with common edge capacities at each hub
+   :label: cor-finite-design-two-hub-common-cap-exact
+
+   On a symmetric core :math:`K_{2,n}` with no hub
+   diagonals, suppose all edges incident to hub
+   :math:`j` have the same finite capacity :math:`C_j`
+   for :math:`j=1,2`. Leaf margins and free diagonal
+   bounds may be arbitrary nonnegative rationals.
+   Each eligible opening raises the leaf's diagonal bound
+   to its full margin at a common fee. An exact minimum
+   and a saturated witness, or a proof of infeasibility,
+   can be found by sorting the leaf lower bounds and
+   testing the resulting opening prefixes.
+
+.. prf:proof::
+
+   By symmetry take common loads in each direction on an
+   edge. Write :math:`r_i` for the leaf margin and
+   :math:`c_i` for its free diagonal bound, clipped to
+   :math:`r_i`. Its total along the two hub edges has
+   upper bound :math:`u_i=\min(r_i,C_1+C_2)`.
+   The lower bound if closed is :math:`l_i=r_i-c_i`,
+   and zero if opened. A leaf with :math:`l_i>u_i`
+   must open; if it is ineligible, saturation is
+   impossible. After the forced openings, use lower
+   bound zero on the corresponding leaves.
+
+   Fix an opening set, let :math:`b_i` be each active
+   lower bound, and write :math:`x,y` for the two
+   hub margins and :math:`T=x+y`. Define
+
+   .. math::
+
+      L=\sum_i b_i,\quad U=\sum_i u_i,\qquad
+      A_j=\sum_i(b_i-C_j)_+,\quad
+      V_j=\sum_i\min(C_j,u_i)\quad(j=1,2).
+
+   Then the mode is feasible exactly when
+
+   .. math::
+
+      L\le T\le U,\qquad A_2\le x\le V_1,\qquad
+      A_1\le y\le V_2.
+
+   For a choice of leaf totals :math:`t_i\in[b_i,u_i]`
+   summing to :math:`T`, let
+   :math:`Q_j=\sum_i(t_i-C_j)_+`. The first-hub load
+   at a leaf ranges from :math:`(t_i-C_2)_+` through
+   :math:`\min(t_i,C_1)`. Hence its aggregate ranges
+   over :math:`[Q_2,T-Q_1]`. For each threshold
+   :math:`C_j` the minimum possible :math:`Q_j` is
+   :math:`\max(A_j,T-V_j)`. Indeed, starting at the
+   lower bounds, the available increments below that
+   threshold sum to
+   :math:`V_j-\sum_i\min(b_i,C_j)=V_j-L+A_j`.
+   Every increment beyond that room adds to
+   :math:`Q_j` one-for-one. Both minima can be met
+   simultaneously by filling lower-capacity portions
+   first: use available increments below the smaller
+   threshold, then those between the thresholds, then
+   those above the larger one. For each threshold this
+   order uses all available increments below it before
+   taking any above it. Thus the required first-hub
+   aggregate belongs to the attainable interval
+   exactly when
+
+   .. math::
+
+      x\ge\max(A_2,T-V_2),\qquad y\ge\max(A_1,T-V_1),
+
+   which gives the displayed criterion. Recover the loads
+   by splitting :math:`x` among the leaf intervals and
+   assigning the complementary loads to the second hub.
+   The leaf diagonal fills :math:`r_i-t_i`.
+
+   The three upper bounds :math:`U,V_1,V_2` are
+   independent of the openings. An opening among the
+   remaining eligible leaves removes :math:`l_i`
+   from :math:`L` and :math:`(l_i-C_j)_+` from
+   :math:`A_j` for each :math:`j`. The latter
+   scores are both nondecreasing in the first. Taking
+   the largest :math:`l_i` at any fixed opening count
+   therefore minimizes all three lower bounds. Test
+   the prefixes in that order and return the first
+   feasible witness after the forced choices. The
+   procedure uses polynomial time rational arithmetic
+   and minimizes the common opening fee.
+
+
+
+.. prf:corollary:: Hardness with common edge capacities and partial openings
+   :label: cor-finite-design-two-hub-partial-diagonal-hardness
+
+   In the two-hub unit-fee model of
+   :prf:ref:`cor-finite-design-two-hub-common-cap-exact`,
+   allowing an opening to raise the diagonal cap only
+   partway to the leaf margin gives weak NP-completeness
+   for integer transport data, even with the same strictly
+   positive capacity on every non-diagonal edge. This holds
+   with zero free diagonals, or with an identical margin
+   at every leaf and nonuniform free diagonals. For rational
+   transport data the decision problem remains NP-complete.
+   In either encoding an FPTAS would imply
+   :math:`\mathrm P=\mathrm{NP}`.
+
+.. prf:proof::
+
+   Use positive integer weights :math:`w_i` and target
+   :math:`0\le B\le\sum_iw_i`. Pad the source to
+   :math:`2n` leaves with shifted numbers
+   :math:`a_i=w_i+1` and :math:`n` copies of
+   :math:`a_i=1`. Put :math:`A=\sum_i a_i`,
+   :math:`D=B+n` and :math:`C=2(\max_iw_i+2)`.
+   Both hub edges at every leaf are capped at :math:`C`.
+   Set the closed and open lower bounds on a leaf's
+   total hub load to
+
+   .. math::
+
+      l_i=C+a_i,\qquad l_i'=2a_i.
+
+   This is realized with margin :math:`C+a_i` and free
+   cap zero, or with a common margin :math:`2C` and
+   free cap :math:`C-a_i`. In either realization an
+   opening adds diagonal capacity :math:`C-a_i>0`
+   and leaves a strictly positive lower bound.
+   Set the hub margins and their sum to
+
+   .. math::
+
+      x=nC+2D,\qquad y=A-D,\qquad T=nC+A+D.
+
+   The feasibility criterion in the proof of
+   :prf:ref:`cor-finite-design-two-hub-common-cap-exact`
+   applies to the active lower bounds
+   :math:`l_i` or :math:`l_i'`. It only uses the
+   upper bounds on the feasible total and the two
+   equal edge caps. Every leaf upper bound is at least
+   :math:`C`, so both hub load upper bounds are
+   :math:`2nC`. The bounds :math:`x,y\le2nC` and
+   :math:`x+y\le\sum_i u_i` hold since
+   :math:`D<nC/2`, :math:`A\le nC/2`, and
+   :math:`\sum_i u_i\ge2nC+A`. Also :math:`y<x`.
+   The closed sum lower bound is :math:`2nC+A`,
+   and each closed coordinate lower bound is
+   :math:`A`. An opening decreases the total bound
+   by :math:`C-a_i` and each coordinate lower
+   bound by :math:`a_i`, since :math:`2a_i<C`.
+   Saturation for an opening set :math:`S` therefore
+   requires exactly the two covering inequalities
+
+   .. math::
+
+      \sum_{i\in S}(C-a_i)\ge nC-D,\qquad
+      \sum_{i\in S}a_i\ge D.
+
+   Their sum forces at least :math:`n` leaves open.
+   A budget of :math:`n` forces equality in both,
+   and the extra leaves of shifted number one complete
+   any source subset to cardinality :math:`n`.
+   This gives the subset-sum equivalence.
+
+   Fixed-opening feasibility is verifiable by bounded
+   transportation flow, giving membership in NP even
+   for rational data. For an integral instance, first
+   check the local upper bound at every leaf. A leaf
+   whose closed lower bound exceeds its upper bound
+   must open; reject if its opening is unavailable or
+   its open lower bound also exceeds the upper bound.
+   Check the global upper conditions, then subtract the
+   forced fees and use the remaining deficits for the
+   total load and the two hub loads. For each optional
+   leaf, the closed and open lower bounds in the preceding
+   fixed-mode criterion give three nonnegative integer
+   reductions. A table records the minimum opening count
+   for each triple of accumulated reductions, clipping
+   each coordinate at its deficit. Processing a leaf
+   either leaves the triple unchanged or adds its triple
+   of reductions at a unit fee. The table is pseudopolynomial
+   and recovers a fixed opening mode meeting all three
+   lower bounds. When the edge caps are equal, the two
+   hub lower bounds coincide and only the deficit for the
+   smaller hub margin needs to be tracked. The constructed
+   instances are feasible with all :math:`2n` openings.
+   At tolerance :math:`1/(2n+1)` an FPTAS would return
+   the exact integer optimum, deciding subset sum.
+
+
+
+.. prf:corollary:: Fully polynomial approximation for full diagonal openings
+   :label: cor-finite-design-two-hub-full-diagonal-fptas
+
+   Keep the common capacities at each hub and the full
+   diagonal openings of
+   :prf:ref:`cor-finite-design-two-hub-common-cap-exact`.
+   With arbitrary nonnegative rational opening fees, the
+   problem admits an FPTAS. It detects infeasibility
+   exactly and attains cost zero whenever possible.
+
+.. prf:proof::
+
+   First take nonnegative integer opening fees and cap
+   the total budget at :math:`K`. From the fixed-mode
+   criterion in
+   :prf:ref:`cor-finite-design-two-hub-common-cap-exact`,
+   infeasibility is immediate if the upper conditions
+   fail, or if an ineligible leaf needs a forced opening.
+   Open every forced eligible leaf and charge its fee.
+   For the remaining eligible leaves the three relevant
+   reliefs from opening :math:`i` are
+
+   .. math::
+
+      l_i,\qquad (l_i-C_1)_+,\qquad (l_i-C_2)_+,
+
+   where :math:`l_i` is its closed lower bound.
+   The all-closed sums after the forced openings
+   determine three required relief thresholds. The
+   three upper conditions remain independent of the
+   remaining opening choices.
+
+   Partition the remaining eligible leaves by their
+   :math:`l_i` using the two thresholds :math:`C_1,C_2`,
+   into at most three groups. Within a group, each of the
+   latter two reliefs is either zero for every member
+   or equals :math:`l_i-C_j`. At a fixed opening count
+   in that group, all three sums are therefore
+   nondecreasing functions of the sum of the opened
+   :math:`l_i` values. In particular, maximizing this
+   one sum maximizes all relevant reliefs for that count.
+
+   For each group, a zero-one table stores, by opening
+   cardinality and integer budget, the maximum sum of
+   :math:`l_i` over the allowed selections, together
+   with an attaining selection. Infeasible entries are
+   empty. Enumerate the at most three group cardinalities
+   and budgets whose total cost, including the forced
+   charge, fits :math:`K`. Use the selected sums and
+   cardinalities to compute the three aggregate reliefs
+   exactly. A feasible choice exists precisely when a
+   choice made from these table entries meets all three
+   thresholds. The feasible opening set gives a saturated
+   witness by the interval construction of the cited corollary.
+   The lowest group contributes only its sum of
+   :math:`l_i` values, so its cardinality index can be
+   omitted. Using at-most-budget entries, the last group
+   can take all budget left by the other two, giving at
+   most :math:`O((n+1)^2(K+1)^2)` combinations after
+   the tables are built. All operations are polynomial
+   in the input length and :math:`K`.
+
+   For rational fees, test saturation with every eligible
+   site open and with only the free openings. If the
+   former fails, the original instance is infeasible.
+   If the latter succeeds, it gives optimum zero.
+   Otherwise use the fee bracket and doubling guesses of
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`.
+   The least positive fee :math:`M` whose available
+   sites permit saturation gives
+   :math:`M\le\operatorname{OPT}\le nM`.
+   For each guess :math:`U`, disable sites of fee greater
+   than :math:`U` and round the other fees down in
+   units of :math:`\varepsilon U/(2n)`. If a forced
+   site is disabled, that guess has no admissible witness.
+   Run the integer algorithm with cap
+   :math:`\lfloor 2n/\varepsilon\rfloor`, including
+   the scaled forced fees, to find a minimum scaled
+   solution. Compare candidates in original fees.
+
+   The first guess at least :math:`\operatorname{OPT}`
+   is at most :math:`2\operatorname{OPT}`, so an
+   original optimum is available in that run and fits
+   the scaled cap. Restoring the original fees changes
+   the scaled fee of any opening set by at most
+   :math:`n` rounding units, because no more than
+   :math:`n` leaves can open. The chosen result thus
+   costs at most :math:`(1+\varepsilon)\operatorname{OPT}`.
+   The number of price guesses and bit lengths are
+   polynomial, and the scaled cap is polynomial in
+   :math:`n` and :math:`1/\varepsilon`.
+
+
+
+.. prf:corollary:: Full diagonal openings with common capacities at several hubs
+   :label: cor-finite-design-multi-hub-common-capacity-full-open
+
+   Let the symmetric non-diagonal graph be
+   :math:`K_{h,n}`, with hubs :math:`J` on one shore
+   and leaves on the other. The capacity from hub
+   :math:`j` to each leaf is :math:`C_j` in both
+   directions. The hub clones have equal margins
+   :math:`H_j` and no diagonals. Each eligible leaf
+   opening gives a diagonal cap equal to its full
+   margin. With a uniform opening fee, an exact optimum
+   is computable in polynomial time even for variable
+   :math:`h`. With arbitrary nonnegative rational fees
+   and fixed :math:`h`, the problem admits an FPTAS.
+   Both return saturated transports and determine
+   feasibility exactly.
+
+.. prf:proof::
+
+   Average a fixed-mode transport with its transpose.
+   It then amounts to assigning each hub's margin
+   across the leaves, with edge cap :math:`C_j`
+   and each leaf total in an interval
+   :math:`[b_i,u_i]`. Here
+   :math:`u_i=\min(r_i,\sum_j C_j)`, the closed
+   lower bound is :math:`l_i=(r_i-c_i)_+`, and the
+   open lower bound is zero. A leaf with
+   :math:`l_i>u_i` must open; an ineligible such
+   leaf makes saturation impossible. Charge the forced
+   openings and set their active lower bounds to zero.
+
+   Use :math:`H(S)=\sum_{j\in S}H_j` and
+   :math:`C(S)=\sum_{j\in S}C_j` for
+   :math:`S\subseteq J`. The exact fixed-mode criteria
+   are the upper and lower cut inequalities
+
+   .. math::
+
+      \sum_i(b_i-C(J\setminus S))_+
+      \ \le\ H(S)\ \le\
+      \sum_i\min(u_i,C(S))
+      \qquad(S\subseteq J).
+
+   The upper inequalities characterize a flow saturating
+   the hub supplies and obeying the leaf uppers. In the
+   source-to-hub-to-leaf-to-sink network, for fixed
+   source-side hub set :math:`S` each leaf can be
+   placed on either side of the cut. Its cheapest cut
+   contribution is :math:`\min(u_i,C(S))`. Comparing
+   the cut capacity against the total supply gives the
+   upper condition.
+
+   The lower inequalities characterize a flow meeting the
+   leaf lowers exactly and using at most the hub supplies.
+   To see this, use the same network with sink caps
+   :math:`b_i` and require a flow of total
+   :math:`\sum_i b_i`. For source-side hub set
+   :math:`J\setminus S` the minimum cut capacity is
+   :math:`H(S)+\sum_i\min(b_i,C(J\setminus S))`.
+   Comparing this against :math:`\sum_i b_i` gives
+   the lower condition.
+
+   Starting from this second flow, raise the sink caps to
+   :math:`u_i` and augment to a maximum. The upper
+   condition ensures that the maximum saturates the hub
+   supplies. Augmenting along simple source-to-sink paths
+   preserves the previous flow on each leaf-to-sink
+   arc, so the lowers remain satisfied. This proves
+   sufficiency and gives a polynomial-time rational
+   witness construction without enumerating the cuts.
+
+   With a uniform fee, opening an eligible leaf removes
+   :math:`(l_i-C(J\setminus S))_+` from the left side
+   of every lower inequality. Each of these reliefs
+   is nondecreasing in :math:`l_i`. Thus at a fixed
+   count the eligible leaves with the largest
+   :math:`l_i` give the weakest lower requirements
+   simultaneously. Test these prefixes by the
+   polynomial-time flows. The first feasible prefix
+   is optimal, even when :math:`h` is part of the input.
+
+   With fixed :math:`h`, the threshold values
+   :math:`C(J\setminus S)` partition the
+   :math:`l_i` into a fixed number of groups.
+   Within each group, fixing the opening count makes
+   each relief sum either zero or the sum of the
+   opened :math:`l_i` minus a constant. Thus the
+   maximum-sum cardinality and fee table from
+   :prf:ref:`cor-finite-design-two-hub-full-diagonal-fptas`
+   again retains a dominating representative for
+   each group and each budget and count. Enumerate
+   the group allocations and test the lower conditions.
+   This is polynomial in an integer budget for fixed
+   :math:`h`. True zero, feasibility with all
+   openings, and forcing costs are handled by the
+   same fee bracketing and scaling, giving the FPTAS
+   with recovery of an original feasible transport.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
