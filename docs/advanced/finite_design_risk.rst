@@ -17305,6 +17305,233 @@ hence solve the decision problem
 exactly.
 
 
+
+.. prf:proposition:: Grid computation for blocks with bounded branching
+   :label: prop-finite-design-bounded-branch-fixed-charge-grid
+
+   In the symmetric fixed-charge model, suppose
+   residual margins and diagonal capacities are
+   nonnegative integers. Finite edge capacities
+   are symmetric and integral. Opening fees are
+   arbitrary nonnegative rationals, and some
+   openings may be forbidden. Fix :math:`h`
+   and suppose each block has at most :math:`h`
+   vertices of degree at least three within that
+   block. Put :math:`U=2\max_v r_v`, where
+   :math:`r_v` is the residual margin.
+   A minimum-fee saturated transport can be
+   recovered, or infeasibility certified, using
+
+   .. math::
+
+      O\!\left((|V|+|E|)(U+1)^{h+3}\right)
+
+   arithmetic operations in the pseudopolynomial
+   grid computation below. The number and lengths
+   of paths between branch vertices are unrestricted.
+
+.. prf:proof::
+
+   For any fixed feasible opening set, network
+   integrality gives an integral saturated flow
+   on the doubled graph with the corresponding
+   diagonal capacities. Averaging with its
+   transpose gives half-integer symmetric
+   loads using the same openings. Thus an
+   optimal opening set has a witness on this
+   grid. Work in doubled units for margins,
+   capacities and loads, so the grid is
+   integral. Leave fees in their original units.
+   Every edge load and every incident load
+   sum of a feasible vertex is at most
+   :math:`U`. Before enumerating any loads,
+   clip each edge cap, finite or unlimited,
+   to the smaller incident margin.
+
+   Use the block tree of
+   :prf:ref:`prop-finite-design-cactus-fixed-charge-saturation`.
+   At a vertex :math:`v`, its table at
+   :math:`x` stores the minimum fee of
+   its descendant grid completion when the
+   parent block contributes total load
+   :math:`x` there. It pays the fee
+   of :math:`v` itself. A child block's
+   table gives the minimum fee for each
+   total load it contributes to its root
+   articulation, excluding that vertex's
+   degree law and fee. Missing entries
+   have cost :math:`+\infty`.
+
+   At a vertex combine child block tables
+   by minimum-cost convolution of their
+   load sums, keeping sums at most its
+   margin. For each possible
+   :math:`x`, try each such sum.
+   The diagonal supplies the remaining
+   margin after adding the two
+   contributions. If that remainder
+   lies between zero and the free
+   capacity, the local charge is zero.
+   If it exceeds the free capacity
+   but fits the opened capacity at an
+   eligible vertex, the charge is
+   the opening fee. Otherwise the
+   entry is infeasible.
+
+   In a child block with root
+   articulation :math:`r`, mark
+   every vertex of block degree at
+   least three and also mark
+   :math:`r`. A bridge passes its
+   child vertex's table clipped to
+   the edge cap and the root margin.
+   In each other block trace the
+   paths between marked vertices,
+   through unmarked vertices of
+   block degree two. A pure cycle
+   gives a single path returning
+   to the marked root. Marking a
+   degree-two root in any other
+   block splits a path if needed.
+   The paths partition the block
+   edges, their interiors are
+   disjoint, and there are at
+   most :math:`h+1` marked
+   vertices. Internal path
+   vertices may themselves
+   have descendant blocks,
+   already included in their
+   vertex tables.
+
+   For a path of length
+   :math:`\ell`, compute its
+   minimum internal fee for
+   every pair of port loads.
+   Enumerate the first
+   load from zero up to
+   its edge cap, then
+   move along the path.
+   A state records the
+   previous edge load,
+   and a transition tries
+   the next edge load up
+   to its cap. At the
+   internal vertex use
+   its table entry at
+   the sum of these
+   two loads. The last
+   load determines the
+   other port. This costs
+   :math:`O(\ell(U+1)^3)`
+   operations over all
+   first loads. A direct
+   edge uses equal port
+   loads at most its
+   cap and has no
+   internal fee.
+
+   Process the paths of the
+   block in sequence. A state
+   records the accumulated
+   degree sums at all
+   marked vertices, with
+   each sum bounded by its
+   vertex margin. Combine
+   a state with a path
+   entry by adding each
+   port to its endpoint
+   sum and adding the
+   path's fee. For a
+   path returning to the
+   same vertex, add both
+   ports to that one sum.
+   Parallel paths are
+   processed separately.
+   Keep the minimum fee
+   at each new state.
+   Once all paths are
+   processed, add the
+   vertex-table costs
+   for every marked
+   vertex except the
+   block root. Minimize
+   by the root sum to
+   obtain the outgoing
+   block table. Thus each
+   nonroot vertex's fee
+   enters once, either
+   in its path interior
+   or at its marked
+   sum. The block root
+   is charged at its
+   vertex table instead.
+
+   At a component root
+   read the vertex table
+   at incoming load zero.
+   Independent components
+   add their minima.
+   Predecessor choices
+   in the convolutions
+   and the paths recover
+   the edge loads and
+   openings. Restoring
+   diagonal loads and
+   undoing the factor
+   of two gives a
+   saturated witness.
+   The tables require
+   grid completions at
+   every intermediate
+   load. This is exact
+   at the global root
+   by the existence of
+   a global half-integer
+   optimum, without
+   assuming such a
+   completion for every
+   prescribed boundary
+   load that is
+   feasible over the
+   reals.
+
+   A path merge tries
+   at most
+   :math:`(U+1)^2`
+   port pairs for each
+   of at most
+   :math:`(U+1)^{h+1}`
+   marked-sum states.
+   Across all blocks
+   there are at most
+   :math:`|E|` paths,
+   with total length
+   at most :math:`|E|`.
+   Vertex merges and
+   the final per-vertex
+   tests take
+   :math:`O((|V|+|E|)(U+1)^2)`
+   operations.
+   These bounds give
+   the claimed running
+   time, including
+   witness traceback.
+   Finite costs are sums
+   of input fees.
+   A common denominator
+   for the fees has
+   bit length at most
+   the sum of their
+   input denominator
+   lengths, so the
+   arithmetic uses
+   polynomial bit
+   lengths without
+   scaling the load
+   grid by those
+   denominators.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
