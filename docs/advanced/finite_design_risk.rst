@@ -17076,6 +17076,123 @@ diagonal supplies the remaining unit at that leaf.
    remains an FPTAS for the directed instance.
 
 
+.. prf:corollary:: Fixed charges on a one-way cycle with attached trees
+   :label: cor-finite-design-one-way-cycle-fixed-charges
+
+   Use the rational directed model of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`.
+   Suppose the undirected non-diagonal support is connected
+   with one cycle, and each cycle edge supports just one
+   direction. The directions need not form a directed
+   cycle. The attached trees may have arbitrary reciprocal
+   capacities. Uniform-fee saturation has an exact
+   polynomial-time algorithm. For nonnegative integer fees
+   and budget :math:`B`, a minimum-fee solution within
+   budget can be found in time polynomial in the binary
+   input length and :math:`B`. Arbitrary nonnegative
+   rational fees admit an FPTAS that detects infeasibility
+   and zero cost exactly. All algorithms recover a
+   saturated directed witness.
+
+.. prf:proof::
+
+   As in the directed forest reduction, clip unlimited arcs
+   to their applicable clone margins and write the required
+   net divergence at each vertex as its row minus column
+   margin. Reject nonzero total divergence. For an edge
+   of an attached tree, a subtree cut determines its net
+   amount. Subtract these fixed tree nets from the
+   divergence requirements. Choose an orientation around
+   the undirected cycle and let :math:`t` be its signed
+   net along one cycle edge. The divergence equations
+   determine the other signed cycle nets as affine
+   functions of :math:`t`, by passing once around the
+   cycle. Zero total divergence ensures consistency.
+
+   On a cycle edge with only the forward direction, the
+   signed net must lie between zero and the forward
+   capacity. On a reverse-only edge it must lie between
+   minus the reverse capacity and zero. The reservations
+   on the allowed directions are thus affine in :math:`t`
+   on the permitted range. Attachments use the fixed
+   reservations of the forest reduction. Reject a tree
+   reservation exceeding its capacity. At every vertex,
+   subtract the outgoing reservations from the row margin
+   and the incoming reservations from the column margin.
+   By the divergence equations the remaining margins
+   agree. Require them to be nonnegative. These tests
+   together give one closed bounded rational interval
+   :math:`I` of parameter values, or no values at all.
+
+   The two remaining reciprocal entries on any
+   off-diagonal edge must agree. Their common capacity
+   is the smaller remaining directional capacity, which
+   is constant on each tree edge. On the cycle it is zero
+   because one direction is absent. Thus after subtracting
+   reservations the symmetric problem splits into rooted
+   trees, one at each cycle vertex. Nonroot margins are
+   constant, and each root :math:`v` has common
+   remaining margin :math:`m_v(t)` affine in :math:`t`
+   on :math:`I`.
+
+   Let :math:`R_v=\max_{t\in I} m_v(t)`. In the tree
+   at :math:`v`, fix the root margin at :math:`R_v`
+   and allow an external parent load between zero and
+   :math:`R_v-\min_{t\in I}m_v(t)`. Clip the root
+   diagonal caps to :math:`R_v` and other caps to
+   their fixed remaining margins. Prescribing parent
+   load :math:`R_v-m_v(t)` accounts for exactly the
+   difference in root margin. The actual symmetric
+   tree edges and diagonal at the root then sum to
+   :math:`m_v(t)`. In particular, the diagonal cannot
+   exceed :math:`m_v(t)` regardless of the larger
+   fixed cap used in the table. Conversely a residual
+   tree witness at :math:`t` extends to the fixed
+   margin by including that parent load. Neither map
+   changes any opening choice or fee.
+
+   For each tree, apply the at-most integer-budget
+   interval computation of
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`
+   to compute the feasible parent-load interval for
+   every budget from zero to :math:`B`. Empty states
+   are allowed. Under the affine map from
+   :math:`t` to parent load, each state gives an
+   interval in :math:`I`, possibly empty or all of
+   :math:`I` for a constant map. Collect the endpoints
+   of these intervals along with the endpoints of
+   :math:`I`. At any fixed :math:`t` the least
+   total fee is the sum of the least feasible tree
+   budgets, or is infeasible if any tree has no feasible
+   budget. This sum is constant on each open gap
+   between successive collected endpoints. Testing the
+   endpoints and one rational midpoint of each gap
+   therefore suffices. Accept the smallest witnessed
+   sum at most :math:`B`.
+
+   Recover the forest witnesses at the selected
+   parameter, using the recorded tree budgets and
+   actual parent loads. Drop those external loads
+   and restore the directed reservations. The resulting
+   transport meets the original margins, including
+   both root clone margins, and the original caps.
+
+   The forest tables take polynomial time in the input
+   length and :math:`B`, and there are at most two
+   parameter endpoints per tree and budget. All interval
+   arithmetic has polynomial bit size. The forest
+   arithmetic uses sums and differences of scaled
+   rational data as in the cited proof, and the affine
+   preimages and midpoints introduce only polynomial
+   bit lengths. With a common positive fee, use unit
+   costs and a budget equal to the number of eligible
+   vertices. When the common fee is zero, enable all
+   openings at budget zero. For arbitrary fees, the
+   zero-budget tests and the fee scaling in the forest
+   FPTAS apply to this budget solver, with the same
+   witness and approximation guarantees.
+
+
 .. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
    :label: prop-finite-design-fixed-charge-packing-hardness
 
