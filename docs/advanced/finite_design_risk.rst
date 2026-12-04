@@ -20498,6 +20498,84 @@ Thus opening the smaller closed lower bound alone is
 optimal in this two-profile example.
 
 
+.. prf:corollary:: Ordered capacity profiles with nonuniform fees
+   :label: cor-finite-design-ordered-capacity-profiles-fptas
+
+   Assume the rational full-opening model of
+   :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`.
+   After accounting for mandatory and ineligible leaves,
+   suppose there is a supplied order of the optional
+   leaves in which, for every hub subset :math:`A`,
+   the leaves with :math:`l_i>C_i(A)` form an initial
+   segment. For a fixed number :math:`G` of original
+   capacity profiles, arbitrary nonnegative rational fees
+   then admit an FPTAS even when the number of hubs varies.
+   It suffices for each consecutive pair :math:`i,j` that
+
+   .. math::
+
+      l_i-l_j\ge\sum_{s\in J}(C_{si}-C_{sj})_+.
+
+.. prf:proof::
+
+   For any :math:`A`, the right side bounds
+   :math:`C_i(A)-C_j(A)` from above. The consecutive
+   inequalities therefore make :math:`l_i-C_i(A)`
+   nonincreasing for every :math:`A` and imply the
+   required initial segments. These sufficient inequalities
+   take polynomial time to check.
+
+   Follow the prefix algorithm of
+   :prf:ref:`cor-finite-design-variable-hub-common-profile-fptas`,
+   indexing the table by exact spent fee and the vector
+   of closed counts by profile. To compare two
+   provisionally feasible modes at the same key, consider
+   a lower cut having :math:`A` as the complementary
+   hub set. If no future optional leaf can contribute
+   positively, both modes already pass this cut. If some
+   future leaf could contribute positively, every processed
+   optional leaf has positive coefficient by the initial
+   segment property. The cut contribution from processed
+   closed optional leaves is then
+
+   .. math::
+
+      L-\sum_{g=1}^G k_g C_g(A),
+
+   where :math:`L` is the sum of their closed lower
+   bounds, :math:`k_g` the closed count in profile
+   :math:`g`, and :math:`C_g(A)` its capacity sum.
+   Thus the mode with smaller :math:`L` can replace the
+   other in any feasible completion. Feasibility still
+   uses just the ordinary flow tests. The table with
+   :math:`m` optional leaves and integer budget :math:`B`
+   has at most :math:`(m+1)^{G+1}(B+1)` states and a
+   constant number of transitions per state. Fee scaling
+   with original-fee comparison therefore gives the
+   FPTAS. Deleting disabled sites preserves the relative
+   order of optional sites and their initial segments,
+   with their lower bounds counted among the fixed leaves.
+
+   Coordinatewise comparability of capacity profiles alone
+   gives no such dominance rule. For example, take hub
+   margins :math:`(3/5,5)`, profiles
+   :math:`A=(3,5/2)`, :math:`B=(1,1/2)`, and four
+   successive :math:`A` leaves with lower bounds and fees
+   :math:`(3,1),(11/5,2),(11/5,3),(1,4)`. A final
+   :math:`B` leaf has lower bound :math:`9/10` and
+   fee :math:`6`. Set the margins to these lower
+   bounds with zero free diagonals. The two ways to spend
+   :math:`5` on the first four leaves and close two
+   of them have closed lowers :math:`\{3,1\}` and
+   :math:`\{11/5,11/5\}`. Both are provisionally feasible.
+   The former has smaller sum, but after closing the
+   final leaf its lower cut at the first hub requires
+   :math:`1/2+2/5=9/10>3/5`. The other requires only
+   :math:`2/5` there and satisfies all lower cuts.
+   The mode with smaller sum thus loses a feasible
+   completion at the same counts and fee.
+
+
 .. prf:corollary:: A mixed-integer formulation using only profile counts
    :label: cor-finite-design-profile-count-mixed-integer-full-open
 
