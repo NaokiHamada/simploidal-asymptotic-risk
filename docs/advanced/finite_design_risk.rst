@@ -12725,6 +12725,106 @@ labels and after ``Random(3)`` relabeling. These finite counts
 refer to the package's work accounting.
 
 
+
+.. prf:corollary:: Hitting sets for private clique covers
+   :label: cor-finite-design-clique-boundary-hitting-cover
+
+   In :prf:ref:`prop-finite-design-small-boundary-tight-cover`,
+   suppose the boundary induces a complete bipartite graph
+   with nonempty shores :math:`A,B`, each private component
+   is a clique, and each private vertex has at most one
+   boundary neighbor. Keep unit vertex prices.
+
+   For a shore :math:`S`, list one hyperedge for each
+   private clique whose vertices all have boundary neighbors
+   in :math:`S`. The hyperedge is the set of those neighbors.
+   Let :math:`\tau_S` be the minimum number of vertices of
+   :math:`S` meeting every listed hyperedge, with value
+   zero for an empty list. The minimum cover size is
+
+   .. math::
+
+      \sum_i(|C_i|-1)+
+      \min\bigl\{|A|+\tau_B,\ |B|+\tau_A\bigr\}.
+
+   A family of disjoint hyperedges yields a lower bound on
+   the corresponding :math:`\tau_S`. A hitting set gives
+   an upper bound. Equality certifies the conditional cover
+   optimum for that shore and reconstructs a cover.
+
+.. prf:proof::
+
+   Every cover of the boundary contains one full shore.
+   Fix that shore and write :math:`S` for its opposite.
+   Choose :math:`Y\subseteq S` as the vertices selected
+   from :math:`S`. A private clique of order :math:`k`
+   needs at least :math:`k-1` selected vertices. That
+   value is attainable whenever it has a vertex with no
+   unselected boundary neighbor, by omitting that vertex.
+   Otherwise the spokes force all :math:`k` vertices.
+
+   A clique with a vertex having no port or having its port
+   on the full shore always attains :math:`k-1`.
+   Each remaining clique incurs a unit surcharge exactly
+   when its hyperedge in :math:`S` misses :math:`Y`. Given
+   any choice of :math:`Y`, add one member of each missed
+   hyperedge. The resulting hitting set has cardinality
+   at most :math:`|Y|` plus the surcharge. Conversely a
+   minimum hitting set pays its cardinality and no surcharge.
+   Minimizing over the two choices of full shore gives the
+   formula. In the attaining cover, omit one private vertex
+   with no unselected boundary neighbor from each clique.
+
+   Disjoint hyperedges require distinct selected vertices,
+   proving their lower bound. A hyperedge containing another
+   listed hyperedge can be dropped, since every set hitting
+   the smaller edge already hits the larger one. Repeated
+   port labels simply give fewer members in the hyperedge.
+   The lower bound and a hitting-set witness can be checked
+   by scanning their incidences.
+
+
+Use the cyclic clique construction of
+:prf:ref:`prop-finite-design-small-boundary-tight-cover`
+with equal shore size :math:`s\ge3`. Set
+:math:`q=\lfloor s/3\rfloor`. The left-only triangles
+starting at :math:`0,3,\ldots,3q-3` have disjoint port triples,
+and the right-only triangles starting at
+:math:`1,4,\ldots,3q-2` do as well. Selecting either list
+of start indices hits its corresponding triangles.
+If there is an extra triangle beyond one of those lists,
+its triple wraps around to the first start index of that list.
+The same-shore four-clique at each start includes the
+triangle's ports, and all other cliques have a port on the
+fully selected shore. This gives
+:math:`\tau_A=\tau_B=q` for every :math:`s\ge3`.
+
+The cover size is :math:`6s+q`. The real demand-three
+certificate extends to every such :math:`s`, with equal
+incident dual weight one at every vertex. Thus the exact
+additional row budget is :math:`15s+q` and the total is
+:math:`87s+q`. At shore size thirteen these are 199 and
+1,135. The PyTorch-BSF candidate
+``f52ff5fac64699badf5eda28436c9067514f443e``
+obtains the witness with the incremental enumeration of
+:prf:ref:`cor-finite-design-incremental-boundary-tight-cover`
+and certifies infeasibility with 198 additional rows, under
+both the original labels and ``Random(3)`` relabeling.
+
+
+The PyTorch-BSF candidate
+``371b31b7943ab6f2e9a801c0db1ed85b0a2b391d``
+uses this certificate on recognized 27- and 28-vertex
+boundaries. It requires equality of the disjoint-packing and
+hitting-set sizes for each shore, and reserves work to
+reconstruct a minimum cover before using the certificate.
+For the 28-vertex boundary above, the public sampler returned
+1,222 rows at an allowance of 214 and certified infeasibility
+at 213 in both the original and relabeled instance.
+The cover quote was 8,032 work units in the original
+label order and 7,998 after ``Random(3)`` relabeling.
+
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
