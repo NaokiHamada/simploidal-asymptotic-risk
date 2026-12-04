@@ -23402,6 +23402,141 @@ optimal in this two-profile example.
    cheapest feasible branch.
 
 
+.. prf:corollary:: Saturation with one unit of hub clone imbalance
+   :label: cor-finite-design-single-unit-hub-imbalance
+
+   Consider integer clone margins and symmetric integer
+   capacities on a bipartite hub--leaf support with no
+   hub diagonals. The clone margins at each leaf agree.
+   At two distinct hubs :math:`s,t` the row minus column
+   margins are respectively :math:`1,-1`, and they agree
+   at every other hub. For any fixed choice of leaf
+   diagonal caps, saturation exists exactly when at least
+   one simple :math:`s`--:math:`t` path has a feasible
+   symmetric residual instance as defined below.
+
+   With nonnegative rational leaf opening fees and paid
+   diagonal capacity increments of at most two, one can
+   minimize the fee in polynomial time whenever the number
+   of simple :math:`s`--:math:`t` paths is polynomially
+   bounded. This includes forest supports and supports
+   with only two hubs. The same method is fixed-parameter
+   tractable in the cycle rank of the endpoint component.
+
+.. prf:proof::
+
+   Fix the diagonal modes. If those modes admit
+   saturation, the integral clone-flow theorem gives a
+   saturated integer allocation :math:`x`. For each
+   off-diagonal edge :math:`uv` of symmetric capacity
+   :math:`C_{uv}`, set :math:`q_{uv}=x_{uv}+x_{vu}`.
+   Then :math:`0\le q_{uv}\le2C_{uv}`. The sum of these
+   totals at a hub is its row plus column margin, while
+   at a leaf :math:`i` of margin :math:`r_i` and realized
+   diagonal :math:`z_i` it is :math:`2(r_i-z_i)`.
+   The subgraph of odd edges therefore has exactly two
+   vertices of odd degree, :math:`s,t`.
+
+   Every cycle of odd edges has even length because the
+   support is bipartite. Add and subtract one alternately
+   around such a cycle. Its edge totals were strictly
+   between their even bounds, so this preserves all
+   bounds and vertex totals and makes the cycle's edge
+   totals even. Repeat until the odd-edge subgraph is a
+   forest. A nontrivial tree in that forest has at least
+   two leaves of odd degree. Thus all nontrivial edges
+   are in a single tree with exactly two leaves, a simple
+   path from :math:`s` to :math:`t`.
+
+   Use :math:`q_{uv}/2` units in each direction on
+   an even edge. On an odd path edge, use
+   :math:`(q_{uv}-1)/2` units in each direction and
+   send one further unit in the path direction from
+   :math:`s` to :math:`t`. Since :math:`q_{uv}`
+   is odd and at most :math:`2C_{uv}-1`, each direction
+   respects the capacity. The row and column sums add to
+   the prescribed sum at every vertex and have exactly
+   the prescribed differences. Keeping all diagonals
+   :math:`z_i` therefore gives a saturated allocation.
+
+   Once the path is fixed, remove its one directed unit.
+   For the remaining symmetric allocation reduce the
+   common capacity on every path edge by one. Reduce
+   the common margin at each internal path vertex by
+   one, and give each endpoint its smaller clone margin.
+   At an internal leaf keep both diagonal caps, clipping
+   them to its new margin. A negative reduced margin
+   rejects the path. The preceding construction yields
+   a feasible symmetric instance for some path. Conversely
+   a symmetric solution to these reduced margins and caps
+   extends by adding the directed path unit. The opening
+   choices and fees are the same. Clipping cannot increase
+   the paid increment, so the symmetric minimum fee
+   for each path is given by
+   :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`.
+
+   Simple paths can be listed with polynomial work per
+   path. Extend simple prefixes only when the new endpoint
+   can still reach :math:`t` after deleting the earlier
+   prefix vertices. The initial path existence test and
+   the tests for each prefix are ordinary reachability.
+   Every surviving prefix belongs to a reported path
+   and has length at most the number of vertices. The
+   minimum over path optima proves the complexity claim.
+   With two hubs, each path uses just one common leaf.
+   For a connected endpoint component of cycle rank
+   :math:`\beta`, fix one simple path and take its
+   binary symmetric difference with each of the
+   :math:`2^\beta` subsets of a fundamental cycle basis.
+   A difference between any two simple paths lies in
+   the binary cycle space, since their degree parities
+   agree. Retaining only simple paths thus gives total
+   time :math:`2^\beta` times a polynomial in input size.
+
+The parity argument also gives a test in terms of symmetric
+witnesses. Give each hub its smaller clone margin, then add
+one unit to either :math:`s` or :math:`t`, making two
+symmetric instances. A fixed mode saturates the asymmetric
+instance exactly when the two symmetric instances have
+witnesses whose realized diagonals agree at every leaf.
+Indeed, starting from the modified edge totals in the
+proof, add or subtract one alternately along the odd
+path and divide the resulting even totals by two.
+The path has even length, so the two choices give the
+extra endpoint unit to opposite hubs. Internal margins
+and the realized diagonals agree. Conversely, summing
+such two witnesses gives the required integral edge totals
+with even degrees at internal vertices and odd degrees
+only at :math:`s,t`. The same reorientation applies.
+It also suffices that the two realized diagonals have
+equal parity at each leaf, since their mean is then an
+allowable integer diagonal.
+
+Independent symmetric optima can give a strict lower
+bound. Take the chain :math:`s-i-h-j-t` with hubs
+:math:`s,h,t`, unit edge capacities and margin-one
+leaves :math:`i,j` with free unit diagonals. At
+:math:`s,t` add private margin-one leaves with zero
+diagonal capacity and unit incident edge capacities.
+Their reciprocal loads account for one unit of each
+endpoint's margins. Give :math:`s,t` margins
+:math:`(2,1),(1,2)` and give :math:`h` common margin
+one. Place one more private margin-one leaf at
+:math:`h` with zero free diagonal and a paid unit
+diagonal. Both symmetric instances can use the extra
+unit at their own endpoint, serving its adjacent chain
+leaf, while keeping the paid leaf closed. That closed
+leaf saturates :math:`h` in both directions. The
+asymmetric instance needs the entire chain, so it must
+open the paid leaf and can then route the directed
+path unit. Thus allowing different realized diagonals
+changes the synchronized test even on connected support.
+
+The fixed-path argument does not bound the number of paths
+on unrestricted support. Selecting a path and opening
+modes jointly in polynomial time remains unresolved here.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
