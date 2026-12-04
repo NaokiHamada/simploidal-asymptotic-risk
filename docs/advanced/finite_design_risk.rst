@@ -22093,6 +22093,76 @@ optimal in this two-profile example.
    of the two solutions are equal. These bounds give an
    L-reduction with constants :math:`6` and :math:`1`.
 
+
+.. prf:corollary:: Several opening levels within two units of leaf relief
+   :label: cor-finite-design-multi-level-leaf-relief-two
+
+   In the symmetric integer transport of
+   :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`,
+   let each leaf offer a finite list of diagonal
+   capacities and nonnegative rational fees. Discard any
+   capacity whose lower bound exceeds the leaf upper
+   bound. Also discard duplicate or dominated levels,
+   keeping the cheapest offer for each lower bound.
+   If the difference between the largest and smallest
+   remaining lower bounds is at most two at each leaf,
+   minimum-cost saturation is polynomial-time solvable.
+   With at most :math:`k` exceptional leaves having at
+   most :math:`d` levels each, the running time is
+   :math:`d^k` times a polynomial in the input length.
+
+.. prf:proof::
+
+   A smaller lower bound at the same or a lower fee
+   dominates a larger one because the mode changes
+   only the lower bound in the two flow tests.
+   A leaf with no remaining level makes saturation
+   impossible. Otherwise, write :math:`l_i` for its
+   largest remaining lower bound and add its
+   corresponding fee to the constant objective.
+   Each remaining mode has an incremental fee
+   :math:`p_s` for relief :math:`s` from
+   :math:`l_i`, with :math:`p_0=0`. The remaining
+   prices are strictly increasing with relief.
+   Use :math:`l_i` as the required degree in the
+   capacitated matching. The private edges for the
+   chosen mode contribute exactly its relief.
+
+   The existing one-unit edge and two-unit triangle
+   handle a leaf with just one remaining positive
+   relief. For a leaf that offers both one and
+   two units, make the two private vertices
+   :math:`y,z` of required degree one. Add the
+   triangle edges :math:`yz,iy,iz` and one further
+   edge :math:`yw` to a private vertex of degree
+   at most one. All four edges have unit capacity.
+   Use costs zero on :math:`yz,iy`,
+   :math:`p_2` on :math:`iz`, and
+   :math:`p_1-p_2` on :math:`yw`.
+   If :math:`yz` is used, the relief and cost
+   are zero. Otherwise :math:`z` uses
+   :math:`iz`. The vertex :math:`y` then
+   uses :math:`yw` for relief one and total
+   cost :math:`p_1`, or uses :math:`iy` for
+   relief two and total cost :math:`p_2`.
+   This gives precisely the three offered levels.
+
+   The auxiliary edge with signed cost is
+   compatible with the weighted matching reduction.
+   A reward per incidence at required vertices
+   greater than twice the sum of the absolute
+   private-edge costs enforces all their degrees
+   whenever a feasible matching exists. Once those
+   degrees hold, the matching cost is the sum of
+   the selected mode fees up to the constant.
+   Recover the lower flow from the hub--leaf edges
+   and use the original upper flow to augment to
+   a saturated transport. For exceptional leaves,
+   enumerate their choices, treat the corresponding
+   lower bounds and fees as fixed, and retain the
+   cheapest feasible branch.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
