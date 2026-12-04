@@ -13408,6 +13408,100 @@ two-vertex control runs kept their earlier witnesses
 and solve debits.
 
 
+.. prf:corollary:: Disjoint conflict edges as conditioning certificates
+   :label: cor-finite-design-clique-boundary-disjoint-conflicts
+
+   In the setting of
+   :prf:ref:`cor-finite-design-clique-boundary-bounded-conflicts`,
+   suppose there are :math:`k` pairwise vertex-disjoint conflict
+   edges. A conflict cover of size :math:`k` exists exactly
+   when a choice of one endpoint per edge meets every conflict.
+   It can be found or ruled out by testing at most :math:`2^k`
+   endpoint lists. If no endpoint list works, the conflict
+   cover number exceeds :math:`k`.
+
+   After finding the conditioning set, one need only build the
+   independent subsets of its vertices as excluded sets.
+   If the conditioning vertices split into two parts of sizes
+   :math:`a,b` and every crossing pair is an edge, then there
+   are at most :math:`2^a+2^b-1` compatible states. Equality
+   holds when each part has no internal edges.
+
+.. prf:proof::
+
+   Disjointness forces a distinct selected vertex on each of
+   the :math:`k` edges. At cardinality :math:`k` this uses
+   the entire cover, with one endpoint per edge. Conversely,
+   an endpoint list meeting all conflicts is a cover of the
+   stated size. The direct tests can stop as soon as an unmet
+   conflict proves the current list insufficient.
+
+   Start with the empty excluded set. Process selected
+   conditioning vertices one by one, retaining the previous
+   states. Extend a state with a new excluded vertex exactly
+   when it is absent from the neighbor set of the previously
+   excluded vertices. This adds precisely the independent
+   subsets containing that new vertex, each once. With the
+   neighbor set stored as a mask, each attempted extension uses
+   one intersection test and each successful extension uses
+   one union. If all crossing edges between the two parts
+   are present, every independent set lies in one part.
+   The empty set is counted in both parts and is stored once.
+   The remaining bipartite cover solve for each compatible
+   state is the one in
+   :prf:ref:`cor-finite-design-clique-boundary-small-transversal`.
+
+A greedy packing can supply the disjoint edges in one
+conflict-list pass. When fewer than four edges are found
+it gives no four-edge certificate, even if the conflict
+cover number is four. For instance, a five-cycle together
+with a disjoint edge has cover number four and no matching
+of size four. A package implementation may also require
+a specific distribution of the packed edges across the
+two colors and may decline when its discovery or matching
+quote does not fit.
+
+For a four-vertex example continue the 34-hub construction
+of :prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+Replace the triangular port pairs at indices two, four,
+six, and eight by
+:math:`(L_2,L_3),(L_4,L_5),(R_2,R_3),(R_4,R_5)`.
+Each four-clique keeps its original pair. After deleting
+the singleton ports :math:`L_0,R_1`, the bipartite crossing
+part is :math:`K_{16,16}`, and the four added conflicts
+are disjoint with two per shore. Every cover contains
+a whole shore and at least two vertices on the other
+shore. Selecting either full shore and two vertices
+that meet its opposite conflicts achieves that bound.
+Adding the singleton ports gives boundary cost twenty,
+and the private baseline 85 gives tight cover size 105.
+The unchanged fractional certificate gives an exact
+additional row budget of :math:`153+105=258`, with
+1,482 rows in total.
+
+A conditioning set choosing one endpoint per packed
+conflict has two vertices on each shore. Each part of
+this conditioning set is independent and every crossing
+pair is adjacent, giving seven compatible states. The
+all-included branch has a :math:`K_{14,14}` residual.
+If any conditioning vertex is omitted, all vertices
+of its opposite shore are forced, so that branch has
+no residual edges. Only the all-included branch requires
+matching. This saves condition bookkeeping as well as
+the matching quotes for empty residuals.
+
+
+The PyTorch-BSF candidate
+``5a765bfdea2c35819141b701c829c20f1179fb3a``
+used 2,157 discovery units of the 2,176-unit cap in both
+label orders. Its actual cover debits were 14,519 in the
+original labeling and 14,517 after ``Random(3)`` relabeling.
+It returned 1,482 rows at allowance 258 and certified
+infeasibility at 257. The preceding three-vertex candidate
+reached the work limit at both allowances. The previously
+accepted unconditioned and one-, two-, and three-vertex
+cases retained their results, witnesses and work debits.
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
