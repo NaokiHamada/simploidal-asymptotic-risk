@@ -13808,9 +13808,9 @@ public result and solver meter unchanged by the refusal.
    private weights within each clique by their
    distinct positive values. At each layer, its port
    set consists of the boundary neighbors of private
-   vertices at or above that weight. Discard any
-   layer with a portless vertex at or above its
-   weight. If the remaining port sets have size at
+   vertices at or above that weight. Discard a layer
+   if the clique has a portless vertex at or above
+   its threshold weight. If the remaining port sets have size at
    most two and the boundary graph with those port
    pairs added is bipartite, one minimum cut computes
    an exact minimum-weight cover. More generally a
@@ -13870,7 +13870,9 @@ public result and solver meter unchanged by the refusal.
    :math:`Y`. Reject a choice missing both ends
    of a hard edge within :math:`T`. An incident
    hard edge either becomes satisfied or forces the
-   opposite vertex into the cover. An incident
+   opposite vertex into the cover by a hard singleton
+   arc. Selecting the entire remaining boundary meets
+   every such constraint. An incident
    soft penalty becomes a constant, a singleton
    penalty, or zero. The remaining pairs lie in
    the bipartite augmented boundary off :math:`T`,
