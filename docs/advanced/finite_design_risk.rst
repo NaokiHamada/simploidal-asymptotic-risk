@@ -25005,6 +25005,123 @@ would instead require a unit diagonal at the other leaf.
    increasing :math:`M` gives the claimed margin ratios.
 
 
+.. prf:corollary:: An integer imbalance bound for one reciprocal cycle
+   :label: cor-finite-design-reciprocal-integer-unicyclic-component-bound
+
+   Suppose an undirected non-diagonal support has one
+   cycle, with reciprocal integer capacities, integer
+   clone margins, and integer caps in each allowed
+   diagonal mode. Write :math:`K=\sum_v(R_v-S_v)_+`
+   for total positive clone imbalance. The projection
+   of the real feasible transports onto a signed cycle
+   net has at most :math:`K+1` connected components for
+   any collection of allowed mode assignments, including
+   those within an opening budget. The bound is sharp
+   for every :math:`K\ge1` with full unit-fee openings.
+
+   In the two-mode fixed-charge model, one can find an
+   exact uniform-fee optimum in time :math:`K+1` times a
+   polynomial in the binary input length. With arbitrary
+   nonnegative rational fees the same factor multiplies
+   a polynomial in the input length and :math:`1/\varepsilon`
+   for a :math:`(1+\varepsilon)` approximation. These
+   algorithms allow arbitrary paid capacity increments
+   and detect infeasibility exactly.
+
+.. prf:proof::
+
+   First reject any connected support component whose
+   total row-minus-column margin is nonzero, since
+   every off-diagonal load stays in its component and
+   each diagonal contributes equally to both margins.
+   Orient the cycle coherently and write its edge nets
+   as :math:`y_i=t+s_i`, with one offset zero to fix the
+   signed chord coordinate. In that component, removing
+   the cycle edges leaves a tree at each cycle vertex. Summing the
+   vertex divergences over the tree at vertex :math:`i`
+   gives :math:`y_i-y_{i-1}`. These tree sums are
+   integers with total positive part at most :math:`K`.
+   Thus the offsets are integers, and
+   :math:`\max_i s_i-\min_i s_i\le K`: each difference
+   is the sum of the tree divergences along a cycle
+   segment. Define the integer-endpoint interval
+
+   .. math::
+
+      I=[-\max_i s_i,-\min_i s_i].
+
+   Fix any feasible diagonal mode assignment and take
+   an integral original transport by max-flow integrality.
+   Its chord net :math:`t` is integral. If :math:`t`
+   is outside :math:`I`, the cycle nets all point in
+   one direction. Cancel their minimum absolute amount
+   by transferring half of it from each of those directed
+   loads to its reverse, as in
+   :prf:ref:`cor-finite-design-hub-imbalance-cycle-rank`.
+   This preserves the reciprocal capacity bounds, the row
+   and column totals, and each realized diagonal. Some
+   cycle net becomes zero and the new chord net is an
+   integer in :math:`I`. Individual transport entries
+   may become half-integral, which suffices for the
+   real projection. Hence each nonempty fixed-mode
+   interval meets :math:`I` at an integer. Each component
+   of the budget union contains at least one such
+   interval. Disjoint components cannot share an integer
+   in :math:`I`, which contains at most :math:`K+1`
+   integers.
+
+   For the algorithms, enumerate those integers. The
+   tree nets are forced by their cuts. For each chord
+   net subtract every positive directed net load from
+   its tail row and head column margins, and subtract
+   its magnitude from both capacities on that edge.
+   Reject negative reduced margins or capacities. The
+   residual clone margins now agree at every vertex.
+   Clip the free and paid diagonal caps to these
+   margins. The support remaining is a pseudoforest,
+   and a mode permits the original transport at this
+   chord net exactly when it permits the symmetric
+   residual. In one direction, subtract the directed
+   net to leave reciprocal loads. In the other add
+   the reserved loads back to a symmetric solution.
+
+   Use :prf:ref:`prop-finite-design-forest-fixed-charge-expansion`
+   and :prf:ref:`prop-finite-design-unicyclic-fixed-charge-search`
+   for exact uniform fees, or
+   :prf:ref:`cor-finite-design-pseudoforest-fixed-charge-fptas`
+   for general fees. The cancellation argument applies
+   to an optimal original mode, so some candidate has
+   that optimum cost. Every candidate witness lifts at
+   its stated fee. Taking the cheapest lifted witness
+   gives the exact or approximate guarantee, including
+   exact zero in the latter case. If an integral witness
+   is desired, solve the ordinary original clone max-flow
+   for the chosen modes. Its integrality recovers a
+   saturated witness at the same fee.
+
+   For sharpness use the alternating cycle of
+   :prf:ref:`cor-finite-design-reciprocal-unicyclic-signed-net-gaps`
+   with :math:`K+1` anchors whose centers are
+   :math:`0,1,\ldots,K` in cyclic order. Take integer
+   :math:`M\ge K+1`, zero radii, and keep the same
+   reciprocal edge cap :math:`M`. At a buffer of
+   divergence :math:`\delta` use clone margins
+   :math:`2M+(\delta)_+` and :math:`2M+(-\delta)_+`,
+   and free diagonal cap :math:`2M`. The divergences
+   are :math:`-1` at ordinary transitions and
+   :math:`K` at the wrap, so the total positive
+   imbalance is precisely :math:`K`. Budget :math:`K`
+   leaves at least one closed anchor, which requires
+   :math:`t` equal to its center. For each such center,
+   give the closed anchor's incident edges mean
+   :math:`M` and all other edges mean :math:`|y|/2`.
+   At each buffer the incident means sum to a number
+   in :math:`[|\delta|/2,2M]`, so the remaining
+   diagonal is within its free cap. The anchors are
+   saturated using their indicated modes. Thus the
+   budget region is exactly :math:`\{0,1,\ldots,K\}`.
+
+
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
 
