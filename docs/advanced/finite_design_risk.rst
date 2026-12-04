@@ -19725,6 +19725,57 @@ the true prefix order.
    :math:`\varepsilon=1/(m+2)` would return the exact
    optimum and decide subset sum.
 
+
+.. prf:corollary:: Hardness when all clone margins are nearly equal
+   :label: cor-finite-design-near-equal-clone-margin-hardness
+
+   Fix any rational :math:`\delta>0`. The hardness of
+   :prf:ref:`cor-finite-design-positive-clone-margin-hardness`
+   persists when all row and column margins, across all
+   vertices, lie in a common interval
+   :math:`[M,(1+\delta)M]` for some positive integer
+   :math:`M`. The non-diagonal capacities can be symmetric
+   and integral, there can be one shared hub, and every
+   private component can have at most 24 vertices.
+   The underlying graph can be bipartite.
+
+.. prf:proof::
+
+   Start with the positive-integer instance of
+   :prf:ref:`cor-finite-design-positive-clone-margin-hardness`.
+   Let :math:`R` be its largest clone margin and choose
+   a positive integer :math:`M` with :math:`M\ge R/\delta`.
+   Increase both original clone margins at every vertex
+   by :math:`M`. At each vertex :math:`v` attach one new
+   leaf with both clone margins equal to :math:`M`.
+   Give its edge to :math:`v` capacity :math:`M` in both
+   directions. The leaf has no diagonal and no other
+   incident arcs. The original diagonal capacities and
+   fixed fees remain as before.
+
+   In every saturation the leaf must send exactly
+   :math:`M` units to :math:`v` and receive exactly
+   :math:`M` units from it. Removing the leaves and these
+   forced loads restores precisely the original margins
+   at both clones of every original vertex. Conversely,
+   adding those fixed loads extends every original witness
+   without changing its opening set. The optima agree,
+   including for every specified opening budget.
+
+   All margins are at least :math:`M` and at most
+   :math:`M+R\le(1+\delta)M`. The integer
+   :math:`M=\lceil R/\delta\rceil` has polynomial binary
+   length for a fixed rational tolerance. Pendant leaves
+   preserve bipartiteness. After deleting the original
+   shared hub, each old private component has doubled its
+   number of vertices at most, and the hub's leaf becomes
+   an isolated component. The number of paid sites in a
+   component and the maximum cost of the exhibited
+   witnesses stay as before. The decision and no-FPTAS
+   conclusions therefore carry over to the padded
+   instances.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
