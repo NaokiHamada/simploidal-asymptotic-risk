@@ -20204,6 +20204,106 @@ the true prefix order.
    :math:`n` and :math:`1/\varepsilon`.
 
 
+
+.. prf:corollary:: Full diagonal openings with common capacities at several hubs
+   :label: cor-finite-design-multi-hub-common-capacity-full-open
+
+   Let the symmetric non-diagonal graph be
+   :math:`K_{h,n}`, with hubs :math:`J` on one shore
+   and leaves on the other. The capacity from hub
+   :math:`j` to each leaf is :math:`C_j` in both
+   directions. The hub clones have equal margins
+   :math:`H_j` and no diagonals. Each eligible leaf
+   opening gives a diagonal cap equal to its full
+   margin. With a uniform opening fee, an exact optimum
+   is computable in polynomial time even for variable
+   :math:`h`. With arbitrary nonnegative rational fees
+   and fixed :math:`h`, the problem admits an FPTAS.
+   Both return saturated transports and determine
+   feasibility exactly.
+
+.. prf:proof::
+
+   Average a fixed-mode transport with its transpose.
+   It then amounts to assigning each hub's margin
+   across the leaves, with edge cap :math:`C_j`
+   and each leaf total in an interval
+   :math:`[b_i,u_i]`. Here
+   :math:`u_i=\min(r_i,\sum_j C_j)`, the closed
+   lower bound is :math:`l_i=(r_i-c_i)_+`, and the
+   open lower bound is zero. A leaf with
+   :math:`l_i>u_i` must open; an ineligible such
+   leaf makes saturation impossible. Charge the forced
+   openings and set their active lower bounds to zero.
+
+   Use :math:`H(S)=\sum_{j\in S}H_j` and
+   :math:`C(S)=\sum_{j\in S}C_j` for
+   :math:`S\subseteq J`. The exact fixed-mode criteria
+   are the upper and lower cut inequalities
+
+   .. math::
+
+      \sum_i(b_i-C(J\setminus S))_+
+      \ \le\ H(S)\ \le\
+      \sum_i\min(u_i,C(S))
+      \qquad(S\subseteq J).
+
+   The upper inequalities characterize a flow saturating
+   the hub supplies and obeying the leaf uppers. In the
+   source-to-hub-to-leaf-to-sink network, for fixed
+   source-side hub set :math:`S` each leaf can be
+   placed on either side of the cut. Its cheapest cut
+   contribution is :math:`\min(u_i,C(S))`. Comparing
+   the cut capacity against the total supply gives the
+   upper condition.
+
+   The lower inequalities characterize a flow meeting the
+   leaf lowers exactly and using at most the hub supplies.
+   To see this, use the same network with sink caps
+   :math:`b_i` and require a flow of total
+   :math:`\sum_i b_i`. For source-side hub set
+   :math:`J\setminus S` the minimum cut capacity is
+   :math:`H(S)+\sum_i\min(b_i,C(J\setminus S))`.
+   Comparing this against :math:`\sum_i b_i` gives
+   the lower condition.
+
+   Starting from this second flow, raise the sink caps to
+   :math:`u_i` and augment to a maximum. The upper
+   condition ensures that the maximum saturates the hub
+   supplies. Augmenting along simple source-to-sink paths
+   preserves the previous flow on each leaf-to-sink
+   arc, so the lowers remain satisfied. This proves
+   sufficiency and gives a polynomial-time rational
+   witness construction without enumerating the cuts.
+
+   With a uniform fee, opening an eligible leaf removes
+   :math:`(l_i-C(J\setminus S))_+` from the left side
+   of every lower inequality. Each of these reliefs
+   is nondecreasing in :math:`l_i`. Thus at a fixed
+   count the eligible leaves with the largest
+   :math:`l_i` give the weakest lower requirements
+   simultaneously. Test these prefixes by the
+   polynomial-time flows. The first feasible prefix
+   is optimal, even when :math:`h` is part of the input.
+
+   With fixed :math:`h`, the threshold values
+   :math:`C(J\setminus S)` partition the
+   :math:`l_i` into a fixed number of groups.
+   Within each group, fixing the opening count makes
+   each relief sum either zero or the sum of the
+   opened :math:`l_i` minus a constant. Thus the
+   maximum-sum cardinality and fee table from
+   :prf:ref:`cor-finite-design-two-hub-full-diagonal-fptas`
+   again retains a dominating representative for
+   each group and each budget and count. Enumerate
+   the group allocations and test the lower conditions.
+   This is polynomial in an integer budget for fixed
+   :math:`h`. True zero, feasibility with all
+   openings, and forcing costs are handled by the
+   same fee bracketing and scaling, giving the FPTAS
+   with recovery of an original feasible transport.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
