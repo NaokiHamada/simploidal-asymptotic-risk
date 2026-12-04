@@ -20312,6 +20312,91 @@ the true prefix order.
    with recovery of an original feasible transport.
 
 
+
+.. prf:corollary:: Full diagonal openings for a bounded set of capacity profiles
+   :label: cor-finite-design-bounded-capacity-profiles-full-open
+
+   In
+   :prf:ref:`cor-finite-design-multi-hub-common-capacity-full-open`,
+   allow the capacity vector
+   :math:`(C_{ji})_{j\in J}` to depend on the leaf
+   :math:`i`. Suppose it takes at most :math:`G`
+   distinct values. Keep symmetric capacities, equal clone
+   margins, no hub diagonals, and full diagonal openings at
+   eligible leaves. For fixed :math:`G`, uniform fees
+   admit an exact polynomial-time algorithm even when the
+   number of hubs varies. For fixed :math:`h,G`,
+   arbitrary nonnegative rational fees admit an FPTAS.
+
+.. prf:proof::
+
+   With :math:`C_i(S)=\sum_{j\in S} C_{ji}`,
+   the leaf placement argument in the two flow cuts gives
+
+   .. math::
+
+      \sum_i(b_i-C_i(J\setminus S))_+
+      \ \le\ H(S)\ \le\
+      \sum_i\min(u_i,C_i(S))
+      \qquad(S\subseteq J),
+
+   with :math:`u_i=\min(r_i,C_i(J))`.
+   Each left side is determined by the fixed opening
+   modes, while the upper expressions are independent
+   of the openings. The two ordinary flow tests and
+   augmentation proof carry over with the given edge
+   capacities. If a closed lower bound exceeds
+   :math:`u_i`, force the corresponding eligible
+   opening, or reject an ineligible such site.
+
+   Among leaves of one capacity profile and for a fixed
+   number of allowed openings, taking the largest closed
+   lower bounds :math:`l_i` maximizes every lower-cut
+   relief simultaneously. This follows because the relief
+   :math:`(l_i-C_i(J\setminus S))_+` is nondecreasing in
+   :math:`l_i` and the threshold is common within a
+   profile. Therefore it suffices to enumerate the
+   opening count separately for each profile and test the
+   corresponding union of prefixes by bounded flow.
+   There are at most :math:`(n+1)^G` such tuples, and
+   taking a cheapest feasible one gives the exact
+   uniform-fee result without enumerating hub subsets.
+
+   For arbitrary fees and fixed :math:`h,G`,
+   partition leaves within each profile by the
+   thresholds :math:`C_i(J\setminus S)` for
+   :math:`S\subseteq J`. There are at most
+   :math:`2^h+1` groups per profile. Within any group
+   and at fixed opening count, the relief for a given
+   cut is either zero or the sum of the opened
+   :math:`l_i` minus that count times the cut's
+   threshold. Thus a single maximum-sum entry per
+   group cardinality and integer budget suffices for
+   all cuts, as in
+   :prf:ref:`cor-finite-design-two-hub-full-diagonal-fptas`.
+   Combining the bounded number of group tables gives
+   an exact budget solver. The same fee rounding and
+   bracketing give the stated approximation guarantee,
+   with saturation witnesses recovered by flow and
+   zero cost and infeasibility detected exactly.
+
+
+
+Pooling leaves of different profiles can lose the optimum.
+Take two leaves with margins three and two, free diagonal
+bounds zero, and respective edge-capacity vectors
+:math:`(1,3)` and :math:`(3,1)`. The hub margins are
+:math:`(1/2,3)`. Without openings the two leaf margins
+would require five units, exceeding total hub load.
+If only the first leaf opens, the second leaf has to
+send at least one unit to the first hub, beyond its
+margin. If only the second leaf opens, the first leaf
+can send its three units to the second hub and the
+opened leaf can supply the first hub's half unit.
+Thus opening the smaller closed lower bound alone is
+optimal in this two-profile example.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
