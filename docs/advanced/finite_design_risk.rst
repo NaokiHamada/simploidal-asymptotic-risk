@@ -25448,6 +25448,13 @@ would instead require a unit diagonal at the other leaf.
    sum in place of :math:`D` and their corresponding
    product of range sizes in the upper bound.
 
+For example, take a directed three-cycle with unit arc capacities,
+unit row and column margins, and a free unit diagonal at each
+vertex. The real chord projection is :math:`[0,1]`, with off-diagonal
+loads :math:`t` and diagonals :math:`1-t`. The integer excess branches
+give the endpoints. Either endpoint suffices to represent the sole
+connected component of the real projection.
+
 
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
