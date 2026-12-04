@@ -21430,6 +21430,255 @@ optimal in this two-profile example.
    bit length, and greedy uses at most a quadratic number
    of exact max-flow calls in the number of leaves.
 
+.. prf:corollary:: A matching threshold at two units of leaf demand relief
+   :label: cor-finite-design-b-matching-small-leaf-lowers
+
+   Consider a symmetric hub--leaf transport with equal
+   clone margins at each vertex and no hub diagonals.
+   Margins and capacities are nonnegative integers,
+   and a paid opening may increase the diagonal capacity
+   at an eligible leaf for a nonnegative rational fee.
+   Minimum-cost saturation is computable in polynomial
+   time if every leaf with two usable modes has a decrease
+   of at most two in its lower bound when opened.
+   The closed lower bounds can be arbitrarily large.
+   Allowing a decrease of three makes the decision problem
+   strongly NP-complete, even for full openings with unit
+   fees, positive margins, zero free diagonals, and
+   nonzero edge capacities all equal to one.
+
+.. prf:proof::
+
+   A fixed mode gives each leaf an upper bound
+   :math:`u_i=\min(r_i,\sum_j C_{ji})` independent of
+   the mode, and a lower bound :math:`(r_i-c_i)_+`
+   for the diagonal cap :math:`c_i` of that mode.
+   The same flow argument as in
+   :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`
+   applies to these intervals. First check the upper
+   flow. Discard any mode with lower above upper,
+   rejecting a leaf without a usable mode. Charge
+   obligatory paid modes and treat them as fixed.
+   For a leaf with two remaining modes write
+   :math:`l_i,l_i-\Delta_i` for its closed and open
+   lower bounds. If :math:`\Delta_i=0` it can stay
+   closed. The remaining lower-flow test is equivalent
+   to selecting integer edge multiplicities that obey
+   capacities and hub supplies and attain the selected
+   lower bound at each leaf. The network's integer
+   capacities and demands give integrality.
+
+   Make a capacitated :math:`b`-matching instance on
+   the same hub--leaf edges with their original
+   capacities. Give each hub a degree upper bound
+   equal to its margin and require each fixed leaf
+   to attain its lower bound. For each optional leaf
+   require degree exactly :math:`l_i` including its
+   new edges. When :math:`\Delta_i=1`, add one edge
+   of capacity one to a private vertex of degree at
+   most one, at the cost of the leaf's opening. If
+   used, this edge replaces one hub incidence.
+
+   For :math:`\Delta_i=2`, add two private vertices
+   of required degree one and the three unit-capacity
+   edges of the triangle through the leaf and both
+   private vertices. Assign the opening price to
+   one edge incident to the leaf and cost zero to
+   the other two edges. The private vertices either
+   use their mutual edge, leaving the leaf's lower
+   bound to the hubs, or each uses its incident leaf
+   edge. In the latter case the required hub degree
+   is :math:`l_i-2` and the fee is paid once. These
+   are exactly the two lower-flow options.
+
+   To impose equalities within a maximum-weight
+   capacitated :math:`b`-matching with degree upper
+   bounds, give a reward larger than the sum of all
+   fees for every incidence at a vertex of required
+   degree, and subtract the indicated edge costs.
+   An optimum first maximizes the total incidence at
+   required vertices and, when all their bounds are
+   met, minimizes the opening fee. All weights and
+   capacities have polynomial encoding length. Exact
+   weighted capacitated :math:`b`-matching is polynomial
+   by blossom separation and linear optimization
+   :cite:p:`padberg1982odd`. This finds the minimum-fee
+   lower-flow witness or detects infeasibility.
+   Increase the leaf sink capacities to their original
+   uppers and augment to obtain a saturated transport.
+
+   For hardness, use the perfect three-dimensional
+   matching problem :cite:p:`karp1972reducibility`.
+   Its three ground sets each have :math:`q` elements.
+   Give each element a unit-margin hub and each
+   allowed triple a leaf of margin three. Give the
+   three incident edges capacity one in each direction,
+   leaving the other edges absent. Each leaf may open
+   its full diagonal at unit fee and starts with zero
+   free capacity. A closed leaf must use all three
+   of its hubs, so closed leaves are disjoint triples.
+   Conversely, for any such collection, route one unit
+   from each used hub to its closed leaf. Every
+   unused hub can route one unit to any incident
+   open leaf, and the open leaf's remaining margin
+   uses its diagonal. Here every element can be
+   assumed to occur in a triple: a missing element
+   makes the source instance a known no-instance.
+   One fixed no-instance with every element present
+   uses the triples :math:`(1,1,1),(1,2,2),(2,1,2)`
+   on three two-element ground sets.
+
+   If there are :math:`n` triples, a fee budget
+   :math:`n-q` permits saturation exactly when
+   :math:`q` disjoint triples exist. All numerical
+   data are bounded by a polynomial in the instance
+   size, and a fixed opening set can be verified by
+   ordinary flow. This proves strong NP-completeness.
+
+
+.. prf:corollary:: A two-unit matching threshold for symmetric capacities
+   :label: cor-finite-design-reciprocal-two-unit-diagonal-matching
+
+   Consider transport with symmetric integer off-diagonal
+   capacities :math:`C_{uv}=C_{vu}` for every distinct pair
+   of labels and equal integer clone margins at each label.
+   Every allowed diagonal cap is integral after clipping to
+   the common margin, including the closed cap. Choosing a
+   level can add at most two effective units to the closed
+   cap. A label may offer
+   only one paid level or both one- and two-unit levels,
+   with nondecreasing nonnegative rational fees. Exact
+   minimum-fee saturation and an integer original
+   transport are computable in polynomial time in the
+   binary input length. Allowing three effective units
+   is strongly NP-complete for the budget decision
+   problem, already in the symmetric hub--leaf family
+   of :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`.
+
+.. prf:proof::
+
+   Write :math:`r_v` for the common margin at
+   label :math:`v`. In any fixed mode with diagonal
+   cap :math:`c_v`, the off-diagonal degrees must
+   lie between :math:`(r_v-c_v)_+` and :math:`r_v`.
+   It suffices to test the row lower bounds against
+   the column upper bounds. Transposition gives a
+   successful column-lower test from any successful
+   row-lower test, since the capacities are symmetric
+   and the bounds agree at the two clones.
+
+   For completeness, apply the separate-shore
+   argument of
+   :prf:ref:`prop-finite-design-mandatory-transport-endpoints`
+   with these arbitrary lower bounds. With only
+   upper bounds imposed, augment both successful
+   test flows to maxima. Simple augmenting paths
+   never decrease loads on the source or sink
+   arcs, so the respective tested lower bounds
+   still hold. Their signed difference is a
+   circulation in the residual of the first
+   maximum. No residual directed cycle contains
+   both source and sink, because it would give
+   an augmenting path at this maximum. Apply the
+   difference cycles containing the sink. These
+   reproduce the column loads from the second
+   maximum while leaving the row loads from the
+   first one unchanged. They stay within residual
+   capacities because they use only amounts from
+   the signed difference. Averaging the resulting
+   off-diagonal flow with its transpose gives
+   equal off-diagonal degrees per label, each
+   within the required bounds. Fill the remaining
+   margins on the diagonals within the chosen
+   caps. This proves feasibility of the original
+   clone network, whose integer capacities and
+   margins yield an integer witness by ordinary
+   maximum flow.
+
+   Now impose the one-shore test and optimize the
+   modes jointly. Write :math:`\ell_v` for the
+   row lower bound with the diagonal closed.
+   Use row vertices with required degrees
+   :math:`\ell_v`, column vertices with degree
+   upper bounds :math:`r_v`, and an edge with
+   its original capacity for each off-diagonal
+   arc from a row to a column. For a site's maximum
+   relief :math:`d\le2`, let :math:`p_j` be the least
+   fee of a level providing at least :math:`j`
+   units, for :math:`0\le j\le d`. Then
+   :math:`p_0=0` and the prices are nondecreasing.
+   Omit the gadget when :math:`d=0`. When
+   :math:`d=1`, use one unit-capacity edge from
+   the row to a private vertex of degree at most
+   one, priced :math:`p_1`.
+
+   When :math:`d=2` and :math:`p_2\ge2p_1`,
+   use two such edges to distinct private
+   vertices, priced :math:`p_1` and
+   :math:`p_2-p_1`. Otherwise, add two private
+   vertices :math:`A,B` of required degree one
+   and a private vertex :math:`W` of degree at
+   most one. Use five unit-capacity edges.
+   The edge :math:`AB` is free. The two edges
+   from the row to :math:`A,B` each cost
+   :math:`p_2/2`, and :math:`AW,BW` each cost
+   :math:`p_1-p_2/2`. With zero row incidences
+   the gadget uses :math:`AB`. With one it
+   uses an edge to the row and one to
+   :math:`W`. With two it uses both row edges.
+   Thus its minimum costs for zero, one and
+   two incidences at the row are respectively
+   :math:`0,p_1,p_2`. At every site keep the
+   least fee when clipping produces duplicate
+   effective caps.
+
+   For a feasible original mode, take a
+   row-lower witness, trim each row's real
+   outgoing load to its lower bound in that
+   mode, and supply the difference from
+   :math:`\ell_v` in its gadget. This matching
+   has cost no greater than the mode fee.
+   Conversely, for each matching choose a
+   cheapest tier covering the relief supplied
+   by its gadget. The remaining row degree
+   routes at least the new lower bound to the
+   columns. This gives a successful row test,
+   and the fixed-mode argument supplies an
+   original transport. Its chosen tiers
+   cost no more than the matching.
+
+   As in the leaf matching bound, exact degrees
+   can be imposed by giving each incidence at a
+   required vertex a reward larger than the sum
+   of all possible gadget edge charges. Check
+   the required degrees of the optimum obtained.
+   The graph has only a constant number of
+   additional vertices and edges per label and
+   uses polynomial-length weights and caps.
+   Weighted capacitated :math:`b`-matching
+   therefore gives the optimum in polynomial
+   time. One ordinary clone maximum flow with
+   the recovered diagonal caps recovers an integer
+   original transport.
+
+   The two symmetry assumptions each matter to
+   the row test. For equal margins two at both
+   labels, take directional capacities two from
+   :math:`a` to :math:`b` and one in reverse,
+   and closed diagonals of capacities zero and
+   two. The row test succeeds by routing two
+   units from :math:`a` to :math:`b`, but the
+   first column cannot meet its margin until the
+   first diagonal admits one unit. Conversely,
+   take reciprocal capacities one, row margins
+   :math:`(2,1)`, column margins :math:`(1,2)`,
+   and closed diagonals of capacities two and
+   zero. The row test succeeds by routing one
+   unit from :math:`b` to :math:`a`, but the
+   second column cannot meet its margin until
+   its diagonal admits one unit. In either
+   example the corresponding unit increase
+   makes the original transport feasible.
 
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
