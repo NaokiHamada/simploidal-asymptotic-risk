@@ -20019,6 +20019,97 @@ the true prefix order.
    and minimizes the common opening fee.
 
 
+
+.. prf:corollary:: Hardness with common edge capacities and partial openings
+   :label: cor-finite-design-two-hub-partial-diagonal-hardness
+
+   In the two-hub unit-fee model of
+   :prf:ref:`cor-finite-design-two-hub-common-cap-exact`,
+   allowing an opening to raise the diagonal cap only
+   partway to the leaf margin gives weak NP-completeness
+   for integer transport data, even with the same strictly
+   positive capacity on every non-diagonal edge. This holds
+   with zero free diagonals, or with an identical margin
+   at every leaf and nonuniform free diagonals. For rational
+   transport data the decision problem remains NP-complete.
+   In either encoding an FPTAS would imply
+   :math:`\mathrm P=\mathrm{NP}`.
+
+.. prf:proof::
+
+   Use positive integer weights :math:`w_i` and target
+   :math:`0\le B\le\sum_iw_i`. Pad the source to
+   :math:`2n` leaves with shifted numbers
+   :math:`a_i=w_i+1` and :math:`n` copies of
+   :math:`a_i=1`. Put :math:`A=\sum_i a_i`,
+   :math:`D=B+n` and :math:`C=2(\max_iw_i+2)`.
+   Both hub edges at every leaf are capped at :math:`C`.
+   Set the closed and open lower bounds on a leaf's
+   total hub load to
+
+   .. math::
+
+      l_i=C+a_i,\qquad l_i'=2a_i.
+
+   This is realized with margin :math:`C+a_i` and free
+   cap zero, or with a common margin :math:`2C` and
+   free cap :math:`C-a_i`. In either realization an
+   opening adds diagonal capacity :math:`C-a_i>0`
+   and leaves a strictly positive lower bound.
+   Set the hub margins and their sum to
+
+   .. math::
+
+      x=nC+2D,\qquad y=A-D,\qquad T=nC+A+D.
+
+   The feasibility criterion in the proof of
+   :prf:ref:`cor-finite-design-two-hub-common-cap-exact`
+   applies to the active lower bounds
+   :math:`l_i` or :math:`l_i'`. It only uses the
+   upper bounds on the feasible total and the two
+   equal edge caps. Every leaf upper bound is at least
+   :math:`C`, so both hub load upper bounds are
+   :math:`2nC`. The bounds :math:`x,y\le2nC` and
+   :math:`x+y\le\sum_i u_i` hold since
+   :math:`D<nC/2`, :math:`A\le nC/2`, and
+   :math:`\sum_i u_i\ge2nC+A`. Also :math:`y<x`.
+   The closed sum lower bound is :math:`2nC+A`,
+   and each closed coordinate lower bound is
+   :math:`A`. An opening decreases the total bound
+   by :math:`C-a_i` and each coordinate lower
+   bound by :math:`a_i`, since :math:`2a_i<C`.
+   Saturation for an opening set :math:`S` therefore
+   requires exactly the two covering inequalities
+
+   .. math::
+
+      \sum_{i\in S}(C-a_i)\ge nC-D,\qquad
+      \sum_{i\in S}a_i\ge D.
+
+   Their sum forces at least :math:`n` leaves open.
+   A budget of :math:`n` forces equality in both,
+   and the extra leaves of shifted number one complete
+   any source subset to cardinality :math:`n`.
+   This gives the subset-sum equivalence.
+
+   Fixed-opening feasibility is verifiable by bounded
+   transportation flow, giving membership in NP even
+   for rational data. For an integral instance, first
+   check the local upper bound at every leaf. A leaf
+   whose closed lower bound exceeds its upper bound
+   must open; reject if its opening is unavailable or
+   its open lower bound also exceeds the upper bound.
+   Check the global upper conditions, then subtract the
+   forced fee and use the remaining deficits. A
+   two-coordinate table clips the total and coordinate
+   lower-bound reductions at those deficits. It computes
+   the minimum opening count in pseudopolynomial time
+   and allows recovery by the fixed-mode criterion. The constructed
+   instances are feasible with all :math:`2n` openings.
+   At tolerance :math:`1/(2n+1)` an FPTAS would return
+   the exact integer optimum, deciding subset sum.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
