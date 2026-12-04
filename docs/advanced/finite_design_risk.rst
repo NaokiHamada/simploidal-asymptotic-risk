@@ -19928,6 +19928,97 @@ the true prefix order.
    boundary.
 
 
+
+
+.. prf:corollary:: Exact uniform fees with common edge capacities at each hub
+   :label: cor-finite-design-two-hub-common-cap-exact
+
+   On a symmetric core :math:`K_{2,n}` with no hub
+   diagonals, suppose all edges incident to hub
+   :math:`j` have the same finite capacity :math:`C_j`
+   for :math:`j=1,2`. Leaf margins and free diagonal
+   bounds may be arbitrary nonnegative rationals.
+   Each eligible opening raises the leaf's diagonal bound
+   to its full margin at a common fee. An exact minimum
+   and a saturated witness, or a proof of infeasibility,
+   can be found by sorting the leaf lower bounds and
+   testing the resulting opening prefixes.
+
+.. prf:proof::
+
+   By symmetry take common loads in each direction on an
+   edge. Write :math:`r_i` for the leaf margin and
+   :math:`c_i` for its free diagonal bound, clipped to
+   :math:`r_i`. Its total along the two hub edges has
+   upper bound :math:`u_i=\min(r_i,C_1+C_2)`.
+   The lower bound if closed is :math:`l_i=r_i-c_i`,
+   and zero if opened. A leaf with :math:`l_i>u_i`
+   must open; if it is ineligible, saturation is
+   impossible. After the forced openings, use lower
+   bound zero on the corresponding leaves.
+
+   Fix an opening set, let :math:`b_i` be each active
+   lower bound, and write :math:`x,y` for the two
+   hub margins and :math:`T=x+y`. Define
+
+   .. math::
+
+      L=\sum_i b_i,\quad U=\sum_i u_i,\qquad
+      A_j=\sum_i(b_i-C_j)_+,\quad
+      V_j=\sum_i\min(C_j,u_i)\quad(j=1,2).
+
+   Then the mode is feasible exactly when
+
+   .. math::
+
+      L\le T\le U,\qquad A_2\le x\le V_1,\qquad
+      A_1\le y\le V_2.
+
+   For a choice of leaf totals :math:`t_i\in[b_i,u_i]`
+   summing to :math:`T`, let
+   :math:`Q_j=\sum_i(t_i-C_j)_+`. The first-hub load
+   at a leaf ranges from :math:`(t_i-C_2)_+` through
+   :math:`\min(t_i,C_1)`. Hence its aggregate ranges
+   over :math:`[Q_2,T-Q_1]`. For each threshold
+   :math:`C_j` the minimum possible :math:`Q_j` is
+   :math:`\max(A_j,T-V_j)`. Indeed, starting at the
+   lower bounds, the available increments below that
+   threshold sum to
+   :math:`V_j-\sum_i\min(b_i,C_j)=V_j-L+A_j`.
+   Every increment beyond that room adds to
+   :math:`Q_j` one-for-one. Both minima can be met
+   simultaneously by filling lower-capacity portions
+   first: use available increments below the smaller
+   threshold, then those between the thresholds, then
+   those above the larger one. For each threshold this
+   order uses all available increments below it before
+   taking any above it. Thus the required first-hub
+   aggregate belongs to the attainable interval
+   exactly when
+
+   .. math::
+
+      x\ge\max(A_2,T-V_2),\qquad y\ge\max(A_1,T-V_1),
+
+   which gives the displayed criterion. Recover the loads
+   by splitting :math:`x` among the leaf intervals and
+   assigning the complementary loads to the second hub.
+   The leaf diagonal fills :math:`r_i-t_i`.
+
+   The three upper bounds :math:`U,V_1,V_2` are
+   independent of the openings. An opening among the
+   remaining eligible leaves removes :math:`l_i`
+   from :math:`L` and :math:`(l_i-C_j)_+` from
+   :math:`A_j` for each :math:`j`. The latter
+   scores are both nondecreasing in the first. Taking
+   the largest :math:`l_i` at any fixed opening count
+   therefore minimizes all three lower bounds. Test
+   the prefixes in that order and return the first
+   feasible witness after the forced choices. The
+   procedure uses polynomial time rational arithmetic
+   and minimizes the common opening fee.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
