@@ -21788,6 +21788,131 @@ optimal in this two-profile example.
    polynomial. On a reciprocal forest the bound is
    independent of the numerical value of :math:`K`.
 
+
+.. prf:corollary:: A harmonic bound for bounded paid leaf relief
+   :label: cor-finite-design-bounded-leaf-relief-greedy
+
+   In :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`,
+   suppose each leaf with two usable modes has an integer
+   decrease in lower bound of at most :math:`K\ge1`.
+   Greedily minimizing price per unit of current deficit
+   reduction gives a polynomial-time
+   :math:`H_K=\sum_{r=1}^K1/r` approximation to the
+   minimum fee. The guarantee applies to partial openings
+   and is sharp for this greedy rule when :math:`K\ge2`.
+   When :math:`K=3`, minimizing the fee is APX-hard even
+   under the unit-price and unit-capacity restrictions of
+   the preceding corollary.
+
+.. prf:proof::
+
+   Check the fixed upper flow, discard unusable modes, and
+   pay for obligatory openings as in the preceding
+   corollary. Take all free openings and keep these modes
+   fixed. Check lower-flow feasibility when all remaining
+   optional leaves are open. If this check fails, no
+   eligible modes give saturation. Otherwise, write
+   :math:`l_i^0` for the lower bound with every optional
+   leaf open, keeping the lower bounds of fixed leaves.
+   A set :math:`C` of optional leaves kept closed raises
+   the bounds by :math:`\Delta_i` for :math:`i\in C`.
+   Let :math:`F(C)` be the maximum lower-only flow and
+   :math:`D(C)=\sum_i l_i^0+\sum_{i\in C}\Delta_i-F(C)`
+   the deficit. It is a nondecreasing integer function
+   of :math:`C` because raising sink capacities by a
+   total amount can increase the flow by at most that amount.
+
+   For a source-side cut :math:`X`, let :math:`g(X)`
+   be its capacity with all optional leaves open. The
+   max-flow min-cut identity gives
+   :math:`F(C)=\min_X(g(X)+\sum_{i\in C\cap X}\Delta_i)`.
+   For two closed sets :math:`C,T` with minimizing cuts
+   :math:`X,Y`, use :math:`X\cap Y` for :math:`C\cup T`
+   and :math:`X\cup Y` for :math:`C\cap T`. The function
+   :math:`g` is submodular as a cut capacity. Also, for
+   each leaf, the sum of the two inclusion indicators
+   in :math:`C\cap X` and :math:`T\cap Y` is at least
+   the sum for the two new cuts and their closed sets.
+   Indeed, membership on either new side requires one
+   old membership, and membership on both new sides
+   requires both old memberships. Weighting these
+   inequalities by :math:`\Delta_i` proves that
+   :math:`F` is submodular and :math:`D` is supermodular.
+   On opening sets the initial deficit minus the current
+   deficit therefore defines a monotone submodular relief
+   function. Opening leaf :math:`i` can reduce the
+   deficit by at most :math:`\Delta_i\le K`, since
+   its lower requirement drops by exactly :math:`\Delta_i`
+   and the maximum lower-only flow cannot increase.
+
+   Suppose greedy uses :math:`T` steps. Let :math:`R_t`
+   be the residual deficit before step :math:`t`,
+   so :math:`R_{T+1}=0`. Write :math:`\lambda_t` for
+   the price per unit of relief of the chosen leaf and
+   let :math:`\lambda_0=0`. Diminishing returns imply
+   that :math:`\lambda_t` is nondecreasing. For an optimum
+   additional opening set :math:`O`, let :math:`d_{jt}`
+   be the marginal relief of :math:`j\in O` before
+   step :math:`t`, with zero for an already open leaf.
+   These integers are nonincreasing in :math:`t`, are at
+   most :math:`K`, and have :math:`d_{j,T+1}=0`.
+   Diminishing returns give
+   :math:`R_t\le\sum_{j\in O}d_{jt}`, since opening
+   all of :math:`O` would eliminate the deficit.
+   Greedy's choice gives :math:`\lambda_t d_{jt}\le a_j`
+   for each price :math:`a_j`. Summing by parts twice
+   bounds the additional greedy charge by
+
+   .. math::
+
+      \begin{aligned}
+      \sum_{t=1}^T\lambda_t(R_t-R_{t+1})
+      &=\sum_{t=1}^T(\lambda_t-\lambda_{t-1})R_t\\
+      &\le\sum_{j\in O}\sum_{t=1}^T
+           \lambda_t(d_{jt}-d_{j,t+1})\\
+      &\le\sum_{j\in O}a_j H_K .
+      \end{aligned}
+
+   In the last step, each positive :math:`d=d_{jt}`
+   that falls to :math:`d'` contributes at most
+   :math:`a_j(d-d')/d\le a_j\sum_{r=d'+1}^{d}1/r`.
+   The intervals of integer gains are disjoint for
+   each leaf. Obligatory fees are shared by the two
+   solutions and preserve the ratio. Greedy uses at
+   most a quadratic number of ordinary max-flow calls
+   in the number of leaves. Increase the final
+   lower-flow sink caps to their uppers and augment
+   to obtain a saturation witness.
+
+   To see sharpness for :math:`K\ge2`, use one hub of
+   margin :math:`K`, one leaf of margin :math:`K`
+   priced at one, and :math:`K` unit-margin leaves with
+   prices :math:`(1-\eta)/r` for :math:`r=1,\ldots,K`.
+   Every edge has capacity :math:`K` and every leaf
+   opens fully from zero free diagonal. At residual
+   deficit :math:`r`, the large leaf's ratio is
+   :math:`1/r` and the cheapest remaining unit leaf's
+   ratio is :math:`(1-\eta)/r`. Thus for positive
+   rational :math:`\eta` near zero, greedy opens all the
+   unit leaves and pays :math:`(1-\eta)H_K`. An optimum
+   opens the large leaf alone for one.
+
+   For hardness, use Maximum 3-Dimensional Matching
+   with each element in at most three triples
+   :cite:p:`kann1991bounded`. Remove isolated elements
+   and apply the preceding hub--leaf construction. For
+   :math:`n` input triples the optimum fee is
+   :math:`n-\nu`, where :math:`\nu` is the maximum
+   matching size. Any maximal matching meets all triples,
+   and each of its members meets at most
+   :math:`1+3(3-1)=7` triples including itself. Hence
+   :math:`n\le7\nu` and the optimum fee is at most
+   :math:`6\nu`. A feasible opening set of fee
+   :math:`a` gives the matching of unopened triples
+   of size :math:`n-a`. The absolute errors from optimum
+   of the two solutions are equal. These bounds give an
+   L-reduction with constants :math:`6` and :math:`1`.
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
