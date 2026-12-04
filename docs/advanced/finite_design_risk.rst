@@ -21706,6 +21706,92 @@ optimal in this two-profile example.
    fixed prices :math:`p_1=2,p_2=3` suffice.
 
 
+.. prf:corollary:: Classification by marginal diagonal prices
+   :label: cor-finite-design-asymmetric-diagonal-price-curves
+
+   In the integer hub--leaf transport of
+   :prf:ref:`cor-finite-design-asymmetric-unit-increment-threshold`,
+   a leaf with free diagonal cap :math:`c` can buy a cap
+   :math:`c+s` at rational price :math:`p_s` for each
+   :math:`s=0,\ldots,K`, with
+   :math:`0=p_0\le p_1\le\cdots\le p_K`. If the marginal
+   prices :math:`p_s-p_{s-1}` are nondecreasing, exact
+   minimum-cost saturation is a min-cost flow problem, even
+   with different price lists at different leaves. Convex
+   lists can also be encoded by binary lengths of constant
+   marginal-price runs.
+
+   For any fixed common list with a strict drop between
+   consecutive marginal prices, the decision problem is
+   strongly NP-complete. This holds with every leaf eligible,
+   zero free caps, directed unit edge caps, equal positive
+   row and column margins at each label, and feasibility
+   when every leaf buys its largest cap.
+
+.. prf:proof::
+
+   In the convex case, replace each priced diagonal by its
+   zero-cost free capacity and one parallel unit arc of
+   cost :math:`p_s-p_{s-1}` for every extra unit :math:`s`.
+   For an integer diagonal total, a cheapest split fills
+   free capacity first and then uses the marginal arcs from
+   cheapest to dearest. It pays exactly for the required
+   capacity. Conversely an integer witness for a purchased
+   mode can be split at cost at most that mode's price.
+   Integer margins and caps give integral feasible and
+   minimum-cost flows, so the two minimum costs coincide.
+   A constant marginal-price run uses one parallel arc
+   whose capacity is its run length and whose unit cost is
+   the common marginal price. The network then has one
+   arc per run, with capacities encoded in binary, so
+   ordinary min-cost flow is polynomial in the compressed
+   encoding length as well.
+
+   For hardness let :math:`1\le t<K` satisfy
+
+   .. math::
+
+      p_t-p_{t-1}>p_{t+1}-p_t.
+
+   Define :math:`q_1=p_t-p_{t-1}` and
+   :math:`q_2=p_{t+1}-p_{t-1}`. Monotonicity and the strict
+   drop imply :math:`0<q_1\le q_2<2q_1`. Take an instance
+   of the all-eligible directed reduction in
+   :prf:ref:`cor-finite-design-asymmetric-tiered-diagonal-prices`
+   at prices :math:`q_1,q_2`. The triple leaves have both
+   margins two, at most two incident unit capacities in
+   each direction, and no free diagonals. Increase both
+   margins at each leaf by :math:`t-1`, keeping all hub
+   margins and off-diagonal arcs. Replace the previous
+   three modes by the fixed price list.
+
+   Every saturated new flow uses at least :math:`t-1`
+   units of the leaf diagonal, because at most two units
+   can enter or leave that leaf off the diagonal. A bought
+   cap greater than :math:`t+1` can be reduced to
+   :math:`t+1` without affecting feasibility or increasing
+   the fee, because the new leaf margins are
+   :math:`t+1`. Thus restrict to caps
+   :math:`t-1,t,t+1`. Subtract :math:`t-1` from the
+   diagonal flow and its cap at every leaf. This maps
+   exactly to the previous transport and previous three
+   modes, with the inverse obtained by adding the same
+   amounts. The fees of these three modes are precisely
+   the earlier fees plus :math:`p_{t-1}` per leaf. Shift
+   the decision budget by that fixed payment times the
+   number of leaves. The costs and witnesses therefore
+   transfer in both directions, including a witness for
+   the mode buying the largest cap at every leaf.
+
+   The new margins are positive and bounded by a constant
+   depending on the fixed list. All edge capacities stay
+   one. Clearing the fixed price denominators gives
+   constant integer prices, and the budgets grow at most
+   linearly in the number of leaves. A proposed list of
+   bought caps is verifiable by max flow. This gives
+   strong NP-completeness for each such fixed price list.
+
+
 .. prf:example:: Complementary opening gains in asymmetric transport
    :label: ex-finite-design-asymmetric-opening-complementarity
 
