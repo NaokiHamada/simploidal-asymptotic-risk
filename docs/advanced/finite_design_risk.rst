@@ -12825,6 +12825,98 @@ The cover quote was 8,032 work units in the original
 label order and 7,998 after ``Random(3)`` relabeling.
 
 
+
+.. prf:corollary:: Revisiting a clique-port packing in reverse order
+   :label: cor-finite-design-alternate-clique-port-packing
+
+   In :prf:ref:`cor-finite-design-clique-boundary-hitting-cover`,
+   delete duplicate hyperedges and those containing another
+   listed hyperedge. Scan the remaining hyperedges in any
+   order, greedily retaining edges disjoint from all retained
+   edges. Let :math:`L` be the resulting packing size.
+   If a hitting set of size :math:`L` is available, it is
+   optimal. Otherwise a second scan in reverse order gives
+   another valid lower bound :math:`L'`. If one can find a
+   hitting set of size :math:`\max(L,L')`, it is optimal.
+   The reverse pass is a single scan of the same minimal
+   hyperedges. Its cost is linear in their incidence size.
+
+.. prf:proof::
+
+   Removing a duplicate or a superset preserves which sets
+   meet all hyperedges. Each input order gives a disjoint
+   packing regardless of any choices in the other order.
+   A hitting set requires a distinct selected vertex for
+   each edge in each packing, so both sizes bound the
+   optimum from below. Their maximum and an equal-sized
+   hitting set certify the value. The reverse pass tests each
+   edge against the union of previously retained edges. For
+   word-sized masks this is one intersection and an update
+   when the intersection is empty. An incidence list with
+   vertex marks gives the linear incidence bound in general.
+
+Consider a complete bipartite boundary with sixteen vertices
+numbered zero to fifteen on each shore. Attach private
+triangles with the following same-shore port triples on each
+side.
+
+.. math::
+
+   \{0,1,2\},\ \{0,3,4\},\ \{1,5,6\},\
+   \{7,8,9\},\ \{10,11,12\},\ \{13,14,15\}.
+
+Attach a private four-clique for each triple using the same
+three ports and any fourth port on that shore. Its port set
+contains the triple and leaves the minimal family above.
+Each clique uses precisely one port per private vertex.
+Scanning the triples in the displayed order retains the
+first and last three, giving a packing of size four.
+Scanning backward retains all except the first, giving
+size five. One hitting set of size five is
+:math:`\{0,1,7,10,13\}`. For either choice of full boundary
+shore, the private-clique baseline is 60 and the optimum
+requires five further selections beyond the baseline and the
+full shore. Choosing all five from the opposite shore attains
+a cover of :math:`16+60+5=81` vertices.
+
+The demand-three witness puts :math:`3/2` at every vertex.
+A dual solution gives weight :math:`1/16` per boundary
+edge, :math:`1/2` per triangle edge, :math:`1/3` per
+four-clique edge, and zero on spokes. It has incident
+weight one everywhere, so the witness is optimal. There
+are :math:`32+12(3+4)=116` vertices. The exact integer
+budget for rounding is :math:`116+81=197` additional rows.
+With eight degree-one vertex faces per block and target
+:math:`29/32` as in
+:prf:ref:`prop-finite-design-small-boundary-tight-cover`,
+the full row count is :math:`8\cdot116+197=1125`.
+
+
+
+In the PyTorch-BSF candidate
+``52768d8dc2747142afd3e004bdca93675ffc950a``,
+the ordinary packing and partial hitting sequence run first.
+If they fail to give a certificate, the reverse scan uses
+the original minimal hyperedges, and a larger lower bound
+lets the same hitting sequence continue. The extra work is
+charged inside the existing bounded discovery trial. A
+successful ordinary certificate completes before the
+reverse scan and retains its witness and debit.
+
+For the public replay use ``_reverse_packing_boundary_graph()``
+at ``52768d8dc2747142afd3e004bdca93675ffc950a``, with the fourth
+port of each four-clique one past the final index of its trio,
+taken modulo sixteen. The previous package candidate
+``6bfad1ee2bf610960e70246e8127649f6082268e``
+reached its work limit with the original labels.
+The reverse candidate returned 1,125 rows at additional
+allowance 197 and certified infeasibility at 196. The
+successful cover debit was 8,406 units, with row-reconstruction
+work reserved. After ``Random(3)`` relabeling the first
+order already certifies the optimum, and both candidates
+use the same debit of 8,349 units and the same witness.
+
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
