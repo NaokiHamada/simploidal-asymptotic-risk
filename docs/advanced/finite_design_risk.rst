@@ -20806,6 +20806,74 @@ optimal in this two-profile example.
    completion at the same counts and fee.
 
 
+.. prf:corollary:: Proportional capacity vectors with bounded integer multipliers
+   :label: cor-finite-design-proportional-capacity-profiles
+
+   In the rational full-opening model, suppose each leaf
+   capacity vector has the form :math:`a_i C`, with a
+   nonnegative rational vector :math:`C` and supplied
+   positive integer multipliers :math:`a_i`. Write
+   :math:`W=\sum_i a_i`. For nonnegative integer fees
+   and an integer budget :math:`B`, feasibility with a
+   saturated witness can be decided in time polynomial
+   in the binary input
+   length, :math:`W`, and :math:`B`. In particular,
+   arbitrary nonnegative rational fees admit an FPTAS
+   when the multipliers are supplied in unary. The
+   number of distinct multipliers and the number of hubs
+   may both vary. If :math:`C_j=1` for each hub and the
+   closed lower bounds are integral, there is an exact
+   algorithm polynomial in the binary input length and
+   :math:`W`, even for arbitrary rational fees.
+
+.. prf:proof::
+
+   Apply the same mandatory-opening and fixed-leaf
+   treatment as in
+   :prf:ref:`cor-finite-design-variable-hub-common-profile-fptas`.
+   Order the remaining optional leaves by decreasing
+   :math:`l_i/a_i`. At a cut with complementary capacity
+   sum :math:`t=C(J\setminus S)`, a closed leaf
+   contributes :math:`a_i(l_i/a_i-t)_+`. If any future
+   optional leaf can contribute positively, every
+   processed optional leaf has :math:`l_i/a_i>t`.
+   Their closed contribution is therefore
+   :math:`L-tA`, where :math:`L` sums the closed lower
+   bounds and :math:`A` sums their multipliers. If
+   no future leaf could contribute, every provisionally
+   feasible mode already passes the cut.
+
+   At each prefix and exact fee, for each exact
+   :math:`A` keep a provisionally feasible mode of
+   smallest :math:`L`. The cut comparison shows that
+   the retained mode can replace every discarded mode
+   at that key in any feasible completion. Closing a
+   leaf increases :math:`A` and :math:`L`, and its
+   new prefix must pass the ordinary lower-flow test.
+   Opening increases just the fee. With :math:`m`
+   optional leaves this gives
+   :math:`O((m+1)(W+1)(B+1))` states and flow tests,
+   with a final transport obtained from the recorded
+   openings and the upper and lower flow tests.
+   Fee bracketing and rounding keep :math:`B`
+   polynomial in :math:`m` and :math:`1/\varepsilon`.
+   The bound is fully polynomial for unary multipliers.
+
+   Finally, for integral closed lowers and unit base
+   components :math:`C_j`, every optional lower obeys
+   :math:`l_i\le h a_i`, where :math:`h` is the hub
+   count. Index by :math:`A,L` and keep the smallest
+   true fee at each provisionally feasible key. Equal
+   :math:`A,L` give identical cut contributions whenever
+   a suffix leaf could contribute. This exact table
+   has at most :math:`O((m+1)(W+1)(hW+1))` entries
+   and flow tests. The binary-size restriction on time
+   depends on :math:`W`: the two-hub reduction in
+   :prf:ref:`cor-finite-design-two-hub-leaf-dependent-equal-capacity`
+   has proportional vectors with positive integer
+   multipliers given in binary.
+
+
 .. prf:corollary:: A mixed-integer formulation using only profile counts
    :label: cor-finite-design-profile-count-mixed-integer-full-open
 
