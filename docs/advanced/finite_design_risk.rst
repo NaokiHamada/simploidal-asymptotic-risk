@@ -19844,6 +19844,90 @@ the true prefix order.
    instances.
 
 
+
+.. prf:corollary:: Two-hub fixed-charge hardness with singleton components
+   :label: cor-finite-design-two-hub-singleton-hardness
+
+   Symmetric fixed-charge saturation with equal clone margins
+   is weakly NP-complete on a family of complete bipartite
+   cores with one shore of size two. Every leaf has the
+   same margin, the same offered diagonal capacity and a unit
+   opening fee. The two edge capacities incident to each
+   leaf are strictly positive integers. No FPTAS exists
+   on this class unless :math:`\mathrm P=\mathrm{NP}`.
+   The class admits the PTAS of
+   :prf:ref:`prop-finite-design-separator-fixed-charge-ptas`
+   with two shared vertices and one positive-fee site per
+   private component.
+
+.. prf:proof::
+
+   Let a leaf have margin :math:`M` and reciprocal edge
+   caps :math:`a_i,M-a_i` to the two hubs, with
+   :math:`0<a_i<M`. Its free diagonal is zero, and its
+   offered cap is :math:`M`. Both hubs have no diagonal.
+   By averaging with the transpose at fixed opening set
+   one may use symmetric edge loads. A closed leaf has
+   both incident edges at capacity. An open leaf may
+   reduce each incident load independently by any amount
+   between zero and that edge's capacity, filling the
+   missing leaf margin on its diagonal. Write the hub
+   margins as their incident-capacity sums minus deficits
+   :math:`D_1,D_2`. A negative deficit is infeasible
+   because the incident caps already fall short of that
+   hub's margin. For nonnegative deficits, an opening set
+   :math:`S` allows saturation exactly when
+
+   .. math::
+
+      \sum_{i\in S}a_i\ge D_1,\qquad
+      \sum_{i\in S}(M-a_i)\ge D_2.
+
+   If these inequalities hold, split each required deficit
+   into the allowed reductions in its own shore. The two
+   splits are independent and can use integral reductions
+   for integral data.
+
+   Reduce from subset sum with :math:`n` positive
+   integer weights :math:`w_i` and integer target
+   :math:`0\le B\le\sum_i w_i`. Use :math:`2n` leaves:
+   one with :math:`a_i=w_i+1` for every weight and
+   :math:`n` further leaves with :math:`a_i=1`.
+   Set :math:`M=2+\max_i w_i` and
+
+   .. math::
+
+      D_1=B+n,\qquad D_2=nM-D_1.
+
+   Both deficits are nonnegative. The hub margins are
+   positive, since they are respectively
+   :math:`\sum_iw_i-B+n` and
+   :math:`n(M-1)-\sum_iw_i+B`.
+   The two deficit inequalities add to
+   :math:`|S|M\ge nM`, so a budget of :math:`n` forces
+   exactly :math:`n` openings and equality in both
+   inequalities. Their first capacity sum is then
+   :math:`B+n` exactly when their selected original
+   weights sum to :math:`B`. The extra leaves can fill
+   the opening budget for any such subset of the weights.
+   This proves the equivalence.
+
+   For general integer data of the stated leaf form, a
+   dynamic program stores the minimum number of openings
+   at the pair of accumulated capacities, clipping each
+   coordinate at its target deficit. It uses
+   :math:`O(n(D_1+1)(D_2+1))` operations with
+   :math:`n` now the number of leaves. The state at
+   the two deficits gives the exact count or detects
+   infeasibility. This proves the pseudopolynomial upper
+   bound. Each constructed instance is feasible with all
+   :math:`2n` leaves open, so an FPTAS at tolerance
+   :math:`1/(2n+1)` would recover the exact integral
+   minimum in polynomial time. Removing the two hubs
+   leaves singleton components, giving the stated PTAS
+   boundary.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
