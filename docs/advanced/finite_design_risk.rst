@@ -13517,6 +13517,286 @@ reached the work limit at both allowances. The previously
 accepted unconditioned and one-, two-, and three-vertex
 cases retained their results, witnesses and work debits.
 
+.. prf:corollary:: A density certificate for a boundary shore
+   :label: cor-finite-design-clique-boundary-dense-shore
+
+   In the rank-two clique boundary of
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`,
+   first delete the required singleton ports. Color the
+   surviving original boundary with shores
+   :math:`A,B` of sizes :math:`a,b`. Suppose all edges
+   of the augmented graph within a shore lie in :math:`A`,
+   with :math:`a\leq b`. If fewer than :math:`b`
+   of the possible :math:`ab` crossing edges are missing,
+   selecting the whole shore :math:`A` is a minimum
+   cover of the surviving augmented boundary.
+
+.. prf:proof::
+
+   The crossing subgraph saturates :math:`A` by Hall's
+   condition. If a nonempty set :math:`S\subseteq A`
+   of size :math:`t` had fewer than :math:`t` neighbors,
+   it would have at least :math:`b-t+1` missing neighbors
+   per vertex. Hence the number of missing crossing edges
+   would be at least
+
+   .. math::
+
+      t(b-t+1)=b+(t-1)(b-t)\geq b,
+
+   since :math:`1\leq t\leq a\leq b`. A matching
+   saturating :math:`A` implies a lower bound of
+   :math:`a` on the cover size. Taking :math:`A`
+   attains it because it meets each crossing edge and every
+   internal edge of the augmented boundary. Restore the
+   required singleton ports. For each private clique,
+   omit a vertex with no boundary neighbor if one exists.
+   Otherwise its port set is hit, so omit a vertex whose
+   unique boundary neighbor is selected.
+
+The strict density threshold cannot be relaxed uniformly.
+In the complete bipartite graph, removing all :math:`b`
+edges incident to one vertex of :math:`A` destroys every
+matching saturating that shore. Conversely, equality at
+the threshold need not destroy such a matching. The
+certificate then leaves the instance for another method.
+
+The crossing edge count is the original surviving edge
+count plus the number of added crossing edges after
+duplicate removal. With the original coloring and edge
+count available, one pass over the added edges tests
+the conflict side and counts the new crossing edges.
+One pass over the colored vertices obtains the side sizes
+and the selected shore. These scans require neither
+a matching solve nor the edge lists for conditional
+residuals. A bounded implementation may try them after
+the earlier conditional plans decline. The recognition
+and private recovery work must still fit their respective
+allowances.
+
+For a 34-hub example return to
+:prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+Replace the triangle port pairs at indices two, four,
+six, and eight by :math:`(L_2,L_3),(L_4,L_5),(L_6,L_7),(L_8,L_9)`,
+retaining the four-clique ports. Delete the original edges
+:math:`L_iR_{i+2\bmod17}` for :math:`1\leq i\leq15`.
+After selecting :math:`L_0,R_1`, the four-cliques
+fill the missing diagonal, leaving fifteen missing
+crossing edges on shores of size sixteen. The certificate
+selects the whole surviving left shore, with cost sixteen.
+The original shift-one perfect matching is still present
+before singleton selection. Together with the fractional
+unit-degree weights on the private clique edges it gives
+an optimal fractional row witness of :math:`3/2` on
+all 153 blocks. The minimum tight cover has size
+:math:`16+2+85=103`. The exact additional row allowance
+is 256, giving 1,480 total rows.
+
+Also remove :math:`L_3R_6`. The shift-one perfect
+matching survives here as well, so the same optimum is
+proved by that matching. There are now sixteen missing
+crossing edges, and the density certificate declines.
+
+The recorded work for this and the following crossing
+examples uses hub labels :math:`i` for :math:`L_i` and
+:math:`17+i` for :math:`R_i`. Private labels follow in
+increasing index order, with the triangle before the
+four-clique at each index. Assign spokes alternately
+to the listed ports, starting with the first, or use
+the sole port for a singleton. The edge list has the
+original crossing edges first in lexicographic order.
+For each private clique, append its internal edges in
+lexicographic order, then its spokes in private-label
+order. For the relabeled replay,
+shuffle the labels with Python's ``Random(3)`` and
+apply that permutation to the endpoints in place.
+
+
+The PyTorch-BSF candidate
+``69ef6154e9629709abc515e335fac47c385a45dc``
+returned 1,480 rows at allowance 256 and certified
+infeasibility at 255 on the fifteen-missing-edge example.
+This held for the original labels and a ``Random(3)``
+relabeling, whereas the preceding four-vertex candidate
+reached the work limit at both allowances. Discovery used
+1,905 and 1,907 units of the 2,116-unit cap, with cover
+and recovery debits 10,089 and 10,091. On the sixteen-edge
+case the real solver meter was unchanged by the refusal
+and the prior public outcome persisted in both label
+orders.
+
+.. prf:corollary:: Complete crossing support with internal conflicts
+   :label: cor-finite-design-clique-boundary-complete-crossing
+
+   In the rank-two clique boundary of
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`,
+   first select and delete the required singleton ports.
+   Suppose every crossing pair of two shores :math:`A,B`
+   is an edge of the surviving augmented boundary :math:`J`.
+   Write :math:`D_A=J[A]` and :math:`D_B=J[B]` for its
+   internal conflict graphs. Then
+
+   .. math::
+
+      \operatorname{vc}(J)=\min\bigl\{
+         |A|+\operatorname{vc}(D_B),
+         |B|+\operatorname{vc}(D_A)\bigr\}.
+
+   In particular, if both internal conflict graphs consist
+   of disjoint edges, one can compute the exact cover with
+   a single scan of those conflicts after identifying the
+   complete crossing support.
+
+.. prf:proof::
+
+   Omitting a vertex in each shore leaves their crossing
+   edge uncovered. Every cover thus includes all of at
+   least one shore. When it includes :math:`A`, only the
+   internal graph :math:`D_B` requires additional choices,
+   and a minimum cover of :math:`D_B` suffices. The same
+   argument applies when :math:`B` is fully selected.
+   Taking the cheaper choice establishes the formula.
+   For disjoint edges every cover needs one vertex per
+   edge and choosing one endpoint of each attains that
+   size. Recover the private cliques after restoring
+   the forced singleton ports by the rule in
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+
+The crossing support is complete exactly when its
+distinct crossing edge count is :math:`|A||B|`. This test
+uses the original crossing count and the number of
+surviving added crossing edges after removing duplicates.
+When it succeeds and the internal conflicts are disjoint,
+the two endpoint lists and the original color sets give
+the cover directly. Missing crossing edges can change
+the formula. For example, two shores of size two with
+one internal edge each have cover size three with a
+complete crossing support. After deleting one crossing
+edge its endpoints may both be omitted and the other
+vertices give a cover of size two.
+
+For a 34-hub example return to
+:prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+Replace the triangle port pairs at indices two, four,
+six, and eight by
+:math:`(L_2,L_3),(L_4,L_5),(L_6,L_7),(R_2,R_3)`,
+using the original four-clique ports. The surviving
+crossing graph is :math:`K_{16,16}`. The left shore
+has three disjoint conflict edges and the right shore
+has one. Choosing the entire left shore and one right
+vertex takes seventeen selections. Including the two
+singleton ports and private baseline 85 gives tight
+cover size 104. The original fractional dual on the
+regular crossing support and private clique edges
+still certifies :math:`3/2` on all 153 blocks, giving
+an additional budget of 257 and total 1,481 rows.
+
+
+The PyTorch-BSF candidate
+``eb543d83ab5be0b067093bf008a7f9373e0eca87``
+uses this rule for the three-plus-one disjoint conflict
+case after earlier planners decline. For the original
+labeling and a ``Random(3)`` relabeling it used 1,956
+and 1,958 discovery units of a 2,176-unit cap. The actual
+cover and recovery debits were 10,320 and 10,322. At
+allowance 257 the candidate returned 1,481 rows and at
+256 it certified infeasibility in both label orders. The
+preceding density candidate reached its work limit at
+both allowances. Removing the single surviving crossing
+edge :math:`L_2R_4` makes the new certificate decline
+with no solver debit in either label order.
+
+.. prf:corollary:: Comparing full-shore covers with missing crossing edges
+   :label: cor-finite-design-clique-boundary-crossing-deficit
+
+   Let :math:`A,B` be a partition of the surviving augmented
+   boundary graph of
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`,
+   after selecting and deleting singleton ports. Write
+   :math:`a=|A|`, :math:`b=|B|`, and let :math:`D>0` count absent
+   crossing pairs. Let :math:`C` be the least cost of a
+   cover that includes one full shore. If
+
+   .. math::
+
+      C\leq a+b-D-1,
+
+   an attaining full-shore cover is also a minimum cover of
+   the surviving augmented boundary.
+
+.. prf:proof::
+
+   Consider a cover that omits nonempty sets of :math:`p`
+   and :math:`q` vertices from the two shores. Every pair
+   between the omitted sets must be absent, giving
+   :math:`pq\leq D`. Since :math:`(p-1)(q-1)\geq0`,
+
+   .. math::
+
+      p+q\leq pq+1\leq D+1.
+
+   The cover contains at least :math:`a+b-D-1` vertices.
+   All covers containing a full shore cost at least
+   :math:`C` by definition. The attaining full-shore
+   cover therefore has minimum cost when the bound holds.
+   Recover the private cliques after restoring the
+   singleton ports by the same rule as in
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+
+When the conflicts within each shore are disjoint edges,
+the full-shore optimum is
+:math:`\min\{a+|E(J[B])|,b+|E(J[A])|\}`, where
+:math:`J` denotes the surviving augmented boundary.
+The candidate masks and the missing-pair count are
+already available from the two scans in
+:prf:ref:`cor-finite-design-clique-boundary-complete-crossing`.
+Testing the inequality adds only a scalar comparison
+to that discovery pass. The complete crossing case
+continues to use the exact full-shore formula.
+
+In the three-plus-one conflict example of
+:prf:ref:`cor-finite-design-clique-boundary-complete-crossing`,
+:math:`a=b=16` and :math:`C=17`, so the bound permits up
+to fourteen missing pairs. For example, remove the
+fourteen original crossing edges
+:math:`L_iR_{i+2\bmod17}` for :math:`1\leq i\leq14`.
+They all survive singleton deletion before removal, and
+the shift-one perfect matching remains. Its dual weights,
+together with the fractional clique weights, keep the
+all-:math:`3/2` witness optimal. The minimum tight cover
+still has size 104. The exact additional row allowance
+is 257, with 1,481 total rows. Removing the next edge
+:math:`L_{15}R_0` makes this certificate decline because
+the missing-pair count is now fifteen.
+
+The cutoff is sharp for this conflict distribution and
+the number of missing pairs alone. Instead remove all
+crossing edges incident to :math:`L_2` except the restored
+edge :math:`L_2R_2` in the surviving augmented graph.
+This removes fifteen pairs. Take all surviving left
+vertices except :math:`L_2` and only the right vertex
+:math:`R_2`. The omitted sets have sizes one and fifteen,
+and the selected vertices cover all four internal
+conflicts. The resulting cover has size sixteen, attaining
+the mixed lower bound and beating the cheapest
+full-shore cover of size seventeen.
+
+
+The PyTorch-BSF candidate
+``7daf9f2f776f5c6d229940d51869c1253a52e4fd``
+applies the comparison to the existing disjoint
+three-plus-one conflict route. In the fourteen-missing-edge
+example discovery used 1,927 and 1,928 units of a
+2,120-unit cap under the original labeling and a
+``Random(3)`` relabeling. The respective cover and
+recovery debits were 10,123 and 10,124. Both the one-
+and the fourteen-missing-edge cases returned 1,481 rows
+at allowance 257 and certified infeasibility at 256
+in both label orders. The preceding complete-crossing
+candidate reached its work limit there. Removing the
+fifteenth edge in the distributed example left the
+public result and solver meter unchanged by the refusal.
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
