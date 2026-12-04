@@ -205,6 +205,12 @@ commensurate with its scope. A restricted theorem with a clear practical
 implication can justify a focused paper. Broader empirical claims require
 comparisons and independent confirmation that cover the claimed settings.
 
+Use one dedicated Git repository per paper. Keep the manuscript, supplement,
+and submission and reproduction materials together in that paper's repository.
+Keep reusable theory and exploratory results in this research repository and
+cite the exact revisions used by the paper. Use the same paper repository for
+revisions and resubmissions.
+
 Compare venues using their current scope, readership, review criteria,
 deadlines, length, and artifact policies. Record the choice and rationale,
 then prepare the formatted manuscript source and PDF, bibliography, figures,
