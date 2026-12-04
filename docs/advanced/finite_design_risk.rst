@@ -12917,6 +12917,118 @@ order already certifies the optimum, and both candidates
 use the same debit of 8,349 units and the same witness.
 
 
+.. prf:corollary:: Bounded exact search for clique port hitting sets
+   :label: cor-finite-design-bounded-clique-port-search
+
+   The shore hypergraphs of
+   :prf:ref:`cor-finite-design-clique-boundary-hitting-cover`
+   can be solved by separate cardinality searches on groups of
+   mutually connected hyperedges, joining two edges when they
+   share a vertex. For a group with :math:`m` nonempty edges
+   of rank at most :math:`r`, a decision search at budget
+   :math:`k` can be bounded in work by
+
+   .. math::
+
+      B_0(m)=1,\qquad B_1(m)=m+1,\qquad
+      B_k(m)=1+r\bigl(m+1+B_{k-1}(m)\bigr)
+      \quad(k\ge2).
+
+   In this work model, count one unit per node, one per
+   tested or intersected mask, and one per child list.
+   The returned witness mask is accumulated in the recursive
+   return values. Charge one additional unit per tried
+   cardinality in the outer search. The bound excludes
+   preparing the groups, obtaining initial lower and upper
+   bounds, and reconstructing the final private cover.
+   Shore masks are assumed to fit words.
+
+.. prf:proof::
+
+   Distinct edge groups have disjoint vertex supports. The
+   intersection of a shore hitting set with each support
+   must hit the edges in that group, and a union of local
+   hitting sets is feasible. Hence the shore optimum is the
+   sum of the group optima. One may first eliminate duplicate
+   and dominated hyperedges as in
+   :prf:ref:`cor-finite-design-alternate-clique-port-packing`.
+
+   In one group, choose any currently unhit edge. At least
+   one of its at most :math:`r` vertices belongs to a
+   hitting set. Branch on including each such vertex,
+   removing the edges it hits, and decreasing the budget by
+   one. An empty edge list is immediately feasible;
+   a nonempty list at budget zero is infeasible. At
+   budget one, intersect all remaining edge masks and test
+   whether there is a common vertex. At larger budgets each
+   branch filters at most :math:`m` masks and then runs
+   the next smaller-budget search. These operations give the
+   displayed recurrence and reconstruct a witness on a
+   successful branch. If a positive packing lower bound and
+   a hitting witness upper bound are available, test budgets
+   starting at the lower bound. Advance to the next budget
+   only after a completed infeasibility decision. Return the
+   first successful witness, or the already feasible upper
+   witness if all smaller budgets have been ruled out.
+   If the available work cannot complete a decision, decline
+   to certify the optimum.
+
+Here is a 28-vertex boundary where even a maximum disjoint
+packing cannot certify either shore. Start with the
+:math:`s=14` construction of
+:prf:ref:`cor-finite-design-clique-boundary-hitting-cover`.
+Replace the pure left triples at starts :math:`0,3,6` by
+:math:`\{1,2,3\},\{1,4,5\},\{2,4,5\}`. Replace the
+pure right triples at :math:`1,4,7` by
+:math:`\{2,3,4\},\{2,5,6\},\{3,5,6\}`. In each
+replacement the corresponding four-clique repeats the first
+port on its fourth private vertex. The other cliques and
+their ports stay as before.
+
+On each shore the three new triples pairwise intersect but
+have empty common intersection. They have packing size one
+and hitting number two. The two unchanged same-shore
+triples on each shore have disjoint supports from each
+other and from the changed group. The whole shore therefore
+has packing size three and hitting number four. The group
+search certifies the pairwise-intersecting group's hitting
+number by testing budget one and exhibiting a two-vertex
+hit. The total tight cover remains :math:`14+70+4=88`.
+The same demand-three witness and dual give an exact
+additional budget of :math:`126+88=214` and total
+1,222 rows.
+
+
+
+A second case needs a decision at budget two. In the same
+28-vertex construction, use the five edges of a five-cycle
+as the port sets of the five pure triangles of each shore,
+repeating one port in a triangle and filling the paired
+four-clique with repeated ports from that same edge.
+Use an independent copy of the five-cycle on each shore.
+The maximum disjoint packing then has size two, while the
+hitting number is three: two vertices meet at most four of
+the five edges, and three suitably chosen vertices meet
+them all. This gives a tight cover of size
+:math:`14+70+3=87` and therefore 213 additional rows and
+1,221 rows in total.
+
+
+
+The PyTorch-BSF candidate
+``2f61502caec476f4f48937b4f7c13b6ca397da3f``
+uses the bounded search when the prior packing procedures
+do not certify the hit count. On the triple-intersection
+example it returned 1,222 rows at allowance 214 and
+certified infeasibility at 213. On the five-cycle example
+it returned 1,221 rows at allowance 213 and certified
+infeasibility at 212. Both pairs were checked under the
+original labels and ``Random(3)`` relabeling, with exact
+rational chart inequalities. In those two label orders the
+cover debit was 8,098 and 8,087 for the first example, and
+8,010 and 7,976 for the second.
+
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
