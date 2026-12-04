@@ -16981,9 +16981,11 @@ diagonal supplies the remaining unit at that leaf.
 
    Let the undirected support of the non-diagonal
    arcs be a forest. Row and column clone margins
-   and all finite capacities are nonnegative rationals,
-   and reciprocal arcs may have different capacities
-   or be absent. The uniform-fee saturation problem
+   and all finite capacities are nonnegative rationals.
+   Opposite arcs may have different capacities or be
+   absent. Each vertex has a free diagonal cap and
+   may offer one paid enlargement of arbitrary size.
+   The uniform-fee saturation problem
    has an exact polynomial-time algorithm. Arbitrary
    nonnegative rational fees admit an FPTAS. Both
    recover saturated directed transports and detect
@@ -17027,16 +17029,30 @@ diagonal supplies the remaining unit at that leaf.
    This produces symmetric free and paid levels with
    the same fees. Subtracting the reservations and
    adding them back give inverse maps between
-   feasible transports at that choice. Thus the
-   symmetric :prf:ref:`uniform-fee forest algorithm
+   feasible transports at that choice.
+
+   Use the symmetric :prf:ref:`uniform-fee forest algorithm
    <prop-finite-design-forest-fixed-charge-expansion>`
-   and :prf:ref:`forest FPTAS
-   <cor-finite-design-forest-fixed-charge-fptas>`
-   apply directly. Subtree sums, capacities and
+   or the scaled-budget recurrence of the
+   :prf:ref:`forest FPTAS
+   <cor-finite-design-forest-fixed-charge-fptas>`.
+   For each mode and budget at a nonroot vertex,
+   intersect its parent-load interval with the interval
+   from zero to the residual capacity of its parent edge
+   before passing the table to its parent. This is the
+   capacity intersection in
+   :prf:ref:`prop-finite-design-cut-edge-fixed-charge-expansion`,
+   and the same interval argument works for rational data.
+   Surviving mode intervals overlap, since both meet the
+   same capacity interval and they previously intersected.
+   At-most-budget intervals remain nested. Thus the child
+   merges and witness recovery use the clipped intervals
+   with the same operation bounds. This adjustment changes
+   no fee or rounding step. Subtree sums, capacities and
    retained margins have polynomial binary size.
 
-   In an integral pseudoforest the same reduction
-   applies after guessing one signed net value per
+   With integer margins and capacities on a pseudoforest,
+   the same reduction applies after guessing one signed net value per
    cyclic component. Pick a cycle edge and enumerate
    its net flow between the negative of its reverse
    capacity and its forward capacity. Subtract its
@@ -17048,15 +17064,16 @@ diagonal supplies the remaining unit at that leaf.
    integrality, so these guesses include one for
    each feasible mode. Solve each resulting symmetric
    component and retain the least feasible original
-   fee computed for it. This gives pseudopolynomial
-   time for uniform-fee exact optimization and for
-   approximation to any prescribed relative tolerance
-   with rational fees. When the two capacities of
-   the chosen edge in each component are polynomially
-   bounded in the input length, the latter algorithm
-   is an FPTAS by the
-   :prf:ref:`symmetric pseudoforest guarantee
-   <cor-finite-design-pseudoforest-fixed-charge-fptas>`.
+   fee computed for it. The symmetric
+   :prf:ref:`uniform-fee unicyclic search
+   <prop-finite-design-unicyclic-fixed-charge-search>`
+   and :prf:ref:`pseudoforest FPTAS
+   <cor-finite-design-pseudoforest-fixed-charge-fptas>`
+   give pseudopolynomial time after accounting for
+   the net guesses. When the two capacities of the
+   chosen edge in each component are polynomially
+   bounded in the input length, the latter method
+   remains an FPTAS for the directed instance.
 
 
 .. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
@@ -23489,8 +23506,10 @@ optimal in this two-profile example.
    :label: cor-finite-design-single-unit-hub-imbalance
 
    Consider integer clone margins and symmetric integer
-   capacities on a bipartite hub--leaf support with no
-   hub diagonals. The clone margins at each leaf agree.
+   off-diagonal capacities on a bipartite hub--leaf
+   support with no hub diagonals. Use only positive-capacity
+   edges in the support. Each leaf has equal clone margins
+   and integer diagonal caps.
    At two distinct hubs :math:`s,t` the row minus column
    margins are respectively :math:`1,-1`, and they agree
    at every other hub. For any fixed choice of leaf
@@ -23498,10 +23517,10 @@ optimal in this two-profile example.
    one simple :math:`s`--:math:`t` path has a feasible
    symmetric residual instance as defined below.
 
-   With nonnegative rational leaf opening fees and paid
-   diagonal capacity increments of at most two, one can
-   minimize the fee in polynomial time whenever the number
-   of simple :math:`s`--:math:`t` paths is polynomially
+   Suppose each leaf offers at most one paid diagonal increase
+   of size at most two, with a nonnegative rational fee.
+   The fee can be minimized in polynomial time whenever the
+   number of simple :math:`s`--:math:`t` paths is polynomially
    bounded. This includes forest supports and supports
    with only two hubs. The same method is fixed-parameter
    tractable in the cycle rank of the endpoint component.
@@ -23581,7 +23600,7 @@ witnesses. Give each hub its smaller clone margin, then add
 one unit to either :math:`s` or :math:`t`, making two
 symmetric instances. A fixed mode saturates the asymmetric
 instance exactly when the two symmetric instances have
-witnesses whose realized diagonals agree at every leaf.
+integral witnesses whose realized diagonals agree at every leaf.
 Indeed, starting from the modified edge totals in the
 proof, add or subtract one alternately along the odd
 path and divide the resulting even totals by two.
@@ -23591,8 +23610,8 @@ and the realized diagonals agree. Conversely, summing
 such two witnesses gives the required integral edge totals
 with even degrees at internal vertices and odd degrees
 only at :math:`s,t`. The same reorientation applies.
-It also suffices that the two realized diagonals have
-equal parity at each leaf, since their mean is then an
+For integral witnesses it also suffices that their
+realized diagonals have equal parity at each leaf, since their mean is then an
 allowable integer diagonal.
 
 Independent symmetric optima can give a strict lower
@@ -23615,9 +23634,14 @@ open the paid leaf and can then route the directed
 path unit. Thus allowing different realized diagonals
 changes the synchronized test even on connected support.
 
-The fixed-path argument does not bound the number of paths
-on unrestricted support. Selecting a path and opening
-modes jointly in polynomial time remains unresolved here.
+When the two imbalanced hubs lie in one block, they are
+on the same shore. The adjacent-pair reservation in
+:prf:ref:`cor-finite-design-general-blockwise-clone-imbalance`
+requires adjacent local endpoints and cannot be applied
+to this pair. The general blockwise net bound still
+applies, with its cycle-rank dependence. Selecting a path
+and opening modes jointly in polynomial time on unrestricted
+hub--leaf support remains unresolved here.
 
 
 .. prf:corollary:: Total hub imbalance and cycle rank
@@ -23724,9 +23748,12 @@ modes jointly in polynomial time remains unresolved here.
    contain an acyclic net of any feasible opening mode
    by the cycle removal argument. Testing them and taking
    the least feasible residual fee gives the stated
-   complexity. On a forest no nonforest-edge enumeration
-   is needed, and the algorithm uses the unique net
-   from the tree cuts rather than listing its unit paths.
+   complexity. On a forest the unique net comes from
+   the tree cuts, without any path or chord enumeration.
+   The separate :prf:ref:`directed forest result
+   <cor-finite-design-directed-forest-fixed-charges>`
+   uses that uniqueness with arbitrary enlargement
+   sizes and rational transport data.
 
 
 .. prf:proposition:: A four-terminal restriction on local matching charges
