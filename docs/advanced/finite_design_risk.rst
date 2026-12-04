@@ -13365,7 +13365,7 @@ In the 34-hub example of
 replace only the triangle port pairs at indices two, four,
 six, and eight by
 :math:`(L_2,L_3),(L_3,L_4),(R_2,R_3),(R_4,R_5)`,
-repeating one port in each triangle. The four-cliques
+repeating the first port in each triangle. The four-cliques
 still restore the missing crossing matching. The surviving
 crossing graph after singleton selection is :math:`K_{16,16}`.
 On the left there is a conflict path of length two, and on
@@ -13381,9 +13381,11 @@ the optimality of assigning :math:`3/2` to all 153 blocks.
 The additional budget is :math:`153+104=257` and the total row
 count is 1,481.
 
-A second variant uses five triangles to insert a cycle of
-length five on :math:`L_2,L_3,L_4,L_5,L_6`, leaving every
-four-clique unchanged. This conflict graph requires three
+A second variant replaces the triangle port pairs at indices
+two, four, six, eight, and ten by
+:math:`(L_2,L_3),(L_3,L_4),(L_4,L_5),(L_5,L_6),(L_6,L_2)`,
+respectively. Each triangle repeats its first port, and every
+four-clique keeps its original ports. This cycle requires three
 conditioning vertices even though its maximum matching
 has size two. The crossing graph still has a perfect
 matching of size sixteen, and its whole left shore also
@@ -13466,7 +13468,8 @@ of :prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
 Replace the triangular port pairs at indices two, four,
 six, and eight by
 :math:`(L_2,L_3),(L_4,L_5),(R_2,R_3),(R_4,R_5)`.
-Each four-clique keeps its original pair. After deleting
+Each triangle repeats its first port, and each four-clique
+keeps its original pair. After deleting
 the singleton ports :math:`L_0,R_1`, the bipartite crossing
 part is :math:`K_{16,16}`, and the four added conflicts
 are disjoint with two per shore. Every cover contains
