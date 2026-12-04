@@ -17160,6 +17160,93 @@ diagonal supplies the remaining unit at that leaf.
    remains an FPTAS for the directed instance.
 
 
+.. prf:corollary:: Several diagonal price levels on a directed forest
+   :label: cor-finite-design-forest-tiered-diagonal-prices
+
+   Let the undirected support of a rational clone
+   transport be a forest. The directed edge capacities
+   and the two clone margins may differ. At each
+   vertex a finite list specifies the available
+   diagonal capacities and the nonnegative fee of
+   each choice. With integral fees and budget
+   :math:`B`, an exact saturation test with
+   reconstruction takes time polynomial in the binary
+   input length and :math:`B`. For rational fees
+   the minimum-cost problem admits an FPTAS that
+   decides feasibility and zero cost exactly.
+
+.. prf:proof::
+
+   Choose the signed reservations of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`
+   and subtract them from the directed transport.
+   This produces a symmetric forest and preserves
+   each offered mode at its original fee. Clip
+   all diagonal capacities to the reduced margin
+   and use the corresponding lower bounds.
+   In the residual tree, keep at-most budget
+   intervals for the external parent load as in
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`.
+
+   At a vertex of margin :math:`r` and parent cap
+   :math:`C`, consider an at-most budget :math:`k`.
+   A capacity option of fee :math:`p_i` and
+   resulting lower bound :math:`l_i` uses the child
+   load-sum interval :math:`[A_{k-p_i},B_{k-p_i}]`.
+   When this child interval exists and the budget
+   is nonnegative, the parent load is in
+
+   .. math::
+
+      [\max(0,l_i-B_{k-p_i}),\ \min(C,r-A_{k-p_i})].
+
+   Empty intervals are discarded. For two surviving
+   options with :math:`p_i\le p_j`, nesting of
+   child budgets gives :math:`B_{k-p_i}\ge A_{k-p_j}`
+   and :math:`A_{k-p_i}\le A_{k-p_j}`.
+   Since :math:`l_i\le r`, the lower endpoint of
+   the first interval is at most the upper endpoint
+   of the second. Clipping at :math:`C` preserves
+   this because both intervals are nonempty.
+   The first upper endpoint is also at least the
+   second upper endpoint. Thus the pair intersects,
+   and the union over all choices is one interval.
+   Child merges, nesting in :math:`k`, and witness
+   reconstruction now follow the forest procedure
+   with a scan of the supplied options at each node.
+   If there are :math:`L` options over :math:`n`
+   vertices, the parent tables take at most
+   :math:`O(n(B+1)^2+L(B+1))` exact arithmetic
+   operations. A root's external load is zero.
+
+   Test feasibility of a given per-vertex fee ceiling
+   by using the largest diagonal cap of each vertex
+   among its available options below that ceiling,
+   including equality. A vertex without such an
+   option rejects the test. The fixed-mode flow
+   test is exact. In particular, check overall
+   feasibility and test ceiling zero.
+   When the optimum is positive, the smallest
+   positive feasible ceiling :math:`M` is an
+   offered fee, and the optimal total fee lies
+   in :math:`[M,nM]`. For doubling guesses
+   :math:`U` of the optimum, keep options at or
+   below price :math:`U` and round their fees
+   down in units of :math:`\varepsilon U/(2n)`.
+   Use the integer procedure to find the least feasible
+   scaled budget up to :math:`\lfloor 2n/\varepsilon\rfloor`
+   and reconstruct a witness at that budget. Compare the
+   witnesses for all feasible guesses at their original fees.
+   For a guess between the optimum and twice that value,
+   every level used by an optimal solution is retained
+   and its scaled fee sum fits the budget. The reconstructed
+   witness thus has scaled cost at most that of the optimum.
+   Restoring its original fees adds at most one scaling unit
+   per vertex, for a total at most :math:`\varepsilon U/2`.
+   This gives the relative guarantee. Rational arithmetic
+   has polynomial bit length throughout.
+
+
 .. prf:corollary:: Fixed charges on a one-way cycle with attached trees
    :label: cor-finite-design-one-way-cycle-fixed-charges
 
@@ -17567,6 +17654,54 @@ reciprocal cycle when its number of vertices is bounded.
    budget, clear the denominators of the fees and
    budget and apply the integer-budget solver. Its
    budget dependence is on the resulting integer value.
+
+
+.. prf:corollary:: Several price levels on bounded reciprocal cores
+   :label: cor-finite-design-reciprocal-core-tiered-diagonal-prices
+
+   Retain the rational directed support of
+   :prf:ref:`cor-finite-design-bounded-rank-reciprocal-core`
+   with fixed cycle rank and fixed maximum size of a
+   reciprocal block in its undirected 2-core. Each
+   vertex may offer an explicit finite list of
+   diagonal capacities and nonnegative prices. For
+   integral prices and an integer budget :math:`B`,
+   feasibility and reconstruction take polynomial
+   time in the binary input length and :math:`B`.
+   For rational prices the minimum-cost problem
+   admits an FPTAS with exact infeasibility and
+   zero-cost decisions.
+
+.. prf:proof::
+
+   Reserve the fixed signed flows on the bridges
+   of the attached trees as in the core construction.
+   Use the price-level intervals of
+   :prf:ref:`cor-finite-design-forest-tiered-diagonal-prices`
+   for each detached component and each rooted
+   attachment, including the modes of its core
+   vertex. The artificial margin at a core vertex
+   is the mean of its two margins after bridge
+   reservations. Clip diagonals to that fixed
+   margin when forming the load intervals.
+
+   For every local budget tuple in a reciprocal
+   block, the same interval inequalities constrain
+   the mean core-edge loads alongside the net-flow
+   capacity inequalities. Eliminating those loads
+   gives the same closed polyhedral projections,
+   with their true integer budgets. The number of
+   projections remains polynomial for fixed block
+   size. Enumerate the chord-parameter candidates
+   from the bounded intersections and add the
+   minimum budgets of all blocks and detached
+   components, exactly as in the binary-mode proof.
+   Reconstruction chooses one available level of
+   each vertex from the stored intervals. Replacing
+   each list by its maximum capacity under a
+   fee ceiling gives the exact ceiling test, and
+   the forest price-level scaling applies to the
+   resulting integral-budget oracle.
 
 
 .. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
