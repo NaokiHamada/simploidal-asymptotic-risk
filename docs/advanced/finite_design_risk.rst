@@ -13131,6 +13131,94 @@ work limit with both allowances. The candidate returned
 255, under both original and ``Random(3)`` vertex orders.
 
 
+
+.. prf:corollary:: Conditioning an almost bipartite augmented boundary
+   :label: cor-finite-design-clique-boundary-small-transversal
+
+   Use the rank-two port setting of
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+   Fix every singleton port and delete it and its incident
+   edges from the augmented boundary. Let :math:`J` be the
+   graph on the remaining boundary vertices. If a supplied
+   subset :math:`T\subseteq V(J)` leaves a bipartite graph
+   :math:`J-T`, the exact remaining cover problem can be
+   solved using at most :math:`2^{|T|}` bipartite matching
+   instances.
+
+   In particular, if the forced-deleted original boundary has
+   a valid bipartition and every added edge within a shore
+   meets one common vertex :math:`v`, then
+   :math:`T=\{v\}` is sufficient. The two decisions are
+   whether to select :math:`v` or to require its remaining
+   neighbors.
+
+.. prf:proof::
+
+   Choose a subset :math:`U\subseteq T` of the vertices
+   excluded from the cover. It must be independent in
+   :math:`J[T]`. Select :math:`T\setminus U` and force the
+   set :math:`F=N_J(U)\setminus T`. Their selections meet
+   every edge incident to :math:`T` or :math:`F`.
+   The remaining cover cost for this choice is
+
+   .. math::
+
+      |T|-|U|+|F|+\operatorname{vc}(J-(T\cup F)).
+
+   The last graph is an induced subgraph of the supplied
+   bipartite graph. A maximum matching yields its cover
+   value and a reconstructible set of selected vertices.
+   Every original cover has one of these excluded subsets,
+   and each recovered cover is valid in :math:`J`.
+   Minimize over the allowed subsets, then restore the
+   original singleton ports and the private clique covers.
+
+   For the claimed sufficient condition, removing
+   :math:`v` removes all same-shore added edges. Every
+   surviving edge then crosses the original bipartition,
+   so the two induced residual graphs can be solved by
+   bipartite matching. In the included case remove only
+   :math:`v`; in the excluded case also select and
+   remove all its remaining neighbors.
+
+Modify the 34-vertex boundary example of
+:prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+Give the triangle at index two ports :math:`L_2,L_3`,
+using one port twice and keeping its paired four-clique
+on the original two ports. Removing the two forced vertices
+now leaves the complete bipartite graph on sixteen per
+shore plus the edge :math:`L_2L_3`. If :math:`L_2` is
+selected, the remaining matching has size fifteen and
+the total boundary cover size is :math:`2+1+15=18`.
+If :math:`L_2` is excluded, the sixteen right vertices
+and :math:`L_3` must all be selected. With the two
+previously forced vertices the cost is nineteen.
+The optimum remains eighteen on the boundary and 103
+including the private cliques. The demand-three dual is
+insensitive to the changed spokes because its spoke
+weights are zero. The exact additional budget remains
+256 and the total is 1,480 rows.
+
+
+
+The PyTorch-BSF candidate
+``8734087031cf8f53688ab1991d4f4a9f3a1239e8``
+uses this conditional matching on the recognized 34-hub
+example. In a second example it also changes the triangle
+at index four to use ports :math:`L_2,L_4`. The two
+same-shore edges then share :math:`L_2`. Selecting
+:math:`L_2` still has boundary cost eighteen; excluding
+it also requires :math:`L_4` and gives boundary cost
+twenty. Both graphs therefore have the same optimal count.
+
+The earlier package candidate reaches the work limit on
+both examples. The new candidate returns the 1,480-row
+witness at allowance 256 and certifies infeasibility at
+255 on each example, under both original and ``Random(3)``
+labels. The bipartite example from the preceding corollary
+retains the same exact witness and work debit.
+
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
