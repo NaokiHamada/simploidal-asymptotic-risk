@@ -20100,11 +20100,19 @@ the true prefix order.
    must open; reject if its opening is unavailable or
    its open lower bound also exceeds the upper bound.
    Check the global upper conditions, then subtract the
-   forced fee and use the remaining deficits. A
-   two-coordinate table clips the total and coordinate
-   lower-bound reductions at those deficits. It computes
-   the minimum opening count in pseudopolynomial time
-   and allows recovery by the fixed-mode criterion. The constructed
+   forced fees and use the remaining deficits for the
+   total load and the two hub loads. For each optional
+   leaf, the closed and open lower bounds in the preceding
+   fixed-mode criterion give three nonnegative integer
+   reductions. A table records the minimum opening count
+   for each triple of accumulated reductions, clipping
+   each coordinate at its deficit. Processing a leaf
+   either leaves the triple unchanged or adds its triple
+   of reductions at a unit fee. The table is pseudopolynomial
+   and recovers a fixed opening mode meeting all three
+   lower bounds. When the edge caps are equal, the two
+   hub lower bounds coincide and only the deficit for the
+   smaller hub margin needs to be tracked. The constructed
    instances are feasible with all :math:`2n` openings.
    At tolerance :math:`1/(2n+1)` an FPTAS would return
    the exact integer optimum, deciding subset sum.
