@@ -13517,6 +13517,100 @@ reached the work limit at both allowances. The previously
 accepted unconditioned and one-, two-, and three-vertex
 cases retained their results, witnesses and work debits.
 
+.. prf:corollary:: A density certificate for a boundary shore
+   :label: cor-finite-design-clique-boundary-dense-shore
+
+   In the rank-two clique boundary of
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`,
+   first delete the required singleton ports. Color the
+   surviving original boundary with shores
+   :math:`A,B` of sizes :math:`a,b`. Suppose all edges
+   of the augmented graph within a shore lie in :math:`A`,
+   with :math:`a\leq b`. If fewer than :math:`b`
+   of the possible :math:`ab` crossing edges are missing,
+   selecting the whole shore :math:`A` is a minimum
+   cover of the surviving augmented boundary.
+
+.. prf:proof::
+
+   The crossing subgraph saturates :math:`A` by Hall's
+   condition. If a nonempty set :math:`S\subseteq A`
+   of size :math:`t` had fewer than :math:`t` neighbors,
+   it would have at least :math:`b-t+1` missing neighbors
+   per vertex. Hence the number of missing crossing edges
+   would be at least
+
+   .. math::
+
+      t(b-t+1)=b+(t-1)(b-t)\geq b,
+
+   since :math:`1\leq t\leq a\leq b`. A matching
+   saturating :math:`A` implies a lower bound of
+   :math:`a` on the cover size. Taking :math:`A`
+   attains it because it meets each crossing edge and every
+   internal edge of the augmented boundary. Restore the
+   required singleton ports. For each private clique,
+   omit a vertex with no boundary neighbor if one exists.
+   Otherwise its port set is hit, so omit a vertex whose
+   unique boundary neighbor is selected.
+
+The strict density threshold cannot be relaxed uniformly.
+In the complete bipartite graph, removing all :math:`b`
+edges incident to one vertex of :math:`A` destroys every
+matching saturating that shore. Conversely, equality at
+the threshold need not destroy such a matching. The
+certificate then leaves the instance for another method.
+
+The crossing edge count is the original surviving edge
+count plus the number of added crossing edges after
+duplicate removal. With the original coloring and edge
+count available, one pass over the added edges tests
+the conflict side and counts the new crossing edges.
+One pass over the colored vertices obtains the side sizes
+and the selected shore. These scans require neither
+a matching solve nor the edge lists for conditional
+residuals. A bounded implementation may try them after
+the earlier conditional plans decline. The recognition
+and private recovery work must still fit their respective
+allowances.
+
+For a 34-hub example return to
+:prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+Replace the triangle port pairs at indices two, four,
+six, and eight by :math:`(L_2,L_3),(L_4,L_5),(L_6,L_7),(L_8,L_9)`,
+retaining the four-clique ports. Delete the original edges
+:math:`L_iR_{i+2\bmod17}` for :math:`1\leq i\leq15`.
+After selecting :math:`L_0,R_1`, the four-cliques
+fill the missing diagonal, leaving fifteen missing
+crossing edges on shores of size sixteen. The certificate
+selects the whole surviving left shore, with cost sixteen.
+The original shift-one perfect matching is still present
+before singleton selection. Together with the fractional
+unit-degree weights on the private clique edges it gives
+an optimal fractional row witness of :math:`3/2` on
+all 153 blocks. The minimum tight cover has size
+:math:`16+2+85=103`. The exact additional row allowance
+is 256, giving 1,480 total rows.
+
+Also remove :math:`L_3R_6`. The shift-one perfect
+matching survives here as well, so the same optimum is
+proved by that matching. There are now sixteen missing
+crossing edges, and the density certificate declines.
+
+
+The PyTorch-BSF candidate
+``69ef6154e9629709abc515e335fac47c385a45dc``
+returned 1,480 rows at allowance 256 and certified
+infeasibility at 255 on the fifteen-missing-edge example.
+This held for the original labels and a ``Random(3)``
+relabeling, whereas the preceding four-vertex candidate
+reached the work limit at both allowances. Discovery used
+1,905 and 1,907 units of the 2,116-unit cap, with cover
+and recovery debits 10,089 and 10,091. On the sixteen-edge
+case the real solver meter was unchanged by the refusal
+and the prior public outcome persisted in both label
+orders.
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
