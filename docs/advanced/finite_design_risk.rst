@@ -17653,6 +17653,54 @@ reciprocal cycle when its number of vertices is bounded.
    budget dependence is on the resulting integer value.
 
 
+.. prf:corollary:: Several price levels on bounded reciprocal cores
+   :label: cor-finite-design-reciprocal-core-tiered-diagonal-prices
+
+   Retain the rational directed support of
+   :prf:ref:`cor-finite-design-bounded-rank-reciprocal-core`
+   with fixed cycle rank and fixed maximum size of a
+   reciprocal block in its undirected 2-core. Each
+   vertex may offer an explicit finite list of
+   diagonal capacities and nonnegative prices. For
+   integral prices and an integer budget :math:`B`,
+   feasibility and reconstruction take polynomial
+   time in the binary input length and :math:`B`.
+   For rational prices the minimum-cost problem
+   admits an FPTAS with exact infeasibility and
+   zero-cost decisions.
+
+.. prf:proof::
+
+   Reserve the fixed signed flows on the bridges
+   of the attached trees as in the core construction.
+   Use the price-level intervals of
+   :prf:ref:`cor-finite-design-forest-tiered-diagonal-prices`
+   for each detached component and each rooted
+   attachment, including the modes of its core
+   vertex. The artificial margin at a core vertex
+   is the mean of its two margins after bridge
+   reservations. Clip diagonals to that fixed
+   margin when forming the load intervals.
+
+   For every local budget tuple in a reciprocal
+   block, the same interval inequalities constrain
+   the mean core-edge loads alongside the net-flow
+   capacity inequalities. Eliminating those loads
+   gives the same closed polyhedral projections,
+   with their true integer budgets. The number of
+   projections remains polynomial for fixed block
+   size. Enumerate the chord-parameter candidates
+   from the bounded intersections and add the
+   minimum budgets of all blocks and detached
+   components, exactly as in the binary-mode proof.
+   Reconstruction chooses one available level of
+   each vertex from the stored intervals. Replacing
+   each list by its maximum capacity under a
+   fee ceiling gives the exact ceiling test, and
+   the forest price-level scaling applies to the
+   resulting integral-budget oracle.
+
+
 .. prf:proposition:: Strong hardness of uniform fixed charges on bipartite cores
    :label: prop-finite-design-fixed-charge-packing-hardness
 
