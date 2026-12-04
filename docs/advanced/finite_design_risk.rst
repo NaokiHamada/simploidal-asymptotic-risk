@@ -17084,8 +17084,9 @@ diagonal supplies the remaining unit at that leaf.
    Suppose the undirected non-diagonal support is connected
    with one cycle, and each cycle edge supports just one
    direction. The directions need not form a directed
-   cycle. The attached trees may have arbitrary reciprocal
-   capacities. Uniform-fee saturation has an exact
+   cycle. On attached tree edges the two directional
+   capacities may differ, and a direction may be absent.
+   Uniform-fee saturation has an exact
    polynomial-time algorithm. For nonnegative integer fees
    and budget :math:`B`, a minimum-fee solution within
    budget can be found in time polynomial in the binary
@@ -17151,14 +17152,18 @@ diagonal supplies the remaining unit at that leaf.
    margin by including that parent load. Neither map
    changes any opening choice or fee.
 
-   For each tree, apply the at-most integer-budget
-   interval computation of
-   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`
-   to compute the feasible parent-load interval for
-   every budget from zero to :math:`B`. Empty states
-   are allowed. Under the affine map from
-   :math:`t` to parent load, each state gives an
-   interval in :math:`I`, possibly empty or all of
+   For each tree, use the capped forest budget
+   recurrence from
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`.
+   At each nonroot vertex, intersect every parent-load
+   interval with the range from zero to the residual
+   reciprocal cap of its parent edge before passing it
+   up the tree. Apply the same intersection with the
+   external parent cap at the root. This computes the
+   feasible parent-load interval for every budget from
+   zero to :math:`B`, including empty states. Under the
+   affine map from :math:`t` to parent load, each state
+   gives an interval in :math:`I`, possibly empty or all of
    :math:`I` for a constant map. Collect the endpoints
    of these intervals along with the endpoints of
    :math:`I`. At any fixed :math:`t` the least
@@ -17217,7 +17222,10 @@ diagonal supplies the remaining unit at that leaf.
 
    Determine the fixed tree nets and the affine cycle
    nets in a common parameter :math:`t` as in the
-   preceding corollary. On each cycle edge the net is
+   preceding corollary. Clip unlimited arcs to their
+   applicable clone margins and reject unequal total margins
+   or a fixed tree reservation above its directed cap.
+   On each cycle edge the net is
    between minus its reverse capacity and its forward
    capacity. Intersect these bounds. Partition the
    resulting bounded interval at the zeros of the
@@ -17244,8 +17252,11 @@ diagonal supplies the remaining unit at that leaf.
    Use a virtual parent edge with cap :math:`M_v`,
    and clip its root diagonal caps to :math:`M_v`.
    Clip other diagonal caps to the fixed remaining
-   margins. By the forest budget algorithm, each local
-   budget :math:`b_v\in\{0,\ldots,B\}` gives a
+   margins. Use the capped forest budget recurrence
+   as in the one-way case, with the fixed residual
+   reciprocal caps on the tree edges and cap
+   :math:`M_v` on the virtual edge. Each local budget
+   :math:`b_v\in\{0,\ldots,B\}` gives a
    feasible parent-load interval :math:`I_v(b_v)`,
    or an empty state.
 
@@ -24187,9 +24198,10 @@ would instead require a unit diagonal at the other leaf.
 .. prf:corollary:: Directional capacity excess, clone imbalance, and cycle rank
    :label: cor-finite-design-directional-excess-imbalance-cycle-rank
 
-   Consider integer hub--leaf transport with arbitrary directed
-   off-diagonal capacities, no hub diagonals, and one paid
-   diagonal increment of at most two at each eligible leaf.
+   Consider integer hub--leaf transport with finite nonnegative
+   integer off-diagonal capacities in each direction, no hub
+   diagonals, and one paid diagonal increment of at most two
+   at each eligible leaf.
    Opening fees are nonnegative rationals. The two clone
    margins may differ at both hubs and leaves. Write
    :math:`K=\sum_v(R_v-S_v)_+` for total positive clone
@@ -24293,6 +24305,11 @@ would instead require a unit diagonal at the other leaf.
    net candidate requires polynomial work. When there
    are no nonforest edges, the net comes directly from
    the tree cuts, even for binary-encoded margins.
+
+   The preprocessing in
+   :prf:ref:`cor-finite-design-directed-clone-preprocessing`
+   preserves all fixed diagonal modes and can reduce :math:`D`
+   before this enumeration.
 
 
 .. prf:proposition:: A four-terminal restriction on local matching charges
