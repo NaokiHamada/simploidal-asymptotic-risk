@@ -1,0 +1,218 @@
+PyTorch-BSF research program
+============================
+
+Long-term objective
+-------------------
+
+Given previously unseen data or an unfamiliar black-box optimization
+problem, PyTorch-BSF should use active learning to select observations
+optimally for a stated objective and evaluation budget. It should
+automatically subdivide and merge simplices, revise how cells are joined,
+and recover a Bézier space whose domain matches the underlying topology
+whenever that topology is identifiable from the available observations.
+The result should make the supported resolution and unresolved structural
+ambiguities explicit.
+
+For each task, identify the target (data support, intrinsic domain, embedded
+image, Pareto set, or Pareto front), available observations, evaluation cost,
+and criterion for recovery. The chart domain and its image can have different
+topologies when the map has self-intersections. A Pareto set in decision
+space and a Pareto front in objective space are also distinct targets.
+For exact recovery, specify the intended equivalence, such as homeomorphism
+of the support or graph incidence after suppressing degree-two subdivision
+vertices. For recovery at finite resolution, state the feature scale and
+which structures the claim covers. Matching Betti numbers is one diagnostic.
+
+Operational definition of optimality
+------------------------------------
+
+An active policy uses the observations and charged evaluations so far to
+choose another evaluation, update the space, or stop. Specify which queries
+are allowed, how their costs are charged, which space updates are admissible,
+and the action when evidence is insufficient. A recovery guarantee is
+relative to a problem class with stated noise, coverage, and feature scales.
+
+For the first budgeted comparison, minimize expected integrated prediction
+error subject to a fixed evaluation budget and a stated bound on topology
+error. If the bound is infeasible, report the cost–error tradeoff. Define
+the evaluation measure, how uncovered regions contribute, and whether the
+probability guarantee is worst-case or based on a declared distribution.
+For a geometry-only task or an incumbent known topology, the existing
+optimal allocation can supply a benchmark. For unknown topology, measure
+the value of observations that discriminate between plausible spaces and the
+opportunity cost of spending the same budget on fitting. Use the same
+allowed observations and cost accounting for all policies in a comparison.
+State whether a claimed optimum is an exact optimum, a bound, or an
+empirical result for the selected baselines.
+
+Research ownership
+------------------
+
+The session pursuing research uses this program to choose and carry out the
+next question. Theory, proofs, and reproducibility evidence belong in this
+repository. Reusable library implementations belong in `PyTorch-BSF`_.
+Treat the ongoing finite-sample risk and optimal-design research as an input
+that evolves over time. At the start of a research stage, read the latest
+relevant chapters, branch or PR status, and handoff. Coordinate overlapping
+questions through the handoff and existing work records. Cite the exact
+revision and theorem or experiment used in a claim.
+
+Choosing the next question
+--------------------------
+
+1. Identify the current bottleneck under a specific observation model.
+   Possibilities include distinguishing two plausible topologies, deciding
+   whether to spend an evaluation on exploration or on a known chart,
+   choosing a valid split or merge, and estimating the geometry after the
+   structure is known.
+2. Check which part the latest results already solve. Start by reproducing a
+   representative case of the strongest applicable result. If two tasks have
+   similar impact, prefer the one that reuses a verified result and has a
+   clear proof obligation or benchmark. Additional closed forms are valuable
+   here when they improve a design choice, change a budget requirement, or
+   supply a controlled reference case.
+3. State a bounded deliverable and a decision rule before starting. Examples
+   are a lower bound and a matching algorithm for a specified oracle, an
+   implementable criterion with a baseline comparison, or a counterexample
+   that changes the necessary assumptions.
+4. Continue, narrow, or redirect based on the outcome. Record useful partial
+   results and counterexamples, and explain what they imply for the next
+   decision. A failed candidate or unresolved dependency can make a different
+   question the highest-priority one.
+
+Use existing finite-sample results
+----------------------------------
+
+* **Known coordinates and candidate topology.** Use conditional risk
+  :prf:ref:`thm-finite-design-skeleton-risk` to evaluate feasible allocations
+  and individual designs. Use the exact finite-design comparisons and inverse
+  moment thresholds in :doc:`advanced/finite_design_risk` to choose tests and
+  to distinguish identifiability from finite expected risk.
+* **Allocation under a fixed budget or target risk.** Start with the current
+  results for the applicable design family and its constraints. For example,
+  :prf:ref:`thm-finite-design-integer-allocation` gives the exact count
+  allocation for the separable population objective. State whether an
+  allocation is optimal for that objective, for the realized finite design,
+  or for an approximation. Record how shared controls transfer errors across
+  incident charts and how observation costs enter the budget.
+* **Approximate charts.** Combine the fixed-design bias result
+  :prf:ref:`thm-finite-design-skeleton-bias` with the variance calculation
+  when their assumptions apply. This gives a common comparison for low
+  degree, high degree, and geometric refinement. Changing topology
+  introduces additional errors such as missing support or incorrect joins.
+* **Latent coordinates.** Use :prf:ref:`thm-finite-design-point-cloud-risk`
+  for conditional local shape uncertainty under a fixed incidence structure.
+  Use :prf:ref:`thm-finite-design-point-cloud-shared-noise` when the same
+  observations are reused across faces under that theorem's assumptions.
+  Verify local rank and chart assignment before using either result.
+* **Response-dependent structural selection.** Check the conditional noise
+  assumptions before applying a fixed-design formula after selection. As a
+  benchmark, use pilot observations to select structure and design, then
+  independently collected observations to fit them. A policy reusing the
+  pilot observations for fitting needs its own analysis. Account separately
+  for selection failures, approximation bias, and fitting error.
+
+Research sequence
+-----------------
+
+The sequence below gives dependencies and candidate milestones. Reorder it
+when new results remove a prerequisite or reveal a more consequential gap.
+
+**1. Connect optimal allocation to structural decisions.** Start with
+a declared family of one-dimensional candidate domains and one explicit
+query model. Include a connected curve with difficult curvature, a curve
+with a genuine gap, and cases close to the stated resolution. Use the latest
+finite-sample risk or allocation result to choose where to measure within
+each candidate. Compare the next query that best improves a fixed fit with
+one that best distinguishes the candidate structures. Count discovery,
+boundary localization, and estimation against the same budget. A useful
+milestone is a condition under which the structural query is preferable,
+supported by a bound or a controlled equal-cost comparison. The unresolved
+dependency is the reliability and cost of the evidence used to distinguish
+a true gap from a smooth but poorly sampled region.
+
+**2. Make refine, coarsen, cut, and join decisions reversible and comparable.**
+Define the candidate operations and the measurements that support or
+invalidate each one. Exact subdivision and compatible coarsening can
+preserve the geometry or domain, depending on their conditions. A cut,
+join, or other incidence change can alter topology. Carry transfer or
+refitting costs, geometric error, and uncertainty through each choice.
+Include evidence that can reverse a premature split or join. Use as
+baselines a fixed space, predetermined sampling followed by the same update
+rule, and active sampling with fixed topology. These comparisons isolate
+the contribution of acquisition and of changing the model structure.
+
+**3. Handle unknown coordinates and richer complexes.** Progress from
+curves with known query coordinates to embedded graphs with unknown
+coordinates, then to higher-dimensional simplicial or simploidal complexes
+when the simpler cases isolate the relevant mechanisms. Check close
+nonincident branches, self-intersections, small components, holes, and
+shared faces. Compare graph reconstruction with established methods under
+the same observation model, such as the procedure analyzed by
+`Lecci, Rinaldo and Wasserman`_ for sampled metric graphs. Use existing
+graph and embedding experiments as baselines after checking their
+source revisions, protocols, and failure cases.
+
+**4. Validate with a black-box optimization problem.** Choose an initial
+multi-objective problem with a known Pareto set or front and at least one
+topological feature the learner could miss. Specify whether an evaluation is
+an objective or constraint call, a scalarized solve, or another operation,
+and charge the corresponding costs to every method. Verify what the chosen
+oracle can expose about the target. Compare against an equal-cost
+nonadaptive design and an appropriate optimization baseline. Evaluate
+decision-space and objective-space recovery separately when both matter.
+Proceed to an application with unknown ground truth once benchmarks give a
+way to assess the claims and report unresolved regions.
+
+Validation and handoff
+----------------------
+
+Define the comparison set, costs, seeds, and success criteria before
+inspecting confirmation results. Include failed fits and regions where the
+learner abstains. Report topology errors (missed and false components,
+cycles or joins as applicable), boundary and geometry errors, predictive
+error on a common evaluation measure, and actual cost. For noise and
+resolution, check both cases within the claimed regime and the first
+plausible failures outside it. Keep tuning instances and confirmation
+instances distinct. A finite replay verifies the reported cases. A theorem
+needs a proof covering its full stated domain.
+
+At each handoff, record the following in the relevant chapter, experiment
+record, or existing issue and link to it from the research work in progress.
+
+* The question, observation model, target, loss and budget, and the current
+  blocking decision.
+* Reused results, source revisions or PRs, exact applicable assumptions,
+  and any mismatch between the result and the new setting.
+* The evidence, proof status, commands or artifacts needed for reproduction,
+  and the failure cases that still constrain the claim.
+* The next bounded experiment or proof obligation, what outcome would change
+  the plan, and any overlap with work in progress elsewhere.
+
+The starting checkpoint is step 1. Compare existing adaptive-curve evidence
+with the latest finite-sample allocation results. Choose one declared
+observation model, one structural decision, and a risk-based within-chart
+baseline. Update this checkpoint when the working session selects that case
+or when a new result changes the priority.
+
+Publication
+-----------
+
+Choose a venue when there is a coherent, defensible contribution. Establish
+the closest prior work from primary sources, state which result, algorithm,
+or reproducible finding is new, and check that every main claim has support
+commensurate with its scope. A restricted theorem with a clear practical
+implication can justify a focused paper. Broader empirical claims require
+comparisons and independent confirmation that cover the claimed settings.
+
+Compare venues using their current scope, readership, review criteria,
+deadlines, length, and artifact policies. Record the choice and rationale,
+then prepare the formatted manuscript source and PDF, bibliography, figures,
+supplementary proofs and experiments, reproducibility package, and required
+declarations or cover letter. Give the authors the exact remaining decisions,
+including author order, acknowledgments, conflicts, disclosure and submission
+details where applicable. The human authors perform the final review and
+submit.
+
+.. _PyTorch-BSF: https://github.com/opthub-org/pytorch-bsf
+.. _Lecci, Rinaldo and Wasserman: https://www.jmlr.org/papers/v15/lecci14a.html
