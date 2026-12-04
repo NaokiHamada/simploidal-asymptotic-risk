@@ -23944,6 +23944,117 @@ forced to be one half. An integer net on either single path
 would instead require a unit diagonal at the other leaf.
 
 
+.. prf:corollary:: Directional capacity excess, clone imbalance, and cycle rank
+   :label: cor-finite-design-directional-excess-imbalance-cycle-rank
+
+   Consider integer hub--leaf transport with arbitrary directed
+   off-diagonal capacities, no hub diagonals, and one paid
+   diagonal increment of at most two at each eligible leaf.
+   Opening fees are nonnegative rationals. The two clone
+   margins may differ at both hubs and leaves. Write
+   :math:`K=\sum_v(R_v-S_v)_+` for total positive clone
+   imbalance. For every hub--leaf pair :math:`f`, let
+   :math:`m_f` be the smaller directed capacity and
+   :math:`d_f` their absolute difference, treating missing
+   arcs as having zero capacity. Set :math:`D=\sum_f d_f`
+   and let :math:`\beta` be the cycle rank of the support
+   with :math:`m_f>0`. Exact minimum-cost saturation,
+   with an integer witness, takes time
+
+   .. math::
+
+      2^D\bigl(2(K+D)+1\bigr)^\beta
+
+   times a polynomial in input bit size. When the reciprocal
+   support is a forest, the bound does not depend on the
+   numerical value of :math:`K`.
+
+.. prf:proof::
+
+   Reject unequal total row and column margins. Regard the
+   greater capacity at each pair as the sum of a reciprocal
+   capacity :math:`m_f` and a directional excess :math:`d_f`.
+   Enumerate the integer load :math:`e_f\in[0,d_f]` carried
+   by that excess. For any feasible fixed opening mode,
+   integrality gives a saturated integer flow. Taking
+   :math:`e_f` as the positive part of the flow in the larger
+   direction minus :math:`m_f` leaves a feasible reciprocal
+   transport. Conversely, every feasible reciprocal solution
+   extends by adding back the chosen excess loads.
+
+   For each chosen excess load, subtract it from its tail
+   row margin and head column margin. Reject any negative
+   margin. The remaining positive imbalance :math:`K'`
+   satisfies :math:`K'\le K+\sum_f e_f\le K+D`: each
+   subtraction decreases the tail's row-minus-column
+   difference and increases the head's by the same amount.
+   Each connected component of the remaining reciprocal
+   support must have total difference zero.
+
+   The cycle cancellation of
+   :prf:ref:`cor-finite-design-hub-imbalance-cycle-rank`
+   applies to the reciprocal problem even when leaves have
+   unequal clone margins. Start from an integer witness of
+   a fixed opening mode. On a directed cycle of positive
+   net amounts, transfer half the minimum net around the
+   cycle from each forward entry to its reverse entry.
+   The common capacity bounds, all row and column margins,
+   and the realized integer diagonals are preserved. The net
+   stays integral and its divergence is the remaining row
+   minus column difference at every vertex, including at
+   leaves. Canceling such cycles makes the positive net
+   acyclic. In each component :math:`C` its path
+   decomposition bounds every absolute edge net by the
+   component's total positive imbalance :math:`K'_C`.
+
+   Fix a net with the required divergence. Subtract its
+   positive directed loads from the appropriate row and
+   column margins. The reduced margins at each vertex are
+   equal by the divergence identity. Reject negative
+   margins or nets exceeding the reciprocal edge capacity.
+   Use common edge caps :math:`m_f-|y_f|` for signed nets
+   :math:`y_f`, and clip both diagonal modes to the new
+   common leaf margin. Removing the net from a
+   cycle-adjusted witness leaves symmetric off-diagonal
+   loads, possibly half-integral. Keep its realized
+   integer leaf diagonals. The remaining exact degree at
+   each vertex is then integral, and ordinary bipartite
+   transportation with those degrees and integer edge
+   caps gives an integral replacement for the symmetric
+   loads. Conversely, an integral symmetric residual
+   extends by adding the net and then the excess. Clipping
+   does not increase the increment, so a least-cost
+   symmetric residual is obtained by
+   :prf:ref:`cor-finite-design-b-matching-small-leaf-lowers`.
+
+   Fix a spanning forest :math:`T` of the reciprocal support.
+   Within an excess branch, enumerate the net on each
+   nonforest edge :math:`f` in component :math:`C(f)` between
+   :math:`-\min(m_f,K'_{C(f)})` and
+   :math:`\min(m_f,K'_{C(f)})`. The remaining divergence
+   determines each tree-edge net by its tree cut. The
+   acyclic net of every feasible mode appears in this
+   enumeration for some excess branch. All retained residual
+   solutions lift, so taking the cheapest one is exact.
+
+   More precisely, the number of net candidates in each
+   surviving excess branch is at most
+   :math:`\prod_{f\notin T}(2\min(m_f,K'_{C(f)})+1)`, with
+   the product over supported nonforest edges. The sum of
+   these bounds over excess branches is at most
+
+   .. math::
+
+      \prod_f(d_f+1)\prod_{f\notin T}
+      \bigl(2\min(m_f,K+D)+1\bigr).
+
+   This is bounded by the stated factor since
+   :math:`d_f+1\le2^{d_f}`. Each excess branch and each
+   net candidate requires polynomial work. When there
+   are no nonforest edges, the net comes directly from
+   the tree cuts, even for binary-encoded margins.
+
+
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
 
