@@ -192,6 +192,142 @@ With two interior rows the tail is
 The conclusion also describes the conditional contribution of the
 proper innovation alone when the boundary controls are estimated.
 
+Inverse moments for a quartic triangle
+--------------------------------------
+
+.. prf:theorem:: Sharp mean-risk threshold for a quartic triangle
+   :label: thm-finite-design-quartic-triangle-mean
+
+   Fit the three proper controls of a correctly specified degree-four
+   Bézier triangle from :math:`n` independent uniform interior rows with
+   known coordinates. Keep the boundary controls at their exact values.
+   Assume independent errors conditional on the design, with mean zero
+   and common positive total variance. Use uniform evaluation and let
+   :math:`R` be the conditional risk divided by that variance. The proper
+   design has full column rank almost surely exactly when :math:`n\geq3`.
+   In that range,
+
+   .. math::
+      :label: finite-design-quartic-triangle-mean
+
+      \mathbb E[R]<\infty \quad\Longleftrightarrow\quad n\geq5.
+
+.. prf:proof::
+
+   In barycentric coordinates :math:`x+y+z=1`, the three proper basis
+   functions are the components of :math:`12xyz(x,y,z)`. Dropping their
+   common factor in both the design and evaluation Gram leaves the
+   normalized risk unchanged. Let :math:`A` have rows
+   :math:`a_i=x_i y_i z_i(x_i,y_i,z_i)` and let :math:`G` be the
+   corresponding uniform evaluation Gram. Three interior points almost
+   surely are not collinear, so their barycentric row vectors, and hence
+   the corresponding design rows, are linearly independent. The rank
+   cannot reach three with fewer rows. Since :math:`G` is fixed positive
+   definite, :math:`R=\operatorname{tr}(G(A^\top A)^{-1})` is bounded above
+   and below by positive constants times
+   :math:`\lambda_{\min}(A^\top A)^{-1}`.
+
+   If all the :math:`x_i` are at most :math:`t`, the squared norm of
+   the first column of :math:`A` is at most :math:`nt^4`. This event
+   has probability :math:`(2t-t^2)^n`. Therefore for small positive
+   :math:`t`, the probability of :math:`R` exceeding a constant times
+   :math:`t^{-4}` is bounded below by a positive constant times
+   :math:`t^n`. Integration of this tail gives an infinite mean for
+   :math:`n=3,4`.
+
+   For finiteness it suffices to treat :math:`n=5`, because more rows
+   increase :math:`A^\top A` in positive semidefinite order. Choose a
+   pair :math:`i,j` maximizing :math:`\lVert a_i\times a_j\rVert` and
+   write :math:`w` for its unit normal. Let
+   :math:`\lambda_1\geq\lambda_2\geq\lambda_3>0` be the eigenvalues of
+   :math:`A^\top A`. Cauchy--Binet gives
+
+   .. math::
+
+      \lambda_1\lambda_2
+      \leq \sum_{r<s}\lVert a_r\times a_s\rVert^2
+      \leq \binom{5}{2}\lVert a_i\times a_j\rVert^2,\qquad
+      \det(A^\top A)
+      \geq \lVert a_i\times a_j\rVert^2
+          \sum_{k\notin\{i,j\}}|a_k\cdot w|^2.
+
+   Thus :math:`\lambda_3\leq t^2` implies
+   :math:`|a_k\cdot w|\leq \sqrt{10}\,t` for the three remaining rows.
+   For any fixed pair, let :math:`w` be its unit normal, let
+   :math:`p=3/4` and put
+   :math:`J(w)=\mathbb E[|XYZ\,w\cdot(X,Y,Z)|^{-p}\mid w]`,
+   where :math:`(X,Y,Z)` is an independent uniform point.
+   Conditional on the pair, Markov's inequality and independence bound
+   the probability of the three inequalities by
+   :math:`(\sqrt{10}\,t)^{3p}J(w)^3`. We can sum this bound over all
+   ten fixed pairs, since the maximizing pair has to be one of them.
+
+   To show :math:`\mathbb E[J(w)^3]<\infty`, split the evaluation
+   domain by its largest barycentric coordinate. In each part the
+   remaining coordinates :math:`u,v` have constant density and the
+   omitted coordinate is at least :math:`1/3`. It suffices to bound
+   the third moment of the contribution of each part. In these
+   coordinates, the line through the two sampled points has one of
+   the forms :math:`u+a+bv=0` or :math:`v+a+bu=0`, with
+   :math:`|b|\leq1` and :math:`|a|\leq2`. The affine form
+   :math:`w\cdot(X,Y,Z)` is a scalar multiple of the displayed form.
+   The absolute value of that scalar is bounded below uniformly.
+   Indeed, the three coefficients of the affine form in the basis
+   :math:`1,u,v` are proportional to :math:`(a,1,b)` or
+   :math:`(a,b,1)`, and the fixed invertible map from these
+   coefficients to :math:`w` gives :math:`\lVert w\rVert=1`.
+   In the first form the map from
+   :math:`(a,b,v_i,v_j)` to the coordinates of the pair has absolute
+   Jacobian :math:`|v_i-v_j|`. The pair has bounded joint density.
+   Integrating over :math:`v_i,v_j\in[0,1]` shows that the line
+   parameters have bounded density with respect to :math:`da\,db`
+   on this chart. The other chart follows by exchanging
+   :math:`u,v`.
+
+   By symmetry it is enough to use :math:`u+a+bv=0`. After dropping
+   the omitted coordinate and enlarging the integration region to
+   :math:`(0,1]^2`, the integral to control in
+   :math:`L^3(da\,db)`, for :math:`|b|\leq1`, is
+
+   .. math::
+
+      \int_0^1\int_0^1 (uv)^{-p}|a+u+bv|^{-p}\,du\,dv.
+
+   For dyadic :math:`U,V` in :math:`\{1,1/2,1/4,\ldots\}`, denote
+   its integral over :math:`(U/2,U]\times(V/2,V]` by
+   :math:`I_{U,V}(a,b)`. The :math:`L^3(da)` norm of the average of
+   :math:`|a+s|^{-p}` over any interval of length :math:`h>0` is
+   a constant times :math:`h^{1/3-p}`. Translation and scaling give
+   the power, while the unit interval average is bounded locally
+   since :math:`p<1` and has integrable cube at infinity since
+   :math:`3p>1`. Bounding the weights by constants times
+   :math:`U^{-p}V^{-p}`, we may integrate first over the variable
+   with the larger interval length in the affine form. Minkowski's
+   inequality in the other variable then gives
+
+   .. math::
+
+      \lVert I_{U,V}(\cdot,b)\rVert_{L^3(da)}
+      \leq C U^{1-p}V^{1-p}\max(U,|b|V)^{1/3-p}.
+
+   For :math:`U\geq V` the maximum is :math:`U`. For
+   :math:`U\leq V`, integrating the cube in :math:`b` and splitting
+   at :math:`|b|=U/V` gives
+   :math:`\int_{-1}^1\max(U,|b|V)^{1-3p}\,db
+   \leq C U^{2-3p}/V`. With :math:`p=3/4`, the
+   :math:`L^3(da\,db)` bounds are therefore
+   :math:`CU^{-1/6}V^{1/4}` for :math:`U\geq V` and
+   :math:`CU^{1/6}V^{-1/12}` for :math:`U\leq V`.
+   The sum over :math:`V\leq U` is bounded by :math:`CU^{1/12}`,
+   and the sum over :math:`U\leq V` is bounded by :math:`CV^{1/12}`.
+   The remaining dyadic sums converge, so Minkowski and monotone
+   convergence give the asserted third moment.
+
+   Combining the bounds yields
+   :math:`\Pr(\lambda_3\leq t^2)\leq C t^{9/4}`. Consequently
+   :math:`\Pr(R>x)\leq C x^{-9/8}` for large :math:`x`, which
+   gives a finite mean.
+
 Inverse moments for uniform interval designs
 --------------------------------------------
 
