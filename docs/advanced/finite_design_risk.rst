@@ -13611,6 +13611,87 @@ case the real solver meter was unchanged by the refusal
 and the prior public outcome persisted in both label
 orders.
 
+.. prf:corollary:: Complete crossing support with internal conflicts
+   :label: cor-finite-design-clique-boundary-complete-crossing
+
+   In the rank-two clique boundary of
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`,
+   first select and delete the required singleton ports.
+   Suppose every crossing pair of two shores :math:`A,B`
+   is an edge of the surviving augmented boundary :math:`J`.
+   Write :math:`D_A=J[A]` and :math:`D_B=J[B]` for its
+   internal conflict graphs. Then
+
+   .. math::
+
+      \operatorname{vc}(J)=\min\bigl\{
+         |A|+\operatorname{vc}(D_B),
+         |B|+\operatorname{vc}(D_A)\bigr\}.
+
+   In particular, if both internal conflict graphs consist
+   of disjoint edges, one can compute the exact cover with
+   a single scan of those conflicts after identifying the
+   complete crossing support.
+
+.. prf:proof::
+
+   Omitting a vertex in each shore leaves their crossing
+   edge uncovered. Every cover thus includes all of at
+   least one shore. When it includes :math:`A`, only the
+   internal graph :math:`D_B` requires additional choices,
+   and a minimum cover of :math:`D_B` suffices. The same
+   argument applies when :math:`B` is fully selected.
+   Taking the cheaper choice establishes the formula.
+   For disjoint edges every cover needs one vertex per
+   edge and choosing one endpoint of each attains that
+   size. Recover the private cliques after restoring
+   the forced singleton ports by the rule in
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+
+The crossing support is complete exactly when its
+distinct crossing edge count is :math:`|A||B|`. This test
+uses the original crossing count and the number of
+surviving added crossing edges after removing duplicates.
+When it succeeds and the internal conflicts are disjoint,
+the two endpoint lists and the original color sets give
+the cover directly. Missing crossing edges can change
+the formula. For example, two shores of size two with
+one internal edge each have cover size three with a
+complete crossing support. After deleting one crossing
+edge its endpoints may both be omitted and the other
+vertices give a cover of size two.
+
+For a 34-hub example return to
+:prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+Replace the triangle port pairs at indices two, four,
+six, and eight by
+:math:`(L_2,L_3),(L_4,L_5),(L_6,L_7),(R_2,R_3)`,
+using the original four-clique ports. The surviving
+crossing graph is :math:`K_{16,16}`. The left shore
+has three disjoint conflict edges and the right shore
+has one. Choosing the entire left shore and one right
+vertex takes seventeen selections. Including the two
+singleton ports and private baseline 85 gives tight
+cover size 104. The original fractional dual on the
+regular crossing support and private clique edges
+still certifies :math:`3/2` on all 153 blocks, giving
+an additional budget of 257 and total 1,481 rows.
+
+
+The PyTorch-BSF candidate
+``eb543d83ab5be0b067093bf008a7f9373e0eca87``
+uses this rule for the three-plus-one disjoint conflict
+case after earlier planners decline. For the original
+labeling and a ``Random(3)`` relabeling it used 1,956
+and 1,958 discovery units of a 2,176-unit cap. The actual
+cover and recovery debits were 10,320 and 10,322. At
+allowance 257 the candidate returned 1,481 rows and at
+256 it certified infeasibility in both label orders. The
+preceding density candidate reached its work limit at
+both allowances. Removing the single surviving crossing
+edge :math:`L_2R_4` makes the new certificate decline
+with no solver debit in either label order.
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
