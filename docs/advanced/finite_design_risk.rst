@@ -17532,6 +17532,188 @@ exactly.
    denominators.
 
 
+
+.. prf:proposition:: Grid computation from a supplied tree decomposition
+   :label: prop-finite-design-treewidth-fixed-charge-grid
+
+   In the symmetric fixed-charge model, let a
+   tree decomposition of width at most
+   :math:`w\ge0` be
+   supplied for the simple non-diagonal core.
+   Residual margins and diagonal capacities
+   are nonnegative integers, finite edge
+   capacities are symmetric and integral,
+   and opening fees are nonnegative
+   rationals. Openings may be forbidden.
+   Put :math:`U=2\max(\{0\}\cup\{r_v:v\in V\})`,
+   where :math:`r_v` is the residual margin.
+   On a nice decomposition with :math:`N`
+   nodes, an exact minimum-fee saturated
+   transport can be recovered, or infeasibility
+   certified, using
+
+   .. math::
+
+      O\!\left(N(w+1)(U+1)^{2w+2}\right)
+
+   arithmetic operations. A supplied decomposition
+   with :math:`B` bags can be made nice with
+   :math:`O((w+1)(B+1)+|E|)` nodes in
+   polynomial preprocessing time.
+
+.. prf:proof::
+
+   For any fixed feasible opening set, an integral
+   saturated transport exists on the doubled
+   graph. Averaging with its transpose gives
+   a half-integer symmetric witness with the
+   same openings, as in
+   :prf:ref:`prop-finite-design-bounded-branch-fixed-charge-grid`.
+   Double the units of all loads, margins,
+   and capacities. Keep the fees in their
+   original units and clip all edge caps to
+   the smaller incident margin before
+   enumerating loads.
+
+   Root the supplied bag tree. Replace
+   multiple children by binary joins using
+   copies of the same bag. Between distinct
+   bags remove unwanted vertices before
+   adding new ones, changing one vertex
+   per node. The intermediate bags retain
+   the width bound. Extend the root and
+   leaves to empty bags using the same
+   operations, and contract redundant
+   copies. Give each edge one owner
+   among bags containing both endpoints.
+   A unary copy of that bag introduces
+   the edge, with no change to its bag.
+   These operations preserve the connected
+   occurrence subtree of every vertex.
+   The binary joins use
+   :math:`O(B)` copies, the chains use
+   :math:`O((w+1)(B+1))` nodes, and
+   each edge needs one introduction.
+
+   At a bag record, for each of its
+   vertices, the sum of loads on
+   incident edges introduced in the
+   subtree below it, including the
+   current node. Discard sums greater
+   than the doubled margin. The
+   entry is the least fee on
+   vertices already forgotten below
+   the bag, given these sums. Every
+   edge incident to a forgotten
+   vertex has its owner in that
+   subtree by connectedness of the
+   vertex's occurrence bags.
+
+   An empty leaf has one entry of
+   cost zero. At an introduce-vertex
+   node, append a zero coordinate:
+   that vertex cannot occur in the
+   child subtree. At an introduce-edge
+   node, enumerate loads from zero
+   to the edge's clipped cap, add
+   a load to both endpoint
+   coordinates, and take the least
+   cost for each resulting state.
+
+   At a forget node, the removed
+   vertex's incident load is complete.
+   Subtract it from the margin to
+   obtain the diagonal remainder.
+   Charge zero if the remainder
+   fits the free capacity. Charge
+   the opening fee if the remainder
+   needs the offered capacity,
+   the vertex can open, and the
+   remainder fits the opened
+   capacity. Discard the state
+   otherwise. Remove the coordinate
+   and keep the least resulting
+   cost. Each vertex has exactly
+   one forget boundary, namely
+   the parent of its highest
+   occurrence.
+
+   At a join, the two edge sets
+   are disjoint because each edge
+   has one owner. A vertex outside
+   the common bag cannot occur in
+   both child subtrees, so the
+   vertices already charged in
+   the two tables are disjoint.
+   Add the two degree vectors
+   coordinatewise, discarding sums
+   above margins. The entry for
+   each resulting vector is
+   the least sum of child costs
+   reaching it. Thus any fees
+   for shared bag vertices are
+   deferred to their forget
+   nodes.
+
+   The invariant follows by
+   induction over these operations.
+   At the empty root the entry
+   includes all vertices and edges.
+   Stored predecessor choices
+   restore each edge load and the
+   openings, and the remainders
+   supply the diagonal flows.
+   Undo the factor of two to
+   obtain a symmetric transport.
+   The global half-integer witness
+   property guarantees that the
+   grid attains the original
+   optimum.
+
+   A table contains at most
+   :math:`(U+1)^{w+1}` states.
+   A join tries at most
+   :math:`(U+1)^{2w+2}` pairs,
+   with :math:`O(w+1)` work
+   per pair. The introduce-edge
+   factor is at most
+   :math:`U+1`, so all other
+   nodes fit the same bound.
+   Traceback fits it as well.
+   Finite costs are sums of
+   input fees, and a common
+   fee denominator has bit
+   length at most the sum of
+   their input denominator
+   lengths. Thus the arithmetic
+   uses polynomial bit lengths,
+   with the load grid determined
+   by the integer margins.
+
+The parallel length-four paths of
+:prf:ref:`prop-finite-design-parallel-band-fixed-charge-hardness`
+have a supplied width-two
+decomposition. Start with
+central bag :math:`\{L,R\}`
+and attach one chain of bags
+per path :math:`L-a_i-b_i-c_i-R`:
+
+.. math::
+
+   \{L,R,a_i\},\qquad \{R,a_i,b_i\},\qquad \{R,b_i,c_i\}.
+
+Every edge is covered,
+and the bags of each
+vertex form a connected
+subtree. Therefore an
+FPTAS for the unit-fee
+problem even with a
+supplied width-two
+decomposition would
+imply :math:`\mathrm{P}=\mathrm{NP}`
+by that proposition.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
