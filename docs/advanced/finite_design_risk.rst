@@ -18260,6 +18260,214 @@ approximation scheme for the whole class would imply
 :math:`\mathrm P=\mathrm{NP}`.
 
 
+
+.. prf:proposition:: Fixed charges with one shared vertex in a symmetric core
+   :label: prop-finite-design-one-hub-fixed-charge-interval
+
+   In the symmetric saturation model, suppose that deleting one
+   vertex :math:`r` leaves components with at most a fixed number
+   :math:`p` of positive-fee eligible diagonal sites each. The
+   private components may have arbitrary size and topology.
+   A polynomial time algorithm minimizes a uniform opening fee.
+   For arbitrary nonnegative rational fees there is a fully
+   polynomial time approximation scheme. Both algorithms report
+   infeasibility exactly and recover an opening set and saturated
+   transport when feasible.
+
+.. prf:proof::
+
+   Open every zero-fee site. For each private component, add
+   a copy of :math:`r` with its original margin and no diagonal,
+   and put its original edges to that component at the copy.
+   Fix a local opening subset and let :math:`z` be the total
+   load from that component into the copy. Limit :math:`z` to
+   the interval from zero to the margin of :math:`r`.
+   Filling the remaining margin of the copy with a common
+   external load in both directions puts its feasible external
+   loads in the setting of
+   :prf:ref:`prop-finite-design-parent-bridge-fixed-charge-interval`.
+   Subtracting each external load from the root margin gives
+   the possible :math:`z`. This interval can also be computed
+   directly by minimizing and maximizing the common clone
+   load in a bounded transportation problem. Symmetry makes it
+   possible to average with the transpose to recover the witness.
+
+   Enumerate the at most :math:`2^p` local positive-fee subsets
+   of each component. By the parent-bridge interval proposition,
+   at any upper cost budget the union of their feasible load
+   intervals is an interval or empty. It is obtained by taking
+   the smallest lower and largest upper endpoints of the
+   feasible subsets within budget. The intervals of a component
+   are nested as its budget increases.
+
+   With nonnegative integer fees, fix a budget cap :math:`K`
+   and combine components one by one. The interval for the
+   first :math:`i` components at budget :math:`k` is the union
+   over :math:`0\le b\le k` of the sums of the prefix interval
+   at budget :math:`k-b` and component :math:`i`'s interval
+   at budget :math:`b`. All nonempty sums contain the sum
+   at the respective least feasible prefix and component budgets,
+   by nesting. Thus each update is again an interval or empty,
+   and its two endpoints suffice for the computation. Record
+   the intermediate tables. At the root, try each allowed
+   mode and subtract its fee from the budget. The remaining
+   interval must meet the degree band at :math:`r` for that
+   mode. Split an intersecting root load among the components
+   by backtracking through budget splits and interval sums.
+   At each component find a listed mode whose interval contains
+   its assigned load and whose fee fits its assigned budget.
+   Use the scaled fee during a scaled run. Recover the
+   corresponding transport by bounded flow.
+   Components with no edges to the root contribute only load
+   zero when feasible.
+
+   Given the local mode intervals, the combination uses
+   :math:`O(m(K+1)^2)` exact operations for :math:`m` private
+   components. Endpoint arithmetic and reconstruction have
+   polynomial bit length. With a uniform positive fee, count
+   openings and take :math:`K` to be the number of eligible
+   vertices. A common zero fee reduces to testing saturation
+   with every eligible opening.
+
+   For the fully polynomial scheme, check feasibility with all
+   openings and check for zero cost with only zero-fee openings.
+   Otherwise use the fee scaling and budget cap
+   :math:`K=\lfloor 2n/\varepsilon\rfloor` from
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`,
+   with :math:`n` the number of vertices. The guesses of the
+   optimum and the rounding-error proof use only monotonicity of
+   feasibility and the bound of :math:`n` on the number of
+   openings. In each scaled run keep the original local mode
+   lists restricted to allowed sites, even if some formerly
+   positive fees round to zero. Their sizes remain at most
+   :math:`2^p`. This gives the same approximation guarantee
+   in time polynomial in the input length and
+   :math:`1/\varepsilon`.
+
+.. prf:proposition:: Directed one-hub obstruction to a fully polynomial scheme
+   :label: prop-finite-design-directed-one-hub-fixed-charge-hardness
+
+   In the directed saturation model with equal integer clone
+   margins, deciding whether a given opening budget suffices
+   is weakly NP-complete on a family of bipartite underlying
+   cores with a shared hub and components of order four after
+   hub deletion. Each component has two eligible sites with
+   unit fees. A fully polynomial approximation scheme on this
+   family would imply :math:`\mathrm P=\mathrm{NP}`.
+
+.. prf:proof::
+
+   For a subset-sum instance with positive weights :math:`w_i`
+   and target :math:`B` between zero and their sum, use one
+   hub :math:`r` of margin :math:`B` with no diagonal. For
+   item :math:`i`, use private vertices :math:`a_i,b_i,c_i,d_i`
+   each of margin :math:`w_i`. Include the directed cycle
+   :math:`r\to a_i\to c_i\to d_i\to r` and the two arcs
+   :math:`b_i\leftrightarrow c_i`. These non-diagonal arcs
+   may all be capped at :math:`w_i`. The private vertices
+   :math:`c_i,d_i` have free diagonal capacity :math:`w_i`.
+   The other two have zero free capacity and can each open
+   capacity :math:`w_i` at unit fee.
+
+   Flow balance equates all four cycle arc loads to a common
+   :math:`q_i` and both arcs at :math:`b_i` to a common
+   :math:`s_i`. At :math:`c_i` the condition is
+   :math:`q_i+s_i\le w_i`. A closed :math:`a_i` requires
+   :math:`q_i=w_i`, and a closed :math:`b_i` requires
+   :math:`s_i=w_i`. At least one opening is necessary.
+   Opening only :math:`a_i` forces :math:`q_i=0`, and
+   opening only :math:`b_i` forces :math:`q_i=w_i`.
+   Both openings allow any :math:`q_i\in[0,w_i]` by choosing
+   :math:`s_i=0` and filling the remaining private margins
+   on the diagonals. The hub requires :math:`\sum_iq_i=B`.
+   Consequently a budget of one opening per item in total is
+   feasible exactly for a subset-sum yes-instance.
+
+   A feasible opening set can be checked by bounded
+   bipartite flow in polynomial time. The optimum on
+   :math:`m` items is either :math:`m` or :math:`m+1`:
+   accumulate whole weights in any order until the next
+   weight would exceed the target. If the current weight sum
+   is below target, open both sites on that next item and
+   use precisely the remaining load there. Use zero load on
+   the unused items. A subset-sum table up to :math:`B`
+   distinguishes the two optima in :math:`O(m(B+1))`
+   operations, establishing weak NP-completeness of the
+   budget decision on this family. At tolerance
+   :math:`1/(m+2)` even the larger feasible optimum,
+   multiplied by :math:`1+\varepsilon`, increases by
+   less than one. Thus an FPTAS would return the exact
+   integral optimum in polynomial time.
+
+
+
+Even reciprocal support with asymmetric capacities can leave a
+gap in the possible loads of one private component at its hub.
+Take the local graph of the one-item example with :math:`w_1=1`,
+let the hub load vary, and add reverse arcs to its four-cycle
+with a common positive capacity :math:`\eta<1/3`. If only one opening
+is allowed and :math:`a_1` is closed, its incoming load from
+:math:`r` is at least :math:`1-\eta`, since its only other
+incoming arc is a reverse arc. If instead :math:`b_1` is
+closed, the arcs between :math:`b_1` and :math:`c_1` exhaust
+the margin at :math:`c_1` in both directions. Balance at
+:math:`a_1` then bounds the load from :math:`r` to
+:math:`a_1` by the reverse capacity :math:`\eta`. The other
+outgoing arc from :math:`r` has capacity :math:`\eta`, so the
+hub load is at most :math:`2\eta`. The original loads zero
+and one remain possible, leaving an open gap between
+:math:`2\eta` and :math:`1-\eta`.
+
+.. prf:corollary:: Integer load grid for one directed hub
+   :label: cor-finite-design-directed-one-hub-fixed-charge-grid
+
+   With one shared hub and a fixed bound on the positive-fee
+   sites per private component, the directed equal-clone
+   problem admits a pseudopolynomial exact algorithm with
+   integer margins and capacities and arbitrary nonnegative
+   rational opening fees. If :math:`U` is the hub margin
+   and :math:`m` the number of private components, the
+   global table takes :math:`O(m2^p(U+1))` arithmetic operations
+   after polynomial time preparation of the local mode
+   intervals, where :math:`p` bounds the charged sites per
+   component.
+
+.. prf:proof::
+
+   Open all zero-fee sites, including at the hub. For each
+   fixed private opening mode, make the hub copy with
+   no diagonal as before. The sum of outgoing flow at that
+   copy equals the sum of incoming flow because the private
+   margins on the two shores agree. The feasible common
+   load is a projected interval with integral endpoints.
+   Indeed, in the bipartite transportation network require all
+   private terminal margins and use a variable terminal arc
+   for each hub clone with bounds from zero to :math:`U`.
+   Close the network with a return arc from sink to source.
+   The circulating flows form a bounded integral network
+   polytope after clipping capacities to the total margin.
+   Minimizing and maximizing the load on the hub source arc
+   gives integral endpoints. Fixing an integer load inside the
+   interval preserves integral bounds and therefore admits an
+   integral local witness. Keep each mode interval and its
+   original fee separately.
+
+   At each grid load, store the minimum fee over all modes
+   and compatible previous grid loads. A mode with interval
+   :math:`[a,b]` contributes its fee plus the minimum of the
+   preceding table on :math:`[t-b,t-a]\cap[0,U]` at new
+   total load :math:`t`. A sliding window minimum computes
+   these minima in :math:`O(U+1)` operations for the entire
+   interval, by keeping undominated values in increasing
+   index order and removing expired indices. Compare the
+   final costs at loads compatible with each opening mode
+   of the hub, adding that mode's fee before comparing.
+   Predecessor indices give the mode and load in
+   each component for witness recovery. Integral bounded
+   transportation with the optimal opening set fixed ensures
+   that the grid includes a globally optimal witness.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
