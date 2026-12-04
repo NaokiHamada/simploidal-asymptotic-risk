@@ -24198,11 +24198,12 @@ would instead require a unit diagonal at the other leaf.
 .. prf:corollary:: Directional capacity excess, clone imbalance, and cycle rank
    :label: cor-finite-design-directional-excess-imbalance-cycle-rank
 
-   Consider integer hub--leaf transport with finite nonnegative
-   integer off-diagonal capacities in each direction, no hub
-   diagonals, and one paid diagonal increment of at most two
-   at each eligible leaf.
-   Opening fees are nonnegative rationals. The two clone
+   Consider hub--leaf transport with nonnegative integer
+   clone margins and finite nonnegative integer capacities
+   on directed off-diagonal arcs and on each diagonal mode.
+   Hubs have no diagonals, and each eligible leaf has one
+   paid diagonal increment of at most two. Opening fees are
+   nonnegative rationals. The two clone
    margins may differ at both hubs and leaves. Write
    :math:`K=\sum_v(R_v-S_v)_+` for total positive clone
    imbalance. For every hub--leaf pair :math:`f`, let
