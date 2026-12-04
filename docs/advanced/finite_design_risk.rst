@@ -13692,6 +13692,97 @@ both allowances. Removing the single surviving crossing
 edge :math:`L_2R_4` makes the new certificate decline
 with no solver debit in either label order.
 
+.. prf:corollary:: Comparing full-shore covers with missing crossing edges
+   :label: cor-finite-design-clique-boundary-crossing-deficit
+
+   Let :math:`A,B` be a partition of the surviving augmented
+   boundary graph of
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`,
+   after selecting and deleting singleton ports. Write
+   :math:`a=|A|`, :math:`b=|B|`, and let :math:`D>0` count absent
+   crossing pairs. Let :math:`C` be the least cost of a
+   cover that includes one full shore. If
+
+   .. math::
+
+      C\leq a+b-D-1,
+
+   an attaining full-shore cover is also a minimum cover of
+   the surviving augmented boundary.
+
+.. prf:proof::
+
+   Consider a cover that omits nonempty sets of :math:`p`
+   and :math:`q` vertices from the two shores. Every pair
+   between the omitted sets must be absent, giving
+   :math:`pq\leq D`. Since :math:`(p-1)(q-1)\geq0`,
+
+   .. math::
+
+      p+q\leq pq+1\leq D+1.
+
+   The cover contains at least :math:`a+b-D-1` vertices.
+   All covers containing a full shore cost at least
+   :math:`C` by definition. The attaining full-shore
+   cover therefore has minimum cost when the bound holds.
+   Recover the private cliques after restoring the
+   singleton ports by the same rule as in
+   :prf:ref:`cor-finite-design-clique-port-augmented-boundary`.
+
+When the conflicts within each shore are disjoint edges,
+the full-shore optimum is
+:math:`\min\{a+|E(J[B])|,b+|E(J[A])|\}`, where
+:math:`J` denotes the surviving augmented boundary.
+The candidate masks and the missing-pair count are
+already available from the two scans in
+:prf:ref:`cor-finite-design-clique-boundary-complete-crossing`.
+Testing the inequality adds only a scalar comparison
+to that discovery pass. The complete crossing case
+continues to use the exact full-shore formula.
+
+In the three-plus-one conflict example of
+:prf:ref:`cor-finite-design-clique-boundary-complete-crossing`,
+:math:`a=b=16` and :math:`C=17`, so the bound permits up
+to fourteen missing pairs. For example, remove the
+fourteen original crossing edges
+:math:`L_iR_{i+2\bmod17}` for :math:`1\leq i\leq14`.
+They all survive singleton deletion before removal, and
+the shift-one perfect matching remains. Its dual weights,
+together with the fractional clique weights, keep the
+all-:math:`3/2` witness optimal. The minimum tight cover
+still has size 104. The exact additional row allowance
+is 257, with 1,481 total rows. Removing the next edge
+:math:`L_{15}R_0` makes this certificate decline because
+the missing-pair count is now fifteen.
+
+The cutoff is sharp for this conflict distribution and
+the number of missing pairs alone. Instead remove all
+crossing edges incident to :math:`L_2` except the restored
+edge :math:`L_2R_2` in the surviving augmented graph.
+This removes fifteen pairs. Take all surviving left
+vertices except :math:`L_2` and only the right vertex
+:math:`R_2`. The omitted sets have sizes one and fifteen,
+and the selected vertices cover all four internal
+conflicts. The resulting cover has size sixteen, attaining
+the mixed lower bound and beating the cheapest
+full-shore cover of size seventeen.
+
+
+The PyTorch-BSF candidate
+``7daf9f2f776f5c6d229940d51869c1253a52e4fd``
+applies the comparison to the existing disjoint
+three-plus-one conflict route. In the fourteen-missing-edge
+example discovery used 1,927 and 1,928 units of a
+2,120-unit cap under the original labeling and a
+``Random(3)`` relabeling. The respective cover and
+recovery debits were 10,123 and 10,124. Both the one-
+and the fourteen-missing-edge cases returned 1,481 rows
+at allowance 257 and certified infeasibility at 256
+in both label orders. The preceding complete-crossing
+candidate reached its work limit there. Removing the
+fifteenth edge in the distributed example left the
+public result and solver meter unchanged by the refusal.
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
