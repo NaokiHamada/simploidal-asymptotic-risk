@@ -17160,6 +17160,90 @@ diagonal supplies the remaining unit at that leaf.
    remains an FPTAS for the directed instance.
 
 
+.. prf:corollary:: Several diagonal price levels on a directed forest
+   :label: cor-finite-design-forest-tiered-diagonal-prices
+
+   Let the undirected support of a rational clone
+   transport be a forest. The directed edge capacities
+   and the two clone margins may differ. At each
+   vertex a finite list specifies the available
+   diagonal capacities and the nonnegative fee of
+   each choice. With integral fees and budget
+   :math:`B`, an exact saturation test with
+   reconstruction takes time polynomial in the binary
+   input length and :math:`B`. For rational fees
+   the minimum-cost problem admits an FPTAS that
+   decides feasibility and zero cost exactly.
+
+.. prf:proof::
+
+   Choose the signed reservations of
+   :prf:ref:`cor-finite-design-directed-forest-fixed-charges`
+   and subtract them from the directed transport.
+   This produces a symmetric forest and preserves
+   each offered mode at its original fee. Clip
+   all diagonal capacities to the reduced margin
+   and use the corresponding lower bounds.
+   In the residual tree, keep at-most budget
+   intervals for the external parent load as in
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`.
+
+   At a vertex of margin :math:`r` and parent cap
+   :math:`C`, consider an at-most budget :math:`k`.
+   A capacity option of fee :math:`p_i` and
+   resulting lower bound :math:`l_i` uses the child
+   load-sum interval :math:`[A_{k-p_i},B_{k-p_i}]`.
+   When this child interval exists and the budget
+   is nonnegative, the parent load is in
+
+   .. math::
+
+      [\max(0,l_i-B_{k-p_i}),\ \min(C,r-A_{k-p_i})].
+
+   Empty intervals are discarded. For two surviving
+   options with :math:`p_i\le p_j`, nesting of
+   child budgets gives :math:`B_{k-p_i}\ge A_{k-p_j}`
+   and :math:`A_{k-p_i}\le A_{k-p_j}`.
+   Since :math:`l_i\le r`, the lower endpoint of
+   the first interval is at most the upper endpoint
+   of the second. Clipping at :math:`C` preserves
+   this because both intervals are nonempty.
+   The first upper endpoint is also at least the
+   second upper endpoint. Thus the pair intersects,
+   and the union over all choices is one interval.
+   Child merges, nesting in :math:`k`, and witness
+   reconstruction now follow the forest procedure
+   with a scan of the supplied options at each node.
+   If there are :math:`L` options over :math:`n`
+   vertices, the parent tables take at most
+   :math:`O(n(B+1)^2+L(B+1))` exact arithmetic
+   operations. A root's external load is zero.
+
+   Test feasibility of a given per-vertex fee ceiling
+   by using the largest diagonal cap of each vertex
+   among its available options below that ceiling,
+   including equality. A vertex without such an
+   option rejects the test. The fixed-mode flow
+   test is exact. In particular, check overall
+   feasibility and test ceiling zero.
+   When the optimum is positive, the smallest
+   positive feasible ceiling :math:`M` is an
+   offered fee, and the optimal total fee lies
+   in :math:`[M,nM]`. For doubling guesses
+   :math:`U` of the optimum, keep options at or
+   below price :math:`U` and round their fees
+   down in units of :math:`\varepsilon U/(2n)`.
+   Run the integer procedure with cap
+   :math:`\lfloor 2n/\varepsilon\rfloor` and
+   compare reconstructed candidates at original fees.
+   A guess between the optimum and twice that value
+   includes an optimal solution. Restoring fees at
+   its at most :math:`n` selected levels loses
+   at most one scaling unit per vertex, giving the
+   relative guarantee. Rational arithmetic has
+   polynomial bit length throughout.
+
+
 .. prf:corollary:: Fixed charges on a one-way cycle with attached trees
    :label: cor-finite-design-one-way-cycle-fixed-charges
 
