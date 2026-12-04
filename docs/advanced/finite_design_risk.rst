@@ -13797,6 +13797,88 @@ candidate reached its work limit there. Removing the
 fifteenth edge in the distributed example left the
 public result and solver meter unchanged by the refusal.
 
+.. prf:corollary:: Weighted clique ports as cut penalties
+   :label: cor-finite-design-weighted-clique-port-penalties
+
+   Consider a vertex-weighted boundary graph with
+   pairwise disjoint private cliques attached. There
+   are no edges between the cliques, and each private
+   vertex has at most one boundary neighbor. All
+   weights are nonnegative rationals. Layer the
+   private weights within each clique by their
+   distinct positive values. At each layer, its port
+   set consists of the boundary neighbors of private
+   vertices at or above that weight. Discard any
+   layer with a portless vertex at or above its
+   weight. If the remaining port sets have size at
+   most two and the boundary graph with those port
+   pairs added is bipartite, one minimum cut computes
+   an exact minimum-weight cover. More generally a
+   supplied set :math:`T` whose removal makes the
+   augmented boundary bipartite takes at most
+   :math:`2^{|T|}` minimum cuts.
+
+.. prf:proof::
+
+   Fix a set :math:`Y` covering the original boundary
+   edges. In a private clique :math:`Q` all but one
+   private vertex must be selected. A private vertex
+   can be omitted when it has no boundary neighbor or
+   its neighbor lies in :math:`Y`. Omitting a heaviest
+   such vertex saves its weight from the sum
+   :math:`W_Q` of private weights. If none can be
+   omitted, the optimal cost for this clique is
+   :math:`W_Q`.
+
+   Write the distinct positive weights in order as
+   :math:`0<t_1<\cdots<t_\ell`, with :math:`t_0=0`.
+   Omitting a vertex of weight :math:`t_j` saves
+   :math:`\sum_{i\le j}(t_i-t_{i-1})`. Thus the
+   private optimum is a base cost
+   :math:`W_Q-\max_{v\in Q}w_v` plus penalty
+   :math:`t_i-t_{i-1}` for each missed layer.
+   A layer is missed if it has no qualifying
+   portless vertex and its port set misses
+   :math:`Y`. Each such port set is nonempty.
+   Summing over the cliques gives a boundary
+   objective consisting of the hard original
+   edge constraints, the boundary vertex costs,
+   and nonnegative singleton or pair penalties.
+
+   Use a bipartition :math:`A,B` of the augmented
+   boundary. For :math:`a\in A`, place :math:`a`
+   on the source side of the cut exactly when it
+   is selected. For :math:`b\in B`, place
+   :math:`b` there exactly when it is unselected.
+   A vertex cost is an arc from :math:`a` to the
+   sink or from the source to :math:`b`, respectively.
+   A penalty for missing :math:`\{a,b\}` is an arc
+   :math:`b\to a` of that capacity. A singleton
+   penalty is a source-to-:math:`a` or
+   :math:`b`-to-sink arc. Represent a hard boundary
+   edge by the same pair arc of capacity above the
+   sum of all finite costs. A cover exists by
+   selecting the whole boundary, so no optimal cut
+   pays a hard arc. The cut value then agrees
+   exactly with the boundary objective. Start
+   reconstruction with every private vertex selected
+   and omit a heaviest allowed vertex in each clique
+   that has an allowed omission.
+
+   For the second claim, enumerate the membership
+   of the supplied vertices :math:`T` in
+   :math:`Y`. Reject a choice missing both ends
+   of a hard edge within :math:`T`. An incident
+   hard edge either becomes satisfied or forces the
+   opposite vertex into the cover. An incident
+   soft penalty becomes a constant, a singleton
+   penalty, or zero. The remaining pairs lie in
+   the bipartite augmented boundary off :math:`T`,
+   so one cut gives an optimum for that choice.
+   Restore the constants and minimize over the
+   choices.
+
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
