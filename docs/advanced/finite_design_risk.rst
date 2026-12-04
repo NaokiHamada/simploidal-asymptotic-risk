@@ -13029,6 +13029,108 @@ cover debit was 8,098 and 8,087 for the first example, and
 8,010 and 7,976 for the second.
 
 
+
+.. prf:corollary:: Reducing private clique covers to an augmented boundary
+   :label: cor-finite-design-clique-port-augmented-boundary
+
+   Let :math:`H` have unit vertex prices and a specified
+   boundary :math:`B`, with arbitrary induced graph
+   :math:`H[B]`. Suppose every component of :math:`H-B` is
+   a clique, and each private vertex has at most one
+   boundary neighbor. A clique contributes a port set when
+   every private vertex has a boundary neighbor. This set
+   consists of all the clique's distinct boundary neighbors.
+   Let :math:`\mathcal H` be the family of these port sets
+   together with the two-endpoint sets of the edges of
+   :math:`H[B]`. Then
+
+   .. math::
+
+      \operatorname{vc}(H)
+      =
+      \sum_i(|C_i|-1)+\tau(\mathcal H),
+
+   where :math:`\tau` denotes the minimum hitting
+   cardinality. If each port set has at most two members,
+   select every singleton port and discard every hyperedge
+   already hit. The remaining problem is ordinary vertex
+   cover on the augmented boundary. When this graph is
+   bipartite, matching gives an exact minimum and a
+   reconstructible witness in polynomial time.
+
+.. prf:proof::
+
+   Any cover selects a set :math:`Y\subseteq B` that hits
+   the ordinary boundary edges. Every private clique needs
+   at least :math:`|C_i|-1` vertices. A clique with a
+   missing port attains this bound by omitting that vertex.
+   A clique with a recorded port set attains the bound
+   precisely when :math:`Y` meets that set: then one
+   private vertex attached to a selected port can be
+   omitted. Otherwise each spoke forces its private
+   endpoint, adding one to the private cost.
+
+   From any such :math:`Y` add one member of each missed
+   port set. This gives a hitting set of size at most
+   :math:`|Y|` plus the total private surcharge. It cannot
+   uncover an ordinary boundary edge. Conversely, select
+   any optimum hitting set of :math:`\mathcal H` and
+   keep all but one private vertex of each clique, omitting
+   one without an unselected neighbor in the boundary.
+   This gives the claimed exact value and witness.
+
+   A singleton port is present in every hitting set.
+   Once all singletons and their incident hyperedges
+   have been dealt with, every surviving hyperedge is a
+   pair, so the optimization is a vertex cover on the
+   remaining boundary vertices. The bipartite minimum can
+   be recovered from a maximum matching by Kőnig's theorem.
+
+For example, take two shores of size seventeen and let the
+boundary graph be complete bipartite minus the matching
+of same-index pairs. At each index :math:`i` use one private
+triangle and one private four-clique with their ports on
+the pair :math:`L_i,R_i`, repeating ports as needed.
+Use both ports in each four-clique. Give the triangle at
+index zero only port :math:`L_0` and the triangle at
+index one only port :math:`R_1`, while the other triangles
+use both ports. Adding the pair sets restores the missing
+matching, and the two singletons force
+:math:`L_0,R_1` to be selected. The remaining boundary
+cover number is sixteen, so the augmented boundary
+requires eighteen selected vertices. With the private
+baseline 85, the tight cover size is 103.
+
+Give all edges demand three. The all-:math:`3/2`
+assignment is optimal by dual weights :math:`1/16` on
+the original boundary edges, :math:`1/2` on triangle
+edges and :math:`1/3` on four-clique edges, with zero on
+the spokes. The 153 row blocks need :math:`153+103=256`
+additional rows, and eight face floors per block give a
+total of 1,480 rows.
+
+
+
+The PyTorch-BSF candidate
+``860e2d7791b39d52580c86fdf9b391ae9423d191``
+checks this reduction for recognized boundaries of 33 or 34
+vertices and private cliques of order three or four. It
+adds the rank-two port edges, selects the singleton ports,
+and verifies bipartiteness after deleting the forced
+vertices. Discovery runs in the existing local work
+allowance, and materializing the reduced matching instance
+requires a funded setup and matching quote in addition to
+the reserved row reconstruction.
+
+In the 34-vertex example, the reduced matching graph has
+32 vertices and 256 edges. Discovery used 1,680 of 2,176
+units, the cover quote was 17,916, and the actual cover
+debit was 13,844. The previous public path reached its
+work limit with both allowances. The candidate returned
+1,480 rows at allowance 256 and certified infeasibility at
+255, under both original and ``Random(3)`` vertex orders.
+
+
 .. prf:proposition:: A two-port penalty from matching reachability
    :label: prop-finite-design-matching-reachability-two-port-cover
 
