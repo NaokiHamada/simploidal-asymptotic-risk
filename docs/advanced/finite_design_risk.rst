@@ -18693,6 +18693,155 @@ and one remain possible, leaving an open gap between
    operation bound.
 
 
+
+.. prf:proposition:: One-hub approximation from connected fee prefixes
+   :label: prop-finite-design-one-hub-connected-fee-prefixes
+
+   Consider the one-hub directed model with rational row and
+   column margins, capacities and nonnegative opening fees.
+   Open the zero-fee sites and suppose each private component
+   has at most :math:`p` remaining eligible sites. For each
+   component and each opening mode, the set of possible
+   outgoing loads at a copy of the hub is a closed interval
+   or empty, with incoming load determined by the private
+   margin difference. A fee prefix is the collection of all
+   local modes of fee at most a given value.
+
+   Suppose that, except on at most :math:`t` private components,
+   the union of the feasible load intervals in every fee prefix
+   is empty or a single interval. For fixed :math:`p,t`,
+   uniform fees admit exact polynomial time minimization and
+   general fees admit a fully polynomial approximation scheme.
+   Both algorithms detect infeasibility exactly, and return a
+   saturated transport and its opening set when feasible.
+
+.. prf:proof::
+
+   Assume the total row and column margins coincide, since
+   otherwise saturation is impossible. Denote the hub margins
+   by :math:`A_r,B_r` and each private component's totals
+   by :math:`A_i,B_i`. In the setting of
+   :prf:ref:`cor-finite-design-directed-one-hub-affine-grid`,
+   each local outgoing hub load :math:`z_i` has
+   incoming load :math:`z_i+A_i-B_i`. The local rational mode
+   intervals follow by minimizing and maximizing :math:`z_i`
+   in the bounded transportation network with the hub diagonal
+   absent. Clip the two hub clone loads at their respective
+   margins. A fixed hub mode with diagonal cap :math:`c`
+   requires the sum of the outgoing loads to lie in
+   :math:`[\max(0,A_r-c),A_r]`. Aggregate margin balance then
+   gives the correct incoming margin after putting the common
+   remainder on the hub diagonal. The same criterion holds
+   for components with no incident hub edge, using load zero
+   for any feasible local mode.
+
+   Enumerate the :math:`2^p` possible paid subsets in each
+   component, compute their mode intervals, and test the stated
+   property at all distinct local mode fees. Enumerate one
+   fixed mode per exceptional component. For fixed :math:`p,t`
+   this produces only a constant number of choices. Each fixed
+   component then has an interval or an empty set at any
+   budget. Each remaining component also has an interval or
+   an empty set at every budget, by hypothesis.
+
+   With nonnegative integer mode fees and a budget cap, use
+   the nested interval table from
+   :prf:ref:`prop-finite-design-one-hub-fixed-charge-interval`.
+   The interval of a prefix of components is the union of
+   the sums over all compatible budget splits, and all
+   nonempty summands contain the sum at the two least
+   feasible budgets. Check each hub mode including its fee.
+   When reconstructing a load and budget for a component,
+   choose a local mode of fee within that budget containing
+   the recovered load. A bounded flow then produces the
+   transport for that mode. Choosing the cheapest original
+   witness across the guesses gives an exact answer for unit
+   fees, where the number of eligible sites suffices as a
+   budget cap. A common positive fee amounts to rescaling.
+   A zero optimum or infeasibility can be tested directly
+   by saturating with only zero-fee openings or with all
+   openings, respectively.
+
+   For rational fees, proceed as in the fee-bracketing proof
+   of :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`.
+   If the optimum is positive, find the least positive
+   site fee :math:`M` such that opening all sites of fee at
+   most :math:`M` permits saturation. With :math:`n` original
+   vertices, :math:`M\le\operatorname{OPT}\le nM`. Starting
+   from :math:`M`, double guesses :math:`U` up to :math:`nM`,
+   including the endpoint. In a scaled run use
+   :math:`\Delta=\varepsilon U/(2n)` and budget cap
+   :math:`\lfloor 2n/\varepsilon\rfloor`. Discard whole local
+   and hub modes of actual fee greater than :math:`U`.
+   Give every other mode with actual total fee :math:`f`
+   the integer fee :math:`\lfloor f/\Delta\rfloor`.
+   A scaled budget retains a prefix of the original
+   full-mode fee order, since the truncation and the
+   rounding threshold both bound that same fee. Thus the
+   interval hypothesis still holds for every nonexceptional
+   component. Use the interval algorithm at the scaled
+   fees, and compare the recovered candidates by the
+   original fees.
+
+   For the first guess with :math:`U\ge\operatorname{OPT}`,
+   all the original optimum's modes survive and their
+   scaled total fits the cap. The guessed exceptional
+   modes can be chosen as in that optimum. There is one
+   mode per private component and one at the hub, at most
+   :math:`n` altogether. Undoing the round-down adds less
+   than :math:`n\Delta\le\varepsilon\operatorname{OPT}`
+   to the unscaled value of the minimum scaled cost.
+   All rational calculations have polynomial bit length.
+   The budget table is polynomial in :math:`n` and
+   :math:`1/\varepsilon`, with a constant factor from
+   mode enumeration for fixed :math:`p,t`.
+
+A sufficient condition for a component's fee prefixes to be
+intervals is local feasibility with only its zero-fee sites
+open. Every local mode then contains the nonempty free-mode
+interval, by monotonicity in the diagonal capacities. The
+fee-prefix test also allows components for which positive-fee
+openings are locally mandatory. In the directed hardness
+construction of
+:prf:ref:`prop-finite-design-directed-one-hub-fixed-charge-hardness`,
+each component fails the test at fee one.
+
+The order of full-mode fees can differ from the order obtained
+by summing separately rounded site fees. For a directed example,
+give the hub :math:`r` and private vertices :math:`a,b,c,u`
+margin two, and give private vertices :math:`f,g` margin one.
+Use the arcs on :math:`r\to a\to u\to c\to r`, the bypass
+:math:`r\to c`, and both directions of each of
+:math:`bc,fu,gu`. Give :math:`c,u` free diagonal capacity
+two. The only other private diagonal capacities are paid,
+at :math:`a,b,f,g`, with capacities equal to their margins
+and fees :math:`8,8,18/5,23/5`. The hub has no diagonal.
+
+If :math:`a` is closed, the load on its path is two,
+forcing :math:`b,f,g` open and giving outgoing hub load two.
+If :math:`a` is open but :math:`b` closed, the two arcs
+between :math:`b` and :math:`c` exhaust the margin of
+:math:`c`, so the hub load is zero. With :math:`a,b` open,
+the bypass permits any hub load in :math:`[0,2]`, even
+with :math:`f,g` closed. The true fee prefixes are empty
+below eight, have load zero from eight up to sixteen, and
+give the whole interval at sixteen or more.
+
+With unit scaling, rounding the site fees separately gives
+:math:`8,8,3,4`. At rounded budget fifteen, opening
+:math:`\{b,f,g\}` gives load two and opening :math:`a` alone
+gives load zero, but the bridging mode :math:`\{a,b\}` is
+absent. Add a separate rigid private vertex with unit margin
+and reciprocal arcs to the hub to require the gap component
+to carry load one. The false interval hull at budget fifteen
+would then certify a load that the rounded modes cannot
+supply. The unit scaling occurs in the displayed scheme with
+eight vertices, tolerance one half and guess thirty-two.
+Rounding the whole fees instead gives scaled fee sixteen
+to both :math:`\{a,b\}` and :math:`\{b,f,g\}`, preserving
+the true prefix order.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
