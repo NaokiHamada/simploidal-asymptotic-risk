@@ -25255,6 +25255,99 @@ would instead require a unit diagonal at the other leaf.
    point in the zero-dimensional parameter space.
 
 
+.. prf:corollary:: Block bounds for integer reciprocal chord projections
+   :label: cor-finite-design-reciprocal-integer-block-components
+
+   Keep the integer margins, equal opposite capacities
+   and integer diagonal modes of
+   :prf:ref:`cor-finite-design-reciprocal-integer-cactus-components`,
+   and allow any simple non-diagonal support. Assume the
+   total row and column margins agree in each support
+   component. For each biconnected block :math:`B`,
+   including a bridge as a single-edge block, write
+   :math:`b_B(v)` for the sum of row-minus-column margins
+   in the part containing :math:`v` after removing the
+   block's edges from its support component. Put
+   :math:`K_B=\sum_{v\in B}(b_B(v))_+` and write
+   :math:`C_e` for the common capacity of the two
+   directions of edge :math:`e`.
+
+   For each block choose a spanning tree :math:`T_B`.
+   Project real feasible transports onto the signed nets
+   on the edges outside these trees. For any collection
+   of allowed diagonal mode assignments, the projection
+   has at most
+
+   .. math::
+
+      \prod_B\prod_{e\in E(B)\setminus E(T_B)}
+      \bigl(2\min(C_e,K_B)+1\bigr)
+
+   connected components. A simple-cycle block's factor
+   may instead use the number of integers in the interval
+
+   .. math::
+
+      [-\max_e s_e,-\min_e s_e]\ \cap\!
+      \bigcap_{e\in E(B)}[-C_e-s_e,C_e-s_e],
+
+   where :math:`t+s_e` are its coherently oriented nets
+   and :math:`t` is the net on its selected chord. A bridge
+   contributes a factor of one.
+
+.. prf:proof::
+
+   The block-cut tree gives exactly one vertex of
+   :math:`B` in each part after the block's edges are
+   removed from its support component. Summing the
+   margin differences over this part gives the net
+   divergence contributed by the block at that vertex,
+   so it equals :math:`b_B(v)` at every feasible transport.
+
+   In each feasible fixed mode, start from an integral
+   clone flow. Within a block orient the edges with
+   nonzero net in the direction of the positive net.
+   Whenever there is a directed cycle, subtract the
+   minimum net on that cycle by transferring half of it
+   from each forward load to its reverse. This preserves
+   capacities, both clone margins and the realized
+   diagonals. The nets remain integral, and at least one
+   edge disappears from the positive-net support with
+   no new positive orientation created. At termination
+   the orientation in that block is acyclic. This
+   argument works independently in all blocks because
+   their edges are disjoint and the cancellations keep
+   the incident row and column loads at shared vertices.
+
+   In a topological ordering of an acyclic block net,
+   any positive edge crosses a prefix containing its
+   tail and omitting its head. The total positive net
+   leaving that prefix equals its sum of :math:`b_B(v)`
+   and is at most :math:`K_B`. The edge net is bounded by
+   both that sum and its capacity. On a simple cycle,
+   the absence of a directed net cycle also means that
+   :math:`t` is in the offset interval. Its edge capacities
+   require :math:`|t+s_e|\le C_e` for every edge. The
+   integer candidates in the clipped interval therefore
+   contain a projected point of each feasible mode, and
+   their count is at most the chord's original grid factor.
+
+   Each fixed-mode projection is convex and contains a
+   joint integral tuple with the bounds just established.
+   Every connected component of the union contains one
+   such tuple, and no tuple belongs to two distinct
+   components. Counting the tuples in the enclosing
+   product gives the result.
+
+   In a block that is not a simple cycle, choosing a
+   spanning tree to maximize the product of the factors
+   :math:`2\min(C_e,K_B)+1` on its tree edges minimizes the
+   product over chords. The usual maximum spanning-tree
+   algorithm in decreasing order of these factors makes
+   that choice, since it gives the same order as their
+   logarithms.
+
+
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
 
