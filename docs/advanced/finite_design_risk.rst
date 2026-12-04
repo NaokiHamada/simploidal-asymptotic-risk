@@ -20110,6 +20110,100 @@ the true prefix order.
    the exact integer optimum, deciding subset sum.
 
 
+
+.. prf:corollary:: Fully polynomial approximation for full diagonal openings
+   :label: cor-finite-design-two-hub-full-diagonal-fptas
+
+   Keep the common capacities at each hub and the full
+   diagonal openings of
+   :prf:ref:`cor-finite-design-two-hub-common-cap-exact`.
+   With arbitrary nonnegative rational opening fees, the
+   problem admits an FPTAS. It detects infeasibility
+   exactly and attains cost zero whenever possible.
+
+.. prf:proof::
+
+   First take nonnegative integer opening fees and cap
+   the total budget at :math:`K`. From the fixed-mode
+   criterion in
+   :prf:ref:`cor-finite-design-two-hub-common-cap-exact`,
+   infeasibility is immediate if the upper conditions
+   fail, or if an ineligible leaf needs a forced opening.
+   Open every forced eligible leaf and charge its fee.
+   For the remaining eligible leaves the three relevant
+   reliefs from opening :math:`i` are
+
+   .. math::
+
+      l_i,\qquad (l_i-C_1)_+,\qquad (l_i-C_2)_+,
+
+   where :math:`l_i` is its closed lower bound.
+   The all-closed sums after the forced openings
+   determine three required relief thresholds. The
+   three upper conditions remain independent of the
+   remaining opening choices.
+
+   Partition the remaining eligible leaves by their
+   :math:`l_i` using the two thresholds :math:`C_1,C_2`,
+   into at most three groups. Within a group, each of the
+   latter two reliefs is either zero for every member
+   or equals :math:`l_i-C_j`. At a fixed opening count
+   in that group, all three sums are therefore
+   nondecreasing functions of the sum of the opened
+   :math:`l_i` values. In particular, maximizing this
+   one sum maximizes all relevant reliefs for that count.
+
+   For each group, a zero-one table stores, by opening
+   cardinality and integer budget, the maximum sum of
+   :math:`l_i` over the allowed selections, together
+   with an attaining selection. Infeasible entries are
+   empty. Enumerate the at most three group cardinalities
+   and budgets whose total cost, including the forced
+   charge, fits :math:`K`. Use the selected sums and
+   cardinalities to compute the three aggregate reliefs
+   exactly. A feasible choice exists precisely when a
+   choice made from these table entries meets all three
+   thresholds. The feasible opening set gives a saturated
+   witness by the interval construction of the cited corollary.
+   The lowest group contributes only its sum of
+   :math:`l_i` values, so its cardinality index can be
+   omitted. Using at-most-budget entries, the last group
+   can take all budget left by the other two, giving at
+   most :math:`O((n+1)^2(K+1)^2)` combinations after
+   the tables are built. All operations are polynomial
+   in the input length and :math:`K`.
+
+   For rational fees, test saturation with every eligible
+   site open and with only the free openings. If the
+   former fails, the original instance is infeasible.
+   If the latter succeeds, it gives optimum zero.
+   Otherwise use the fee bracket and doubling guesses of
+   :prf:ref:`cor-finite-design-forest-fixed-charge-fptas`.
+   The least positive fee :math:`M` whose available
+   sites permit saturation gives
+   :math:`M\le\operatorname{OPT}\le nM`.
+   For each guess :math:`U`, disable sites of fee greater
+   than :math:`U` and round the other fees down in
+   units of :math:`\varepsilon U/(2n)`. If a forced
+   site is disabled, that guess has no admissible witness.
+   Run the integer algorithm with cap
+   :math:`\lfloor 2n/\varepsilon\rfloor`, including
+   the scaled forced fees, to find a minimum scaled
+   solution. Compare candidates in original fees.
+
+   The first guess at least :math:`\operatorname{OPT}`
+   is at most :math:`2\operatorname{OPT}`, so an
+   original optimum is available in that run and fits
+   the scaled cap. Restoring the original fees changes
+   the scaled fee of any opening set by at most
+   :math:`n` rounding units, because no more than
+   :math:`n` leaves can open. The chosen result thus
+   costs at most :math:`(1+\varepsilon)\operatorname{OPT}`.
+   The number of price guesses and bit lengths are
+   polynomial, and the scaled cap is polynomial in
+   :math:`n` and :math:`1/\varepsilon`.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
