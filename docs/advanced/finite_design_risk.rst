@@ -21430,6 +21430,109 @@ optimal in this two-profile example.
    bit length, and greedy uses at most a quadratic number
    of exact max-flow calls in the number of leaves.
 
+
+.. prf:corollary:: The paid diagonal increment threshold with asymmetry
+   :label: cor-finite-design-asymmetric-unit-increment-threshold
+
+   Consider hub--leaf clone transport with integer margins
+   and capacities, no hub diagonals, and nonnegative rational
+   fixed opening fees at eligible leaves. If every paid opening
+   increases its diagonal cap by at most one, minimum-cost
+   saturation is computable by ordinary min-cost flow. Allowing
+   an increase of two gives a strongly NP-complete decision
+   problem with unit fees, variable hub count and all-open
+   feasibility. This holds in each of the following two cases.
+
+   * The capacities in the two directions may differ, and the
+     two clone margins at every vertex are equal.
+   * The capacities are symmetric, and the two clone margins
+     at a hub may differ.
+
+   In both cases every clone margin is one or two and every
+   nonzero off-diagonal capacity is one.
+
+.. prf:proof::
+
+   For a paid increment of one, represent the free diagonal
+   by a zero-cost transport arc and the increment by a parallel
+   unit arc priced at the opening fee. All other arcs have zero
+   cost. Impose the original row and column margins. An integer
+   minimum-cost saturated flow uses each priced arc either zero
+   or one times. Opening exactly the leaves using those arcs
+   recovers that cost in the original problem. In the other
+   direction, integer margins and capacities give an integer
+   saturated flow for any feasible fixed mode. Split each
+   diagonal into its free part and at most one paid unit. This
+   costs at most the original fees. Integrality of min-cost flow
+   gives equality of the optima and the algorithm also detects
+   infeasibility.
+
+   For hardness, use perfect three-dimensional matching on
+   sets :math:`X,Y,Z` each of size :math:`q>0`, with :math:`n`
+   triples :cite:p:`karp1972reducibility`. We may take
+   :math:`n\ge q`. Smaller lists are known no-instances and
+   can be mapped to a fixed no-instance with :math:`q=2` and
+   the two triples :math:`(1,1,1),(1,2,2)`.
+   In both constructions, each triple has a leaf with both
+   margins two, zero free diagonal and a full diagonal opening
+   at unit fee. The opening budget is :math:`n-q`.
+
+   We use ineligible filler leaves of equal unit margins and
+   a free unit diagonal. Connect every filler to every hub
+   with unit capacity in both directions. After routing closed
+   triple leaves, any unused unit hub row can be paired with
+   any unused unit hub column through its own filler. Such a
+   filler receives and sends one unit. The remaining fillers
+   use just their free diagonal. We use enough fillers to
+   pair even the entire hub supply when all triples open.
+
+   **Equal clone margins.** Use hubs :math:`X\cup Y` with both
+   margins one and identify :math:`Z` with :math:`X` by a fixed
+   bijection. For a triple :math:`(x,y,z)`, its leaf has two
+   unit incoming arcs from :math:`x,y` and two unit outgoing
+   arcs to the hub identified with :math:`z` and to :math:`y`.
+   Give it no other off-diagonal arcs. A closed leaf has to use
+   both incoming and both outgoing arcs at capacity. Thus
+   closed triples cannot share an :math:`x` or :math:`y` by
+   the hub row margins, or a :math:`z` by the hub column
+   margins. Conversely, disjoint closed triples can be routed
+   on the stated arcs, every open triple can use its full
+   diagonal, and :math:`2q` fillers complete the remaining
+   unit hub margins. The budget forces at least :math:`q`
+   closed leaves. They exist exactly for a perfect matching.
+
+   **Symmetric capacities.** Start with :math:`X,Y` as hubs
+   of column margin one and row margin zero. Give each
+   :math:`Z` hub and each of :math:`n` private triple hubs
+   :math:`t_i` row margin one and column margin zero. Add
+   :math:`n-q` further column-only unit hubs to balance the
+   total row and column hub margins at :math:`q+n` each.
+   Connect triple leaf :math:`i=(x,y,z)` by reciprocal unit
+   capacities to :math:`x,y,z,t_i`. Its closed mode sends
+   one unit to each of :math:`x,y` and receives one from each
+   of :math:`z,t_i`, since the other available margins are
+   zero. Closed triples must therefore be pairwise disjoint
+   in :math:`X,Y,Z`. Any disjoint set can be routed as stated
+   and the :math:`q+n` fillers cover the unused unit hub
+   margins, while the open triples use their full diagonals.
+   Again the budget is feasible exactly for a perfect matching.
+
+   To make every hub clone margin positive, add one to each
+   hub's two margins and give it one private ineligible leaf
+   with both margins one, zero diagonal capacity and only a
+   reciprocal unit edge to that hub. The new leaf forces one
+   unit on each directed arc. Removing those two loads
+   recovers exactly the preceding residual margins for every
+   opening set. This preserves symmetric capacities and all
+   opening costs.
+
+   Both reductions construct positive margins in the claimed
+   range, have polynomial size, and use a budget of at most
+   the number of leaves. Any proposed opening set can be
+   checked by one max-flow saturation test. The reductions
+   give strong NP-completeness in each case.
+
+
 .. prf:corollary:: A matching threshold at two units of leaf demand relief
    :label: cor-finite-design-b-matching-small-leaf-lowers
 
