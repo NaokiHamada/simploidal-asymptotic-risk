@@ -20874,6 +20874,108 @@ optimal in this two-profile example.
    multipliers given in binary.
 
 
+.. prf:corollary:: Recognizing orders for full diagonal openings
+   :label: cor-finite-design-recognizing-ordered-capacity-profiles
+
+   In the rational full-opening model, deciding whether a supplied
+   order satisfies the initial-segment condition of
+   :prf:ref:`cor-finite-design-ordered-capacity-profiles-fptas` is
+   coNP-complete when the hub count varies. This holds for two
+   leaves with positive integral data and proportional capacity
+   vectors, even when the order is nonincreasing in the closed
+   lower bounds. Deciding whether any such order exists is
+   coNP-complete for two leaves with positive integral data and
+   capacity vectors of rank two. Both recognition problems are
+   fixed-parameter tractable in the number of hubs. They are also
+   fixed-parameter tractable in the maximum number of distinct
+   capacity pairs across the leaf comparisons, and admit
+   pseudopolynomial recognition for integer data.
+
+.. prf:proof::
+
+   For each optional leaf :math:`i` define its family
+   :math:`\mathcal F_i=\{A\subseteq J:C_i(A)<l_i\}`. An order
+   satisfies the initial-segment condition exactly when every
+   adjacent comparison, with :math:`i` before :math:`j`, has
+   :math:`\mathcal F_j\subseteq\mathcal F_i`. Transitivity then
+   gives all earlier-to-later inclusions. A violating hub subset
+   satisfies
+
+   .. math::
+      C_j(A)<l_j,\qquad C_i(A)\ge l_i.
+
+   Some order exists exactly when the families are pairwise
+   comparable under inclusion. A chain can be ordered by reverse
+   inclusion, with arbitrary order among equal families. Thus a
+   certificate of nonexistence consists of an incomparable pair
+   and one violating subset in each direction. Both recognition
+   problems belong to coNP.
+
+   Take positive integer subset-sum weights :math:`w_k` and
+   target :math:`T` with :math:`0<T<\sum_k w_k`. Targets outside
+   this range are decided directly and can be mapped to fixed
+   interior yes or no instances. Use two leaves :math:`i,j` with
+   hub capacities :math:`2w_k,w_k`, respectively, and closed
+   lowers :math:`l_i=2T` and :math:`l_j=T+1`. For the supplied
+   order :math:`i,j` the violation criterion is
+   :math:`\sum_{k\in A}w_k=T`. The vectors are proportional and
+   :math:`l_i\ge l_j`. This reduces the complement of subset sum
+   to recognition of the supplied order, using the equality
+   version of knapsack in :cite:t:`karp1972reducibility`.
+
+   For existence of some order, append one hub whose capacities
+   to :math:`i,j` are :math:`2T-1,T+1`, respectively. The new
+   singleton belongs to :math:`\mathcal F_i` but not to
+   :math:`\mathcal F_j`. Every member of
+   :math:`\mathcal F_j\setminus\mathcal F_i` must omit the new
+   hub, so such a member exists precisely when a subset sums to
+   :math:`T`. Thus the two families are comparable precisely
+   for a no-instance. The new capacity pair is not proportional
+   to the previous pairs, giving rank two. For either reduction
+   the closed lowers do not exceed their respective sums of
+   edge caps. To obtain positive integral margins and free
+   leaf caps, scale the edge capacities and closed lowers by
+   :math:`2h` for :math:`h` hubs. Give each hub margin two. Give
+   each leaf free cap one and margin one more than its scaled
+   lower. With both leaves open, send one unit on every hub--leaf
+   edge in each direction and fill the remaining leaf margins
+   on their diagonals. Neither opening is mandatory by its leaf
+   upper bound, and scaling preserves all family comparisons.
+
+   Enumerating the :math:`2^h` hub subsets gives an exact
+   fixed-parameter algorithm in :math:`h`. For a chosen pair
+   with :math:`l_j>0`, clear denominators in the first inequality
+   using a common positive multiplier for its coefficients and
+   threshold. This makes the strict inequality an integer upper
+   bound of the scaled :math:`l_j` minus one. Independently
+   clear denominators in the second inequality. If
+   :math:`l_j=0` then :math:`\mathcal F_j` is empty and inclusion
+   holds. With integerized coefficients, a zero-one knapsack
+   table maximizing the second capacity sum at each admissible
+   first sum either returns a violating subset or certifies
+   inclusion. For integral data it gives a pseudopolynomial
+   comparison, hence a pseudopolynomial recognition algorithm
+   after at most quadratically many comparisons.
+
+   Alternatively, after this integerization, group hubs by
+   their identical pairs of coefficients. If a pair occurs
+   :math:`m_d` times, one integer variable in :math:`[0,m_d]`
+   counts the selected hubs of that pair. The two inequalities
+   are linear in these counts, and any solution lifts by taking
+   the indicated number of hubs from each group. The number of
+   variables is the number of distinct pairs. The rational
+   scaling has polynomial binary size and preserves equality
+   of pairs, so fixed-dimension integer programming gives the
+   claimed parameter bound in the number of pairs
+   :cite:p:`lenstra1983integer`. The consecutive sufficient
+   inequality of :prf:ref:`cor-finite-design-ordered-capacity-profiles-fptas`
+   gives a direct check without subset search. For proportional
+   profiles :math:`C_i=a_i C` with :math:`a_i>0`, decreasing
+   :math:`l_i/a_i` constructs a valid order directly, since each
+   family consists of the subsets below its scalar threshold
+   for the same capacity function :math:`C`.
+
+
 .. prf:corollary:: A mixed-integer formulation using only profile counts
    :label: cor-finite-design-profile-count-mixed-integer-full-open
 
