@@ -24889,6 +24889,122 @@ would instead require a unit diagonal at the other leaf.
    edge arbitrarily close to one.
 
 
+.. prf:corollary:: Disconnected chord nets with reciprocal capacities
+   :label: cor-finite-design-reciprocal-unicyclic-signed-net-gaps
+
+   The disconnected budget regions in
+   :prf:ref:`cor-finite-design-unicyclic-signed-net-gaps`
+   also occur with the same reciprocal capacity on every
+   edge. On a single cycle, all clone imbalance can be
+   confined to ineligible vertices with free diagonals.
+   For each :math:`m\ge2`, a budget region can have exactly
+   :math:`m` components while each absolute clone imbalance
+   is at most four on rational data. Positive-length
+   components are also possible with integer data and
+   imbalance at most eight. On rational data, even total
+   positive imbalance one, at just two vertices of unequal
+   clone margins, permits arbitrarily many positive-length
+   components. In all cases the fees are one for full
+   openings, and the strictly positive clone margins can
+   be made arbitrarily close to each other in ratio.
+
+.. prf:proof::
+
+   Alternate eligible vertices, called anchors, with
+   ineligible vertices, called buffers, in a coherent
+   cycle orientation. Denote the anchors by :math:`a_i`
+   in cyclic order and the buffer immediately after
+   :math:`a_i` by :math:`b_i`. Give every edge capacity
+   :math:`M` in both directions. Choose a center
+   :math:`s_i` and radius :math:`0\le\rho_i\le M`
+   for each anchor. Its common margin is
+   :math:`2M-\rho_i`, and it has zero free diagonal and
+   a full opening. At buffer :math:`b_i` use row and
+   column margins :math:`2M+\delta_i/2` and
+   :math:`2M-\delta_i/2`, with
+   :math:`\delta_i=s_i-s_{i+1}`, using cyclic indices.
+   Its free diagonal cap is its smaller clone margin.
+
+   The net divergence is zero at each anchor and
+   :math:`\delta_i` at buffer :math:`b_i`. Thus all
+   net assignments have the form :math:`y=t-s_i`
+   on both edges at :math:`a_i`, for one common
+   parameter :math:`t`. The chord net is this parameter
+   translated by the center of the incident anchor.
+   Each edge requires :math:`|y|\le M`, and its mean
+   :math:`q` must lie between :math:`|y|/2` and
+   :math:`M-|y|/2`. To leave :math:`a_i` closed,
+   its two means must sum to :math:`2M-\rho_i`,
+   which requires :math:`|t-s_i|\le\rho_i`.
+
+   These conditions also suffice simultaneously for
+   any chosen set of closed anchors. On both edges
+   at a closed anchor use mean :math:`M-\rho_i/2`.
+   On all other edges use mean :math:`|y|/2`.
+   Each edge has exactly one anchor endpoint. Its
+   mean obeys its bounds, and an open anchor needs a
+   diagonal of :math:`2M-\rho_i-|y|`, in its full
+   range since :math:`|y|\le M\le2M-\rho_i`.
+   At buffer :math:`b_i`, the two incident means sum
+   to a value in :math:`[|\delta_i|/2,2M]`: the lower
+   bound follows from the triangle inequality on the
+   two incident signed nets. Its remaining diagonal
+   is therefore nonnegative and at most the smaller
+   clone margin. Taking the directed loads
+   :math:`q+y/2,q-y/2` and these diagonals saturates
+   both clone margins, since their sums and differences
+   are as prescribed.
+
+   First take :math:`m` anchors and order their centers
+   as twice the odd indices in :math:`1,\ldots,m`
+   in increasing order, then twice the even indices
+   in decreasing order. Successive centers, including
+   the last and first, differ by at most four. Take
+   all radii equal to rational :math:`0\le\eta<1`
+   and integer :math:`M\ge3m`. The edge net bounds
+   hold throughout every interval
+   :math:`[2i-\eta,2i+\eta]`. A budget of :math:`m-1`
+   requires at least one closed anchor. The feasible parameter
+   region is exactly this union of :math:`m` disjoint
+   intervals. At :math:`\eta=0` the data are integral
+   and the components are singletons. At :math:`\eta=1/2`
+   double all margins and capacities, leaving the fees
+   unchanged, to obtain integer data with imbalance
+   at most eight and positive-length components.
+
+   For total positive imbalance one, use :math:`2m`
+   anchors, first :math:`m` at center zero and then
+   :math:`m` at center one, where :math:`m\ge1`.
+   The two transition buffers have imbalances
+   :math:`-1,1`, and all others are balanced. Write
+   :math:`N=2m+1`. Give the center-zero anchors radii
+   :math:`(2i-1)/N` and the center-one anchors radii
+   :math:`1-2i/N` for :math:`i=1,\ldots,m`.
+   Take :math:`M\ge2`. On :math:`[0,1]`, a center-zero
+   anchor can close up to its right endpoint
+   :math:`(2i-1)/N`, and a center-one anchor can
+   close from its left endpoint :math:`2i/N` onward.
+   The number that can close starts at :math:`m`,
+   drops to :math:`m-1` on each gap between these
+   successive endpoints, then returns to :math:`m`.
+   Outside :math:`[0,1]`, only the group at the nearer
+   center can close, so all :math:`m` in that group
+   are required at budget :math:`m`. The complete region is
+
+   .. math::
+
+      [-1/N,1/N]\cup
+      \bigcup_{i=1}^{m-1}[2i/N,(2i+1)/N]\cup[2m/N,1+1/N].
+
+   All these intervals obey the edge net bounds and
+   the witness above applies at every point. This gives
+   :math:`m+1` positive-length components with rational
+   margins and total positive imbalance one. In both
+   constructions the clone margins are in
+   :math:`[2M-2,2M+2]` before any integer scaling, so
+   increasing :math:`M` gives the claimed margin ratios.
+
+
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
 
