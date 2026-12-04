@@ -22505,6 +22505,709 @@ optimal in this two-profile example.
    independent of the numerical value of :math:`K`.
 
 
+.. prf:corollary:: One unit of clone imbalance across a bipartite block
+   :label: cor-finite-design-adjacent-single-clone-imbalance
+
+   Use finite nonnegative integer off-diagonal capacities
+   with :math:`C_{uv}=C_{vu}` on a simple support,
+   nonnegative integer clone margins
+   and diagonal caps, and the explicit rational fee tiers of
+   :prf:ref:`cor-finite-design-directional-excess-two-unit-matching`.
+   Suppose the row margin exceeds the column margin by one
+   at :math:`s`, the reverse holds at :math:`t`, and the
+   margins agree elsewhere. Suppose :math:`st` is a
+   positive-capacity edge in a bipartite block. An edge
+   that is a bridge is itself such a block. Other blocks
+   may be nonbipartite. Then exact minimum-fee saturation
+   and an integer original witness take polynomial time
+   in the binary input length, with one reciprocal
+   equal-margin optimization.
+
+.. prf:proof::
+
+   In a feasible fixed mode, take an integer clone
+   witness. Cancel positive net cycles as in
+   :prf:ref:`cor-finite-design-directional-excess-two-unit-matching`.
+   The remaining integral net is acyclic, with one unit
+   of divergence at :math:`s` and one unit of excess
+   inflow at :math:`t`. Thus its positive arcs form
+   a simple unit path :math:`P` from :math:`s` to
+   :math:`t`. If this path is the edge :math:`st`,
+   the desired direct net is already present. Otherwise,
+   :math:`P` and :math:`st` form a simple cycle in
+   the block of :math:`st`, so :math:`P` has odd
+   length.
+
+   Write :math:`q_{uv}=(x_{uv}+x_{vu})/2` for the
+   mean load on a pair. Cycle cancellation preserves
+   each pair mean, so every mean is half-integral.
+   At every edge of :math:`P`, its mean belongs to
+   :math:`[1/2,C_{uv}-1/2]`, since the two
+   directional loads have difference one. When
+   :math:`q_{st}\in[1/2,C_{st}-1/2]`, keep all
+   means and move the net from :math:`P` to the edge
+   :math:`st`. Otherwise :math:`q_{st}` is zero or
+   :math:`C_{st}`. In the zero case increase
+   :math:`q_{st}` by one half and change the means
+   along :math:`P` by alternating minus and plus
+   one half, beginning with minus. In the saturated
+   case decrease :math:`q_{st}` by one half and
+   take the opposite alternating changes. Since
+   :math:`P` is odd, the changes at both endpoints
+   of the path compensate the change on :math:`st`.
+   At each interior vertex the changes cancel.
+
+   Set the net to one from :math:`s` to :math:`t`
+   on the edge :math:`st` and zero on all other
+   pairs. On that edge the new mean lies within
+   :math:`[1/2,C_{st}-1/2]`, and the means on
+   the former path satisfy their ordinary reciprocal
+   bounds. The directional loads equal the pair mean
+   plus or minus half the new signed net. Because the
+   incident means and vertex net divergences are
+   unchanged, all clone margins and diagonal loads
+   are preserved. This gives a feasible witness in
+   the same mode with only the direct net.
+
+   Reserve that unit, subtracting it from row
+   :math:`s` and column :math:`t`. Reduce the
+   common pair capacity of :math:`st` by one. The
+   remaining problem has equal integer clone margins,
+   and every original feasible mode has a residual
+   witness by the preceding argument. In the other
+   direction a residual witness lifts by adding the
+   reserved unit. Thus the exact reciprocal optimizer
+   of
+   :prf:ref:`cor-finite-design-reciprocal-two-unit-diagonal-matching`
+   solves the problem. The new common margins are
+   the smaller original clone margins, so the
+   two-unit bound on effective increases still holds.
+   An integral reciprocal witness lifts directly to an
+   integral original one.
+
+   An even bypass can change the optimum of the
+   fixed-edge reduction. Take a unit-capacity triangle
+   on :math:`(s,v,t)`, row margins :math:`(2,1,1)`,
+   column margins :math:`(1,1,2)`, and zero closed
+   diagonals. Route one unit along :math:`s\to v\to t`
+   and one unit in each direction on :math:`st`.
+   This is feasible at zero fee. Reserving the direct
+   net instead gives equal margins one and deletes
+   the pair :math:`st`. With closed diagonals both
+   endpoints then need a unit from :math:`v`,
+   whose margin is only one. If a unit diagonal at
+   :math:`s` is offered for fee one, the direct
+   residual optimum is one while the original remains
+   zero.
+
+.. prf:corollary:: One unit of adjacent imbalance with a free diagonal buffer
+   :label: cor-finite-design-buffered-adjacent-clone-imbalance
+
+   Keep the integer reciprocal geometry, one unit
+   of imbalance at :math:`s,t`, and two-unit fee tiers
+   of :prf:ref:`cor-finite-design-adjacent-single-clone-imbalance`.
+   Suppose :math:`st` has positive capacity. At either
+   endpoint, say :math:`t`, put
+   :math:`r_t=\min(R_t,S_t)`. Assume its free
+   diagonal cap is at least :math:`r_t` and
+
+   .. math::
+
+      r_t \ge \sum_{u\ne s,t} C_{ut}.
+
+   Then the same fixed-edge reduction gives exact
+   minimum-fee saturation and an integer original
+   witness in polynomial time on arbitrary reciprocal
+   support.
+
+.. prf:proof::
+
+   Take an integral witness in a fixed original mode
+   and cancel positive net cycles. Its remaining
+   net is one unit on a simple path :math:`P` from
+   :math:`s` to :math:`t`. Keep the fixed-edge
+   relocation of
+   :prf:ref:`cor-finite-design-adjacent-single-clone-imbalance`
+   if :math:`P` is direct or odd, or if the pair mean
+   :math:`q_{st}\in[1/2,C_{st}-1/2]`. It remains to
+   treat an even bypass and :math:`q_{st}` at zero or
+   at :math:`C_{st}`. The means on the path are in
+   :math:`[1/2,C_{uv}-1/2]`, so alternating half-unit
+   changes are within the pair bounds after removing
+   the path net.
+
+   If :math:`q_{st}=0`, increase it by one half
+   and take alternating changes along :math:`P`,
+   starting at :math:`s` with minus one half.
+   All incident mean sums stay fixed except at
+   :math:`t`, where the path and edge changes
+   increase the sum by one. Before this change the
+   path edge incident to :math:`t` contributes at
+   most its cap minus one half, and the direct edge
+   contributes zero. The diagonal load at :math:`t`
+   is therefore at least
+
+   .. math::
+
+      r_t+\tfrac12-\left(\sum_{u\ne s,t}C_{ut}
+          -\tfrac12\right)\ge 1.
+
+   Decrease that diagonal load by one. If instead
+   :math:`q_{st}=C_{st}`, decrease it by one half
+   and reverse the alternating signs. The incident
+   mean sum at :math:`t` decreases by one. Before
+   the change that sum is at least
+   :math:`C_{st}+1/2\ge 3/2`, so the old diagonal
+   load is at most :math:`r_t-1`. Increase it by
+   one. The adjusted diagonal fits the free cap
+   and carries no fee. In both cases the vertex
+   net divergences stay fixed when the net moves
+   to :math:`st`, and the diagonal change offsets
+   the sole change in incident means. Thus every
+   original row and column margin is preserved.
+   The direct net has its required half-unit slack
+   in each direction. The rest of the reduction
+   and integral recovery are the same as in the
+   preceding corollary. If :math:`s` is the
+   buffered endpoint instead, transpose the transport
+   to interchange the roles.
+
+   For an even bypass in the unit triangle on
+   :math:`(s,v,t)`, retain the margins
+   :math:`(2,1,1)` and :math:`(1,1,2)` of the
+   preceding example but give :math:`t` a free
+   unit diagonal cap. The hypothesis holds at
+   :math:`t`. A direct-net witness uses one unit
+   from :math:`s` to :math:`t`, one unit in
+   each direction on :math:`sv`, and one on
+   the diagonal of :math:`t`. The diagonal cap
+   at :math:`t` alone does not suffice for this
+   reduction without the incidence bound. Attach
+   a unit-capacity leaf to each of :math:`s,t`,
+   give both leaves common margin one and diagonal
+   cap zero, and keep the original margins at
+   :math:`s,v,t`. Routing the net along the
+   bypass and one reciprocal unit on each leaf
+   edge is feasible. The fixed-edge residual has
+   common margins one at all labels. Its leaf
+   edges consume both endpoint margins, leaving
+   :math:`v` unsatisfied.
+
+.. prf:corollary:: Concentrated clone imbalance on an adjacent pair
+   :label: cor-finite-design-adjacent-concentrated-clone-imbalance
+
+   Keep the integer geometry and two-unit fee tiers of
+   :prf:ref:`cor-finite-design-adjacent-single-clone-imbalance`,
+   with equal opposite capacities. Suppose the row
+   margin exceeds the column margin by an integer
+   :math:`K>0` at :math:`s`, the column margin exceeds
+   the row margin by :math:`K` at :math:`t`, and the
+   margins agree elsewhere. Assume :math:`C_{st}\ge K`
+   and either that the block of :math:`st` is bipartite,
+   or that one endpoint satisfies the free diagonal
+   and incidence conditions of
+   :prf:ref:`cor-finite-design-buffered-adjacent-clone-imbalance`.
+   Then reserving the entire net on :math:`st` gives
+   exact minimum-fee saturation and an integer original
+   witness in polynomial time in the binary input
+   length, using one reciprocal equal-margin
+   optimization.
+
+.. prf:proof::
+
+   Fix a feasible mode and an integral clone witness.
+   Cancel positive net cycles as in
+   :prf:ref:`cor-finite-design-directional-excess-two-unit-matching`.
+   The remaining integral net is acyclic and has
+   divergence :math:`K` at :math:`s`, :math:`-K`
+   at :math:`t`, and zero elsewhere. Each positive
+   net arc can be extended backwards and forwards
+   to a path from :math:`s` to :math:`t`. Indeed,
+   in an acyclic net only :math:`s` can have outgoing
+   net without incoming net, and only :math:`t` can
+   have incoming net without outgoing net. In
+   particular there is no incoming net at
+   :math:`s` or outgoing net at :math:`t`.
+
+   Let :math:`p` be the net on the direct edge
+   from :math:`s` to :math:`t`. If :math:`p<K`,
+   choose a path that omits that edge. Decrease the
+   net by one along the path and increase :math:`p`
+   by one. This preserves the divergences and introduces
+   no cycle, since no net leaves :math:`t`. For an
+   edge of capacity :math:`C` with net magnitude
+   :math:`n`, the pair mean has allowable interval
+   :math:`[n/2,C-n/2]`. The operation widens this
+   interval at each path edge by one half at each
+   end. On :math:`st` it shortens the interval by
+   one half at each end. The means are half-integral
+   after cycle cancellation, and stay so after the
+   changes below. If the direct mean falls outside
+   its new interval, it was at an old endpoint.
+   Raise it by one half at the lower endpoint, or
+   lower it by one half at the upper endpoint.
+   This fits the new interval because
+   :math:`p+1\le K\le C_{st}`. If no direct mean
+   change is needed, all means may stay fixed.
+
+   When the direct mean changes, alternate half-unit
+   changes along the bypass, beginning with the
+   opposite change at :math:`s`. These fit the widened
+   intervals. Interior incident mean sums stay fixed.
+   For an odd path the sum stays fixed at both
+   endpoints as well. The bypass is always odd in
+   the bipartite-block case, since adjoining
+   :math:`st` closes a cycle in its block.
+
+   For an even bypass, assume the buffered endpoint
+   is :math:`t`, using transposition if needed.
+   Write :math:`r_t=\min(R_t,S_t)` and
+   :math:`A_t=\sum_{u\ne s,t} C_{ut}`. The mean
+   of the two clone margins there is
+   :math:`r_t+K/2`. The net on the other edges
+   is incoming and totals :math:`K-p`. When the
+   direct pair mean is :math:`p/2`, the mean
+   load on the other edges totals at most
+   :math:`A_t-(K-p)/2`. Hence the diagonal load
+   at :math:`t` is at least
+   :math:`r_t-A_t+K-p\ge 1`. Decrease it by one
+   to absorb the increase of one in the incident
+   mean sum. When the direct pair mean is
+   :math:`C_{st}-p/2`, the other mean loads total
+   at least :math:`(K-p)/2`, so the diagonal
+   load is at most
+   :math:`r_t-C_{st}+p\le r_t-1`. Increase it by
+   one to absorb the decrease in the incident
+   mean sum. The adjusted diagonal is within the
+   free cap. All mean margins and divergences
+   are preserved, so each row and column margin
+   is preserved.
+
+   Repeating this argument proves existence of a
+   witness with the entire net on :math:`st`
+   in every feasible original mode. The algorithm
+   directly subtracts :math:`K` from row :math:`s`,
+   column :math:`t`, and the common pair cap on
+   :math:`st`. It does not carry out the unit
+   moves. The remaining common margins are the
+   smaller original margins. The reciprocal
+   matching theorem supplies the exact optimum
+   and an integral residual witness. Every such
+   witness lifts by adding the reserved
+   :math:`K` units in the direct direction.
+
+   The cap condition cannot be dropped. On a
+   unit-capacity four-cycle with adjacent
+   :math:`s,t`, route one unit on :math:`st`
+   and one on the other three-edge path from
+   :math:`s` to :math:`t`. Give each vertex
+   one free diagonal unit and define its clone
+   margins by this witness. The imbalance is
+   two and all clone margins are positive, but
+   the direct edge carries at most one unit.
+
+.. prf:corollary:: Partial reservation of adjacent clone imbalance
+   :label: cor-finite-design-partial-adjacent-clone-imbalance
+
+   Use the hypotheses of
+   :prf:ref:`cor-finite-design-adjacent-concentrated-clone-imbalance`,
+   except that :math:`C_{st}` is only required to be
+   positive. Put :math:`a=\min(K,C_{st})`. Subtract
+   :math:`a` from row :math:`s` and column :math:`t`
+   and subtract :math:`a` from the common pair
+   capacity on :math:`st`. This preserves the entire
+   family of feasible diagonal modes. The residual
+   imbalance is :math:`K'=K-a` and the smaller
+   clone margin at every label is unchanged, so the
+   effective diagonal tiers are unchanged. In
+   particular exact optimization takes time
+
+   .. math::
+
+      (2K'+1)^{\beta'}
+
+   times a polynomial in the binary input length,
+   where :math:`\beta'` is the cycle rank of the
+   positive reciprocal residual support.
+
+.. prf:proof::
+
+   In any feasible fixed mode, cancel net cycles and
+   apply the unit relocation argument of
+   :prf:ref:`cor-finite-design-adjacent-concentrated-clone-imbalance`.
+   The direct net :math:`p` starts between zero and
+   :math:`a`. Every step before :math:`a` has
+   :math:`p<K` and :math:`p+1\le C_{st}`, the
+   only size bounds used to relocate another unit.
+   In the buffered case the inequalities for the
+   diagonal adjustment still use the full original
+   :math:`K`, since relocations preserve the
+   original divergences. Thus they apply until the
+   direct net reaches :math:`a`. Subtract those
+   reserved units. The two direct-edge loads left
+   over are equal and at most :math:`C_{st}-a`,
+   so the residual fixed mode is feasible. Its
+   capacities and margins are integers. Maximum
+   flow in the fixed mode therefore gives an
+   integer residual witness, even when the
+   relocation used fractional pair means in its
+   proof. Conversely an integer residual witness
+   lifts by restoring the :math:`a` units from
+   :math:`s` to :math:`t`. These operations leave
+   all diagonal modes and their fees unchanged.
+
+   The residual directional difference is zero.
+   Apply
+   :prf:ref:`cor-finite-design-directional-excess-two-unit-matching`
+   with :math:`D=0` to obtain the stated bound.
+   When :math:`C_{st}\le K`, the edge disappears.
+   Its deletion lowers the cycle rank by one
+   exactly when it was in a cycle.
+
+   In the four-cycle example of the preceding
+   corollary, reserve the one direct unit. This
+   leaves one unit to route along the three-edge
+   path and deletes the cycle. For an even-bypass
+   example, use two paths :math:`s,v,t` and
+   :math:`s,w,t` with respective common edge
+   caps two and one, and direct cap one. Route
+   two net units on the first path and one on
+   the second. Give :math:`s` one and
+   :math:`t` three units of free diagonal load
+   to define the original clone margins. The
+   incidence bound holds at :math:`t` with
+   :math:`r_t=3`. Reserving one direct unit
+   leaves a feasible reciprocal residual with
+   two units of imbalance and cycle rank one.
+
+.. prf:corollary:: Blockwise reservation of clone imbalance
+   :label: cor-finite-design-blockwise-concentrated-clone-imbalance
+
+   Use nonnegative integer clone margins and finite
+   nonnegative integer off-diagonal capacities with
+   :math:`C_{uv}=C_{vu}` on a simple support. Use the
+   integer diagonal caps and rational two-unit fee
+   tiers of
+   :prf:ref:`cor-finite-design-directional-excess-two-unit-matching`.
+   Write :math:`\delta_v=R_v-S_v` and assume each
+   support component has zero total imbalance. For
+   each block :math:`B`, including a bridge as a
+   two-vertex block, delete its edges. For :math:`v\in B`
+   let :math:`b_B(v)` be the sum of :math:`\delta`
+   in the remaining component of :math:`v`.
+
+   Suppose each block either has :math:`b_B=0`, or
+   is bipartite and has just two nonzero entries
+   :math:`b_B(s_B)=K_B=-b_B(t_B)>0` at adjacent
+   vertices with :math:`C_{s_B t_B}\ge K_B`. Then
+   exact minimum-fee saturation and an integer
+   original witness are computable in polynomial
+   time by reserving all prescribed loads and
+   performing one reciprocal equal-margin matching
+   optimization.
+
+.. prf:proof::
+
+   Distinct vertices of a block are in distinct
+   components after its edges are deleted. Indeed,
+   an outside path between two block vertices,
+   with no internal vertex in the block, would
+   form a cycle with a simple path in the block.
+   This would put the outside path's edges in that
+   block. Each cut separating the component of
+   :math:`v\in B` from the remaining vertices
+   therefore crosses precisely the edges of
+   :math:`B` incident to :math:`v`. Summing
+   divergences across this cut shows that any
+   signed net of divergence :math:`\delta` has
+   divergence :math:`b_B(v)` at :math:`v` when
+   restricted to :math:`B`. In particular
+
+   .. math::
+
+      \sum_{B\,\ni\,v} b_B(v)=\delta_v.
+
+   This identity holds even when the capacities
+   make transport infeasible: on a spanning tree
+   of each balanced component one can assign a
+   signed net with divergence :math:`\delta` by
+   subtree sums without imposing capacities.
+
+   Fix a feasible original mode and choose an
+   integral witness. Cancel positive net cycles
+   as in
+   :prf:ref:`cor-finite-design-directional-excess-two-unit-matching`.
+   The remaining net is acyclic in each block.
+   A zero-divergence block has no remaining net,
+   since any nonempty acyclic directed flow has a
+   source of positive divergence. In a nonzero
+   block, use the odd-bypass relocation of
+   :prf:ref:`cor-finite-design-adjacent-concentrated-clone-imbalance`
+   on its restricted net. That argument needs
+   only its two block divergences, pair means,
+   and pair capacities. Each relocation preserves
+   the incident means at every vertex within the
+   block as well as the block divergences. It
+   therefore preserves both clone margins in the
+   full graph, including at articulation vertices,
+   and never changes a diagonal load. Processing
+   one block leaves the edge loads of all the
+   others untouched. After these operations
+   every block net is on its prescribed direct
+   edge, or is zero.
+
+   For each nonzero block subtract :math:`K_B`
+   from row :math:`s_B`, column :math:`t_B` and
+   the common pair cap on their edge. The displayed
+   identity shows that the remaining clone margins
+   agree at each label. If a remaining margin is
+   negative, the preceding construction rules out
+   every original mode. Otherwise each feasible
+   original mode admits a feasible residual, by
+   subtracting the relocated loads. Each residual
+   witness also lifts by restoring the reservations
+   in their indicated directions. At an articulation
+   the common residual margin can be smaller than
+   the smaller original clone margin. Clip the
+   diagonal caps to the residual margin, retaining
+   a cheapest original mode for each effective cap.
+   This preserves the bound of two effective units.
+
+   Use
+   :prf:ref:`cor-finite-design-reciprocal-two-unit-diagonal-matching`
+   for the residual problem. It yields an integral
+   residual witness, which lifts integrally. Blocks
+   and the component sums defining their
+   divergences are computable in polynomial time,
+   even using a separate component search for each
+   block. The algorithm subtracts the prescribed
+   loads at once, so it uses no numerical iteration
+   in the margins or the :math:`K_B`.
+
+   For example, take two four-cycles meeting only
+   at a vertex :math:`v`. In each four-cycle a
+   direct edge and a three-edge bypass connect its
+   two designated endpoints. Use endpoints
+   :math:`s,v` and :math:`v,t`, respectively.
+   Give each direct edge cap two, each bypass
+   edge cap one, and every vertex a free unit
+   diagonal. Route a unit on each direct edge
+   and a unit on each bypass to define clone
+   margins together with the free diagonals.
+   The physical imbalance at :math:`v` is zero,
+   but its block divergences are minus two and
+   plus two. Reserving the two direct loads
+   reduces its common margin from three to one.
+   A balanced odd block attached at :math:`v`
+   is allowed by the same argument.
+
+.. prf:corollary:: Partial reservations with blockwise net enumeration
+   :label: cor-finite-design-partial-blockwise-clone-imbalance
+
+   Keep the hypotheses of
+   :prf:ref:`cor-finite-design-blockwise-concentrated-clone-imbalance`,
+   but only require positive capacity on the
+   designated adjacent pair of each nonzero block.
+   In a nonzero block :math:`B` let
+   :math:`a_B=\min(K_B,C_{s_Bt_B})` and reserve
+   :math:`a_B` units from :math:`s_B` to :math:`t_B`.
+   Put :math:`k_B=K_B-a_B`, or :math:`k_B=0` for
+   a balanced block. Let :math:`\beta'_B` be the
+   cycle rank of the positive residual edges of
+   the original block :math:`B`. Then exact
+   minimum-fee saturation and an integer original
+   witness take time
+
+   .. math::
+
+      \prod_B(2k_B+1)^{\beta'_B}
+
+   times a polynomial in the binary input length.
+
+.. prf:proof::
+
+   Run the blockwise relocation proof up to the
+   reservation :math:`a_B` in each imbalanced
+   block. At each step before that amount the
+   direct net is below :math:`K_B` and can be
+   raised by one within its cap, as in
+   :prf:ref:`cor-finite-design-partial-adjacent-clone-imbalance`.
+   The odd-bypass operations preserve all incident
+   means and diagonal loads in the other blocks
+   and at articulations. Each reservation reduces
+   the relevant source row, sink column and
+   shared pair cap. A negative remaining margin
+   certifies infeasibility. Otherwise these
+   reservations preserve feasibility in each
+   fixed mode: subtract the relocated loads in
+   one direction and restore them in the other.
+
+   Keep the original block indexing and each
+   block's restricted divergence. In a nonzero
+   block it is now :math:`k_B` at :math:`s_B`,
+   :math:`-k_B` at :math:`t_B`, and zero elsewhere.
+   In a balanced block it stays zero. Their sum
+   at a vertex is its residual physical
+   row-minus-column margin, by the original
+   block divergence identity and the reservations.
+   Conversely any residual witness must have
+   these restricted divergences, since restoring
+   its reserved loads gives an original witness.
+   If an original block has split after zero-cap
+   edges were deleted, check that each of its
+   remaining components has zero total restricted
+   divergence.
+
+   For any feasible fixed mode take an integral
+   residual witness by maximum-flow integrality.
+   Cancel positive net cycles inside its original
+   blocks. The resulting integral net in each
+   block is acyclic and bounded in magnitude by
+   :math:`k_B` on every edge. This follows by
+   summing the restricted divergences across a
+   topological prefix containing the tail of a
+   positive net edge and omitting its head. Take
+   a spanning forest of each positive residual
+   block. Enumerate its signed nonforest nets
+   from :math:`-k_B` through :math:`k_B` and
+   recover tree nets by their cut balances.
+   The combined enumeration uses the stated
+   product. Each edge lies in exactly one
+   original block, so independently chosen
+   block nets recombine with the correct vertex
+   divergences.
+
+   For each combined choice reserve its net
+   loads and reduce the two reciprocal caps of
+   each pair by the net magnitude. Discard
+   negative capacities or margins. The remaining
+   margins agree at each label and are no larger
+   than the smaller original clone margins.
+   Clip the diagonal caps again, retaining a
+   cheapest original mode for each effective
+   cap, and apply
+   :prf:ref:`cor-finite-design-reciprocal-two-unit-diagonal-matching`.
+   Adding both sets of reservations to its
+   integral residual witness restores an integer
+   original witness at the selected fee. For
+   every feasible original fixed mode, its
+   cycle-adjusted residual net is present in
+   the enumeration and leaves that same mode
+   feasible. Thus the least fee over the
+   combined choices is exact.
+
+   The residual sum of positive physical
+   imbalances can grow. Arrange three blocks
+   in a chain with designated pairs
+   :math:`s,a`, :math:`a,b`, and :math:`b,t`.
+   Let the middle block be a bridge of cap
+   three. Each end block is a four-cycle with
+   direct cap one and three-edge bypass caps
+   three. Route three units along the two
+   bypasses and the bridge from :math:`s` to
+   :math:`t`, and add one free diagonal unit
+   at every label to define the original
+   margins. The original total positive
+   imbalance is three. The reservations are
+   one, three, and one, leaving two residual
+   components of positive imbalance two each.
+   The new global total is four, while all
+   residual block cycle ranks are zero.
+
+.. prf:corollary:: Blockwise net bounds on arbitrary reciprocal support
+   :label: cor-finite-design-general-blockwise-clone-imbalance
+
+   Keep the integer reciprocal geometry, component
+   balance and two-unit diagonal tiers of
+   :prf:ref:`cor-finite-design-blockwise-concentrated-clone-imbalance`.
+   Allow arbitrary block divergences :math:`b_B`.
+   Select any subset of blocks that are bipartite
+   and have exactly two nonzero divergences,
+   :math:`K_B` and :math:`-K_B`, at adjacent labels.
+   In each selected block make the reservation
+   of
+   :prf:ref:`cor-finite-design-partial-blockwise-clone-imbalance`.
+   Leave every other block untouched. Let
+   :math:`k_B` be the sum of positive block
+   divergences after these choices and let
+   :math:`\beta'_B` be the cycle rank of the
+   positive residual edges of the original block.
+   Exact minimum-fee saturation, with an integer
+   witness, takes time
+
+   .. math::
+
+      \prod_B (2k_B+1)^{\beta'_B}
+
+   times a polynomial in the binary input length.
+   This search factor is at most
+   :math:`(2K+1)^\beta`, where
+   :math:`K=\sum_v(R_v-S_v)_+` and :math:`\beta`
+   is the original support cycle rank.
+
+.. prf:proof::
+
+   The odd-bypass relocation only changes loads
+   in the selected block and keeps its incident
+   means, divergences and diagonals. Therefore
+   the reservation preserves the feasible modes
+   without any sign or topology assumption on
+   the untouched blocks. In those blocks keep
+   their full divergence vectors :math:`b_B`.
+   In a selected block subtract the reserved
+   load from its source divergence and add it
+   to its sink divergence.
+
+   The proof of
+   :prf:ref:`cor-finite-design-partial-blockwise-clone-imbalance`
+   uses the two-entry assumption only for the
+   reservation. With arbitrary local divergences,
+   each acyclic residual net edge is still bounded
+   by :math:`k_B`: sum divergences over a
+   topological prefix containing its tail and
+   omitting its head. Thus the same component
+   balance tests, forest cut recovery, and exact
+   reciprocal solve for each combined choice
+   apply. Integer witness recovery and mode fees
+   are as in that proof.
+
+   The original block-side components partition
+   the corresponding support component. The sum
+   of positive parts of their imbalances is no
+   larger than the sum of positive physical
+   imbalances in that component. Reservations
+   only reduce the local positive sum, so
+   :math:`k_B\le K`. Also
+   :math:`\sum_B\beta'_B\le\beta`: trimming edges
+   cannot increase the cycle rank of a block,
+   and the original cycle spaces of the blocks
+   sum directly because every simple cycle lies
+   in one block and their edge sets are disjoint.
+   These inequalities give the comparison of
+   search factors.
+
+   For example, glue a four-cycle with designated
+   endpoints :math:`s,v` to a triangle
+   :math:`v,w,t`. Give every edge capacity two.
+   Route two units on the three-edge bypass
+   from :math:`s` to :math:`v`, two along
+   :math:`v\to w\to t`, and two in each
+   direction on :math:`vt`. Add one free diagonal
+   unit at :math:`s` and use zero diagonal caps
+   elsewhere to define the margins. Reserve the
+   qualifying square's direct two units and leave
+   the triangle untouched. The search factor is
+   :math:`5` instead of :math:`25`. Forcing the
+   triangle's direct net would delete :math:`vt`
+   and leave the two bypasses as a single path
+   from :math:`s` to :math:`t`. The margin at
+   :math:`t` consumes all of :math:`w`'s margin,
+   so :math:`v` must use the adjacent square
+   vertex for its two units. This consumes that
+   vertex's margin and leaves the next square
+   vertex needing two units from :math:`s`,
+   whose common residual margin is only one.
+
 .. prf:corollary:: A harmonic bound for bounded paid leaf relief
    :label: cor-finite-design-bounded-leaf-relief-greedy
 
