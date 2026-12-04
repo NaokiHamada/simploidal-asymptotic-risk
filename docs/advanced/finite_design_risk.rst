@@ -25433,6 +25433,21 @@ would instead require a unit diagonal at the other leaf.
    :math:`2(K+D)+1`, and the number of excess-load
    vectors is :math:`\prod_f(d_f+1)`.
 
+   For a common block forest minimizing the noncycle
+   factors simultaneously across branches, use Kruskal's
+   order of decreasing :math:`m_f`. This order refines
+   the decreasing order of :math:`2\min(m_f,K_B)+1` for
+   every branch's block imbalance :math:`K_B`. The
+   cap-clipped cycle factor is independent of chord choice.
+   In addition, the branch range can be truncated at
+   :math:`\min\{d_f,(\min(R_u,S_v)-m_f)_+\}` when the
+   larger direction has tail :math:`u` and head :math:`v`.
+   The canonical split of any integer witness lies in
+   that range because its load is at most both applicable
+   clone margins. With these ranges one may use their
+   sum in place of :math:`D` and their corresponding
+   product of range sizes in the upper bound.
+
 
 .. prf:proposition:: A four-terminal restriction on local matching charges
    :label: prop-finite-design-four-terminal-matching-charges
