@@ -20659,6 +20659,106 @@ optimal in this two-profile example.
    because opening more leaves cannot increase the deficit.
 
 
+.. prf:corollary:: Weighted greedy for full leaf openings
+   :label: cor-finite-design-full-opening-submodular-greedy
+
+   In the symmetric hub--leaf model with equal row and
+   column margins at each vertex, suppose hub diagonals
+   are absent. Each leaf has a nonnegative free diagonal
+   capacity, and each eligible leaf can open its full
+   diagonal at a nonnegative price. Hub--leaf capacities
+   are arbitrary. The reduction in closed leaf deficit
+   as a function of openings is monotone submodular.
+
+   If all finite margins, capacities and prices are
+   rational, feasibility is decidable in polynomial time. In a
+   feasible instance, open all zero-price eligible leaves
+   first. If the remaining deficit is positive, greedily
+   minimizing the price per unit decrease gives a
+   polynomial-time :math:`H_Q\le 1+\log Q` approximation
+   for the total fee, with :math:`H_Q=\sum_{s=1}^Q1/s`
+   and :math:`Q` the initial deficit after clearing
+   denominators. If the remaining deficit is zero, the
+   initial openings give an exact zero-fee solution.
+
+.. prf:proof::
+
+   Let :math:`l_i=(r_i-c_i)_+`, where :math:`r_i` is
+   the margin of leaf :math:`i` and :math:`c_i` its free
+   diagonal cap. An unlimited edge capacity may first be
+   clipped to the smaller endpoint margin, and an unlimited
+   free diagonal cap to the leaf margin. After averaging
+   with the transpose, the hub margins must be saturated
+   by a transportation whose leaf column sums are bounded
+   above by their margins and below by :math:`l_i` for
+   closed leaves. Open leaves have lower bound zero. As
+   in :prf:ref:`cor-finite-design-bounded-capacity-profiles-full-open`,
+   this is feasible exactly when the upper-only flow can
+   saturate the hubs and the lower-only flow can saturate
+   the lower bounds. For sufficiency, start with a flow
+   saturating the lower bounds, raise the leaf sink caps
+   to the upper bounds, and augment to full hub supply.
+   Simple augmenting paths do not reduce any leaf sink arc
+   flow, so the lower bounds are preserved.
+
+   For a closed set :math:`C`, let :math:`F(C)` be the
+   maximum flow in the lower-only network and define its
+   deficit as :math:`D(C)=\sum_{i\in C}l_i-F(C)`.
+   For a source-side cut set :math:`X`, let :math:`g(X)`
+   denote its capacity omitting the leaf sink arcs. Then
+
+   .. math::
+
+      F(C)=\min_X\left(g(X)+\sum_{i\in C\cap X}l_i\right).
+
+   The fixed cut function :math:`g` is submodular since
+   each directed arc contributes a nonnegative submodular
+   cut indicator. For closed sets :math:`C,T` and minimizing
+   cuts :math:`X,Y` respectively, use :math:`X\cap Y`
+   for :math:`C\cup T` and :math:`X\cup Y` for
+   :math:`C\cap T`. In addition to the submodular
+   inequality for :math:`g`, each leaf satisfies
+
+   .. math::
+
+      \mathbf{1}_{i\in C\cap X}+\mathbf{1}_{i\in T\cap Y}
+      \ge
+      \mathbf{1}_{i\in(C\cup T)\cap(X\cap Y)}
+      +\mathbf{1}_{i\in(C\cap T)\cap(X\cup Y)}.
+
+   This yields :math:`F(C)+F(T)\ge F(C\cup T)+F(C\cap T)`.
+   Thus :math:`D` is supermodular. It is also monotone
+   because adding a closed leaf can increase the flow by
+   at most the new sink arc capacity. Consequently, with
+   :math:`C_0` the initial closed set, the relief
+   :math:`D(C_0)-D(C_0\setminus A)` is monotone submodular
+   on sets :math:`A` of additional eligible openings.
+
+   First check the fixed upper-only test and the lower-only
+   test after opening every eligible site. If both pass,
+   zero deficit is attainable. Include all free openings
+   and clear the denominators of the margins and capacities
+   for the remaining algorithm. Integral max flow then makes
+   every deficit and every gain integral. Greedy uses the
+   least ratio of price to positive deficit drop until the
+   deficit reaches zero.
+
+   Let :math:`P` be the optimum fee. At an integer deficit
+   :math:`q>0`, adding the optimal openings would eliminate
+   the deficit. Submodularity implies that the sum of their
+   current individual gains is at least :math:`q`, while
+   their remaining prices sum to at most :math:`P`. Thus
+   greedy pays at most :math:`P(q-q')/q` to decrease the
+   deficit from :math:`q` to :math:`q'`. This is at most
+   :math:`P\sum_{s=q'+1}^q1/s`. Summing proves the claim
+   from initial deficit :math:`Q`. The bound is in the
+   numeric scaled deficit. It is the harmonic argument for
+   greedy submodular cover :cite:p:`wolsey1982greedy`.
+   The denominators have a common multiple of polynomial
+   bit length, and greedy uses at most a quadratic number
+   of exact max-flow calls in the number of leaves.
+
+
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
    :label: cor-finite-design-tight-crossing-cover-labels
 
