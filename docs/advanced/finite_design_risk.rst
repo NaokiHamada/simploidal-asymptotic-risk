@@ -15191,6 +15191,13 @@ when it finds a feasible solution.
        <prop-finite-design-treewidth-fixed-charge-grid>`
      - The same decomposition algorithm minimizes the original rational fees.
 
+   * - A bounded separator leaving a bounded number of positive-fee
+       opening sites per component
+     - :prf:ref:`Additive opening-count bound and polynomial time approximation scheme
+       <prop-finite-design-separator-fixed-charge-ptas>`
+     - :prf:ref:`Polynomial time approximation scheme for rational fees
+       <prop-finite-design-separator-fixed-charge-ptas>`
+
 The :prf:ref:`parent-bridge interval
 <prop-finite-design-parent-bridge-fixed-charge-interval>`
 holds on arbitrary symmetric cores and supports block-cut
@@ -18067,6 +18074,190 @@ vertices per path. That family
 is covered by the approximation
 scheme, and its no-FPTAS
 consequence continues to apply.
+
+
+
+.. prf:proposition:: Fixed-charge approximation with a small separator
+   :label: prop-finite-design-separator-fixed-charge-ptas
+
+   Consider saturated transport with equal rational row and column
+   margins :math:`r_v` at each core vertex :math:`v`. Non-diagonal
+   arcs may be directed and have individual nonnegative rational
+   capacities or no finite capacity. A diagonal has a free capacity
+   and can increase to an offered capacity by paying a nonnegative
+   rational opening fee. The underlying undirected graph joins two
+   vertices when either non-diagonal arc is present.
+
+   Suppose deletion of a set :math:`H` of :math:`h` vertices leaves
+   components with at most :math:`p` positive-fee eligible diagonal
+   sites each. For fixed :math:`h,p` there is a polynomial time
+   approximation scheme, with exact feasibility detection and a
+   saturated transport for the reported opening set. The scheme
+   attains optimum cost zero whenever possible. For uniform
+   positive fees there is also an additive approximation of at most
+   :math:`qp` extra openings, where :math:`q=0` if :math:`h=0` and
+   :math:`q=2h-1` otherwise. In the symmetric model with matched
+   reciprocal capacities, one may take :math:`q=h`.
+
+.. prf:proof::
+
+   Open all zero-fee sites, and enumerate the opening choices in
+   :math:`H`. Every arc incident at an endpoint can be clipped to
+   its endpoint margin, because all flows in a saturation are
+   nonnegative. Assign arcs touching a private component to that
+   component, including its diagonals. Keep the arcs entirely in
+   :math:`H` as a separate part; its diagonals already have fixed
+   bounds. For each component enumerate the subsets of its at most
+   :math:`p` positive-fee sites. A subset is a mode and its fee is
+   the sum of its opening fees.
+
+   For part :math:`i` and mode :math:`j`, let :math:`\lambda_{ij}`
+   be a nonnegative weight, and let :math:`f_{ij}` be a vector of
+   local flows multiplied by that weight. Impose the local finite
+   flow bounds multiplied by :math:`\lambda_{ij}` and impose the
+   exact private row and column margins multiplied by the same
+   weight. Require :math:`\sum_j\lambda_{ij}=1` for every part.
+   The weighted flows at each hub, summed over all parts and modes,
+   must satisfy its original row and column equalities. The hub-only
+   part has a single mode of fee zero; the enumerated hub fees
+   enter the objective as a constant. This is a block-angular
+   relaxation in the sense of :cite:p:`dantzig1960decomposition`.
+   Minimize the weighted fees.
+   A true saturation is feasible in this linear program by taking
+   one mode per part. Finite bounds force :math:`f_{ij}=0` when the
+   weight is zero; when the weight is positive,
+   :math:`f_{ij}/\lambda_{ij}` is a feasible local flow for the
+   specified mode. The number of modes per component is bounded
+   by :math:`2^p` even if the component contains arbitrarily many
+   vertices. Thus the bounded rational linear program has
+   polynomial size in the binary input length.
+
+   Take an optimal extreme point. Let :math:`s_i` be the number
+   of positive weights in part :math:`i`. In a perturbation keep
+   each normalized flow :math:`f_{ij}/\lambda_{ij}` fixed,
+   changing only its weight and scaling its flow accordingly.
+   Preserving each part's total weight leaves
+   :math:`\sum_i(s_i-1)` degrees of freedom. The difference between
+   total outgoing and incoming hub flows of a normalized local
+   witness is zero, since the private row and column margins
+   coincide and both sums count all arcs within that part.
+   Consequently the perturbations of the :math:`2h` hub
+   equalities take values in a subspace of dimension at most
+   :math:`2h-1` when :math:`h>0`. When :math:`h=0` there are no
+   hub equalities. If :math:`\sum_i(s_i-1)>q`, a nonzero
+   perturbation preserves all hub equalities and is feasible
+   in both directions for a sufficiently small step. That
+   contradicts extremality. In the symmetric model a true
+   saturation can first be averaged with its transpose for its
+   chosen opening set. Impose reciprocal equality on the local
+   flows, which leaves one independent hub equation per vertex
+   and proves the bound with :math:`q=h`.
+
+   At each part open the union of the positively weighted modes
+   and use their averaged flow. Each supported mode obeys the
+   union bounds, and the average meets the private and hub
+   margins. A single mode costs exactly its relaxation fee;
+   a part with multiple supported modes uses at most
+   :math:`p` extra openings. Therefore for uniform positive fees
+   the cheapest rounded witness across the enumerated hub choices
+   has at most :math:`qp` additional openings. If :math:`q=0` or
+   :math:`p=0` rounding is already exact. If none of the
+   relaxations is feasible, neither is the original transport.
+
+   For general fees and rational :math:`0<\varepsilon\le1`,
+   assume :math:`q>0` and :math:`p>0`. Enumerate thresholds
+   :math:`\tau` among zero and all private mode fees. For each
+   threshold, guess at most :math:`\lfloor q/\varepsilon\rfloor`
+   exceptional components and fix one mode in each of them.
+   Elsewhere retain only modes of fee at most :math:`\tau`.
+   Solve and round the restricted relaxations as above. In an
+   optimum there are at most :math:`\lfloor q/\varepsilon\rfloor`
+   private modes of fee strictly above
+   :math:`\varepsilon\operatorname{OPT}/q`. Guess those modes and
+   take the largest listed threshold at most
+   :math:`\varepsilon\operatorname{OPT}/q`. Every other optimal
+   private mode is present because its fee is among the candidates.
+   The guessed relaxation therefore has cost at most
+   :math:`\operatorname{OPT}`.
+
+   A fixed mode incurs no rounding increase. On another part,
+   subadditivity of the opening fee on unions bounds the increase
+   by the sum of the supported fees minus their weighted sum.
+   Writing :math:`c_{ij}` for a supported mode's fee, this gives
+
+   .. math::
+
+      \sum_{j:\lambda_{ij}>0}(1-\lambda_{ij})c_{ij}
+      \ \le\ (s_i-1)\tau.
+
+   Summing over parts gives a total increase at most
+   :math:`q\tau\le\varepsilon\operatorname{OPT}`. For
+   :math:`\operatorname{OPT}=0` the successful threshold is zero,
+   and the rounding has fee zero. Every reported witness is
+   feasible in the original problem. The number of enumerated
+   cases is polynomial for fixed :math:`h,p,\varepsilon`. Rational
+   linear programming finds the needed extreme points in
+   polynomial time, for instance by minimizing successive
+   coordinates on the optimal face as in
+   :prf:ref:`prop-finite-design-short-path-band-ptas`.
+
+
+The additive bound for the symmetric relaxation can approach
+:math:`h` even with one charged site per component. For an integer
+:math:`M\ge2`, give each hub margin :math:`M` and attach two
+private leaves with margins :math:`M` and one. Neither the hub
+nor the unit-margin leaf has a diagonal. The other leaf can open
+diagonal capacity :math:`M` at unit fee and has no free
+diagonal. The unit-margin leaf fixes one unit of hub load,
+leaving required load :math:`M-1` on the eligible leaf's edge,
+so every eligible leaf must open. In the relaxation it suffices to mix the closed
+mode with link load :math:`M` and the open mode with link
+load zero, using open weight :math:`1/M`. Conversely, a local
+weight :math:`\lambda` on the open mode requires link load at
+least :math:`(1-\lambda)M`. The relaxation therefore costs
+:math:`h/M`, while the optimum costs :math:`h`.
+
+
+
+The directed support bound is attained already for two hubs.
+Give both hubs and three private vertices :math:`a,b,c` margin
+two. Use arcs forming the paths :math:`H_0\to a\to H_1`,
+:math:`H_1\to b\to H_0` and :math:`H_0\to c\to H_0`.
+A fourth private vertex of margin one has both arcs to
+:math:`H_1` and no diagonal. The three eligible private vertices
+have zero free diagonal capacity and can open capacity two for
+unit fee; the hubs have no diagonal. The arcs can be unlimited.
+The fourth vertex uses one unit in each direction. The
+:math:`H_1` margins then force both paths between the hubs
+to carry one unit, and the :math:`H_0` margins force the same
+load on the third path. Each eligible vertex needs its diagonal.
+In the relaxation its closed mode carries two units on the path
+and its open mode can carry zero. Thus every optimal relaxation
+uses open weight one half for each of the three vertices, so
+:math:`\sum_i(s_i-1)=3=2h-1`.
+
+
+For unequal prescribed row and column margins the directed result
+still holds. A normalized local witness's outgoing hub load minus
+its incoming hub load is the fixed sum of the private column
+margins minus the private row margins. Weight perturbations with
+zero sum in each part cancel these constants, giving the same
+rank bound. Arc capacities are clipped using the row margin of the
+tail and the column margin of the head. For integral transport
+data, a saturated witness for any returned opening set can also be
+found by integral bipartite flow using the returned diagonal bounds.
+
+For bounded vertex integrity :cite:p:`gima2024structural` there is a set :math:`H` for which
+:math:`|H|` plus the largest component order of the remaining
+underlying graph is bounded. The proposition applies with
+:math:`p` at most that component order. A suitable separator can be
+found by enumerating sets of bounded size if it is absent from the
+input. The separator condition also allows large components with
+few positive-fee sites. The length-four path family of
+:prf:ref:`prop-finite-design-parallel-band-fixed-charge-hardness`
+has vertex integrity at most five, so a fully polynomial
+approximation scheme for the whole class would imply
+:math:`\mathrm P=\mathrm{NP}`.
 
 
 .. prf:corollary:: Certifying heterogeneous cover labels on tight crossing edges
