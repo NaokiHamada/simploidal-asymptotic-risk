@@ -99,6 +99,201 @@ counts. At total budget 12, :math:`(3,6,3)` attains the minimum
 Cauchy--Schwarz and equality requires counts proportional to
 :math:`(1,2,1)`.
 
+Risk with an approximation residual
+-----------------------------------
+
+.. prf:theorem:: Conditional bias and variance of skeleton regression
+   :label: thm-finite-design-skeleton-bias
+
+   Use the fixed, full-rank proper designs and observation covariance
+   of :prf:ref:`thm-finite-design-skeleton-risk`, and let the response
+   mean be a square-integrable function :math:`f` with defined values
+   at the sampled rows. Choose a reference :math:`f_b=\Phi b` in the
+   fitted space, where :math:`\Phi` is the assembled basis row.
+   Write :math:`r=f-f_b`, let :math:`r_s` collect the residuals at the
+   rows of cell :math:`s`, and assemble the block vector :math:`d`
+   with blocks :math:`d[T_s]=Z_{s,T}^+r_s`. With the same
+   :math:`\widehat P=(I+\widehat C)^{-1}` as in the correctly specified
+   case, the conditional integrated squared prediction error relative
+   to :math:`f` is
+
+   .. math::
+
+      \int \lVert r(x)-\Phi(x)\widehat P d\rVert^2\,d\mu(x)
+      +\operatorname{tr}(\Sigma)\sum_s
+         \operatorname{tr}\!\left[
+           (Z_{s,T}^{\top}Z_{s,T})^{-1}
+           \widehat E_s^\top G_\mu\widehat E_s\right].
+
+.. prf:proof::
+
+   Relative to :math:`b`, the proper error on cell :math:`s` solves
+   the same triangular system as in the correctly specified case,
+   now with right-hand block :math:`Z_{s,T}^+(\varepsilon_s+r_s)`.
+   Thus its assembled conditional mean is :math:`\widehat P d`.
+   The centered control error obeys the original triangular system,
+   so its integrated variance is the trace sum in the statement.
+   The expectation of its inner product with the deterministic
+   prediction bias vanishes. All expressions refer to the same
+   fitted prediction for any choice of the reference.
+
+.. prf:example:: A degree choice for a quadratic interval
+   :label: ex-finite-design-quadratic-degree-choice
+
+   Let the true scalar mean on :math:`[0,1]` be
+   :math:`f(t)=\ell(t)+\gamma\,2t(1-t)`, where :math:`\ell` is
+   affine. Use fixed observation coordinates, uniform evaluation,
+   independent centered errors of variance :math:`\sigma^2>0`, and
+   a total budget of twelve observations. A degree-one skeleton fit
+   uses the two endpoints. With :math:`n_0,n_1>0` endpoint samples,
+   the mean fit is :math:`\ell` and the two endpoint variances
+   contribute :math:`(\sigma^2/3)(1/n_0+1/n_1)`. The integrated
+   squared bias is :math:`2\gamma^2/15`. Counts :math:`(6,6)`
+   minimize this risk, giving :math:`\sigma^2/9+2\gamma^2/15`.
+
+   A degree-two skeleton fit uses :math:`n_I>0` interior rows.
+   Write :math:`b_0=(1-t)^2,\ h=2t(1-t),\ b_1=t^2` and
+   :math:`S=\sum_i h(t_i)^2`. The two endpoint transfers are
+   :math:`c_j=\sum_i h(t_i)b_j(t_i)/S`. Its conditional risk divided
+   by :math:`\sigma^2` is
+
+   .. math::
+
+      \frac{2}{15S}+
+      \sum_{j=0,1}\frac{\int_0^1(b_j-c_jh)^2\,dt}{n_j}.
+
+   For every placement, :math:`S\leq n_I/4` and
+   :math:`\int(b_j-c_jh)^2\geq1/8`. The latter follows by minimizing
+   the quadratic :math:`1/5-c_j/5+2c_j^2/15` over :math:`c_j`.
+   Thus the normalized risk is bounded below by
+   :math:`(1/n_0+1/n_1)/8+8/(15 n_I)`. If
+   :math:`m=n_0+n_1`, this is at least
+   :math:`g(m)=1/(2m)+8/[15(12-m)]`. The function decreases up to
+   :math:`m=4` and increases from :math:`m=7` onward, and
+   :math:`g(4),g(7)>8/45`. For :math:`m=5` the integer bound is
+   smallest at counts :math:`2,3` and exceeds :math:`8/45`.
+   For :math:`m=6` the best unequal counts are :math:`2,4`, which
+   also give a lower bound larger than :math:`8/45`. These checks
+   leave only :math:`n_0=n_1=3,\ n_I=6`.
+
+   At these counts, put :math:`H=\sum_i h(t_i)` and
+   :math:`d_j=c_j-1/2`. Then :math:`d_0+d_1=H/S-2\leq3/S-2`,
+   since :math:`H\leq3`. The difference between the normalized
+   risk and its value with all interior rows at the midpoint is
+
+   .. math::
+
+      \frac{2}{15}\left(\frac1S-\frac{2}{3}\right)
+      -\frac{d_0+d_1}{45}
+      +\frac{2(d_0^2+d_1^2)}{45}
+      \ \geq\ \frac1{15}\left(\frac1S-\frac{2}{3}\right)\ \geq\ 0.
+
+   Therefore the global degree-two optimum over interior placements
+   and integer counts is :math:`8\sigma^2/45`, with six independent
+   midpoint observations. Comparing the two degree optima, degree
+   two wins exactly when :math:`\gamma^2>\sigma^2/2`. The degrees
+   tie at equality and degree one wins for smaller :math:`\gamma^2`.
+
+Joint placement and counts on quadratic triangles
+-------------------------------------------------
+
+.. prf:theorem:: Midpoint designs minimize quadratic skeleton risk
+   :label: thm-finite-design-quadratic-triangle-midpoints
+
+   Consider a finite complex of quadratic triangles glued along
+   ordinary faces, with distinct vertices and edges within each
+   triangle. Use known observation coordinates, correct
+   specification, independent centered errors of common positive
+   total variance and evaluation uniform within each triangle with
+   positive weights summing to one. Every vertex and edge has a
+   fixed positive row count. Let :math:`w_s` be the sum of the
+   evaluation weights of triangles incident to a vertex or edge
+   :math:`s`.
+
+   For every set of counts, placing all edge rows at their edge
+   midpoints minimizes the conditional prediction risk among all
+   placements. The risk divided by the total noise variance is then
+
+   .. math::
+
+      \sum_{\text{vertices }v}\frac{w_v}{30n_v}
+      +\sum_{\text{edges }e}\frac{8w_e}{45n_e}.
+
+   For any total budget at least the number of vertices and edges,
+   minimizing this expression over positive integer counts gives the
+   joint optimum over counts and placements.
+
+.. prf:proof::
+
+   Quadratic triangles have controls at their vertices and one
+   proper control on each edge. There is no proper control in the
+   interior of a triangle. On each edge :math:`e`, the innovation
+   has normalized variance :math:`1/\sum_i h(t_i)^2`, where
+   :math:`h(t)=2t(1-t)`. This is minimized by midpoint rows.
+   The degree-two Bernstein function of that edge has squared
+   integral :math:`2/45` within each incident triangle, so this
+   innovation contributes :math:`8w_e/(45n_e)` at the midpoint.
+
+   The innovation at a vertex :math:`v` has normalized variance
+   :math:`1/n_v`. Within each incident triangle it acts through the
+   shape :math:`B_v-c_e B_e-c_f B_f`, where :math:`e,f` are
+   the two edges containing :math:`v` in that triangle and
+   :math:`c_e,c_f` are the edge transfers. Uniform simplex moments
+   give :math:`\int B_v^2=1/15`,
+   :math:`\int B_v B_e=\int B_v B_f=1/30`,
+   :math:`\int B_e^2=\int B_f^2=2/45`, and
+   :math:`\int B_e B_f=1/45`. The squared norm of the shape is a
+   strictly convex quadratic in the two transfers. Its derivatives
+   vanish at :math:`c_e=c_f=1/2`, giving its minimum :math:`1/30`.
+   The midpoint implements these transfers because there both endpoint
+   basis values are :math:`1/4` and the proper basis value is
+   :math:`1/2`. A shared vertex or edge innovation is counted once
+   with all its incident evaluation weights. Taking the weighted sum
+   proves that the same placement minimizes every noise contribution
+   simultaneously. The count problem is a sum of reciprocal costs,
+   so :prf:ref:`thm-finite-design-integer-allocation` gives its
+   finite optimum.
+
+.. prf:example:: Three designs for two triangles sharing an edge
+   :label: ex-finite-design-quadratic-glued-comparison
+
+   Give two quadratic triangles that share one edge equal evaluation
+   weight, and use a budget of 27 rows on the four vertices and five
+   edges. Compare the risks divided by the common total noise variance.
+
+   * With three rows per cell and independent uniform edge placements,
+     the expected risk is finite by
+     :prf:ref:`thm-finite-design-facewise-moments` and the one-proper
+     control threshold. It is strictly larger than :math:`11/30`.
+     Indeed, :math:`\mathbb E[\sum_i h(t_i)^2]=3(2/15)`. Strict
+     Jensen's inequality gives an edge contribution larger than
+     :math:`w_e/9`. The vertex shape bounds in
+     :prf:ref:`thm-finite-design-quadratic-triangle-midpoints` give a
+     combined vertex contribution of at least :math:`1/30`, and
+     the edge weights sum to three.
+   * With the same three rows per cell on the degree-two lattice, the
+     edges use midpoint rows and the risk is :math:`19/90`.
+   * The joint optimum keeps the midpoint placement and changes the
+     allocation. Give each vertex two rows, the shared edge five,
+     and the other edges four, four, three and three, respectively.
+     The risk is :math:`511/2700`. The reciprocal weights multiplied
+     by 180 are :math:`(6,6,3,3)` on the vertices and
+     :math:`(32,16,16,16,16)` on the edges, in shared-first order.
+     Every selected marginal gain in this allocation is at least
+     every available next gain, which certifies the optimum.
+
+   Even optimizing the counts under independent uniform edge sampling
+   leaves the mean risk strictly above :math:`3/10`. For arbitrary
+   counts, the same Jensen bound gives a vertex coefficient
+   :math:`w_v/30` and a strict edge coefficient lower bound
+   :math:`w_e/3`, each divided by its count. At budget 27 the sum
+   of these lower bounds is minimized by two rows on each shared
+   vertex, one on each other vertex, five on the shared edge and four
+   on each other edge. After multiplying the coefficients by 180,
+   the weights are :math:`(6,6,3,3,60,30,30,30,30)`; the selected
+   marginal gains are at least the next gains. The resulting lower
+   bound is :math:`3/10`.
+
 Risk moments with independent face designs
 ------------------------------------------
 
