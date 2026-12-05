@@ -28,4 +28,5 @@ evaluation measure is specified separately from the sampling proportions.
    projected_singleton_identifiability
    projected_mode_switch
    projected_reset_pilot
+   projected_offset_moments
    references
