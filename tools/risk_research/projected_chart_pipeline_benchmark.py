@@ -68,9 +68,13 @@ def hermite_product(k: int, l: int, projected_sd: Any) -> Any:
     )
 
 
-def covariance(projected_sd: Any) -> Any:
-    """Return the complete per-row covariance of the eleven moments."""
-    indices = [(k, 0) for k in MARGINAL_ORDERS] + [(k, 1) for k in MIXED_ORDERS]
+def covariance(
+    projected_sd: Any,
+    marginal_orders: tuple[int, ...] = MARGINAL_ORDERS,
+    mixed_orders: tuple[int, ...] = MIXED_ORDERS,
+) -> Any:
+    """Return the complete per-row covariance of the selected moments."""
+    indices = [(k, 0) for k in marginal_orders] + [(k, 1) for k in mixed_orders]
     mean = sp.zeros(len(indices), 1)
     second = sp.zeros(len(indices))
     for lo, hi, mass, coeffs in CHARTS:

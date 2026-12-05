@@ -255,9 +255,14 @@ globally. A covariance calculation compares estimating the support
 and fitting the geometry on common rows with the best independent
 split. The finite comparison uses
 coarse support initialization and shows endpoint bias from a density
-tilt even when the solver converges. The next checkpoint is to test
-excess marginal moments for this bias and compare their diagnostic
-power with fitting a larger density family.
+tilt even when the solver converges. Extra marginal
+moments quantify the local power to diagnose the tilt. A
+first-order correction removes its local geometry bias, with
+different moment weights for detection and geometry. A finite
+comparison with known noise and oracle weights measures the power
+gain. The next checkpoint is to quantify how noise-scale uncertainty
+changes the diagnostic and whether repeated measurements pay for
+their sample cost.
 
 Publication
 -----------

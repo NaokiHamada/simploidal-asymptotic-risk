@@ -47,10 +47,8 @@ def design(theta: Array) -> Array:
     return np.column_stack((first, second))
 
 
-def fit(
-    marginal: Array, mixed: Array, means: Any, jacobian: Any
-) -> tuple[bool, float, float]:
-    """Solve from the nominated neighborhood and use the coarse design on failure."""
+def solve_support(marginal: Array, means: Any, jacobian: Any) -> tuple[Array, bool]:
+    """Solve the marginal equations and report whether the root is accepted."""
     result = scipy.optimize.root(
         lambda theta: means(*theta)[:, 0] - marginal,
         INITIAL,
@@ -65,6 +63,14 @@ def fit(
         and 0.1 <= theta[4] <= 0.9
         and np.max(abs(theta - INITIAL)) < 0.3
     )
+    return np.asarray(theta, dtype=np.float64), accepted
+
+
+def fit(
+    marginal: Array, mixed: Array, means: Any, jacobian: Any
+) -> tuple[bool, float, float]:
+    """Solve from the nominated neighborhood and use the coarse design on failure."""
+    theta, accepted = solve_support(marginal, means, jacobian)
     prediction = np.linalg.solve(design(theta if accepted else INITIAL), mixed)
     error = prediction - TRUTH
     endpoint_error = (

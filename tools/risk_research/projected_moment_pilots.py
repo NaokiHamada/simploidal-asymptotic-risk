@@ -36,7 +36,7 @@ def uniform_design() -> tuple[Array, Array]:
 
 
 def draw_statistics(
-    rng: np.random.Generator, rows: int, draws: int, tilt: float
+    rng: np.random.Generator, rows: int, draws: int, tilt: float, orders: int = ORDERS
 ) -> tuple[Array, Array]:
     """Draw deconvolved marginal powers and observed responses."""
     u = rng.random((draws, rows))
@@ -49,7 +49,7 @@ def draw_statistics(
     wy = c0 + x * (c1 + x * c2) + float(TRANSVERSE_SD) * rng.standard_normal(x.shape)
     wx = x + PROJECTED_SD * rng.standard_normal(x.shape)
     hermite = [np.ones_like(wx), wx]
-    for k in range(1, ORDERS - 1):
+    for k in range(1, orders - 1):
         hermite.append(wx * hermite[-1] - k * PROJECTED_SD**2 * hermite[-2])
     return np.stack(hermite, axis=-1), wy
 

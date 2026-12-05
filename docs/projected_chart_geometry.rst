@@ -976,3 +976,229 @@ The tilted examples show that a successful solve can have a
 persistent endpoint error. Additional moment restrictions or a
 larger density family are needed to diagnose or eliminate that
 bias in this example.
+
+
+Diagnosing a density tilt with unused moments
+------------------------------------------------
+
+A successful local inverse fits its selected moments. Extra
+marginal moments test the resulting density model. For the
+uniform fit in the preceding example, consider an alternative
+with a common affine tilt of the conditional density on each
+interval. The same calculation applies to other smooth
+one-parameter alternatives.
+
+Let :math:`F_0(\theta,\gamma)` denote the marginal population
+moments used to fit the support and the uniform density at
+:math:`\gamma=0`. Let :math:`F_+(\theta,\gamma)` denote the
+extra marginal moments under consideration. Define
+:math:`J_0,J_+` as the derivatives of these two blocks with
+respect to the nuisance parameter :math:`\theta`, and
+:math:`\tau_0,\tau_+` as their derivatives with respect to
+:math:`\gamma`, all at the null model. Let :math:`u_0,u_+`
+be the corresponding single-row deconvolved moments. For
+the local fit :math:`F_0(\hat\theta,0)=\bar u_0`, define
+the extra residual vector and its first-order quantities by
+
+.. math::
+
+   R_N=\bar u_+-F_+(\hat\theta,0),\qquad
+   M=J_+J_0^{-1},\qquad g=\tau_+-M\tau_0,\qquad
+   \Omega=\operatorname{Cov}_0(u_+-Mu_0).
+
+.. prf:proposition:: Local sensitivity of the extra moments
+   :label: prop-projected-density-diagnostic
+
+   Suppose there are :math:`N` independent and identically
+   distributed rows for each :math:`N`. The local inverse is
+   smooth and :math:`J_0`
+   invertible. Consider :math:`\gamma=h/\sqrt N` at fixed
+   nuisance parameter, with smooth moment means and uniformly
+   bounded fourth moments of the per-row statistics near zero.
+   Assume :math:`\Omega\succ0` and :math:`g\ne0`. If the
+   row covariance is continuous at zero, then
+
+   .. math::
+
+      \sqrt N R_N \ \xrightarrow{\mathcal D}\
+      \mathcal N(hg,\Omega).
+
+   The largest squared shift per unit variance among scalar
+   linear contrasts of :math:`R_N`, divided by :math:`h^2`,
+   for :math:`h\ne0` is :math:`I=g^\top\Omega^{-1}g`, attained with weights
+   proportional to :math:`\Omega^{-1}g`. The standardized
+   contrast can use consistent plug-in estimates of the
+   derivatives and covariance under the null and local alternatives.
+
+.. prf:proof::
+
+   The first moment fit responds to a marginal perturbation
+   by :math:`J_0^{-1}`. The fitted prediction of the extra
+   moments therefore responds by :math:`M`. Subtracting it
+   gives row fluctuations :math:`u_+-Mu_0` around their
+   means. Under the local alternative the extra mean shift
+   after fitting is :math:`hg/\sqrt N+o(N^{-1/2})`.
+   Bounded fourth moments and covariance continuity give
+   the triangular-array central limit theorem; the inverse
+   and extra-mean Taylor remainders are :math:`o_P(N^{-1/2})`.
+   The statement about power follows by Cauchy--Schwarz in
+   the :math:`\Omega` inner product, and consistent plug-in
+   quantities give the same limit by Slutsky's theorem.
+
+The geometry responds differently to a density correction.
+Let :math:`H` be the centered single-row geometry influence
+from :prf:ref:`prop-projected-chart-pipeline-risk`, and put
+:math:`b=Q\tau_0+L\tau_v`, where :math:`\tau_v` is the
+tilt derivative of the mixed moments. Thus the local shape
+bias of the uniform fit is :math:`hb/\sqrt N`. Write
+:math:`r` for the centered residual row :math:`u_+-Mu_0`.
+For :math:`w^\top g=1`, the scalar :math:`w^\top R_N`
+estimates the tilt to first order. Subtracting
+:math:`b w^\top R_N` from the uniform geometry fit removes
+the first-order bias, with leading covariance equal to the
+covariance of :math:`H-bw^\top r`.
+
+.. prf:proposition:: Geometry-optimal contrast for a local correction
+   :label: prop-projected-density-geometry-weight
+
+   For a positive semidefinite geometry evaluation Gram
+   :math:`G` with :math:`B=b^\top G b>0`, define
+   :math:`d=\operatorname{Cov}_0(r,H)Gb/B`. The contrast with smallest leading
+   integrated covariance among :math:`w^\top g=1` is
+
+   .. math::
+
+      w_G=\Omega^{-1}d+
+           \frac{1-g^\top\Omega^{-1}d}{g^\top\Omega^{-1}g}
+             \Omega^{-1}g .
+
+.. prf:proof::
+
+   Expanding the risk trace gives
+
+   .. math::
+
+      \operatorname{tr}(G\operatorname{Cov}(H))
+        +B(w^\top\Omega w-2w^\top d).
+
+   Complete the square in the :math:`\Omega` norm and project
+   :math:`\Omega^{-1}d` onto the affine plane :math:`w^\top g=1`.
+   This gives the stated minimizer.
+
+The power-optimal contrast is the minimum-variance contrast
+for estimating the tilt itself. The geometry-optimal contrast
+also accounts for the covariance with the existing chart fit.
+The two coincide when the residual--geometry covariance term
+contributes only in the direction of :math:`g`.
+
+Exact local comparison for two quadratic charts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The following table uses the two uniform intervals and their
+quadratic charts with projected noise standard deviation
+:math:`0.12`. Fit orders 1 through 5 under the uniform model,
+then include every marginal order through the maximum shown.
+The normalized chart bias derivative has squared evaluation
+norm 0.001654. In the uncorrected common-row fit the leading
+variance coefficient is 0.472351. The column of nominal sample
+sizes takes :math:`(z_{0.975}+z_{0.8})^2/(0.15^2 I)` and
+rounds to the nearest integer. It is a local normal approximation
+for a two-sided five-percent test with about 80 percent power,
+evaluated at tilt 0.15.
+
+.. list-table:: Diagnostic power and local geometry variance
+   :header-rows: 1
+
+   * - Maximum order
+     - Information
+     - Nominal rows
+     - Correction with power weights
+     - Correction with geometry weights
+   * - 6
+     - 0.00029590
+     - 1178914
+     - 5.931084
+     - 5.931084
+   * - 7
+     - 0.01340420
+     - 26025
+     - 0.492497
+     - 0.492460
+   * - 9
+     - 0.03185370
+     - 10951
+     - 0.456130
+     - 0.451781
+   * - 10
+     - 0.03205462
+     - 10883
+     - 0.455975
+     - 0.451604
+
+The first unused marginal moment alone has little sensitivity
+to the tilt after refitting the support. The extra moments
+through order nine give a much more sensitive contrast in this
+local calculation. The geometry correction through order nine
+also costs less leading variance than the starting uniform
+fit in this example. That starting fit uses no extra marginal
+controls. Run
+:code:`python -m tools.risk_research.projected_density_diagnostic`
+for the exact arithmetic underlying the rounded values.
+
+
+Finite rejection rates with oracle contrast weights
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Fit the first five moments on each cloud using the same local
+inverse and acceptance rule as in the preceding experiment.
+For each maximum order form the residual contrast with weights
+and variance computed at the true uniform model. This isolates
+the behavior of the contrast after estimating the support from
+the cloud. Use the two-sided normal cutoff for level 0.05.
+An unresolved support fit counts as no rejection. All support
+fits in the table were accepted.
+
+.. list-table:: Fraction of 512 clouds rejected
+   :header-rows: 1
+
+   * - Rows
+     - Tilt
+     - Through order 6
+     - Through order 7
+     - Through order 9
+   * - 2048
+     - 0
+     - 0.045
+     - 0.061
+     - 0.057
+   * - 2048
+     - 0.15
+     - 0.061
+     - 0.096
+     - 0.240
+   * - 8192
+     - 0
+     - 0.047
+     - 0.037
+     - 0.053
+   * - 8192
+     - 0.15
+     - 0.064
+     - 0.324
+     - 0.646
+   * - 32768
+     - 0
+     - 0.059
+     - 0.041
+     - 0.051
+   * - 32768
+     - 0.15
+     - 0.170
+     - 0.869
+     - 0.998
+
+Run :code:`python -m tools.risk_research.projected_density_diagnostic_experiment`
+with NumPy 2.1.1 and SciPy 1.14.1 for the default seed 161803.
+The simulated power difference is already visible at 8192
+rows. These are model-specific rejection rates with oracle
+contrast weights and a known projected noise variance.
