@@ -163,6 +163,8 @@ Use existing finite-sample results
   :doc:`covariance_uniform_jitter` gives a sitewise guarantee
   without calibrating the observation covariance, assuming the
   same covariance for the reference and displaced designs.
+  :doc:`covariance_interval_risk` gives the exact risk range
+  when the covariance lies in a matrix interval around a nominal value.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
