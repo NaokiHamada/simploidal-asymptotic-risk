@@ -44,6 +44,7 @@ evaluation measure is specified separately from the sampling proportions.
    interval_graph_design_types
    fixed_design_interval_loops
    heterogeneous_fixed_site_counts
+   capped_heterogeneous_site_counts
    gap_query_design
    seam_design
    interval_noisy_boundary_design
