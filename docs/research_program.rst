@@ -148,7 +148,9 @@ Use existing finite-sample results
   If sites can be randomized around prescribed references,
   :doc:`certified_jittered_interpolation_sites` gives a uniform
   risk bound and a rule for allocating the displacement allowance
-  across sites.
+  across sites. On glued complexes,
+  :doc:`mixed_dimension_jitter` extends this to unequal variances
+  and sites on faces of different dimensions.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
