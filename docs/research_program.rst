@@ -295,8 +295,10 @@ allocation search. At the benchmark signal, these conservative
 radii still need far more pairs than the asymptotic test. The
 clipped empirical Bernstein rule uses only the moment pilot
 and prices its fourth-moment envelope explicitly. The next
-checkpoint is to quantify its size and power with realistic
-envelopes and independently estimated coarse support.
+checkpoint is to use the null support model itself to
+tighten the fourth-moment envelope. The comparison with
+known noise and scale-only calibration quantifies how much
+power the uniform-over-latent-positions envelope can lose.
 
 Publication
 -----------

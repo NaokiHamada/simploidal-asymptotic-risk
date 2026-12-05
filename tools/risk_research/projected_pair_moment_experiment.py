@@ -102,7 +102,7 @@ def reject(
     return True, bool(statistic > cutoff)
 
 
-def draw_pairs(
+def draw_pair_values(
     rng: np.random.Generator, pairs: int, tilt: float, mixture: bool
 ) -> tuple[Array, Array]:
     """Draw pair means and differences for Gaussian or variance-matched mixture error."""
@@ -116,9 +116,17 @@ def draw_pairs(
         first, second = sd * rng.standard_normal((2, pairs))
     else:
         first, second = 0.12 * rng.standard_normal((2, pairs))
-    orders = np.arange(ORDER + 1)
     mean = x + (first + second) / 2
     difference = (first - second) / 2
+    return mean, difference
+
+
+def draw_pairs(
+    rng: np.random.Generator, pairs: int, tilt: float, mixture: bool
+) -> tuple[Array, Array]:
+    """Return the power vectors of a draw of mean and difference rows."""
+    mean, difference = draw_pair_values(rng, pairs, tilt, mixture)
+    orders = np.arange(ORDER + 1)
     return mean[:, None] ** orders, difference[:, None] ** orders
 
 

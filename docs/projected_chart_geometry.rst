@@ -3046,3 +3046,126 @@ fourth-moment envelope and the support allowance govern how
 much of this gain transfers to a particular experiment. Run
 :code:`python -m tools.risk_research.projected_clipped_allocation`
 for the reference optimization.
+
+
+Calibrated and scale-only fourth-moment envelopes
+-------------------------------------------------
+
+For the clipped test, a fourth-moment envelope can depend on
+the amount of calibration information. Given the moment pilot,
+write the scalar row as :math:`Z=P(M)-Q(D)`, for two
+polynomials :math:`P,Q`. When the pair noise is a bounded
+Gaussian scale mixture with effective variance cap
+:math:`\bar w` and mean effective variance bound
+:math:`\mu_+`, put
+
+.. math::
+
+   b_j=\left((4j-1)!!\,\bar w^{2j-1}\mu_+\right)^{1/4}
+           \quad (j\ge1).
+
+If :math:`|X|\le1`, one uniform fourth-moment envelope is
+
+.. math::
+
+   U_{\mathrm{scale}}=
+   \left[
+      \|P-Q(0)\|_\infty+
+      \sum_{j\ge1}
+      \left(\frac{\|P^{(j)}\|_\infty}{j!}+|q_j|\right)b_j
+   \right]^4,
+
+where :math:`q_j` is the coefficient of :math:`D^j`
+in :math:`Q` and the suprema are over :math:`[-1,1]`.
+To derive the bound, expand :math:`P(X+\epsilon)` exactly in
+powers of the effective error about :math:`X`, then use the
+:math:`L^4` triangle inequality. The moment bounds for both
+the effective error and :math:`D` come from
+:prf:ref:`prop-paired-bounded-scale-envelope`. Eight
+subintervals and Bernstein coefficients give explicit bounds
+on the polynomial suprema in the numerical example. On each
+subinterval a polynomial is a convex combination of its
+Bernstein coefficients, so its absolute supremum is at most
+the largest absolute coefficient.
+
+If the full raw noise law is known, one can retain more
+cancellation. For a Gaussian scale mixture in particular,
+conditioning on raw variances :math:`u,v` makes the mean
+error and half difference a centered bivariate Gaussian
+with equal variance :math:`(u+v)/4` and covariance
+:math:`(u-v)/4`. Integrating :math:`[P(x+\epsilon)-Q(D)]^4`
+under this law gives a polynomial :math:`G(x)` of degree
+at most four times the maximum contrast order. Its maximum
+over :math:`[-1,1]` bounds the fourth moment uniformly over
+latent densities on that interval. The calculation keeps the
+mean--difference cross terms and uses Gaussian product moments
+before applying a Bernstein bound to :math:`G`.
+
+For the order-seven contrast, the comparison below fixes the
+moment pilot at the reference noise and uniform latent moments.
+The error law stays fixed when the latent density is tilted.
+Thus the paired contrast has zero product remainder in this
+comparison. The oracle column uses the exact fourth moment under
+the uniform null. The known-noise column uses the envelope over
+all latent positions with the raw noise distribution given.
+The scale-only column uses the variance cap and the true mean
+effective variance as a supplied bound.
+
+
+The three fourth-moment values in the Gaussian example are
+0.00010937, 0.02734994 and 0.10254438. With the symmetric
+Gaussian mixture they are 0.03560573, 1.69544400 and 48.29870941.
+Each entry below is a rejection rate from 128 clouds at main
+error probability 0.02. The fourth procedure adds the coarse
+support allowance with :math:`r=0.001` to the scale-only
+test. The latent intervals themselves stay fixed in the
+simulations.
+
+.. list-table:: Rejection rates at tilt 0.15 by available noise information
+   :header-rows: 1
+
+   * - Raw error
+     - Pairs
+     - Oracle
+     - Known noise
+     - Scale only
+     - Scale and coarse support
+   * - Gaussian
+     - 32768
+     - 0.031
+     - 0
+     - 0
+     - 0
+   * - Gaussian
+     - 131072
+     - 1.000
+     - 0.008
+     - 0
+     - 0
+   * - Gaussian
+     - 524288
+     - 1.000
+     - 1.000
+     - 1.000
+     - 1.000
+   * - Mixture
+     - 131072
+     - 0
+     - 0
+     - 0
+     - 0
+   * - Mixture
+     - 524288
+     - 1.000
+     - 0.016
+     - 0
+     - 0
+
+All corresponding uniform-null runs gave zero rejections
+on these 128-cloud samples. With the mixture, even knowing
+its full noise law leaves a loose envelope when it must cover
+every latent position. The finite test uses the observed sample
+variance, so this comparison isolates the fourth-moment envelope
+and, in the last column, the extra support allowance.
+Run :code:`python -m tools.risk_research.projected_clipped_experiment`
+with NumPy 2.1.1 and SciPy 1.14.1 for seed 127087.
