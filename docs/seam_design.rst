@@ -200,7 +200,7 @@ the smallest lower bound over all partitions. The geometry fit
 uses fresh data after this decision.
 
 Allocating pilots across independent seams
------------------------------------------
+------------------------------------------
 
 Let there be :math:`J` disjoint pairs of labeled charts. Each
 pair has one candidate seam, with a crossing threshold
@@ -259,7 +259,7 @@ more on seams whose prediction-risk comparison is harder to decide.
    One may expose the data as infinite independent sequences per
    endpoint and only reveal the required prefixes. The Gaussian
    tail bound at every deterministic prefix bounds its failure
-   probability by :math:`\delta/(2J(s+1)^2)\). Summing over
+   probability by :math:`\delta/(2J(s+1)^2)`. Summing over
    :math:`j,s` gives simultaneous coverage with probability at
    least :math:`1-\delta`. On this event, make an edit only when
    the absolute-value image of the confidence interval lies
@@ -325,8 +325,12 @@ set contain an optimum on the first-stage coverage event.
    :label: prop-seam-pilot-box-allocation
 
    Define
-   :math:`a_i=\max_{P,Q\in\mathcal P}
-        \sup_{z\in\mathcal B}|\partial_i(Q_P-Q_Q)(z)|`.
+
+   .. math::
+
+      a_i=\max_{P,Q\in\mathcal P}
+                 \sup_{z\in\mathcal B}|\partial_i(Q_P-Q_Q)(z)|.
+
    In the second pilot use :math:`m_i\geq1` fresh observations
    at each endpoint with :math:`a_i>0`; their independent Gaussian
    errors have known variances :math:`\sigma_i^2>0`. Clip the
@@ -436,8 +440,11 @@ ordered partitions evaluated at the same fitting counts.
    The Gaussian errors have mean zero and known variances
    :math:`\sigma_i^2`. With :math:`\hat\theta_i` denoting a fresh
    sample mean, estimate the gap by
-   :math:`\hat g=g(\theta_0)+\sum_{i:a_i\ne0}
-       a_i(\hat\theta_i-\theta_{0,i})`.
+
+   .. math::
+
+      \hat g=g(\theta_0)+\sum_{i:a_i\ne0}a_i(\hat\theta_i-\theta_{0,i}).
+
    Conditional on the first pilot, with probability at least
    :math:`1-\delta` the true gap lies in
 
@@ -488,14 +495,14 @@ Compare joining all three declared endpoints against keeping them
 all separate. Use equal evaluation weights, two fitting rows per
 endpoint including each outer endpoint, and fitting noise variance
 one. The join-minus-split risk is
-:math:\`(\sum_i(\theta_i-\bar\theta)^2-1)/9\`.
+:math:`(\sum_i(\theta_i-\bar\theta)^2-1)/9`.
 The three centered directions
-:math:\`(-2,1,1),(-1,0,1),(-1,-1,2)\` are normalized to unit length
+:math:`(-2,1,1),(-1,0,1),(-1,-1,2)` are normalized to unit length
 and scaled by each of
-:math:\`0.25,0.65,0.90,1.10,1.40,2,3\`. Pilot noise standard
-deviations are :math:\`(0.5,1,2)\`.
+:math:`0.25,0.65,0.90,1.10,1.40,2,3`. Pilot noise standard
+deviations are :math:`(0.5,1,2)`.
 The protocol uses no tuning cases. The first pilot and second
-confidence calculation each have error allowance :math:\`0.025\`.
+confidence calculation each have error allowance :math:`0.025`.
 If a comparison is unresolved, use the split fit for the risk
 evaluation and record the lack of certification.
 
