@@ -42,4 +42,5 @@ evaluation measure is specified separately from the sampling proportions.
    projected_held_out_screening
    projected_angular_validation
    implicit_affine_support
+   implicit_polynomial_graph_support
    references

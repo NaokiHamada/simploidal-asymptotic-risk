@@ -505,6 +505,11 @@ axial variance. For affine charts, :doc:`implicit_affine_support`
 provides a projection-free route from noisy point-cloud moments to
 the occupied intervals, even when supporting lines cross. The same
 moment matrix gives a boundary estimate of isotropic reading noise.
+:doc:`implicit_polynomial_graph_support` extends this recovery to
+curved polynomial graphs with independently unknown directions, and
+gives fixed-margin support stability. The next checkpoint is a
+held-out comparison with projection-based fitting at practical
+Gaussian noise levels and moment orders.
 
 Publication
 -----------
