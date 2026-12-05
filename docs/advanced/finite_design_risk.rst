@@ -2524,6 +2524,120 @@ on the whole triangle.
 The certificate uses exact polynomial and interval arithmetic for
 the defining root, feasibility, and all critical-point checks.
 
+Convergence to the limiting quartic design
+------------------------------------------
+
+.. prf:proposition:: Sharp rates as quartic boundary noise dominates
+   :label: prop-finite-design-quartic-boundary-dominance-rate
+
+   For a quartic triangle under the preceding boundary model,
+   fix a positive definite boundary covariance factor
+   :math:`\Sigma`. Let :math:`F_*` be the interior coefficient
+   of the optimal uniform-transfer design in
+   :prf:ref:`thm-finite-design-quartic-transfer-optimal-cubature`.
+   If :math:`\xi_\varepsilon` minimizes the full criterion,
+   then as :math:`\varepsilon\to\infty`,
+
+   .. math::
+
+      \|T(\xi_\varepsilon)-T_0\|_F
+          \asymp \varepsilon^{-1},
+      \qquad
+      F_* - [F_\varepsilon(\xi_\varepsilon)
+                        -\varepsilon B_{\min}]
+          \asymp \varepsilon^{-1}.
+
+   Here :math:`T_0` is the uniform transfer, and the
+   comparison constants may depend on :math:`\Sigma`.
+
+.. prf:proof::
+
+   Write :math:`G=G_{AA}`, omit the common proper basis
+   coefficient so :math:`a=Px`, and put
+   :math:`C=MG^{-1}` and :math:`D=L-MT_0` with all
+   moments in that basis. For every polynomial :math:`p`
+   through degree four, write its Bernstein expansion as
+   :math:`p=a^\top c_p+b^\top d_p`. Then
+
+   .. math::
+
+      \int a p\,d\xi-C\int a p\,d\mu=D d_p,
+
+   where :math:`\mu` is uniform. As in the cubature proof,
+   apply this identity to :math:`x_jq` in component
+   :math:`i` and to :math:`x_iq` in component
+   :math:`j`. Their difference expresses the moments
+   of :math:`P[(Cx)_i x_j-(Cx)_j x_i]` through degree
+   three as fixed linear combinations of entries of
+   :math:`D`. The linear map from :math:`C` to those
+   moments has exactly the scalar matrices as its kernel,
+   by the quadratic test used in
+   :prf:ref:`prop-finite-design-estimated-boundary-more-sites`.
+   In finite dimensions, this gives
+
+   .. math::
+
+      \|C-\lambda I\|_F\le C_1\|D\|_F,
+      \qquad \lambda=\tfrac13\operatorname{tr}C.
+
+   Let :math:`Q` be the exact dual polynomial of the
+   ten-site design. It satisfies :math:`PQ\le1` and
+   :math:`\int P Q\,d\mu=F_*/3`. Write the degree-five
+   polynomial :math:`Q=\sum_i x_i p_i` with
+   :math:`\deg p_i\le4`. Applying the preceding moment
+   identity and the bound on :math:`C-\lambda I` gives
+
+   .. math::
+
+      1\ge\int PQ\,d\xi
+           =\lambda F_*/3+O(\|D\|_F).
+
+   At the minimizing designs, :math:`F_0\le F_*` by
+   comparison with the optimum transfer design. Thus their
+   information matrices are uniformly nonsingular.
+   Both :math:`\lambda` and the smallest singular value
+   of :math:`C` stay bounded below by positive constants.
+   Using :math:`F_0=\operatorname{tr}(C^{-1})`
+   and the preceding two bounds yields
+   :math:`F_0\ge F_*-C_2\|D\|_F`, and therefore
+   :math:`F_0\ge F_*-C_3\|T-T_0\|_F` since
+   :math:`M` is uniformly bounded.
+
+   Positive definiteness of :math:`\Sigma,G` gives
+   :math:`B-B_{\min}\ge c\|T-T_0\|_F^2`. The
+   minimizing designs also satisfy
+   :math:`F_0+\varepsilon(B-B_{\min})\le F_*`.
+   Combining the inequalities gives
+   :math:`\|T-T_0\|_F=O(\varepsilon^{-1})` and an
+   upper bound of that same order on the centered risk gap.
+
+   For the lower bound on the gap, mix the optimum
+   transfer design with a small mass :math:`\rho` of the
+   fixed-site exact-boundary optimum.
+   Its interior coefficient is strictly smaller than
+   :math:`F_*`, so by convexity the directional derivative
+   of :math:`F_0` along this mixture is strictly negative
+   at :math:`\rho=0`. The transfer varies smoothly there.
+   Its boundary excess is :math:`O(\rho^2)` since
+   :math:`T=T_0` at zero. Choosing
+   :math:`\rho=\gamma/\varepsilon` for a small fixed
+   positive :math:`\gamma` strictly improves on the
+   centered risk :math:`F_*` by at least a constant times
+   :math:`\varepsilon^{-1}`. The lower bound
+   :math:`F_0\ge F_*-C_3\|T-T_0\|_F` then also
+   gives the lower rate for the transfer difference.
+
+.. code-block:: console
+
+   python -m tools.risk_research.quartic_boundary_dominance_rate_demo
+
+The replay traces the mixture used in the proof, checks the
+first-order transfer derivative, and compares its numerical
+risk improvement with the analytic leading coefficient along
+that mixture.
+At boundary scale 100,000 the scaled improvement is 23.01431,
+compared with the leading coefficient 23.01372.
+
 Joint budget for the boundary and the interior
 ----------------------------------------------
 
