@@ -1,0 +1,3 @@
+﻿On an asymmetric forest the unique off-diagonal net flow follows from the clone-margin imbalance of each subtree. Reserving that flow leaves a symmetric forest with revised capacities and margins, preserving every opening mode, price, and saturated witness. This transfers the exact uniform-fee algorithm and the arbitrary-fee FPTAS to directed forests.
+
+For integer pseudoforests, enumerating the net value on one cycle edge reduces each component to the symmetric case. Bounded chosen-edge capacities give a polynomial number of guesses, including when other capacities are binary encoded and large.

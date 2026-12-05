@@ -1,0 +1,3 @@
+﻿After the existing rank-two conditional paths decline, certify a whole conflict shore when all same-color edges lie in it and fewer crossing edges are missing than the opposite shore has vertices. Hall's condition gives the matching lower bound without a matching solve. The discovery scan and recovery quote remain guarded.
+
+At fifteen missing crossing edges, the public example returns 1,480 rows at allowance 256 and certifies infeasibility at 255 under both original and relabeled vertices. At sixteen missing edges the certificate declines with no solver debit. Earlier funded public outcomes, witnesses, and meters match exactly.

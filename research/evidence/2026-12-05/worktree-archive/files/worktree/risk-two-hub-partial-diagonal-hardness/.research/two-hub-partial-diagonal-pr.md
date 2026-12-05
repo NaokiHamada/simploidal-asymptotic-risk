@@ -1,0 +1,1 @@
+Prove weak NP-completeness for integral common-edge-cap cores when partial diagonals are permitted, both with zero free diagonals and with common leaf margins. Give an exact pseudopolynomial check after forced opens, and the no-FPTAS implication. Replay 83,432 exact fixed modes over the two reductions.

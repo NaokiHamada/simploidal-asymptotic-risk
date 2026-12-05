@@ -1,0 +1,73 @@
+﻿
+.. prf:proposition:: An exact cut formulation for bipartite robust edge targets
+   :label: prop-finite-design-robust-bipartite-cut
+
+   Consider the equal-edge evaluation profiles on isolated
+   vertices and a positive common target :math:`\tau`.
+   If their support graph is bipartite, the least integer
+   budget can be obtained by a minimum cut in a directed
+   graph of count thresholds. The construction is
+   pseudopolynomial in a feasible budget bound.
+
+.. prf:proof::
+
+   At any nonisolated vertex the reciprocal of its count is
+   strictly smaller than :math:`2\tau`, since the other
+   endpoint contributes a positive reciprocal. Use lower
+   count :math:`\ell=1+\lfloor1/(2\tau)\rfloor`.
+   Reserve one row on an isolated vertex. A feasible upper
+   total :math:`U` follows by giving all nonisolated vertices
+   :math:`\max(1,\lceil1/\tau\rceil)` rows. Given lower
+   counts :math:`\ell_v`, each count can be restricted to
+   :math:`[\ell_v,h_v]` with
+   :math:`h_v=\ell_v+U-\sum_w\ell_w`. An isolated vertex
+   can instead keep upper count one.
+
+   For a left vertex, place the threshold variable
+   :math:`x_{u,k}=\boldsymbol{1}_{\{n_u\ge k\}}` on the
+   source side exactly when it is true. For a right vertex
+   use :math:`y_{v,k}=\boldsymbol{1}_{\{n_v<k\}}`.
+   Only thresholds :math:`\ell_v<k\le h_v` need nodes,
+   and other thresholds are constants. The implications
+   :math:`x_{u,k+1}\Rightarrow x_{u,k}` and
+   :math:`y_{v,k}\Rightarrow y_{v,k+1}` are enforced by
+   directed arcs of prohibitive capacity. Any assignment
+   respecting them corresponds to a count in each interval.
+
+   On edge :math:`uv`, let
+   :math:`r(k)=\lceil1/(2\tau-1/k)\rceil`.
+   The required risk inequality holds if and only if for
+   every integer :math:`k\in[\ell_u,h_u]`,
+
+   .. math::
+
+      y_{v,r(k)}\Rightarrow x_{u,k+1}.
+
+   Indeed, when :math:`n_u=k` the implication is exactly
+   :math:`n_v\ge r(k)`. When :math:`n_u<k` the constraint
+   at its actual count is stronger because :math:`r(k)`
+   decreases with :math:`k`; when :math:`n_u>k` the
+   consequence is already true. Add a directed prohibitive
+   arc for each nontrivial implication.
+
+   A unit arc from each left threshold node to the sink
+   charges one per true left threshold. A unit arc from the
+   source to each right threshold node charges one per false
+   right threshold. Their total cut capacity is exactly
+   :math:`\sum_v(n_v-\ell_v)`. Set a prohibitive capacity
+   larger than the number of threshold nodes. Some feasible
+   count vector lies in the intervals, so a minimum cut
+   crosses only unit arcs. Its counts attain the least
+   budget. There are at most :math:`O(|V|U)` threshold nodes
+   and :math:`O((|V|+|E|)U)` arcs.
+
+The interval can be tightened on a nonisolated vertex :math:`v`
+to the maximum of its floor and :math:`r(\ell_u)` over
+neighbors :math:`u`. Once that count is reached, the incident
+constraints hold at every neighboring count above its floor.
+The exact reference
+``tools.risk_research.robust_bipartite_cut.minimum_bipartite_edge_target_counts``
+uses this tighter interval. At target :math:`3/5` a star with
+seven leaves is optimally sampled with five rows at its center
+and one at each leaf.
+

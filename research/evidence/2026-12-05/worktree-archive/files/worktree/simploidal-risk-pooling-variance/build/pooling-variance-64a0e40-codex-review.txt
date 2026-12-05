@@ -1,0 +1,1728 @@
+﻿codex : 2026-12-01T07:41:02.811101Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: S
+hell snapshot not supported yet for PowerShell
+発生場所 行:2 文字:22
++ ... ONUTF8='1'; codex review --base origin/main -c 'model_reasoning_effor ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-01T07:4... for PowerShell:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-pooling-variance
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2308c-c964-7260-8b6c-d0d5a8ebf257
+--------
+user
+changes against 'origin/main'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "if (Test-Path 'C:/Users/hamak/.codex/memorie
+s/MEMORY.md') { Select-String -Path 'C:/Users/hamak/.codex/memories/MEMORY.md' -Pattern 'simploidal-risk-pooling-varian
+ce|simploidal-asymptotic-risk|pooling variance' }; git diff --stat b0c10526f4cd8e61569c648050665b3c1c683df4; git status
+ --short" in C:\Users\hamak\Documents\git\simploidal-risk-pooling-variance
+ succeeded in 214ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ .../advanced/skeleton_risk_log_trace_intervals.rst | 84 +++++++++++++++++-----
+ 1 file changed, 66 insertions(+), 18 deletions(-)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git diff b0c10526f4cd8e61569c648050665b3c1c6
+83df4; Get-Content .agents/skills/review-risk-proof/SKILL.md; Get-ChildItem -Force -Name; Get-ChildItem -Path docs -Rec
+urse -File -Include AGENTS.md,AGENTS.override.md' in C:\Users\hamak\Documents\git\simploidal-risk-pooling-variance
+ succeeded in 576ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/skeleton_risk_log_trace_intervals.rst b/docs/advanced/skeleton_risk_log_trace_intervals.rst
+index b0499f3..de2f52b 100644
+--- a/docs/advanced/skeleton_risk_log_trace_intervals.rst
++++ b/docs/advanced/skeleton_risk_log_trace_intervals.rst
+@@ -21,6 +21,44 @@ the log ratio of the expectations. The square root of the ratio
+ to the shape optimum is the sum of the displayed group ratios
+ weighted by :math:`P(g)`.
+ 
++.. prf:proposition:: Conditional variance bounds the pooling excess
++   :label: prop-risk-pooling-variance
++
++   For each group let :math:`w_g` be its width in half-log trace
++   and let :math:`v_g=\operatorname{Var}_g(X)`. Write
++   :math:`\rho=R_{\rm groups}/R_{\rm shape}`. Then
++
++   .. math::
++
++      \frac12\sum_g P(g)v_g
++      \ \le\ \sqrt\rho-1\
++      \le\ \sum_g P(g)\kappa(w_g)v_g,\qquad
++      \kappa(w)=\frac{\cosh(w)-1}{w^2},\quad\kappa(0)=\frac12.
++
++.. prf:proof::
++
++   For every center :math:`t`, the group expectation of
++   :math:`\cosh(X-t)` is at least
++   :math:`1+\frac12\mathbb E_g(X-t)^2\geq1+v_g/2`.
++   For the upper bound take independent draws :math:`X,X'`
++   in the group. The square of the group root ratio is
++   :math:`\mathbb E_g\cosh(X-X')`. The power series gives
++   :math:`\cosh(d)-1\leq\kappa(w_g)d^2` for
++   :math:`|d|\leq w_g`, and
++   :math:`\mathbb E_g(X-X')^2=2v_g`. Using
++   :math:`\sqrt{1+u}\leq1+u/2` and averaging the group root
++   ratios gives the bound, including zero-width groups.
++
++For groups of width at most :math:`w`, the root-risk excess
++is half the mean within-group variance with relative error at
++most :math:`2\kappa(w)-1=O(w^2)` as :math:`w\downarrow0`.
++For example, a group with 198 faces of trace :math:`1` and
++one of trace :math:`4` gives conditional probabilities
++:math:`99/100,1/100` in half-log trace. Its root-risk excess
++is :math:`\sqrt{1+99/20000}-1`, bounded by :math:`99/40000`
++using its variance. The midpoint width bound alone gives
++:math:`\cosh((\log 2)/2)-1>0.06`.
++
+ .. prf:theorem:: Minimum number of groups for a relative excess
+    :label: thm-risk-log-trace-group-count
+ 
+@@ -32,6 +70,12 @@ weighted by :math:`P(g)`.
+    intervals of the total half-log trace. For constant block
+    traces one group gives the shape optimum.
+ 
++   More precisely, for :math:`0<\epsilon\leq1`, the number of
++   groups in the interval construction is at most
++   :math:`C\sqrt{k/\epsilon}` with :math:`C` depending only
++   on the block. Grouping equal traces also provides the exact
++   shape optimum with as many groups as there are distinct traces.
++
+ .. prf:proof::
+ 
+    Under :math:`P`, the total half-log trace :math:`X` sums
+@@ -44,36 +88,37 @@ weighted by :math:`P(g)`.
+    :math:`kL`. Assign boundary points consistently to
+    one interval.
+ 
+-   The midpoint gives a group root ratio at most
+-   :math:`e^{w(a)/2}` since every point in the interval is
+-   within half its width of the midpoint. Every such point
+-   also has :math:`|X-\mu|\geq a`. With
+-   :math:`Z=(X-\mu)/\sqrt k`, the square root of the risk ratio
+-   is therefore at most :math:`e^{\delta/2}\mathbb E e^{\delta Z^2/2}`.
++   Evaluating the group expectation of :math:`\cosh` at the
++   midpoint bounds its root ratio by :math:`\cosh(w(a)/2)`.
++   Every point in the interval has :math:`|X-\mu|\geq a`.
++   With :math:`Z=(X-\mu)/\sqrt k` and :math:`Y=1+Z^2`,
++   we have :math:`w(a)\leq\delta Y` throughout the interval.
++   Using :math:`\cosh(u)-1\leq u^2 e^u/2` for :math:`u\geq0`
++   bounds the root-risk excess by
++   :math:`\delta^2\mathbb E[Y^2 e^{\delta Y/2}]/8`.
+    The variance bound in the quantization proof gives a
+    log moment generating function for a centered block value
+    of at most :math:`t^2L^2/8`. Independence and exponential
+    Markov bounds give :math:`P(Z^2\geq u)\leq2e^{-2u/L^2}`.
+-   Integrating this tail yields
+-
+-   .. math::
+-
+-      \mathbb E e^{\delta Z^2/2}
+-         \leq 1+\frac{\delta}{2/L^2-\delta/2}
+-         \qquad (0<\delta<4/L^2).
++   Integrating this tail shows that the expectation above
++   is uniformly bounded in :math:`k` and in
++   :math:`0<\delta\leq\min(1,2/L^2)`.
++   Taking :math:`\delta=c\sqrt\epsilon` with a sufficiently
++   small block-dependent :math:`c>0` gives risk at most
++   :math:`(1+\epsilon)R_{\rm shape}` for
++   :math:`0<\epsilon\leq1`. The choice for :math:`\epsilon=1`
++   also works for larger tolerances.
+ 
+-   The square of the risk bound tends to one as
+-   :math:`\delta\downarrow0`, uniformly in :math:`k`.
+-   Fix a sufficiently small :math:`\delta` for the tolerance.
+    For :math:`a\leq kL`, the width satisfies
+    :math:`w(a)\leq\delta(1+La)`, so
+    :math:`1+(a+w(a))^2/k\leq C(1+a^2/k)` for a constant
+-   :math:`C` depending only on :math:`\delta,L`. Each full
++   :math:`C` depending only on :math:`L` when
++   :math:`\delta\leq1`. Each full
+    interval contributes at least :math:`\delta/C` to the
+    integral of :math:`(1+x^2/k)^{-1}` on that side.
+    The integral over the positive half-line is
+    :math:`\pi\sqrt k/2`. Including the last, possibly
+-   truncated interval, gives :math:`O(\sqrt k)` groups.
++   truncated interval, gives :math:`O(\sqrt k/\delta)` groups.
+ 
+    For the lower bound, let :math:`t_g` be the minimizing
+    center for the group that contains the sampled face.
+@@ -107,6 +152,9 @@ weighted by :math:`P(g)`.
+    factors with nonconstant traces. For each fixed relative
+    tolerance :math:`\epsilon>0`, the minimum count of groups
+    is :math:`\Theta(\sqrt m)` as :math:`m\to\infty`.
++   For :math:`0<\epsilon\leq1` and :math:`m\geq1`, at most
++   :math:`C\sqrt{m/\epsilon}` groups suffice with :math:`C`
++   depending only on the collection.
+ 
+ .. prf:proof::
+ 
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting 
+in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bound
+s, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and d
+ependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of th
+e statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimens
+ion. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coeffic
+ients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic 
+equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument fo
+r each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count f
+ace occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-
+risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leadi
+ng-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exerc
+ise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, 
+and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or 
+the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skelet
+ons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_mul
+tigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences
+ belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact r
+ows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, p
+arameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exception
+al indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion 
+requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing
+ justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any t
+ool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof ob
+ligations actually checked. If only a restricted claim is established, state its exact domain.
+.agents
+.github
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$paths=@('"'AGENTS.override.md','AGENTS.md',
+'docs/AGENTS.override.md','docs/AGENTS.md','docs/advanced/AGENTS.override.md','docs/advanced/AGENTS.md','.agents/skills
+/review-risk-proof/SKILL.md','CONTRIBUTING.md','docs/advanced/skeleton_risk_log_trace_intervals.rst'); foreach("'$p in 
+$paths) { if(Test-Path $p) { Write-Output "---$p"; $i=0; Get-Content $p | ForEach-Object { '"'{0,3} {1}' -f (++"'$i),$_
+ } } }; rg -n '"'thm-risk-log-trace-group-count|skeleton_risk_log_trace_intervals|prop-risk-pooling-variance|heterogene
+ous.*group' docs tests tools; Get-Content tools/risk_research/README.md -TotalCount 90" in C:\Users\hamak\Documents\git
+\simploidal-risk-pooling-variance
+ succeeded in 286ms:
+---AGENTS.md
+  1 # Research workflow
+  2 
+  3 - The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+  4 - For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the th
+eorem by its Sphinx label and record the exact domain of any result or certificate.
+  5 - Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and
+ certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source 
+revision for evidence used in a claim.
+  6 - Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation
+ commands.
+---.agents/skills/review-risk-proof/SKILL.md
+  1 ---
+  2 name: review-risk-proof
+  3 description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitt
+ing in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic b
+ounds, and comparisons with joint fitting.
+  4 ---
+  5 
+  6 # Review a risk proof
+  7 
+  8 Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, a
+nd dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version o
+f the statement you checked.
+  9 
+ 10 ## Check the proof obligations
+ 11 
+ 12 - Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face di
+mension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coe
+fficients, multiplicities, and the inactive range `D<s`.
+ 13 - Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asympto
+tic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argumen
+t for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrabili
+ty.
+ 14 - In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Cou
+nt face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active z
+ero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+ 15 - For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and l
+eading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides fir
+st.
+ 16 
+ 17 ## Test the weakest step
+ 18 
+ 19 Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that e
+xercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indic
+es, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments
+ or the defining sum before relying on a closed-form evaluator.
+ 20 
+ 21 - For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --sk
+eletons 0:2`. Use `--expected` for a single proposed rational value.
+ 22 - For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed
+_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurre
+nces belonging to the same global vertex.
+ 23 - For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exa
+ct rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+ 24 - For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identit
+y, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check excep
+tional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclus
+ion requires an argument covering the stated domain.
+ 25 
+ 26 ## Report the review
+ 27 
+ 28 Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, mis
+sing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and a
+ny tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proo
+f obligations actually checked. If only a restricted claim is established, state its exact domain.
+---CONTRIBUTING.md
+  1 # Contributing to the risk research
+  2 
+  3 ## Record a research question
+  4 
+  5 Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+  6 conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+  7 Give the theorem label or draft location, the precise domain and quantity,
+  8 and the observation that motivates the work. For a failed check, include the
+  9 smallest known input, exact expected and observed values, command, and revision.
+ 10 Define a result that would resolve the issue, such as a proof within a stated
+ 11 range or a reproducible counterexample. Keep exploratory and holdout degrees
+ 12 explicit for a recurrence search.
+ 13 
+ 14 Search for an existing issue before opening one. The GitHub issue chooser
+ 15 offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+ 16 prepared title and body with `--title` and `--body-file`.
+ 17 
+ 18 ## Isolate the work with Git worktree
+ 19 
+ 20 For example, start work for issue 42 from the repository root.
+ 21 
+ 22 ```sh
+ 23 git fetch origin main
+ 24 git worktree add -b research/42-risk-bound ../risk-42 origin/main
+ 25 cd ../risk-42
+ 26 git status --short --branch
+ 27 ```
+ 28 
+ 29 Git shares repository history and refs with the main checkout. Each worktree
+ 30 has its own working files and index. Install dependencies in a venv inside the
+ 31 worktree or use an existing interpreter by its absolute path. Run repository
+ 32 commands from the intended worktree so imports use its sources. This also keeps
+ 33 `build/` and the default `.research/` cache local to the worktree.
+ 34 
+ 35 For a clean certificate replay on a particular commit, add a detached worktree
+ 36 with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+ 37 [clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkout
+s)
+ 38 for outputs, bytecode, and caches. Before removing a finished worktree,
+ 39 preserve any evidence you still need and check `git status --short --ignored`
+ 40 inside it. From the original checkout, run `git worktree list` and
+ 41 `git worktree remove ../risk-42` once the work is saved. If removal refuses,
+ 42 inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+ 43 
+ 44 ## Set up a development environment
+ 45 
+ 46 Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+ 47 
+ 48 ```sh
+ 49 python3 -m venv .venv
+ 50 source .venv/bin/activate
+ 51 python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+ 52 python -m pip check
+ 53 ```
+ 54 
+ 55 On Windows PowerShell, use the interpreter in the environment directly.
+ 56 
+ 57 ```powershell
+ 58 python -m venv .venv
+ 59 .\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typechec
+k.txt
+ 60 .\.venv\Scripts\python.exe -m pip check
+ 61 ```
+ 62 
+ 63 The combined install supplies pytest, mypy, Sphinx and python-flint.
+ 64 The Windows CI job exercises this setup on Python 3.11. For a smaller
+ 65 environment, install only the lock file for the task at hand.
+ 66 [Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+ 67 when verifying symbolic recurrences. Use a fresh environment when changing
+ 68 between incompatible sets of pinned dependencies.
+ 69 
+ 70 ## Validate the change
+ 71 
+ 72 Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+ 73 changes to mathematical claims. Run the exact checks and certificate verifiers
+ 74 that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+ 75 describes the supported verifiers and optional Sage and Arb environments.
+ 76 
+ 77 Install `requirements-test.txt`, `requirements-docs.txt`, or
+ 78 `requirements-arb.txt` to use the same pinned Python packages as CI. When
+ 79 changing dependencies, edit the corresponding `.in` file and rerun the
+ 80 `uv pip compile` command recorded in the generated file. Regenerate the
+ 81 Arb and type-check files after updating the test requirements they share.
+ 82 
+ 83 For a quick local check of the simplex and graph oracles, recurrence discovery,
+ 84 and symbolic certificate verification, run the same subset as Windows CI
+ 85 after installing the test requirements.
+ 86 
+ 87 ```sh
+ 88 python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/t
+ools/risk_research/test_certificates.py
+ 89 ```
+ 90 
+ 91 Check the research tools and their tests with the same mypy settings as CI.
+ 92 The configuration targets Linux and Python 3.11, the minimum supported
+ 93 version. It also works from a Windows development checkout.
+ 94 
+ 95 ```sh
+ 96 python -m pip install -r requirements-typecheck.txt
+ 97 python -m mypy
+ 98 ```
+ 99 
+100 For Python and documentation changes, use the same entry points as CI.
+101 From the repository root, pytest discovers the research suite by default.
+102 
+103 ```sh
+104 python -m pip install -r requirements-test.txt -r requirements-docs.txt
+105 python -m pytest -q
+106 python -m sphinx -E -W --keep-going -b latex docs build/latex
+107 chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+108 ```
+109 
+110 Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+111 or install the `chktex` package on Ubuntu. The repository configuration
+112 checks stray or unclosed environments, missing command arguments, and
+113 unclosed math mode in the generated LaTeX. Fix a reported
+114 problem in the corresponding source in `docs/`. For changes that affect
+115 typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+116 
+117 The CI monograph job builds a downloadable PDF and log with Tectonic
+118 0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+119 fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+120 and compare them with exact coefficients. The Sage job uses the existing
+121 Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+122 resolved Conda packages, Ore revision, and smoke-test result.
+123 
+124 ## Open a pull request
+125 
+126 Review `git diff origin/main...HEAD` and push the research branch when it is
+127 ready to share. Use the [pull request template](.github/pull_request_template.md)
+128 in the GitHub form or prepare the same sections in a file for GitHub CLI.
+129 
+130 ```sh
+131 git push -u origin research/42-risk-bound
+132 gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+133 ```
+134 
+135 Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+136 progress. Include the theorem labels, the exact scope of the result, the
+137 commands and outcomes, and the remaining gaps. Link saved inputs or records
+138 needed for reproduction. For a review finding, reply with the correction and
+139 its evidence. Before merging, check CI and proof review for the current head
+140 commit and resolve open review threads. Revalidate after a push or rebase.
+---docs/advanced/skeleton_risk_log_trace_intervals.rst
+  1 Pooling by intervals of log trace
+  2 =================================
+  3 
+  4 Use the positive face traces :math:`\tau_s` and normalized risk of
+  5 :doc:`skeleton_risk_vector_pooling`. Allow arbitrary groups with equal
+  6 shares within each group. Let :math:`P(s)=\sqrt{\tau_s}/\sum_t\sqrt{\tau_t}`
+  7 be the shape-optimal face distribution, and put :math:`X_s=\tfrac12\log\tau_s`.
+  8 For a group with count :math:`F_g` and trace sum :math:`G_g`,
+  9 
+ 10 .. math::
+ 11 
+ 12    \frac{\sqrt{F_gG_g}}{\sum_{s\in g}\sqrt{\tau_s}}
+ 13    =\sqrt{\mathbb E_g e^X\,\mathbb E_g e^{-X}}
+ 14    =\min_{t\in\mathbb R}\mathbb E_g\cosh(X-t),
+ 15 
+ 16 where :math:`\mathbb E_g` conditions on the group under :math:`P`.
+ 17 The two expectations in the product have numerators
+ 18 :math:`G_g,F_g`, respectively. The minimum follows by writing out
+ 19 the two exponentials in the hyperbolic cosine. Its center is half
+ 20 the log ratio of the expectations. The square root of the ratio
+ 21 to the shape optimum is the sum of the displayed group ratios
+ 22 weighted by :math:`P(g)`.
+ 23 
+ 24 .. prf:proposition:: Conditional variance bounds the pooling excess
+ 25    :label: prop-risk-pooling-variance
+ 26 
+ 27    For each group let :math:`w_g` be its width in half-log trace
+ 28    and let :math:`v_g=\operatorname{Var}_g(X)`. Write
+ 29    :math:`\rho=R_{\rm groups}/R_{\rm shape}`. Then
+ 30 
+ 31    .. math::
+ 32 
+ 33       \frac12\sum_g P(g)v_g
+ 34       \ \le\ \sqrt\rho-1\
+ 35       \le\ \sum_g P(g)\kappa(w_g)v_g,\qquad
+ 36       \kappa(w)=\frac{\cosh(w)-1}{w^2},\quad\kappa(0)=\frac12.
+ 37 
+ 38 .. prf:proof::
+ 39 
+ 40    For every center :math:`t`, the group expectation of
+ 41    :math:`\cosh(X-t)` is at least
+ 42    :math:`1+\frac12\mathbb E_g(X-t)^2\geq1+v_g/2`.
+ 43    For the upper bound take independent draws :math:`X,X'`
+ 44    in the group. The square of the group root ratio is
+ 45    :math:`\mathbb E_g\cosh(X-X')`. The power series gives
+ 46    :math:`\cosh(d)-1\leq\kappa(w_g)d^2` for
+ 47    :math:`|d|\leq w_g`, and
+ 48    :math:`\mathbb E_g(X-X')^2=2v_g`. Using
+ 49    :math:`\sqrt{1+u}\leq1+u/2` and averaging the group root
+ 50    ratios gives the bound, including zero-width groups.
+ 51 
+ 52 For groups of width at most :math:`w`, the root-risk excess
+ 53 is half the mean within-group variance with relative error at
+ 54 most :math:`2\kappa(w)-1=O(w^2)` as :math:`w\downarrow0`.
+ 55 For example, a group with 198 faces of trace :math:`1` and
+ 56 one of trace :math:`4` gives conditional probabilities
+ 57 :math:`99/100,1/100` in half-log trace. Its root-risk excess
+ 58 is :math:`\sqrt{1+99/20000}-1`, bounded by :math:`99/40000`
+ 59 using its variance. The midpoint width bound alone gives
+ 60 :math:`\cosh((\log 2)/2)-1>0.06`.
+ 61 
+ 62 .. prf:theorem:: Minimum number of groups for a relative excess
+ 63    :label: thm-risk-log-trace-group-count
+ 64 
+ 65    Fix a block with finitely many positive face traces and repeat
+ 66    it :math:`k` times. For any fixed :math:`\epsilon>0`, if the
+ 67    block traces are nonconstant, the minimum number of groups
+ 68    attaining risk at most :math:`(1+\epsilon)R_{\rm shape}`
+ 69    is :math:`\Theta(\sqrt k)`. The upper bound is attained by
+ 70    intervals of the total half-log trace. For constant block
+ 71    traces one group gives the shape optimum.
+ 72 
+ 73    More precisely, for :math:`0<\epsilon\leq1`, the number of
+ 74    groups in the interval construction is at most
+ 75    :math:`C\sqrt{k/\epsilon}` with :math:`C` depending only
+ 76    on the block. Grouping equal traces also provides the exact
+ 77    shape optimum with as many groups as there are distinct traces.
+ 78 
+ 79 .. prf:proof::
+ 80 
+ 81    Under :math:`P`, the total half-log trace :math:`X` sums
+ 82    :math:`k` independent block values. Let :math:`\mu` be
+ 83    its mean and :math:`L>0` the width of the block support.
+ 84    On both sides of the mean, use intervals starting at an
+ 85    absolute distance :math:`a` from it, with width
+ 86    :math:`w(a)=\delta(1+a^2/k)`. Begin with :math:`a=0`
+ 87    and take successive outer endpoints up to distance
+ 88    :math:`kL`. Assign boundary points consistently to
+ 89    one interval.
+ 90 
+ 91    Evaluating the group expectation of :math:`\cosh` at the
+ 92    midpoint bounds its root ratio by :math:`\cosh(w(a)/2)`.
+ 93    Every point in the interval has :math:`|X-\mu|\geq a`.
+ 94    With :math:`Z=(X-\mu)/\sqrt k` and :math:`Y=1+Z^2`,
+ 95    we have :math:`w(a)\leq\delta Y` throughout the interval.
+ 96    Using :math:`\cosh(u)-1\leq u^2 e^u/2` for :math:`u\geq0`
+ 97    bounds the root-risk excess by
+ 98    :math:`\delta^2\mathbb E[Y^2 e^{\delta Y/2}]/8`.
+ 99    The variance bound in the quantization proof gives a
+100    log moment generating function for a centered block value
+101    of at most :math:`t^2L^2/8`. Independence and exponential
+102    Markov bounds give :math:`P(Z^2\geq u)\leq2e^{-2u/L^2}`.
+103    Integrating this tail shows that the expectation above
+104    is uniformly bounded in :math:`k` and in
+105    :math:`0<\delta\leq\min(1,2/L^2)`.
+106    Taking :math:`\delta=c\sqrt\epsilon` with a sufficiently
+107    small block-dependent :math:`c>0` gives risk at most
+108    :math:`(1+\epsilon)R_{\rm shape}` for
+109    :math:`0<\epsilon\leq1`. The choice for :math:`\epsilon=1`
+110    also works for larger tolerances.
+111 
+112    For :math:`a\leq kL`, the width satisfies
+113    :math:`w(a)\leq\delta(1+La)`, so
+114    :math:`1+(a+w(a))^2/k\leq C(1+a^2/k)` for a constant
+115    :math:`C` depending only on :math:`L` when
+116    :math:`\delta\leq1`. Each full
+117    interval contributes at least :math:`\delta/C` to the
+118    integral of :math:`(1+x^2/k)^{-1}` on that side.
+119    The integral over the positive half-line is
+120    :math:`\pi\sqrt k/2`. Including the last, possibly
+121    truncated interval, gives :math:`O(\sqrt k/\delta)` groups.
+122 
+123    For the lower bound, let :math:`t_g` be the minimizing
+124    center for the group that contains the sampled face.
+125    If the risk ratio is at most :math:`1+\epsilon`, the
+126    inequality :math:`\cosh(u)\geq1+u^2/2` gives
+127    :math:`\mathbb E(X-t_g)^2\leq2(\sqrt{1+\epsilon}-1)`.
+128    Hence intervals of a fixed radius around the group
+129    centers cover probability at least one half.
+130 
+131    To bound the mass of any such interval, choose two
+132    distinct block values with positive probabilities
+133    :math:`p,q`. Condition on which blocks take these two
+134    values and on the other block values. The number
+135    :math:`m` of selected blocks is binomial with parameters
+136    :math:`k,p+q`. It is at least :math:`k(p+q)/2` with
+137    probability :math:`1-O(1/k)` by Chebyshev's inequality.
+138    Conditional on these choices, the sum is a shifted,
+139    scaled binomial with parameters :math:`m,p/(p+q)`.
+140    Its largest atom is :math:`O(m^{-1/2})` by Stirling's
+141    bounds at its mode. A fixed-length interval meets a
+142    bounded number of the equally spaced atoms. Its
+143    unconditional probability is :math:`O(k^{-1/2})`,
+144    uniformly in its location. Covering probability one
+145    half takes :math:`\Omega(\sqrt k)` intervals.
+146 
+147 .. prf:corollary:: Products from a fixed collection of blocks
+148    :label: cor-risk-log-trace-mixed-group-count
+149 
+150    Choose the factors of a product from a fixed finite collection
+151    of positive-trace blocks. Let :math:`m` be the number of
+152    factors with nonconstant traces. For each fixed relative
+153    tolerance :math:`\epsilon>0`, the minimum count of groups
+154    is :math:`\Theta(\sqrt m)` as :math:`m\to\infty`.
+155    For :math:`0<\epsilon\leq1` and :math:`m\geq1`, at most
+156    :math:`C\sqrt{m/\epsilon}` groups suffice with :math:`C`
+157    depending only on the collection.
+158 
+159 .. prf:proof::
+160 
+161    Constant-trace factors shift the total log trace by a
+162    deterministic amount. The upper bound uses the other
+163    :math:`m` independent terms with their support widths
+164    bounded by the largest width in the collection. For the
+165    lower bound, one nonconstant type occurs a positive fraction
+166    of :math:`m` times, with this fraction bounded below by
+167    the reciprocal of the number of types. Conditional on the
+168    other factors, the sum over that type obeys the same uniform
+169    interval bound as in the repeated-block proof. The finitely
+170    many types give a uniform constant. The group-center
+171    argument then gives the claimed lower bound.
+172 
+173 .. prf:proposition:: Optimal finite interval partitions
+174    :label: prop-risk-optimal-log-trace-partition
+175 
+176    For a finite positive-trace face set, an optimum using
+177    at most :math:`G\geq1` groups can be chosen as consecutive
+178    intervals in sorted half-log trace, with all faces of
+179    each equal trace assigned together. For :math:`d`
+180    distinct traces, write :math:`g=\min(G,d)` and :math:`e=d-g`.
+181    For :math:`1<g<d`, the partition can be found in
+182    :math:`O(g(e+1)\log(e+1))` arithmetic operations and
+183    linear storage in :math:`d`, given the sorted trace values
+184    and their multiplicities. If the input lists :math:`n`
+185    individual faces in trace order, a separate linear pass in
+186    :math:`n` supplies these multiplicities.
+187 
+188 .. prf:proof::
+189 
+190    At fixed centers, assigning each face to the nearest center
+191    minimizes its cost pointwise and gives intervals. Ties
+192    can be settled consistently for equal traces, so each
+193    trace value acts as one point with its multiplicity.
+194    Consecutive equal entries in a sorted face list can be
+195    counted in one pass.
+196    Starting from an optimal partition and then reoptimizing
+197    the reassigned centers proves interval optimality.
+198    Splitting between distinct traces can only decrease the
+199    objective, so exactly :math:`\min(G,d)` intervals
+200    suffice. If :math:`d=1`, one group is optimal.
+201 
+202    Write :math:`w(I)=\sqrt{F_I G_I}` for an interval cost.
+203    An optimal center lies between the smallest and largest
+204    half-log traces of the interval. For three consecutive
+205    nonempty intervals :math:`A,B,C`, compare the centers of
+206    :math:`B` and :math:`ABC`. If :math:`t_B\leq t_{ABC}`,
+207    evaluate :math:`AB` at the center of :math:`B` and
+208    :math:`BC` at the center of :math:`ABC`. All points in
+209    :math:`A` are closer to the former center, so
+210 
+211    .. math::
+212 
+213       w(AB)+w(BC)\leq w(ABC)+w(B).
+214 
+215    If the center of :math:`B` is larger, exchange the two
+216    assigned centers and use the points in :math:`C`.
+217 
+218    The dynamic program for :math:`h` intervals and the first
+219    :math:`j` distinct traces minimizes the cost for the first
+220    :math:`i` distinct traces in :math:`h-1` intervals plus
+221    :math:`w([i+1,j])` over :math:`h-1\leq i<j`.
+222    Prefix sums give constant-time interval costs. The
+223    displayed inequality is the Monge inequality for the
+224    split costs. If two columns :math:`j<j'` had smallest
+225    minimizing splits :math:`i>i'`, the inequality would
+226    bound the sum of costs at the swapped splits by the sum
+227    of the two minima. The swapped splits would then also
+228    be minimizing, contradicting smallestness at :math:`j`.
+229    Thus the smallest minimizing split is nondecreasing.
+230    Evaluate the middle column of a range and recurse on
+231    each half with split bounds restricted by that column's
+232    minimizer. The total number of candidates per recursion
+233    depth is linear in the number of feasible columns.
+234    A computation with :math:`g` groups may restrict row
+235    :math:`h` to prefixes of sizes :math:`h,\ldots,h+e`,
+236    leaving at least one trace for every remaining group.
+237 
+238    To recover the partition with linear storage, compute
+239    forward prefix costs for the first half of the groups
+240    and reverse suffix costs for the second half. The
+241    sum of these two costs gives the best partition for
+242    each possible middle boundary. Choose a minimizing
+243    boundary, discard the cost arrays, and recurse on
+244    the two sides. A side with one group or with as
+245    many groups as distinct traces has an immediate
+246    partition. Among the remaining subproblems at each
+247    recursion depth, the sum of excess trace counts is
+248    at most :math:`e`, and each excess is positive. The
+249    largest number of groups in a subproblem at depth
+250    :math:`j` is at most :math:`\lceil g/2^j\rceil`.
+251    Thus the row work summed over all depths is
+252    :math:`O(g(e+1)\log(e+1))`. The interval prefix sums
+253    and the current pair of cost arrays fit in linear storage.
+254 
+255 .. prf:corollary:: Error from rounded interval costs
+256    :label: cor-risk-log-trace-rounded-dp
+257 
+258    Suppose every interval cost is rounded downward by at most
+259    :math:`\eta`. In the preceding reconstruction algorithm
+260    with :math:`1<g<d`, the returned partition's sum of true
+261    interval costs exceeds the optimum by at most
+262 
+263    .. math::
+264 
+265       2g\eta\bigl(1+2\lceil\log_2(e+1)\rceil\bigr)
+266           \lceil\log_2 g\rceil.
+267 
+268 .. prf:proof::
+269 
+270    The rounded split costs, including any previous row
+271    as additive constants per split, satisfy the Monge
+272    inequality with an additive error at most :math:`2\eta`.
+273    The two previous-row values cancel, and the two rounded
+274    terms on the upper-bound side each differ from their
+275    true costs by at most :math:`\eta`.
+276 
+277    At a middle column let the chosen split be :math:`b`.
+278    For a column to its left and an excluded split
+279    :math:`i>b`, apply this inequality to splits
+280    :math:`b,i` at the left and middle columns. Since
+281    :math:`b` minimizes the rounded cost at the middle
+282    column over the available range, its cost at the left
+283    column is at most the cost of :math:`i` plus
+284    :math:`2\eta`. The analogous inequality for
+285    :math:`i<b` holds to the right. Thus each depth of
+286    split-range restriction increases the best available
+287    rounded cost by at most :math:`2\eta`.
+288 
+289    With :math:`D=\lceil\log_2(e+1)\rceil`, interval
+290    rounding and split restriction together give a row
+291    error at most :math:`\eta(1+2D)` beyond the errors
+292    inherited from the preceding row. In a subproblem
+293    with :math:`h` groups this bounds the sum of forward
+294    and reverse errors by :math:`h\eta(1+2D)`. Selecting
+295    the middle boundary from these approximate costs
+296    can therefore raise the exact minimum at that
+297    boundary by at most twice this amount. The sums of
+298    the group counts at each depth are bounded by
+299    :math:`g`, and at most :math:`\lceil\log_2 g\rceil`
+300    nontrivial depths are needed. Adding the boundary
+301    losses gives the stated bound.
+302 
+303 For the 32 cubic triangles of :doc:`skeleton_risk_quantized_pooling`,
+304 24 intervals suffice to keep the excess below five percent.
+305 Sort the 561 histograms by increasing rational per-face trace.
+306 Counting from the start of this ordered list, use the following
+307 exclusive endpoints.
+308 
+309 .. math::
+310 
+311    \begin{gathered}
+312    228,261,284,302,318,331,344,354,364,376,385,394,\\
+313    403,410,418,427,436,446,457,469,479,494,509,561.
+314    \end{gathered}
+315 
+316 Sum counts and traces in each interval using the histogram
+317 formulas in the quantization chapter. Its 32-bit outward
+318 rounding gives integer bounds
+319 :math:`119950262864786049927412850` and
+320 :math:`119950262864786049927412874` for the scaled sum of
+321 the 24 square roots. Dividing the square of the upper
+322 bound by the square of the lower shape bound
+323 :math:`117151041358768864766619254` gives a rational upper
+324 bound below :math:`21/20`.
+docs\comparison.rst:42:   advanced/skeleton_risk_log_trace_intervals
+docs\advanced\skeleton_risk_log_trace_intervals.rst:25:   :label: prop-risk-pooling-variance
+docs\advanced\skeleton_risk_log_trace_intervals.rst:63:   :label: thm-risk-log-trace-group-count
+# Skeleton-risk research tools
+
+This checkout contains optional tools for generating exact risk coefficients,
+searching for recurrences, and checking rational telescoping certificates.
+The standalone exact references in `tests/sampling.py` evaluate the
+coefficients with independent scalar-sum and Gram-propagation methods.
+
+Run commands from the repository root. Install the Python test requirements
+from the [repository README](../../README.md). Use the separate SageMath
+environment for Ore algebra.
+
+## Cross-check a proof claim
+
+The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses
+these commands to reproduce finite checks and isolate counterexamples. Run
+them with the test requirements installed.
+
+```sh
+python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2
+python -m tools.risk_research.proof_checks simplex --vertices 2 --degrees 1 --skeletons 0 --expected 4/3
+python -m tools.risk_research.proof_checks --output .research/graph-check.json graph tools/risk_research/examples/mixed
+_multigraph.json
+python -m tools.risk_research.proof_checks replay .research/graph-check.json
+```
+
+For a simplex, the checker compares the scalar sum and the population Gram
+propagation. Indices are `M` vertices, degree `D`, and source skeleton
+dimension `m`. Ranges are inclusive. Inactive `m>=D` coefficients are zero
+by the common admissibility check. `--expected` checks one proposed rational
+value against both references. Each simplex oracle has a per-case `--timeout`
+in seconds and uses the existing exact-result cache.
+
+For a graph, the checker compares `thm-skeleton-graph-risk` in the
+[simploidal chapter](../../docs/advanced/simploidal_risk.rst) against
+Bernstein Gram elimination. To check another graph, supply a JSON file with
+`vertex_weights` and `edges` as in the example. List each nondegenerate edge
+with `endpoints` (two zero-based vertex indices), a positive integer `degree`,
+and its evaluation `weight`. Weights are nonnegative integers or exact strings
+such as `"1/8"` and must sum to one across all cells. Repeated endpoints encode
+a loop. Repeated edges have separate indices. Degree-one edges contribute
+through their endpoints and have no interior output row. Zero-weight vertices
+and degree-two-or-higher edges still have a fitting stage. Use small graph
+degrees for dense rational elimination.
+
+The JSON report includes checked coordinates, exact numerator/denominator
+pairs, and source provenance. For graphs it also includes the input and its
+SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+one exact mismatch, and `2` means invalid input or an unavailable check if no
+mismatch was obtained. Use [symbolic certificates](#check-a-symbolic-certificate)
+for supported all-parameter identities and the associated proof to discharge
+the remaining obligations. A proof assistant is optional and is most useful
+when a recurring proof obligation can be formalized and reused.
+
+Use `replay` before citing a saved finite check or when checking it against a
+new revision. It reruns both simplex oracles with a fresh temporary cache or
+recomputes the graph from its embedded specification. Exit code `0` means the
+recorded exact rows were reproduced, including any recorded counterexample.
+Exit code `1` reports changed, added, or missing rows with their exact values.
+Invalid inputs and unavailable calculations return `2`. Compare the saved and
+current revisions and fingerprints in the replay output when source provenance
+matters. Replay compares the listed mathematical cases and uses the embedded
+graph, so retain the original input file if its raw-byte digest matters.
+
+## Choose a proved quantity and its evaluator
+
+For finite products with additive face grouping, use
+`grouped_product.product_group_coefficients` for the exact rational
+coefficients and benchmark, or `grouped_product.compare_grouped_product`
+for a strict comparison. Read the
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+
+For nonvertex faces, `s` is the number of source-face vertices, `q` is
+outside codimension, and `M=s+q`. The constant index is `j=q+1`.
+These quantities are coefficients of sample-size-asymptotic risk under
+uniform-simplex design/evaluation and the documented noise assumptions.
+
+| Inputs | Quantity | Theorem / evaluator | Guarantee and boundary |
+| --- | --- | --- | --- |
+| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite expression
+s for all active faces |
+| Fixed `j>=3`, absolute bits | Leading constant `c_j` | Finite MZV representation; `mzv_dyadic` | Rational absolute-wi
+dth interval; operational refusals possible |
+| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Vanish
+ing error and sufficient all-tail thresholds at each fixed pair |
+| Fixed `q>=2,D>=16` | Error uniform in `2<=s<=floor(D**(1/4))` | Growing-face corollary; `nonvertex_growing_faces` | E
+xplicit rational tail; does not grow q |
+| `s,q,D,epsilon` | Finite-D interval and relative-accuracy approximation | [Composition theorem](../../docs/advanced/s
+keleton_risk_nonvertex_relative_certificate.rst); `nonvertex_relative_certificate` | One fixed-D success certificate, e
+xact inactive zero, or an explicit refusal |
+
+The complete route is `s,q -> c_(q+1) -> A_(s,q) -> [L,U]`.
+The final approximation is `2*L*U/(L+U)` and its certified error is
+`(U-L)/(U+L)`, with the **true coefficient** as denominator. The constant
+interval is clamped to the proved `c_(q+1)>=q+1` lower bound. Precision
+is chosen before a single dyadic evaluation; construction, cutoff search
+and evaluation share one additive numeric budget. The analytic selected
+input budget is separate. Neither is a CPU, RSS or total bit-complexity cap.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff --check b0c10526f4cd8e61569c6480506
+65b3c1c683df4; git rev-parse HEAD; rg -n 'variance bound|moment generating|log-trace-group|sqrt.k/|root-risk|group coun
+t|group-count' docs/advanced/skeleton_risk*.rst; Get-ChildItem build -Force -Name; Get-Command python,py,sphinx-build,c
+hktex -ErrorAction SilentlyContinue | Select-Object Name,Source; python -B -c 'import sphinx; print(sphinx.__version__)
+'" in C:\Users\hamak\Documents\git\simploidal-risk-pooling-variance
+2026-12-01T07:41:35.021511Z  WARN codex_sandboxing::violation: recorded sandbox violation: resource=filesystem backend=
+windows_sandbox reason=permission_denied path=unknown
+ exited 1 in 368ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+64a0e4016609e7e38f96f7beb6f91c42ef4ddf7c
+rg: docs/advanced/skeleton_risk*.rst: IO error for operation on docs/advanced/skeleton_risk*.rst: ファイル名、ディレクトリ名、またはボリュー
+ム ラベルの構文が間違っています。 (os error 123)
+pooling-variance-html
+pooling-variance-latex
+pooling-variance-64a0e40-codex-review.txt
+pooling-variance-a987399-codex-review.txt
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'sphinx'
+Name       Source                              
+----       ------                              
+python.exe C:\ProgramData\miniconda3\python.exe
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'variance bound|moment generating|log-
+trace-group|root-risk|group-count' docs/advanced -g '*.rst'; rg -n 'rho|R_\\\\rm groups|R_\\{\\\\rm groups\\}|independe
+nt|factor' docs/advanced/skeleton_risk_vector_pooling.rst; Test-Path 'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe
+'; rg -n 'def .*group|def .*opt' tools/risk_research/grouped_product.py; git status --short --branch" in C:\Users\hamak
+\Documents\git\simploidal-risk-pooling-variance
+ succeeded in 651ms:
+docs/advanced\skeleton_risk_log_trace_intervals.rst:24:.. prf:proposition:: Conditional variance bounds the pooling exc
+ess
+docs/advanced\skeleton_risk_log_trace_intervals.rst:52:For groups of width at most :math:`w`, the root-risk excess
+docs/advanced\skeleton_risk_log_trace_intervals.rst:57::math:`99/100,1/100` in half-log trace. Its root-risk excess
+docs/advanced\skeleton_risk_log_trace_intervals.rst:63:   :label: thm-risk-log-trace-group-count
+docs/advanced\skeleton_risk_log_trace_intervals.rst:97:   bounds the root-risk excess by
+docs/advanced\skeleton_risk_log_trace_intervals.rst:99:   The variance bound in the quantization proof gives a
+docs/advanced\skeleton_risk_log_trace_intervals.rst:100:   log moment generating function for a centered block value
+docs/advanced\skeleton_risk_log_trace_intervals.rst:148:   :label: cor-risk-log-trace-mixed-group-count
+docs/advanced\skeleton_risk_multiscale_pooling.rst:143:   At the origin the same variance bound controls the
+docs/advanced\skeleton_risk_quantized_pooling.rst:58:   width :math:`w`, the log moment generating function
+docs/advanced\skeleton_risk_vertex.rst:267:   mean-zero linear term, the variance bound, and the exponentially small
+4:Use a fixed block of simplex factors and repeat it :math:`k` times
+75:   :math:`G`, splitting its share :math:`\rho` equally
+76:   gives a term :math:`FG/\rho` in the risk by
+165:as labels the two total dimensions, one for each factor
+166:type. The fine polynomials factor into the two type
+168:then factorizes over those variables at every :math:`k`.
+186:   Write :math:`n_r` for the number of factors at dimension
+195:   Every histogram of :math:`k` factors among the
+208:the exact grouped coefficients. When the factor traces are
+221:the two face dimensions are tracked separately by factor type.
+225:dimension of factor :math:`i` is multiplied by a factor in
+232:factor trace sums. The ratio of every perturbed product to its
+275:   :math:`\mathbb Q`. The converse follows by factoring
+321:factorization. The grouped-product coefficients can be passed
+326:For two quadratic segments, retaining both factor dimensions
+True
+14:def product_group_coefficients(
+59:def compare_grouped_product(
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+## research/pooled-risk-variance...origin/research/pooled-risk-variance
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Users/hamak/.conda/envs/pytorch-bsf/py
+thon.exe' -B -c 'import sphinx; print(sphinx.__version__)'; Get-Content docs/advanced/skeleton_risk_quantized_pooling.r
+st -TotalCount 100; Get-Content tools/risk_research/grouped_product.py -TotalCount 105; git config --get-all codex.proj
+ect_doc_fallback_filenames" in C:\Users\hamak\Documents\git\simploidal-risk-pooling-variance
+ exited 1 in 173ms:
+8.2.3
+Quantized labels for nearly optimal risk
+========================================
+
+Use the same face counts and trace sums as in
+:doc:`skeleton_risk_vector_pooling`. The factors may have different
+types. Factor :math:`i` has active face shapes :math:`r` with
+counts :math:`f_{i,r}>0` and trace sums :math:`g_{i,r}>0`.
+Write :math:`\tau_{i,r}=g_{i,r}/f_{i,r}` and
+:math:`S_i=\sum_r\sqrt{f_{i,r}g_{i,r}}`.
+The shape-optimal risk on the product of :math:`k` factors is
+:math:`R_{\rm shape}=\prod_i S_i^2`.
+
+A single integer label per factor can approximate the shape
+optimum by quantizing its half-log trace. For an integer scale
+:math:`B\geq1` put
+
+.. math::
+
+   L_i(r)=\operatorname{round}\left(\frac{B}{2}\log\tau_{i,r}\right).
+
+Group faces by the sum of these labels and optimize the group
+shares, with equal shares within each group. Either nearest
+integer can be used at a rounding tie.
+
+.. prf:theorem:: A finite-product bound for quantized grouping
+   :label: thm-risk-quantized-grouping
+
+   The optimal grouped risk :math:`R_B` satisfies
+
+   .. math::
+
+      1\leq\frac{R_B}{R_{\rm shape}}
+         \leq \exp\left(\frac{k}{4B^2}\right).
+
+   The number of groups is at most
+   :math:`1+\sum_i(\max_r L_i(r)-\min_r L_i(r))`.
+   If the factors come from a fixed finite collection, this
+   number is :math:`O(kB)`. In particular, a fixed relative
+   excess risk :math:`\epsilon>0` can be guaranteed using
+   :math:`B=\lceil\sqrt{k/(4\log(1+\epsilon))}\rceil` and
+   :math:`O(k^{3/2})` groups.
+
+.. prf:proof::
+
+   The lower bound follows by dropping the grouping constraint.
+   For the upper bound, use opposite scalar tilts of the count
+   and trace polynomials at tilt :math:`1/B`. Their product
+   of normalizing constants bounds :math:`R_B` above, since
+   the overlap of two probability laws is at most one.
+   For factor :math:`i`, dividing its normalizing-constant
+   product by :math:`S_i^2` gives
+   :math:`\mathbb E_i e^{\delta_i}\,\mathbb E_i e^{-\delta_i}`.
+   Here the expectation is under probabilities
+   :math:`\sqrt{f_{i,r}g_{i,r}}/S_i`, and
+   :math:`\delta_i=L_i(r)/B-\tfrac12\log\tau_{i,r}`.
+
+   For a bounded real variable :math:`X` in an interval of
+   width :math:`w`, the log moment generating function
+   :math:`K(t)=\log\mathbb E e^{tX}` has second derivative
+   equal to the variance under the tilt. That variance is at
+   most :math:`w^2/4`, by bounding the squared deviations
+   from the midpoint of the interval. Taylor's formula at
+   zero gives :math:`K(1)+K(-1)\leq w^2/4` as the linear
+   terms cancel. Each :math:`\delta_i` lies in an interval
+   of width :math:`1/B`, so multiplying the factor bounds
+   gives the stated result. The possible integer sums lie
+   between the sums of the individual minima and maxima,
+   giving the group count and the choice of :math:`B`.
+
+The same proof allows an error in the half-log traces. If their
+absolute errors are at most :math:`\eta_i` in factor :math:`i`,
+use the computed half-logs when forming the integer labels. Then
+:math:`\delta_i` has width at most :math:`1/B+2\eta_i`, and
+the log excess risk is bounded by
+
+.. math::
+
+   \frac14\sum_i(1/B+2\eta_i)^2.
+
+With a fixed factor collection, taking
+:math:`B/\sqrt k\to\infty` makes the excess risk vanish for
+the exact half-logs. For repeated cubic triangles, the exact
+partition from :doc:`skeleton_risk_minimal_integer_pooling` has
+quadratically many groups. Choosing, for example,
+:math:`B=\lceil\sqrt k\log(k+1)\rceil` instead gives a
+vanishing excess with :math:`O(k^{3/2}\log k)` groups.
+
+For thirty-two cubic triangles, take :math:`B=13`. Their
+per-face traces are :math:`41/2520,11/28,1` and the rounded
+labels are :math:`-27,-6,0`. There are 261 distinct label
+sums :math:`-27i-6j` with :math:`i,j\geq0` and
+:math:`i+j\leq32`. The exact shape partition has 561 groups.
+Using the rational grouped coefficients and outward square root
+bounds gives
+
+.. math::
+
+   \frac{56}{100000}
+     < \frac{R_B}{R_{\rm shape}}-1
+     < \frac{57}{100000}.
+"""Certify finite product risk comparisons under additive face grouping."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+from math import comb, prod
+
+from .comparison import RadicalComparison, _radical_comparison_bounds
+from .exact import Case, exact_coefficient
+
+Label = tuple[int, ...]
+Labels = Sequence[Sequence[Label]]
+
+
+def product_group_coefficients(
+    factors: Sequence[tuple[int, int]], *, labels: Labels | None = None, oracle: str = "scalar"
+) -> tuple[dict[Label, Fraction], int]:
+    """Return exact coefficients by group label and the all-at-once benchmark.
+
+    Each factor is a pair of vertex count and degree. A label row gives one
+    vector per active face dimension, starting at zero. The default label is
+    face dimension. Use the Gram oracle for independent checks on small factors.
+    """
+    cases = [Case(vertices, degree, 0, oracle) for vertices, degree in factors]
+    active_dimensions = [range(min(case.vertices, case.degree)) for case in cases]
+    if labels is None:
+        labels = [tuple((m,) for m in dimensions) for dimensions in active_dimensions]
+    if len(labels) != len(cases) or any(
+        len(row) != len(dimensions) for row, dimensions in zip(labels, active_dimensions, strict=True)
+    ):
+        raise ValueError("provide one label per active face dimension of each factor")
+    if any(type(value) is not int for row in labels for label in row for value in label):
+        raise ValueError("label coordinates must be integers")
+    widths = {len(label) for row in labels for label in row}
+    if len(widths) > 1:
+        raise ValueError("all labels must have the same length")
+
+    groups: dict[Label, tuple[int, Fraction]] = {(0,) * next(iter(widths), 0): (1, Fraction(1))}
+    oracles: dict[Case, list[tuple[int, Fraction]]] = {}
+    for case, dimensions, row in zip(cases, active_dimensions, labels, strict=True):
+        if case not in oracles:
+            data = []
+            for m in dimensions:
+                count = comb(case.vertices, m + 1)
+                coefficient = exact_coefficient(Case(case.vertices, case.degree, m, case.oracle))
+                data.append((count, coefficient / count))
+            oracles[case] = data
+        updated: dict[Label, tuple[int, Fraction]] = {}
+        for label, (count, trace) in groups.items():
+            for part, (factor_count, factor_trace) in zip(row, oracles[case], strict=True):
+                key = tuple(x + y for x, y in zip(label, part, strict=True))
+                old_count, old_trace = updated.get(key, (0, Fraction(0)))
+                updated[key] = old_count + count * factor_count, old_trace + trace * factor_trace
+        groups = updated
+
+    benchmark = prod(comb(case.vertices + case.degree - 1, case.degree) for case in cases)
+    return {label: count * trace for label, (count, trace) in groups.items()}, benchmark
+
+
+def compare_grouped_product(
+    factors: Sequence[tuple[int, int]], *, labels: Labels | None = None, oracle: str = "scalar", max_bits: int = 4096
+) -> RadicalComparison:
+    """Return integer certificate data, or raise if the enclosure permits a tie."""
+    coefficients, benchmark = product_group_coefficients(factors, labels=labels, oracle=oracle)
+    return _radical_comparison_bounds(tuple(coefficients.values()), benchmark, max_bits=max_bits)
+error: invalid key: codex.project_doc_fallback_filenames
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff --check b0c10526f4cd8e61569c6480506
+65b3c1c683df4; @'
+from fractions import Fraction as F
+from collections import Counter
+from math import cosh, log, sqrt, prod
+from itertools import product
+from tools.risk_research.grouped_product import product_group_coefficients
+
+traces = {1: 198, 4: 1}
+mass = sum(n * int(sqrt(t)) for t, n in traces.items())
+ratio2 = F(sum(traces.values()) * sum(t*n for t,n in traces.items()), mass**2)
+p = F(traces[4]*2, mass)
+upper = p*(1-p)*(F(2)+F(1,2)-2)/2
+assert (ratio2-1, upper) == (F(99,20000), F(99,40000))
+assert cosh(log(2)/2)-1 > .06
+print(\"Skewed example:\", ratio2-1, upper)
+
+for blocks in [[(2,3)]*k for k in range(1,8)] + [[(2,2),(3,3),(2,1),(3,2)], [(2,1),(3,1)]]:
+    ranges = [range(min(v,d)) for v,d in blocks]
+    labels = [tuple(tuple(m if j==i else 0 for j in range(len(blocks))) for m in ms) for i,ms in enumerate(ranges)]
+    raw, _ = product_group_coefficients(blocks, labels=labels, oracle=\"gram\")
+    from math import comb
+    entries = []
+    for ms, square in raw.items():
+        n = prod(comb(v,m+1) for (v,d),m in zip(blocks,ms))
+        entries.append((n,square/n**2))
+    total = sum(n*sqrt(t) for n,t in entries)
+    mu = sum(n*sqrt(t)*log(t)/2 for n,t in entries)/total
+    m = sum(len(r)>1 for r in ranges)
+    for eps in [1,0.1,0.001]:
+        groups = {}
+        delta = .1*sqrt(eps)
+        for n,t in entries:
+            x = log(t)/2
+            z = abs(x-mu)
+            a = j = 0
+            while m and (b := a+delta*(1+a*a/m)) < z:
+                a = b
+                j += 1
+            groups.setdefault((x<mu,j), []).append((n,t))
+        bounds = [0,0,0]
+        for g in groups.values():
+            count = sum(n for n,t in g)
+            weighted = sum(n*sqrt(t) for n,t in g)
+            root = sqrt(count*sum(n*t for n,t in g))/weighted
+            xs = [log(t)/2 for n,t in g]
+            mid = sum(n*sqrt(t)*x for (n,t),x in zip(g,xs))/weighted
+            var = sum(n*sqrt(t)*(x-mid)**2 for (n,t),x in zip(g,xs))/weighted
+            w = max(xs)-min(xs)
+            kappa = (cosh(w)-1)/w**2 if w>1e-7 else .5
+            for i,v in enumerate([.5*var,root-1,kappa*var]):
+                bounds[i] += weighted/total*v
+        lb, observed, ub = bounds
+        assert lb-1e-12 <= observed <= ub+1e-12
+        assert (1+observed)**2 <= 1+eps+1e-12
+print(\"27 repeated, mixed, and constant Gram-product checks passed\")
+'@ | & 'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe' -B -" in C:\Users\hamak\Documents\git\simploidal-risk-poolin
+g-variance
+ succeeded in 2551ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+Skewed example: 99/20000 99/40000
+27 repeated, mixed, and constant Gram-product checks passed
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'def test_.*(group|interval|pool)' tes
+ts; Get-Content docs/conf.py -TotalCount 150; git status --short" in C:\Users\hamak\Documents\git\simploidal-risk-pooli
+ng-variance
+ succeeded in 379ms:
+tests\tools\risk_research\test_c6_closed_form.py:106:def test_intervals_shrink_despite_signed_cancellation_and_scale_to
+_C7():
+tests\tools\risk_research\test_c7_closed_form.py:134:def test_nested_rational_intervals_and_existing_C8_normalization()
+:
+tests\tools\risk_research\test_codimension_three_exact.py:193:def test_nonvertex_leading_intervals_contain_independent_
+known_zeta_constants():
+tests\tools\risk_research\test_finite_design_risk.py:84:def test_interval_spacing_sectors_admit_an_integrable_subdesign
+(
+tests\tools\risk_research\test_grouped_product.py:38:def test_different_groupings_share_the_same_irrational_optimum():
+tests\tools\risk_research\test_mzv_dyadic.py:46:def test_dyadic_enclosures_nest_and_refine_original_definition_interval
+s(word):
+tests\tools\risk_research\test_nonvertex_general_error.py:154:def test_target_budget_refusal_precedes_interval_work(tar
+get, work_limit, monkeypatch):
+tests\tools\risk_research\test_nonvertex_general_error.py:167:def test_exact_target_work_limit_boundary_allows_interval
+s(work_limit, monkeypatch):
+tests\tools\risk_research\test_runner.py:145:def test_interval_parser():
+tests\tools\risk_research\test_vertex_general.py:177:def test_constant_intervals_contain_independently_known_zeta_const
+ants(flint_python, vertices):
+tests\tools\risk_research\test_vertex_general_asymptotic.py:89:def test_diagonal_error_budget_contains_the_certified_co
+nstant_interval(vertices):
+tests\tools\risk_research\test_vertex_general_asymptotic.py:209:def test_cli_needs_no_optional_backend_and_records_exac
+t_source_bound_intervals(tmp_path):
+tests\tools\risk_research\test_vertex_general_asymptotic.py:287:def test_native_serialized_ball_contains_exact_coeffici
+ent_and_interval_endpoints(
+tests\tools\risk_research\test_vertex_joint_growth.py:40:def test_integral_lower_bound_is_below_independent_rational_se
+ries_interval(vertices):
+tests\tools\risk_research\test_vertex_large_dimension.py:74:def test_normalized_intervals_have_ordered_exact_endpoints(
+vertices):
+tests\tools\risk_research\test_vertex_large_dimension.py:121:def test_cli_is_standard_library_only_and_records_source_b
+ound_exact_intervals(tmp_path):
+tests\tools\risk_research\test_vertex_refined_asymptotic.py:81:def test_diagonal_bound_contains_certified_limiting_inte
+rval_at_small_indices(vertices):
+"""Build the research monograph as a LaTeX book."""
+
+
+project = "Asymptotic Risk of Bézier Skeleton Fitting"
+author = "PyTorch-BSF contributors"
+extensions = ["sphinx.ext.doctest", "sphinx_proof", "sphinxcontrib.bibtex"]
+bibtex_bibfiles = ["refs.bib"]
+
+latex_engine = "xelatex"
+latex_domain_indices = False
+latex_toplevel_sectioning = "part"
+latex_documents = [
+    ("index", "asymptotic-risk.tex", project, author, "manual"),
+]
+latex_elements = {
+    "papersize": "a4paper",
+    "pointsize": "10pt",
+    "extraclassoptions": "openany",
+    "sphinxsetup": "hmargin={20mm,20mm}",
+    "preamble": r"""
+\usepackage{mathrsfs}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+""",
+}
+numfig = True
+math_numfig = True
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tests/tools/risk_research/test_g
+rouped_product.py -TotalCount 150; & 'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe' -B -m pytest -q -p no:cachepro
+vider tests/tools/risk_research/test_grouped_product.py" in C:\Users\hamak\Documents\git\simploidal-risk-pooling-varian
+ce
+ exited 1 in 2887ms:
+"""Cross-check exact grouped product risks and their strict comparisons."""
+
+from fractions import Fraction
+
+import pytest
+
+from tools.risk_research.comparison import radical_sums_equal, rational_radical_square
+from tools.risk_research.grouped_product import compare_grouped_product, product_group_coefficients
+
+
+def test_exact_shape_coefficients_agree_with_independent_oracles():
+    factors = ((2, 2), (3, 3))
+    labels = (((0, 0), (1, 0)), ((0, 0), (0, 1), (0, 2)))
+    segment = (Fraction(1, 2), Fraction(1))
+    triangle = (Fraction(41, 280), Fraction(99, 28), Fraction(1))
+    expected = {(i, j): left * right for i, left in enumerate(segment) for j, right in enumerate(triangle)}
+    for oracle in ("scalar", "gram"):
+        assert product_group_coefficients(factors, labels=labels, oracle=oracle) == (expected, 30)
+
+
+def test_certify_reversal_with_a_separate_dimension_for_each_factor_type():
+    factors = ((2, 2), (11, 3)) * 4
+    labels = (((0, 0), (1, 0)), ((0, 0), (0, 1), (0, 2))) * 4
+    assert compare_grouped_product(factors)["decision"] == "all_at_once_wins"
+    assert compare_grouped_product(factors, labels=labels)["decision"] == "inductive_wins"
+
+
+def test_strict_comparison_does_not_claim_a_winner_in_a_tie():
+    factors = ((2, 2), (2, 3), (3, 1))
+    labels = (((), ()), ((), ()), ((),))
+    grouped, benchmark = product_group_coefficients(factors, labels=labels)
+    assert grouped == {(): Fraction(benchmark)}
+    assert rational_radical_square(grouped.values()) == benchmark
+    with pytest.raises(ArithmeticError, match="equality is possible"):
+        compare_grouped_product(factors, labels=labels, max_bits=32)
+
+
+def test_different_groupings_share_the_same_irrational_optimum():
+    factors = ((2, 2), (2, 2))
+    separate_labels = (((0, 0), (1, 0)), ((0, 0), (0, 1)))
+    separate, _ = product_group_coefficients(factors, labels=separate_labels)
+    pooled, _ = product_group_coefficients(factors)
+    fully_pooled, _ = product_group_coefficients(factors, labels=(((), ()), ((), ())))
+    assert len(separate) == 4 and len(pooled) == 3
+    assert rational_radical_square(pooled.values()) is None
+    assert radical_sums_equal(separate.values(), pooled.values())
+    assert not radical_sums_equal(pooled.values(), fully_pooled.values())
+
+
+def test_certificate_accepts_benchmarks_beyond_the_decimal_conversion_limit():
+    factors = ((2, 2),) + ((2, 1),) * 15000
+    result = compare_grouped_product(factors)
+    assert result["decision"] == "inductive_wins"
+    assert result["target"] == 3 * (1 << 15000)
+    assert result["strict_margin_numerator"] > 0
+
+
+@pytest.mark.parametrize("labels", [(((0,),),), (((0,), (True,)),), (((0,), (1, 0)),)])
+def test_reject_inconsistent_face_labels(labels):
+    with pytest.raises(ValueError):
+        product_group_coefficients(((2, 2),), labels=labels)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconf
+ig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_pa
+rse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdl
+ine_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial
+_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_
+conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturi
+ng
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Use
+rs\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', '
+C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-poolin
+g-variance']
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Users/hamak/.conda/envs/pytorch-bsf/py
+thon.exe' -B -m pytest -q -s -p no:cacheprovider tests/tools/risk_research/test_grouped_product.py; git status --short"
+ in C:\Users\hamak\Documents\git\simploidal-risk-pooling-variance
+ succeeded in 3359ms:
+........
+8 passed in 0.84s
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem build/pooling-variance-html -F
+orce -Name | Select-Object -First 15; @'
+from sphinx.builders import Builder
+from inspect import getsource
+print(getsource(Builder.read))
+'@ | & 'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe' -B -" in C:\Users\hamak\Documents\git\simploidal-risk-poolin
+g-variance
+ succeeded in 2481ms:
+.doctrees
+advanced
+_sources
+_static
+.buildinfo
+comparison.html
+foundations.html
+genindex.html
+index.html
+nonvertex.html
+objects.inv
+prf-prf.html
+references.html
+search.html
+searchindex.js
+    @final
+    def read(self) -> list[str]:
+        """(Re-)read all files new or changed since last update.
+
+        Store all environment docnames in the canonical format (ie using SEP as
+        a separator in place of os.path.sep).
+        """
+        logger.info(bold(__('updating environment: ')), nonl=True)
+
+        self.env.find_files(self.config, self)
+        updated = self.env.config_status != CONFIG_OK
+        added, changed, removed = self.env.get_outdated_files(updated)
+
+        # allow user intervention as well
+        for docs in self.events.emit(
+            'env-get-outdated', self.env, added, changed, removed
+        ):
+            changed.update(set(docs) & self.env.found_docs)
+
+        # if files were added or removed, all documents with globbed toctrees
+        # must be reread
+        if added or removed:
+            # ... but not those that already were removed
+            changed.update(self.env.glob_toctrees & self.env.found_docs)
+
+        if updated:  # explain the change iff build config status was not ok
+            reason = CONFIG_CHANGED_REASON.get(self.env.config_status, '') + (
+                self.env.config_status_extra or ''
+            )
+            logger.info('[%s] ', reason, nonl=True)
+
+        logger.info(
+            __('%s added, %s changed, %s removed'),
+            len(added),
+            len(changed),
+            len(removed),
+        )
+
+        # clear all files no longer present
+        for docname in removed:
+            self.events.emit('env-purge-doc', self.env, docname)
+            self.env.clear_doc(docname)
+
+        # read all new and changed files
+        docnames = sorted(added | changed)
+        # allow changing and reordering the list of docs to read
+        self.events.emit('env-before-read-docs', self.env, docnames)
+
+        # check if we should do parallel or serial read
+        if parallel_available and self.app.parallel > 1:
+            par_ok = self.app.is_parallel_allowed('read')
+        else:
+            par_ok = False
+
+        if par_ok:
+            self._read_parallel(docnames, nproc=self.app.parallel)
+        else:
+            self._read_serial(docnames)
+
+        if self.config.master_doc not in self.env.all_docs:
+            from sphinx.project import EXCLUDE_PATHS
+            from sphinx.util.matching import _translate_pattern
+
+            master_doc_path = self.env.doc2path(self.config.master_doc)
+            master_doc_canon = master_doc_path.as_posix()
+            for pat in EXCLUDE_PATHS:
+                if not re.match(_translate_pattern(pat), master_doc_canon):
+                    continue
+                msg = __(
+                    'Sphinx is unable to load the master document (%s) '
+                    'because it matches a built-in exclude pattern %r. '
+                    'Please move your master document to a different location.'
+                )
+                raise SphinxError(msg % (master_doc_path, pat))
+            for pat in self.config.exclude_patterns:
+                if not re.match(_translate_pattern(pat), master_doc_canon):
+                    continue
+                msg = __(
+                    'Sphinx is unable to load the master document (%s) '
+                    'because it matches an exclude pattern specified '
+                    'in conf.py, %r. '
+                    'Please remove this pattern from conf.py.'
+                )
+                raise SphinxError(msg % (master_doc_path, pat))
+            if set(self.config.include_patterns) != {'**'} and not any(
+                re.match(_translate_pattern(pat), master_doc_canon)
+                for pat in self.config.include_patterns
+            ):
+                msg = __(
+                    'Sphinx is unable to load the master document (%s) '
+                    'because it is not included in the custom include_patterns = %r. '
+                    'Ensure that a pattern in include_patterns matches the '
+                    'master document.'
+                )
+                raise SphinxError(msg % (master_doc_path, self.config.include_patterns))
+            msg = __(
+                'Sphinx is unable to load the master document (%s). '
+                'The master document must be within the source directory '
+                'or a subdirectory of it.'
+            )
+            raise SphinxError(msg % master_doc_path)
+
+        for retval in self.events.emit('env-updated', self.env):
+            if retval is not None:
+                docnames.extend(retval)
+
+        # workaround: marked as okay to call builder.read() twice in same process
+        self.env.config_status = CONFIG_OK
+
+        return sorted(docnames)
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from inspect import getsource
+from sphinx.builders import Builder
+print(getsource(Builder.write_doctree))
+print(getsource(Builder.read_doc))
+'@ | & 'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe' -B -" in C:\Users\hamak\Documents\git\simploidal-risk-poolin
+g-variance
+ succeeded in 1770ms:
+    @final
+    def write_doctree(
+        self,
+        docname: str,
+        doctree: nodes.document,
+        *,
+        _cache: bool = True,
+    ) -> None:
+        """Write the doctree to a file, to be used as a cache by re-builds."""
+        # make it pickleable
+        doctree.reporter = None  # type: ignore[assignment]
+        doctree.transformer = None  # type: ignore[assignment]
+
+        # Create a copy of settings object before modification because it is
+        # shared with other documents.
+        doctree.settings = doctree.settings.copy()
+        doctree.settings.warning_stream = None
+        doctree.settings.env = None
+        doctree.settings.record_dependencies = None
+
+        doctree_filename = self.doctreedir / f'{docname}.doctree'
+        doctree_filename.parent.mkdir(parents=True, exist_ok=True)
+        with open(doctree_filename, 'wb') as f:
+            pickle.dump(doctree, f, pickle.HIGHEST_PROTOCOL)
+
+        # When Sphinx is running in parallel mode, ``write_doctree()`` is invoked
+        # in the context of a process worker, and thus it does not make sense to
+        # pickle the doctree and send it to the main process
+        if _cache:
+            self.env._write_doc_doctree_cache[docname] = doctree
+
+    @final
+    def read_doc(self, docname: str, *, _cache: bool = True) -> None:
+        """Parse a file and add/update inventory entries for the doctree."""
+        env = self.env
+        env.prepare_settings(docname)
+
+        # Add confdir/docutils.conf to dependencies list if exists
+        docutils_conf = self.confdir / 'docutils.conf'
+        if docutils_conf.is_file():
+            env.note_dependency(docutils_conf)
+
+        filename = str(env.doc2path(docname))
+        filetype = get_filetype(self.app.config.source_suffix, filename)
+        publisher = self.env._registry.get_publisher(self.app, filetype)
+        self.env.current_document._parser = publisher.parser
+        # record_dependencies is mutable even though it is in settings,
+        # explicitly re-initialise for each document
+        publisher.settings.record_dependencies = DependencyList()
+        with (
+            sphinx_domains(env),
+            rst.default_role(docname, self.config.default_role),
+        ):
+            # set up error_handler for the target document
+            error_handler = _UnicodeDecodeErrorHandler(docname)
+            codecs.register_error('sphinx', error_handler)  # type: ignore[arg-type]
+
+            publisher.set_source(source_path=filename)
+            publisher.publish()
+            doctree = publisher.document
+
+        # store time of reading, for outdated files detection
+        env.all_docs[docname] = time.time_ns() // 1_000
+
+        # cleanup
+        env.current_document = _CurrentDocument()
+        env.ref_context.clear()
+
+        self.write_doctree(docname, doctree, _cache=_cache)
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+from io import StringIO
+from sphinx.application import Sphinx
+
+source = Path(\"docs\").resolve()
+output = Path(\"build/pooling-variance-html\").resolve()
+warnings = StringIO()
+app = Sphinx(source, source, output, output / \".doctrees\", \"dummy\",
+             status=StringIO(), warning=warnings, freshenv=True, warningiserror=True)
+app.builder.write_doctree = lambda name, doc, **kw: app.env._write_doc_doctree_cache.__setitem__(name, doc)
+parsed = app.builder.read()
+for name in parsed:
+    app.env.get_and_resolve_doctree(name, app.builder)
+assert not warnings.getvalue(), warnings.getvalue()
+print(f\"Sphinx parsed and resolved {len(parsed)} documents in memory without warnings\")
+'@ | & 'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe' -B -" in C:\Users\hamak\Documents\git\simploidal-risk-poolin
+g-variance
+ exited 1 in 4614ms:
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\sphinx\environment\__init__.py", line 701, in get_and_
+resolve_doctree
+    self.apply_post_transforms(doctree, docname)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\sphinx\environment\__init__.py", line 773, in apply_po
+st_transforms
+    transformer.apply_transforms()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\sphinx\transforms\__init__.py", line 92, in apply_tran
+sforms
+    super().apply_transforms()  # type: ignore[misc]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\docutils\transforms\__init__.py", line 182, in apply_t
+ransforms
+    transform.apply(**kwargs)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\sphinx\transforms\post_transforms\__init__.py", line 4
+6, in apply
+    self.run(**kwargs)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\sphinx\transforms\post_transforms\__init__.py", line 7
+5, in run
+    new_node = self._resolve_pending_xref(node, contnode)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\sphinx\transforms\post_transforms\__init__.py", line 1
+13, in _resolve_pending_xref
+    new_node = self._resolve_pending_xref_in_domain(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\sphinx\transforms\post_transforms\__init__.py", line 1
+74, in _resolve_pending_xref_in_domain
+    return domain.resolve_xref(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\sphinx_proof\domain.py", line 162, in resolve_xref
+    map(str, env.toc_fignumbers[todocname][countertyp][target])
+             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'advanced/skeleton_risk_extensions'
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+from io import StringIO
+from sphinx.application import Sphinx
+
+source = Path(\"docs\").resolve()
+output = Path(\"build/pooling-variance-html\").resolve()
+warnings = StringIO()
+app = Sphinx(source, source, output, output / \".doctrees\", \"dummy\",
+             status=StringIO(), warning=warnings, freshenv=True, warningiserror=True)
+cache = app.env._write_doc_doctree_cache
+app.builder.write_doctree = lambda name, doc, **kw: cache.__setitem__(name, doc)
+app.env.get_doctree = lambda name: cache[name].deepcopy()
+parsed = app.builder.read()
+list(app.env.check_dependents(app, parsed))
+for name in parsed:
+    app.env.get_and_resolve_doctree(name, app.builder)
+assert not warnings.getvalue(), warnings.getvalue()
+print(f\"Sphinx parsed and resolved {len(parsed)} documents in memory without warnings\")
+'@ | & 'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe' -B -" in C:\Users\hamak\Documents\git\simploidal-risk-poolin
+g-variance
+ succeeded in 4288ms:
+Sphinx parsed and resolved 69 documents in memory without warnings
+
+codex
+The conditional-variance bounds hold for finite positive-trace groups, including zero-width groups. The interval proofs
+ establish the stated group-count bounds for repeated blocks and for products from a fixed finite collection when 0 < ε
+ ≤ 1. The exact worked example, 27 finite product checks, eight grouped-product tests, and warning-free in-memory Sphin
+x validation all passed.
+The conditional-variance bounds hold for finite positive-trace groups, including zero-width groups. The interval proofs establish the stated group-count bounds for repeated blocks and for products from a fixed finite collection when 0 < ε ≤ 1. The exact worked example, 27 finite product checks, eight grouped-product tests, and warning-free in-memory Sphinx validation all passed.

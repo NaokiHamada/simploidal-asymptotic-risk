@@ -1,0 +1,1459 @@
+2026-12-01T14:23:24.273893Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a231fd-25e8-7cd3-a3fe-3a769efae5af
+--------
+user
+changes against '585e86f6b2be592db44967f3d6948ed33ce485b8'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:/Users/hamak/.codex/memories/MEMORY.md -Pattern 'capped-target|weighted-face-incidence|simploidal-asymptotic' | Select-Object -First 8; git diff --stat 585e86f6b2be592db44967f3d6948ed33ce485b8; Get-Content .agents/skills/review-risk-proof/SKILL.md" in C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+ succeeded in 132ms:
+
+C:\Users\hamak\.codex\memories\MEMORY.md:14:- simploidal-risk, asymptotic-risk, C(q)=sum_s c_s/q_s, weighted-face-incid
+ence, corner-collision, multigraph, loop, ell_D, OEIS-A000384, harmonic-numbers, tetrahedral-facet, Fraction, PR-607
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/finite_design_risk.rst               | 125 +++++++++++++++++++++
+ .../risk_research/test_capped_target_budget.py     |  36 ++++++
+ tools/risk_research/capped_target_budget.py        |  86 ++++++++++++++
+ 3 files changed, 247 insertions(+)
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff 585e86f6b2be592db44967f3d6948ed33ce485b8; git ls-files '*AGENTS*' '*CONTRIBUTING*'; git status --short; Get-Content CONTRIBUTING.md" in C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+ succeeded in 129ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/finite_design_risk.rst b/docs/advanced/finite_design_risk.rst
+index 1a662e5..17580ea 100644
+--- a/docs/advanced/finite_design_risk.rst
++++ b/docs/advanced/finite_design_risk.rst
+@@ -1496,6 +1496,131 @@ coefficient is 4 for odd budgets and 8 for even budgets.
+ The number of faces is three, so a residue modulo the face
+ count alone cannot determine the second term.
+ 
++.. prf:proposition:: Two candidate budgets per residue at small target risk
++   :label: prop-finite-design-capped-target-budget
++
++   Suppose at least one coefficient is positive and a fixed limit
++   applies to the number of distinct counts. In a feasible residue
++   class :math:`r\pmod L` of
++   :prf:ref:`prop-finite-design-zero-residue-risk`, take the
++   leading constant :math:`S_r` and minimum zero-group budget
++   :math:`B_r`. For target risk :math:`\tau>0`, let
++   :math:`A_r(\tau)` be the first integer in the residue at
++   least :math:`B_r+S_r/\tau`. For all sufficiently small
++   :math:`\tau`, the least feasible budget in this residue
++   meeting the target is either :math:`A_r(\tau)` or
++   :math:`A_r(\tau)+L`. Globally, only the residues with
++   the smallest leading constant can minimize the budget
++   for sufficiently small :math:`\tau`.
++
++.. prf:proof::
++
++   Fix a feasible residue. For all sufficiently large budgets,
++   partitions with a strictly larger leading constant, or with
++   the same leading constant and larger minimum zero budget,
++   cannot minimize the risk. Their gap is of order
++   :math:`N^{-1}` or :math:`N^{-2}`, respectively, and
++   finitely many partitions are involved. For the remaining
++   partitions, the Cauchy–Schwarz lower bound and the bounded
++   rounding construction give, with some constant :math:`C`,
++
++   .. math::
++
++      \frac{S_r}{N-B_r}\leq F(N)
++      \leq\frac{S_r}{N-B_r}+\frac{C}{(N-B_r)^3}.
++
++   The finitely many smaller budgets can be excluded by making
++   the target smaller, since every finite risk is positive.
++   The lower bound now requires :math:`N\geq A_r(\tau)`.
++   Write :math:`M=A_r(\tau)-B_r` and use
++   :math:`S_r/M\leq\tau`. At the next budget the slack in
++   the target is at least
++
++   .. math::
++
++      \tau-\frac{S_r}{M+L}
++      \geq \frac{S_rL}{M(M+L)}.
++
++   This dominates :math:`C/(M+L)^3` as the target goes to
++   zero. Thus :math:`A_r(\tau)+L` always suffices in that
++   regime. Across residues the least budget is
++   :math:`S_r/\tau+O(1)`, so a strictly larger leading
++   constant eventually loses to any minimal one.
++
++For two counts and coefficients :math:`(1,1,100,100)`, use
++unit floors and :math:`L=4`. The minimum leading constant is
++484 on both even residues. At target :math:`484/(22k+2)`
++the first candidate even budget is :math:`22k+2`. This
++budget cannot attain the Cauchy–Schwarz bound because that
++would require an integral low count of :math:`(22k+2)/22`.
++At :math:`22k+4`, the reduction in the leading term
++outweighs rounding for sufficiently large :math:`k`. The
++least global total is therefore the next even budget after
++the first candidate.
++
++.. prf:proposition:: An exact inverse for a two-count limit
++   :label: prop-finite-design-two-count-target-budget
++
++   For nonnegative rational coefficients, positive integer floors
++   and any positive rational target, the least budget meeting the
++   target with at most two counts can be found by searching
++   separately in each residue modulo the number of faces.
++
++.. prf:proof::
++
++   If an allocation is feasible at :math:`N`, increasing
++   every count by one gives a feasible allocation at
++   :math:`N+d` with no increase in risk. The target predicate
++   is therefore nondecreasing within each residue. An upper
++   bound for the global optimum is :math:`da`, where
++   :math:`a=\max(\max_i p_i,\lceil\sum_i c_i/\tau\rceil)`.
++   The uniform count :math:`a` is feasible and meets the
++   target. The minimum floor-compatible total provides a
++   lower bound for every residue.
++
++   For group sizes :math:`m,d-m`, let :math:`x` be the
++   sum of the coefficients in the first group and
++   :math:`C=\sum_i c_i`. Their relaxed root cost is
++   :math:`\sqrt{mx}+\sqrt{(d-m)(C-x)}`. Its concavity in
++   :math:`x` gives a minimum at one of the two extreme
++   coefficient sums attainable with :math:`m` faces.
++   Checking every prefix of the sorted coefficients covers
++   both extremes, since a largest-coefficient group is
++   the complement of a smallest-coefficient group.
++
++   At a budget :math:`N`, retain only splits whose size
++   gcd divides :math:`N`. Write :math:`u,v` for their
++   two radicands. A split's relaxed lower bound is at most
++   the target if and only if
++
++   .. math::
++
++      N\tau-u-v\geq0,\qquad
++      (N\tau-u-v)^2\geq4uv.
++
++   These are rational comparisons. To find the first integer
++   passing the test for this split, add the ceilings of
++   :math:`(u+v)/\tau` and :math:`2\sqrt{uv}/\tau`,
++   using an integer square root for the latter. This upper
++   bound is at most one above the desired value, so a single
++   rational test determines whether to subtract one. The
++   one-count partition has a single radicand :math:`dC`,
++   and is available at residue zero.
++
++   For each residue, align the least compatible lower bound
++   to the budget progression and use the exact two-count
++   allocator to invert the actual risk on the remaining
++   interval. Checking the first two candidates directly
++   can avoid a longer integer search. Visiting the residues
++   in order of their first candidate lets any successful
++   allocation discard all later candidates whose lower
++   bound is already as large. The least answer over the
++   residues is the exact global minimum.
++
++The research function
++``tools.risk_research.capped_target_budget.minimum_two_count_risk_budget``
++implements this search using the exact two-count allocator.
++
+ The minimum proper-control count is attainable on every active
+ simplex or product face with a deterministic interior design.
+ 
+diff --git a/tests/tools/risk_research/test_capped_target_budget.py b/tests/tools/risk_research/test_capped_target_budget.py
+new file mode 100644
+index 0000000..4e86e8b
+--- /dev/null
++++ b/tests/tools/risk_research/test_capped_target_budget.py
+@@ -0,0 +1,36 @@
++"""Check a target requiring the next feasible parity budget."""
++
++from fractions import Fraction
++from random import Random
++
++from tools.risk_research.capped_target_budget import minimum_two_count_risk_budget
++from tools.risk_research.finite_two_counts import minimum_two_count_allocation
++
++
++def test_odd_budget_and_first_even_candidate_miss_the_target():
++    costs = tuple(map(Fraction, (1, 1, 100, 100)))
++    for scale in (1000, 10**30):
++        first = 22 * scale + 2
++        target = Fraction(484, first)
++        for offset in (0, 1, 2):
++            counts = minimum_two_count_allocation(costs, (1, 1, 1, 1), first + offset)
++            assert counts is not None
++            risk = sum(cost / count for cost, count in zip(costs, counts, strict=True))
++            assert (risk <= target) == (offset == 2)
++        assert minimum_two_count_risk_budget(costs, (1, 1, 1, 1), target) == first + 2
++
++
++def test_capped_inverse_matches_searching_every_small_budget():
++    generator = Random(948)
++    for _ in range(180):
++        size = generator.randrange(1, 7)
++        floors = tuple(generator.randrange(1, 6) for _ in range(size))
++        costs = tuple(Fraction(generator.randrange(12), generator.randrange(1, 8)) for _ in floors)
++        uniform = max(floors) + generator.randrange(8)
++        upper = size * uniform
++        target = sum(cost / uniform for cost in costs) or Fraction(1)
++        for budget in range(sum(floors), upper + 1):
++            counts = minimum_two_count_allocation(costs, floors, budget)
++            if counts is not None and sum(cost / count for cost, count in zip(costs, counts, strict=True)) <= target:
++                break
++        assert minimum_two_count_risk_budget(costs, floors, target) == budget
+diff --git a/tools/risk_research/capped_target_budget.py b/tools/risk_research/capped_target_budget.py
+new file mode 100644
+index 0000000..c98394c
+--- /dev/null
++++ b/tools/risk_research/capped_target_budget.py
+@@ -0,0 +1,86 @@
++"""Invert the optimal finite risk with at most two distinct counts."""
++
++from collections.abc import Callable, Sequence
++from fractions import Fraction
++from itertools import accumulate
++from math import ceil, gcd, isqrt
++
++from tools.risk_research.finite_two_counts import minimum_two_count_allocation
++from tools.risk_research.minimum_count_budget import _validate_budget_floors, minimum_count_budget
++
++
++def _first_sufficient_index(lower: int, upper: int, sufficient: Callable[[int], bool]) -> int:
++    while lower < upper:
++        middle = (lower + upper) // 2
++        if sufficient(middle):
++            upper = middle
++        else:
++            lower = middle + 1
++    return lower
++
++
++def _relaxed_budget(left: Fraction, right: Fraction, target: Fraction) -> int:
++    """Compute the ceiling of (sqrt(left) + sqrt(right))**2 / target."""
++    center = (left + right) / target
++    square = 4 * left * right / target**2
++    root = isqrt(square.numerator // square.denominator)
++    upper = ceil(center) + root + int(root**2 != square)
++    difference = upper - 1 - center
++    return upper - int(difference >= 0 and difference**2 >= square)
++
++
++def minimum_two_count_risk_budget(
++    coefficients: Sequence[Fraction], floors: Sequence[int], target: Fraction
++) -> int:
++    """Return the least feasible total meeting the target with at most two counts."""
++    _validate_budget_floors(floors, 2)
++    if len(coefficients) != len(floors) or any(not isinstance(cost, Fraction) or cost < 0 for cost in coefficients):
++        raise ValueError("coefficients must supply one nonnegative fraction per floor")
++    if not isinstance(target, Fraction) or target <= 0:
++        raise ValueError("target must be a positive fraction")
++    size = len(floors)
++    floor_budget = minimum_count_budget(floors, 2)
++    prefix = list(accumulate(sorted(coefficients), initial=Fraction(0)))
++    total_cost = prefix[-1]
++    if not total_cost:
++        return floor_budget
++    best = size * max(max(floors), ceil(total_cost / target))
++
++    # In a fixed group size, the best relaxed split is at an extreme of the
++    # coefficient sum, by concavity. The complement accounts for the other extreme.
++    lower_by_divisor = {size: ceil(size * total_cost / target)}
++    for split in range(1, size):
++        left = split * prefix[split]
++        right = (size - split) * (total_cost - prefix[split])
++        divisor = gcd(size, split)
++        lower = _relaxed_budget(left, right, target)
++        incumbent = lower_by_divisor.get(divisor)
++        if incumbent is None or lower < incumbent:
++            lower_by_divisor[divisor] = lower
++
++    def meets_target(budget: int) -> bool:
++        counts = minimum_two_count_allocation(coefficients, floors, budget)
++        return counts is not None and sum(
++            cost / count for cost, count in zip(coefficients, counts, strict=True)
++        ) <= target
++
++    candidates = []
++    for residue in range(size):
++        relaxed = min(bound for divisor, bound in lower_by_divisor.items() if residue % divisor == 0)
++        lower = max(floor_budget, relaxed)
++        candidates.append((lower + (residue - lower) % size, residue))
++    for lower, residue in sorted(candidates):
++        if lower >= best:
++            break
++        first = (lower - residue) // size
++        upper = (best - 1 - residue) // size
++        for index in range(first, min(first + 2, upper + 1)):
++            budget = size * index + residue
++            if meets_target(budget):
++                best = budget
++                break
++        else:
++            if first + 2 <= upper and meets_target(size * upper + residue):
++                index = _first_sufficient_index(first + 2, upper, lambda value: meets_target(size * value + residue))
++                best = size * index + residue
++    return best
+AGENTS.md
+CONTRIBUTING.md
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content tools/risk_research/finite_two_counts.py; Get-Content tools/risk_research/minimum_count_budget.py; $d=Get-Content docs/advanced/finite_design_risk.rst; for($i=1270;$i -lt 1500;$i++){'"'{0}: {1}' -f ("'$i+1),$d[$i]}; foreach($p in '"'.', 'docs', 'docs/advanced', 'tools', 'tools/risk_research', 'tests','tests/tools','tests/tools/risk_research'){Get-ChildItem -LiteralPath "'$p -Filter '"'AGENTS*' -File | Select-Object -Expand FullName}; Get-Content pyproject.toml" in C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+ exited 1 in 191ms:
+"""Exact finite allocations with at most two different per-face counts."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+from heapq import merge
+from itertools import groupby
+from math import gcd, isqrt, lcm
+
+
+def _stationary_floor(budget: int, low: int, radicand: Fraction) -> int:
+    """Round the stationary point down using integer square roots."""
+    divisor = low**2 - radicand
+    if not divisor:
+        return budget // (2 * low)
+    rational = budget * low / divisor
+    radical = -budget / divisor
+    denominator = lcm(rational.denominator, radical.denominator)
+    scaled_radical = (radical * denominator) ** 2 * radicand
+    root = isqrt(scaled_radical.numerator // scaled_radical.denominator)
+    signed = root if radical > 0 else -root - (root**2 != scaled_radical)
+    return (int(rational * denominator) + signed) // denominator
+
+
+def minimum_two_count_allocation(
+    coefficients: Sequence[Fraction], minima: Sequence[int], budget: int
+) -> tuple[int, ...] | None:
+    """Minimize the population objective with at most two distinct counts.
+
+    Coefficients must be nonnegative Fractions and per-face minima must be
+    positive integers. Return None when no allocation meets the budget.
+    """
+    size = len(minima)
+    if not size or len(coefficients) != size:
+        raise ValueError("coefficients and minima must have matching nonzero lengths")
+    if any(not isinstance(c, Fraction) or c < 0 for c in coefficients):
+        raise ValueError("coefficients must be nonnegative Fractions")
+    if any(not isinstance(p, int) or isinstance(p, bool) or p < 1 for p in minima):
+        raise ValueError("minima must be positive integers")
+    if not isinstance(budget, int) or isinstance(budget, bool) or budget < 0:
+        raise ValueError("budget must be a nonnegative integer")
+    if budget < sum(minima):
+        return None
+
+    total = sum(coefficients, Fraction(0))
+    tallest = max(minima)
+    equal, remainder = divmod(budget, size)
+    best_risk = total / equal if not remainder and equal >= tallest else None
+    winner: tuple[int, int, int, int] | None = None
+    progressions: list[tuple[int, int] | None] = []
+    for small_faces in range(1, size):
+        large_faces = size - small_faces
+        divisor = gcd(small_faces, large_faces)
+        if budget % divisor:
+            progressions.append(None)
+        else:
+            period = large_faces // divisor
+            inverse = pow(small_faces // divisor, -1, period)
+            progressions.append((period, (budget // divisor * inverse) % period))
+
+    ordered = sorted(range(size), key=minima.__getitem__)
+    by_floor = {minimum: list(faces) for minimum, faces in groupby(ordered, key=minima.__getitem__) if minimum <= equal}
+    floors = list(by_floor)
+    eligible: list[tuple[Fraction, int]] = []
+    for threshold, following in zip(floors, [*floors[1:], equal], strict=True):
+        incoming = sorted((coefficients[face], face) for face in by_floor[threshold])
+        eligible = list(merge(eligible, incoming)) if eligible else incoming
+        small_cost = Fraction(0)
+        for small_faces, ((coefficient, _), progression) in enumerate(zip(eligible, progressions), start=1):
+            small_cost += coefficient
+            if progression is None:
+                continue
+            period, residue = progression
+            large_faces = size - small_faces
+            upper = min(following, equal, (budget - large_faces * tallest) // small_faces)
+            first = threshold + (residue - threshold) % period
+            last = upper - (upper - residue) % period
+            if first > last:
+                continue
+            large_cost = total - small_cost
+            if not small_cost:
+                station = first
+            elif not large_cost:
+                station = last
+            else:
+                station = _stationary_floor(budget, small_faces, small_faces * large_faces * large_cost / small_cost)
+            before = station - (station - residue) % period
+            for small in (max(first, min(last, before)), max(first, min(last, before + period))):
+                large = (budget - small_faces * small) // large_faces
+                risk = small_cost / small + large_cost / large
+                if best_risk is None or risk < best_risk:
+                    best_risk = risk
+                    winner = threshold, small_faces, small, large
+
+    if winner is None:
+        return None if best_risk is None else (equal,) * size
+    threshold, small_faces, small, large = winner
+    cheapest = sorted((coefficients[i], i) for i, minimum in enumerate(minima) if minimum <= threshold)
+    counts = [large] * size
+    for _, i in cheapest[:small_faces]:
+        counts[i] = small
+    return tuple(counts)
+"""Compute the least finite budget compatible with a row-count limit."""
+
+from bisect import bisect_right
+from collections import Counter, deque
+from collections.abc import Iterator, Sequence
+from itertools import accumulate
+from math import gcd
+
+
+_Line = tuple[int, int]
+
+
+def _redundant(first: _Line, middle: _Line, last: _Line) -> bool:
+    """Check whether adjacent intersections are in decreasing order."""
+    first_slope, first_cost = first
+    middle_slope, middle_cost = middle
+    last_slope, last_cost = last
+    return (middle_cost - first_cost) * (middle_slope - last_slope) >= (last_cost - middle_cost) * (first_slope - middle_slope)
+
+
+def _value(line: _Line, count: int) -> int:
+    slope, cost = line
+    return slope * count + cost
+
+
+class _LowerEnvelope:
+    """Minimum of lines with decreasing slopes at nondecreasing queries."""
+
+    def __init__(self) -> None:
+        self.lines: deque[_Line] = deque()
+
+    def add(self, slope: int, cost: int) -> None:
+        line = (slope, cost)
+        while len(self.lines) > 1 and _redundant(self.lines[-2], self.lines[-1], line):
+            self.lines.pop()
+        self.lines.append(line)
+
+    def minimum(self, count: int) -> int | None:
+        while len(self.lines) > 1 and _value(self.lines[1], count) <= _value(self.lines[0], count):
+            self.lines.popleft()
+        return _value(self.lines[0], count) if self.lines else None
+
+
+def _validate_budget_floors(minima: Sequence[int], max_distinct_counts: int) -> None:
+    if not minima or any(type(count) is not int or count < 1 for count in minima):
+        raise ValueError("minima must be a nonempty sequence of positive integers")
+    if type(max_distinct_counts) is not int or max_distinct_counts < 1:
+        raise ValueError("max_distinct_counts must be a positive integer")
+
+
+def minimum_count_budget(minima: Sequence[int], max_distinct_counts: int) -> int:
+    """Return the minimum total over allocations that meet the given floors and count limit."""
+    _validate_budget_floors(minima, max_distinct_counts)
+    groups = Counter(minima)
+    size = len(groups)
+    if max_distinct_counts >= size:
+        return sum(minima)
+    if max_distinct_counts == 1:
+        return len(minima) * max(groups)
+    floors = sorted(groups)
+    sums = list(accumulate((groups[floor] for floor in floors), initial=0))
+    previous: list[int | None] = [0] + [None] * size
+    for _ in range(max_distinct_counts):
+        row: list[int | None] = [None] * (size + 1)
+        envelope = _LowerEnvelope()
+        for j, floor in enumerate(floors, start=1):
+            cost = previous[j - 1]
+            if cost is not None:
+                envelope.add(-sums[j - 1], cost)
+            best = envelope.minimum(floor)
+            if best is not None:
+                row[j] = sums[j] * floor + best
+        previous = row
+    total = previous[-1]
+    assert total is not None
+    return total
+
+
+def guaranteed_count_budget(minima: Sequence[int], max_distinct_counts: int) -> int | None:
+    """Find the least budget from which one designated face can take any extra rows.
+
+    Other faces may use at most one fewer count than the given limit. Return
+    None when a single allowed count must serve multiple faces, since then
+    feasible budgets are separated by gaps.
+    """
+    _validate_budget_floors(minima, max_distinct_counts)
+    groups = Counter(minima)
+    size = len(groups)
+    if len(minima) == 1 or max_distinct_counts > size:
+        return sum(minima)
+    if max_distinct_counts == 1:
+        return None
+    floors = sorted(groups)
+    multiplicities = [groups[floor] for floor in floors]
+    sums = list(accumulate(multiplicities, initial=0))
+    ordinary_before: list[int | None] = [0] + [None] * size
+    reserved_before: list[int | None] = [None] * (size + 1)
+    if multiplicities[0] == 1:
+        reserved_before[1] = floors[0]
+    for _ in range(max_distinct_counts - 1):
+        ordinary: list[int | None] = [None] * (size + 1)
+        reserved: list[int | None] = [None] * (size + 1)
+        ordinary_starts = _LowerEnvelope()
+        reserved_starts = _LowerEnvelope()
+        reserved_inside = _LowerEnvelope()
+        for t, floor in enumerate(floors, start=1):
+            prefix_size = sums[t]
+            if (cost := ordinary_before[t - 1]) is not None:
+                ordinary_starts.add(-sums[t - 1], cost)
+            if (cost := reserved_before[t - 1]) is not None:
+                reserved_starts.add(-sums[t - 1], cost)
+            if t >= 2 and (cost := ordinary_before[t - 2]) is not None:
+                reserved_inside.add(-sums[t - 2], cost + floors[t - 2])
+
+            if (cost := ordinary_starts.minimum(floor)) is not None:
+                ordinary[t] = prefix_size * floor + cost
+            choices = []
+            multiplicity = multiplicities[t - 1]
+            last_prefix = ordinary if multiplicity == 1 else ordinary_before
+            if (cost := last_prefix[t - 1]) is not None:
+                choices.append(cost + multiplicity * floor)
+            if (cost := reserved_starts.minimum(floor)) is not None:
+                choices.append(prefix_size * floor + cost)
+            if (cost := reserved_inside.minimum(floor)) is not None:
+                choices.append((prefix_size - 1) * floor + cost)
+            reserved[t] = min(choices, default=None)
+        ordinary_before, reserved_before = ordinary, reserved
+    result = reserved_before[-1]
+    assert result is not None
+    return result
+
+
+def exact_two_count_budget_threshold(minima: Sequence[int]) -> int:
+    """Return the first total from which every budget allows at most two counts."""
+    _validate_budget_floors(minima, 2)
+    floors = sorted(minima)
+    size = len(floors)
+    maximum = floors[-1]
+    if floors[0] == maximum:
+        return size * maximum
+
+    residue_minima: list[int | None] = [size * maximum] + [None] * (size - 1)
+    for small_faces, lower_floor in enumerate(floors[:-1], start=1):
+        large_faces = size - small_faces
+        period = size // gcd(size, large_faces)
+        kink = maximum - lower_floor
+        for first_gap in range(1, period + 1):
+            residue = (large_faces * first_gap) % size
+            gap = first_gap + max(0, (kink - first_gap) // period) * period
+            lower = max(lower_floor, maximum - gap)
+            cost = size * lower + large_faces * gap
+            if gap < kink:
+                cost = min(cost, size * lower_floor + large_faces * (gap + period))
+            previous = residue_minima[residue]
+            if previous is None or cost < previous:
+                residue_minima[residue] = cost
+
+    # A single high-count face yields every residue, even for large floor gaps.
+    return max(cost for cost in residue_minima if cost is not None) - size + 1
+
+
+def _candidate_counts(floors: list[int], width: int, ceiling: int) -> Iterator[int]:
+    """Generate the union of equal-width integer intervals in increasing order."""
+    stop = 0
+    for floor in floors:
+        start = max(floor, stop)
+        stop = min(floor + width, ceiling + 1)
+        yield from range(start, stop)
+
+
+def _include_count(allocations: list[list[list[int | None]]], count: int, eligible: int) -> None:
+    """Append this level on an eligible final interval of each floor prefix."""
+    size = len(allocations[0]) - 1
+    for groups in range(min(eligible, len(allocations) - 1), 0, -1):
+        shifted_best: list[int | None] = [None] * size
+        previous, row = allocations[groups - 1], allocations[groups]
+        for end in range(groups, eligible + 1):
+            start_charge = (end - 1) * count
+            for residue, cost in enumerate(previous[end - 1]):
+                if cost is None:
+                    continue
+                shifted_residue = (residue - start_charge) % size
+                shifted_cost = cost - start_charge
+                incumbent = shifted_best[shifted_residue]
+                if incumbent is None or shifted_cost < incumbent:
+                    shifted_best[shifted_residue] = shifted_cost
+
+            end_charge = end * count
+            for shifted_residue, minimum in enumerate(shifted_best):
+                if minimum is None:
+                    continue
+                residue = (shifted_residue + end_charge) % size
+                cost = minimum + end_charge
+                incumbent = row[end][residue]
+                if incumbent is None or cost < incumbent:
+                    row[end][residue] = cost
+
+
+def exact_count_budget_threshold(minima: Sequence[int], max_distinct_counts: int) -> int | None:
+    """Return the first budget from which every total permits the count limit."""
+    _validate_budget_floors(minima, max_distinct_counts)
+    size = len(minima)
+    floor_classes = sorted(set(minima))
+    if max_distinct_counts >= size or max_distinct_counts > len(floor_classes):
+        return sum(minima)
+    if max_distinct_counts == 1:
+        return None
+    if max_distinct_counts == 2:
+        return exact_two_count_budget_threshold(minima)
+
+    floors = sorted(minima)
+    limit = max_distinct_counts
+    sufficient = guaranteed_count_budget(minima, limit)
+    assert sufficient is not None
+    if sufficient == minimum_count_budget(minima, limit):
+        return sufficient
+    ceiling = sufficient + size - 1 - (sum(floors) - floors[-1])
+    allocations: list[list[list[int | None]]] = [
+        [[None] * size for _ in range(size + 1)]
+        for _ in range(limit + 1)
+    ]
+    allocations[0][0][0] = 0
+    for count in _candidate_counts(floor_classes, limit * size, ceiling):
+        _include_count(allocations, count, bisect_right(floors, count))
+
+    residue_minima = (
+        min(cost for layer in allocations if (cost := layer[size][residue]) is not None)
+        for residue in range(size)
+    )
+    return max(residue_minima) - size + 1
+1271:    residue :math:`r-sq\bmod d`. Add :math:`tq` to each
+1272:    entry to include the new block, and compare with the entries
+1273:    already in :math:`D_k(t,\cdot)`. This uses :math:`O(d^2)`
+1274:    operations per group layer and candidate. The decreasing
+1275:    group order ensures that the new block uses the candidate
+1276:    once.
+1277: 
+1278:    Taking the lowest cost at :math:`t=d` over all group
+1279:    counts gives :math:`C_r`. Every residue has a finite entry:
+1280:    at most two counts suffice to realize any residue, and the
+1281:    reduction to :math:`\mathcal Q` preserves it. As in
+1282:    :prf:ref:`prop-finite-design-two-count-threshold`, the exact
+1283:    threshold is :math:`1-d+\max_r C_r`.
+1284: 
+1285: The research function
+1286: ``tools.risk_research.minimum_count_budget.exact_count_budget_threshold``
+1287: implements the sweep. With a single allowed count and multiple
+1288: faces, it returns ``None`` because the feasible totals are multiples
+1289: of the face count.
+1290: 
+1291: .. prf:proposition:: Residue-dependent leading risk with a count limit
+1292:    :label: prop-finite-design-residue-leading-risk
+1293: 
+1294:    Fix :math:`d` positive coefficients :math:`c_i`, positive
+1295:    integer floors, and a limit :math:`K` on the distinct counts.
+1296:    For a partition :math:`P` of the faces into at most :math:`K`
+1297:    groups, let :math:`m_G=|G|`, :math:`C_G=\sum_{i\in G}c_i`,
+1298:    and :math:`g_P=\gcd_{G\in P}m_G`. Define
+1299: 
+1300:    .. math::
+1301: 
+1302:       S_r=\min_{P:\,g_P\mid r}
+1303:            \left(\sum_{G\in P}\sqrt{m_G C_G}\right)^2,
+1304:       \qquad r=0,\ldots,d-1,
+1305: 
+1306:    taking an empty minimum to be infinite. Along budgets
+1307:    :math:`N\equiv r\pmod d` with finite :math:`S_r`, the
+1308:    minimum finite-design objective is
+1309:    :math:`S_r/N+O(N^{-3})`. For an infinite entry every
+1310:    budget in the residue is infeasible. An optimal partition
+1311:    for :math:`S_r` can be chosen to have consecutive groups
+1312:    in sorted order of the coefficients.
+1313: 
+1314: .. prf:proof::
+1315: 
+1316:    A common count :math:`n_G` on each group gives objective
+1317:    :math:`\sum_G C_G/n_G` and budget :math:`\sum_G m_Gn_G=N`.
+1318:    Thus :math:`g_P\mid N` is necessary. Since :math:`g_P\mid d`,
+1319:    the condition is equivalent to :math:`g_P\mid r`.
+1320:    Cauchy–Schwarz gives the lower bound :math:`Z_P^2/N`, where
+1321:    :math:`Z_P=\sum_G\sqrt{m_G C_G}`, and equality holds over
+1322:    positive real counts at
+1323:    :math:`x_G=N\sqrt{C_G/m_G}/Z_P`.
+1324: 
+1325:    For a partition with :math:`g_P\mid N`, start at
+1326:    :math:`\lfloor x_G\rfloor`. The remainder
+1327:    :math:`R=N-\sum_Gm_G\lfloor x_G\rfloor` lies in
+1328:    :math:`[0,d)` and is divisible by :math:`g_P`.
+1329:    Fix a Bézout vector :math:`z_G` with
+1330:    :math:`\sum_Gm_Gz_G=g_P` and add :math:`z_G R/g_P`
+1331:    to each rounded count. The new counts are integers with
+1332:    the required total, and their deviations :math:`e_G=n_G-x_G`
+1333:    are bounded independently of :math:`N`. The counts meet all
+1334:    floors for sufficiently large :math:`N` because each
+1335:    :math:`x_G/N` is positive. Coincident group counts are
+1336:    permitted when the constraint is an upper bound on their number.
+1337: 
+1338:    Expanding each reciprocal by an exact identity gives
+1339: 
+1340:    .. math::
+1341: 
+1342:       \sum_G\frac{C_G}{n_G}
+1343:       =\frac{Z_P^2}{N}
+1344:         -\frac{Z_P^2}{N^2}\sum_G m_G e_G
+1345:         +\sum_G\frac{C_G e_G^2}{x_G^2 n_G}.
+1346: 
+1347:    The middle term is zero by the budget constraint. The last
+1348:    term is :math:`O(N^{-3})`, since both counts in its
+1349:    denominator grow linearly. Using a minimizing partition
+1350:    establishes the asserted estimate together with the lower bound.
+1351: 
+1352:    Finally order the relaxed group counts :math:`x_G`.
+1353:    At these counts, exchanging a larger coefficient on a smaller
+1354:    count with a smaller coefficient on a larger count cannot
+1355:    increase the risk. Sort all coefficients in this way while
+1356:    keeping each group size. Reoptimizing their relaxed counts
+1357:    can only lower the risk, and the size gcd is preserved.
+1358:    Therefore a minimizing partition exists in interval form.
+1359: 
+1360: The interval characterization gives a dynamic program on the
+1361: prefix length, the group count, and the gcd of the lengths so far.
+1362: Appending an interval of length :math:`m` replaces the preceding
+1363: gcd :math:`g` by :math:`\gcd(g,m)` and adds the interval's
+1364: root cost. The gcd at a nonempty prefix of length :math:`t`
+1365: must divide :math:`t`. Since
+1366: :math:`\sum_{t=1}^d\sum_{a\mid t}1
+1367: =\sum_{a=1}^d\lfloor d/a\rfloor=O(d\log d)`, this takes
+1368: :math:`O(Kd^2\log d)` candidate comparisons of sums of at
+1369: most :math:`K` roots. The research function
+1370: ``tools.risk_research.residue_risk.residue_leading_risk_terms``
+1371: compares these sums using rational enclosures and returns the
+1372: radicands of a minimizing sum.
+1373: 
+1374: For example, with coefficients :math:`(1,1,100,100)` and two
+1375: counts, even budgets have :math:`S_0=S_2=484` by putting equal
+1376: coefficients together. At odd budgets the sizes must be one and
+1377: three. The minimum is attained by isolating a coefficient of one,
+1378: which gives :math:`S_1=S_3=604+2\sqrt{603}`. Thus the scaled
+1379: minimum objective :math:`N\sum_i c_i/n_i` has distinct limits
+1380: for the two parities even though every sufficiently large budget is
+1381: feasible.
+1382: 
+1383: .. prf:proposition:: The second term when some risk coefficients vanish
+1384:    :label: prop-finite-design-zero-residue-risk
+1385: 
+1386:    Let the coefficients be nonnegative with at least one positive.
+1387:    Fix a partition :math:`P` with at most :math:`K` groups.
+1388:    Write :math:`Z_P=\sum_G\sqrt{m_G C_G}`, and let :math:`h_P`
+1389:    be the gcd of the sizes of the groups with :math:`C_G>0`.
+1390:    For a zero-coefficient group :math:`G`, write :math:`p_G`
+1391:    for its maximum floor. Let :math:`B_P(N)` be the least
+1392:    :math:`B=\sum_{G:\,C_G=0}m_G n_G` with every :math:`n_G\geq p_G`
+1393:    an integer and :math:`B\equiv N\pmod{h_P}`.
+1394:    A partition with no such :math:`B` is infeasible at
+1395:    :math:`N`. For each residue modulo
+1396:    :math:`\operatorname{lcm}(1,\ldots,d)` with a feasible partition,
+1397:    let :math:`(S,B_*)` be the lexicographic minimum of
+1398:    :math:`(Z_P^2,B_P(N))` over those partitions. The optimal
+1399:    objective along this residue is
+1400: 
+1401:    .. math::
+1402: 
+1403:       \frac{S}{N}+\frac{S B_*}{N^2}+O(N^{-3}).
+1404: 
+1405:    A minimizing partition can be chosen to have consecutive blocks
+1406:    in coefficient order, using floor order to break ties among
+1407:    zero coefficients.
+1408: 
+1409: .. prf:proof::
+1410: 
+1411:    Every admissible allocation on the positive groups requires
+1412:    their total to be a multiple of :math:`h_P`. This gives
+1413:    the zero-group congruence. The reachable remainders of
+1414:    :math:`\sum_{G:\,C_G=0}m_G(n_G-p_G)` are the subgroup
+1415:    of :math:`\mathbb Z/h_P\mathbb Z` generated by the
+1416:    zero-group sizes. Nonnegative multiples suffice because
+1417:    all elements of this group have finite order. The floor
+1418:    total of the zero groups is itself a multiple of the gcd
+1419:    of all group sizes, so :math:`B_P(N)` exists exactly
+1420:    when the gcd of all group sizes divides :math:`N`.
+1421:    In particular the leading term can still use the classes
+1422:    modulo :math:`d`, while :math:`B_P(N)` can require
+1423:    a different period.
+1424: 
+1425:    The positive-group contribution is at least
+1426:    :math:`Z_P^2/(N-B_P(N))` by Cauchy–Schwarz and the
+1427:    minimality of :math:`B_P(N)`. Conversely fix a minimizing
+1428:    zero-group allocation. Using the Bézout correction from
+1429:    :prf:ref:`prop-finite-design-residue-leading-risk`
+1430:    on the positive groups with total :math:`N-B_P(N)`
+1431:    attains this lower bound to order :math:`O(N^{-3})`.
+1432:    Here :math:`B_P(N)` is constant within each residue modulo
+1433:    :math:`h_P`. Expanding the lower bound proves the formula
+1434:    for a fixed partition. There are finitely many partitions,
+1435:    and :math:`Z_P^2>0`, so the first two coefficients can
+1436:    be minimized lexicographically.
+1437: 
+1438:    For the interval assertion, start with a lexicographic
+1439:    minimizer and put the zero groups first,
+1440:    in increasing order of their chosen finite counts, and
+1441:    the positive groups next, in increasing order of their
+1442:    relaxed counts. Reassign the zero faces that have the
+1443:    smallest floors to the zero groups. When these selected
+1444:    faces are sorted by floor, each floor is no larger than
+1445:    the corresponding ordered floor of the original zero
+1446:    faces. They can therefore meet the same counts at the
+1447:    same total. The remaining coefficients can then be sorted
+1448:    among the positive groups at their old relaxed counts by
+1449:    the exchange from
+1450:    :prf:ref:`prop-finite-design-residue-leading-risk`.
+1451:    This preserves block sizes and cannot raise the relaxed
+1452:    risk. If a previously positive group became all zero,
+1453:    its strictly positive relaxed share could be transferred
+1454:    to the remaining positive groups, strictly reducing the
+1455:    leading cost. The size gcd over all groups would still
+1456:    divide the budget, so this contradicts leading optimality.
+1457:    The set of positive groups therefore keeps its size gcd,
+1458:    and the original zero total remains feasible. Hence the
+1459:    smallest zero total cannot increase. Floors in the positive
+1460:    groups are met eventually because their counts grow linearly.
+1461: 
+1462: The reference search uses two interval recurrences. Positive
+1463: groups are appended from the right, keeping the number of
+1464: groups and the gcd of their sizes. Residue feasibility can
+1465: be checked without evaluating the zero budget. If the
+1466: remaining prefix can use two groups, one can have size one.
+1467: If it can use only one group, add that prefix size to the gcd
+1468: test. With an empty prefix the positive gcd alone must divide
+1469: the budget.
+1470: 
+1471: After selecting the least leading cost, compute the zero
+1472: budgets only for the leading minimizers. For every such
+1473: zero prefix and needed positive gcd :math:`h`, a second recurrence keeps the
+1474: least budget in each residue modulo :math:`h` as blocks of
+1475: zero faces are appended. Appending a block of size :math:`m`
+1476: and maximum floor :math:`p` shifts the cost and residue by
+1477: :math:`mp`. Any further rows for that block add multiples of
+1478: :math:`m`. The residues under addition of :math:`m` break
+1479: into cycles. Walking each cycle twice, adding :math:`m`
+1480: to the running cost and lowering it whenever a better preceding
+1481: state is available, evaluates this transition in :math:`O(h)`
+1482: operations. The second pass sees every preceding residue in
+1483: its cycle. Traversing any complete cycle again cannot lower the
+1484: cost because every step adds a positive integer.
+1485: The minimum compatible zero budget over the remaining allowed
+1486: group counts breaks the leading-cost ties. Both recurrences
+1487: avoid enumerating interval partitions.
+1488: 
+1489: For :math:`(0,1,1)` with unit floors and two counts, the
+1490: unique minimizing group sizes and assignments for the
+1491: leading term give the zero face a separate count. The two
+1492: positive faces must share the remaining rows, so the zero
+1493: face takes one row at odd budgets and two rows at even
+1494: budgets. The leading constant is 4, and the second
+1495: coefficient is 4 for odd budgets and 8 for even budgets.
+1496: The number of faces is three, so a residue modulo the face
+1497: count alone cannot determine the second term.
+1498: 
+1499: .. prf:proposition:: Two candidate budgets per residue at small target risk
+1500:    :label: prop-finite-design-capped-target-budget
+C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget\AGENTS.md
+Get-Content : �p�X 'C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget\pyproject.toml' �����݂��Ȃ�����
+���o�ł��܂���B
+�����ꏊ �s:2 ����:441
++ ... ' -File | Select-Object -Expand FullName}; Get-Content pyproject.toml
++                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\hamak\...\pyproject.toml:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git grep -n -E 'F\\(N\\)|prop-finite-design-capped-target-budget|prop-finite-design-two-count-target-budget'; Get-Content mypy.ini; Get-Content AGENTS.md; Get-Command python,py -ErrorAction SilentlyContinue; Get-ChildItem -Force | Select-Object Name; Get-Content tools/risk_research/README.md -TotalCount 90" in C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+ succeeded in 176ms:
+docs/advanced/finite_design_risk.rst:1500:   :label: prop-finite-design-capped-target-budget
+docs/advanced/finite_design_risk.rst:1529:      \frac{S_r}{N-B_r}\leq F(N)
+docs/advanced/finite_design_risk.rst:1562:   :label: prop-finite-design-two-count-target-budget
+[mypy]
+python_version = 3.11
+# Match the Linux CI target for Unix-only resource accounting.
+platform = linux
+files = tools/risk_research, tests/sampling.py, tests/tools/risk_research
+explicit_package_bases = True
+warn_return_any = True
+warn_unused_configs = True
+disallow_untyped_defs = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+disallow_any_generics = True
+warn_unused_ignores = True
+warn_redundant_casts = True
+
+[mypy-tests.*]
+disallow_untyped_defs = False
+disallow_incomplete_defs = False
+
+[mypy-sympy.*]
+ignore_missing_imports = True
+
+[mypy-sage.*]
+ignore_missing_imports = True
+# Research workflow
+
+- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theorem by its Sphinx label and record the exact domain of any result or certificate.
+- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revision for evidence used in a claim.
+- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation commands.
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     python.exe                                         3.12.41... C:\ProgramData\miniconda3\python.exe     
+
+Name : .agents
+
+
+Name : .benchmarks
+
+
+Name : .github
+
+
+Name : .mypy_cache
+
+
+Name : .pytest_cache
+
+
+Name : build
+
+
+Name : docs
+
+
+Name : tests
+
+
+Name : tools
+
+
+Name : .chktexrc
+
+
+Name : .git
+
+
+Name : .gitattributes
+
+
+Name : .gitignore
+
+
+Name : AGENTS.md
+
+
+Name : CONTRIBUTING.md
+
+
+Name : LICENSE
+
+
+Name : mypy.ini
+
+
+Name : pytest.ini
+
+
+Name : README.md
+
+
+Name : requirements-arb.in
+
+
+Name : requirements-arb.txt
+
+
+Name : requirements-docs.in
+
+
+Name : requirements-docs.txt
+
+
+Name : requirements-test.in
+
+
+Name : requirements-test.txt
+
+
+Name : requirements-typecheck.in
+
+
+Name : requirements-typecheck.txt
+
+# Skeleton-risk research tools
+
+This checkout contains optional tools for generating exact risk coefficients,
+searching for recurrences, and checking rational telescoping certificates.
+The standalone exact references in `tests/sampling.py` evaluate the
+coefficients with independent scalar-sum and Gram-propagation methods.
+
+Run commands from the repository root. Install the Python test requirements
+from the [repository README](../../README.md). Use the separate SageMath
+environment for Ore algebra.
+
+## Cross-check a proof claim
+
+The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses
+these commands to reproduce finite checks and isolate counterexamples. Run
+them with the test requirements installed.
+
+```sh
+python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2
+python -m tools.risk_research.proof_checks simplex --vertices 2 --degrees 1 --skeletons 0 --expected 4/3
+python -m tools.risk_research.proof_checks --output .research/graph-check.json graph tools/risk_research/examples/mixed_multigraph.json
+python -m tools.risk_research.proof_checks replay .research/graph-check.json
+```
+
+For a simplex, the checker compares the scalar sum and the population Gram
+propagation. Indices are `M` vertices, degree `D`, and source skeleton
+dimension `m`. Ranges are inclusive. Inactive `m>=D` coefficients are zero
+by the common admissibility check. `--expected` checks one proposed rational
+value against both references. Each simplex oracle has a per-case `--timeout`
+in seconds and uses the existing exact-result cache.
+
+For a graph, the checker compares `thm-skeleton-graph-risk` in the
+[simploidal chapter](../../docs/advanced/simploidal_risk.rst) against
+Bernstein Gram elimination. To check another graph, supply a JSON file with
+`vertex_weights` and `edges` as in the example. List each nondegenerate edge
+with `endpoints` (two zero-based vertex indices), a positive integer `degree`,
+and its evaluation `weight`. Weights are nonnegative integers or exact strings
+such as `"1/8"` and must sum to one across all cells. Repeated endpoints encode
+a loop. Repeated edges have separate indices. Degree-one edges contribute
+through their endpoints and have no interior output row. Zero-weight vertices
+and degree-two-or-higher edges still have a fitting stage. Use small graph
+degrees for dense rational elimination.
+
+The JSON report includes checked coordinates, exact numerator/denominator
+pairs, and source provenance. For graphs it also includes the input and its
+SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+one exact mismatch, and `2` means invalid input or an unavailable check if no
+mismatch was obtained. Use [symbolic certificates](#check-a-symbolic-certificate)
+for supported all-parameter identities and the associated proof to discharge
+the remaining obligations. A proof assistant is optional and is most useful
+when a recurring proof obligation can be formalized and reused.
+
+Use `replay` before citing a saved finite check or when checking it against a
+new revision. It reruns both simplex oracles with a fresh temporary cache or
+recomputes the graph from its embedded specification. Exit code `0` means the
+recorded exact rows were reproduced, including any recorded counterexample.
+Exit code `1` reports changed, added, or missing rows with their exact values.
+Invalid inputs and unavailable calculations return `2`. Compare the saved and
+current revisions and fingerprints in the replay output when source provenance
+matters. Replay compares the listed mathematical cases and uses the embedded
+graph, so retain the original input file if its raw-byte digest matters.
+
+## Choose a proved quantity and its evaluator
+
+For finite products with additive face grouping, use
+`grouped_product.product_group_coefficients` for the exact rational
+coefficients and benchmark, or `grouped_product.compare_grouped_product`
+for a strict comparison. Read the
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+
+For nonvertex faces, `s` is the number of source-face vertices, `q` is
+outside codimension, and `M=s+q`. The constant index is `j=q+1`.
+These quantities are coefficients of sample-size-asymptotic risk under
+uniform-simplex design/evaluation and the documented noise assumptions.
+
+| Inputs | Quantity | Theorem / evaluator | Guarantee and boundary |
+| --- | --- | --- | --- |
+| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite expressions for all active faces |
+| Fixed `j>=3`, absolute bits | Leading constant `c_j` | Finite MZV representation; `mzv_dyadic` | Rational absolute-width interval; operational refusals possible |
+| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Vanishing error and sufficient all-tail thresholds at each fixed pair |
+| Fixed `q>=2,D>=16` | Error uniform in `2<=s<=floor(D**(1/4))` | Growing-face corollary; `nonvertex_growing_faces` | Explicit rational tail; does not grow q |
+| `s,q,D,epsilon` | Finite-D interval and relative-accuracy approximation | [Composition theorem](../../docs/advanced/skeleton_risk_nonvertex_relative_certificate.rst); `nonvertex_relative_certificate` | One fixed-D success certificate, exact inactive zero, or an explicit refusal |
+
+The complete route is `s,q -> c_(q+1) -> A_(s,q) -> [L,U]`.
+The final approximation is `2*L*U/(L+U)` and its certified error is
+`(U-L)/(U+L)`, with the **true coefficient** as denominator. The constant
+interval is clamped to the proved `c_(q+1)>=q+1` lower bound. Precision
+is chosen before a single dyadic evaluation; construction, cutoff search
+and evaluation share one additive numeric budget. The analytic selected
+input budget is separate. Neither is a CPU, RSS or total bit-complexity cap.
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'python -B -m pytest -p no:cacheprovider -q tests/tools/risk_research/test_capped_target_budget.py; python -B -m mypy --cache-dir=NUL; git rev-parse HEAD' in C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+ succeeded in 107ms:
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+C:\ProgramData\miniconda3\python.exe: No module named mypy
+512502694193d6e1849b5ea68483a96b2195e9d3
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:/Users/hamak/.conda/envs -Name; @'
+from fractions import Fraction as Q
+from itertools import product
+from random import Random
+from tools.risk_research.capped_target_budget import minimum_two_count_risk_budget as solve
+from tests.tools.risk_research.test_capped_target_budget import test_odd_budget_and_first_even_candidate_miss_the_target, test_capped_inverse_matches_searching_every_small_budget
+test_odd_budget_and_first_even_candidate_miss_the_target()
+test_capped_inverse_matches_searching_every_small_budget()
+rng = Random(212)
+for i in range(400):
+    d = rng.randint(1, 5)
+    floors = tuple(rng.randint(1, 5) for _ in range(d))
+    costs = tuple(Q(rng.randint(0, 6), rng.randint(1, 6)) for _ in floors)
+    tau = max(sum(costs, Q(0))/rng.randint(1, 10), Q(1, 10)) * Q(rng.randint(5, 9), 5)
+    hi = d * max(max(floors), -(-sum(costs, Q(0))//tau))
+    found = hi
+    for lo in range(1, hi//d + 1):
+        for top in range(lo, hi - lo*(d-1) + 1):
+            for counts in product((lo,top), repeat=d):
+                n = sum(counts)
+                if n < found and all(x >= y for x,y in zip(counts, floors)) and sum(c/x for c,x in zip(costs,counts)) <= tau:
+                    found = n
+    assert solve(costs, floors, tau) == found, (costs,floors,tau,found)
+print('2 patch tests and 400 independent exact cases passed')
+'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+ exited 1 in 139ms:
+mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455
+mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed
+mlflow-efcea2173544ff9536c36277c828657dabc7becb
+pytorch-bsf
+video-snipper
+.conda_envs_dir_test
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+  File "C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget\tests\__init__.py", line 3, in <module>
+    import pytest
+ModuleNotFoundError: No module named 'pytest'
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py = '"'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe'
+& "'$py -B -m pytest -p no:cacheprovider -q tests/tools/risk_research/test_capped_target_budget.py
+& $py -B -m mypy --no-incremental --cache-dir=NUL
+' in C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+ exited 1 in 1074ms:
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconfig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_parse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdline_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturing
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-capped-target-budget']
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py = '"'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe'
+& "'$py -B -m pytest -s -p no:cacheprovider -q tests/tools/risk_research/test_capped_target_budget.py
+& $py -B -m mypy --no-incremental --cache-dir=nul tools/risk_research/capped_target_budget.py tests/tools/risk_research/test_capped_target_budget.py
+@'"'
+from fractions import Fraction as Q
+from itertools import product
+from random import Random
+from tools.risk_research.capped_target_budget import minimum_two_count_risk_budget as solve
+rng = Random(212)
+for i in range(400):
+    d = rng.randint(1, 5)
+    floors = tuple(rng.randint(1, 5) for _ in range(d))
+    costs = tuple(Q(rng.randint(0, 6), rng.randint(1, 6)) for _ in floors)
+    tau = max(sum(costs, Q(0))/rng.randint(1, 10), Q(1, 10)) * Q(rng.randint(5, 9), 5)
+    hi = d * max(max(floors), -(-sum(costs, Q(0))//tau))
+    found = hi
+    for lo in range(1, hi//d + 1):
+        for top in range(lo, hi - lo*(d-1) + 1):
+            for counts in product((lo,top), repeat=d):
+                n = sum(counts)
+                if n < found and all(x >= y for x,y in zip(counts, floors)) and sum(c/x for c,x in zip(costs,counts)) <= tau:
+                    found = n
+    assert solve(costs, floors, tau) == found, (costs,floors,tau,found)
+print('400 independent exact cases passed')
+'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+ succeeded in 4151ms:
+..
+2 passed in 0.78s
+mypy.ini: note: unused section(s): [mypy-sympy.*], [mypy-sage.*]
+Success: no issues found in 2 source files
+400 independent exact cases passed
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem tests/tools/risk_research -Name | Select-String 'finite|residue|budget'; git diff --check 585e86f6b2be592db44967f3d6948ed33ce485b8; & C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe -B -m sphinx --version" in C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+ succeeded in 537ms:
+
+test_arbitrary_finite_counts.py
+test_capped_target_budget.py
+test_finite_design_risk.py
+test_finite_marginals.py
+test_finite_two_counts.py
+test_minimum_count_budget.py
+test_ordered_finite_counts.py
+test_residue_risk.py
+test_target_risk_budget.py
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+sphinx-build 8.2.3
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe -B -m pytest -s -p no:cacheprovider -q tests/tools/risk_research/test_capped_target_budget.py tests/tools/risk_research/test_minimum_count_budget.py tests/tools/risk_research/test_finite_two_counts.py tests/tools/risk_research/test_residue_risk.py tests/tools/risk_research/test_target_risk_budget.py' in C:\Users\hamak\Documents\git\simploidal-risk-capped-target-budget
+ succeeded in 3789ms:
+.....................................
+37 passed in 2.65s
+
+codex
+The small-target proof supports the two-candidate bound for each feasible residue with fixed coefficients, floors, and count limit. The exact two-count search passed 37 targeted tests and matched independent exhaustive enumeration on 400 rational-input cases. The documentation build was not run.
+The small-target proof supports the two-candidate bound for each feasible residue with fixed coefficients, floors, and count limit. The exact two-count search passed 37 targeted tests and matched independent exhaustive enumeration on 400 rational-input cases. The documentation build was not run.

@@ -1,0 +1,1 @@
+﻿An alternating-path exchange among two endpoint perfect matchings limits the fees that a local four-terminal gadget can represent. In this model, charging a positive fixed fee for the deletion of either two or four terminals, with zero fee for no deletion, violates the resulting inequality. This records the scope of a direct doubled matching construction.

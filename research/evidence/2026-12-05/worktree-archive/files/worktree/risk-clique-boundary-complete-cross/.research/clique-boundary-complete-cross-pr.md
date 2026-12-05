@@ -1,0 +1,3 @@
+﻿After the established rank-two clique boundary paths decline, check whether the surviving crossing graph is complete and its same-color conflicts are disjoint, with three edges on one shore and one on the other. A cover must include a full shore. Taking the cheaper full shore plus one endpoint of each opposite conflict gives the minimum directly.
+
+The 34-hub example returns 1,481 rows at additional allowance 257 and certifies infeasibility at 256 under both original and reproducibly relabeled vertex orders. A missing crossing edge declines without spending the solver allowance. The recovered cover and its work remain reserved before the solve.

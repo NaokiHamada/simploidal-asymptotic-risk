@@ -1,0 +1,1375 @@
+2026-12-01T13:55:09.700437Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a231e3-4b12-74e2-a565-7722b650ac57
+--------
+user
+changes against '508b44493f579a59f9ce12fb78a40d3059a15b6d'
+2026-12-01T13:55:10.238447Z  WARN codex_core_plugins::manager: failed to refresh remote installed plugins cache error=remote plugin catalog request to https://chatgpt.com/backend-api/ps/plugins/installed?limit=200 failed with status 500 Internal Server Error:  materialized_remote_plugin_count=0
+2026-12-01T13:55:10.421597Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when UnexpectedServerResponse("HTTP 500: ")
+2026-12-01T13:55:10.421708Z  WARN codex_rmcp_client::rmcp_client::streamable_http_retry: streamable HTTP MCP initialize failed with a retryable error; retrying attempt=1 max_attempts=3 delay_ms=250 error=handshaking with MCP server failed: Send message error Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::event_notification_transport::EventNotificationTransport<rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<codex_rmcp_client::http_client_adapter::StreamableHttpClientAdapter>>>>] error: unexpected server response: HTTP 500: , when send initialize request
+2026-12-01T13:55:10.665280Z  WARN codex_analytics::client: events failed with status 500 Internal Server Error: 
+2026-12-01T13:55:10.800793Z  WARN codex_core_plugins::manager: failed to load recommended plugins sub_error_type="http_5xx"
+2026-12-01T13:55:12.714298Z  WARN codex_analytics::client: events failed with status 500 Internal Server Error: 
+2026-12-01T13:55:13.072402Z  WARN codex_core_plugins::manager: failed to load recommended plugins sub_error_type="http_5xx"
+2026-12-01T13:55:13.244438Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when UnexpectedServerResponse("HTTP 500: ")
+2026-12-01T13:55:13.244509Z  WARN codex_rmcp_client::rmcp_client::streamable_http_retry: streamable HTTP MCP initialize failed with a retryable error; retrying attempt=1 max_attempts=3 delay_ms=250 error=handshaking with MCP server failed: Send message error Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::event_notification_transport::EventNotificationTransport<rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<codex_rmcp_client::http_client_adapter::StreamableHttpClientAdapter>>>>] error: unexpected server response: HTTP 500: , when send initialize request
+2026-12-01T13:55:14.173133Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+2026-12-01T13:55:14.589923Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when UnexpectedServerResponse("HTTP 500: ")
+2026-12-01T13:55:14.589979Z  WARN codex_rmcp_client::rmcp_client::streamable_http_retry: streamable HTTP MCP initialize failed with a retryable error; retrying attempt=2 max_attempts=3 delay_ms=1000 error=handshaking with MCP server failed: Send message error Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::event_notification_transport::EventNotificationTransport<rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<codex_rmcp_client::http_client_adapter::StreamableHttpClientAdapter>>>>] error: unexpected server response: HTTP 500: , when send initialize request
+2026-12-01T13:55:15.156877Z  WARN codex_core_plugins::manager: failed to load recommended plugins sub_error_type="http_5xx"
+2026-12-01T13:55:16.669764Z  WARN codex_rmcp_client::rmcp_client: streamable HTTP MCP tools/list failed with a retryable error; retrying attempt=1 max_attempts=3 delay_ms=250 error=Transport send error: Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::event_notification_transport::EventNotificationTransport<rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<codex_rmcp_client::http_client_adapter::StreamableHttpClientAdapter>>>>] error: unexpected server response: HTTP 500: 
+2026-12-01T13:55:18.407456Z ERROR rmcp::transport::worker: worker quit with fatal: unexpected server response: HTTP 500: , when send initialized notification
+2026-12-01T13:55:18.407580Z  WARN codex_mcp::rmcp_client: MCP server startup failed server_name="codex_apps" error=handshaking with MCP server failed: Send message error Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::event_notification_transport::EventNotificationTransport<rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<codex_rmcp_client::http_client_adapter::StreamableHttpClientAdapter>>>>] error: Transport channel closed, when send initialized notification: Send message error Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::event_notification_transport::EventNotificationTransport<rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<codex_rmcp_client::http_client_adapter::StreamableHttpClientAdapter>>>>] error: Transport channel closed, when send initialized notification
+2026-12-01T13:55:19.711612Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when UnexpectedServerResponse("HTTP 500: ")
+2026-12-01T13:55:19.711669Z  WARN codex_rmcp_client::rmcp_client::streamable_http_retry: streamable HTTP MCP initialize failed with a retryable error; retrying attempt=1 max_attempts=3 delay_ms=250 error=handshaking with MCP server failed: Send message error Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::event_notification_transport::EventNotificationTransport<rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<codex_rmcp_client::http_client_adapter::StreamableHttpClientAdapter>>>>] error: unexpected server response: HTTP 500: , when send initialize request
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:\\Users\\hamak\\.codex\\memories\\MEMORY.md -Pattern 'target-risk-budget|simploidal-asymptotic-risk'; git diff 508b44493f579a59f9ce12fb78a40d3059a15b6d --stat; git status --short" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 147ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/finite_design_risk.rst               | 80 ++++++++++++++++++++
+ .../tools/risk_research/test_target_risk_budget.py | 44 +++++++++++
+ tools/risk_research/target_risk_budget.py          | 85 ++++++++++++++++++++++
+ 3 files changed, 209 insertions(+)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+2026-12-01T13:55:23.248794Z  WARN codex_analytics::client: events failed with status 500 Internal Server Error: 
+2026-12-01T13:55:23.347683Z ERROR rmcp::transport::worker: worker quit with fatal: unexpected server response: HTTP 500: , when send initialized notification
+2026-12-01T13:55:23.347762Z  WARN codex_rmcp_client::rmcp_client::streamable_http_retry: streamable HTTP MCP initialize failed with a retryable error; retrying attempt=2 max_attempts=3 delay_ms=1000 error=handshaking with MCP server failed: Send message error Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::event_notification_transport::EventNotificationTransport<rmcp::transport::worker::WorkerTransport<rmcp::transport::streamable_http_client::StreamableHttpClientWorker<codex_rmcp_client::http_client_adapter::StreamableHttpClientAdapter>>>>] error: Transport channel closed, when send initialized notification
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git diff 508b44493f579a59f9ce12fb78a40d3059a15b6d
+foreach ($d in @('"'.', 'docs', 'docs/advanced', 'tests', 'tests/tools', 'tests/tools/risk_research', 'tools', 'tools/risk_research')) { foreach ("'$n in @('"'AGENTS.override.md','AGENTS.md')) { "'$p=Join-Path $d $n; if(Test-Path $p) { Write-Output $p; $i=0; Get-Content $p | % { '"'{0}: {1}' -f (++"'$i), $_ }; break } } }
+Get-Content .agents/skills/review-risk-proof/SKILL.md; Get-Content CONTRIBUTING.md' in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 171ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/finite_design_risk.rst b/docs/advanced/finite_design_risk.rst
+index fd46d3a..1a662e5 100644
+--- a/docs/advanced/finite_design_risk.rst
++++ b/docs/advanced/finite_design_risk.rst
+@@ -505,6 +505,86 @@ The research function
+ ``tools.risk_research.finite_marginals.minimum_marginal_allocation``
+ implements the integer cutoff search.
+ 
++.. prf:proposition:: The least unrestricted budget for a target risk
++   :label: prop-finite-design-target-risk-budget
++
++   Let :math:`p_i\geq1` be integer floors and :math:`c_i\geq0`
++   be coefficients. For a target :math:`\tau>0`, let
++   :math:`B_{\rm real}` be the least total over real counts above
++   the floors with risk at most :math:`\tau`.
++   If the floors alone do not attain the target, the least integer
++   budget lies between :math:`\lceil B_{\rm real}\rceil` and
++   :math:`\lceil B_{\rm real}\rceil+a-1`, inclusive, where
++   :math:`a` is the number of counts strictly above their floors
++   at a continuous optimum. Exact finite allocation can locate the
++   minimum by binary search in that interval.
++
++.. prf:proof::
++
++   Suppose the target is below the risk at the floors. Choose
++   :math:`t>0` so the real counts
++   :math:`x_i=\max(p_i,t\sqrt{c_i})` attain risk
++   :math:`\tau`. Such a :math:`t` exists because the risk
++   varies continuously from that at the floors to zero.
++   Put :math:`\lambda=1/t^2`. The convex tangent
++   inequality for :math:`c_i/y_i` gives for any
++   :math:`y_i\geq p_i`
++
++   .. math::
++
++      \sum_i\frac{c_i}{y_i}
++      \geq \tau-\sum_i\frac{c_i}{x_i^2}(y_i-x_i)
++      \geq \tau-\lambda\sum_i(y_i-x_i).
++
++   For counts above the floor, :math:`c_i/x_i^2=\lambda`.
++   At the floor it is at most :math:`\lambda` and
++   :math:`y_i-x_i\geq0`. Thus attaining the target requires
++   :math:`\sum_i y_i\geq\sum_i x_i=B_{\rm real}`.
++   Rounding every :math:`x_i` upward preserves the target and
++   adds strictly fewer than :math:`a` rows. The integer
++   budget bound follows. Optimal risk decreases with budget
++   because extra rows can always be added. Hence a binary
++   search needs at most :math:`O(\log(a+1))` evaluations of
++   the optimal integer allocation.
++
++   The continuous solution can be computed by sorting the
++   positive coefficients by :math:`p_i/\sqrt{c_i}`.
++   These are the breakpoints at which a face can leave its floor.
++   With active set :math:`A`, put :math:`Z_A=\sum_{i\in A}\sqrt{c_i}`
++   and :math:`D=\tau-\sum_{i\notin A}c_i/p_i`.
++   If :math:`D>0`, the candidate scale is :math:`t=Z_A/D`.
++   At a breakpoint :math:`b`, the risk at scale :math:`b`
++   is the inactive baseline plus :math:`Z_{<b}/b`, where the
++   preceding breakpoints supply the root sum. Ties at the
++   breakpoint can be included in the preceding sum because
++   their count is exactly the floor. The risk is nonincreasing
++   at successive breakpoints. A face is active exactly when
++   the risk at its breakpoint exceeds the target. The first
++   inactive face can therefore be found with a binary search
++   on the sorted breakpoints. Each comparison uses a prefix
++   rational sum and one radical comparison. Equal radicands
++   in the root sum can be collected by multiplicity.
++
++   The exact real total is
++   :math:`\sum_{i\notin A}p_i+Z_A^2/D`. Its integer
++   ceiling can be computed by comparing :math:`Z_A`
++   with :math:`\sqrt{mD}` at integer candidates
++   :math:`m`. The research function
++   ``tools.risk_research.target_risk_budget.minimum_target_risk_budget``
++   does these comparisons with rational enclosures, then
++   evaluates the integer objective by batched marginal allocation.
++   If a comparison exhausts its precision, assigning every face
++   at least :math:`\lceil\sum_i c_i/\tau\rceil` rows gives
++   a certified upper budget for a longer integer search.
++
++The same inverse calculation applies to the exact repeat risk
++on the fixed interpolation lattice, using unit floors on its nodes.
++For a quadratic segment the integrated cardinal squares at
++:math:`0,1/2,1` are :math:`(2,8,2)/15`. At budget four the
++least risk is :math:`8/15`; at five it is :math:`4/9`.
++Thus five rows are necessary and sufficient for a conditional
++normalized risk target of :math:`1/2` on that lattice.
++
+ The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
+ The following continuous comparison describes what happens if a
+ bound on the number of distinct sampling shares is imposed as well.
+diff --git a/tests/tools/risk_research/test_target_risk_budget.py b/tests/tools/risk_research/test_target_risk_budget.py
+new file mode 100644
+index 0000000..4c9a449
+--- /dev/null
++++ b/tests/tools/risk_research/test_target_risk_budget.py
+@@ -0,0 +1,44 @@
++"""Compare target budgets with sequential marginal allocation."""
++
++from fractions import Fraction
++from random import Random
++
++from tools.risk_research.target_risk_budget import minimum_target_risk_budget
++
++
++def _risk(coefficients, rows):
++    return sum(cost / count for cost, count in zip(coefficients, rows, strict=True))
++
++
++def test_minimum_target_budget_matches_row_by_row_allocation():
++    generator = Random(860)
++    for _ in range(350):
++        size = generator.randrange(1, 8)
++        costs = tuple(Fraction(generator.randrange(12), generator.randrange(1, 9)) for _ in range(size))
++        floors = tuple(generator.randrange(1, 12) for _ in range(size))
++        target = _risk(costs, tuple(floor + generator.randrange(18) for floor in floors)) or Fraction(1)
++        rows = list(floors)
++        while _risk(costs, rows) > target:
++            index = max(range(size), key=lambda i: costs[i] / (rows[i] * (rows[i] + 1)))
++            rows[index] += 1
++        assert minimum_target_risk_budget(costs, floors, target) == sum(rows)
++
++
++def test_minimum_target_budget_handles_binding_floors_and_large_quotas():
++    assert minimum_target_risk_budget((Fraction(1), Fraction(16)), (100, 1), Fraction(201, 100)) == 108
++    scale = 10**85
++    costs = (Fraction(1), Fraction(4))
++    assert minimum_target_risk_budget(costs, (1, 1), Fraction(9, 3 * scale)) == 3 * scale
++    assert minimum_target_risk_budget(costs, (1, 1), Fraction(9, 3 * scale + 1)) == 3 * scale + 2
++    assert minimum_target_risk_budget((Fraction(0), *costs), (5, 1, 1), Fraction(9, 3 * scale)) == 3 * scale + 5
++
++
++def test_minimum_target_budget_can_search_without_radical_comparisons():
++    assert minimum_target_risk_budget((Fraction(1), Fraction(2)), (1, 1), Fraction(1, 2), max_bits=1) == 12
++
++
++def test_minimum_target_budget_is_invariant_under_tiny_common_scaling():
++    scale = Fraction(1, 2**10000)
++    budget = 2**512
++    assert minimum_target_risk_budget((scale,), (1,), scale / budget) == budget
++    assert minimum_target_risk_budget((scale, 2 * scale), (1, 1), scale / 2) == 12
+diff --git a/tools/risk_research/target_risk_budget.py b/tools/risk_research/target_risk_budget.py
+new file mode 100644
+index 0000000..0d4d0c8
+--- /dev/null
++++ b/tools/risk_research/target_risk_budget.py
+@@ -0,0 +1,85 @@
++"""The least unrestricted finite budget for a population-risk target."""
++
++from collections import Counter
++from collections.abc import Callable, Sequence
++from fractions import Fraction
++from itertools import accumulate
++from math import ceil
++
++from tools.risk_research.finite_marginals import minimum_marginal_allocation
++from tools.risk_research.minimum_count_budget import _validate_budget_floors
++from tools.risk_research.penalized_pooling import _radical_order
++
++
++def _first_true(lower: int, upper: int, condition: Callable[[int], bool]) -> int:
++    while lower < upper:
++        middle = (lower + upper) // 2
++        if condition(middle):
++            upper = middle
++        else:
++            lower = middle + 1
++    return lower
++
++
++def _active_risk_target(
++    coefficients: Sequence[Fraction], floors: Sequence[int], baseline: Fraction, target: Fraction, max_bits: int
++) -> tuple[tuple[Fraction, ...], int, int, Fraction]:
++    by_threshold = sorted(
++        ((c, p) for c, p in zip(coefficients, floors, strict=True) if c),
++        key=lambda face: face[1] ** 2 / face[0],
++    )
++    residual = list(accumulate((cost / floor for cost, floor in by_threshold), initial=target - baseline))
++
++    def root_terms(end: int) -> tuple[Fraction, ...]:
++        multiplicities = Counter(cost for cost, _ in by_threshold[:end])
++        return tuple(cost * count**2 for cost, count in multiplicities.items())
++
++    def inactive(index: int) -> bool:
++        remaining_target = residual[index]
++        if remaining_target <= 0:
++            return False
++        cost, floor = by_threshold[index]
++        bound = (remaining_target * floor) ** 2 / cost
++        return _radical_order(root_terms(index), (bound,), max_bits) <= 0
++
++    active = _first_true(0, len(by_threshold), inactive)
++    inactive_rows = sum(floors) - sum(floor for _, floor in by_threshold[:active])
++    return root_terms(active), active, inactive_rows, residual[active]
++
++
++def minimum_target_risk_budget(
++    coefficients: Sequence[Fraction], floors: Sequence[int], target: Fraction, *, max_bits: int = 4096
++) -> int:
++    """Return the smallest total whose optimal unrestricted risk meets the target."""
++    _validate_budget_floors(floors, 1)
++    if len(coefficients) != len(floors) or any(not isinstance(cost, Fraction) or cost < 0 for cost in coefficients):
++        raise ValueError("coefficients must supply one nonnegative fraction per floor")
++    if not isinstance(target, Fraction) or target <= 0:
++        raise ValueError("target must be a positive fraction")
++    if type(max_bits) is not int or max_bits < 1:
++        raise ValueError("max_bits must be a positive integer")
++    baseline = sum((cost / floor for cost, floor in zip(coefficients, floors, strict=True)), Fraction(0))
++    if baseline <= target:
++        return sum(floors)
++    def meets_integer_target(budget: int) -> bool:
++        counts = minimum_marginal_allocation(coefficients, floors, budget)
++        return sum(cost / count for cost, count in zip(coefficients, counts, strict=True)) <= target
++
++    scale = max(coefficients)
++    scaled = [cost / scale for cost in coefficients]
++    try:
++        terms, active, inactive_rows, remaining_target = _active_risk_target(
++            scaled, floors, baseline / scale, target / scale, max_bits
++        )
++        if len(terms) == 1:
++            lower = inactive_rows + ceil(terms[0] / remaining_target)
++        else:
++            upper_active = ceil(len(terms) * sum(terms, Fraction(0)) / remaining_target)
++            lower = inactive_rows + _first_true(
++                0, upper_active, lambda rows: _radical_order(terms, (rows * remaining_target,), max_bits) <= 0
++            )
++        upper = lower + active - 1
++    except ArithmeticError:
++        equal = ceil(sum(coefficients, Fraction(0)) / target)
++        lower, upper = sum(floors), sum(max(floor, equal) for floor in floors)
++    return _first_true(lower, upper, meets_integer_target)
+.\AGENTS.md
+1: # Research workflow
+2: 
+3: - The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+4: - For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theorem by its Sphinx label and record the exact domain of any result or certificate.
+5: - Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revision for evidence used in a claim.
+6: - Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation commands.
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/risk_research/finite_marginals.py; rg -n -A 90 'def _radical_order|def _validate_budget_floors' tools/risk_research; Get-Content pyproject.toml; Get-Command python; git rev-parse HEAD; Select-String -Path C:\\Users\\hamak\\.codex\\memories\\MEMORY.md -Pattern 'finite.design|marginal|target.budget'" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 274ms:
+"""Select the largest finite-allocation marginal gains without listing them."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+from heapq import heapify, heapreplace
+from math import isqrt
+
+from tools.risk_research.minimum_count_budget import _validate_budget_floors
+
+
+def _counts_above(scaled: Sequence[Fraction], floors: Sequence[int], budget: int, cutoff: int) -> list[int]:
+    """Count all strict marginal gains above a positive integer cutoff."""
+    counts = []
+    for coefficient, floor in zip(scaled, floors, strict=True):
+        if not coefficient:
+            counts.append(floor)
+            continue
+        bound = (coefficient.numerator - 1) // (coefficient.denominator * cutoff)
+        last = (isqrt(1 + 4 * bound) - 1) // 2
+        counts.append(max(floor, min(budget, last + 1)))
+    return counts
+
+
+def minimum_marginal_allocation(
+    coefficients: Sequence[Fraction], floors: Sequence[int], budget: int
+) -> tuple[int, ...]:
+    """Return the unrestricted integer optimum, preferring earlier faces at ties."""
+    _validate_budget_floors(floors, 1)
+    if len(coefficients) != len(floors) or any(not isinstance(cost, Fraction) or cost < 0 for cost in coefficients):
+        raise ValueError("coefficients must supply one nonnegative fraction per floor")
+    reserved = sum(floors)
+    if type(budget) is not int or budget < reserved:
+        raise ValueError("budget must be an integer at least as large as the sum of floors")
+    counts = list(floors)
+    maximum = max(coefficients)
+    if not maximum:
+        counts[0] += budget - reserved
+        return tuple(counts)
+    if budget - reserved > len(floors):
+        scale = budget * (budget + 1) ** 2
+        scaled = [coefficient * scale / maximum for coefficient in coefficients]
+        low, high = budget + 1, scale // 2
+        while high - low > 1 and budget - reserved > len(floors):
+            middle = (low + high) // 2
+            proposed = _counts_above(scaled, floors, budget, middle)
+            used = sum(proposed)
+            if used <= budget:
+                high = middle
+                counts, reserved = proposed, used
+            else:
+                low = middle
+
+    gains = [(-coefficient / (count * (count + 1)), i) for i, (coefficient, count) in enumerate(zip(coefficients, counts, strict=True))]
+    heapify(gains)
+    for _ in range(budget - reserved):
+        _, i = gains[0]
+        counts[i] += 1
+        count = counts[i]
+        heapreplace(gains, (-coefficients[i] / (count * (count + 1)), i))
+    return tuple(counts)
+tools/risk_research\minimum_count_budget.py:44:def _validate_budget_floors(minima: Sequence[int], max_distinct_counts: int) -> None:
+tools/risk_research\minimum_count_budget.py-45-    if not minima or any(type(count) is not int or count < 1 for count in minima):
+tools/risk_research\minimum_count_budget.py-46-        raise ValueError("minima must be a nonempty sequence of positive integers")
+tools/risk_research\minimum_count_budget.py-47-    if type(max_distinct_counts) is not int or max_distinct_counts < 1:
+tools/risk_research\minimum_count_budget.py-48-        raise ValueError("max_distinct_counts must be a positive integer")
+tools/risk_research\minimum_count_budget.py-49-
+tools/risk_research\minimum_count_budget.py-50-
+tools/risk_research\minimum_count_budget.py-51-def minimum_count_budget(minima: Sequence[int], max_distinct_counts: int) -> int:
+tools/risk_research\minimum_count_budget.py-52-    """Return the minimum total over allocations that meet the given floors and count limit."""
+tools/risk_research\minimum_count_budget.py-53-    _validate_budget_floors(minima, max_distinct_counts)
+tools/risk_research\minimum_count_budget.py-54-    groups = Counter(minima)
+tools/risk_research\minimum_count_budget.py-55-    size = len(groups)
+tools/risk_research\minimum_count_budget.py-56-    if max_distinct_counts >= size:
+tools/risk_research\minimum_count_budget.py-57-        return sum(minima)
+tools/risk_research\minimum_count_budget.py-58-    if max_distinct_counts == 1:
+tools/risk_research\minimum_count_budget.py-59-        return len(minima) * max(groups)
+tools/risk_research\minimum_count_budget.py-60-    floors = sorted(groups)
+tools/risk_research\minimum_count_budget.py-61-    sums = list(accumulate((groups[floor] for floor in floors), initial=0))
+tools/risk_research\minimum_count_budget.py-62-    previous: list[int | None] = [0] + [None] * size
+tools/risk_research\minimum_count_budget.py-63-    for _ in range(max_distinct_counts):
+tools/risk_research\minimum_count_budget.py-64-        row: list[int | None] = [None] * (size + 1)
+tools/risk_research\minimum_count_budget.py-65-        envelope = _LowerEnvelope()
+tools/risk_research\minimum_count_budget.py-66-        for j, floor in enumerate(floors, start=1):
+tools/risk_research\minimum_count_budget.py-67-            cost = previous[j - 1]
+tools/risk_research\minimum_count_budget.py-68-            if cost is not None:
+tools/risk_research\minimum_count_budget.py-69-                envelope.add(-sums[j - 1], cost)
+tools/risk_research\minimum_count_budget.py-70-            best = envelope.minimum(floor)
+tools/risk_research\minimum_count_budget.py-71-            if best is not None:
+tools/risk_research\minimum_count_budget.py-72-                row[j] = sums[j] * floor + best
+tools/risk_research\minimum_count_budget.py-73-        previous = row
+tools/risk_research\minimum_count_budget.py-74-    total = previous[-1]
+tools/risk_research\minimum_count_budget.py-75-    assert total is not None
+tools/risk_research\minimum_count_budget.py-76-    return total
+tools/risk_research\minimum_count_budget.py-77-
+tools/risk_research\minimum_count_budget.py-78-
+tools/risk_research\minimum_count_budget.py-79-def guaranteed_count_budget(minima: Sequence[int], max_distinct_counts: int) -> int | None:
+tools/risk_research\minimum_count_budget.py-80-    """Find the least budget from which one designated face can take any extra rows.
+tools/risk_research\minimum_count_budget.py-81-
+tools/risk_research\minimum_count_budget.py-82-    Other faces may use at most one fewer count than the given limit. Return
+tools/risk_research\minimum_count_budget.py-83-    None when a single allowed count must serve multiple faces, since then
+tools/risk_research\minimum_count_budget.py-84-    feasible budgets are separated by gaps.
+tools/risk_research\minimum_count_budget.py-85-    """
+tools/risk_research\minimum_count_budget.py-86-    _validate_budget_floors(minima, max_distinct_counts)
+tools/risk_research\minimum_count_budget.py-87-    groups = Counter(minima)
+tools/risk_research\minimum_count_budget.py-88-    size = len(groups)
+tools/risk_research\minimum_count_budget.py-89-    if len(minima) == 1 or max_distinct_counts > size:
+tools/risk_research\minimum_count_budget.py-90-        return sum(minima)
+tools/risk_research\minimum_count_budget.py-91-    if max_distinct_counts == 1:
+tools/risk_research\minimum_count_budget.py-92-        return None
+tools/risk_research\minimum_count_budget.py-93-    floors = sorted(groups)
+tools/risk_research\minimum_count_budget.py-94-    multiplicities = [groups[floor] for floor in floors]
+tools/risk_research\minimum_count_budget.py-95-    sums = list(accumulate(multiplicities, initial=0))
+tools/risk_research\minimum_count_budget.py-96-    ordinary_before: list[int | None] = [0] + [None] * size
+tools/risk_research\minimum_count_budget.py-97-    reserved_before: list[int | None] = [None] * (size + 1)
+tools/risk_research\minimum_count_budget.py-98-    if multiplicities[0] == 1:
+tools/risk_research\minimum_count_budget.py-99-        reserved_before[1] = floors[0]
+tools/risk_research\minimum_count_budget.py-100-    for _ in range(max_distinct_counts - 1):
+tools/risk_research\minimum_count_budget.py-101-        ordinary: list[int | None] = [None] * (size + 1)
+tools/risk_research\minimum_count_budget.py-102-        reserved: list[int | None] = [None] * (size + 1)
+tools/risk_research\minimum_count_budget.py-103-        ordinary_starts = _LowerEnvelope()
+tools/risk_research\minimum_count_budget.py-104-        reserved_starts = _LowerEnvelope()
+tools/risk_research\minimum_count_budget.py-105-        reserved_inside = _LowerEnvelope()
+tools/risk_research\minimum_count_budget.py-106-        for t, floor in enumerate(floors, start=1):
+tools/risk_research\minimum_count_budget.py-107-            prefix_size = sums[t]
+tools/risk_research\minimum_count_budget.py-108-            if (cost := ordinary_before[t - 1]) is not None:
+tools/risk_research\minimum_count_budget.py-109-                ordinary_starts.add(-sums[t - 1], cost)
+tools/risk_research\minimum_count_budget.py-110-            if (cost := reserved_before[t - 1]) is not None:
+tools/risk_research\minimum_count_budget.py-111-                reserved_starts.add(-sums[t - 1], cost)
+tools/risk_research\minimum_count_budget.py-112-            if t >= 2 and (cost := ordinary_before[t - 2]) is not None:
+tools/risk_research\minimum_count_budget.py-113-                reserved_inside.add(-sums[t - 2], cost + floors[t - 2])
+tools/risk_research\minimum_count_budget.py-114-
+tools/risk_research\minimum_count_budget.py-115-            if (cost := ordinary_starts.minimum(floor)) is not None:
+tools/risk_research\minimum_count_budget.py-116-                ordinary[t] = prefix_size * floor + cost
+tools/risk_research\minimum_count_budget.py-117-            choices = []
+tools/risk_research\minimum_count_budget.py-118-            multiplicity = multiplicities[t - 1]
+tools/risk_research\minimum_count_budget.py-119-            last_prefix = ordinary if multiplicity == 1 else ordinary_before
+tools/risk_research\minimum_count_budget.py-120-            if (cost := last_prefix[t - 1]) is not None:
+tools/risk_research\minimum_count_budget.py-121-                choices.append(cost + multiplicity * floor)
+tools/risk_research\minimum_count_budget.py-122-            if (cost := reserved_starts.minimum(floor)) is not None:
+tools/risk_research\minimum_count_budget.py-123-                choices.append(prefix_size * floor + cost)
+tools/risk_research\minimum_count_budget.py-124-            if (cost := reserved_inside.minimum(floor)) is not None:
+tools/risk_research\minimum_count_budget.py-125-                choices.append((prefix_size - 1) * floor + cost)
+tools/risk_research\minimum_count_budget.py-126-            reserved[t] = min(choices, default=None)
+tools/risk_research\minimum_count_budget.py-127-        ordinary_before, reserved_before = ordinary, reserved
+tools/risk_research\minimum_count_budget.py-128-    result = reserved_before[-1]
+tools/risk_research\minimum_count_budget.py-129-    assert result is not None
+tools/risk_research\minimum_count_budget.py-130-    return result
+tools/risk_research\minimum_count_budget.py-131-
+tools/risk_research\minimum_count_budget.py-132-
+tools/risk_research\minimum_count_budget.py-133-def exact_two_count_budget_threshold(minima: Sequence[int]) -> int:
+tools/risk_research\minimum_count_budget.py-134-    """Return the first total from which every budget allows at most two counts."""
+--
+tools/risk_research\penalized_pooling.py:290:def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits: int) -> int:
+tools/risk_research\penalized_pooling.py-291-    """Compare two sums of nonnegative radicals by cancelling identical terms."""
+tools/risk_research\penalized_pooling.py-292-    if len(left) == len(right) == 1:
+tools/risk_research\penalized_pooling.py-293-        return (left[0] > right[0]) - (left[0] < right[0])
+tools/risk_research\penalized_pooling.py-294-    difference = Counter(left)
+tools/risk_research\penalized_pooling.py-295-    difference.subtract(right)
+tools/risk_research\penalized_pooling.py-296-    positive = [term * count**2 for term, count in difference.items() if count > 0]
+tools/risk_research\penalized_pooling.py-297-    negative = [term * count**2 for term, count in difference.items() if count < 0]
+tools/risk_research\penalized_pooling.py-298-    if not positive or not negative:
+tools/risk_research\penalized_pooling.py-299-        return int(bool(positive)) - int(bool(negative))
+tools/risk_research\penalized_pooling.py-300-    bits = min(32, max_bits)
+tools/risk_research\penalized_pooling.py-301-    checked_tie = False
+tools/risk_research\penalized_pooling.py-302-    while True:
+tools/risk_research\penalized_pooling.py-303-        decision = _compare_enclosures(_sum_bounds(positive, bits), _sum_bounds(negative, bits), Fraction(0), bits)
+tools/risk_research\penalized_pooling.py-304-        if decision is not None:
+tools/risk_research\penalized_pooling.py-305-            return decision
+tools/risk_research\penalized_pooling.py-306-        if not checked_tie and (len(positive) + len(negative) <= 16 or bits == max_bits):
+tools/risk_research\penalized_pooling.py-307-            checked_tie = True
+tools/risk_research\penalized_pooling.py-308-            if radical_sums_equal(positive, negative):
+tools/risk_research\penalized_pooling.py-309-                return 0
+tools/risk_research\penalized_pooling.py-310-        if bits == max_bits:
+tools/risk_research\penalized_pooling.py-311-            scale = max(max(positive), max(negative))
+tools/risk_research\penalized_pooling.py-312-            if scale < 1:
+tools/risk_research\penalized_pooling.py-313-                scaled_left = _sum_bounds([term / scale for term in positive], bits)
+tools/risk_research\penalized_pooling.py-314-                scaled_right = _sum_bounds([term / scale for term in negative], bits)
+tools/risk_research\penalized_pooling.py-315-                decision = _compare_enclosures(scaled_left, scaled_right, Fraction(0), bits)
+tools/risk_research\penalized_pooling.py-316-                if decision is not None:
+tools/risk_research\penalized_pooling.py-317-                    return decision
+tools/risk_research\penalized_pooling.py-318-            raise ArithmeticError(f"interval cost or tolerance bounds overlap at {max_bits} bits")
+tools/risk_research\penalized_pooling.py-319-        bits = min(2 * bits, max_bits)
+tools/risk_research\penalized_pooling.py-320-
+tools/risk_research\penalized_pooling.py-321-
+tools/risk_research\penalized_pooling.py-322-@dataclass(frozen=True)
+tools/risk_research\penalized_pooling.py-323-class _SecantPenalty:
+tools/risk_research\penalized_pooling.py-324-    left_cost: Sequence[Fraction]
+tools/risk_research\penalized_pooling.py-325-    right_cost: Sequence[Fraction]
+tools/risk_research\penalized_pooling.py-326-    width: int
+tools/risk_research\penalized_pooling.py-327-    root_bounds: dict[int, tuple[int, int]] = field(default_factory=dict, init=False, repr=False)
+tools/risk_research\penalized_pooling.py-328-
+tools/risk_research\penalized_pooling.py-329-    def rational_value(self) -> Fraction | None:
+tools/risk_research\penalized_pooling.py-330-        total = Fraction(0)
+tools/risk_research\penalized_pooling.py-331-        for sign, terms in ((1, self.left_cost), (-1, self.right_cost)):
+tools/risk_research\penalized_pooling.py-332-            for term in terms:
+tools/risk_research\penalized_pooling.py-333-                root = _rational_root(term)
+tools/risk_research\penalized_pooling.py-334-                if root is None:
+tools/risk_research\penalized_pooling.py-335-                    return None
+tools/risk_research\penalized_pooling.py-336-                total += sign * root
+tools/risk_research\penalized_pooling.py-337-        return total / self.width
+tools/risk_research\penalized_pooling.py-338-
+tools/risk_research\penalized_pooling.py-339-    def difference_bounds(self, bits: int, count_difference: int) -> tuple[int, int]:
+tools/risk_research\penalized_pooling.py-340-        """Bound the scaled penalty contribution using cached endpoint costs."""
+tools/risk_research\penalized_pooling.py-341-        if not count_difference:
+tools/risk_research\penalized_pooling.py-342-            return 0, 0
+tools/risk_research\penalized_pooling.py-343-        if bits not in self.root_bounds:
+tools/risk_research\penalized_pooling.py-344-            left_low, left_high = _sum_bounds(self.left_cost, bits)
+tools/risk_research\penalized_pooling.py-345-            right_low, right_high = _sum_bounds(self.right_cost, bits)
+tools/risk_research\penalized_pooling.py-346-            self.root_bounds[bits] = (left_low - right_high, left_high - right_low)
+tools/risk_research\penalized_pooling.py-347-        low, high = self.root_bounds[bits]
+tools/risk_research\penalized_pooling.py-348-        if count_difference < 0:
+tools/risk_research\penalized_pooling.py-349-            low, high = high, low
+tools/risk_research\penalized_pooling.py-350-        return low * count_difference // self.width, -((-high * count_difference) // self.width)
+tools/risk_research\penalized_pooling.py-351-
+tools/risk_research\penalized_pooling.py-352-    @cached_property
+tools/risk_research\penalized_pooling.py-353-    def small_exact_terms(self) -> tuple[tuple[Fraction, Fraction], ...] | None:
+tools/risk_research\penalized_pooling.py-354-        """Recognize a few square classes without a full symbolic comparison."""
+tools/risk_research\penalized_pooling.py-355-        totals = _limited_radical_difference_classes(self.left_cost, self.right_cost, limit=8)
+tools/risk_research\penalized_pooling.py-356-        if totals is None:
+tools/risk_research\penalized_pooling.py-357-            return None
+tools/risk_research\penalized_pooling.py-358-        return tuple((coefficient / self.width, term) for term, coefficient in totals.items())
+tools/risk_research\penalized_pooling.py-359-
+tools/risk_research\penalized_pooling.py-360-    @cached_property
+tools/risk_research\penalized_pooling.py-361-    def exact_terms(self) -> tuple[tuple[Fraction, Fraction], ...]:
+tools/risk_research\penalized_pooling.py-362-        """Cancel square classes once across repeated ambiguous comparisons."""
+tools/risk_research\penalized_pooling.py-363-        if self.small_exact_terms is not None:
+tools/risk_research\penalized_pooling.py-364-            return self.small_exact_terms
+tools/risk_research\penalized_pooling.py-365-        totals = _radical_difference_classes(self.left_cost, self.right_cost)
+tools/risk_research\penalized_pooling.py-366-        return tuple((coefficient / self.width, term) for term, coefficient in totals.items())
+tools/risk_research\penalized_pooling.py-367-
+tools/risk_research\penalized_pooling.py-368-    def add_difference(self, left: list[Fraction], right: list[Fraction], count_difference: int) -> None:
+tools/risk_research\penalized_pooling.py-369-        """Add the penalized group-count difference to the comparison."""
+tools/risk_research\penalized_pooling.py-370-        if not count_difference:
+tools/risk_research\penalized_pooling.py-371-            return
+tools/risk_research\penalized_pooling.py-372-        for coefficient, term in self.exact_terms:
+tools/risk_research\penalized_pooling.py-373-            scaled = coefficient * count_difference
+tools/risk_research\penalized_pooling.py-374-            (left if scaled > 0 else right).append(term * scaled**2)
+tools/risk_research\penalized_pooling.py-375-
+tools/risk_research\penalized_pooling.py-376-    def interpolated_cost(self, offset: int) -> list[Fraction]:
+tools/risk_research\penalized_pooling.py-377-        """Represent the chord at an interior group count."""
+tools/risk_research\penalized_pooling.py-378-        right_weight = Fraction(offset, self.width)
+tools/risk_research\penalized_pooling.py-379-        left_scale, right_scale = (1 - right_weight) ** 2, right_weight**2
+tools/risk_research\penalized_pooling.py-380-        return [*(term * left_scale for term in self.left_cost), *(term * right_scale for term in self.right_cost)]
+Get-Content : �p�X 'C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget\pyproject.toml' �����݂��Ȃ����ߌ�
+�o�ł��܂���B
+�����ꏊ �s:2 ����:136
++ ... udget_floors' tools/risk_research; Get-Content pyproject.toml; Get-Co ...
++                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\hamak\...\pyproject.toml:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     python.exe                                         3.12.41... C:\ProgramData\miniconda3\python.exe     
+c24e92694eb19ba928e39dad7602d9c8f5ef0103
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content mypy.ini; Get-ChildItem -Force -Name; rg -n "marginal|finite design|lattice|target" tools/risk_research/README.md docs/advanced/finite_design_risk.rst; python -B -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_target_risk_budget.py; Get-ChildItem Env: | Where-Object { $_.Name -match '"'CODEX' } | Select-Object Name" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 201ms:
+[mypy]
+python_version = 3.11
+# Match the Linux CI target for Unix-only resource accounting.
+platform = linux
+files = tools/risk_research, tests/sampling.py, tests/tools/risk_research
+explicit_package_bases = True
+warn_return_any = True
+warn_unused_configs = True
+disallow_untyped_defs = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+disallow_any_generics = True
+warn_unused_ignores = True
+warn_redundant_casts = True
+
+[mypy-tests.*]
+disallow_untyped_defs = False
+disallow_incomplete_defs = False
+
+[mypy-sympy.*]
+ignore_missing_imports = True
+
+[mypy-sage.*]
+ignore_missing_imports = True
+.agents
+.benchmarks
+.github
+.mypy_cache
+.pytest_cache
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+tools/risk_research/README.md:98:  --relative-target 1/100 --analytic-work-limit 190000 \
+tools/risk_research/README.md:110:the target, the command exits nonzero and preserves any existing output;
+tools/risk_research/README.md:133:degree, precision, relative target and optional Arb calculations, regenerates
+tools/risk_research/README.md:158:parent runs in the same target checkout. Setting it after imports is too late
+tools/risk_research/README.md:651:  --degree 100000 --relative-target 1/100 --output .research/skeleton-risk/vertex6-error.json
+docs/advanced/finite_design_risk.rst:1:Risk at a finite design
+docs/advanced/finite_design_risk.rst:425:   largest marginal decrease :math:`c_s/[n_s(n_s+1)]`.
+docs/advanced/finite_design_risk.rst:438:.. prf:proposition:: Batched exact marginal allocation without a count limit
+docs/advanced/finite_design_risk.rst:439:   :label: prop-finite-design-batched-marginals
+docs/advanced/finite_design_risk.rst:443:   allocation can select the optimal marginal gains in
+docs/advanced/finite_design_risk.rst:505:``tools.risk_research.finite_marginals.minimum_marginal_allocation``
+docs/advanced/finite_design_risk.rst:508:.. prf:proposition:: The least unrestricted budget for a target risk
+docs/advanced/finite_design_risk.rst:509:   :label: prop-finite-design-target-risk-budget
+docs/advanced/finite_design_risk.rst:512:   be coefficients. For a target :math:`\tau>0`, let
+docs/advanced/finite_design_risk.rst:515:   If the floors alone do not attain the target, the least integer
+docs/advanced/finite_design_risk.rst:524:   Suppose the target is below the risk at the floors. Choose
+docs/advanced/finite_design_risk.rst:541:   :math:`y_i-x_i\geq0`. Thus attaining the target requires
+docs/advanced/finite_design_risk.rst:543:   Rounding every :math:`x_i` upward preserves the target and
+docs/advanced/finite_design_risk.rst:562:   the risk at its breakpoint exceeds the target. The first
+docs/advanced/finite_design_risk.rst:573:   ``tools.risk_research.target_risk_budget.minimum_target_risk_budget``
+docs/advanced/finite_design_risk.rst:575:   evaluates the integer objective by batched marginal allocation.
+docs/advanced/finite_design_risk.rst:581:on the fixed interpolation lattice, using unit floors on its nodes.
+docs/advanced/finite_design_risk.rst:586:normalized risk target of :math:`1/2` on that lattice.
+docs/advanced/finite_design_risk.rst:1502:.. prf:proposition:: Interior lattice for the proper controls
+docs/advanced/finite_design_risk.rst:1503:   :label: prop-finite-design-interior-lattice
+docs/advanced/finite_design_risk.rst:1522:   space of degree at most :math:`r`. On the ordinary lattice
+docs/advanced/finite_design_risk.rst:1531:.. prf:corollary:: Exact risk for repeated lattice nodes
+docs/advanced/finite_design_risk.rst:1532:   :label: cor-finite-design-lattice-replication
+docs/advanced/finite_design_risk.rst:1534:   Give every node of each active face's interior lattice at least one
+docs/advanced/finite_design_risk.rst:1537:   evaluation matrix with one row per distinct lattice node, ordered
+docs/advanced/finite_design_risk.rst:1550:   with the nonsingular proper lattices on its diagonal. At each
+docs/advanced/finite_design_risk.rst:1567:Cardinal weights on a simplex lattice
+docs/advanced/finite_design_risk.rst:1570:For the full degree-:math:`D` barycentric lattice of a simplex, nodes
+docs/advanced/finite_design_risk.rst:1572::math:`D`, and the node is :math:`\alpha/D`. This full lattice is
+docs/advanced/finite_design_risk.rst:1573:the union of the interior lattices of the active faces. Write
+docs/advanced/finite_design_risk.rst:1581:   :prf:ref:`cor-finite-design-lattice-replication` is
+docs/advanced/finite_design_risk.rst:1607:   :prf:ref:`cor-finite-design-lattice-replication` is its squared
+docs/advanced/finite_design_risk.rst:1639:optimal risk coefficient on this fixed lattice is
+docs/advanced/finite_design_risk.rst:1647:.. prf:corollary:: Common integer scale for lattice replication
+docs/advanced/finite_design_risk.rst:1653:   write :math:`v_{a,j}=[z^j]P_a(z)`. For each lattice node
+docs/advanced/finite_design_risk.rst:1683:   of marginal reductions are preserved.
+docs/advanced/finite_design_risk.rst:1703:   :label: thm-finite-design-regular-lattice-risk
+docs/advanced/finite_design_risk.rst:1707:   positions within a chart. Use the full barycentric lattice on each
+docs/advanced/finite_design_risk.rst:1720:   lattice cardinal function for node :math:`j` in chart :math:`s`.
+docs/advanced/finite_design_risk.rst:1724:   The barycentric lattice is preserved by face inclusions, which
+docs/advanced/finite_design_risk.rst:1729:   same degree and agree at every node of its unisolvent lattice.
+docs/advanced/finite_design_risk.rst:1731:   define an assembled polynomial. The fixed lattice fit with repeats
+docs/advanced/finite_design_risk.rst:1751:optimal fixed-lattice risk is :math:`8/15`.
+docs/advanced/finite_design_risk.rst:1975:midpoint allocation and several shifted lattices.
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+
+Name                                   
+----                                   
+CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS
+CODEX_CI                               
+CODEX_INTERNAL_ORIGINATOR_OVERRIDE     
+CODEX_PERMISSION_PROFILE               
+CODEX_SANDBOX_NETWORK_DISABLED         
+CODEX_SESSION_ID                       
+CODEX_THREAD_ID                        
+CODEX_TOOL_CALL_ID                     
+CODEX_VERSION                          
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n -A 16 'def _compare_enclosures|def _radical_difference_classes|def _sum_bounds' tools/risk_research/penalized_pooling.py
+"'$n=0; Get-Content docs/advanced/finite_design_risk.rst | ForEach-Object { ++$n; if (($n -ge 388 -and $n -le 506) -or ($n -ge 1735 -and $n -le 1758)) { '"'{0} {1}' -f "'$n,$_ } }; Get-ChildItem C:'"\\Users\\hamak\\.conda\\envs -Directory -Name" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 118ms:
+21:def _compare_enclosures(
+22-    new: tuple[int, int], old: tuple[int, int], penalty: Fraction, bits: int
+23-) -> int | None:
+24-    floor, remainder = divmod(penalty.numerator << bits, penalty.denominator)
+25-    low = new[0] - old[1] + floor
+26-    high = new[1] - old[0] + floor + bool(remainder)
+27-    return _enclosure_sign(low, high)
+28-
+29-
+30-def _enclosure_sign(low: int, high: int) -> int | None:
+31-    if low == high == 0:
+32-        return 0
+33-    # Every nonzero-width ingredient has strict outward endpoints.
+34-    if high <= 0:
+35-        return -1
+36-    if low >= 0:
+37-        return 1
+--
+41:def _sum_bounds(terms: Sequence[Fraction], bits: int) -> tuple[int, int]:
+42-    low = high = 0
+43-    for value in terms:
+44-        lower, upper = _root_bounds(value, bits)
+45-        low += lower
+46-        high += upper
+47-    return low, high
+48-
+49-
+50-def _two_term_sign(rational: Fraction, coefficient: Fraction, radicand: Fraction) -> int:
+51-    """Compare a rational plus one radical to zero exactly."""
+52-    a_sign = int(rational > 0) - int(rational < 0)
+53-    b_sign = int(coefficient > 0) - int(coefficient < 0)
+54-    if not a_sign:
+55-        return b_sign
+56-    if not b_sign or a_sign == b_sign:
+57-        return a_sign
+388    :math:`j`, all :math:`G_j` spacings have joined, and the earlier
+389    endpoint components' observations count toward the endpoint
+390    bonuses. Thus :math:`h_s\geq W_j`. The individual deficit is at
+391    most :math:`g_j+1-\lceil W_j/\beta\rceil`. Adding these bounds
+392    inductively, using :math:`\lceil W_{j-1}/\beta\rceil\geq1` for
+393    :math:`j>1`, bounds the total loss by
+394    :math:`G+1-\lceil W/\beta\rceil` for the final totals :math:`G,W`.
+395 
+396    If there is an interior component in the antichain, then
+397    :math:`G\leq n-1` because this component uses one more observation
+398    than spacings. Also :math:`W\geq G`. The number selectable is
+399    at least :math:`n-G-1+\lceil G/\beta\rceil`, smallest at
+400    :math:`G=n-1`, where it is :math:`\lceil(n-1)/\beta\rceil\geq p`.
+401    If there are only endpoint components, then :math:`G\leq n`
+402    and :math:`W\geq aG`. For :math:`a\leq\beta`, the lower bound
+403    :math:`n-G-1+\lceil aG/\beta\rceil` is smallest at :math:`G=n`,
+404    where :math:`na>\beta p` ensures at least :math:`p`. For
+405    :math:`a>\beta`, it is at least :math:`n-1\geq p` by
+406    the interior-clustering condition. An empty antichain discards
+407    no observations. Each spacing region therefore admits a
+408    selection satisfying all the strict integrability inequalities.
+409 
+410 For example, :math:`\operatorname{Beta}(2,2)` sampling on a cubic interval
+411 needs four interior rows for a finite mean conditional risk and six for
+412 a finite second moment. The uniform counts are five and nine.
+413 
+414 Integer allocation and interior interpolation
+415 ---------------------------------------------
+416 
+417 .. prf:theorem:: Minimum-count allocation for the population objective
+418    :label: thm-finite-design-integer-allocation
+419 
+420    Let :math:`p_s\geq1` be the proper-control counts, :math:`c_s\geq0` the
+421    population coefficients, and :math:`N\geq\sum_s p_s` an integer. Among
+422    integer allocations with :math:`n_s\geq p_s` and :math:`\sum_s n_s=N`,
+423    the population objective :math:`\sum_s c_s/n_s` is minimized by starting
+424    at :math:`n_s=p_s` and repeatedly assigning an extra row to a face with
+425    largest marginal decrease :math:`c_s/[n_s(n_s+1)]`.
+426 
+427 .. prf:proof::
+428 
+429    For each face, the decrease after successive additions is a
+430    nonincreasing sequence. A feasible allocation takes a prefix of that
+431    sequence from each face. Once the first unused term on each face is
+432    known, every other remaining term on that face is at most its first
+433    unused term. Selecting the largest such first term at each step
+434    therefore takes the globally largest remaining decrease while
+435    respecting the prefix constraint. Summing the chosen decreases
+436    proves optimality, including ties and zero coefficients.
+437 
+438 .. prf:proposition:: Batched exact marginal allocation without a count limit
+439    :label: prop-finite-design-batched-marginals
+440 
+441    With positive integer floors, nonnegative rational coefficients
+442    and a feasible integer total :math:`N`, the unrestricted
+443    allocation can select the optimal marginal gains in
+444    :math:`O(d\log(N+1)+d\log(d+1))` arithmetic operations
+445    and :math:`O(d)` integer words of storage, counting integer
+446    square roots, exact integer division and comparisons as
+447    unit operations. There are :math:`O(d\log(N+1))` integer
+448    square-root calls. The number of comparisons is
+449    independent of the ratio of nonzero coefficients. An order
+450    for breaking ties among faces can be preserved.
+451 
+452 .. prf:proof::
+453 
+454    Write :math:`B=N-\sum_i p_i` and
+455    :math:`\Delta_i(n)=c_i/[n(n+1)]` for the gain from adding
+456    a row at count :math:`n\geq p_i`. There is nothing to allocate
+457    for :math:`B=0`; if every coefficient is zero, give the
+458    discretionary rows to the first face in the tie order.
+459    Otherwise let :math:`c_*=\max_i c_i>0` and consider only
+460    indices :math:`n<N`, which suffice to realize any allocation.
+461    Normalize every gain by multiplying by
+462    :math:`N(N+1)^2/c_*`. Denote the normalized gain by
+463    :math:`a_i/[n(n+1)]`.
+464 
+465    The first :math:`B` gains for a face with coefficient
+466    :math:`c_*` are strictly above :math:`N+1`, because
+467    they have :math:`n\leq N-1`. The cutoff :math:`N+1`
+468    therefore leaves at least :math:`B` gains above it.
+469    The cutoff :math:`N(N+1)^2/2` leaves none. At any positive
+470    integer cutoff :math:`t`, the condition for a gain to
+471    be strictly above the cutoff is
+472 
+473    .. math::
+474 
+475       n(n+1)\leq\lceil a_i/t\rceil-1.
+476 
+477    Counting such gains for a face takes one integer square root,
+478    clipping to the allowed indices. For a zero coefficient
+479    there are no gains above a positive cutoff.
+480 
+481    Binary search for adjacent integer cutoffs with at least
+482    :math:`B` gains above the lower cutoff and at most
+483    :math:`B` above the higher cutoff. If a cutoff has exactly
+484    :math:`B` gains, they already give the answer. Any pair
+485    of consecutive gains on a face above :math:`N+1` differs
+486    by more than one, since the gap from a normalized
+487    gain :math:`D` at index :math:`n` to the next is
+488    :math:`2D/(n+2)`. Thus the ranks of adjacent cutoffs
+489    differ by at most :math:`d`. Select every gain above the
+490    higher cutoff. At most :math:`d` more gains are needed,
+491    found by a heap containing the next remaining gain on each
+492    face. Comparisons in that heap can use the prescribed
+493    index order at equal gains. No selected gain can be tied
+494    with an unselected one across the cutoff, which was strict.
+495 
+496    The cutoff range is of order :math:`N^3`, hence the
+497    binary search needs :math:`O(\log(N+1))` rounds with one
+498    rank calculation per face per round. The heap finishes in
+499    :math:`O(d\log(d+1))`. Each face's selected gains form
+500    an initial segment of its gains, giving a feasible count
+501    allocation and attaining the sum of the largest :math:`B`
+502    gains.
+503 
+504 The research function
+505 ``tools.risk_research.finite_marginals.minimum_marginal_allocation``
+506 implements the integer cutoff search.
+1735    On chart :math:`s` the global cardinal function for :math:`j`
+1736    restricts to its local cardinal function if the chart contains
+1737    the node and to zero otherwise. There is at most one occurrence
+1738    in each chart by the no-identification hypothesis. The independent
+1739    node means have variances proportional to :math:`1/r_j`.
+1740    Integrating their contributions over each chart and summing with
+1741    masses :math:`w_s` gives the formula.
+1742 
+1743 The local weights can use the common integer scales from
+1744 :prf:ref:`cor-finite-design-integer-cardinal-weights`. When several
+1745 charts contribute to a node, divide by each chart's scale before
+1746 adding its weighted energy. For two quadratic intervals meeting
+1747 at a vertex with evaluation masses :math:`1/4,3/4`, the weights in
+1748 the order left end, common vertex, right end, left midpoint,
+1749 right midpoint are
+1750 :math:`(1/30,2/15,1/10,2/15,2/5)`. With seven observations the
+1751 optimal fixed-lattice risk is :math:`8/15`.
+1752 
+1753 Local shape risk from point clouds
+1754 ----------------------------------
+1755 
+1756 Fix the face memberships and strictly interior reference coordinates
+1757 :math:`u_{si}`. The observed vectors are
+1758 :math:`F_s(u_{si})+\tau\varepsilon_{si}`, with bounded, mutually independent
+mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455
+mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed
+mlflow-efcea2173544ff9536c36277c828657dabc7becb
+pytorch-bsf
+video-snipper
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:\\Users\\hamak\\.conda\\envs\\pytorch-bsf\\python.exe'; if(Test-Path "'$p) { & $p -B -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_target_risk_budget.py; & $p -B -m mypy --cache-dir NUL }' in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ exited 1 in 1160ms:
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconfig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_parse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdline_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturing
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-target-risk-budget']
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:\\Users\\hamak\\.conda\\envs\\pytorch-bsf\\python.exe'; & "'$p -B -m pytest -s -q -p no:cacheprovider tests/tools/risk_research/test_target_risk_budget.py; & $p -B -m mypy --no-incremental --cache-dir NUL tools/risk_research/target_risk_budget.py tests/tools/risk_research/test_target_risk_budget.py' in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ exited 1 in 1708ms:
+....
+4 passed in 0.58s
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git log -5 --oneline; Get-Content .github/workflows/ci.yml -ErrorAction SilentlyContinue | Select-Object -First 100
+$p='"'C:\\Users\\hamak\\.conda\\envs\\pytorch-bsf\\python.exe'; & "'$p -B -m mypy --show-traceback --no-incremental --cache-dir NUL tools/risk_research/target_risk_budget.py tests/tools/risk_research/test_target_risk_budget.py
+git diff --check 508b44493f579a59f9ce12fb78a40d3059a15b6d' in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 442ms:
+c24e926 Find the least finite budget for a target population risk
+508b444 Derive the second finite-risk term for zero coefficients (#54)
+d469652 Select unrestricted finite-allocation marginal gains in batches (#53)
+97b33c2 Resolve the leading finite-design risk by budget residue (#52)
+5f0420d Find the exact eventual budget threshold for any count limit (#51)
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+Please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: use --pdb to drop into pdb
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 225, in makedirs
+FileNotFoundError: [WinError 3] 指定されたパスが見つかりません。: 'NUL\\3.11'
+
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction as F
+from time import perf_counter
+import tools.risk_research.target_risk_budget as b
+costs = (F(1), F(2))
+for bits in (256,512,1024,2048):
+  for max_bits in (4096, 1):
+    t = perf_counter()
+    answer = b.minimum_target_risk_budget(costs,(1,1),F(1,2**bits),max_bits=max_bits)
+    print(bits, max_bits, round(perf_counter()-t,3), answer.bit_length(), flush=True)
+'@ | python -B -;" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction as F
+import tools.risk_research.target_risk_budget as b
+last = []
+old = b._radical_order
+m = 2**4100
+def traced(left, right, bits):
+    last.append(right[0]*2*m)
+    return old(left,right,bits)
+def stop(c,f,budget):
+    print(\"radical comparisons:\",len(last), \"ratio of initial integer probe to 2**4100:\",float(F(budget,m)), \"last radical probe ratio:\",float(F(last[-1],m)))
+    raise RuntimeError
+b._radical_order = traced
+b.minimum_marginal_allocation = stop
+try:
+    b.minimum_target_risk_budget((F(1),F(2)),(1,1),F(1,m))
+except RuntimeError:
+    pass
+'@ | python -B -
+"'$i=0; Get-Content tools/risk_research/target_risk_budget.py | % {'"'{0}: {1}' -f (++"'$i), $_}
+$i=0; Get-Content .agents/skills/review-risk-proof/SKILL.md | % {'"'{0}: {1}' -f (++"'$i), $_}
+' in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 1487ms:
+radical comparisons: 4095 ratio of initial integer probe to 2**4100: 3.0 last radical probe ratio: 5.82842712474619
+1: """The least unrestricted finite budget for a population-risk target."""
+2: 
+3: from collections import Counter
+4: from collections.abc import Callable, Sequence
+5: from fractions import Fraction
+6: from itertools import accumulate
+7: from math import ceil
+8: 
+9: from tools.risk_research.finite_marginals import minimum_marginal_allocation
+10: from tools.risk_research.minimum_count_budget import _validate_budget_floors
+11: from tools.risk_research.penalized_pooling import _radical_order
+12: 
+13: 
+14: def _first_true(lower: int, upper: int, condition: Callable[[int], bool]) -> int:
+15:     while lower < upper:
+16:         middle = (lower + upper) // 2
+17:         if condition(middle):
+18:             upper = middle
+19:         else:
+20:             lower = middle + 1
+21:     return lower
+22: 
+23: 
+24: def _active_risk_target(
+25:     coefficients: Sequence[Fraction], floors: Sequence[int], baseline: Fraction, target: Fraction, max_bits: int
+26: ) -> tuple[tuple[Fraction, ...], int, int, Fraction]:
+27:     by_threshold = sorted(
+28:         ((c, p) for c, p in zip(coefficients, floors, strict=True) if c),
+29:         key=lambda face: face[1] ** 2 / face[0],
+30:     )
+31:     residual = list(accumulate((cost / floor for cost, floor in by_threshold), initial=target - baseline))
+32: 
+33:     def root_terms(end: int) -> tuple[Fraction, ...]:
+34:         multiplicities = Counter(cost for cost, _ in by_threshold[:end])
+35:         return tuple(cost * count**2 for cost, count in multiplicities.items())
+36: 
+37:     def inactive(index: int) -> bool:
+38:         remaining_target = residual[index]
+39:         if remaining_target <= 0:
+40:             return False
+41:         cost, floor = by_threshold[index]
+42:         bound = (remaining_target * floor) ** 2 / cost
+43:         return _radical_order(root_terms(index), (bound,), max_bits) <= 0
+44: 
+45:     active = _first_true(0, len(by_threshold), inactive)
+46:     inactive_rows = sum(floors) - sum(floor for _, floor in by_threshold[:active])
+47:     return root_terms(active), active, inactive_rows, residual[active]
+48: 
+49: 
+50: def minimum_target_risk_budget(
+51:     coefficients: Sequence[Fraction], floors: Sequence[int], target: Fraction, *, max_bits: int = 4096
+52: ) -> int:
+53:     """Return the smallest total whose optimal unrestricted risk meets the target."""
+54:     _validate_budget_floors(floors, 1)
+55:     if len(coefficients) != len(floors) or any(not isinstance(cost, Fraction) or cost < 0 for cost in coefficients):
+56:         raise ValueError("coefficients must supply one nonnegative fraction per floor")
+57:     if not isinstance(target, Fraction) or target <= 0:
+58:         raise ValueError("target must be a positive fraction")
+59:     if type(max_bits) is not int or max_bits < 1:
+60:         raise ValueError("max_bits must be a positive integer")
+61:     baseline = sum((cost / floor for cost, floor in zip(coefficients, floors, strict=True)), Fraction(0))
+62:     if baseline <= target:
+63:         return sum(floors)
+64:     def meets_integer_target(budget: int) -> bool:
+65:         counts = minimum_marginal_allocation(coefficients, floors, budget)
+66:         return sum(cost / count for cost, count in zip(coefficients, counts, strict=True)) <= target
+67: 
+68:     scale = max(coefficients)
+69:     scaled = [cost / scale for cost in coefficients]
+70:     try:
+71:         terms, active, inactive_rows, remaining_target = _active_risk_target(
+72:             scaled, floors, baseline / scale, target / scale, max_bits
+73:         )
+74:         if len(terms) == 1:
+75:             lower = inactive_rows + ceil(terms[0] / remaining_target)
+76:         else:
+77:             upper_active = ceil(len(terms) * sum(terms, Fraction(0)) / remaining_target)
+78:             lower = inactive_rows + _first_true(
+79:                 0, upper_active, lambda rows: _radical_order(terms, (rows * remaining_target,), max_bits) <= 0
+80:             )
+81:         upper = lower + active - 1
+82:     except ArithmeticError:
+83:         equal = ceil(sum(coefficients, Fraction(0)) / target)
+84:         lower, upper = sum(floors), sum(max(floor, equal) for floor in floors)
+85:     return _first_true(lower, upper, meets_integer_target)
+1: ---
+2: name: review-risk-proof
+3: description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+4: ---
+5: 
+6: # Review a risk proof
+7: 
+8: Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+9: 
+10: ## Check the proof obligations
+11: 
+12: - Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+13: - Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+14: - In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+15: - For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+16: 
+17: ## Test the weakest step
+18: 
+19: Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+20: 
+21: - For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+22: - For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+23: - For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+24: - For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+25: 
+26: ## Report the review
+27: 
+28: Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction as F
+from math import isqrt
+import tools.risk_research.target_risk_budget as b
+M = 2**4100
+answer_lower = 3*M + isqrt(8*M*M) + 1
+def probe(lower, upper, condition):
+    if condition.__name__ == \"meets_integer_target\":
+        probes = []
+        result = original(lower,upper, lambda x: (probes.append(x),x >= answer_lower)[1])
+        print(\"fallback budget probes:\",len(probes))
+        return result
+    try:
+        while lower < upper:
+            middle = (lower+upper)//2
+            if condition(middle):
+                upper = middle
+            else:
+                lower = middle+1
+    except ArithmeticError:
+        print(\"remaining continuous interval width:\",upper-lower)
+        raise
+    return lower
+original = b._first_true
+b._first_true = probe
+b.minimum_target_risk_budget((F(1),F(2)),(1,1),F(1,M))
+'@ | python -B -
+"'$p='"'C:\\Users\\hamak\\.conda\\envs\\pytorch-bsf\\python.exe'; & "'$p -B -m pytest -s -q -p no:cacheprovider tests/tools/risk_research/test_finite_marginals.py tests/tools/risk_research/test_target_risk_budget.py
+' in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 3023ms:
+remaining continuous interval width: 383
+fallback budget probes: 4103
+......
+6 passed in 0.89s
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:\\Users\\hamak\\.conda\\envs\\pytorch-bsf\\python.exe'; & "'$p -B -m mypy --no-incremental --cache-dir= tools/risk_research/target_risk_budget.py tests/tools/risk_research/test_target_risk_budget.py' in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ exited 1 in 315ms:
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+
+ exited 1 in 61855ms:
+256 4096 0.013 259
+256 1 0.826 259
+512 4096 0.033 515
+512 1 5.9 515
+1024 4096 0.129 1027
+1024 1 50.396 1027
+2048 4096 0.617 2051
+
+codex
+The budget bound in `prop-finite-design-target-risk-budget` holds for finite nonempty allocations with positive integer floors, nonnegative coefficients, and a positive target. All six focused tests passed, but the precision fallback discards certified bounds and makes supported large-budget queries unnecessarily expensive.
+
+Review comment:
+
+- [P2] Keep the narrowed budget bounds when precision runs out — C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget\tools\risk_research\target_risk_budget.py:82-85
+  If a radical comparison runs out of precision late in the ceiling search, the fallback discards all the bounds already established and restarts from the floors. With coefficients `(1, 2)`, unit floors, and target `1 / 2**4100`, the default precision leaves a continuous-budget bracket only 383 rows wide, but the restart expands it to roughly `6 * 2**4100` rows and requires thousands of calls to the batched allocator. Retain the last certified ceiling bounds and add `active - 1` to the upper endpoint before switching to integer search.
+The budget bound in `prop-finite-design-target-risk-budget` holds for finite nonempty allocations with positive integer floors, nonnegative coefficients, and a positive target. All six focused tests passed, but the precision fallback discards certified bounds and makes supported large-budget queries unnecessarily expensive.
+
+Review comment:
+
+- [P2] Keep the narrowed budget bounds when precision runs out — C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget\tools\risk_research\target_risk_budget.py:82-85
+  If a radical comparison runs out of precision late in the ceiling search, the fallback discards all the bounds already established and restarts from the floors. With coefficients `(1, 2)`, unit floors, and target `1 / 2**4100`, the default precision leaves a continuous-budget bracket only 383 rows wide, but the restart expands it to roughly `6 * 2**4100` rows and requires thousands of calls to the batched allocator. Retain the last certified ceiling bounds and add `active - 1` to the upper endpoint before switching to integer search.

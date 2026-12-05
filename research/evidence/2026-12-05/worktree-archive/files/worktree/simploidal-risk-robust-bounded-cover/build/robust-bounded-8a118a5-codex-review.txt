@@ -1,0 +1,930 @@
+2026-12-01T15:34:15.336927Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-robust-bounded-cover
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2323e-05b7-7e70-99c4-08785ec0e352
+--------
+user
+changes against '588f044484731c37bf25d4e9e8fe9a3bd61b9aec'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "if (Test-Path C:/Users/hamak/.codex/memories/MEMORY.md) { Select-String -Path C:/Users/hamak/.codex/memories/MEMORY.md -Pattern 'bounded.cover|simploidal-risk-robust' }; git diff 588f044484731c37bf25d4e9e8fe9a3bd61b9aec --stat; git status --short; Get-ChildItem -Name" in C:\Users\hamak\Documents\git\simploidal-risk-robust-bounded-cover
+ succeeded in 160ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/finite_design_risk.rst               |  38 +++++++
+ .../risk_research/test_robust_bounded_cover.py     |  38 +++++++
+ tools/risk_research/robust_bounded_cover.py        | 109 +++++++++++++++++++++
+ 3 files changed, 185 insertions(+)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+.agents
+.benchmarks
+.github
+.pytest_cache
+.ruff_cache
+build
+docs
+tests
+tools
+.chktexrc
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff 588f044484731c37bf25d4e9e8fe9a3bd61b9aec; git ls-files '*AGENTS*'; Get-Content .agents/skills/review-risk-proof/SKILL.md; Get-Content CONTRIBUTING.md" in C:\Users\hamak\Documents\git\simploidal-risk-robust-bounded-cover
+ succeeded in 101ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/finite_design_risk.rst b/docs/advanced/finite_design_risk.rst
+index a5a5bc0..9bb03aa 100644
+--- a/docs/advanced/finite_design_risk.rst
++++ b/docs/advanced/finite_design_risk.rst
+@@ -1847,6 +1847,44 @@ The reference
+ returns the minimum-budget counts from the graph of evaluation
+ profiles.
+ 
++.. prf:corollary:: A bounded exact algorithm for additional robust rows
++   :label: cor-finite-design-robust-bounded-cover
++
++   In the graph construction of
++   :prf:ref:`prop-finite-design-robust-budget-vertex-cover`,
++   feasibility with at most :math:`k` rows beyond the unit
++   floors can be decided in :math:`O(2^k\operatorname{poly}(|V|+|E|))`
++   time. A solution uses counts only one and two.
++
++.. prf:proof::
++
++   Keep a cover of the edges already removed and consider the
++   remaining graph and remaining allowance :math:`k'`. A vertex
++   with degree greater than :math:`k'` must be selected. Otherwise
++   all its neighbors would be required. If a leaf is present, some
++   optimum cover contains its neighbor. Replacing a selected leaf
++   with that neighbor covers the only edge of the leaf and keeps
++   the cover size. In each case, select the required vertex and
++   delete its incident edges.
++
++   Any matching gives a lower bound on the remaining cover size.
++   If the allowance is smaller, the branch is infeasible. For any
++   remaining vertex, a cover selects that vertex or selects all
++   its neighbors. Branch on the two possibilities, reducing the
++   allowance in either branch by at least one. Stop successfully
++   when no edges remain and fail when no rows remain with an edge
++   still uncovered. Each node does polynomial work and the search
++   depth is at most :math:`k` after forced selections are included.
++   This proves the bound.
++
++A maximal matching provides two initial bounds. Its size is a
++lower bound, and its endpoints form a feasible cover. Search
++these integer allowances to find the minimum. Disconnected
++components can be solved independently because no edge crosses
++between their vertex sets and their row costs add. The reference
++``tools.risk_research.robust_bounded_cover.minimum_bounded_evaluation_counts``
++returns the counts, including for nonbipartite graphs.
++
+ The minimum proper-control count is attainable on every active
+ simplex or product face with a deterministic interior design.
+ 
+diff --git a/tests/tools/risk_research/test_robust_bounded_cover.py b/tests/tools/risk_research/test_robust_bounded_cover.py
+new file mode 100644
+index 0000000..133992a
+--- /dev/null
++++ b/tests/tools/risk_research/test_robust_bounded_cover.py
+@@ -0,0 +1,38 @@
++"""Check bounded graph search against independent subset enumeration."""
++
++from itertools import combinations
++from random import Random
++
++import pytest
++
++from tools.risk_research.robust_bounded_cover import minimum_bounded_evaluation_counts
++
++
++def test_bounded_robust_counts_match_exhaustive_vertex_subsets():
++    rng = Random(91125)
++    for _ in range(240):
++        size = rng.randrange(1, 10)
++        edges = tuple((u, v) for u, v in combinations(range(size), 2) if rng.randrange(4) == 0)
++        result = minimum_bounded_evaluation_counts(size, edges)
++        expected = next(
++            k
++            for k in range(size + 1)
++            if any(all(u in cover or v in cover for u, v in edges) for cover in combinations(range(size), k))
++        )
++        assert sum(result) == size + expected
++        assert all(result[u] + result[v] >= 3 for u, v in edges)
++
++
++def test_bounded_robust_counts_on_odd_cycle_and_complete_graph():
++    cycle = tuple((vertex, (vertex + 1) % 5) for vertex in range(5))
++    assert sum(minimum_bounded_evaluation_counts(5, cycle)) == 8
++    assert sum(minimum_bounded_evaluation_counts(6, combinations(range(6), 2))) == 11
++    with pytest.raises(ValueError, match="distinct"):
++        minimum_bounded_evaluation_counts(1, ((0, 0),))
++
++
++def test_robust_cover_combines_disconnected_odd_components():
++    edges = [(3 * i + u, 3 * i + v) for i in range(16) for u, v in ((0, 1), (0, 2), (1, 2))]
++    counts = minimum_bounded_evaluation_counts(48, edges)
++    assert sum(counts) == 80
++    assert all(counts[u] + counts[v] >= 3 for u, v in edges)
+diff --git a/tools/risk_research/robust_bounded_cover.py b/tools/risk_research/robust_bounded_cover.py
+new file mode 100644
+index 0000000..47f6fc8
+--- /dev/null
++++ b/tools/risk_research/robust_bounded_cover.py
+@@ -0,0 +1,109 @@
++"""Bounded exact vertex covers for robust edge-profile budgets."""
++
++from collections.abc import Iterable, Iterator, Sequence
++
++_Edge = tuple[int, int]
++
++
++def _without(edges: Sequence[_Edge], vertices: set[int]) -> tuple[_Edge, ...]:
++    return tuple((u, v) for u, v in edges if u not in vertices and v not in vertices)
++
++
++def _maximal_matching_vertices(edges: Sequence[_Edge]) -> set[int]:
++    covered: set[int] = set()
++    for u, v in edges:
++        if u not in covered and v not in covered:
++            covered.update((u, v))
++    return covered
++
++
++def _adjacency(edges: Sequence[_Edge]) -> dict[int, set[int]]:
++    neighbors: dict[int, set[int]] = {}
++    for u, v in edges:
++        neighbors.setdefault(u, set()).add(v)
++        neighbors.setdefault(v, set()).add(u)
++    return neighbors
++
++
++def _edge_components(edges: Sequence[_Edge]) -> Iterator[tuple[_Edge, ...]]:
++    neighbors = _adjacency(edges)
++    unseen = set(neighbors)
++    for seed in neighbors:
++        if seed not in unseen:
++            continue
++        unseen.remove(seed)
++        pending = [seed]
++        connected = []
++        while pending:
++            v = pending.pop()
++            for other in neighbors[v]:
++                if v < other:
++                    connected.append((v, other))
++                if other in unseen:
++                    unseen.remove(other)
++                    pending.append(other)
++        yield tuple(sorted(connected))
++
++
++def _bounded_cover(edges: tuple[_Edge, ...], budget: int) -> set[int] | None:
++    stack: list[tuple[tuple[_Edge, ...], set[int]]] = [(edges, set())]
++    while stack:
++        remaining, selected = stack.pop()
++        while remaining:
++            available = budget - len(selected)
++            if available <= 0:
++                break
++            neighbors = _adjacency(remaining)
++            vertex = max(neighbors, key=lambda item: (len(neighbors[item]), -item))
++            forced = len(neighbors[vertex]) > available
++            if not forced:
++                leaf = next((adjacent for adjacent in neighbors.values() if len(adjacent) == 1), None)
++                if leaf is not None:
++                    vertex = next(iter(leaf))
++                    forced = True
++            if forced:
++                selected.add(vertex)
++                remaining = _without(remaining, {vertex})
++                continue
++            matching = _maximal_matching_vertices(remaining)
++            if len(matching) // 2 > available:
++                break
++            need = neighbors[vertex]
++            if len(need) <= available:
++                stack.append((_without(remaining, need), selected | need))
++            selected.add(vertex)
++            remaining = _without(remaining, {vertex})
++        if not remaining:
++            return selected
++    return None
++
++
++def minimum_bounded_evaluation_counts(size: int, edges: Iterable[_Edge]) -> tuple[int, ...]:
++    """Solve the robust equal-edge evaluation problem on an arbitrary small graph."""
++    if type(size) is not int or size < 1:
++        raise ValueError("the number of vertices must be a positive integer")
++    pairs = set()
++    for u, v in edges:
++        if type(u) is not int or type(v) is not int or not 0 <= u < size or not 0 <= v < size or u == v:
++            raise ValueError("edges must join two distinct vertex indices")
++        pairs.add((min(u, v), max(u, v)))
++    graph = tuple(sorted(pairs))
++
++    selected: set[int] = set()
++    for component in _edge_components(graph):
++        selected.update(_minimum_cover(component))
++    return tuple(1 + (vertex in selected) for vertex in range(size))
++
++
++def _minimum_cover(graph: tuple[_Edge, ...]) -> set[int]:
++    best = _maximal_matching_vertices(graph)
++    lower, upper = len(best) // 2, len(best)
++    while lower < upper:
++        middle = (lower + upper) // 2
++        candidate = _bounded_cover(graph, middle)
++        if candidate is None:
++            lower = middle + 1
++        else:
++            best = candidate
++            upper = len(candidate)
++    return best
+AGENTS.md
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$dirs = '"'.', 'docs', 'docs/advanced', 'tests', 'tests/tools', 'tests/tools/risk_research', 'tools', 'tools/risk_research'; foreach ("'$d in $dirs) { foreach ($n in '"'AGENTS.override.md','AGENTS.md') { "'$p=Join-Path $d $n; if (Test-Path $p) { $p; Get-Content $p } } }; $i=0; Get-Content docs/advanced/finite_design_risk.rst | % { $i++; if ($i -ge 1720 -and $i -le 1896) { "${i}: $_" } }; Get-Content mypy.ini; Get-Command python -ErrorAction SilentlyContinue; git rev-parse HEAD' in C:\Users\hamak\Documents\git\simploidal-risk-robust-bounded-cover
+ succeeded in 475ms:
+.\AGENTS.md
+# Research workflow
+
+- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theorem by its Sphinx label and record the exact domain of any result or certificate.
+- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revision for evidence used in a claim.
+- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation commands.
+1720:    For total :math:`N\ge p_1+p_2`, the first count
+1721:    :math:`x` is admissible precisely when it belongs to the
+1722:    intersection of :math:`[p_1,N-p_2]` and one integer interval
+1723:    for each profile. The least admissible total can be found by
+1724:    binary search. Each step takes one integer square root per
+1725:    profile.
+1726: 
+1727: .. prf:proof::
+1728: 
+1729:    For :math:`0<x<N`, multiply the constraint
+1730:    :math:`a_j/x+b_j/(N-x)\le\tau` by :math:`x(N-x)`.
+1731:    After clearing denominators the result is
+1732: 
+1733:    .. math::
+1734: 
+1735:       A_jx^2+B_jx+C_j\le0,
+1736: 
+1737:    with positive integer :math:`A_j` and integer
+1738:    :math:`B_j,C_j`. If the discriminant
+1739:    :math:`\Delta_j=B_j^2-4A_jC_j` is negative, the interval
+1740:    is empty. Otherwise for integral :math:`x` the inequality
+1741:    is equivalent to
+1742: 
+1743:    .. math::
+1744: 
+1745:       -\lfloor\sqrt{\Delta_j}\rfloor
+1746:       \le 2A_jx+B_j
+1747:       \le \lfloor\sqrt{\Delta_j}\rfloor.
+1748: 
+1749:    Division and integer rounding give the endpoints, including
+1750:    equality at the target. The floors keep both denominators
+1751:    positive. Increasing either count decreases the risk of
+1752:    every profile, so an admissible total makes every larger
+1753:    total admissible. A finite upper bound is obtained by giving
+1754:    each face at least
+1755:    :math:`\max_j\lceil(a_j+b_j)/\tau\rceil`
+1756:    rows in addition to meeting its floor.
+1757: 
+1758: It is possible for every mixture of evaluation profiles to meet
+1759: the target at a budget that fails the robust constraint. Take
+1760: unit floors and profiles :math:`(1,0),(0,1)` at total three.
+1761: Every allocation has worst-profile risk one. For a mixture with
+1762: first-profile mass :math:`w`, the best risk is
+1763: :math:`\min((1+w)/2,1-w/2)\le3/4`. Thus a target of
+1764: :math:`3/4` meets every mixed-profile optimum at total three,
+1765: while a common allocation meeting both targets requires four
+1766: rows.
+1767: 
+1768: The reference
+1769: ``tools.risk_research.robust_two_face_target.minimum_two_face_robust_counts``
+1770: returns an exact minimum-budget witness.
+1771: 
+1772: .. prf:proposition:: Robust budgets encode minimum vertex cover
+1773:    :label: prop-finite-design-robust-budget-vertex-cover
+1774: 
+1775:    Let :math:`G=(V,E)` be a finite simple graph with at least one
+1776:    edge. Use one isolated vertex chart for each :math:`v\in V`.
+1777:    For each edge :math:`\{u,v\}\in E`, prescribe an evaluation
+1778:    profile with mass :math:`1/2` on each endpoint and zero
+1779:    elsewhere. For any common target :math:`\tau\in[3/4,1)`, the
+1780:    least robust budget is
+1781: 
+1782:    .. math::
+1783: 
+1784:       |V|+\operatorname{vc}(G),
+1785: 
+1786:    where :math:`\operatorname{vc}(G)` is the minimum size of a
+1787:    vertex cover. This remains true when counts are limited to
+1788:    :math:`\{1,2\}`.
+1789: 
+1790: .. prf:proof::
+1791: 
+1792:    At an isolated vertex chart the risk is its evaluation mass
+1793:    divided by its repeat count, and every vertex needs one
+1794:    observation. For an edge profile the risk is
+1795:    :math:`1/(2n_u)+1/(2n_v)`. If both counts are one, its value
+1796:    is one and the constraint fails. If at least one count is
+1797:    two or more, its value is at most :math:`3/4`.
+1798:    Thus the set of vertices with counts exceeding one must be
+1799:    a vertex cover. Every such vertex costs at least one extra
+1800:    observation. Conversely, give two observations to each member
+1801:    of a minimum cover and one to every other vertex. This meets
+1802:    every profile at the claimed budget.
+1803: 
+1804: The construction uses normalized chart measures and unit floors.
+1805: The exact robust inverse for unrestricted numbers of faces and
+1806: profiles is NP-hard by the vertex-cover reduction
+1807: :cite:p:`karp1972reducibility`. For example, on five isolated
+1808: vertices with profiles indexed by a five-cycle, the robust minimum
+1809: budget is eight at target :math:`3/4`.
+1810: 
+1811: 
+1812: .. prf:corollary:: An exact polynomial algorithm for bipartite evaluation profiles
+1813:    :label: cor-finite-design-robust-bipartite-evaluation
+1814: 
+1815:    For the normalized edge profiles and target range of
+1816:    :prf:ref:`prop-finite-design-robust-budget-vertex-cover`,
+1817:    suppose the support graph is bipartite. A maximum matching
+1818:    and its alternating reachability sets give a minimum-budget
+1819:    design with counts one and two. Breadth-first augmenting
+1820:    paths give :math:`O(|V|(|V|+|E|))` graph operations.
+1821: 
+1822: .. prf:proof::
+1823: 
+1824:    A cover must contain at least one endpoint of each edge
+1825:    in a matching. Starting with an empty matching, search for
+1826:    paths from unmatched left vertices by following unmatched
+1827:    edges to the right and matched edges to the left. A reached
+1828:    unmatched right vertex terminates an augmenting path.
+1829:    Flipping its edges increases the matching size by one.
+1830: 
+1831:    When there is no such path, let :math:`Z_L,Z_R` be the sets
+1832:    reached on the left and right. The set
+1833:    :math:`(L\setminus Z_L)\cup Z_R` covers every edge.
+1834:    Indeed, when its left endpoint is reached, its right endpoint
+1835:    is also reached, either by an unmatched edge in the search
+1836:    or because the matched edge led to that left endpoint.
+1837:    Every reached right vertex is matched. Both endpoints of
+1838:    a matched edge are either reached together or unreached
+1839:    together, so the displayed cover contains exactly one endpoint
+1840:    of each matched edge. It also contains no unmatched vertices.
+1841:    Its size therefore equals the matching size, certifying
+1842:    that the cover is minimum. Give its vertices two rows each
+1843:    and give the remaining vertices one row each.
+1844: 
+1845: The reference
+1846: ``tools.risk_research.robust_bipartite_evaluation.minimum_bipartite_evaluation_counts``
+1847: returns the minimum-budget counts from the graph of evaluation
+1848: profiles.
+1849: 
+1850: .. prf:corollary:: A bounded exact algorithm for additional robust rows
+1851:    :label: cor-finite-design-robust-bounded-cover
+1852: 
+1853:    In the graph construction of
+1854:    :prf:ref:`prop-finite-design-robust-budget-vertex-cover`,
+1855:    feasibility with at most :math:`k` rows beyond the unit
+1856:    floors can be decided in :math:`O(2^k\operatorname{poly}(|V|+|E|))`
+1857:    time. A solution uses counts only one and two.
+1858: 
+1859: .. prf:proof::
+1860: 
+1861:    Keep a cover of the edges already removed and consider the
+1862:    remaining graph and remaining allowance :math:`k'`. A vertex
+1863:    with degree greater than :math:`k'` must be selected. Otherwise
+1864:    all its neighbors would be required. If a leaf is present, some
+1865:    optimum cover contains its neighbor. Replacing a selected leaf
+1866:    with that neighbor covers the only edge of the leaf and keeps
+1867:    the cover size. In each case, select the required vertex and
+1868:    delete its incident edges.
+1869: 
+1870:    Any matching gives a lower bound on the remaining cover size.
+1871:    If the allowance is smaller, the branch is infeasible. For any
+1872:    remaining vertex, a cover selects that vertex or selects all
+1873:    its neighbors. Branch on the two possibilities, reducing the
+1874:    allowance in either branch by at least one. Stop successfully
+1875:    when no edges remain and fail when no rows remain with an edge
+1876:    still uncovered. Each node does polynomial work and the search
+1877:    depth is at most :math:`k` after forced selections are included.
+1878:    This proves the bound.
+1879: 
+1880: A maximal matching provides two initial bounds. Its size is a
+1881: lower bound, and its endpoints form a feasible cover. Search
+1882: these integer allowances to find the minimum. Disconnected
+1883: components can be solved independently because no edge crosses
+1884: between their vertex sets and their row costs add. The reference
+1885: ``tools.risk_research.robust_bounded_cover.minimum_bounded_evaluation_counts``
+1886: returns the counts, including for nonbipartite graphs.
+1887: 
+1888: The minimum proper-control count is attainable on every active
+1889: simplex or product face with a deterministic interior design.
+1890: 
+1891: .. prf:proposition:: Interior lattice for the proper controls
+1892:    :label: prop-finite-design-interior-lattice
+1893: 
+1894:    Suppose a simplex face has :math:`k` vertices and degree :math:`D\geq k`.
+1895:    Set :math:`r=D-k`. Take the
+1896:    :math:`\binom{D-1}{k-1}` points
+[mypy]
+python_version = 3.11
+# Match the Linux CI target for Unix-only resource accounting.
+platform = linux
+files = tools/risk_research, tests/sampling.py, tests/tools/risk_research
+explicit_package_bases = True
+warn_return_any = True
+warn_unused_configs = True
+disallow_untyped_defs = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+disallow_any_generics = True
+warn_unused_ignores = True
+warn_redundant_casts = True
+
+[mypy-tests.*]
+disallow_untyped_defs = False
+disallow_incomplete_defs = False
+
+[mypy-sympy.*]
+ignore_missing_imports = True
+
+[mypy-sage.*]
+ignore_missing_imports = True
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     python.exe                                         3.12.41... C:\ProgramData\miniconda3\python.exe     
+8a118a54039b4507ea7c1481b7af17a9f5bd7321
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/risk_research/README.md -TotalCount 100; Get-ChildItem .github/workflows -Name; rg -n 'ruff|mypy|pytest' .github; "'$env:PYTHONDONTWRITEBYTECODE='"'1'; python -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_robust_bounded_cover.py" in C:\Users\hamak\Documents\git\simploidal-risk-robust-bounded-cover
+ exited 1 in 114ms:
+# Skeleton-risk research tools
+
+This checkout contains optional tools for generating exact risk coefficients,
+searching for recurrences, and checking rational telescoping certificates.
+The standalone exact references in `tests/sampling.py` evaluate the
+coefficients with independent scalar-sum and Gram-propagation methods.
+
+Run commands from the repository root. Install the Python test requirements
+from the [repository README](../../README.md). Use the separate SageMath
+environment for Ore algebra.
+
+## Cross-check a proof claim
+
+The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses
+these commands to reproduce finite checks and isolate counterexamples. Run
+them with the test requirements installed.
+
+```sh
+python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2
+python -m tools.risk_research.proof_checks simplex --vertices 2 --degrees 1 --skeletons 0 --expected 4/3
+python -m tools.risk_research.proof_checks --output .research/graph-check.json graph tools/risk_research/examples/mixed_multigraph.json
+python -m tools.risk_research.proof_checks replay .research/graph-check.json
+```
+
+For a simplex, the checker compares the scalar sum and the population Gram
+propagation. Indices are `M` vertices, degree `D`, and source skeleton
+dimension `m`. Ranges are inclusive. Inactive `m>=D` coefficients are zero
+by the common admissibility check. `--expected` checks one proposed rational
+value against both references. Each simplex oracle has a per-case `--timeout`
+in seconds and uses the existing exact-result cache.
+
+For a graph, the checker compares `thm-skeleton-graph-risk` in the
+[simploidal chapter](../../docs/advanced/simploidal_risk.rst) against
+Bernstein Gram elimination. To check another graph, supply a JSON file with
+`vertex_weights` and `edges` as in the example. List each nondegenerate edge
+with `endpoints` (two zero-based vertex indices), a positive integer `degree`,
+and its evaluation `weight`. Weights are nonnegative integers or exact strings
+such as `"1/8"` and must sum to one across all cells. Repeated endpoints encode
+a loop. Repeated edges have separate indices. Degree-one edges contribute
+through their endpoints and have no interior output row. Zero-weight vertices
+and degree-two-or-higher edges still have a fitting stage. Use small graph
+degrees for dense rational elimination.
+
+The JSON report includes checked coordinates, exact numerator/denominator
+pairs, and source provenance. For graphs it also includes the input and its
+SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+one exact mismatch, and `2` means invalid input or an unavailable check if no
+mismatch was obtained. Use [symbolic certificates](#check-a-symbolic-certificate)
+for supported all-parameter identities and the associated proof to discharge
+the remaining obligations. A proof assistant is optional and is most useful
+when a recurring proof obligation can be formalized and reused.
+
+Use `replay` before citing a saved finite check or when checking it against a
+new revision. It reruns both simplex oracles with a fresh temporary cache or
+recomputes the graph from its embedded specification. Exit code `0` means the
+recorded exact rows were reproduced, including any recorded counterexample.
+Exit code `1` reports changed, added, or missing rows with their exact values.
+Invalid inputs and unavailable calculations return `2`. Compare the saved and
+current revisions and fingerprints in the replay output when source provenance
+matters. Replay compares the listed mathematical cases and uses the embedded
+graph, so retain the original input file if its raw-byte digest matters.
+
+## Choose a proved quantity and its evaluator
+
+For finite products with additive face grouping, use
+`grouped_product.product_group_coefficients` for the exact rational
+coefficients and benchmark, or `grouped_product.compare_grouped_product`
+for a strict comparison. Read the
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+
+For nonvertex faces, `s` is the number of source-face vertices, `q` is
+outside codimension, and `M=s+q`. The constant index is `j=q+1`.
+These quantities are coefficients of sample-size-asymptotic risk under
+uniform-simplex design/evaluation and the documented noise assumptions.
+
+| Inputs | Quantity | Theorem / evaluator | Guarantee and boundary |
+| --- | --- | --- | --- |
+| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite expressions for all active faces |
+| Fixed `j>=3`, absolute bits | Leading constant `c_j` | Finite MZV representation; `mzv_dyadic` | Rational absolute-width interval; operational refusals possible |
+| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Vanishing error and sufficient all-tail thresholds at each fixed pair |
+| Fixed `q>=2,D>=16` | Error uniform in `2<=s<=floor(D**(1/4))` | Growing-face corollary; `nonvertex_growing_faces` | Explicit rational tail; does not grow q |
+| `s,q,D,epsilon` | Finite-D interval and relative-accuracy approximation | [Composition theorem](../../docs/advanced/skeleton_risk_nonvertex_relative_certificate.rst); `nonvertex_relative_certificate` | One fixed-D success certificate, exact inactive zero, or an explicit refusal |
+
+The complete route is `s,q -> c_(q+1) -> A_(s,q) -> [L,U]`.
+The final approximation is `2*L*U/(L+U)` and its certified error is
+`(U-L)/(U+L)`, with the **true coefficient** as denominator. The constant
+interval is clamped to the proved `c_(q+1)>=q+1` lower bound. Precision
+is chosen before a single dyadic evaluation; construction, cutoff search
+and evaluation share one additive numeric budget. The analytic selected
+input budget is separate. Neither is a CPU, RSS or total bit-complexity cap.
+
+For example, save a nondefault one-percent certificate and replay all its
+recorded options using only the standard library:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --face-size 3 --outside 4 --degree 1208925819614629174706193 \
+  --relative-target 1/100 --analytic-work-limit 190000 \
+  --numeric-work-limit 180000 --output /tmp/nonvertex-relative.json
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+research-checks.yml
+.github\workflows\research-checks.yml:31:          python -m pytest -q
+.github\workflows\research-checks.yml:35:      - run: python -m mypy
+.github\workflows\research-checks.yml:48:      - run: python -m pytest -q --durations=10
+.github\workflows\research-checks.yml:60:      - run: python -m mypy
+.github\workflows\research-checks.yml:109:          python -m pytest -q -k native tests/tools/risk_research/test_saved_records.py tests/tools/risk_research/test_vertex_asymptotic.py
+.github\workflows\research-checks.yml:135:          "$pythonLocation/bin/python" -m pytest -q -k native_sage tests/tools/risk_research/test_triangle_recurrence.py
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'
+@'
+from itertools import combinations
+from tools.risk_research.robust_bounded_cover import minimum_bounded_evaluation_counts, _bounded_cover
+total = 0
+for n in range(1, 7):
+    edges = tuple(combinations(range(n), 2))
+    masks = tuple((1 << u) | (1 << v) for u, v in edges)
+    covers = sorted(range(1 << n), key=int.bit_count)
+    for graph in range(1 << len(edges)):
+        es = tuple(e for i, e in enumerate(edges) if graph & (1 << i))
+        ms = tuple(m for i, m in enumerate(masks) if graph & (1 << i))
+        k = next(c.bit_count() for c in covers if all(c & m for m in ms))
+        out = minimum_bounded_evaluation_counts(n, es)
+        assert sum(out) == n+k
+        assert all(x in (1, 2) for x in out)
+        assert all(out[u]+out[v] >= 3 for u,v in es)
+        for b in {0, k, max(0,k-1)}:
+            wit = _bounded_cover(es,b)
+            assert (wit is not None) == (b >= k)
+            if wit is not None:
+                assert len(wit) <= b and all(u in wit or v in wit for u,v in es)
+        total += 1
+print(total, 'simple labeled graphs checked')
+'@ | python -
+"'$p = '"'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe'; if (Test-Path "'$p) { & $p -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_robust_bounded_cover.py }
+' in C:\Users\hamak\Documents\git\simploidal-risk-robust-bounded-cover
+ exited 1 in 2916ms:
+33867 simple labeled graphs checked
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconfig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_parse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdline_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturing
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-robust-bounded-cover']
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'; "'$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='"'1'; & 'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe' -m pytest -q -s -p no:cacheprovider tests/tools/risk_research/test_robust_bounded_cover.py; "'$i=0; Get-Content AGENTS.md | % { $i++; "${i}: $_" }; git diff --check 588f044484731c37bf25d4e9e8fe9a3bd61b9aec' in C:\Users\hamak\Documents\git\simploidal-risk-robust-bounded-cover
+ succeeded in 438ms:
+...
+3 passed in 0.06s
+1: # Research workflow
+2: 
+3: - The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+4: - For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theorem by its Sphinx label and record the exact domain of any result or certificate.
+5: - Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revision for evidence used in a claim.
+6: - Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation commands.
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content .agents/skills/review-risk-proof/SKILL.md | % { $i++; "${i}: $_" }' in C:\Users\hamak\Documents\git\simploidal-risk-robust-bounded-cover
+ succeeded in 36ms:
+1: ---
+2: name: review-risk-proof
+3: description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+4: ---
+5: 
+6: # Review a risk proof
+7: 
+8: Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+9: 
+10: ## Check the proof obligations
+11: 
+12: - Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+13: - Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+14: - In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+15: - For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+16: 
+17: ## Test the weakest step
+18: 
+19: Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+20: 
+21: - For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+22: - For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+23: - For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+24: - For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+25: 
+26: ## Report the review
+27: 
+28: Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+
+codex
+The implementation already enforces the branching condition missing from the proof. All three targeted tests passed, and the returned minimum counts matched exhaustive subset enumeration on all 33,867 labeled simple graphs with one to six vertices.
+
+Review comment:
+
+- [P3] Branch only on vertices incident to an uncovered edge — C:/Users/hamak/Documents/git/simploidal-risk-robust-bounded-cover/docs/advanced/finite_design_risk.rst:1871-1874
+  In `cor-finite-design-robust-bounded-cover`, the claim that both branches spend at least one row fails if the remaining graph has an isolated vertex. For example, a four-cycle plus an isolated vertex with allowance two passes the reductions and matching check, but selecting all neighbors of the isolated vertex leaves both the edges and the allowance unchanged. Specify that the branch vertex is an endpoint of a remaining edge, as `_bounded_cover` already does, so the depth bound follows for the full graph domain ([AGENTS.md:4](AGENTS.md#L4)).
+The implementation already enforces the branching condition missing from the proof. All three targeted tests passed, and the returned minimum counts matched exhaustive subset enumeration on all 33,867 labeled simple graphs with one to six vertices.
+
+Review comment:
+
+- [P3] Branch only on vertices incident to an uncovered edge — C:/Users/hamak/Documents/git/simploidal-risk-robust-bounded-cover/docs/advanced/finite_design_risk.rst:1871-1874
+  In `cor-finite-design-robust-bounded-cover`, the claim that both branches spend at least one row fails if the remaining graph has an isolated vertex. For example, a four-cycle plus an isolated vertex with allowance two passes the reductions and matching check, but selecting all neighbors of the isolated vertex leaves both the edges and the allowance unchanged. Specify that the branch vertex is an endpoint of a remaining edge, as `_bounded_cover` already does, so the depth bound follows for the full graph domain ([AGENTS.md:4](AGENTS.md#L4)).

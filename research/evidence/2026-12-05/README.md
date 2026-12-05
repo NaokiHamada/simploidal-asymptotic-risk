@@ -8,6 +8,9 @@ original paths, SHA-256 digests, and the Git heads where the files were recovere
 A recorded worktree head gives the recovery location. Use the revision recorded
 inside a report as the run revision when the report provides one.
 
+The [worktree archive](worktree-archive/README.md) preserves the original review
+transcripts, validation scripts, and provenance from the two retired ZIPs.
+
 The scripts retain their experiment inputs and seeds. Paths have been adapted to
 the archived layout, including cross-worktree imports. The text is stored in UTF-8
 with LF line endings. Workstation path prefixes have been removed. When identical

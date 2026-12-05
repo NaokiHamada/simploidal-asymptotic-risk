@@ -1,0 +1,1290 @@
+﻿codex : 2026-12-01T11:01:06.433778Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: S
+hell snapshot not supported yet for PowerShell
+発生場所 行:2 文字:76
++ ... | Out-Null; codex review --base 76bc37e141c887c9eb19b4cd608d76b8675b7 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-01T11:0... for PowerShell:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-ordered-finite-pooling
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a23143-f0b8-7c91-b45b-b38e4a44c533
+--------
+user
+changes against '76bc37e141c887c9eb19b4cd608d76b8675b78ab'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:/Users/hamak/.codex/me
+mories/MEMORY.md -Pattern 'ordered.finite|finite.pooling|simploidal.risk' | Select-Object -First 15
+git diff --stat 76bc37e141c887c9eb19b4cd608d76b8675b78ab
+Get-ChildItem -Force -Name" in C:\Users\hamak\Documents\git\simploidal-risk-ordered-finite-pooling
+ succeeded in 273ms:
+
+C:\Users\hamak\.codex\memories\MEMORY.md:10:- rollout_summaries/2026-10-31T18-03-15-GEwi-pytorch_bsf_simploidal_risk_cl
+osed_forms_pr607.md (cwd=\\?\C:\Users\hamak\Documents\UnityProjects\ingame-ml-demo, rollout_path=C:\Users\hamak\.codex\
+sessions\2026\11\01\rollout-2026-11-01T03-03-16-01a19321-4dc9-7022-88ff-1ee43491c8d2.jsonl, updated_at=2026-11-01T01:44
+:59+00:00, thread_id=01a19321-4dc9-7022-88ff-1ee43491c8d2, success; substantive work occurred in C:\Users\hamak\Documen
+ts\git\pytorch-bsf and merged as PR #607)
+C:\Users\hamak\.codex\memories\MEMORY.md:14:- simploidal-risk, asymptotic-risk, C(q)=sum_s c_s/q_s, weighted-face-incid
+ence, corner-collision, multigraph, loop, ell_D, OEIS-A000384, harmonic-numbers, tetrahedral-facet, Fraction, PR-607
+C:\Users\hamak\.codex\memories\MEMORY.md:27:- Verify formulas independently with exact `Fraction` checks plus Gram/mode
+/polynomial-integration comparisons; cover loops, identified corners, mixed degrees, evaluation weights, and boundary c
+ases. Relevant files are `docs/advanced/simploidal_risk.rst`, `docs/advanced/skeleton_risk_theory.rst`, `tests/simploid
+al_graph_risk.py`, `tests/simploidal_incidence.py`, and `tests/sampling.py`. [Task 1]
+C:\Users\hamak\.codex\memories\MEMORY.md:33:- A rebase conflict in `docs/advanced/simploidal_risk.rst` can accidentally
+ erase newer public API context -> preserve upstream assembled-API documentation and distinguish analytic scalar simpli
+fications from the runtime estimator, which still uses matrix propagation. [Task 1]
+C:\Users\hamak\.codex\memories\MEMORY.md:83:## Task 1: Fix NumPy typing and deliver simploidal-risk PR #607
+C:\Users\hamak\.codex\memories\MEMORY.md:87:- rollout_summaries/2026-10-31T18-03-15-GEwi-pytorch_bsf_simploidal_risk_cl
+osed_forms_pr607.md (cwd=\\?\C:\Users\hamak\Documents\UnityProjects\ingame-ml-demo, rollout_path=C:\Users\hamak\.codex\
+sessions\2026\11\01\rollout-2026-11-01T03-03-16-01a19321-4dc9-7022-88ff-1ee43491c8d2.jsonl, updated_at=2026-11-01T01:44
+:59+00:00, thread_id=01a19321-4dc9-7022-88ff-1ee43491c8d2, success; PR #607 squash-merged)
+C:\Users\hamak\.codex\memories\MEMORY.md:91:- PR-607, 970c505b957eaacc96bdd5ea74f9b318c6cc0a87, b581ca7016df0309e7a1171
+e2f6a821cf7e1a9a0, 25 CI checks, Codecov, mypy, combinatorics.py, WinError-1314, --match-head-commit, docs/simploidal-r
+isk-closed-forms
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/finite_design_risk.rst               |  69 ++++++++++++++
+ .../risk_research/test_ordered_finite_counts.py    |  49 ++++++++++
+ tools/risk_research/ordered_finite_counts.py       | 100 +++++++++++++++++++++
+ 3 files changed, 218 insertions(+)
+.agents
+.benchmarks
+.github
+.mypy_cache
+.pytest_cache
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff 76bc37e141c887c9eb19b4cd608d76b8675
+b78ab
+git ls-files '*AGENTS*'
+Get-Content AGENTS.md,.agents/skills/review-risk-proof/SKILL.md,CONTRIBUTING.md
+foreach("'$d in @('"'.','docs','docs/advanced','tests','tests/risk_research','tools','tools/risk_research')) { Get-Chil
+dItem -LiteralPath "'$d -Filter '"'AGENTS*.md' | Select-Object -ExpandProperty FullName }" in C:\Users\hamak\Documents\
+git\simploidal-risk-ordered-finite-pooling
+ succeeded in 244ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/finite_design_risk.rst b/docs/advanced/finite_design_risk.rst
+index 3e8d070..9dadf7b 100644
+--- a/docs/advanced/finite_design_risk.rst
++++ b/docs/advanced/finite_design_risk.rst
+@@ -722,6 +722,75 @@ heap keyed by risk coefficient evaluates this assignment in
+ counts use budget :math:`\sum_j m_jx_j` regardless of the
+ assignment.
+ 
++.. prf:proposition:: Finite count pooling with ordered floors and any group limit
++   :label: prop-finite-design-ordered-count-dp
++
++   Let :math:`c_1\leq\cdots\leq c_d` be nonnegative coefficients
++   with positive integer floors :math:`p_1\leq\cdots\leq p_d`.
++   For integer budget :math:`N\geq\sum_{i=1}^d p_i`, put
++   :math:`B=N-\sum_i p_i` and let :math:`x_1<\cdots<x_R` list
++   the distinct integers in
++
++   .. math::
++
++      \bigcup_{i=1}^d\{p_i,p_i+1,\ldots,p_i+B\}.
++
++   The minimum risk with at most :math:`K` different row
++   counts, or infeasibility, can be found with
++   :math:`O(KRd(B+1))` arithmetic, comparison and dictionary
++   operations after sorting the candidate levels. Two layers
++   indexed by group count suffice to store the costs.
++
++.. prf:proof::
++
++   The ordered-floor exchange from
++   :prf:ref:`prop-finite-design-pooling-floor` preserves integer
++   counts, so choose an optimum with nondecreasing counts.
++   Every face receives at most :math:`B` rows above its
++   minimum. Hence the candidate levels contain every count in
++   the optimum. Equal counts form consecutive groups.
++
++   Write :math:`P_t=\sum_{i=1}^t p_i` and
++   :math:`C_t=\sum_{i=1}^t c_i`. Let :math:`A_{k,r}(t,b)` be the
++   least risk on the first :math:`t` faces using exactly
++   :math:`k` counts among the first :math:`r` levels and
++   :math:`P_t+b` rows. Set :math:`A_{0,r}(0,0)=0` and take other
++   impossible states to be :math:`+\infty`. The answer is the
++   least :math:`A_{k,R}(d,B)` for :math:`k\leq K`.
++
++   The optimum either skips level :math:`x_r` or uses it on
++   the last interval :math:`s+1,\ldots,t`, with :math:`s<t` and
++   :math:`x_r\geq p_t`. That interval consumes
++   :math:`(t-s)x_r-(P_t-P_s)` rows above the floors. The cost
++   of adding it is :math:`(C_t-C_s)/x_r`. The earlier groups
++   must use levels strictly below :math:`x_r`.
++
++   For fixed :math:`k,r`, sweep :math:`t` in increasing order.
++   Just before computing a state at :math:`t`, add the prefix
++   :math:`s=t-1` to a dictionary. For each
++   :math:`0\leq b'\leq B`, use key
++   :math:`b'-s x_r+P_s` and take the minimum at that key of
++   :math:`A_{k-1,r-1}(s,b')-C_s/x_r`. Only finite values need
++   entries. The preceding-prefix state needed for slack
++   :math:`b` and last level :math:`x_r` has that key equal to
++   :math:`b-tx_r+P_t`. Thus the dictionary already minimizes
++   over all possible starts. When :math:`x_r\geq p_t`, add
++   :math:`C_t/x_r` to the lookup and take its minimum with
++   :math:`A_{k,r-1}(t,b)`. When the floor is too large, only the
++   state that skips this level is feasible.
++
++   Each sweep inserts and queries at most
++   :math:`d(B+1)` entries. The previous group layer and the
++   current layer require :math:`O(Rd(B+1))` stored costs.
++   Saving the winning transitions across all layers also
++   recovers an optimal allocation. For rational coefficients,
++   all finite state values and comparisons use rational
++   arithmetic.
++
++The research function
++``tools.risk_research.ordered_finite_counts.minimum_ordered_count_allocation``
++implements the recurrence and reconstructs an exact optimal allocation.
++
+ The minimum proper-control count is attainable on every active
+ simplex or product face with a deterministic interior design.
+ 
+diff --git a/tests/tools/risk_research/test_ordered_finite_counts.py b/tests/tools/risk_research/test_ordered_finite_co
+unts.py
+new file mode 100644
+index 0000000..1583052
+--- /dev/null
++++ b/tests/tools/risk_research/test_ordered_finite_counts.py
+@@ -0,0 +1,49 @@
++"""Verify the ordered-floor dynamic program against exhaustive allocations."""
++
++from collections import Counter
++from collections.abc import Sequence
++from fractions import Fraction
++from itertools import combinations_with_replacement
++from random import Random
++
++import pytest
++
++from tools.risk_research.ordered_finite_counts import minimum_ordered_count_allocation
++
++
++def _risk(coefficients: Sequence[Fraction], counts: Sequence[int]) -> Fraction:
++    return sum((c / n for c, n in zip(coefficients, counts, strict=True)), Fraction(0))
++
++
++def test_ordered_count_solver_matches_exhaustive_rational_budgets():
++    generator = Random(1892)
++    for case in range(360):
++        size = generator.randrange(2, 7)
++        slack = generator.randrange(8)
++        limit = generator.randrange(1, size + 1)
++        offset = 10**20 if case % 3 == 0 else 0
++        floors = sorted(offset + generator.randrange(1, 8) for _ in range(size))
++        coefficients = sorted(Fraction(generator.randrange(0, 50), generator.randrange(1, 12)) for _ in floors)
++        budget = sum(floors) + slack
++        feasible = []
++        for choices in combinations_with_replacement(range(size), slack):
++            increments = Counter(choices)
++            counts = [floor + increments[i] for i, floor in enumerate(floors)]
++            if len(set(counts)) <= limit:
++                feasible.append(_risk(coefficients, counts))
++        actual = minimum_ordered_count_allocation(coefficients, floors, budget, limit)
++        if not feasible:
++            assert actual is None
++        else:
++            assert actual is not None and sum(actual) == budget and len(set(actual)) <= limit
++            assert all(n >= p for n, p in zip(actual, floors, strict=True))
++            assert _risk(coefficients, actual) == min(feasible)
++
++
++def test_ordered_counts_check_floor_and_budget_boundaries():
++    c = (Fraction(0), Fraction(1), Fraction(2))
++    assert minimum_ordered_count_allocation(c, (1, 2, 3), 5, 3) is None
++    assert minimum_ordered_count_allocation(c, (1, 2, 3), 6, 2) is None
++    assert minimum_ordered_count_allocation(c, (1, 2, 3), 6, 3) == (1, 2, 3)
++    with pytest.raises(ValueError, match="ordered together"):
++        minimum_ordered_count_allocation(c, (2, 1, 3), 8, 2)
+diff --git a/tools/risk_research/ordered_finite_counts.py b/tools/risk_research/ordered_finite_counts.py
+new file mode 100644
+index 0000000..df3e98f
+--- /dev/null
++++ b/tools/risk_research/ordered_finite_counts.py
+@@ -0,0 +1,100 @@
++"""Exact finite allocation when risk coefficients and floors are ordered together."""
++
++from collections.abc import Sequence
++from dataclasses import dataclass
++from fractions import Fraction
++from itertools import accumulate, pairwise
++
++
++@dataclass(frozen=True, slots=True)
++class _Interval:
++    start: int
++    stop: int
++    count: int
++    previous: "_Interval | None"
++
++
++_Layer = list[dict[tuple[int, int], tuple[Fraction, _Interval | None]]]
++
++
++def _next_group_layer(
++    previous: _Layer, levels: Sequence[int], floors: Sequence[int], floor_sums: Sequence[int], risk_sums: Sequence[Fra
+ction], slack: int
++) -> _Layer:
++    """Sweep floor-relative budgets for one more distinct count."""
++    layer: _Layer = [{}]
++    for r, count in enumerate(levels):
++        costs = layer[-1].copy()
++        starts: dict[int, tuple[Fraction, int, _Interval | None]] = {}
++        for start, floor in enumerate(floors):
++            if floor > count:
++                break
++            stop = start + 1
++            prefix_shift = floor_sums[start] - start * count
++            end_shift = floor_sums[stop] - stop * count
++            prefix_risk = risk_sums[start] / count
++            end_risk = risk_sums[stop] / count
++            for used in range(slack + 1):
++                prefix = previous[r].get((start, used))
++                if prefix is None:
++                    continue
++                key = used + prefix_shift
++                value = prefix[0] - prefix_risk
++                known = starts.get(key)
++                if known is None or value < known[0]:
++                    starts[key] = value, start, prefix[1]
++            for used in range(slack + 1):
++                key = used + end_shift
++                candidate = starts.get(key)
++                if candidate is None:
++                    continue
++                adjusted, first, path = candidate
++                value = adjusted + end_risk
++                best = costs.get((stop, used))
++                if best is None or value < best[0]:
++                    costs[(stop, used)] = value, _Interval(first, stop, count, path)
++        layer.append(costs)
++    return layer
++
++
++def minimum_ordered_count_allocation(
++    coefficients: Sequence[Fraction], minima: Sequence[int], budget: int, max_distinct_counts: int
++) -> tuple[int, ...] | None:
++    """Return an exact integer optimum for nondecreasing coefficients and floors.
++
++    Coefficients are nonnegative Fractions and the minima are positive integers.
++    Return None if the budget and the permitted count limit are incompatible.
++    """
++    size = len(minima)
++    if not size or len(coefficients) != size:
++        raise ValueError("coefficients and minima must have matching nonzero lengths")
++    if any(not isinstance(c, Fraction) or c < 0 for c in coefficients):
++        raise ValueError("coefficients must be nonnegative Fractions")
++    if any(type(p) is not int or p < 1 for p in minima):
++        raise ValueError("minima must be positive integers")
++    if any(a > b for a, b in pairwise(minima)) or any(a > b for a, b in pairwise(coefficients)):
++        raise ValueError("coefficients and minima must be ordered together")
++    if type(budget) is not int or budget < 0 or type(max_distinct_counts) is not int or max_distinct_counts < 1:
++        raise ValueError("budget must be nonnegative and max_distinct_counts must be positive")
++    floor_sums = list(accumulate(minima, initial=0))
++    slack = budget - floor_sums[-1]
++    if slack < 0:
++        return None
++    if not slack:
++        return tuple(minima) if len(set(minima)) <= max_distinct_counts else None
++    risk_sums = list(accumulate(coefficients, initial=Fraction(0)))
++    levels = sorted({count for floor in minima for count in range(floor, floor + slack + 1)})
++    layer: _Layer = [{(0, 0): (Fraction(0), None)}] * (len(levels) + 1)
++    best: tuple[Fraction, _Interval | None] | None = None
++    for _ in range(min(max_distinct_counts, size, len(levels))):
++        layer = _next_group_layer(layer, levels, minima, floor_sums, risk_sums, slack)
++        candidate = layer[-1].get((size, slack))
++        if candidate is not None and (best is None or candidate[0] < best[0]):
++            best = candidate
++    if best is None:
++        return None
++    path = best[1]
++    counts = [0] * size
++    while path is not None:
++        counts[path.start : path.stop] = [path.count] * (path.stop - path.start)
++        path = path.previous
++    return tuple(counts)
+AGENTS.md
+# Research workflow
+
+- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theore
+m by its Sphinx label and record the exact domain of any result or certificate.
+- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and cer
+tificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revi
+sion for evidence used in a claim.
+- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation com
+mands.
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting 
+in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bound
+s, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and d
+ependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of th
+e statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimens
+ion. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coeffic
+ients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic 
+equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument fo
+r each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count f
+ace occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-
+risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leadi
+ng-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exerc
+ise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, 
+and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or 
+the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skelet
+ons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_mul
+tigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences
+ belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact r
+ows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, p
+arameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exception
+al indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion 
+requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing
+ justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any t
+ool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof ob
+ligations actually checked. If only a restricted claim is established, state its exact domain.
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.tx
+t
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools
+/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+C:\Users\hamak\Documents\git\simploidal-risk-ordered-finite-pooling\AGENTS.md
+Get-ChildItem : �p�X 'C:\Users\hamak\Documents\git\simploidal-risk-ordered-finite-pooling\tests\risk_research' �����݂�
+�Ȃ����ߌ��o�ł��܂���B
+�����ꏊ �s:5 ����:108
++ ... search')) { Get-ChildItem -LiteralPath $d -Filter 'AGENTS*.md' | Sele ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\hamak\...s\risk_research:String) [Get-ChildItem], ItemNotFound 
+   Exception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+ 
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach($d in @('"'tests/tools','tests/tools
+/risk_research')) { Get-ChildItem -LiteralPath "'$d -Filter '"'AGENTS*.md' }
+Get-Content mypy.ini
+git rev-parse HEAD
+git status --short
+rg -n 'pooling-floor|at most N|exactly N|budget|count-dp' docs/advanced/finite_design_risk.rst
+Get-Command python -ErrorAction SilentlyContinue
+Get-ChildItem "'$HOME/.conda/envs -Name
+rg -n '"'finite|pytest' tools/risk_research/README.md" in C:\Users\hamak\Documents\git\simploidal-risk-ordered-finite-p
+ooling
+ succeeded in 175ms:
+[mypy]
+python_version = 3.11
+# Match the Linux CI target for Unix-only resource accounting.
+platform = linux
+files = tools/risk_research, tests/sampling.py, tests/tools/risk_research
+explicit_package_bases = True
+warn_return_any = True
+warn_unused_configs = True
+disallow_untyped_defs = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+disallow_any_generics = True
+warn_unused_ignores = True
+warn_redundant_casts = True
+
+[mypy-tests.*]
+disallow_untyped_defs = False
+disallow_incomplete_defs = False
+
+[mypy-sympy.*]
+ignore_missing_imports = True
+
+[mypy-sage.*]
+ignore_missing_imports = True
+9bbcd112adfc519d8524b50acfe306820869a3c6
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+5:describe the large-budget limit. For a realized design, the conditional
+59:limit of expectations for large budgets. At small budgets, almost-sure
+97:counts. At total budget 12, :math:`(3,6,3)` attains the minimum
+441:A sample budget of :math:`N` induces the lower share
+447:   :label: prop-finite-design-pooling-floor
+482:   swaps also preserve integer counts at a fixed budget.
+496:   :label: cor-finite-design-pooling-floor-monge
+499:   :prf:ref:`prop-finite-design-pooling-floor`, fix
+549:   :label: ex-finite-design-pooling-floor-gap
+571:   At the fixed budget, the larger count in the first split
+577:   floors :math:`(6,88,198)` and budget :math:`405` after
+602:endpoint. At budget :math:`N=10` the floors are
+618:   budget :math:`N`, a feasible allocation minimizing
+630:   The budget imposes :math:`y=(N-lx)/h`. Feasibility requires
+722:counts use budget :math:`\sum_j m_jx_j` regardless of the
+726:   :label: prop-finite-design-ordered-count-dp
+730:   For integer budget :math:`N\geq\sum_{i=1}^d p_i`, put
+747:   :prf:ref:`prop-finite-design-pooling-floor` preserves integer
+858:remaining one three times. The budget is 64 and the uniform-evaluation
+927:with multiplicities :math:`5,20,10`. At budget 64, start with one
+1327:and `integer budgets <https://github.com/opthub-org/pytorch-bsf/pull/752>`__.
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     python.exe                                         3.12.41... C:\ProgramData\miniconda3\python.exe     
+mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455
+mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed
+mlflow-efcea2173544ff9536c36277c828657dabc7becb
+pytorch-bsf
+video-snipper
+.conda_envs_dir_test
+15:these commands to reproduce finite checks and isolate counterexamples. Run
+46:SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+53:Use `replay` before citing a saved finite check or when checking it against a
+65:For finite products with additive face grouping, use
+69:[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+78:| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite express
+ions for all active faces |
+80:| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Van
+ishing error and sufficient all-tail thresholds at each fixed pair |
+140:nonfinite values fail.
+273:- `.research/skeleton-risk/resources/user-supplied/kauers-d-finite-functions.pdf`
+327:are explicit. A candidate with successful finite checks is still labeled
+354:.venv/bin/python -m pytest tests/tools/risk_research -q -o addopts=''
+367:  .venv/bin/python -m pytest tests/tools/risk_research/test_triangle_recurrence.py \
+374:ordinary exact, parser and finite-residual tests still run without Sage.
+384:the finite rational and harmonic identities used in the proof.
+431:field, rather than testing finitely many sequence values:
+464:dimension polynomials, finite radical enclosures and an infinite-tail bound:
+475:finite radical certificates and infinite tails. Separate Newton interpolation
+486:The finite part checks degrees 1 through 624; an analytic inequality proves
+492:all-at-once wins exactly at degrees3..11, with no ties. All63 finite
+494:a separate analytic inequality proves the entire infinite tail.
+509:recorded order/degree space; a successful finite fit remains a conjecture
+520:MZV and every finite signed combination. Target-width selection terminates
+529:`leading_constant_mzv` constructs `c_q`, for every fixed `q>=3`, as a finite
+537:## Coefficient heights in the general finite construction
+558:Arb integral. This concerns the leading constant, not a finite-degree
+590:finite harmonic telescope and low-weight zeta identities. Thus `C6=540*c5`
+602:These are leading constants; no finite-degree remainder or joint limit is
+609:from an exact finite harmonic telescope and convergent low-weight identities.
+618:`c7_closed_form` reduces the general finite-MZV expression for `c7` to
+620:finite coefficient algebra, convergent products and duality. The
+628:finite-degree-error or automatic next-index claim.
+641:For every `M>=4,D>=256`, the finite-degree error is additionally bounded
+693:  .venv/bin/python -m pytest tests/tools/risk_research/test_vertex_asymptotic.py \
+731:Its proof reduces to four rational telescoping identities with finite
+790:## Certified finite-degree errors in codimension four
+792:`nonvertex_q4_error` specializes a proved finite-degree relative-error
+794:finite-degree error from uncertainty in the positive leading constant.
+799:## Sharper finite-degree errors in codimension four
+803:the finite-degree relative error to `O(log(D)/D)`, with explicit constants;
+805:The leading-constant interval and finite-degree error remain separate.
+808:## Explicit finite-degree errors at every fixed nonvertex codimension
+839:certification, including a line-ending change. A finite set of its
+860:This does not classify the finite prefix below `H(M)`.
+875:its analytic error and finite-degree error, including their cross terms.
+902:finite numerical checks are implementation validation, not its proof.
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$s=Get-Content docs/advanced/finite_design_r
+isk.rst; $s[418..500]; $s[602..725]
+python -B -m pytest -p no:cacheprovider -o addopts='"'' -q tests/tools/risk_research/test_ordered_finite_counts.py
+python -B -m mypy --cache-dir NUL tools/risk_research/ordered_finite_counts.py tests/tools/risk_research/test_ordered_f
+inite_counts.py
+git diff --check 76bc37e141c887c9eb19b4cd608d76b8675b78ab" in C:\Users\hamak\Documents\git\simploidal-risk-ordered-fini
+te-pooling
+ succeeded in 212ms:
+
+   Let :math:`p_s\geq1` be the proper-control counts, :math:`c_s\geq0` the
+   population coefficients, and :math:`N\geq\sum_s p_s` an integer. Among
+   integer allocations with :math:`n_s\geq p_s` and :math:`\sum_s n_s=N`,
+   the population objective :math:`\sum_s c_s/n_s` is minimized by starting
+   at :math:`n_s=p_s` and repeatedly assigning an extra row to a face with
+   largest marginal decrease :math:`c_s/[n_s(n_s+1)]`.
+
+.. prf:proof::
+
+   For each face, the decrease after successive additions is a
+   nonincreasing sequence. A feasible allocation takes a prefix of that
+   sequence from each face. Once the first unused term on each face is
+   known, every other remaining term on that face is at most its first
+   unused term. Selecting the largest such first term at each step
+   therefore takes the globally largest remaining decrease while
+   respecting the prefix constraint. Summing the chosen decreases
+   proves optimality, including ties and zero coefficients.
+
+The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
+The following continuous comparison describes what happens if a
+bound on the number of distinct sampling shares is imposed as well.
+A sample budget of :math:`N` induces the lower share
+:math:`\ell_s=p_s/N`. The continuous comparison bounds the integer
+population objective, which is :math:`N^{-1}\sum_s c_s/q_s` at
+:math:`q_s=n_s/N`.
+
+.. prf:proposition:: Pooling with minimum per-face shares
+   :label: prop-finite-design-pooling-floor
+
+   Let each face :math:`s` have :math:`c_s>0` and a required
+   sampling share :math:`\ell_s>0`, with :math:`\sum_s\ell_s\leq1`.
+   Minimize :math:`\sum_s c_s/q_s` subject to
+   :math:`\sum_s q_s=1`, :math:`q_s\geq\ell_s` and at most
+   :math:`K` distinct shares. Assume this set is nonempty.
+   If the floors are nondecreasing in an ordering of the faces
+   by nondecreasing :math:`c_s`, there is an optimum whose equal
+   shares form intervals in that ordering.
+
+   For a fixed partition, let :math:`m_G=|G|`,
+   :math:`\overline c_G=m_G^{-1}\sum_{s\in G}c_s` and
+   :math:`\ell_G=\max_{s\in G}\ell_s`. Its optimal per-face shares,
+   whenever :math:`\sum_Gm_G\ell_G\leq1`, are
+
+   .. math::
+
+      q_G=\max\!\left\{\ell_G,\sqrt{\overline c_G/\lambda}\right\},
+      \qquad \sum_Gm_Gq_G=1,
+
+   for some :math:`\lambda>0`.
+
+.. prf:proof::
+
+   The constraint on the number of shares is a finite union of
+   closed conditions from the possible partitions. Positive
+   floors and the total share make the feasible set compact, so
+   an optimum exists. Order the faces as in the statement. If
+   two successive faces :math:`s,t` have :math:`q_s>q_t`, then
+   :math:`q_t\geq\ell_t\geq\ell_s` and the shares can be swapped.
+   The risk before the swap minus the risk after is
+   :math:`(c_t-c_s)(1/q_t-1/q_s)\geq0`. The swap preserves the
+   total and the number of distinct shares. Sorting by successive
+   swaps therefore yields an optimum with ordered shares. The
+   swaps also preserve integer counts at a fixed budget.
+
+   For the fixed partition, minimize each term
+   :math:`m_G(\overline c_G/q_G+\lambda q_G)` over
+   :math:`q_G\geq\ell_G`. Differentiation gives the stated
+   maximum of the floor and the unconstrained stationary point.
+   The sum of shares, with multiplicities, varies continuously
+   from infinity down to :math:`\sum_G m_G\ell_G` as
+   :math:`\lambda` increases, reaching that value at finite
+   :math:`\lambda` since all floors are positive. At a multiplier
+   with sum one the added linear term is constant across feasible
+   allocations, proving optimality.
+
+.. prf:corollary:: Monge costs with ordered minimum shares
+   :label: cor-finite-design-pooling-floor-monge
+
+   Under the ordering assumption of
+   :prf:ref:`prop-finite-design-pooling-floor`, fix
+   :math:`\lambda>0` and give every interval :math:`I` the cost
+
+:math:`(2/5,1/10,1/10)` because the edge has four proper controls.
+Pooling the edge and the second endpoint with shares
+:math:`(2/5,1/5,2/5)` gives objective :math:`18429/7000<3`,
+while the two possible interval partitions have lower bounds
+:math:`34967/10500>3` and :math:`4152/875>3`, respectively.
+In the integer problem, the noninterval pair must take at
+least four rows per face and leave a row for the remaining
+endpoint. Thus the counts :math:`(4,2,4)` give the unique
+integer optimum with at most two distinct values.
+
+.. prf:proposition:: Exact search for two finite row counts
+   :label: prop-finite-design-two-count-pooling
+
+   Let :math:`d` faces have nonnegative coefficients :math:`c_s`
+   and positive integer lower counts :math:`p_s`. At integer
+   budget :math:`N`, a feasible allocation minimizing
+   :math:`\sum_s c_s/n_s` with at most two distinct row counts
+   can be found with :math:`O(d^2)` arithmetic operations and
+   comparisons after sorting the floors. The search also
+   detects infeasibility. The corresponding continuous
+   problem with real row counts has the same bound.
+
+.. prf:proof::
+
+   Check the single-count allocation directly. For two counts,
+   write :math:`x\leq y` for the smaller and larger values,
+   and :math:`l` and :math:`h=d-l` for their positive face counts.
+   The budget imposes :math:`y=(N-lx)/h`. Feasibility requires
+   :math:`x\leq N/d`, :math:`y\geq \max_s p_s`, and at least
+   :math:`l` floors no greater than :math:`x`. Among faces with
+   :math:`p_s\leq x`, give the smaller count to the :math:`l`
+   smallest coefficients. This minimizes the contribution
+   proportional to :math:`1/x-1/y\geq0` and leaves all other
+   faces feasible at :math:`y`.
+
+   Between successive floor values, and from the largest floor
+   onward, the eligible set is fixed.
+   If the selected coefficient sum is :math:`A` and the
+   remaining sum is :math:`B`, the objective on this interval is
+
+   .. math::
+
+      \frac{A}{x}+\frac{hB}{N-lx},\qquad
+      x_* = \frac{N}{l+\sqrt{lhB/A}}.
+
+   It decreases up to its stationary point :math:`x_*` and
+   increases thereafter when both sums are positive. If
+   :math:`A=0`, use the least feasible count. If only :math:`B=0`,
+   use the largest. Clip the interval by the feasibility
+   bounds above. Its upper endpoint may be included since
+   the previously eligible faces are still eligible there.
+   In the continuous case use the stationary point clipped
+   to this interval. In the integer case, feasible values of
+   :math:`x` satisfy :math:`lx\equiv N\pmod h`. There are none
+   if :math:`\gcd(l,h)` does not divide :math:`N`. Otherwise
+   there is one residue class modulo :math:`h/\gcd(l,h)`.
+   Compare the nearest feasible elements of that progression
+   on either side of :math:`x_*`, keeping the boundary element
+   if the entire feasible progression lies on one side.
+
+   Sweep the floors in increasing order and maintain the
+   eligible faces sorted by coefficient. Inserting all faces
+   into a list costs :math:`O(d^2)` operations. A prefix sum of
+   coefficients gives :math:`A` for every possible :math:`l`
+   at each floor threshold in linear work. Each pair of a
+   threshold and a count :math:`l` then takes constant work in
+   the real problem and a bounded number of arithmetic steps
+   using a congruence in the integer problem. For the stated
+   arithmetic bound, precompute the reduced moduli and their
+   inverses for the :math:`d-1` values of :math:`l` in
+   :math:`O(d\log d)` steps by the Euclidean algorithm. The
+   operation count treats square roots and integer rounding
+   as arithmetic operations. For rational coefficients the
+   required rounding is exact with integer square roots.
+   Rationalize :math:`x_*` to write it as
+   :math:`(U\pm\sqrt{R})/V` with integers :math:`U,V`,
+   :math:`V>0`, and rational :math:`R\geq0`, unless :math:`x_*`
+   is already rational. To obtain its floor, replace
+   :math:`\sqrt R` by its floor for addition and its ceiling for
+   subtraction before dividing by :math:`V`.
+
+The research function
+``tools.risk_research.finite_two_counts.minimum_two_count_allocation``
+implements the integer search with rational coefficients.
+
+.. prf:proposition:: Assign faces to prescribed finite count levels
+   :label: prop-finite-design-assigned-count-levels
+
+   Given increasing counts :math:`x_1<\cdots<x_K` with
+   positive multiplicities :math:`m_j` summing to the number
+   of faces, there is a feasible assignment if and only if
+
+   .. math::
+
+      \#\{s:p_s\leq x_j\}\geq\sum_{i=1}^j m_i
+      \qquad (1\leq j\leq K).
+
+   A risk-minimizing assignment repeatedly gives the current
+   count to the :math:`m_j` lowest-coefficient unassigned faces
+   among those whose minima are at most :math:`x_j`.
+
+.. prf:proof::
+
+   The first :math:`j` counts can serve only the faces on the
+   left side of the inequality. Conversely, all earlier
+   assignments at step :math:`j` use faces already counted on
+   that side, so the inequality leaves at least :math:`m_j`
+   eligible faces unassigned. This proves feasibility of the
+   sweep. Within an optimum consistent with the earlier
+   assignments, a chosen face with a smaller coefficient can
+   swap its later count with any larger-coefficient face at
+   :math:`x_j`. The smaller-coefficient face satisfies the
+   current minimum constraint and the other face receives a
+   larger count. The swap cannot increase risk. Induction
+   gives an optimum consistent with all choices in the sweep.
+
+Sorting by minimum and maintaining the eligible faces in a
+heap keyed by risk coefficient evaluates this assignment in
+:math:`O(d\log d)` operations for :math:`d` faces. The prescribed
+counts use budget :math:`\sum_j m_jx_j` regardless of the
+assignment.
+
+.. prf:proposition:: Finite count pooling with ordered floors and any group limit
+   :label: prop-finite-design-ordered-count-dp
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+C:\ProgramData\miniconda3\python.exe: No module named mypy
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py="$HOME/.conda/envs/pytorch-bsf/python.ex
+e"
+& $py -B -m pytest -p no:cacheprovider -o addopts='"'' -q tests/tools/risk_research/test_ordered_finite_counts.py
+& "'$py -B -m mypy --cache-dir NUL tools/risk_research/ordered_finite_counts.py tests/tools/risk_research/test_ordered_
+finite_counts.py' in C:\Users\hamak\Documents\git\simploidal-risk-ordered-finite-pooling
+ exited 1 in 1580ms:
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconf
+ig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_pa
+rse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdl
+ine_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial
+_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_
+conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturi
+ng
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Use
+rs\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', '
+C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-ordere
+d-finite-pooling']
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py="$HOME/.conda/envs/pytorch-bsf/python.ex
+e"
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='"'1'
+& "'$py -B -m pytest -s -p no:cacheprovider -o addopts='"'' -q tests/tools/risk_research/test_ordered_finite_counts.py
+& "'$py -B -m mypy --cache-dir NUL --show-traceback tools/risk_research/ordered_finite_counts.py tests/tools/risk_resea
+rch/test_ordered_finite_counts.py' in C:\Users\hamak\Documents\git\simploidal-risk-ordered-finite-pooling
+ exited 1 in 1147ms:
+..
+2 passed in 0.47s
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+Please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: use --pdb to drop into pdb
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 225, in makedirs
+FileNotFoundError: [WinError 3] 指定されたパスが見つかりません。: 'NUL\\3.11'
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py="$HOME/.conda/envs/pytorch-bsf/python.ex
+e"
+& $py -B -m mypy --cache-dir /dev/null --show-traceback tools/risk_research/ordered_finite_counts.py tests/tools/risk_r
+esearch/test_ordered_finite_counts.py
+Get-Content requirements-typecheck.in
+Get-ChildItem .mypy_cache -Name
+Get-Content tools/risk_research/finite_two_counts.py -TotalCount 100' in C:\Users\hamak\Documents\git\simploidal-risk-o
+rdered-finite-pooling
+ succeeded in 372ms:
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+Please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: use --pdb to drop into pdb
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 215, in makedirs
+  File "<frozen os>", line 215, in makedirs
+  File "<frozen os>", line 225, in makedirs
+PermissionError: [WinError 5] アクセスが拒否されました。: '/dev'
+
+-r requirements-test.in
+-c requirements-test.txt
+mypy
+3.11
+.gitignore
+CACHEDIR.TAG
+"""Exact finite allocations with at most two different per-face counts."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+from heapq import merge
+from itertools import groupby
+from math import gcd, isqrt, lcm
+
+
+def _stationary_floor(budget: int, low: int, radicand: Fraction) -> int:
+    """Round the stationary point down using integer square roots."""
+    divisor = low**2 - radicand
+    if not divisor:
+        return budget // (2 * low)
+    rational = budget * low / divisor
+    radical = -budget / divisor
+    denominator = lcm(rational.denominator, radical.denominator)
+    scaled_radical = (radical * denominator) ** 2 * radicand
+    root = isqrt(scaled_radical.numerator // scaled_radical.denominator)
+    signed = root if radical > 0 else -root - (root**2 != scaled_radical)
+    return (int(rational * denominator) + signed) // denominator
+
+
+def minimum_two_count_allocation(
+    coefficients: Sequence[Fraction], minima: Sequence[int], budget: int
+) -> tuple[int, ...] | None:
+    """Minimize the population objective with at most two distinct counts.
+
+    Coefficients must be nonnegative Fractions and per-face minima must be
+    positive integers. Return None when no allocation meets the budget.
+    """
+    size = len(minima)
+    if not size or len(coefficients) != size:
+        raise ValueError("coefficients and minima must have matching nonzero lengths")
+    if any(not isinstance(c, Fraction) or c < 0 for c in coefficients):
+        raise ValueError("coefficients must be nonnegative Fractions")
+    if any(not isinstance(p, int) or isinstance(p, bool) or p < 1 for p in minima):
+        raise ValueError("minima must be positive integers")
+    if not isinstance(budget, int) or isinstance(budget, bool) or budget < 0:
+        raise ValueError("budget must be a nonnegative integer")
+    if budget < sum(minima):
+        return None
+
+    total = sum(coefficients, Fraction(0))
+    tallest = max(minima)
+    equal, remainder = divmod(budget, size)
+    best_risk = total / equal if not remainder and equal >= tallest else None
+    winner: tuple[int, int, int, int] | None = None
+    progressions: list[tuple[int, int] | None] = []
+    for small_faces in range(1, size):
+        large_faces = size - small_faces
+        divisor = gcd(small_faces, large_faces)
+        if budget % divisor:
+            progressions.append(None)
+        else:
+            period = large_faces // divisor
+            inverse = pow(small_faces // divisor, -1, period)
+            progressions.append((period, (budget // divisor * inverse) % period))
+
+    ordered = sorted(range(size), key=minima.__getitem__)
+    by_floor = {minimum: list(faces) for minimum, faces in groupby(ordered, key=minima.__getitem__) if minimum <= equal
+}
+    floors = list(by_floor)
+    eligible: list[tuple[Fraction, int]] = []
+    for threshold, following in zip(floors, [*floors[1:], equal], strict=True):
+        incoming = sorted((coefficients[face], face) for face in by_floor[threshold])
+        eligible = list(merge(eligible, incoming)) if eligible else incoming
+        small_cost = Fraction(0)
+        for small_faces, ((coefficient, _), progression) in enumerate(zip(eligible, progressions), start=1):
+            small_cost += coefficient
+            if progression is None:
+                continue
+            period, residue = progression
+            large_faces = size - small_faces
+            upper = min(following, equal, (budget - large_faces * tallest) // small_faces)
+            first = threshold + (residue - threshold) % period
+            last = upper - (upper - residue) % period
+            if first > last:
+                continue
+            large_cost = total - small_cost
+            if not small_cost:
+                station = first
+            elif not large_cost:
+                station = last
+            else:
+                station = _stationary_floor(budget, small_faces, small_faces * large_faces * large_cost / small_cost)
+            before = station - (station - residue) % period
+            for small in (max(first, min(last, before)), max(first, min(last, before + period))):
+                large = (budget - small_faces * small) // large_faces
+                risk = small_cost / small + large_cost / large
+                if best_risk is None or risk < best_risk:
+                    best_risk = risk
+                    winner = threshold, small_faces, small, large
+
+    if winner is None:
+        return None if best_risk is None else (equal,) * size
+    threshold, small_faces, small, large = winner
+    cheapest = sorted((coefficients[i], i) for i, minimum in enumerate(minima) if minimum <= threshold)
+    counts = [large] * size
+    for _, i in cheapest[:small_faces]:
+        counts[i] = small
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem .github/workflows -Name
+rg -n 'mypy|pytest|ruff|black|sphinx' .github/workflows requirements-typecheck.txt
+"'$py="$HOME/.conda/envs/pytorch-bsf/python.exe"
+& $py -B -c "from mypy import api; print(api.run(['"'--no-incremental','--cache-dir','', 'tools/risk_research/ordered_f
+inite_counts.py','tests/tools/risk_research/test_ordered_finite_counts.py']))\"" in C:\Users\hamak\Documents\git\simplo
+idal-risk-ordered-finite-pooling
+ exited 1 in 454ms:
+research-checks.yml
+requirements-typecheck.txt:8:mypy==2.4.1
+requirements-typecheck.txt:9:mypy-extensions==1.2.0
+requirements-typecheck.txt:14:pytest==9.2.0
+.github/workflows\research-checks.yml:31:          python -m pytest -q
+.github/workflows\research-checks.yml:35:      - run: python -m mypy
+.github/workflows\research-checks.yml:36:      - run: python -m sphinx -E -W --keep-going -b latex docs build/latex
+.github/workflows\research-checks.yml:48:      - run: python -m pytest -q --durations=10
+.github/workflows\research-checks.yml:60:      - run: python -m mypy
+.github/workflows\research-checks.yml:73:      - run: python -m sphinx -E -W --keep-going -b latex docs build/latex
+.github/workflows\research-checks.yml:109:          python -m pytest -q -k native tests/tools/risk_research/test_saved_
+records.py tests/tools/risk_research/test_vertex_asymptotic.py
+.github/workflows\research-checks.yml:135:          "$pythonLocation/bin/python" -m pytest -q -k native_sage tests/tool
+s/risk_research/test_triangle_recurrence.py
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "mypy\api.py", line 72, in run
+  File "mypy\api.py", line 59, in _run
+  File "mypy\api.py", line 73, in <lambda>
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 225, in makedirs
+PermissionError: [WinError 5] アクセスが拒否されました。: '3.11'
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py="$HOME/.conda/envs/pytorch-bsf/python.ex
+e"
+& $py -B -m mypy --no-incremental --cache-dir .mypy_cache --show-traceback tools/risk_research/ordered_finite_counts.py
+ tests/tools/risk_research/test_ordered_finite_counts.py' in C:\Users\hamak\Documents\git\simploidal-risk-ordered-finit
+e-pooling
+ exited 1 in 436ms:
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+Please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: use --pdb to drop into pdb
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 200, in __init__
+  File "mypy\metastore.py", line 172, in connect_db
+sqlite3.OperationalError: unable to open database file
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py="$HOME/.conda/envs/pytorch-bsf/python.ex
+e"
+& $py -B -m mypy --help | Select-String '"'cache|sqlite'
+@'
+from fractions import Fraction
+from itertools import combinations_with_replacement, product
+from tools.risk_research.ordered_finite_counts import minimum_ordered_count_allocation as solve
+checked = 0
+for d in range(1, 5):
+    for floors in combinations_with_replacement(range(1, 4), d):
+        for slack in range(5):
+            groups = {}
+            for excess in product(range(slack + 1), repeat=d):
+                if sum(excess) == slack:
+                    counts = tuple(p + x for p, x in zip(floors, excess))
+                    groups.setdefault(len(set(counts)), []).append(counts)
+            for coeffs in combinations_with_replacement(map(Fraction, (0, 1, 3)), d):
+                def risk(counts):
+                    return sum(c/n for c,n in zip(coeffs, counts))
+                for k in range(1, d+2):
+                    expected = min((risk(ns) for count, allocs in groups.items() if count <= k for ns in allocs), defau
+lt=None)
+                    actual = solve(coeffs, floors, sum(floors)+slack, k)
+                    if actual is None:
+                        assert expected is None
+                    else:
+                        assert sum(actual) == sum(floors) + slack and len(set(actual)) <= k
+                        assert all(n >= p for n, p in zip(actual, floors))
+                        assert risk(actual) == expected
+                    checked += 1
+print(checked)
+'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-ordered-finite-pooling
+ succeeded in 2405ms:
+
+  Adjust how mypy incrementally type checks and caches modules. Mypy caches
+  type information about modules into a cache to let you speed up future
+  --no-incremental          Disable module cache (inverse: --incremental)
+  --cache-dir DIR           Store module cache info in the given folder in
+                            incremental mode (defaults to '.mypy_cache')
+  --sqlite-cache            Use a sqlite database to store the cache (inverse:
+                            --no-sqlite-cache)
+  --cache-fine-grained      Include fine-grained dependency information in the
+                            cache for the mypy daemon
+  --no-fixed-format-cache   Do not use new fixed format cache (inverse:
+                            --fixed-format-cache)
+  --skip-version-check      Allow using cache written by older mypy version
+  --skip-cache-mtime-checks
+                            Skip cache internal consistency checks based on
+  Define MYPY_CACHE_DIR to override configuration cache_dir path.
+8255
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py="$HOME/.conda/envs/pytorch-bsf/python.ex
+e"
+& $py -B -m mypy --no-sqlite-cache --no-incremental --cache-dir NUL tools/risk_research/ordered_finite_counts.py tests/
+tools/risk_research/test_ordered_finite_counts.py' in C:\Users\hamak\Documents\git\simploidal-risk-ordered-finite-pooli
+ng
+ succeeded in 2530ms:
+mypy.ini: note: unused section(s): [mypy-sympy.*], [mypy-sage.*]
+Success: no issues found in 2 source files
+
+codex
+The recurrence in `prop-finite-design-ordered-count-dp` correctly enforces the ordered floors, exact budget, and limit 
+on distinct counts. Both new tests passed, independent exhaustive enumeration agreed on 8,255 small instances, and mypy
+ found no issues in the changed Python files.
+The recurrence in `prop-finite-design-ordered-count-dp` correctly enforces the ordered floors, exact budget, and limit on distinct counts. Both new tests passed, independent exhaustive enumeration agreed on 8,255 small instances, and mypy found no issues in the changed Python files.

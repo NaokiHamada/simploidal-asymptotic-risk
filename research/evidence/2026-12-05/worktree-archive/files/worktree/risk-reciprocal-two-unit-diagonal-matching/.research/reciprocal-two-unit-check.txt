@@ -1,0 +1,7 @@
+﻿Run from the shared Git parent:
+python ./risk-positive-clone-margin-scratch/check_reciprocal_two_unit_row_matching.py
+
+5,946 exhaustive reciprocal inputs on up to 3 labels.
+375 random inputs with an explicit odd cycle: 82 infeasible, 231 zero optimum, and 62 positive optimum.
+223-bit capacity or margin case.
+Two asymmetric controls where row test cost is zero but original optimum is one.

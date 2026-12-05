@@ -1,0 +1,119 @@
+[
+  {
+    "file": "risk-local-chart-pipeline/.research/local-inverse-pilot.py",
+    "original_path": ".research/local-inverse-pilot.py",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-local-chart-pipeline",
+    "revision": "6c901fbc969255376201670f8d1acea3f83f08db",
+    "merge_pr": 274,
+    "main_reproduction_path": "tools/risk_research/projected_chart_inverse_experiment.py",
+    "sha256": "985cc84f599c9d7ae5cd5ca3c6e186220e7bcd7e283c0e39657404a0107e345e"
+  },
+  {
+    "file": "risk-local-chart-pipeline/.research/local-pipeline-pr.md",
+    "original_path": ".research/local-pipeline-pr.md",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-local-chart-pipeline",
+    "revision": "6c901fbc969255376201670f8d1acea3f83f08db",
+    "merge_pr": 274,
+    "main_reproduction_path": null,
+    "sha256": "46a1b30237f10e18911e17cf18098da49c4d5c01055254ce8452ae51bfe524a8"
+  },
+  {
+    "file": "risk-moment-matched-components/.research/curved-chart-review.log",
+    "original_path": ".research/curved-chart-review.log",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-moment-matched-components",
+    "revision": "6ba9dd0e70b6eb5a90744e3eaa64f75156836fcf",
+    "merge_pr": 272,
+    "main_reproduction_path": null,
+    "sha256": "102e77159c797fb98840aed7709829eaaccb0def925f9e29836799e99c30f052"
+  },
+  {
+    "file": "risk-moment-matched-components/.research/gls-final-review.log",
+    "original_path": ".research/gls-final-review.log",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-moment-matched-components",
+    "revision": "6ba9dd0e70b6eb5a90744e3eaa64f75156836fcf",
+    "merge_pr": 272,
+    "main_reproduction_path": null,
+    "sha256": "403f88d114579374cb3fb609a661eb5bf68f12f382864fc6fe6be2e52ddb0dad"
+  },
+  {
+    "file": "risk-moment-matched-components/.research/moment-matched-pr.md",
+    "original_path": ".research/moment-matched-pr.md",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-moment-matched-components",
+    "revision": "6ba9dd0e70b6eb5a90744e3eaa64f75156836fcf",
+    "merge_pr": 272,
+    "main_reproduction_path": null,
+    "sha256": "521e94f510ff7193d85ccbaea8f0dac15c6f9585513648403170193863a88ada"
+  },
+  {
+    "file": "risk-moment-matched-components/.research/moment-proof-review.log",
+    "original_path": ".research/moment-proof-review.log",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-moment-matched-components",
+    "revision": "6ba9dd0e70b6eb5a90744e3eaa64f75156836fcf",
+    "merge_pr": 272,
+    "main_reproduction_path": null,
+    "sha256": "9a62bd056786d44197329a6f1f0ed9232e1aa53e9fc229d40d3051fd2d4665a9"
+  },
+  {
+    "file": "risk-moment-matched-components/.research/projected-risk-oracle.py",
+    "original_path": ".research/projected-risk-oracle.py",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-moment-matched-components",
+    "revision": "6ba9dd0e70b6eb5a90744e3eaa64f75156836fcf",
+    "merge_pr": 272,
+    "main_reproduction_path": "tools/risk_research/projected_moment_benchmark.py",
+    "sha256": "2dd57db2dd6a1cc2fc9cdc17e92af25dc5f4da12fb2a81d8aa04ba06d16dca16"
+  },
+  {
+    "file": "risk-moment-matched-components/.research/rotation-proof-review.log",
+    "original_path": ".research/rotation-proof-review.log",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-moment-matched-components",
+    "revision": "6ba9dd0e70b6eb5a90744e3eaa64f75156836fcf",
+    "merge_pr": 272,
+    "main_reproduction_path": null,
+    "sha256": "7cffea31551235b9bdf7d24e950210553022fdbc5d839e430e1ac2d4492bfbf4"
+  },
+  {
+    "file": "risk-projected-density-diagnostics/.research/finite-diagnostic.py",
+    "original_path": ".research/finite-diagnostic.py",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-projected-density-diagnostics",
+    "revision": "186fcb2154b30a87c4a2883587424f1259f41bf5",
+    "merge_pr": 276,
+    "main_reproduction_path": "tools/risk_research/projected_density_diagnostic_experiment.py",
+    "sha256": "6265fe9021033991ffbe25cc9621942d1001512b77437246cc7d23bd003cf22e"
+  },
+  {
+    "file": "risk-projected-density-diagnostics/.research/projected-diagnostics-pr.md",
+    "original_path": ".research/projected-diagnostics-pr.md",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-projected-density-diagnostics",
+    "revision": "186fcb2154b30a87c4a2883587424f1259f41bf5",
+    "merge_pr": 276,
+    "main_reproduction_path": null,
+    "sha256": "541d48af3c0ae2fa4380b0c7aa8b1ddc5b7993da0f4acb63367bd1ffccfe5c58"
+  },
+  {
+    "file": "risk-projected-moment-pilots/.research/pilot-experiment.py",
+    "original_path": ".research/pilot-experiment.py",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-projected-moment-pilots",
+    "revision": "a9f776861b924b127c53d243bcab60861820ea3b",
+    "merge_pr": 273,
+    "main_reproduction_path": "tools/risk_research/projected_moment_pilots.py",
+    "sha256": "72ab09c6059874198d02e74ccc09bad0e2f14be08929b8c6eefadb7378f69a51"
+  },
+  {
+    "file": "risk-projected-moment-pilots/.research/projected-pilots-pr.md",
+    "original_path": ".research/projected-pilots-pr.md",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-projected-moment-pilots",
+    "revision": "a9f776861b924b127c53d243bcab60861820ea3b",
+    "merge_pr": 273,
+    "main_reproduction_path": null,
+    "sha256": "b1000e902e19057ac09d6e08d902429e729bb6986d9ef907c5cd09591460b988"
+  },
+  {
+    "file": "risk-reset-repeat-design/.research/repeat-design-pr.md",
+    "original_path": ".research/repeat-design-pr.md",
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-reset-repeat-design",
+    "revision": "9e86e66be4407af387e0edb9ed630ff56f3f46fe",
+    "merge_pr": 277,
+    "main_reproduction_path": null,
+    "sha256": "4f68d2e4803ab69bee8d5680d7f9f9f17ddb8e4631e31d393d19e81aeb813b60"
+  }
+]

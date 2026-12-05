@@ -1,0 +1,12 @@
+﻿Checker in ../risk-positive-clone-margin-scratch/check_bipartite_backbone_split_four.py
+Run from the shared Git directory using:
+python ./risk-positive-clone-margin-scratch/check_bipartite_backbone_split_four.py 1400
+
+Targeted exact tests: circuit sizes 3 and 4; paid first tier 1/4 at root load 3.
+Seeded comparison hit counts:
+circuits of size 1: 26
+circuits of size 2: 17
+free ranks 3 and 4: 12 and 6
+closed-infeasible width-three sides: 9
+Both signed-cut network gains verified at every feasible one-unit mode with all-closed infeasible.
+96 full backbones; 28,672 exact fixed modes.

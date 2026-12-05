@@ -1,0 +1,1978 @@
+﻿codex : 2026-12-01T07:31:50.842312Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: S
+hell snapshot not supported yet for PowerShell
+発生場所 行:2 文字:22
++ ... ONUTF8='1'; codex review --base origin/main -c 'model_reasoning_effor ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-01T07:3... for PowerShell:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-exact-pooling-comparison
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a23084-5ba3-7412-b4c7-f905230e03fa
+--------
+user
+changes against 'origin/main'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:\\Users\\hamak\\.codex\\memories\\ME
+MORY.md'; if (Test-Path -LiteralPath "'$p) { Select-String -LiteralPath $p -Pattern '"'simploidal-risk-exact-pooling-co
+mparison|simploidal-asymptotic-risk|exact pooling|review-risk-proof' }; git status --short; git diff --stat 7ef7f24afeb
+92054545f896f40a44e224e8c14e5" in C:\Users\hamak\Documents\git\simploidal-risk-exact-pooling-comparison
+ succeeded in 209ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/skeleton_risk_vector_pooling.rst    | 47 +++++++++++++++++++++++
+ tests/tools/risk_research/test_comparison.py      | 11 ++++++
+ tests/tools/risk_research/test_grouped_product.py | 14 ++++++-
+ tools/risk_research/comparison.py                 | 40 ++++++++++++++++---
+ 4 files changed, 106 insertions(+), 6 deletions(-)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff 7ef7f24afeb92054545f896f40a44e224e8
+c14e5; git rev-parse --show-toplevel; git config --get codex.project_doc_fallback_filenames; rg --files --hidden -g AGE
+NTS.md -g AGENTS.override.md -g '"'!.git'"' -g CONTRIBUTING.md; Get-Content .agents/skills/review-risk-proof/SKILL.md" 
+in C:\Users\hamak\Documents\git\simploidal-risk-exact-pooling-comparison
+ succeeded in 493ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/skeleton_risk_vector_pooling.rst b/docs/advanced/skeleton_risk_vector_pooling.rst
+index 303dfbe..8cd0c81 100644
+--- a/docs/advanced/skeleton_risk_vector_pooling.rst
++++ b/docs/advanced/skeleton_risk_vector_pooling.rst
+@@ -282,3 +282,50 @@ denominator of each reduced ratio by integer square roots.
+ For a rational all-at-once benchmark, an irrational optimum
+ guarantees that sufficient outward precision will separate
+ the two risks. A rational optimum can be compared exactly.
++
++.. prf:proposition:: Equality of two pooled risks
++   :label: prop-risk-equality-two-groupings
++
++   For two lists of nonnegative rational coefficients,
++   discard zeros and partition the remaining coefficients
++   from both lists into classes under
++   :math:`A\sim B \iff A/B\in(\mathbb Q^\times)^2`.
++   Within each class choose a representative :math:`b`.
++   The two optimal risks are equal exactly when the two
++   rational totals of :math:`\sqrt{A/b}` agree in every
++   class, counting repetitions.
++
++.. prf:proof::
++
++   Both sums of square roots are nonnegative, so equality
++   of their squares is equivalent to equality of the sums.
++   In their difference, each class contributes
++   :math:`d_b\sqrt b` for a rational difference :math:`d_b`.
++   In the common splitting field, each :math:`\sqrt b`
++   transforms under a sign character of the Galois group.
++   Two characters agree only if their ratio of roots is
++   fixed by the group and hence rational. Thus distinct
++   classes have distinct characters. Applying the projection
++   that averages the automorphisms weighted by the character
++   of :math:`\sqrt b` gives just :math:`d_b\sqrt b`.
++   Indeed, the product of two distinct sign characters has
++   average zero. Therefore the difference vanishes exactly
++   when every :math:`d_b` vanishes.
++
++The helper ``tools.risk_research.comparison.radical_sums_equal``
++first cancels identical coefficients with their multiplicities.
++It then finds the remaining square classes by testing ratios
++to representatives. For :math:`u` distinct uncancelled positive
++radicands and :math:`s` square classes, this uses at most
++:math:`us` rational square tests and requires no integer
++factorization. The grouped-product coefficients can be passed
++to the helper as the two lists. A negative equality test
++means that outward interval bounds will eventually separate
++the risks as their precision increases.
++
++For two quadratic segments, retaining both factor dimensions
++as separate labels gives coefficients
++:math:`(1/4,1/2,1/2,1)`. Retaining only their sum gives
++:math:`(1/4,2,1)`. The mixed categories combine with
++:math:`2\sqrt{1/2}=\sqrt 2`, so both groupings have
++optimal risk :math:`(3/2+\sqrt 2)^2`.
+diff --git a/tests/tools/risk_research/test_comparison.py b/tests/tools/risk_research/test_comparison.py
+index a149395..f66a58b 100644
+--- a/tests/tools/risk_research/test_comparison.py
++++ b/tests/tools/risk_research/test_comparison.py
+@@ -24,6 +24,7 @@ from tools.risk_research.comparison import (
+     coefficient_values,
+     dimension_polynomials,
+     radical_comparison,
++    radical_sums_equal,
+     rational_radical_square,
+ )
+ from tools.risk_research.exact import record_fraction
+@@ -146,6 +147,16 @@ def test_rational_radical_square(values, expected):
+     assert rational_radical_square(values) == expected
+ 
+ 
++def test_radical_sums_equal_compares_each_fractional_square_class():
++    left = tuple(map(Fraction, ("1/8", "9/8", "1/3", "1/3", "0")))
++    assert radical_sums_equal(iter(left), iter((Fraction(2), Fraction(4, 3))))
++    assert not radical_sums_equal(left, (Fraction(2), Fraction(1, 3)))
++    assert not radical_sums_equal((Fraction(2), Fraction(3)), (Fraction(5),))
++    assert radical_sums_equal((), (Fraction(0),))
++    with pytest.raises(ValueError, match="nonnegative Fractions"):
++        radical_sums_equal((Fraction(-1),), (Fraction(-1),))
++
++
+ def test_radicals_require_increased_precision_for_a_close_strict_sign():
+     values = (Fraction(1) + Fraction(1, 2**100),)
+     with pytest.raises(ArithmeticError, match="unresolved"):
+diff --git a/tests/tools/risk_research/test_grouped_product.py b/tests/tools/risk_research/test_grouped_product.py
+index 01904f3..413923f 100644
+--- a/tests/tools/risk_research/test_grouped_product.py
++++ b/tests/tools/risk_research/test_grouped_product.py
+@@ -4,7 +4,7 @@ from fractions import Fraction
+ 
+ import pytest
+ 
+-from tools.risk_research.comparison import rational_radical_square
++from tools.risk_research.comparison import radical_sums_equal, rational_radical_square
+ from tools.risk_research.grouped_product import compare_grouped_product, product_group_coefficients
+ 
+ 
+@@ -35,6 +35,18 @@ def test_strict_comparison_does_not_claim_a_winner_in_a_tie():
+         compare_grouped_product(factors, labels=labels, max_bits=32)
+ 
+ 
++def test_different_groupings_share_the_same_irrational_optimum():
++    factors = ((2, 2), (2, 2))
++    separate_labels = (((0, 0), (1, 0)), ((0, 0), (0, 1)))
++    separate, _ = product_group_coefficients(factors, labels=separate_labels)
++    pooled, _ = product_group_coefficients(factors)
++    fully_pooled, _ = product_group_coefficients(factors, labels=(((), ()), ((), ())))
++    assert len(separate) == 4 and len(pooled) == 3
++    assert rational_radical_square(pooled.values()) is None
++    assert radical_sums_equal(separate.values(), pooled.values())
++    assert not radical_sums_equal(pooled.values(), fully_pooled.values())
++
++
+ def test_certificate_accepts_benchmarks_beyond_the_decimal_conversion_limit():
+     factors = ((2, 2),) + ((2, 1),) * 15000
+     result = compare_grouped_product(factors)
+diff --git a/tools/risk_research/comparison.py b/tools/risk_research/comparison.py
+index 0ae3079..0715607 100644
+--- a/tools/risk_research/comparison.py
++++ b/tools/risk_research/comparison.py
+@@ -8,6 +8,7 @@ These optional research tools use no numerical or computer-algebra dependency.
+ import argparse
+ import hashlib
+ import math
++from collections import Counter
+ from collections.abc import Iterable
+ from fractions import Fraction
+ from pathlib import Path
+@@ -135,6 +136,15 @@ def _root_bounds(value: Fraction, bits: int) -> tuple[int, int]:
+     return lower, upper
+ 
+ 
++def _rational_root(value: Fraction) -> Fraction | None:
++    """Return the nonnegative square root when it belongs to the rationals."""
++    numerator = math.isqrt(value.numerator)
++    denominator = math.isqrt(value.denominator)
++    if numerator**2 == value.numerator and denominator**2 == value.denominator:
++        return Fraction(numerator, denominator)
++    return None
++
++
+ def rational_radical_square(values: Iterable[Fraction]) -> Fraction | None:
+     """Return the exact square of a radical sum when it is rational."""
+     terms = tuple(values)
+@@ -146,15 +156,35 @@ def rational_radical_square(values: Iterable[Fraction]) -> Fraction | None:
+     reference = positive[0]
+     total = Fraction(0)
+     for value in positive:
+-        ratio = value / reference
+-        numerator = math.isqrt(ratio.numerator)
+-        denominator = math.isqrt(ratio.denominator)
+-        if numerator**2 != ratio.numerator or denominator**2 != ratio.denominator:
++        ratio_root = _rational_root(value / reference)
++        if ratio_root is None:
+             return None
+-        total += Fraction(numerator, denominator)
++        total += ratio_root
+     return reference * total**2
+ 
+ 
++def radical_sums_equal(left: Iterable[Fraction], right: Iterable[Fraction]) -> bool:
++    """Test equality of two nonnegative radical sums without integer factorization."""
++    left_terms = tuple(left)
++    right_terms = tuple(right)
++    if any(not isinstance(value, Fraction) or value < 0 for terms in (left_terms, right_terms) for value in terms):
++        raise ValueError("radicands must be nonnegative Fractions")
++    difference = Counter(left_terms)
++    difference.subtract(right_terms)
++    totals: dict[Fraction, Fraction] = {}
++    for value, multiplicity in difference.items():
++        if not value or not multiplicity:
++            continue
++        for representative in totals:
++            ratio_root = _rational_root(value / representative)
++            if ratio_root is not None:
++                totals[representative] += multiplicity * ratio_root
++                break
++        else:
++            totals[value] = Fraction(multiplicity)
++    return not any(totals.values())
++
++
+ class RadicalComparison(TypedDict):
+     """Integer enclosure data for a strict radical comparison."""
+ 
+C:/Users/hamak/Documents/git/simploidal-risk-exact-pooling-comparison
+error: invalid key: codex.project_doc_fallback_filenames
+AGENTS.md
+CONTRIBUTING.md
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting 
+in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bound
+s, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and d
+ependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of th
+e statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimens
+ion. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coeffic
+ients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic 
+equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument fo
+r each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count f
+ace occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-
+risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leadi
+ng-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exerc
+ise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, 
+and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or 
+the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skelet
+ons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_mul
+tigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences
+ belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact r
+ows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, p
+arameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exception
+al indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion 
+requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing
+ justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any t
+ool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof ob
+ligations actually checked. If only a restricted claim is established, state its exact domain.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$paths=@('"'AGENTS.override.md','AGENTS.md',
+'docs/AGENTS.override.md','docs/AGENTS.md','docs/advanced/AGENTS.override.md','docs/advanced/AGENTS.md','tests/AGENTS.o
+verride.md','tests/AGENTS.md','tests/tools/AGENTS.override.md','tests/tools/AGENTS.md','tests/tools/risk_research/AGENT
+S.override.md','tests/tools/risk_research/AGENTS.md','tools/AGENTS.override.md','tools/AGENTS.md','tools/risk_research/
+AGENTS.override.md','tools/risk_research/AGENTS.md'); foreach("'$p in $paths) { if (Test-Path -LiteralPath $p) { Write-
+Output "--- $p"; $i=0; Get-Content -LiteralPath $p | ForEach-Object { '"'{0,4}: {1}' -f (++"'$i),$_ } } }; Get-Content 
+CONTRIBUTING.md; Get-Content docs/advanced/skeleton_risk_vector_pooling.rst; Get-Content tools/risk_research/grouped_pr
+oduct.py' in C:\Users\hamak\Documents\git\simploidal-risk-exact-pooling-comparison
+ succeeded in 164ms:
+--- AGENTS.md
+   1: # Research workflow
+   2: 
+   3: - The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+   4: - For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the 
+theorem by its Sphinx label and record the exact domain of any result or certificate.
+   5: - Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, a
+nd certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and sourc
+e revision for evidence used in a claim.
+   6: - Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validati
+on commands.
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.tx
+t
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools
+/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+Allocation by several additive face statistics
+==============================================
+
+Use a fixed block of simplex factors and repeat it :math:`k` times
+as in :prf:ref:`thm-risk-repeated-product-dimension`. Choose an
+integer vector :math:`T(\mathbf r)` for each active face shape
+:math:`\mathbf r` of one block. On the full product, group faces
+by the sum of their vectors over all blocks. Share the samples
+equally among faces in each group and optimize the group shares.
+
+For one block write
+
+.. math::
+
+   f_{\mathbf r}=\prod_i f_{i,r_i},\qquad
+   g_{\mathbf r}=\prod_i(a^{(i)}_{r_i}/f_{i,r_i}),\qquad
+   \tau_{\mathbf r}=g_{\mathbf r}/f_{\mathbf r}.
+
+Let :math:`f_s,g_s` be the sums of :math:`f_{\mathbf r},
+g_{\mathbf r}` over shapes with :math:`T(\mathbf r)=s`,
+respectively. Translate the label set by one of its points and
+use coordinates in a basis of the lattice generated by its
+differences. The transformed labels then generate :math:`\mathbb Z^d`
+for some :math:`d\geq0`, and include zero. This change has
+no effect on the groups.
+
+.. prf:theorem:: Risk exponent for vector-valued pooling
+   :label: thm-risk-vector-pooling
+
+   For :math:`d>0`, the function
+
+   .. math::
+
+      H(\theta)=\log\sum_s f_s e^{\theta\cdot s}
+                   +\log\sum_s g_s e^{-\theta\cdot s},
+         \qquad \theta\in\mathbb R^d,
+
+   has a unique minimizer :math:`\theta_*`. Write
+   :math:`L=\exp(H(\theta_*))`. The two block laws proportional
+   to :math:`f_s e^{\theta_*\cdot s}` and
+   :math:`g_s e^{-\theta_*\cdot s}` have the same mean
+   :math:`\mu`. Let :math:`\Sigma_F,\Sigma_G` be their
+   positive definite covariance matrices. Then the optimal
+   normalized risk with this grouping satisfies
+
+   .. math::
+
+      R_T(k)=L^k
+         \frac{2^d\sqrt{\det\Sigma_F\,\det\Sigma_G}}
+                    {\det(\Sigma_F+\Sigma_G)}(1+o(1)).
+
+   The optimal distribution of the group vector, centered by
+   :math:`k\mu` and divided by :math:`\sqrt k`, converges to
+   a centered normal law with covariance
+   :math:`2(\Sigma_F^{-1}+\Sigma_G^{-1})^{-1}`.
+
+   If :math:`S=\sum_{\mathbf r}\sqrt{f_{\mathbf r}g_{\mathbf r}}`,
+   the shape-optimal risk is :math:`S^{2k}` and
+   :math:`L\geq S^2`. Equality holds exactly when one
+   :math:`\theta` and a positive constant :math:`c` satisfy
+
+   .. math::
+
+      \tau_{\mathbf r}=c\,e^{2\theta\cdot T(\mathbf r)}
+
+   on the block's active shapes, in the chosen coordinates.
+   In that case the group optimum equals the shape optimum
+   at every :math:`k`. For :math:`d=0` the risk is
+   :math:`(\sum_s f_s\sum_s g_s)^k` and the same equality
+   condition means constant trace across the block.
+
+.. prf:proof::
+
+   For a group of :math:`F` faces with trace sum
+   :math:`G`, splitting its share :math:`\rho` equally
+   gives a term :math:`FG/\rho` in the risk by
+   :eq:`skeleton-product-face-risk`. The group counts and
+   trace sums for repeated blocks are the :math:`k`-fold
+   convolutions of :math:`(f_s)` and :math:`(g_s)`.
+   Tilting by opposite vectors cancels in the geometric
+   mean of the grouped coefficients. The exact optimal risk
+   is therefore :math:`e^{kH(\theta)}` times the square
+   of the overlap of the two tilted sum laws, as in the
+   dimension-pooling identity. The optimal group shares are
+   proportional to the terms of that overlap.
+
+   The Hessian of :math:`H` is the sum of the two tilted
+   covariance matrices. They are positive definite because
+   the support affinely spans the coordinate space.
+   Furthermore
+
+   .. math::
+
+      H(\theta)\geq \max_{s,t}\theta\cdot(s-t)+O(1).
+
+   The width of the support along every unit vector is
+   strictly positive and has a positive minimum by
+   compactness. Thus :math:`H(\theta)\to\infty` as
+   :math:`\|\theta\|\to\infty`. The unique minimizer
+   exists, and its gradient equation equates the means.
+
+   Fourier inversion on the coordinate torus gives the
+   multivariate local normal limit. The centered
+   characteristic functions near zero have quadratic forms
+   given by their covariance matrices and remainders of
+   order :math:`O(\|t\|^3)`. Uniformly away from zero on
+   the torus their moduli are strictly below one, since
+   the label differences generate the full coordinate
+   lattice. Rescaling by :math:`k^{-1/2}` in the central
+   part gives a Gaussian limit and an integrable Gaussian
+   bound. The phases for the lattice indices have modulus
+   one, so inversion yields the local approximation
+   uniformly over those indices. On bounded rescaled sets,
+   multiply the square roots of the two density
+   approximations and take the Riemann-sum limit. The
+   complementary overlap is bounded by the square root
+   of the product of two tail probabilities, which vanish
+   uniformly as the rescaled radius grows by Chebyshev's
+   inequality. The square of the limiting overlap of the
+   two normal densities is
+
+   .. math::
+
+      \frac{2^d}{\sqrt{\det\Sigma_F\,\det\Sigma_G}\,
+             \det(\Sigma_F^{-1}+\Sigma_G^{-1})}
+       =\frac{2^d\sqrt{\det\Sigma_F\,\det\Sigma_G}}
+                    {\det(\Sigma_F+\Sigma_G)}.
+
+   The same product of square roots gives the stated
+   covariance after normalization.
+
+   Cauchy--Schwarz on the shape terms at any tilt bounds
+   :math:`\exp H(\theta)` below by :math:`S^2`.
+   Equality means that the sequences
+   :math:`f_{\mathbf r}e^{\theta\cdot T(\mathbf r)}` and
+   :math:`g_{\mathbf r}e^{-\theta\cdot T(\mathbf r)}`
+   are proportional. This gives exactly the stated trace
+   condition and identical tilted group laws. The singleton
+   case follows directly from the exact pooling identity.
+
+.. prf:corollary:: Exponents for nested linear summaries
+   :label: cor-risk-vector-pooling-coarsening
+
+   Suppose a coarse summary is obtained from a finer
+   vector summary of positive rank by a linear map :math:`B` giving
+   integer-valued coarse labels. In the finer coordinates, the coarse
+   exponent is the minimum
+   of :math:`\exp H` over
+   :math:`\operatorname{range}(B^\mathsf T)`. It is at least
+   the finer exponent, with equality exactly when the
+   finer minimizing tilt lies in that range.
+
+.. prf:proof::
+
+   Evaluation of the coarse objective at a tilt
+   :math:`\eta` replaces :math:`\eta\cdot B s` by
+   :math:`(B^\mathsf T\eta)\cdot s` in the fine objective.
+   Translating either label set gives cancelling constants
+   inside :math:`H`. The minimum on the resulting linear
+   subspace is attained by coercivity. Uniqueness of the
+   finer minimum gives the equality condition.
+
+For the mixed product in
+:prf:ref:`ex-risk-repeated-product-two-pure-winners`, use
+as labels the two total dimensions, one for each factor
+type. The fine polynomials factor into the two type
+polynomials in separate variables. The overlap identity
+then factorizes over those variables at every :math:`k`.
+Thus the risk for this grouping is the product of the two
+risks for the pure repeated products. Each pure risk is
+strictly below its all-at-once benchmark at every
+:math:`k` by its exponent bound, so this grouping wins
+at every block count in the mixed example.
+
+.. prf:corollary:: Moment grouping recovers shape allocation
+   :label: cor-risk-vector-pooling-moments
+
+   Repeat one simplex with active dimensions :math:`0,\ldots,m`,
+   where :math:`m\geq1`. Use the block label
+   :math:`T(r)=(r,r^2,\ldots,r^m)`. This grouping attains the
+   shape optimum at every :math:`k` and has exactly
+   :math:`\binom{k+m}{m}` groups.
+
+.. prf:proof::
+
+   Write :math:`n_r` for the number of factors at dimension
+   :math:`r` in the shape. The label sum and the fixed count
+   :math:`k` give :math:`\sum_r n_r r^j` for
+   :math:`j=0,\ldots,m`, using the constant coordinate one at
+   :math:`j=0`. The Vandermonde matrix on the distinct values
+   :math:`0,\ldots,m` is invertible, so these data determine
+   all the :math:`n_r`. Each group then has constant trace
+   :math:`\prod_r\tau_r^{n_r}`. Cauchy--Schwarz within
+   each group gives equality with individual-face allocation.
+   Every histogram of :math:`k` factors among the
+   :math:`m+1` dimensions is attained, giving the stated
+   count. For repeated cubic triangles, only the total
+   dimension and the sum of squared dimensions are needed.
+
+:doc:`skeleton_risk_minimal_integer_pooling` determines the
+fewest integer coordinates needed for exact shape allocation
+when the block's per-face traces are rational.
+
+Finite products and numerical comparisons
+-----------------------------------------
+
+At a fixed product size, the two convolutions in the proof give
+the exact grouped coefficients. When the factor traces are
+rational, round each square root outward with integer arithmetic
+and add the lower and upper endpoints separately. Squaring the
+two sums encloses the optimal risk. A strict comparison follows
+when the enclosure lies entirely on one side of the all-at-once
+benchmark.
+
+The research function
+``tools.risk_research.grouped_product.compare_grouped_product``
+uses the exact simplex coefficient oracle and the outward radical
+comparison. For four quadratic segments and four eleven-vertex
+cubic simplices, it certifies that all-at-once fitting wins under
+total-dimension allocation and that skeleton fitting wins when
+the two face dimensions are tracked separately by factor type.
+
+The logarithmic computation can be accompanied by a conditioning
+bound. For a fixed product, suppose the trace sum for every active
+dimension of factor :math:`i` is multiplied by a factor in
+:math:`[e^{-\epsilon_i},e^{\epsilon_i}]`. Keep the face counts and
+labels exact. Then the optimum for any additive grouping changes by
+at most :math:`\sum_i\epsilon_i` in logarithmic units. In particular
+the same bound holds for its log ratio to the all-at-once benchmark.
+
+For each group, its trace sum is a sum of positive products of the
+factor trace sums. The ratio of every perturbed product to its
+original value lies in
+:math:`[e^{-\sum_i\epsilon_i},e^{\sum_i\epsilon_i}]`, so the same
+interval bounds the ratio of group sums. Multiplication by the exact
+count and taking a square root halves this interval on the log scale.
+Summing the resulting terms preserves the interval, and squaring
+restores the stated bound. This accounts for perturbations of input
+traces. A numerical comparison must also account for arithmetic
+roundoff in the group computation.
+
+Exact ties
+----------
+
+Outward intervals certify strict comparisons. A separate
+square-class test recognizes exact equality when the grouped
+coefficients and benchmark are rational.
+
+.. prf:proposition:: Rational squares of positive radical sums
+   :label: prop-risk-rational-radical-square
+
+   Let :math:`A_1,\ldots,A_n` be the positive rational
+   coefficients of a grouping. The optimum
+   :math:`(\sum_j\sqrt{A_j})^2` is rational exactly when
+   each ratio :math:`A_j/A_1` is a square in
+   :math:`\mathbb Q`. In that case its exact value is
+
+   .. math::
+
+      A_1\left(\sum_j\sqrt{A_j/A_1}\right)^2.
+
+.. prf:proof::
+
+   Let :math:`E` be the splitting field of
+   :math:`\prod_j(x^2-A_j)` over the rationals, and write
+   :math:`S=\sum_j\sqrt{A_j}` for the sum of the positive
+   roots. If :math:`S^2\in\mathbb Q`, every automorphism
+   of :math:`E` sends :math:`S` to :math:`S` or :math:`-S`.
+   Each summand is sent to that summand with a sign.
+   Since all summands are positive, the sum can stay at
+   :math:`S` only when all signs are positive. It can
+   reach :math:`-S` only when all signs are negative.
+   Thus each ratio of a summand to :math:`\sqrt{A_1}` is
+   fixed by every automorphism and belongs to
+   :math:`\mathbb Q`. The converse follows by factoring
+   :math:`\sqrt{A_1}` out of the sum.
+
+The helper
+``tools.risk_research.comparison.rational_radical_square``
+discards zero coefficients and tests the numerator and
+denominator of each reduced ratio by integer square roots.
+For a rational all-at-once benchmark, an irrational optimum
+guarantees that sufficient outward precision will separate
+the two risks. A rational optimum can be compared exactly.
+
+.. prf:proposition:: Equality of two pooled risks
+   :label: prop-risk-equality-two-groupings
+
+   For two lists of nonnegative rational coefficients,
+   discard zeros and partition the remaining coefficients
+   from both lists into classes under
+   :math:`A\sim B \iff A/B\in(\mathbb Q^\times)^2`.
+   Within each class choose a representative :math:`b`.
+   The two optimal risks are equal exactly when the two
+   rational totals of :math:`\sqrt{A/b}` agree in every
+   class, counting repetitions.
+
+.. prf:proof::
+
+   Both sums of square roots are nonnegative, so equality
+   of their squares is equivalent to equality of the sums.
+   In their difference, each class contributes
+   :math:`d_b\sqrt b` for a rational difference :math:`d_b`.
+   In the common splitting field, each :math:`\sqrt b`
+   transforms under a sign character of the Galois group.
+   Two characters agree only if their ratio of roots is
+   fixed by the group and hence rational. Thus distinct
+   classes have distinct characters. Applying the projection
+   that averages the automorphisms weighted by the character
+   of :math:`\sqrt b` gives just :math:`d_b\sqrt b`.
+   Indeed, the product of two distinct sign characters has
+   average zero. Therefore the difference vanishes exactly
+   when every :math:`d_b` vanishes.
+
+The helper ``tools.risk_research.comparison.radical_sums_equal``
+first cancels identical coefficients with their multiplicities.
+It then finds the remaining square classes by testing ratios
+to representatives. For :math:`u` distinct uncancelled positive
+radicands and :math:`s` square classes, this uses at most
+:math:`us` rational square tests and requires no integer
+factorization. The grouped-product coefficients can be passed
+to the helper as the two lists. A negative equality test
+means that outward interval bounds will eventually separate
+the risks as their precision increases.
+
+For two quadratic segments, retaining both factor dimensions
+as separate labels gives coefficients
+:math:`(1/4,1/2,1/2,1)`. Retaining only their sum gives
+:math:`(1/4,2,1)`. The mixed categories combine with
+:math:`2\sqrt{1/2}=\sqrt 2`, so both groupings have
+optimal risk :math:`(3/2+\sqrt 2)^2`.
+"""Certify finite product risk comparisons under additive face grouping."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+from math import comb, prod
+
+from .comparison import RadicalComparison, _radical_comparison_bounds
+from .exact import Case, exact_coefficient
+
+Label = tuple[int, ...]
+Labels = Sequence[Sequence[Label]]
+
+
+def product_group_coefficients(
+    factors: Sequence[tuple[int, int]], *, labels: Labels | None = None, oracle: str = "scalar"
+) -> tuple[dict[Label, Fraction], int]:
+    """Return exact coefficients by group label and the all-at-once benchmark.
+
+    Each factor is a pair of vertex count and degree. A label row gives one
+    vector per active face dimension, starting at zero. The default label is
+    face dimension. Use the Gram oracle for independent checks on small factors.
+    """
+    cases = [Case(vertices, degree, 0, oracle) for vertices, degree in factors]
+    active_dimensions = [range(min(case.vertices, case.degree)) for case in cases]
+    if labels is None:
+        labels = [tuple((m,) for m in dimensions) for dimensions in active_dimensions]
+    if len(labels) != len(cases) or any(
+        len(row) != len(dimensions) for row, dimensions in zip(labels, active_dimensions, strict=True)
+    ):
+        raise ValueError("provide one label per active face dimension of each factor")
+    if any(type(value) is not int for row in labels for label in row for value in label):
+        raise ValueError("label coordinates must be integers")
+    widths = {len(label) for row in labels for label in row}
+    if len(widths) > 1:
+        raise ValueError("all labels must have the same length")
+
+    groups: dict[Label, tuple[int, Fraction]] = {(0,) * next(iter(widths), 0): (1, Fraction(1))}
+    oracles: dict[Case, list[tuple[int, Fraction]]] = {}
+    for case, dimensions, row in zip(cases, active_dimensions, labels, strict=True):
+        if case not in oracles:
+            data = []
+            for m in dimensions:
+                count = comb(case.vertices, m + 1)
+                coefficient = exact_coefficient(Case(case.vertices, case.degree, m, case.oracle))
+                data.append((count, coefficient / count))
+            oracles[case] = data
+        updated: dict[Label, tuple[int, Fraction]] = {}
+        for label, (count, trace) in groups.items():
+            for part, (factor_count, factor_trace) in zip(row, oracles[case], strict=True):
+                key = tuple(x + y for x, y in zip(label, part, strict=True))
+                old_count, old_trace = updated.get(key, (0, Fraction(0)))
+                updated[key] = old_count + count * factor_count, old_trace + trace * factor_trace
+        groups = updated
+
+    benchmark = prod(comb(case.vertices + case.degree - 1, case.degree) for case in cases)
+    return {label: count * trace for label, (count, trace) in groups.items()}, benchmark
+
+
+def compare_grouped_product(
+    factors: Sequence[tuple[int, int]], *, labels: Labels | None = None, oracle: str = "scalar", max_bits: int = 4096
+) -> RadicalComparison:
+    """Return integer certificate data, or raise if the enclosure permits a tie."""
+    coefficients, benchmark = product_group_coefficients(factors, labels=labels, oracle=oracle)
+    return _radical_comparison_bounds(tuple(coefficients.values()), benchmark, max_bits=max_bits)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content pyproject.toml; Get-Content tool
+s/risk_research/comparison.py; Get-Command python,py -ErrorAction SilentlyContinue | Select-Object Name,Source; Get-Chi
+ldItem -Force -Name; git log -4 --oneline' in C:\Users\hamak\Documents\git\simploidal-risk-exact-pooling-comparison
+ succeeded in 264ms:
+Get-Content : �p�X 'C:\Users\hamak\Documents\git\simploidal-risk-exact-pooling-comparison\pyproject.toml' �����݂��Ȃ�
+���ߌ��o�ł��܂���B
+�����ꏊ �s:2 ����:1
++ Get-Content pyproject.toml; Get-Content tools/risk_research/compariso ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\hamak\...\pyproject.toml:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+"""Certify fixed-degree skeleton-risk comparisons for every simplex dimension.
+
+Exact binomial expansion constructs the dimension polynomials. Integer square
+roots settle a finite prefix, and a rational bound covers the infinite tail.
+These optional research tools use no numerical or computer-algebra dependency.
+"""
+
+import argparse
+import hashlib
+import math
+from collections import Counter
+from collections.abc import Iterable
+from fractions import Fraction
+from pathlib import Path
+from typing import TypedDict
+
+from .__main__ import integer_list
+from .exact import atomic_json, fraction_record
+
+Polynomial = tuple[Fraction, ...]
+PolynomialFamily = tuple[Polynomial, ...]
+Kernel = list[list[Fraction]]
+
+
+def _integer(value: int, minimum: int, name: str) -> None:
+    if type(value) is not int or value < minimum:
+        raise ValueError(f"{name} must be an integer >= {minimum}")
+
+
+def _falling_binomial(offset: int, order: int) -> Polynomial:
+    """Return binom(M-offset, order) in ascending powers of M."""
+    row = [Fraction(1)]
+    for j in range(order):
+        shifted = [Fraction(0)] * (len(row) + 1)
+        for i, coefficient in enumerate(row):
+            shifted[i] -= (offset + j) * coefficient
+            shifted[i + 1] += coefficient
+        row = shifted
+    return tuple(value / math.factorial(order) for value in row)
+
+
+def _kernel_powers(maximum: int) -> list[Kernel]:
+    """Construct the relevant rectangle of (F-1)^r, 0<=r<=2*maximum."""
+    base = [
+        [Fraction(math.comb(h + ell, h), (h + 1) * (ell + 1)) if h + ell else Fraction(0) for ell in range(maximum + 1)
+]
+        for h in range(maximum + 1)
+    ]
+    powers = [[[Fraction(int(h == ell == 0)) for ell in range(maximum + 1)] for h in range(maximum + 1)]]
+    for order in range(1, 2 * maximum + 1):
+        previous = powers[-1]
+        current = [[Fraction(0)] * (maximum + 1) for _ in range(maximum + 1)]
+        for h in range(maximum + 1):
+            for ell in range(maximum + 1):
+                if h + ell >= order:
+                    current[h][ell] = sum(
+                        (previous[h - i][ell - j] * base[i][j] for i in range(h + 1) for j in range(ell + 1) if i + j),
+                        Fraction(0),
+                    )
+        powers.append(current)
+    return powers
+
+
+def _angular_weight(degree: int, size: int, kernel: Kernel, factorials: list[int]) -> Fraction:
+    n = degree - size
+    total = Fraction(0)
+    for k in range(n + 1 if size >= 2 else 1):
+        multiplicity = math.comb(k + size - 2, size - 2) if size >= 2 else 1
+        radial = [
+            (-1) ** h * math.comb(n - k, h) * math.comb(n + k + 3 * size - 1, h) * factorials[h] for h in range(n - k +
+ 1)
+        ]
+        total += multiplicity * sum(
+            (
+                radial[h] * radial[ell] * factorials[2 * degree + size - h - ell - 1] * kernel[h][ell]
+                for h in range(n - k + 1)
+                for ell in range(n - k + 1)
+            ),
+            Fraction(0),
+        )
+    return total / factorials[size - 1]
+
+
+def dimension_polynomials(degree: int) -> PolynomialFamily:
+    """Construct every P_(D,s-1)(M) directly, in ascending powers of M.
+
+    The identity a_(s-1)=binom(M,s)^2*P_(D,s-1)(M)/(M)_(2D) holds
+    for every integer M>=s. There is no interpolation or propagation solve.
+    """
+    _integer(degree, 1, "degree")
+    kernels = _kernel_powers(degree - 1)
+    factorials = [math.factorial(j) for j in range(3 * degree)]
+    result = []
+    for size in range(1, degree + 1):
+        row = [Fraction(0)] * (2 * (degree - size) + 1)
+        for order in range(len(row)):
+            weight = _angular_weight(degree, size, kernels[order], factorials)
+            for i, coefficient in enumerate(_falling_binomial(size, order)):
+                row[i] += weight * coefficient
+        result.append(tuple(row))
+    return tuple(result)
+
+
+def _evaluate(polynomial: Polynomial, at: int) -> Fraction:
+    value = Fraction(0)
+    for coefficient in reversed(polynomial):
+        value = value * at + coefficient
+    return value
+
+
+def _validate_polynomials(polynomials: PolynomialFamily) -> None:
+    degree = len(polynomials)
+    if not degree or any(len(row) != 2 * (degree - size) + 1 for size, row in enumerate(polynomials, 1)):
+        raise ValueError("dimension polynomial rows must have lengths 2*(D-s)+1 for s=1,...,D")
+    if any(not isinstance(value, Fraction) for row in polynomials for value in row):
+        raise ValueError("dimension polynomial coefficients must be exact Fractions")
+
+
+def coefficient_values(polynomials: PolynomialFamily, vertices: int) -> tuple[Fraction, ...]:
+    """Evaluate the rational dimension polynomials, including absent-face zeros."""
+    _integer(vertices, 2, "vertices")
+    _validate_polynomials(polynomials)
+    denominator = math.prod(range(vertices, vertices + 2 * len(polynomials)))
+    values = tuple(
+        math.comb(vertices, size) ** 2 * _evaluate(row, vertices) / denominator if size <= vertices else Fraction(0)
+        for size, row in enumerate(polynomials, 1)
+    )
+    if any(value < 0 for value in values):
+        raise ValueError("dimension polynomials gave a negative risk coefficient")
+    return values
+
+
+def _root_bounds(value: Fraction, bits: int) -> tuple[int, int]:
+    """Return integer bounds for 2^bits*sqrt(value), with outward rounding."""
+    numerator = value.numerator << (2 * bits)
+    lower = math.isqrt(numerator // value.denominator)
+    upper = lower if lower * lower * value.denominator == numerator else lower + 1
+    return lower, upper
+
+
+def _rational_root(value: Fraction) -> Fraction | None:
+    """Return the nonnegative square root when it belongs to the rationals."""
+    numerator = math.isqrt(value.numerator)
+    denominator = math.isqrt(value.denominator)
+    if numerator**2 == value.numerator and denominator**2 == value.denominator:
+        return Fraction(numerator, denominator)
+    return None
+
+
+def rational_radical_square(values: Iterable[Fraction]) -> Fraction | None:
+    """Return the exact square of a radical sum when it is rational."""
+    terms = tuple(values)
+    if any(not isinstance(value, Fraction) or value < 0 for value in terms):
+        raise ValueError("radicands must be nonnegative Fractions")
+    positive = [value for value in terms if value]
+    if not positive:
+        return Fraction(0)
+    reference = positive[0]
+    total = Fraction(0)
+    for value in positive:
+        ratio_root = _rational_root(value / reference)
+        if ratio_root is None:
+            return None
+        total += ratio_root
+    return reference * total**2
+
+
+def radical_sums_equal(left: Iterable[Fraction], right: Iterable[Fraction]) -> bool:
+    """Test equality of two nonnegative radical sums without integer factorization."""
+    left_terms = tuple(left)
+    right_terms = tuple(right)
+    if any(not isinstance(value, Fraction) or value < 0 for terms in (left_terms, right_terms) for value in terms):
+        raise ValueError("radicands must be nonnegative Fractions")
+    difference = Counter(left_terms)
+    difference.subtract(right_terms)
+    totals: dict[Fraction, Fraction] = {}
+    for value, multiplicity in difference.items():
+        if not value or not multiplicity:
+            continue
+        for representative in totals:
+            ratio_root = _rational_root(value / representative)
+            if ratio_root is not None:
+                totals[representative] += multiplicity * ratio_root
+                break
+        else:
+            totals[value] = Fraction(multiplicity)
+    return not any(totals.values())
+
+
+class RadicalComparison(TypedDict):
+    """Integer enclosure data for a strict radical comparison."""
+
+    decision: str
+    bits: int
+    sqrt_sum_lower_numerator: int
+    sqrt_sum_upper_numerator: int
+    target: int
+    strict_margin_numerator: int
+
+
+def radical_comparison(values: tuple[Fraction, ...], target: int, *, max_bits: int = 4096) -> dict[str, object]:
+    """Certify the strict sign of (sum sqrt(values))^2-target using integers.
+
+    A possible equality or insufficient precision raises ArithmeticError;
+    an overlapping enclosure is never reported as a proved comparison.
+    """
+    result = _radical_comparison_bounds(values, target, max_bits=max_bits)
+    return {
+        "decision": result["decision"],
+        "bits": result["bits"],
+        "sqrt_sum_lower_numerator": str(result["sqrt_sum_lower_numerator"]),
+        "sqrt_sum_upper_numerator": str(result["sqrt_sum_upper_numerator"]),
+        "target": str(result["target"]),
+        "strict_margin_numerator": str(result["strict_margin_numerator"]),
+    }
+
+
+def _radical_comparison_bounds(values: tuple[Fraction, ...], target: int, *, max_bits: int) -> RadicalComparison:
+    """Find the outward bounds before encoding integers for a report."""
+    _integer(target, 1, "target")
+    _integer(max_bits, 1, "max_bits")
+    if not values or any(not isinstance(value, Fraction) or value < 0 for value in values):
+        raise ValueError("values must be a nonempty tuple of nonnegative Fractions")
+    bits = min(32, max_bits)
+    while True:
+        bounds = [_root_bounds(value, bits) for value in values]
+        lower, upper = sum(pair[0] for pair in bounds), sum(pair[1] for pair in bounds)
+        scaled_target = target << (2 * bits)
+        if upper * upper < scaled_target:
+            decision, margin = "inductive_wins", scaled_target - upper * upper
+        elif lower * lower > scaled_target:
+            decision, margin = "all_at_once_wins", lower * lower - scaled_target
+        elif bits == max_bits:
+            raise ArithmeticError(f"unresolved strict comparison at {max_bits} bits; equality is possible")
+        else:
+            bits = min(2 * bits, max_bits)
+            continue
+        return {
+            "decision": decision,
+            "bits": bits,
+            "sqrt_sum_lower_numerator": lower,
+            "sqrt_sum_upper_numerator": upper,
+            "target": target,
+            "strict_margin_numerator": margin,
+        }
+
+
+def _tail_bounds(polynomials: PolynomialFamily, start: int) -> tuple[tuple[Fraction, ...], Fraction]:
+    degree = len(polynomials)
+    bounds = tuple(
+        sum((abs(value) / start ** (2 * (degree - size) - i) for i, value in enumerate(row)), Fraction(0))
+        / math.factorial(size) ** 2
+        for size, row in enumerate(polynomials, 1)
+    )
+    return bounds, degree * sum(bounds, Fraction(0))
+
+
+def _certify_tail(polynomials: PolynomialFamily, max_tail: int) -> dict[str, object]:
+    degree = len(polynomials)
+    for start in range(max(2, degree), max_tail + 1):
+        bounds, risk_bound = _tail_bounds(polynomials, start)
+        target = math.comb(start + degree - 1, degree)
+        if risk_bound < target:
+            return {
+                "from_vertices": start,
+                "coefficient_upper_bounds": [fraction_record(value) for value in bounds],
+                "risk_upper_bound": fraction_record(risk_bound),
+                "all_at_once_lower_bound": str(target),
+                "strict_margin": fraction_record(target - risk_bound),
+                "argument": "a_s(M)<=B_s(L); Cauchy-Schwarz; increasing binom(M+D-1,D), for all M>=L>=D",
+            }
+    raise ArithmeticError(f"no sufficient infinite-tail bound found through M={max_tail}")
+
+
+def certify_degree(degree: int, *, max_tail: int = 10000, max_bits: int = 4096) -> dict[str, object]:
+    """Prove all strict comparisons at a fixed degree or fail without a result.
+
+    The returned JSON-compatible certificate contains the exact polynomial
+    coefficients, every finite radical comparison, and the infinite-tail
+    inequality. Loss sets need not be intervals. No formula for their
+    endpoints, or for arbitrary degrees, is inferred from a computed row.
+    """
+    _integer(degree, 1, "degree")
+    _integer(max_tail, max(2, degree), "max_tail")
+    _integer(max_bits, 1, "max_bits")
+    polynomials = dimension_polynomials(degree)
+    tail = _certify_tail(polynomials, max_tail)
+    start = tail["from_vertices"]
+    assert isinstance(start, int)
+    points = []
+    losses = []
+    for vertices in range(2, start):
+        point = radical_comparison(
+            coefficient_values(polynomials, vertices), math.comb(vertices + degree - 1, degree), max_bits=max_bits
+        )
+        point["vertices"] = vertices
+        points.append(point)
+        if point["decision"] == "all_at_once_wins":
+            losses.append(vertices)
+    return {
+        "degree": degree,
+        "proof_status": "strict_comparisons_certified_for_all_integer_vertices_ge_2",
+        "construction": "direct finite binomial expansion of F**(M-s); no interpolation",
+        "polynomial_order": "face size s=1,...,D; ascending powers of M within each row",
+        "polynomials": [[fraction_record(value) for value in row] for row in polynomials],
+        "finite_comparisons": points,
+        "all_at_once_wins_vertices": losses,
+        "tail": tail,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Write complete certificates atomically, preserving old output on failure."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--degrees", type=integer_list, required=True)
+    parser.add_argument("--max-tail", type=int, default=10000)
+    parser.add_argument("--max-bits", type=int, default=4096)
+    parser.add_argument("--output", type=Path, required=True)
+    arguments = parser.parse_args(argv)
+    original = Path(__file__).read_bytes()
+    try:
+        records = [
+            certify_degree(degree, max_tail=arguments.max_tail, max_bits=arguments.max_bits) for degree in arguments.de
+grees
+        ]
+        if Path(__file__).read_bytes() != original:
+            raise RuntimeError("comparison source changed during certification")
+        atomic_json(
+            arguments.output,
+            {
+                "schema": "skeleton-risk-comparison-v1",
+                "source_sha256": hashlib.sha256(original).hexdigest(),
+                "records": records,
+            },
+        )
+    except (ValueError, ArithmeticError, RuntimeError) as error:
+        parser.error(str(error))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+d928d4c Decide exact ties between two grouped risk coefficients
+7ef7f24 Recognize exact ties for rational grouped risk coefficients (#32)
+d1a17a1 Derive exact lattice risk by regular chart incidence (#30)
+39e8b37 Analyze grouped product risk across several composition scales (#31)
+Name       Source                              
+----       ------                              
+python.exe C:\ProgramData\miniconda3\python.exe
+.agents
+.github
+.mypy_cache
+.pytest_cache
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'python -B -m pytest -q -p no:cacheprovider t
+ests/tools/risk_research/test_comparison.py tests/tools/risk_research/test_grouped_product.py; git diff --check 7ef7f24
+afeb92054545f896f40a44e224e8c14e5; python -B -m mypy --no-incremental --cache-dir nul' in C:\Users\hamak\Documents\git\
+simploidal-risk-exact-pooling-comparison
+2026-12-01T07:32:25.031827Z  WARN codex_sandboxing::violation: recorded sandbox violation: resource=filesystem backend=
+windows_sandbox reason=permission_denied path=unknown
+ exited 1 in 607ms:
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+C:\ProgramData\miniconda3\python.exe: No module named mypy
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -LiteralPath C:\\Users\\hamak\
+\.conda\\envs -Name -ErrorAction SilentlyContinue; Get-ChildItem -LiteralPath C:\\ProgramData\\miniconda3\\envs -Name -
+ErrorAction SilentlyContinue; Get-Content tools/risk_research/README.md | Select-String -Pattern 'grouped|radical|--ora
+cle' -Context 2,5; rg -n 'source_sha256|comparison.py' tools/risk_research tests/tools/risk_research" in C:\Users\hamak
+\Documents\git\simploidal-risk-exact-pooling-comparison
+ succeeded in 742ms:
+mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455
+mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed
+mlflow-efcea2173544ff9536c36277c828657dabc7becb
+pytorch-bsf
+video-snipper
+.conda_envs_dir_test
+
+  
+  For finite products with additive face grouping, use
+> `grouped_product.product_group_coefficients` for the exact rational
+> coefficients and benchmark, or `grouped_product.compare_grouped_product`
+  for a strict comparison. Read the
+  [finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+  
+  For nonvertex faces, `s` is the number of source-face vertices, `q` is
+  outside codimension, and `M=s+q`. The constant index is `j=q+1`.
+  ```sh
+  .venv/bin/python -m tools.risk_research generate \
+>   --vertices 4 --degrees 1:12 --skeletons 0,1 --oracle scalar \
+    --timeout 90 --output .research/skeleton-risk/results/tetrahedron-scalar.json
+  
+  .venv/bin/python -m tools.risk_research generate \
+>   --vertices 4 --degrees 1:4 --skeletons 0,1 --oracle gram \
+    --role validation --timeout 120 \
+    --output .research/skeleton-risk/results/tetrahedron-gram.json
+  ```
+  
+  Degree ranges are inclusive. Fractions are stored as decimal numerator and
+  ```sh
+  .venv/bin/python -m tools.risk_research generate \
+>   --vertices 2 --degrees 1:20 --skeletons 0 --oracle scalar \
+    --output .research/skeleton-risk/results/curve-scalar.json
+  
+  .venv/bin/python -m tools.risk_research guess \
+    .research/skeleton-risk/results/curve-scalar.json \
+    --skeleton 0 --order 1 --poly-degree 2 --train-through 12 \
+  
+  Generate complete fixed-degree comparison certificates, including the exact
+> dimension polynomials, finite radical enclosures and an infinite-tail bound:
+  
+  ```sh
+  .venv/bin/python -m tools.risk_research.comparison --degrees 9:20 \
+    --output .research/skeleton-risk/results/comparisons-9-20.json
+  ```
+  The same proved construction now gives the complete classifications for degrees
+  21 through 30. Use `--degrees 21:30` to reproduce that extension, including its
+> finite radical certificates and infinite tails. Separate Newton interpolation
+  of the original scalar reference reproduces all 255 new polynomial rows and
+  all ten classifications; no uniform crossover law in the degree is inferred.
+  The independent fixed-tetrahedron comparison over every positive degree is
+  reproduced with:
+  
+  is also complete. Inductive fitting wins at degrees1,2 and every degree>=12;
+  all-at-once wins exactly at degrees3..11, with no ties. All63 finite
+> comparisons below64 use exact coefficients and rational radical bounds;
+  a separate analytic inequality proves the entire infinite tail.
+  
+  ```sh
+  python -m tools.risk_research.five_vertex_comparison \
+    --output .research/skeleton-risk/five-vertex-comparison.json
+  classifies every positive degree: inductive fitting wins at 1, 2 and all
+  D>=17; all-at-once wins exactly at 3..16, with no ties. A separate analytic
+> tail covers D>=128 and exact radical intervals certify all 127 smaller
+  degrees. The default positive-diagonal evaluator uses the standard library;
+  `--backend flint` independently evaluates the original edge/triangle kernels.
+  
+  ```sh
+  python -m tools.risk_research.six_vertex_comparison \
+tools/risk_research\c7_closed_form.py:101:        "source_sha256": {name: hashlib.sha256(raw.replace(b"\r\n", b"\n")).h
+exdigest() for name, raw in sources.items()},
+tools/risk_research\c6_closed_form.py:85:        "source_sha256": {name: hashlib.sha256(raw.replace(b"\r\n", b"\n")).he
+xdigest() for name, raw in sources.items()},
+tools/risk_research\c5_closed_form.py:122:        "source_sha256": {name: hashlib.sha256(raw.replace(b"\r\n", b"\n")).h
+exdigest() for name, raw in sources.items()},
+tools/risk_research\codimension_two_family.py:465:            "source_sha256": hashlib.sha256(source).hexdigest(),
+tools/risk_research\codimension_two_family_certificate.py:193:        "family_source_sha256": hashlib.sha256(family_sou
+rce).hexdigest(),
+tools/risk_research\codimension_two_family_certificate.py:194:        "source_sha256": hashlib.sha256(source).hexdigest
+(),
+tools/risk_research\codimension_three_exact.py:158:        "source_sha256": {
+tools/risk_research\codimension_three_transform.py:179:        "source_sha256": {
+tools/risk_research\codimension_two_states.py:139:        "source_sha256": SOURCE_SHA256,
+tools/risk_research\comparison.py:329:                "source_sha256": hashlib.sha256(original).hexdigest(),
+tools/risk_research\codimension_three.py:90:            "source_sha256": hashlib.sha256(source).hexdigest(),
+tools/risk_research\codimension_three_certificate.py:77:        "bound_source_sha256": hashlib.sha256(bound_source).hex
+digest(),
+tools/risk_research\codimension_three_certificate.py:78:        "checker_source_sha256": hashlib.sha256(source).hexdige
+st(),
+tools/risk_research\edge_recurrence.py:90:        "source_sha256": SOURCE_SHA256,
+tests/tools/risk_research\test_c5_closed_form.py:117:@pytest.mark.parametrize("field", ["terms", "face_size", "outside"
+, "c5", "C6", "q4_scale", "source_sha256", "extra"])
+tests/tools/risk_research\test_c5_closed_form.py:126:    elif field == "source_sha256":
+tests/tools/risk_research\test_c6_closed_form.py:152:        "source_sha256",
+tests/tools/risk_research\test_c6_closed_form.py:222:            assert hashes == record["source_sha256"]
+tests/tools/risk_research\test_c7_closed_form.py:234:        "source_sha256",
+tests/tools/risk_research\test_codimension_three_exact.py:339:    assert report["source_sha256"] == {
+tests/tools/risk_research\test_codimension_three_transform.py:205:    assert transform._record(2, 4, lf)["source_sha256
+"] == {"example": hashlib.sha256(lf["example"]).hexdigest()}
+tests/tools/risk_research\test_codimension_three.py:165:    for field, value in [("domain", "all integers"), ("bound_so
+urce_sha256", "0" * 64)]:
+tools/risk_research\leading_constant_mzv.py:287:        "source_sha256": {name: hashlib.sha256(raw.replace(b"\r\n", b"\
+n")).hexdigest() for name, raw in sources.items()},
+tools/risk_research\fixed_vertex_tail.py:180:        "source_sha256": {
+tools/risk_research\five_vertex_comparison.py:121:    names = ["five_vertex_comparison.py", "comparison.py", "research_
+exact.py", "vertex_five.py", "edge_closed.py", "exact.py"]
+tools/risk_research\five_vertex_comparison.py:128:        report["source_sha256"] = {name: hashlib.sha256(source).hexdi
+gest() for name, source in sources.items()}
+tools/risk_research\nonvertex_q4_error.py:137:        "source_sha256": {
+tools/risk_research\nonvertex_general_error.py:220:        "source_sha256": {name: hashlib.sha256(raw.replace(b"\r\n", 
+b"\n")).hexdigest() for name, raw in sources.items()},
+tools/risk_research\nonvertex_growing_faces.py:124:        "source_sha256": {name: hashlib.sha256(raw.replace(b"\r\n", 
+b"\n")).hexdigest() for name, raw in sources.items()},
+tools/risk_research\mzv_dyadic.py:211:        source_sha256={name: hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdiges
+t() for name, raw in sources.items()},
+tools/risk_research\nonvertex_q3_error.py:191:        "source_sha256": {
+tools/risk_research\quadratic_degree_tail.py:114:        "source_sha256": {
+tools/risk_research\leading_constant_height.py:100:        "source_sha256": {name: hashlib.sha256(raw.replace(b"\r\n", 
+b"\n")).hexdigest() for name, raw in sources.items()},
+tools/risk_research\nonvertex_relative_certificate.py:163:        source_sha256={name: hashlib.sha256(raw.replace(b"\r\
+n", b"\n")).hexdigest() for name, raw in sources.items()},
+tools/risk_research\nonvertex_q4_refined.py:145:        "source_sha256": {
+tools/risk_research\research_exact.py:144:        "source_sha256": hashlib.sha256(source).hexdigest(),
+tools/risk_research\research_exact.py:174:    if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != document["s
+ource_sha256"]:
+tools/risk_research\research_scan.py:109:        "source_sha256": hashlib.sha256(source).hexdigest(),
+tools/risk_research\research_scan.py:153:    if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != document["so
+urce_sha256"]:
+tests/tools/risk_research\test_codimension_two_family.py:137:    assert record["source_sha256"] == hashlib.sha256(Path(
+family.__file__).read_bytes()).hexdigest()
+tools/risk_research\uniform_dimension_tail.py:119:        "source_sha256": _source_hashes(_sources()),
+tools/risk_research\tetrahedron_comparison.py:93:    names = ["tetrahedron_comparison.py", "comparison.py", "edge_close
+d.py", "vertex_single.py", "exact.py"]
+tools/risk_research\tetrahedron_comparison.py:100:        report["source_sha256"] = {name: hashlib.sha256(source).hexdi
+gest() for name, source in sources.items()}
+tools/risk_research\six_vertex_comparison.py:115:        "tools/risk_research/six_vertex_comparison.py",
+tools/risk_research\six_vertex_comparison.py:116:        "tools/risk_research/comparison.py",
+tools/risk_research\six_vertex_comparison.py:152:        "source_sha256": {
+tools/risk_research\triangle_recurrence.py:93:        "source_sha256": SOURCE_SHA256,
+tools/risk_research\vertex_degree_recurrence.py:199:        "source_sha256": SOURCE_SHA256,
+tools/risk_research\vertex_asymptotic.py:77:            "source_sha256": hashlib.sha256(source).hexdigest(),
+tools/risk_research\vertex_five_asymptotic.py:72:            "source_sha256": hashlib.sha256(source).hexdigest(),
+tools/risk_research\vertex_composite_asymptotic.py:179:        "source_sha256": {name: hashlib.sha256(data.replace(b"\r
+\n", b"\n")).hexdigest() for name, data in sources.items()},
+tools/risk_research\vertex_five_recurrence.py:163:        "source_sha256": SOURCE_SHA256,
+tools/risk_research\vertex_general.py:136:            "source_sha256": hashlib.sha256(original).hexdigest(),
+tools/risk_research\vertex_general_asymptotic.py:185:            "source_sha256": sources,
+tools/risk_research\vertex_joint_growth.py:75:        "source_sha256": source_hashes,
+tools/risk_research\vertex_joint_growth_refined.py:101:        "source_sha256": {name: hashlib.sha256(data.replace(b"\r
+\n", b"\n")).hexdigest() for name, data in sources.items()},
+tools/risk_research\vertex_large_dimension.py:205:            "source_sha256": sources,
+tools/risk_research\examples\codimension_two_family_holdouts.json:6:    "source_sha256": "57aaa0908a4e71c2b8b36ded9ed1f
+341c6901d4930d4c2d57701ca2faff3bcd9"
+tools/risk_research\vertex_large_dimension_refined.py:129:        "source_sha256": {name: hashlib.sha256(raw.replace(b"
+\r\n", b"\n")).hexdigest() for name, raw in sources.items()},
+tools/risk_research\vertex_large_dimension_second_order.py:198:        "source_sha256": {name: hashlib.sha256(raw.repla
+ce(b"\r\n", b"\n")).hexdigest() for name, raw in sources.items()},
+tools/risk_research\vertex_refined_asymptotic.py:166:            "source_sha256": _source_hashes(sources),
+tests/tools/risk_research\test_codimension_two_family_certificate.py:121:    assert proof["source_sha256"] == hashlib.s
+ha256(Path(certificate.__file__).read_bytes()).hexdigest()
+tests/tools/risk_research\test_codimension_two_family_certificate.py:122:    assert proof["family_source_sha256"] == ha
+shlib.sha256(Path(family.__file__).read_bytes()).hexdigest()
+tests/tools/risk_research\test_comparison.py:226:    assert report["source_sha256"] == hashlib.sha256(Path(comparison._
+_file__).read_bytes()).hexdigest()
+tools/risk_research\examples\five_vertex_vertex_recurrence_order17.json:3518:  "source_sha256": "87c35621a3dc873dde2248
+f9614a4b9b75950cc6be8bd6d790ce9867cb3e4738"
+tests/tools/risk_research\test_five_vertex_comparison.py:85:    for name, digest in report["source_sha256"].items():
+tests/tools/risk_research\test_fixed_vertex_tail.py:89:    "field", ["from_degree", "strict_normalized_margin", "lower_
+skeleton_majorants", "source_sha256", "proof_status"]
+tests/tools/risk_research\test_fixed_vertex_tail.py:120:    assert report["source_sha256"] == {
+tests/tools/risk_research\test_leading_constant_height.py:105:        assert hashes == record["source_sha256"]
+tests/tools/risk_research\test_leading_constant_mzv.py:185:    for field in ("mzv_terms", "source_sha256"):
+tests/tools/risk_research\test_mzv_dyadic.py:151:    "field", ["bits", "terms", "value", "width", "work_limit", "select
+ed_work_units", "source_sha256", "kind", "extra"]
+tests/tools/risk_research\test_mzv_dyadic.py:199:            "source_sha256"
+tests/tools/risk_research\test_mzv_dyadic.py:230:            "source_sha256"
+tests/tools/risk_research\test_mzv_dyadic.py:391:            "source_sha256"
+tools/risk_research\examples\six_vertex_tetrahedral_face_recurrence_order8.json:810:  "source_sha256": "be8c962bbcd7a20
+82e3cf560c70c82af14d515d0c016b229b6814fc405b60ccc",
+tests/tools/risk_research\test_nonvertex_q3_error.py:491:        record["source_sha256"] = {}
+tools/risk_research\examples\tetrahedron_edge_recurrence_order7.json:614:  "source_sha256": "78f0350fbbbe56af8eefe166f0
+fb4b5d8c9928a82846718126a45896a02c5898",
+tools/risk_research\examples\tetrahedron_edge_recurrence_order8.json:440:  "source_sha256": "78f0350fbbbe56af8eefe166f0
+fb4b5d8c9928a82846718126a45896a02c5898",
+tests/tools/risk_research\test_nonvertex_relative_certificate.py:250:@pytest.mark.parametrize("field", ["degree", "nume
+ric_work_limit", "approximation", "source_sha256", "extra"])
+tools/risk_research\examples\uniform_dimension_tail_degree31.json:18:  "source_sha256": {
+tools/risk_research\examples\tetrahedron_vertex_recurrence_order10.json:846:  "source_sha256": "c3b811a708d6eae04ab1bf5
+c1a66c9a37b30f846292c3ea23b61fab02280eaf8"
+tests/tools/risk_research\test_quadratic_degree_tail.py:107:    ["from_degree", "all_vertex_domain", "all_degree_domain
+", "strict_margin_over_p_b0_lower_bound", "source_sha256"],
+tests/tools/risk_research\test_quadratic_degree_tail.py:135:    assert record["source_sha256"] == {
+tests/tools/risk_research\test_recurrence_cli.py:57:    assert proof['source_sha256'] == hashlib.sha256(Path(module.__f
+ile__).read_bytes()).hexdigest()
+tests/tools/risk_research\test_research_exact.py:87:    assert json.loads(output.read_text())["source_sha256"] == hashl
+ib.sha256(b"original").hexdigest()
+tests/tools/risk_research\test_nonvertex_q4_refined.py:264:    record["source_sha256"][error.PROOF] = "0" * 64
+tests/tools/risk_research\test_saved_records.py:51:        record["source_sha256"] = {}
+tests/tools/risk_research\test_saved_records.py:105:        first_source = next(iter(record["source_sha256"]))
+tests/tools/risk_research\test_saved_records.py:106:        key = json.dumps(first_source) + ": " + json.dumps(record["
+source_sha256"][first_source])
+tests/tools/risk_research\test_six_vertex_comparison.py:82:@pytest.mark.parametrize("field", ["tail", "finite_compariso
+ns", "source_sha256"])
+tests/tools/risk_research\test_tetrahedron_comparison.py:52:    for name, digest in result["source_sha256"].items():
+tests/tools/risk_research\test_uniform_dimension_tail.py:99:        ("source_sha256", {}),
+tests/tools/risk_research\test_vertex_asymptotic.py:138:    assert len(record["source_sha256"]) == 64
+tests/tools/risk_research\test_vertex_asymptotic.py:213:    assert record['source_sha256'] == hashlib.sha256(Path(verte
+x_asymptotic.__file__).read_bytes()).hexdigest()
+tests/tools/risk_research\test_vertex_composite_asymptotic.py:187:        record["source_sha256"][composite.PROOF] = "0
+" * 64
+tests/tools/risk_research\test_vertex_five_asymptotic.py:121:    assert record["source_sha256"] == hashlib.sha256(Path(
+asymptotic.__file__).read_bytes()).hexdigest()
+tests/tools/risk_research\test_vertex_five_asymptotic.py:191:    assert record['source_sha256'] == hashlib.sha256(Path(
+asymptotic.__file__).read_bytes()).hexdigest()
+tests/tools/risk_research\test_vertex_five_recurrence.py:237:    assert proof['source_sha256'] == hashlib.sha256(Path(r
+ecurrence.__file__).read_bytes()).hexdigest()
+tests/tools/risk_research\test_vertex_general.py:142:    assert record["source_sha256"] == hashlib.sha256(Path(vertex_g
+eneral.__file__).read_bytes()).hexdigest()
+tests/tools/risk_research\test_vertex_general_asymptotic.py:242:    for name, digest in record["source_sha256"].items()
+:
+tests/tools/risk_research\test_vertex_joint_growth.py:140:    for name in original["source_sha256"]:
+tests/tools/risk_research\test_vertex_joint_growth.py:142:        record["source_sha256"][name] = "0" * 64
+tests/tools/risk_research\test_vertex_large_dimension.py:143:    for name, digest in record["source_sha256"].items():
+tests/tools/risk_research\test_vertex_large_dimension_refined.py:106:    assert record["source_sha256"] == {
+tests/tools/risk_research\test_vertex_joint_growth_refined.py:165:    del changed["source_sha256"]
+tests/tools/risk_research\test_vertex_large_dimension_second_order.py:118:    assert record["source_sha256"] == {
+tests/tools/risk_research\test_vertex_refined_asymptotic.py:234:    for name, digest in record["source_sha256"].items()
+:
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:\\Users\\hamak\\.conda\\envs\\pytorc
+h-bsf\\python.exe'; & "'$p -B -m pytest -q -p no:cacheprovider --basetemp=NUL tests/tools/risk_research/test_comparison
+.py tests/tools/risk_research/test_grouped_product.py -k '"'radical_sums_equal or different_groupings or rational_radic
+al_square'; & "'$p -B -m mypy --no-incremental --cache-dir nul' in C:\Users\hamak\Documents\git\simploidal-risk-exact-p
+ooling-comparison
+ succeeded in 5445ms:
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconf
+ig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_pa
+rse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdl
+ine_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial
+_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_
+conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturi
+ng
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Use
+rs\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', '
+C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-exact-
+pooling-comparison']
+Success: no issues found in 126 source files
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:\\Users\\hamak\\.conda\\envs\\pytorc
+h-bsf\\python.exe'; & "'$p -B -m pytest -q -s -p no:cacheprovider tests/tools/risk_research/test_comparison.py tests/to
+ols/risk_research/test_grouped_product.py -k '"'not cli'; git rev-parse HEAD" in C:\Users\hamak\Documents\git\simploida
+l-risk-exact-pooling-comparison
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:\\Users\\hamak\\.conda\\envs\\pytorc
+h-bsf\\python.exe'; @'
+from fractions import Fraction as F
+from tools.risk_research.grouped_product import product_group_coefficients
+from tools.risk_research.comparison import radical_sums_equal
+factors=((2,2),(2,2))
+for labels, expected in [((((0,0),(1,0)),((0,0),(0,1))), [F(1,4),F(1,2),F(1,2),F(1)]), (None,[F(1,4),F(1),F(2)]), (((()
+,()),((),())),[F(5)])]:
+    values,_ = product_group_coefficients(factors,labels=labels,oracle='gram')
+    print(sorted(values.values()), expected)
+    if len(expected) > 1:
+        assert sorted(values.values()) == expected
+'@ | & "'$p -B -; & $p -B -m pytest -q -s -p no:cacheprovider tests/tools/risk_research/test_comparison.py tests/tools/
+risk_research/test_grouped_product.py -k '"'radical_sums_equal or different_groupings or rational_radical_square'" in C
+:\Users\hamak\Documents\git\simploidal-risk-exact-pooling-comparison
+ succeeded in 1545ms:
+[Fraction(1, 4), Fraction(1, 2), Fraction(1, 2), Fraction(1, 1)] [Fraction(1, 4), Fraction(1, 2), Fraction(1, 2), Fract
+ion(1, 1)]
+[Fraction(1, 4), Fraction(1, 1), Fraction(2, 1)] [Fraction(1, 4), Fraction(1, 1), Fraction(2, 1)]
+[Fraction(225, 16)] [Fraction(5, 1)]
+......
+6 passed, 75 deselected in 0.27s
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content tests/tools/risk_research/test_c
+omparison.py; Get-Content tests/tools/risk_research/test_grouped_product.py; git diff --check 7ef7f24afeb92054545f896f4
+0a44e224e8c14e5; git rev-parse HEAD' in C:\Users\hamak\Documents\git\simploidal-risk-exact-pooling-comparison
+ succeeded in 125ms:
+"""Check exact fixed-degree comparisons against independent mathematical oracles."""
+
+import hashlib
+import json
+import math
+import subprocess
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+
+from tests.sampling import (
+    _exact_coefficients,
+    _large_dimension_limit,
+    _risk_polynomial_coefficients,
+    _scalar_risk_sum,
+    _triangle_edge_risk,
+    _triangle_vertex_risk,
+)
+from tools.risk_research import comparison
+from tools.risk_research.comparison import (
+    certify_degree,
+    coefficient_values,
+    dimension_polynomials,
+    radical_comparison,
+    radical_sums_equal,
+    rational_radical_square,
+)
+from tools.risk_research.exact import record_fraction
+from tools.risk_research.triangle_faces import triangle_face_coefficients
+from tools.risk_research.vertex_five import five_vertex_coefficient
+from tools.risk_research.vertex_single import tetrahedron_vertex_coefficient
+
+ROOT = Path(__file__).resolve().parents[3]
+LOSS_INTERVALS = {
+    9: (5, 70, 115),
+    10: (5, 80, 131),
+    11: (5, 91, 146),
+    12: (6, 102, 162),
+    13: (6, 113, 178),
+    14: (6, 125, 193),
+    15: (6, 136, 209),
+    16: (6, 147, 225),
+    17: (7, 159, 240),
+    18: (7, 170, 256),
+    19: (7, 181, 272),
+    20: (7, 193, 288),
+    21: (7, 204, 304),
+    22: (7, 216, 319),
+    23: (8, 227, 335),
+    24: (8, 239, 351),
+    25: (8, 251, 367),
+    26: (8, 262, 382),
+    27: (8, 274, 398),
+    28: (8, 285, 414),
+    29: (9, 297, 430),
+    30: (9, 309, 446),
+}
+
+
+@pytest.mark.parametrize("degree", range(1, 9))
+def test_direct_polynomials_match_independently_counted_tables(degree):
+    for skeleton, row in enumerate(dimension_polynomials(degree)):
+        assert row == tuple(reversed(_risk_polynomial_coefficients(degree, skeleton)))
+
+
+@pytest.mark.parametrize("vertices", [2, 4, 9, 71])
+def test_degree_nine_matches_original_scalar_reference(vertices):
+    values = coefficient_values(dimension_polynomials(9), vertices)
+    for size in range(1, min(9, vertices) + 1):
+        assert values[size - 1] == _scalar_risk_sum(vertices, 9, size)
+    assert values[vertices:] == (Fraction(0),) * max(9 - vertices, 0)
+
+
+def test_degree_nine_matches_independent_gram_propagation():
+    expected, _, _ = _exact_coefficients(3, 9)
+    assert coefficient_values(dimension_polynomials(9), 3)[:3] == tuple(expected)
+
+
+def test_degree_twenty_cancellations_match_all_triangle_closed_forms():
+    degree = 20
+    values = coefficient_values(dimension_polynomials(degree), 3)
+    assert values[:3] == (_triangle_vertex_risk(degree), _triangle_edge_risk(degree), Fraction(math.comb(degree - 1, 2)
+))
+    assert values[3:] == (Fraction(0),) * (degree - 3)
+
+
+def test_degree_thirty_matches_independent_fixed_dimension_formulas_and_limits():
+    degree = 30
+    polynomials = dimension_polynomials(degree)
+    triangle = coefficient_values(polynomials, 3)
+    assert triangle[:3] == (
+        _triangle_vertex_risk(degree),
+        _triangle_edge_risk(degree),
+        Fraction(math.comb(degree - 1, 2)),
+    )
+    assert triangle[3:] == (Fraction(0),) * (degree - 3)
+    assert coefficient_values(polynomials, 4)[0] == tetrahedron_vertex_coefficient(degree)
+    five_vertex = coefficient_values(polynomials, 5)
+    assert five_vertex[0] == five_vertex_coefficient(degree)
+    assert five_vertex[2] == triangle_face_coefficients(degree)[degree]
+    for skeleton, row in enumerate(polynomials):
+        assert row[-1] / math.factorial(skeleton + 1) ** 2 == _large_dimension_limit(degree, skeleton)
+
+
+@pytest.mark.parametrize("degree", [9, 12, 20])
+def test_leading_coefficients_give_the_independent_large_dimension_limits(degree):
+    for skeleton, row in enumerate(dimension_polynomials(degree)):
+        assert row[-1] / math.factorial(skeleton + 1) ** 2 == _large_dimension_limit(degree, skeleton)
+
+
+@pytest.mark.parametrize("degree", LOSS_INTERVALS)
+def test_all_dimension_classification_has_a_strict_finite_and_infinite_certificate(degree):
+    first, last, tail_start = LOSS_INTERVALS[degree]
+    result = certify_degree(degree)
+    assert result["all_at_once_wins_vertices"] == list(range(first, last + 1))
+    tail = result["tail"]
+    assert isinstance(tail, dict)
+    assert tail["from_vertices"] == tail_start >= degree
+    bounds = [record_fraction(value) for value in tail["coefficient_upper_bounds"]]
+    assert record_fraction(tail["risk_upper_bound"]) == degree * sum(bounds)
+    assert record_fraction(tail["risk_upper_bound"]) < int(tail["all_at_once_lower_bound"])
+    assert record_fraction(tail["strict_margin"]) > 0
+    points = result["finite_comparisons"]
+    assert isinstance(points, list)
+    assert [point["vertices"] for point in points] == list(range(2, tail_start))
+    assert all(int(point["strict_margin_numerator"]) > 0 for point in points)
+    assert all(point["decision"] in {"inductive_wins", "all_at_once_wins"} for point in points)
+
+
+def test_low_degrees_are_also_strictly_classified():
+    assert certify_degree(1)["all_at_once_wins_vertices"] == []
+    assert certify_degree(2)["all_at_once_wins_vertices"] == []
+    assert certify_degree(3)["all_at_once_wins_vertices"] == list(range(3, 11))
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ((Fraction(2), Fraction(8)), Fraction(18)),
+        ((Fraction(1, 8), Fraction(9, 8), Fraction(0)), Fraction(2)),
+        ((Fraction(2), Fraction(3)), None),
+        ((Fraction(0),), Fraction(0)),
+    ],
+)
+def test_rational_radical_square(values, expected):
+    assert rational_radical_square(values) == expected
+
+
+def test_radical_sums_equal_compares_each_fractional_square_class():
+    left = tuple(map(Fraction, ("1/8", "9/8", "1/3", "1/3", "0")))
+    assert radical_sums_equal(iter(left), iter((Fraction(2), Fraction(4, 3))))
+    assert not radical_sums_equal(left, (Fraction(2), Fraction(1, 3)))
+    assert not radical_sums_equal((Fraction(2), Fraction(3)), (Fraction(5),))
+    assert radical_sums_equal((), (Fraction(0),))
+    with pytest.raises(ValueError, match="nonnegative Fractions"):
+        radical_sums_equal((Fraction(-1),), (Fraction(-1),))
+
+
+def test_radicals_require_increased_precision_for_a_close_strict_sign():
+    values = (Fraction(1) + Fraction(1, 2**100),)
+    with pytest.raises(ArithmeticError, match="unresolved"):
+        radical_comparison(values, 1, max_bits=64)
+    result = radical_comparison(values, 1, max_bits=128)
+    assert result["decision"] == "all_at_once_wins"
+    assert result["bits"] == 128
+
+
+@pytest.mark.parametrize("values", [(Fraction(1),), (Fraction(2),), (Fraction(4, 9), Fraction(1, 9))])
+def test_exact_equality_is_never_a_strict_comparison(values):
+    target = 2 if values == (Fraction(2),) else 1
+    with pytest.raises(ArithmeticError, match="equality is possible"):
+        radical_comparison(values, target, max_bits=64)
+
+
+@pytest.mark.parametrize("value", [-1, 0, True, 1.5, "9"])
+def test_degree_requires_a_positive_integer(value):
+    with pytest.raises(ValueError, match="degree"):
+        dimension_polynomials(value)
+    with pytest.raises(ValueError, match="degree"):
+        certify_degree(value)
+
+
+@pytest.mark.parametrize("vertices", [1, True, 2.0])
+def test_vertex_count_is_not_coerced(vertices):
+    with pytest.raises(ValueError, match="vertices"):
+        coefficient_values(((Fraction(2),),), vertices)
+
+
+@pytest.mark.parametrize("polynomials", [(), ((Fraction(0), Fraction(1)),), ((2.0,),)])
+def test_malformed_or_inexact_dimension_polynomials_are_rejected(polynomials):
+    with pytest.raises(ValueError, match="polynomial"):
+        coefficient_values(polynomials, 2)
+
+
+def test_negative_coefficients_are_rejected_and_absent_faces_are_not_evaluated():
+    with pytest.raises(ValueError, match="negative"):
+        coefficient_values(((Fraction(-1),),), 2)
+    polynomials = ((Fraction(1),) * 5, (Fraction(1),) * 3, (Fraction(-1),))
+    assert coefficient_values(polynomials, 2)[2] == 0
+
+
+@pytest.mark.parametrize("values", [(), (Fraction(-1),), (1.0,), (1,)])
+def test_radicals_require_exact_nonnegative_input(values):
+    with pytest.raises(ValueError, match="Fractions"):
+        radical_comparison(values, 1)
+
+
+@pytest.mark.parametrize(("keyword", "value"), [("max_tail", 8), ("max_tail", True), ("max_bits", 0), ("max_bits", 1.5)
+])
+def test_certification_limits_are_validated(keyword, value):
+    with pytest.raises(ValueError, match=keyword):
+        certify_degree(9, **{keyword: value})
+
+
+def test_insufficient_tail_search_does_not_claim_an_all_dimension_result():
+    with pytest.raises(ArithmeticError, match="infinite-tail bound"):
+        certify_degree(9, max_tail=9)
+
+
+def test_module_cli_writes_exact_certificates_and_preserves_output_on_failure(tmp_path):
+    output = tmp_path / "nested" / "degree-nine.json"
+    command = [sys.executable, "-m", "tools.risk_research.comparison", "--degrees", "9", "--output", str(output)]
+    subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
+    original = output.read_bytes()
+    report = json.loads(original)
+    assert report["source_sha256"] == hashlib.sha256(Path(comparison.__file__).read_bytes()).hexdigest()
+    assert report["records"][0]["all_at_once_wins_vertices"] == list(range(5, 71))
+    result = subprocess.run(command + ["--max-tail", "9"], cwd=ROOT, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "no sufficient infinite-tail bound" in result.stderr
+    assert output.read_bytes() == original
+
+
+def test_source_change_during_certification_preserves_existing_output(tmp_path, monkeypatch):
+    source = tmp_path / "source.py"
+    source.write_bytes(b"original source")
+    output = tmp_path / "comparison.json"
+    output.write_bytes(b"existing certificate")
+
+    def changing_certificate(degree, **kwargs):
+        source.write_bytes(b"modified source")
+        return {"degree": degree}
+
+    monkeypatch.setattr(comparison, "__file__", str(source))
+    monkeypatch.setattr(comparison, "certify_degree", changing_certificate)
+    with pytest.raises(SystemExit):
+        comparison.main(["--degrees", "9", "--output", str(output)])
+    assert output.read_bytes() == b"existing certificate"
+"""Cross-check exact grouped product risks and their strict comparisons."""
+
+from fractions import Fraction
+
+import pytest
+
+from tools.risk_research.comparison import radical_sums_equal, rational_radical_square
+from tools.risk_research.grouped_product import compare_grouped_product, product_group_coefficients
+
+
+def test_exact_shape_coefficients_agree_with_independent_oracles():
+    factors = ((2, 2), (3, 3))
+    labels = (((0, 0), (1, 0)), ((0, 0), (0, 1), (0, 2)))
+    segment = (Fraction(1, 2), Fraction(1))
+    triangle = (Fraction(41, 280), Fraction(99, 28), Fraction(1))
+    expected = {(i, j): left * right for i, left in enumerate(segment) for j, right in enumerate(triangle)}
+    for oracle in ("scalar", "gram"):
+        assert product_group_coefficients(factors, labels=labels, oracle=oracle) == (expected, 30)
+
+
+def test_certify_reversal_with_a_separate_dimension_for_each_factor_type():
+    factors = ((2, 2), (11, 3)) * 4
+    labels = (((0, 0), (1, 0)), ((0, 0), (0, 1), (0, 2))) * 4
+    assert compare_grouped_product(factors)["decision"] == "all_at_once_wins"
+    assert compare_grouped_product(factors, labels=labels)["decision"] == "inductive_wins"
+
+
+def test_strict_comparison_does_not_claim_a_winner_in_a_tie():
+    factors = ((2, 2), (2, 3), (3, 1))
+    labels = (((), ()), ((), ()), ((),))
+    grouped, benchmark = product_group_coefficients(factors, labels=labels)
+    assert grouped == {(): Fraction(benchmark)}
+    assert rational_radical_square(grouped.values()) == benchmark
+    with pytest.raises(ArithmeticError, match="equality is possible"):
+        compare_grouped_product(factors, labels=labels, max_bits=32)
+
+
+def test_different_groupings_share_the_same_irrational_optimum():
+    factors = ((2, 2), (2, 2))
+    separate_labels = (((0, 0), (1, 0)), ((0, 0), (0, 1)))
+    separate, _ = product_group_coefficients(factors, labels=separate_labels)
+    pooled, _ = product_group_coefficients(factors)
+    fully_pooled, _ = product_group_coefficients(factors, labels=(((), ()), ((), ())))
+    assert len(separate) == 4 and len(pooled) == 3
+    assert rational_radical_square(pooled.values()) is None
+    assert radical_sums_equal(separate.values(), pooled.values())
+    assert not radical_sums_equal(pooled.values(), fully_pooled.values())
+
+
+def test_certificate_accepts_benchmarks_beyond_the_decimal_conversion_limit():
+    factors = ((2, 2),) + ((2, 1),) * 15000
+    result = compare_grouped_product(factors)
+    assert result["decision"] == "inductive_wins"
+    assert result["target"] == 3 * (1 << 15000)
+    assert result["strict_margin_numerator"] > 0
+
+
+@pytest.mark.parametrize("labels", [(((0,),),), (((0,), (True,)),), (((0,), (1, 0)),)])
+def test_reject_inconsistent_face_labels(labels):
+    with pytest.raises(ValueError):
+        product_group_coefficients(((2, 2),), labels=labels)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+d928d4cc3b40e4b8c667c8ada17d13e159006065
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:\\Users\\hamak\\.conda\\envs\\pytorc
+h-bsf\\python.exe'; @'
+from collections import defaultdict
+from fractions import Fraction as F
+from itertools import combinations_with_replacement
+from math import isqrt
+from tools.risk_research.grouped_product import product_group_coefficients
+from tools.risk_research.comparison import radical_sums_equal
+
+def signature(terms):
+    out = defaultdict(F)
+    for value in terms:
+        if not value:
+            continue
+        n = value.numerator * value.denominator
+        q = next(k for k in range(isqrt(n),0,-1) if n % (k*k) == 0)
+        out[n // (q*q)] += F(q, value.denominator)
+    return out
+
+radicands = sorted({F(a,b) for a in range(9) for b in range(1,6)})
+samples = [(), *((x,) for x in radicands), *combinations_with_replacement(radicands,2)]
+expected = list(map(signature,samples))
+for j, lhs in enumerate(samples):
+    for i, rhs in enumerate(samples[:j+1]):
+        assert radical_sums_equal(lhs, rhs) == (expected[j] == expected[i])
+print(f'{len(samples)*(len(samples)+1)//2} exact cross-checks passed')
+factors=((2,2),(2,2))
+for labels, expected in [((((0,0),(1,0)),((0,0),(0,1))), [F(1,4),F(1,2),F(1,2),F(1)]), (None,[F(1,4),F(1),F(2)]), (((()
+,()),((),())),[F(225,16)])]:
+    values,_ = product_group_coefficients(factors,labels=labels,oracle='gram')
+    assert sorted(values.values()) == expected
+print('Quadratic-segment coefficients verified with Gram oracle')
+'@ | & "'$p -B -; & $p -B -m pytest -q -s -p no:cacheprovider tests/tools/risk_research/test_grouped_product.py' in C:\
+Users\hamak\Documents\git\simploidal-risk-exact-pooling-comparison
+ succeeded in 4310ms:
+123256 exact cross-checks passed
+Quadratic-segment coefficients verified with Gram oracle
+........
+8 passed in 0.59s
+
+codex
+The proof of `prop-risk-equality-two-groupings` establishes the square-class criterion for any two finite lists of nonn
+egative rational coefficients, including zeros and repetitions. The implementation matched an independent exact check o
+n 123,256 input pairs, and the Gram oracle confirmed the quadratic-segment example. The focused tests and mypy passed; 
+the full suite was not verified.
+2026-12-01T07:33:59.161104Z ERROR codex_core::session: failed to record rollout items: thread 01a23084-6187-74d2-9f96-3
+c7e4024a998 not found
+The proof of `prop-risk-equality-two-groupings` establishes the square-class criterion for any two finite lists of nonnegative rational coefficients, including zeros and repetitions. The implementation matched an independent exact check on 123,256 input pairs, and the Gram oracle confirmed the quadratic-segment example. The focused tests and mypy passed; the full suite was not verified.

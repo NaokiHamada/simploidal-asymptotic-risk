@@ -1,0 +1,47 @@
+c0f380264ab9dfe9d69a90f444e37fceb2ee08f2 Reduce one-unit hub imbalance to symmetric path residuals
+5be0d7ce6b1e7a6400081109463f803f3582debd Parameterize hub imbalance by cycle rank
+de01e493c7687c36b8265c71ee1cd3c991713480 Bound charges realizable by a four-terminal matching gadget
+ffc650ea55ee5c213fc4e3aa61ed5a35b750e9de Transfer fixed-charge forest algorithms to asymmetric transports
+1d30ec7c4b911b701727be4c1de452906d0b6d57 Reduce weighted rank-two clique port penalties to a cut
+fca5d98601b83a76efd82c1a73ca4e61c7ee0787 Parameterize asymmetric transport by reciprocal support and excess
+6ddc07b7a00023d6ebe2653275a25c6b68d98545 Solve fixed charges on one-way cycles with attached trees
+989fcfa16af1b33f9c707a264bcb3ca72b2d2d36 Solve unicyclic fixed charges with bounded reciprocal blocks
+e791fffb0bdc8bda2d587dd95355de213fac2182 Use minimum crossing degrees to certify a conflict shore
+e8b89e84b8b5420dbb8afa5c14fb8f1034fe528d Solve bounded reciprocal components by chord-net projection
+dd4a6fe7b7d99b636ac7312f0d3bf33e941970f5 Compose fixed charges on bounded-rank reciprocal cores
+49ef046e5de5cac4adc860bd7973cde12516bf13 Allow several diagonal price levels in directed forest algorithms
+d32720a36e461b642606873d049d9b10058f3181 Bound private spoke multiplicity in the Hall test
+01e21b40f3b788d28ab1ab7235f4988629753eb0 Specify spoke assignments in the bounded Hall example
+d2299002183f6d6904c08a2001961ff371f082f9 Extend reciprocal-core algorithms to diagonal price lists
+0ad02ed529087942188ab4149d65855aeb38f46f Construct disconnected signed net regions on one cycle
+06e4b1931709b9bfd5f9ec81f3344f8e4bba5a85 Optimize independent priced vertices with free diagonal neighbors
+8a170e742d278b7e3c73d9238d85c1d59a2c9733 Prove hardness with independent paid sites and free buffer vertices
+59801e726f6900054be4606ad9736637a14273d7 Construct disconnected signed nets with reciprocal capacities
+31cd05fc45adf75eef0f4a401d53f2e38f361ed8 Bound integral reciprocal cycle components by imbalance
+c5bee53413e0c5de3d57163942767e655d2103cd Guide readers through the directed fixed-charge proofs
+bc5a5ce40d4f9aea18eb795648ff39d396862117 Allow arbitrary diagonal increases at bounded cycle rank
+1cabd78be127de1d3675b4d7564e48efb8ca8215 Handle listed diagonal prices at bounded cycle rank
+b7495974902f474d8afcedab7885a1aa8f17561b Prove a degree-restricted crossing density certificate
+9bbaf3f85768e8b34696d08371fdfb3934d82d32 Combine the bounded spoke and restricted density certificates
+7836e2cd56e2208ebe025c751e10011aec7bb91e Extend small diagonal opening algorithm to arbitrary support
+d7910b0e563c1c7a9fae46565ded0f8d5eaa7f9a Enumerate disjoint odd cycles for small diagonal openings
+5a1e24d37a8db8e496e077132e4acaf39c827274 Bound directed fixed-charge deviations on tree decompositions
+5b676462588bb500e005003973852d2b4d5e3db3 Solve one-unit baseline excess with prices at any cell
+fd4cf6dabe53964bc7af61000887187ad3141fb8 Prove a Hall certificate from crossing degree counts
+0f202514bc51531ca78d07ede8d93c79d4853f27 Clarify the domain of the Hall degree-count test
+22556afe65a42d417e0d750548532a6bf5d37480 Use the integer endpoints in the Hall threshold shortcut
+6baa6a44daa6a4cecd8b2a1138676ef42ecec3ea Optimize two units of baseline excess by segment flows
+56f44665a32b4195874fcd3032491f56daf9f3d8 Compose private small openings through a bipartite backbone
+75d63ffda5ef60bd7721bcdc9a7226551b490c91 Compose two units of paid attachment capacity
+7d79849c6c1e9367a98de7734c720711f4c30144 Optimize clone repairs through small residual components
+42a368b204da5fc8625ef0110edfcd35a4e798b3 Prove Hall interval certificates from endpoint degree counts
+a0fd889a20c5ba98e0a01a0645d50cdd79c4a24b Distinguish the two discovery refusals in the interval example
+731703f3b01f0c9d3c73302ad9b446d16efed313 Prove hardness for three-unit private path openings
+ca894de3f6d84908ad380b1e0f98afe8d8eca8e0 Use directed feedback sets for fixed-charge clone repairs
+e86def3d72c818768dc03006143b5dd07e36e175 Prove a single-scan certificate for two Hall tails
+8ab2d32eaa4805ae5ee8d86077e8a638e7a5f5f1 Solve split three-unit openings on private attachments
+f56c56a44773f07b3c463d8ad3adf042a1a489e9 Use submodular port endpoints for two binary sites
+d82144bcc21f061751ea91ca2d88df7f92cdd982 Represent private port endpoint gains by a linkability rank
+4fa56657c28a7b680788d53d1a45f53f40f5cfd5 Derive exact Hall size intervals by integer roots
+8361227e8938021fd87d853eda7486b7b383a175 Solve four private diagonal units on a bipartite backbone
+607b79632e8ca63c9519d83c42f9ac0a49d9f0ae Encode closed-feasible private port tails by matching

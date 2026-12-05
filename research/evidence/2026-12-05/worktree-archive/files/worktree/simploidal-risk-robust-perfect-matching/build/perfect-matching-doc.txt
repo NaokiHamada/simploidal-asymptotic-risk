@@ -1,0 +1,38 @@
+﻿
+.. prf:corollary:: Exact robust budgets at every target under a perfect matching
+   :label: cor-finite-design-robust-perfect-matching
+
+   Consider the equal-edge profiles of
+   :prf:ref:`prop-finite-design-robust-budget-vertex-cover`
+   and any positive target :math:`\tau`. If the nonisolated
+   support graph is bipartite and admits a perfect matching,
+   the smallest budget is the number of isolated vertices plus
+   the matching size times the smallest budget for one edge.
+   On each nonisolated component, give the two parts the two
+   counts of a minimum-budget edge design.
+
+.. prf:proof::
+
+   The perfect matching partitions the nonisolated vertices
+   into disjoint edges. Each matched edge meets the same target
+   and therefore uses at least the minimum edge budget. Each
+   isolated vertex needs one row. Assign the two counts from
+   any minimum-budget edge to the two parts of the graph.
+   Every edge then meets the target and the lower bound is
+   attained.
+
+   At a fixed edge total the convex reciprocal risk is minimized
+   by counts differing by at most one. The least feasible total
+   is at least :math:`M=\max\{2,\lceil2/\tau\rceil\}`.
+   If :math:`M` is even, equal counts already meet the target.
+   If :math:`M` is odd, check the two adjacent counts at
+   :math:`M`, then use equal counts at :math:`M+1` if needed.
+   The latter always meet the target because
+   :math:`2/(M+1)\le\tau`.
+
+The reference
+``tools.risk_research.robust_perfect_matching.minimum_matched_evaluation_counts``
+checks the matching and returns the exact counts. For a four-cycle
+and target :math:`7/12`, the minimum edge total is four, so the
+robust budget is eight.
+

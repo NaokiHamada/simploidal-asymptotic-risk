@@ -1,0 +1,3066 @@
+﻿codex : 2026-12-01T08:09:51.972915Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: S
+hell snapshot not supported yet for PowerShell
+発生場所 行:2 文字:22
++ ... ONUTF8='1'; codex review --base origin/main -c 'model_reasoning_effor ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-01T08:0... for PowerShell:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a230a7-2bfd-71d1-9f5c-4cbe770994d7
+--------
+user
+changes against 'origin/main'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:\\Users\\hamak\\.codex
+\\memories\\MEMORY.md -Pattern 'simploidal-risk-label-recurrence|simploidal-asymptotic-risk|label.recurrence|coefficien
+t cert'; git diff --stat c9b037a2a82a85ee8d9f971a491cbe361d42e78d; git status --short; Get-ChildItem -Force -Name" in C
+:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+ succeeded in 164ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/skeleton_risk_vector_pooling.rst    | 44 ++++++++++++++
+ tests/tools/risk_research/test_grouped_product.py | 50 ++++++++++++++++
+ tools/risk_research/grouped_product.py            | 71 +++++++++++++++++++++--
+ tools/risk_research/label_polynomial.py           | 50 ++++++++++++++++
+ 4 files changed, 209 insertions(+), 6 deletions(-)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+.agents
+.github
+.mypy_cache
+.pytest_cache
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:\\Users\\hamak\\.codex
+\\memories\\MEMORY.md -Pattern 'simploidal|weighted-face|PR-607' | Select-Object -First 14; git diff c9b037a2a82a85ee8d
+9f971a491cbe361d42e78d; git ls-files '*AGENTS*' '*CLAUDE*'; Get-Content AGENTS.md, .agents/skills/review-risk-proof/SKI
+LL.md, CONTRIBUTING.md, tools/risk_research/README.md" in C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+ succeeded in 677ms:
+
+C:\Users\hamak\.codex\memories\MEMORY.md:1:# Task Group: pytorch-bsf simploidal asymptotic-risk closed forms
+C:\Users\hamak\.codex\memories\MEMORY.md:3:scope: Deriving, documenting, and exactly verifying analytic asymptotic-risk
+ formulas for simploidal sets, including glued complexes, corner identifications, multigraphs, loops, and codimension-o
+ne simplex faces.
+C:\Users\hamak\.codex\memories\MEMORY.md:6:## Task 1: Derive and verify additional simploidal asymptotic-risk formulas,
+ merged as PR #607
+C:\Users\hamak\.codex\memories\MEMORY.md:10:- rollout_summaries/2026-10-31T18-03-15-GEwi-pytorch_bsf_simploidal_risk_cl
+osed_forms_pr607.md (cwd=\\?\C:\Users\hamak\Documents\UnityProjects\ingame-ml-demo, rollout_path=C:\Users\hamak\.codex\
+sessions\2026\11\01\rollout-2026-11-01T03-03-16-01a19321-4dc9-7022-88ff-1ee43491c8d2.jsonl, updated_at=2026-11-01T01:44
+:59+00:00, thread_id=01a19321-4dc9-7022-88ff-1ee43491c8d2, success; substantive work occurred in C:\Users\hamak\Documen
+ts\git\pytorch-bsf and merged as PR #607)
+C:\Users\hamak\.codex\memories\MEMORY.md:14:- simploidal-risk, asymptotic-risk, C(q)=sum_s c_s/q_s, weighted-face-incid
+ence, corner-collision, multigraph, loop, ell_D, OEIS-A000384, harmonic-numbers, tetrahedral-facet, Fraction, PR-607
+C:\Users\hamak\.codex\memories\MEMORY.md:25:- For finite multigraph simploidal sets, ordinary endpoint coefficient is `
+h_D=1/(D(D+2))`, loop endpoint coefficient is `ell_D=2/((D+1)(D+1+(-1)^D))`, and an active edge-interior coefficient is
+ `D-1`. `ell_(2k)=ell_(2k+1)=1/((k+1)(2k+1))`; reciprocal distinct values match OEIS A000384, but the identity was prov
+ed from endpoint-propagation inner products. [Task 1]
+C:\Users\hamak\.codex\memories\MEMORY.md:27:- Verify formulas independently with exact `Fraction` checks plus Gram/mode
+/polynomial-integration comparisons; cover loops, identified corners, mixed degrees, evaluation weights, and boundary c
+ases. Relevant files are `docs/advanced/simploidal_risk.rst`, `docs/advanced/skeleton_risk_theory.rst`, `tests/simploid
+al_graph_risk.py`, `tests/simploidal_incidence.py`, and `tests/sampling.py`. [Task 1]
+C:\Users\hamak\.codex\memories\MEMORY.md:33:- A rebase conflict in `docs/advanced/simploidal_risk.rst` can accidentally
+ erase newer public API context -> preserve upstream assembled-API documentation and distinguish analytic scalar simpli
+fications from the runtime estimator, which still uses matrix propagation. [Task 1]
+C:\Users\hamak\.codex\memories\MEMORY.md:70:- Do not call unresolved simplex sums solved: the product proof transfers f
+actor formulas via tensor products but leaves unevaluated factor sums open. Keep assembled simploidal spaces separate b
+ecause shared controls/identifications prevent the same global Kronecker decomposition. [Task 1]
+C:\Users\hamak\.codex\memories\MEMORY.md:83:## Task 1: Fix NumPy typing and deliver simploidal-risk PR #607
+C:\Users\hamak\.codex\memories\MEMORY.md:87:- rollout_summaries/2026-10-31T18-03-15-GEwi-pytorch_bsf_simploidal_risk_cl
+osed_forms_pr607.md (cwd=\\?\C:\Users\hamak\Documents\UnityProjects\ingame-ml-demo, rollout_path=C:\Users\hamak\.codex\
+sessions\2026\11\01\rollout-2026-11-01T03-03-16-01a19321-4dc9-7022-88ff-1ee43491c8d2.jsonl, updated_at=2026-11-01T01:44
+:59+00:00, thread_id=01a19321-4dc9-7022-88ff-1ee43491c8d2, success; PR #607 squash-merged)
+C:\Users\hamak\.codex\memories\MEMORY.md:91:- PR-607, 970c505b957eaacc96bdd5ea74f9b318c6cc0a87, b581ca7016df0309e7a1171
+e2f6a821cf7e1a9a0, 25 CI checks, Codecov, mypy, combinatorics.py, WinError-1314, --match-head-commit, docs/simploidal-r
+isk-closed-forms
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/skeleton_risk_vector_pooling.rst b/docs/advanced/skeleton_risk_vector_pooling.rst
+index 8cd0c81..5596eb2 100644
+--- a/docs/advanced/skeleton_risk_vector_pooling.rst
++++ b/docs/advanced/skeleton_risk_vector_pooling.rst
+@@ -220,6 +220,50 @@ cubic simplices, it certifies that all-at-once fitting wins under
+ total-dimension allocation and that skeleton fitting wins when
+ the two face dimensions are tracked separately by factor type.
+ 
++.. prf:proposition:: A coefficient recurrence for repeated scalar labels
++   :label: prop-risk-scalar-label-coefficient-recurrence
++
++   Shift scalar integer labels in each factor so their minimum
++   is zero. Use the powers of :math:`z` indexed by the shifted
++   labels to encode either face counts or face trace sums.
++   Write the product as :math:`G=\prod_i F_i^{k_i}` with
++   distinct polynomials :math:`F_i` of positive constant term.
++   Define
++
++   .. math::
++
++      A=\prod_i F_i,\qquad
++      B=\sum_i k_iF_i'\prod_{\ell\ne i} F_\ell,\qquad
++      d=\deg A.
++
++   If :math:`a_j,b_j,g_j` are the coefficients of
++   :math:`A,B,G`, respectively, then
++
++   .. math::
++
++      g_0=\prod_i F_i(0)^{k_i},\qquad
++      n a_0 g_n =
++      \sum_{j=1}^{\min(n,d)} [b_{j-1}-(n-j)a_j]g_{n-j}
++      \quad(1\leq n\leq \deg G).
++
++.. prf:proof::
++
++   The product rule gives :math:`AG'=BG`.
++   Equating coefficients at power :math:`n-1` yields
++   the displayed formula, and :math:`a_0>0` determines
++   each new coefficient. Scaling each trace polynomial by
++   a common denominator allows integer arithmetic and exact
++   division in both products. After restoring the trace scale
++   and label shifts, the grouped coefficients are the products
++   of the corresponding count and trace-sum coefficients.
++
++For fixed polynomials, the recurrence uses :math:`O(d\deg G)`
++arithmetic operations after forming :math:`A,B` and
++:math:`g_0`. The integers can grow with the multiplicities.
++The research tool uses the recurrence for repeated scalar labels
++with a short span after dividing by the common step. It uses
++sparse convolution for widely separated or vector labels.
++
+ The logarithmic computation can be accompanied by a conditioning
+ bound. For a fixed product, suppose the trace sum for every active
+ dimension of factor :math:`i` is multiplied by a factor in
+diff --git a/tests/tools/risk_research/test_grouped_product.py b/tests/tools/risk_research/test_grouped_product.py
+index 413923f..0f437ae 100644
+--- a/tests/tools/risk_research/test_grouped_product.py
++++ b/tests/tools/risk_research/test_grouped_product.py
+@@ -1,6 +1,7 @@
+ """Cross-check exact grouped product risks and their strict comparisons."""
+ 
+ from fractions import Fraction
++from math import comb
+ 
+ import pytest
+ 
+@@ -25,6 +26,55 @@ def test_certify_reversal_with_a_separate_dimension_for_each_factor_type():
+     assert compare_grouped_product(factors, labels=labels)["decision"] == "inductive_wins"
+ 
+ 
++def test_scalar_label_recurrence_agrees_with_vector_convolution_for_mixed_types():
++    factors = ((2, 2), (3, 3), (3, 1)) * 5
++    labels = (((-3,), (3,)), ((-3,), (0,), (0,)), ((2,),)) * 5
++    vector_labels = [tuple((label[0], 0) for label in row) for row in labels]
++    scalar, target = product_group_coefficients(factors, labels=labels)
++    vector, direct_target = product_group_coefficients(factors, labels=vector_labels, oracle="gram")
++    assert scalar == {(label[0],): value for label, value in vector.items()}
++    assert target == direct_target
++
++
++@pytest.mark.parametrize("shifted", [False, True])
++def test_repeated_quadratic_segment_coefficients_follow_binomial_formula(shifted):
++    count = 1024
++    labels = [((-i,), (5 - i,)) for i in range(count)] if shifted else None
++    offset, step = (-comb(count, 2), 5) if shifted else (0, 1)
++    groups, target = product_group_coefficients(((2, 2),) * count, labels=labels)
++    assert len(groups) == count + 1
++    for interiors in (0, 3, count // 2, count - 3, count):
++        assert groups[(offset + step * interiors,)] == Fraction(comb(count, interiors) ** 2, 2 ** (count - interiors))
++    assert target == 3**count
++
++
++def test_constant_labels_do_not_trigger_a_dense_recurrence_for_sparse_groups(monkeypatch):
++    factors = ((2, 1),) * 2000 + ((2, 2),) * 8
++    labels = (((0,),),) * 2000 + (((0,), (2000,)),) * 4 + (((0,), (1,)),) * 4
++    monkeypatch.setattr(
++        "tools.risk_research.grouped_product.powered_product",
++        lambda _: pytest.fail("use sparse convolution for widely separated labels"),
++    )
++    groups, _ = product_group_coefficients(factors, labels=labels)
++    assert len(groups) == 25
++    assert groups[(8004,)] == Fraction(4, 3) ** 2000
++
++
++def test_constant_labels_scale_all_repeated_group_coefficients():
++    block = ((2, 3), (3, 2), (2, 2), (5, 1))
++    block_labels = tuple(((1,),) * min(vertices, degree) for vertices, degree in block)
++    block_groups, block_target = product_group_coefficients(block, labels=block_labels)
++    repeats = 64
++    segments = ((2, 2),) * 8
++    ordinary, segment_target = product_group_coefficients(segments)
++    groups, target = product_group_coefficients(
++        block * repeats + segments, labels=block_labels * repeats + (((0,), (1,)),) * len(segments)
++    )
++    scale = block_groups[(4,)] ** repeats
++    assert groups == {(label[0] + 4 * repeats,): value * scale for label, value in ordinary.items()}
++    assert target == block_target**repeats * segment_target
++
++
+ def test_strict_comparison_does_not_claim_a_winner_in_a_tie():
+     factors = ((2, 2), (2, 3), (3, 1))
+     labels = (((), ()), ((), ()), ((),))
+diff --git a/tools/risk_research/grouped_product.py b/tools/risk_research/grouped_product.py
+index ecc1b9d..31a668c 100644
+--- a/tools/risk_research/grouped_product.py
++++ b/tools/risk_research/grouped_product.py
+@@ -1,14 +1,66 @@
+ """Certify finite product risk comparisons under additive face grouping."""
+ 
+-from collections.abc import Sequence
++from collections import Counter
++from collections.abc import Mapping, Sequence
+ from fractions import Fraction
+-from math import comb, prod
++from math import comb, gcd, lcm, prod
+ 
+ from .comparison import RadicalComparison, _radical_comparison_bounds
+ from .exact import Case, exact_coefficient
++from .label_polynomial import powered_product
+ 
+ Label = tuple[int, ...]
+ Labels = Sequence[Sequence[Label]]
++FaceData = list[tuple[int, Fraction]]
++
++
++def _scalar_label_product(
++    cases: Sequence[Case], labels: Labels, oracles: Mapping[Case, FaceData]
++) -> dict[Label, Fraction] | None:
++    """Use a coefficient recurrence for repeated scalar labels on a short lattice."""
++    rows: Counter[tuple[Case, tuple[int, ...]]] = Counter()
++    offset = 0
++    for case, row in zip(cases, labels, strict=True):
++        minimum = min(label[0] for label in row)
++        offset += minimum
++        rows[case, tuple(label[0] - minimum for label in row)] += 1
++    step = gcd(*(value for _, row in rows for value in row)) or 1
++    degrees = {key: max(key[1]) // step for key in rows}
++    degree = sum(degrees[key] * multiplicity for key, multiplicity in rows.items())
++    label_variation = sum((len(set(row)) - 1) * multiplicity for (_, row), multiplicity in rows.items())
++    # For sparse or mostly unrepeated rows, the direct convolution preserves sparsity.
++    if not degree or degree < 4 * sum(degrees.values()) or degree > 4 * label_variation:
++        return None
++
++    count_powers: Counter[tuple[int, ...]] = Counter()
++    trace_powers: Counter[tuple[int, ...]] = Counter()
++    scale = 1
++    constant_scale = Fraction(1)
++    for key, multiplicity in rows.items():
++        case, normalized = key
++        if not degrees[key]:
++            count = sum(count for count, _ in oracles[case])
++            trace_sum = sum((trace for _, trace in oracles[case]), Fraction(0))
++            constant_scale *= (count * trace_sum) ** multiplicity
++            continue
++        counts = [0] * (degrees[key] + 1)
++        traces = [Fraction(0)] * len(counts)
++        for label, (count, trace) in zip(normalized, oracles[case], strict=True):
++            exponent = label // step
++            counts[exponent] += count
++            traces[exponent] += trace
++        denominator = lcm(*(value.denominator for value in traces))
++        count_powers[tuple(counts)] += multiplicity
++        trace_powers[tuple(value.numerator * (denominator // value.denominator) for value in traces)] += multiplicity
++        scale *= denominator**multiplicity
++
++    coefficients: dict[Label, Fraction] = {}
++    product_counts = powered_product(count_powers)
++    product_traces = powered_product(trace_powers)
++    for n, (group_count, scaled_trace) in enumerate(zip(product_counts, product_traces, strict=True)):
++        if group_count:
++            coefficients[(offset + n * step,)] = Fraction(group_count * scaled_trace, scale) * constant_scale
++    return coefficients
+ 
+ 
+ def product_group_coefficients(
+@@ -34,9 +86,8 @@ def product_group_coefficients(
+     if len(widths) > 1:
+         raise ValueError("all labels must have the same length")
+ 
+-    groups: dict[Label, tuple[int, Fraction]] = {(0,) * next(iter(widths), 0): (1, Fraction(1))}
+-    oracles: dict[Case, list[tuple[int, Fraction]]] = {}
+-    for case, dimensions, row in zip(cases, active_dimensions, labels, strict=True):
++    oracles: dict[Case, FaceData] = {}
++    for case, dimensions in zip(cases, active_dimensions, strict=True):
+         if case not in oracles:
+             data = []
+             for m in dimensions:
+@@ -44,6 +95,15 @@ def product_group_coefficients(
+                 coefficient = exact_coefficient(Case(case.vertices, case.degree, m, case.oracle))
+                 data.append((count, coefficient / count))
+             oracles[case] = data
++
++    benchmark = prod(comb(case.vertices + case.degree - 1, case.degree) for case in cases)
++    if widths == {1}:
++        coefficients = _scalar_label_product(cases, labels, oracles)
++        if coefficients is not None:
++            return coefficients, benchmark
++
++    groups: dict[Label, tuple[int, Fraction]] = {(0,) * next(iter(widths), 0): (1, Fraction(1))}
++    for case, row in zip(cases, labels, strict=True):
+         updated: dict[Label, tuple[int, Fraction]] = {}
+         for label, (count, trace) in groups.items():
+             for part, (factor_count, factor_trace) in zip(row, oracles[case], strict=True):
+@@ -52,7 +112,6 @@ def product_group_coefficients(
+                 updated[key] = old_count + count * factor_count, old_trace + trace * factor_trace
+         groups = updated
+ 
+-    benchmark = prod(comb(case.vertices + case.degree - 1, case.degree) for case in cases)
+     return {label: count * trace for label, (count, trace) in groups.items()}, benchmark
+ 
+ 
+diff --git a/tools/risk_research/label_polynomial.py b/tools/risk_research/label_polynomial.py
+new file mode 100644
+index 0000000..8bad71c
+--- /dev/null
++++ b/tools/risk_research/label_polynomial.py
+@@ -0,0 +1,50 @@
++"""Integer coefficients of products of powered scalar-label polynomials."""
++
++from collections.abc import Mapping, Sequence
++from math import prod
++
++
++def _multiply(left: Sequence[int], right: Sequence[int]) -> list[int]:
++    coefficients = [0] * (len(left) + len(right) - 1)
++    left_terms = [(i, value) for i, value in enumerate(left) if value]
++    right_terms = [(j, value) for j, value in enumerate(right) if value]
++    for i, x in left_terms:
++        for j, y in right_terms:
++            coefficients[i + j] += x * y
++    return coefficients
++
++
++def powered_product(powers: Mapping[tuple[int, ...], int]) -> list[int]:
++    """Return ascending coefficients using the logarithmic derivative identity.
++
++    Each polynomial has a positive constant coefficient and a nonzero leading
++    coefficient. The inputs are multiplicities of the distinct polynomials.
++    """
++    numerator = [0]
++    denominator = [1]
++    for polynomial, count in powers.items():
++        if len(polynomial) == 1:
++            continue
++        derivative = [count * j * value for j, value in enumerate(polynomial) if j]
++        numerator = _multiply(numerator, polynomial)
++        correction = _multiply(denominator, derivative)
++        for j, value in enumerate(correction):
++            numerator[j] += value
++        denominator = _multiply(denominator, polynomial)
++
++    recurrence = [
++        (j, numerator[j - 1], value)
++        for j, value in enumerate(denominator)
++        if j and (value or numerator[j - 1])
++    ]
++    degree = sum((len(polynomial) - 1) * count for polynomial, count in powers.items())
++    coefficients = [prod(polynomial[0] ** count for polynomial, count in powers.items())]
++    for n in range(1, degree + 1):
++        value = sum(
++            (b - (n - j) * a) * coefficients[n - j] for j, b, a in recurrence if j <= n
++        )
++        coefficient, remainder = divmod(value, n * denominator[0])
++        if remainder:
++            raise ArithmeticError("nonintegral coefficient in integer polynomial product")
++        coefficients.append(coefficient)
++    return coefficients
+AGENTS.md
+# Research workflow
+
+- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theore
+m by its Sphinx label and record the exact domain of any result or certificate.
+- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and cer
+tificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revi
+sion for evidence used in a claim.
+- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation com
+mands.
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting 
+in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bound
+s, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and d
+ependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of th
+e statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimens
+ion. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coeffic
+ients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic 
+equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument fo
+r each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count f
+ace occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-
+risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leadi
+ng-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exerc
+ise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, 
+and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or 
+the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skelet
+ons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_mul
+tigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences
+ belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact r
+ows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, p
+arameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exception
+al indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion 
+requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing
+ justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any t
+ool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof ob
+ligations actually checked. If only a restricted claim is established, state its exact domain.
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.tx
+t
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools
+/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+# Skeleton-risk research tools
+
+This checkout contains optional tools for generating exact risk coefficients,
+searching for recurrences, and checking rational telescoping certificates.
+The standalone exact references in `tests/sampling.py` evaluate the
+coefficients with independent scalar-sum and Gram-propagation methods.
+
+Run commands from the repository root. Install the Python test requirements
+from the [repository README](../../README.md). Use the separate SageMath
+environment for Ore algebra.
+
+## Cross-check a proof claim
+
+The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses
+these commands to reproduce finite checks and isolate counterexamples. Run
+them with the test requirements installed.
+
+```sh
+python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2
+python -m tools.risk_research.proof_checks simplex --vertices 2 --degrees 1 --skeletons 0 --expected 4/3
+python -m tools.risk_research.proof_checks --output .research/graph-check.json graph tools/risk_research/examples/mixed
+_multigraph.json
+python -m tools.risk_research.proof_checks replay .research/graph-check.json
+```
+
+For a simplex, the checker compares the scalar sum and the population Gram
+propagation. Indices are `M` vertices, degree `D`, and source skeleton
+dimension `m`. Ranges are inclusive. Inactive `m>=D` coefficients are zero
+by the common admissibility check. `--expected` checks one proposed rational
+value against both references. Each simplex oracle has a per-case `--timeout`
+in seconds and uses the existing exact-result cache.
+
+For a graph, the checker compares `thm-skeleton-graph-risk` in the
+[simploidal chapter](../../docs/advanced/simploidal_risk.rst) against
+Bernstein Gram elimination. To check another graph, supply a JSON file with
+`vertex_weights` and `edges` as in the example. List each nondegenerate edge
+with `endpoints` (two zero-based vertex indices), a positive integer `degree`,
+and its evaluation `weight`. Weights are nonnegative integers or exact strings
+such as `"1/8"` and must sum to one across all cells. Repeated endpoints encode
+a loop. Repeated edges have separate indices. Degree-one edges contribute
+through their endpoints and have no interior output row. Zero-weight vertices
+and degree-two-or-higher edges still have a fitting stage. Use small graph
+degrees for dense rational elimination.
+
+The JSON report includes checked coordinates, exact numerator/denominator
+pairs, and source provenance. For graphs it also includes the input and its
+SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+one exact mismatch, and `2` means invalid input or an unavailable check if no
+mismatch was obtained. Use [symbolic certificates](#check-a-symbolic-certificate)
+for supported all-parameter identities and the associated proof to discharge
+the remaining obligations. A proof assistant is optional and is most useful
+when a recurring proof obligation can be formalized and reused.
+
+Use `replay` before citing a saved finite check or when checking it against a
+new revision. It reruns both simplex oracles with a fresh temporary cache or
+recomputes the graph from its embedded specification. Exit code `0` means the
+recorded exact rows were reproduced, including any recorded counterexample.
+Exit code `1` reports changed, added, or missing rows with their exact values.
+Invalid inputs and unavailable calculations return `2`. Compare the saved and
+current revisions and fingerprints in the replay output when source provenance
+matters. Replay compares the listed mathematical cases and uses the embedded
+graph, so retain the original input file if its raw-byte digest matters.
+
+## Choose a proved quantity and its evaluator
+
+For finite products with additive face grouping, use
+`grouped_product.product_group_coefficients` for the exact rational
+coefficients and benchmark, or `grouped_product.compare_grouped_product`
+for a strict comparison. Read the
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+
+For nonvertex faces, `s` is the number of source-face vertices, `q` is
+outside codimension, and `M=s+q`. The constant index is `j=q+1`.
+These quantities are coefficients of sample-size-asymptotic risk under
+uniform-simplex design/evaluation and the documented noise assumptions.
+
+| Inputs | Quantity | Theorem / evaluator | Guarantee and boundary |
+| --- | --- | --- | --- |
+| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite expression
+s for all active faces |
+| Fixed `j>=3`, absolute bits | Leading constant `c_j` | Finite MZV representation; `mzv_dyadic` | Rational absolute-wi
+dth interval; operational refusals possible |
+| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Vanish
+ing error and sufficient all-tail thresholds at each fixed pair |
+| Fixed `q>=2,D>=16` | Error uniform in `2<=s<=floor(D**(1/4))` | Growing-face corollary; `nonvertex_growing_faces` | E
+xplicit rational tail; does not grow q |
+| `s,q,D,epsilon` | Finite-D interval and relative-accuracy approximation | [Composition theorem](../../docs/advanced/s
+keleton_risk_nonvertex_relative_certificate.rst); `nonvertex_relative_certificate` | One fixed-D success certificate, e
+xact inactive zero, or an explicit refusal |
+
+The complete route is `s,q -> c_(q+1) -> A_(s,q) -> [L,U]`.
+The final approximation is `2*L*U/(L+U)` and its certified error is
+`(U-L)/(U+L)`, with the **true coefficient** as denominator. The constant
+interval is clamped to the proved `c_(q+1)>=q+1` lower bound. Precision
+is chosen before a single dyadic evaluation; construction, cutoff search
+and evaluation share one additive numeric budget. The analytic selected
+input budget is separate. Neither is a CPU, RSS or total bit-complexity cap.
+
+For example, save a nondefault one-percent certificate and replay all its
+recorded options using only the standard library:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --face-size 3 --outside 4 --degree 1208925819614629174706193 \
+  --relative-target 1/100 --analytic-work-limit 190000 \
+  --numeric-work-limit 180000 --output /tmp/nonvertex-relative.json
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --verify /tmp/nonvertex-relative.json
+```
+
+This module has its own strict `--verify` command, rather than extending
+the three historical schemas in `saved_records`. Replay compares the
+complete typed record and source union and checks the input's raw bytes,
+HEAD, tree and complete checkout status through verification. Use the
+clean-checkout harness below for frozen experiments and keep outputs
+outside that checkout. When the conservative analytic bound is at least
+the target, the command exits nonzero and preserves any existing output;
+this does not assert an excessive actual coefficient error. An inactive
+`D<s` face returns exact zero with null relative-error fields, after
+validating all inputs but without evaluating constants. This entry does
+not search all-tail thresholds or automatically select sharper q3/q4
+methods. Finite-sample risk and uniform growth of q remain outside its scope.
+
+## Replay saved enclosures and isolate validation checkouts
+
+The general vertex error, refined vertex error and large-vertex constant
+records can be rechecked without repeating their generation options:
+
+```sh
+.venv/bin/python -m tools.risk_research.vertex_refined_asymptotic \
+  --vertices 6 --degree 257 --constant-terms 17 \
+  --output .research/skeleton-risk/refined.json
+.venv/bin/python -m tools.risk_research.saved_records \
+  --verify .research/skeleton-risk/refined.json
+```
+
+This verifier supports only `skeleton-risk-general-vertex-error-v1`,
+`skeleton-risk-refined-vertex-error-v1` and
+`skeleton-risk-large-vertex-constant-v1`. It recovers the recorded terms,
+degree, precision, relative target and optional Arb calculations, regenerates
+into temporary storage in a captured subprocess from the same source checkout,
+and compares the complete record including source hashes and JSON scalar
+types. Each replay has a 60-second limit and leaves the parent process's
+streams alone. Replay does not require a clean Git checkout; the saved
+fingerprints must match the current sources. It never writes the supplied record. Unknown
+schemas, duplicate keys, extra fields, changed options or sources, and
+nonfinite values fail.
+Arb records require the recorded python-flint version and reproducible ball
+serialization; a different backend version fails the complete comparison.
+Each schema retains its existing source-hash policy: this verifier does not
+make raw-source hashes portable across LF/CRLF conversions. The existing
+comparison, tail and joint-growth certificate CLIs retain their own
+`--verify` or `--check` commands.
+
+`checkout_harness.run_python` is a standard-library helper for checks in a
+separate clean Git checkout. Pass the expected HEAD and tree plus the modules
+whose import locations must belong to that checkout. It sets the relative
+`PYTHONPATH=.` and disables child bytecode writes, checks imports before
+launching the command, and verifies HEAD, tree and tracked, untracked and
+ignored status afterward, including failed commands and timeouts. Ignored
+extensions, bytecode, data and caches also make the initial checkout dirty.
+Keep every output and cache directory outside the checkout; there is no
+ignored-cache allowlist. Start the parent Python process with
+`PYTHONDONTWRITEBYTECODE=1` before importing the helper, especially when the
+parent runs in the same target checkout. Setting it after imports is too late
+to prevent the parent's initial bytecode residue.
+Only explicit `-m module` and `-c code` commands are supported; script paths
+and Python path flags are rejected so the import search paths agree.
+The helper detects source changes; it is not a sandbox for untrusted code.
+
+## Install the symbolic environment
+
+With Conda already installed:
+
+```sh
+.venv/bin/python -m tools.risk_research.setup_environment
+```
+
+Pass `--conda /path/to/conda` if it is not on `PATH`. The default installation
+root is `.research/skeleton-risk`; `--root PATH` selects another location.
+The installer uses conda-forge, pins SageMath 10.6, Python 3.12, and Cython
+3.0.12, and builds
+Ore algebra at commit `afbe4dad50bd63f5b2ce112193555d6f9740e0d3` from its
+[official repository](https://github.com/mkauers/ore_algebra). This combination
+retains the Arb Cython headers used by that Ore algebra revision. An initial
+trial with SageMath 10.9 failed because those headers had moved.
+The Ore revision also precedes an upstream multivariate-ring regression
+that prevented creative telescoping in the tested newer revision, and a
+FLINT 3.4-only change incompatible with SageMath 10.6's FLINT 3.2 headers.
+Cython matches the host version in the Sage binary's build recipe; newer
+Cython produced incompatible native-extension type signatures in testing.
+
+The installer writes `conda-explicit.txt` with the exact platform-specific
+package URLs, `ore-source.json` with the upstream revision, and
+`sage-smoke.json` with the actual versions and mathematical check results.
+It keeps the Conda cache and Sage state under the installation root.
+On the same operating system and architecture, restore the Conda packages
+with `conda create --prefix NEW_PREFIX --file conda-explicit.txt`, then
+install the recorded Ore algebra revision in that environment.
+
+The smoke checks cover exact arithmetic, recurrence guessing with unseen
+central-binomial values, creative telescoping of the binomial theorem,
+128-bit real-ball containment, all four compiled extension imports, and
+the enclosed solution of `y' = y, y(0) = 1` at one. They verify the tools, rather than establish
+a new risk theorem. Rerun them directly with:
+
+```sh
+DOT_SAGE="$PWD/.research/skeleton-risk/sage-state" \
+  conda run --no-capture-output -p .research/skeleton-risk/sage-env \
+  python tools/risk_research/sage_smoke.py \
+  --output .research/skeleton-risk/sage-smoke.json
+```
+
+## Acquire searchable references
+
+```sh
+.venv/bin/python -m tools.risk_research.fetch_resources
+```
+
+The catalogue in `resources.json` identifies the authors' or publishers'
+public URLs and distinguishes full books, preprints, and samples. The
+downloaded PDFs, extracted text, and acquisition manifest stay under
+`.research/skeleton-risk/resources`, outside version control. Each manifest
+entry records its URL, SHA256, size, and available page/text metadata.
+Downloads are atomic and resumed by checksum. Poppler's `pdfinfo` and
+`pdftotext`, when available, inspect the PDFs and produce searchable text.
+
+The acquisition obtained these fifteen searchable public PDFs:
+
+| Reference | Scope | Pages |
+| --- | --- | ---: |
+| Petkovsek, Wilf, Zeilberger, *A=B* | Complete author-hosted book | 217 |
+| *A=B* reprint errata, March 2006 | Author-hosted errata | 5 |
+| Koutschan, *Creative Telescoping for Holonomic Functions* | Author preprint | 24 |
+| Kauers, Jaroschek, Johansson, *Ore Polynomials in Sage* | Author preprint/tutorial | 16 |
+| Xu, *Orthogonal polynomials of several variables* | Survey; separate from the monograph | 60 |
+| Flajolet, Sedgewick, *Analytic Combinatorics* | Complete author-hosted book | 826 |
+| Dunkl, Xu, *Orthogonal Polynomials of Several Variables*, second edition | Publisher frontmatter and contents | 17 |
+| Kauers, *Algorithms for D-Finite Functions* (2015) | Prose course notes | 30 |
+| *Creative Telescoping* long course (2023): Tuesday, Sister Celine's Method | Lecture slides | 173 |
+| Same course: Wednesday, Creative Telescoping | Lecture slides | 143 |
+| Same course: Thursday, Advanced Closure Properties | Lecture slides | 191 |
+| Same course: Friday, Conclusion | Lecture slides | 79 |
+| Kauers, *Guessing with Little Data* (2022) | Talk slides | 111 |
+| Kauers, *Desingularization of Ore Operators* (2014) | Talk slides | 109 |
+| Kauers, *Inequalities* (2010) | Talk slides | 844 |
+
+The seven new slide PDFs include incremental Beamer overlays; their PDF
+page counts are not counts of distinct slides. The Friday file is Kauers's
+conclusion and extensions, rather than every lecture delivered on Friday.
+
+The *A=B* errata required Playwright with headed Google Chrome using the
+`browser_url` recorded in `resources.json`. Direct HTTP clients and headless
+browsers returned 403. The PDF was saved through the browser PDF viewer's
+download button. The downloader reuses its verified local checksum but does
+not launch a browser automatically if that file is missing.
+
+The JNCF lecture notes and selected additional materials are linked from
+[Kauers's talks page](http://www.kauers.de/talks.html). The working course-notes
+URL is `http://www.algebra.uni-linz.ac.at/people/mkauers/publications/kauers15n.pdf`.
+The older JNCF conference endpoint timed out. These author links use HTTP;
+the affected catalogue entries explicitly set `allow_http: true`. Other
+entries continue to require HTTPS, including redirects. The downloader
+exits nonzero if an entry remains unavailable; verified PDFs remain usable.
+
+For the current risk questions, start with the 2015 prose notes. The 2023
+Tuesday and Wednesday slides supply recurrence-elimination and telescoping
+methods for the remaining scalar sums; Thursday covers useful closure
+operations. *Guessing with Little Data* supports exploratory recurrence
+searches, while *Desingularization* addresses leading-coefficient zeros and
+exceptional indices. *Inequalities* is relevant to risk comparisons after
+the coefficient formulas are obtained. These methods are research tools;
+they do not resolve the open risk questions by themselves.
+
+The catalogue does not download the complete Kauers *D-Finite Functions*
+or Dunkl-Xu monograph. Publisher links and access status are recorded in
+`resources.json`; samples are not presented as full books. User-supplied
+copies stay separately in these local, ignored paths:
+
+- `.research/skeleton-risk/resources/user-supplied/kauers-d-finite-functions.pdf`
+- `.research/skeleton-risk/resources/user-supplied/dunkl-xu-orthogonal-polynomials-2nd-edition.pdf`
+
+Search the acquired material, for example:
+
+```sh
+rg -n 'telescop|Jacobi|simplex' .research/skeleton-risk/resources/*.txt
+```
+
+## Generate exact data and resume experiments
+
+```sh
+.venv/bin/python -m tools.risk_research generate \
+  --vertices 4 --degrees 1:12 --skeletons 0,1 --oracle scalar \
+  --timeout 90 --output .research/skeleton-risk/results/tetrahedron-scalar.json
+
+.venv/bin/python -m tools.risk_research generate \
+  --vertices 4 --degrees 1:4 --skeletons 0,1 --oracle gram \
+  --role validation --timeout 120 \
+  --output .research/skeleton-risk/results/tetrahedron-gram.json
+```
+
+Degree ranges are inclusive. Fractions are stored as decimal numerator and
+denominator strings. Every case runs in a subprocess with a wall-clock limit;
+`--memory-mib N` additionally requests the OS address-space limit. Some OSes
+do not support that limit or need considerable virtual memory for PyTorch;
+such a worker failure is recorded as an error, not as a computed value.
+
+Only successful exact results are cached. Source-content and environment
+fingerprints invalidate stale entries, including uncommitted source changes.
+Workers check the fingerprint before and after calculation, so an edit during
+a calculation makes that case retryable. Records include the Git revision,
+dirty state, fingerprint, oracle, runtime, and exploration/validation role.
+The output is saved after each case. Rerun the same command to resume.
+
+## Search for a recurrence
+
+For a small known-family demonstration, generate curve vertex coefficients
+and fit a first-order recurrence with quadratic polynomial coefficients:
+
+```sh
+.venv/bin/python -m tools.risk_research generate \
+  --vertices 2 --degrees 1:20 --skeletons 0 --oracle scalar \
+  --output .research/skeleton-risk/results/curve-scalar.json
+
+.venv/bin/python -m tools.risk_research guess \
+  .research/skeleton-risk/results/curve-scalar.json \
+  --skeleton 0 --order 1 --poly-degree 2 --train-through 12 \
+  --output .research/skeleton-risk/results/curve-recurrence.json
+```
+
+The result describes `sum_j p_j(D) a(D+j) = 0`, with polynomial coefficients
+in ascending powers of `D`. Training and held-out windows use disjoint
+degree sets. Singular indices, initial values, and missing restart values
+are explicit. A candidate with successful finite checks is still labeled
+`conjecture`; a failed held-out check is `rejected`. Neither label supplies
+an all-degree proof. The manifest's role field is descriptive; recurrence
+validation is determined by the explicitly disjoint index sets.
+
+## Check a symbolic certificate
+
+```sh
+.venv/bin/python -m tools.risk_research.certificates \
+  tools/risk_research/examples/triangle_vertex_certificate.json
+```
+
+This independently verifies the existing triangle-vertex telescoping step:
+the weight shift ratio, the normalized rational identity, denominator
+nonvanishing, and both boundary values, including degree one. It returns
+`certified_identity` only for those claims; it does not certify the entire
+risk theorem or an unrelated guessed recurrence.
+
+The JSON schema supports integer `d >= degree_min` and
+`lower <= h <= d-upper_offset`, rational expressions in `d,h`, and binomial
+weights. Expressions use a restricted arithmetic parser. The denominator
+sign criterion is sufficient, not complete: unsupported certificates are
+rejected even when a stronger proof could establish them.
+
+## Validate the harness
+
+```sh
+.venv/bin/python -m pytest tests/tools/risk_research -q -o addopts=''
+```
+
+The tests include independent oracle agreement, cache invalidation and
+retry, source edits during a computation, false recurrences, missing initial
+values, certificate/boundary mutations, and download corruption repair.
+Sage smoke checks are separate from the normal development test suite.
+The triangular-face symbolic verifier has native-Sage regression tests.
+Run them from the project Python while selecting the separate Sage interpreter:
+
+```sh
+BSF_SAGE_PYTHON="$PWD/.research/skeleton-risk/sage-env/bin/python" \
+DOT_SAGE="$PWD/.research/skeleton-risk/sage-state" \
+  .venv/bin/python -m pytest tests/tools/risk_research/test_triangle_recurrence.py \
+  -q -o addopts=''
+```
+
+These tests verify the valid operator, reject altered coefficients and initial
+values, and reproduce all operator coefficients by symbolic state elimination.
+Without `BSF_SAGE_PYTHON`, only these optional symbolic tests are skipped;
+ordinary exact, parser and finite-residual tests still run without Sage.
+
+## Proved risk extensions
+
+The [nonvertex boundary-transfer theorem](../../docs/advanced/skeleton_risk_codimension_three.rst)
+bounds every nonvertex face by the same source face on smaller simplices.
+In particular `a_1(5,D)<30000/D^2` for every `D>=2`, with zero at degree1.
+`codimension_three.five_vertex_edge_upper_bound(D)` evaluates a stronger
+rational upper bound using only the standard library. This is an inequality,
+not an exact codimension-three evaluation. The CLI emits source-bound bound data. The optional symbolic checker verifie
+s
+the finite rational and harmonic identities used in the proof.
+
+The [positive nonvertex diagonal theorem](../../docs/advanced/skeleton_risk_codimension_three_exact.rst)
+now evaluates every source size and outside-coordinate count by universal
+univariate diagonals. In codimension three it is a positive harmonic double
+sum, including `a_1(5,D)` and `a_2(6,D)`. At fixed `s>=2,q>=2` it also gives
+the leading large-degree term; for example
+`a_1(5,D)~3600*(zeta(2)-zeta(3))/D^3`. The sum lengths grow with degree.
+
+The [homogeneous q3 transform](../../docs/advanced/skeleton_risk_codimension_three_transform.rst)
+replaces the triangular angular/binomial loop by one integer polynomial
+transform and a final positive angular sum, for every `s>=2`. Its portable
+Karatsuba implementation uses a subquadratic integer-operation count at
+fixed `s`, with growing integer bit lengths. It gives the same exact
+fraction as the retained double-sum evaluator. This is an operation-count
+improvement, without a fixed-state or bounded special-function claim.
+
+```sh
+python -m tools.risk_research.codimension_three_transform --face-size 2 --degree 128 \
+  --output .research/skeleton-risk/q3-edge-transform.json
+```
+
+```sh
+python -m tools.risk_research.codimension_three_exact --face-size 2 --degree 40 \
+  --output .research/skeleton-risk/q3-edge-exact.json
+```
+
+The derivations and their limits are in
+[Further evaluations of the skeleton risk](../../docs/advanced/skeleton_risk_extensions.rst).
+They include a codimension-two mode reduction, the all-degree tetrahedron
+edge representation, its certified scalar recurrences, a general vertex
+boundary-pair reduction, and fixed-dimension P-recursiveness. The
+five-vertex triangular-face coefficient now also has an eight-state
+representation and an order-eight, degree-76 scalar recurrence.
+[Tetrahedron vertex risk](../../docs/advanced/skeleton_risk_vertex.rst)
+gives a positive harmonic-binomial single sum and the leading constant
+`48*pi^2/D^5`; its explicit order-ten, degree-69 recurrence is proved in
+[Tetrahedron vertex degree recurrence](../../docs/advanced/skeleton_risk_vertex_recurrence.rst).
+
+Generate tetrahedron edge coefficients from the proved auxiliary recurrences:
+
+```sh
+.venv/bin/python -m tools.risk_research.edge_closed --max-degree 600 \
+  --output .research/skeleton-risk/results/tetrahedron-edge-proved.json
+```
+
+Verify the complete polynomial operator over the exact rational function
+field, rather than testing finitely many sequence values:
+
+```sh
+DOT_SAGE="$PWD/.research/skeleton-risk/sage-state" \
+  conda run --no-capture-output -p .research/skeleton-risk/sage-env \
+  python -m tools.risk_research.edge_recurrence \
+  --verify tools/risk_research/examples/tetrahedron_edge_recurrence_order7.json \
+  --report .research/skeleton-risk/results/edge-order7-certificate.json
+```
+
+The order-seven operator has polynomial degree 67; the alternative
+`tetrahedron_edge_recurrence_order8.json` has order eight and degree 40.
+Both are proved for every positive integer degree, with explicit initial
+values and no positive-integer leading-coefficient exceptions. The verifier
+reconstructs the eight-dimensional rational state, checks all eight
+symbolic residuals, and records the operator and source hashes.
+
+The five-vertex triangular-face operator is verified in the same environment:
+
+```sh
+DOT_SAGE="$PWD/.research/skeleton-risk/sage-state" \
+  conda run --no-capture-output -p .research/skeleton-risk/sage-env \
+  python -m tools.risk_research.triangle_recurrence \
+  --verify tools/risk_research/examples/five_vertex_triangle_recurrence_order8.json \
+  --report .research/skeleton-risk/results/triangle-order8-certificate.json
+```
+
+`triangle_faces.triangle_face_coefficients(max_degree)` evaluates the
+fixed-state sequence, and `vertex_single.tetrahedron_vertex_coefficient(D)`
+evaluates the tetrahedron vertex single sum, both using standard Python
+exact fractions.
+
+Generate complete fixed-degree comparison certificates, including the exact
+dimension polynomials, finite radical enclosures and an infinite-tail bound:
+
+```sh
+.venv/bin/python -m tools.risk_research.comparison --degrees 9:20 \
+  --output .research/skeleton-risk/results/comparisons-9-20.json
+```
+
+Every vertex count is classified for those degrees; there are no ties.
+See [the proof and complete table](../../docs/advanced/skeleton_risk_comparisons.rst).
+The same proved construction now gives the complete classifications for degrees
+21 through 30. Use `--degrees 21:30` to reproduce that extension, including its
+finite radical certificates and infinite tails. Separate Newton interpolation
+of the original scalar reference reproduces all 255 new polynomial rows and
+all ten classifications; no uniform crossover law in the degree is inferred.
+The independent fixed-tetrahedron comparison over every positive degree is
+reproduced with:
+
+```sh
+.venv/bin/python -m tools.risk_research.tetrahedron_comparison \
+  --output .research/skeleton-risk/results/tetrahedron-comparison.json
+```
+
+The finite part checks degrees 1 through 624; an analytic inequality proves
+the rest. Inductive fitting wins at degrees 1, 2 and every degree at least 8;
+all-at-once fitting wins at degrees 3 through 7.
+
+The [five-vertex all-degree comparison](../../docs/advanced/skeleton_risk_five_vertex_comparison.rst)
+is also complete. Inductive fitting wins at degrees1,2 and every degree>=12;
+all-at-once wins exactly at degrees3..11, with no ties. All63 finite
+comparisons below64 use exact coefficients and rational radical bounds;
+a separate analytic inequality proves the entire infinite tail.
+
+```sh
+python -m tools.risk_research.five_vertex_comparison \
+  --output .research/skeleton-risk/five-vertex-comparison.json
+```
+
+The default uses the standard library; `--backend flint` optionally speeds
+up kernel multiplication. Unresolved signs or changing sources preserve
+any existing certificate and cause an error.
+
+For larger exact exploratory datasets, `research_exact.py` clears kernel
+denominators and multiplies integer polynomials using the optional FLINT
+backend. `research_scan.py` screens specified recurrence spaces modulo a
+prime before exact reconstruction. Full modular rank excludes only the
+recorded order/degree space; a successful finite fit remains a conjecture
+until a separate certificate proves it. `vertex_boundary.py` is a bounded
+exact reference for the proved vertex reduction, not a completed closed form.
+The experiment and scan reports record `peak_rss_bytes` where OS resource
+accounting is available, and JSON `null` otherwise (including Windows).
+
+## Certified dyadic evaluation of convergent MZVs
+
+`mzv_dyadic` splits the convergent iterated integral at one half and
+encloses each resulting multiple polylogarithm by exact rational prefixes
+and geometric tails. The proof covers every admissible descending-index
+MZV and every finite signed combination. Target-width selection terminates
+mathematically; the evaluator can reject work exceeding its disclosed
+operational limit. The same method evaluates all fixed-index `c_q`
+expressions from the existing compiler. Requested width concerns `c_q`;
+the scaled vertex-constant width is reported separately.
+See [the proof](../../docs/advanced/skeleton_risk_mzv_dyadic.rst).
+
+## Finite convergent MZV expressions for every fixed leading constant
+
+`leading_constant_mzv` constructs `c_q`, for every fixed `q>=3`, as a finite
+rational combination of the unit and convergent `zeta(2,w)` values with
+remaining entries one or two and weight at most `q-1`. Rational telescoping
+reduces harmonic-word depth and proves termination without divergent sums.
+The standard-library compiler has explicit operational work limits; its
+signed rational MZV intervals can be broad and claim no numerical speedup.
+See [the proof](../../docs/advanced/skeleton_risk_leading_constant_mzv.rst).
+
+## Coefficient heights in the general finite construction
+
+`leading_constant_height` proves that every stored symbolic rational
+denominator divides `(q!)**(5*(q+1))`. With `b=q.bit_length()`, numerator
+and denominator bits are bounded by `5*q*(q+1)*b+8*(q+1)*(b+1)+2`.
+The bound covers intermediate coefficient results, while saved observations
+report final coefficients separately. Expression size can still grow
+exponentially; numerical MZV prefixes, runtime and native internal buffers
+are separate costs. The compiler and its selected-work limit are unchanged.
+See [the proof](../../docs/advanced/skeleton_risk_leading_constant_height.rst).
+
+```console
+python -m tools.risk_research.leading_constant_height --constant-index 8 --work-limit 180000 --output .research/skeleto
+n-risk/height.json
+python -m tools.risk_research.leading_constant_height --verify .research/skeleton-risk/height.json
+```
+
+## Leading constants at large vertex counts
+
+`vertex_large_dimension` proves an explicit large-M approximation to
+`C_M`, with relative error at most `25/(M-2)` for `M>=1026`.
+It provides standard-library rational intervals and an optional independent
+Arb integral. This concerns the leading constant, not a finite-degree
+coefficient interval. See [the proof](../../docs/advanced/skeleton_risk_vertex_large_dimension.rst).
+
+## A first large-vertex correction with a quadratic remainder
+
+`vertex_large_dimension_second_order` proves, for `n=M-2>=256`,
+`abs(C_M/B_M-1-beta/n)<=84/n**2`, with
+`beta=(28*log(2)**2-18*log(2)+1)/(8*(2*log(2)-1)**2)`.
+The corrected center differs from the original leading term. Exact rational
+logarithm intervals and optional original-integral checks retain their
+separate uncertainties; saved records restore nondefault options.
+See [the proof](../../docs/advanced/skeleton_risk_vertex_large_dimension_second_order.rst).
+
+## Six-vertex comparison at every degree
+
+The [six-vertex comparison](../../docs/advanced/skeleton_risk_six_vertex_comparison.rst)
+classifies every positive degree: inductive fitting wins at 1, 2 and all
+D>=17; all-at-once wins exactly at 3..16, with no ties. A separate analytic
+tail covers D>=128 and exact radical intervals certify all 127 smaller
+degrees. The default positive-diagonal evaluator uses the standard library;
+`--backend flint` independently evaluates the original edge/triangle kernels.
+
+```sh
+python -m tools.risk_research.six_vertex_comparison \
+  --output .research/skeleton-risk/six-vertex-comparison.json
+python -m tools.risk_research.six_vertex_comparison \
+  --verify .research/skeleton-risk/six-vertex-comparison.json
+```
+
+## A classical expression for the fifth leading constant
+
+`c5_closed_form` proves `c5=900*zeta(4)-600*zeta(3)-120*zeta(2)` by a
+finite harmonic telescope and low-weight zeta identities. Thus `C6=540*c5`
+and every fixed-source q4 leading constant has an ordinary-zeta formula.
+The standard-library evaluator uses positive Euler-transform sums and
+rigorous rational tails, including cancellation-aware endpoints:
+
+```sh
+python -m tools.risk_research.c5_closed_form --terms 64 --face-size 2 \
+  --output .research/skeleton-risk/c5.json
+python -m tools.risk_research.c5_closed_form --verify .research/skeleton-risk/c5.json
+```
+
+See [the proof](../../docs/advanced/skeleton_risk_c5_closed_form.rst).
+These are leading constants; no finite-degree remainder or joint limit is
+claimed by this evaluator. Saved records restore both nondefault parameters.
+
+## A classical expression for the sixth leading constant
+
+`c6_closed_form` proves
+`c6=600*zeta(2)+2520*zeta(3)+13980*zeta(4)-4320*zeta(2)*zeta(3)-10080*zeta(5)`
+from an exact finite harmonic telescope and convergent low-weight identities.
+The seven-vertex leading constant is `C7=2205*c6`. Its rational evaluator
+encloses the signed expression, including the zeta product, and saved records
+restore nondefault parameters. This concerns leading constants, separately
+from the seven-vertex comparison at every degree.
+See [the proof](../../docs/advanced/skeleton_risk_c6_closed_form.rst).
+
+## A bounded classical reduction for the seventh leading constant
+
+`c7_closed_form` reduces the general finite-MZV expression for `c7` to
+ordinary zeta values of orders two through six and their products, using
+finite coefficient algebra, convergent products and duality. The
+eight-vertex leading constant is `C8=10080*c7`. Signed rational intervals
+and strict saved-record verification include every monomial and source.
+This evaluator accepts `1 <= terms <= MAX_TERMS=4096` and rejects larger
+cutoffs before the zeta helper, including during record verification.
+The operational cutoff is separate from the all-positive-cutoff tail
+theorem and is not a CPU-time or memory guarantee.
+This completes a fixed-weight simplification; it makes no minimal-basis,
+finite-degree-error or automatic next-index claim.
+See [the proof](../../docs/advanced/skeleton_risk_c7_closed_form.rst).
+
+## Further vertex evaluations and explicit errors
+
+`vertex_general.vertex_coefficient(M,D)` constructs every vertex coefficient
+by exact univariate convolutions. For each fixed `M>=4`, the leading term is
+`C_M/D^(M+1)`, with a strictly positive integral formula for `C_M`.
+`vertex_general.leading_constant_enclosure(M,terms)` bounds that constant by
+two exact fractions using a proved series-tail majorant. Both functions use
+only the standard library; the limit is taken at fixed M. See
+[the general proof](../../docs/advanced/skeleton_risk_vertex_general.rst).
+
+For every `M>=4,D>=256`, the finite-degree error is additionally bounded
+by `R_M*(1+log(D))^(M-2)/D^(M+2)` with an explicit computable `R_M`.
+This bound shrinks relatively at each fixed M; the constants are conservative.
+`vertex_general_asymptotic` combines the constant interval and analytic
+remainder, uses the exact evaluator below 256, and optionally adds Arb
+rounding with restored precision. See
+[the error proof](../../docs/advanced/skeleton_risk_vertex_general_asymptotics.rst).
+
+```sh
+python -m tools.risk_research.vertex_general_asymptotic --vertices 6 \
+  --degree 100000 --relative-target 1/100 --output .research/skeleton-risk/vertex6-error.json
+```
+
+```sh
+.venv/bin/python -m tools.risk_research.vertex_general --vertices 6 \
+  --constant-terms 128 --output .research/skeleton-risk/results/vertex6-constant.json
+```
+
+`vertex_five.five_vertex_coefficient(D)` evaluates the five-vertex vertex
+coefficient using four harmonic states and one sum of length D. The exact
+formula, a positivity proof for every transformed kernel power, and its
+`7200*(zeta(2)-zeta(3))/D^6` leading term are in
+[Five-vertex vertex risk](../../docs/advanced/skeleton_risk_five_vertex.rst).
+For every integer `D>=256`, its leading-term error is at most
+`3000000*(1+log(D))/D^7`, as proved in
+[the quantitative chapter](../../docs/advanced/skeleton_risk_five_vertex_asymptotics.rst).
+`vertex_five_asymptotic` supplies an exact rational error majorant and an
+optional Arb enclosure. Its bound-only CLI works without python-flint:
+
+```sh
+.venv/bin/python -m tools.risk_research.vertex_five_asymptotic --degree 100000 \
+  --bound-only --output .research/skeleton-risk/results/vertex5-error.json
+```
+
+The tetrahedron vertex now has a proved next asymptotic term and an explicit
+error bound for every D>=256. Its
+[quantitative proof](../../docs/advanced/skeleton_risk_vertex_asymptotics.rst)
+supplies both the constant and the start of the valid domain. Generate a
+rational error majorant without any optional numerical dependency:
+
+```sh
+.venv/bin/python -m tools.risk_research.vertex_asymptotic --degree 10000 \
+  --bound-only --output .research/skeleton-risk/results/vertex-error.json
+```
+
+Without `--bound-only`, run this module in the prepared Sage environment,
+which includes python-flint. It evaluates pi, Euler's constant and the
+logarithm as real balls and returns an enclosure including the analytic error.
+Native regression tests can be run from the project Python with:
+
+```sh
+BSF_FLINT_PYTHON="$PWD/.research/skeleton-risk/sage-env/bin/python" \
+  .venv/bin/python -m pytest tests/tools/risk_research/test_vertex_asymptotic.py \
+  -q -o addopts=''
+```
+
+The native tests compare the returned ball to the existing exact single sum
+through D4096 and check that precision settings are restored. If python-flint
+is installed in the project Python it is used directly; otherwise those
+native tests are skipped unless an explicit native interpreter is selected.
+
+### Refined single-log vertex errors
+
+`vertex_refined_asymptotic` proves an explicit single-log error for every
+`M>=5,D>=256`, combines it with the existing guarantee, and keeps exact
+evaluation below 256. At M6 its 1% relative threshold is `2^38`, improving
+on the earlier `2^56`. The thresholds remain conservative.
+See [the proof](../../docs/advanced/skeleton_risk_vertex_refined_asymptotics.rst).
+
+## Further certified degree recurrences
+
+The nonvertex codimension-two family also has one common fifteen-state
+construction for every source-face size `s>=2`, with `M=s+2`. It removes
+the degree-length angular sum for every such face, includes the inactive
+degree prefix, and handles both half-range parities. This is a uniform
+state bound; the smaller eight-state cases remain useful, and no minimal
+order or exception-free eliminated scalar operator is inferred. See
+[the general proof](../../docs/advanced/codimension_two_family.rst).
+
+```sh
+.venv/bin/python -m tools.risk_research.codimension_two_family \
+  --face-size 5 --max-degree 50 --output .research/skeleton-risk/results/family-m7.json
+```
+
+The evaluator needs only exact standard-library fractions. The optional
+`codimension_two_family_certificate` module runs in the prepared Sage
+environment to verify a selected symbolic output construction and its
+domain, with both evaluator and verifier source hashes recorded.
+
+The tetrahedron vertex operator has order ten and polynomial degree 69.
+Its proof reduces to four rational telescoping identities with finite
+endpoints and no poles on the integer domain. The next codimension-two
+coefficient, `a_3(6,D)`, has eight rational states and an order-eight,
+degree-83 operator. Both cover every positive integer degree, with explicit
+initial values and no exceptional integer indices.
+
+Use the prepared Sage interpreter to verify either supplied artifact:
+
+```sh
+python -m tools.risk_research.vertex_degree_recurrence \
+  --verify tools/risk_research/examples/tetrahedron_vertex_recurrence_order10.json
+python -m tools.risk_research.codimension_two_states \
+  --verify tools/risk_research/examples/six_vertex_tetrahedral_face_recurrence_order8.json
+```
+
+The first module also supplies `recurrence_coefficients(maximum)` for
+standard-library exact evaluation. The second supplies
+`tetrahedral_face_coefficients(maximum)` using its fixed state, avoiding
+the original degree-dependent angular sum. Their native Sage regressions
+are selected by `BSF_SAGE_PYTHON` as for the triangular-face verifier above.
+The proofs and domain checks are in the new recurrence chapters.
+
+The five-vertex vertex also has an explicit order-seventeen, degree-188
+operator, proved by eight rational telescoping identities. All 189
+coefficients of its leading polynomial are positive, and all 280 certificate
+parameter denominators have positive domain certificates. It is valid for
+every positive integer degree with seventeen initial values and no exceptions.
+See [the proof](../../docs/advanced/skeleton_risk_five_vertex_recurrence.rst).
+Using the prepared Sage interpreter:
+
+```sh
+python -m tools.risk_research.vertex_five_recurrence \
+  --verify tools/risk_research/examples/five_vertex_vertex_recurrence_order17.json
+```
+
+`vertex_five_recurrence.recurrence_coefficients(maximum)` evaluates the
+sequence with exact standard-library arithmetic. Optional native Sage tests
+rederive every coefficient and exercise altered data and both CLI actions.
+
+## A simultaneous vertex-count and degree regime
+
+`vertex_joint_growth` certifies a genuine growing-M asymptotic using
+explicit control of every previous error-budget constant. For
+`D>=2^1024`, write `N=floor(log2(D))` and `ell=ceil(log2(N+2))`;
+all `4<=M<=1+floor(N/(16*ell))` have relative vertex error at most
+`D^(-3/4)`. The start is astronomical; this is a theoretical regime.
+See [the proof](../../docs/advanced/skeleton_risk_vertex_joint_growth.rst).
+
+```sh
+python -m tools.risk_research.vertex_joint_growth --vertices 6 \
+  --degree-floor-exponent 1024 --output .research/skeleton-risk/joint6.json
+python -m tools.risk_research.vertex_joint_growth \
+  --check .research/skeleton-risk/joint6.json
+```
+
+The source-bound standard-library certificate covers an entire dyadic
+block without materializing the degree or denominator. The checker
+rejects changed fields, types, budget constants and source hashes.
+
+## Certified finite-degree errors in codimension four
+
+`nonvertex_q4_error` specializes a proved finite-degree relative-error
+bound for fixed source size. Its explicit all-tail threshold separates
+finite-degree error from uncertainty in the positive leading constant.
+See [the proof](../../docs/advanced/skeleton_risk_nonvertex_q4_error.rst).
+The saved record verifies its own nondefault parameters and exact fields.
+It does not substitute fixed-source limits into growing source sizes.
+
+## Sharper finite-degree errors in codimension four
+
+`nonvertex_q4_refined` derives q4 diagonal and difference bounds directly
+from its transformed sequences. For every fixed source size it improves
+the finite-degree relative error to `O(log(D)/D)`, with explicit constants;
+source sizes two and three have a one-percent sufficient tail from `2**30`.
+The leading-constant interval and finite-degree error remain separate.
+See [the proof](../../docs/advanced/skeleton_risk_nonvertex_q4_refined.rst).
+
+## Explicit finite-degree errors at every fixed nonvertex codimension
+
+`nonvertex_general_error` proves a computable relative-error bound for
+every fixed source size `s>=2` and outside codimension `q>=2`.
+The rate is `O(D**(-1/2))` for `q>=3`, and `O(log(D)/sqrt(D))` for the
+critical `q=2`. Exact rational dyadic thresholds cover every later degree;
+the leading-constant interval remains a separate numerical uncertainty.
+This conservative general theorem retains the existing sharper q3/q4
+results and makes q5 a special case, without another codimension-specific
+proof. It is not uniform when the source size or codimension grows.
+See [the proof](../../docs/advanced/skeleton_risk_nonvertex_general_error.rst).
+
+## A sufficient linear vertex threshold at every degree
+
+For every integer `D>=1` and `M>=9720*D`, optimal inductive asymptotic
+risk is strictly below four fifths of all-at-once risk. This conservative
+region follows from positive-kernel and factorial bounds, without generating
+a separate dimension polynomial at each degree. It is not an exact crossover.
+See [the proof](../../docs/advanced/skeleton_risk_uniform_dimension_tail.rst).
+
+```sh
+python -m tools.risk_research.uniform_dimension_tail --degree 31 \
+  --output .research/skeleton-risk/uniform-tail31.json
+python -m tools.risk_research.uniform_dimension_tail \
+  --verify .research/skeleton-risk/uniform-tail31.json
+```
+
+The standard-library tool records exact specialized arithmetic, the domain
+and source fingerprints. Its `source_hash_policy` is `sha256-crlf-to-lf-v1`:
+each CRLF pair becomes LF before hashing, with every other byte retained.
+The raw-byte before/after guard still rejects any source edit during
+certification, including a line-ending change. A finite set of its
+certificates checks the implementation; the documented inequalities prove
+the all-degree theorem.
+
+## A sufficient degree threshold at every fixed vertex count
+
+For every integer `M>=4`, `fixed_vertex_tail.degree_threshold(M)` constructs
+an explicit `H(M)` such that inductive asymptotic risk is strictly smaller
+for all `D>=H(M)`. The conservative threshold uses rational coefficient
+majorants and integer roots, without evaluating degree-specific risks.
+See [the proof](../../docs/advanced/skeleton_risk_fixed_vertex_tail.rst).
+
+```sh
+python -m tools.risk_research.fixed_vertex_tail --vertices 6 \
+  --output .research/skeleton-risk/fixed6-tail.json
+python -m tools.risk_research.fixed_vertex_tail \
+  --verify .research/skeleton-risk/fixed6-tail.json
+```
+
+The certificate records every constant, the full tail domain and a strict
+rational margin; verification rejects changed fields or source hashes.
+This does not classify the finite prefix below `H(M)`.
+
+## A wider simultaneous vertex-count and degree regime
+
+`vertex_joint_growth_refined` lowers the dyadic start to exponent384 and
+allows `4<=M<=1+floor(N/(12*ceil(log2(N+2))))`, where
+`N=floor(log2(D))`, while retaining the relative error `D**(-3/4)`.
+The certificate stores compressed bounds without materializing the huge
+degree. This improves the vertex-approximation domain, separately from
+the quadratic sufficient region for comparing total risks.
+See [the proof](../../docs/advanced/skeleton_risk_vertex_joint_growth_refined.rst).
+
+## A composite vertex approximation and a wider degree regime
+
+`vertex_composite_asymptotic` combines a computable large-vertex center,
+its analytic error and finite-degree error, including their cross terms.
+For `M>=258` it uses the first corrected center; smaller counts retain
+the appropriate existing bounds. A separate uniform-degree proof lowers
+the dyadic start to exponent256 and enlarges the permitted vertex count
+using denominator8, retaining the `D**(-3/4)` relative-error rate.
+See [the proof](../../docs/advanced/skeleton_risk_vertex_composite_asymptotics.rst).
+
+## A quadratic degree region uniform in the vertex count
+
+The [quadratic-region proof](../../docs/advanced/skeleton_risk_quadratic_degree_tail.rst)
+shows strict inductive victory simultaneously for every `M>=4` and
+`D>=8*M**2`. It replaces the repeated transfer constants by direct
+positive-diagonal majorants and bounds the lower-skeleton sum uniformly.
+The quantitative margin is greater than
+`239/3200 * M/(M-2)! * D**(M-2)`; this is a sufficient region, not a
+classification below the threshold. The new standard-library tool
+specializes that theorem without evaluating actual risk coefficients:
+
+```sh
+python -m tools.risk_research.quadratic_degree_tail --vertices 6 \
+  --output .research/skeleton-risk/quadratic6.json
+python -m tools.risk_research.quadratic_degree_tail \
+  --verify .research/skeleton-risk/quadratic6.json
+```
+
+The certificate retains the full domain, exact rational margin, JSON
+types and source fingerprints. All `M` share the proved constant `8`;
+finite numerical checks are implementation validation, not its proof.
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content .agents/skills/review-risk-proof
+/SKILL.md, CONTRIBUTING.md; git rev-parse HEAD; rg -n 'grouped_product|label_polynomial' tools/risk_research/README.md;
+ git grep -n -e grouped_product -e label_polynomial; Get-Command python,py -ErrorAction SilentlyContinue | Select-Objec
+t Name,Source; foreach ("'$dir in @('"'.', 'docs', 'docs/advanced', 'tests', 'tests/tools', 'tests/tools/risk_research'
+, 'tools', 'tools/risk_research')) { Get-ChildItem -LiteralPath "'$dir -Filter '"'*AGENTS*' -Force | Select-Object Full
+Name }" in C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+ succeeded in 537ms:
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting 
+in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bound
+s, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and d
+ependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of th
+e statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimens
+ion. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coeffic
+ients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic 
+equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument fo
+r each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count f
+ace occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-
+risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leadi
+ng-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exerc
+ise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, 
+and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or 
+the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skelet
+ons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_mul
+tigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences
+ belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact r
+ows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, p
+arameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exception
+al indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion 
+requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing
+ justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any t
+ool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof ob
+ligations actually checked. If only a restricted claim is established, state its exact domain.
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.tx
+t
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools
+/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+208d08a365570fb8343d499a335fad6a2d2ca1ba
+66:`grouped_product.product_group_coefficients` for the exact rational
+67:coefficients and benchmark, or `grouped_product.compare_grouped_product`
+docs/advanced/skeleton_risk_vector_pooling.rst:216:``tools.risk_research.grouped_product.compare_grouped_product``
+tests/tools/risk_research/test_grouped_product.py:9:from tools.risk_research.grouped_product import compare_grouped_pro
+duct, product_group_coefficients
+tests/tools/risk_research/test_grouped_product.py:25:    assert compare_grouped_product(factors)["decision"] == "all_at
+_once_wins"
+tests/tools/risk_research/test_grouped_product.py:26:    assert compare_grouped_product(factors, labels=labels)["decisi
+on"] == "inductive_wins"
+tests/tools/risk_research/test_grouped_product.py:55:        "tools.risk_research.grouped_product.powered_product",
+tests/tools/risk_research/test_grouped_product.py:85:        compare_grouped_product(factors, labels=labels, max_bits=3
+2)
+tests/tools/risk_research/test_grouped_product.py:102:    result = compare_grouped_product(factors)
+tools/risk_research/README.md:66:`grouped_product.product_group_coefficients` for the exact rational
+tools/risk_research/README.md:67:coefficients and benchmark, or `grouped_product.compare_grouped_product`
+tools/risk_research/grouped_product.py:10:from .label_polynomial import powered_product
+tools/risk_research/grouped_product.py:118:def compare_grouped_product(
+
+Name       Source                              
+----       ------                              
+python.exe C:\ProgramData\miniconda3\python.exe
+                                               
+                                               
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content tools/risk_research/groupe
+d_product.py | ForEach-Object { '"'{0,4} {1}' -f (++"'$i),$_ }; rg -n '"'def exact_coefficient|class Case|class .*Case|
+oracle' tools/risk_research/exact.py; Get-Content pytest.ini, mypy.ini; python --version; git log -4 --oneline; git con
+fig --get-regexp 'agents|fallback'" in C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+ exited 1 in 463ms:
+   1 """Certify finite product risk comparisons under additive face grouping."""
+   2 
+   3 from collections import Counter
+   4 from collections.abc import Mapping, Sequence
+   5 from fractions import Fraction
+   6 from math import comb, gcd, lcm, prod
+   7 
+   8 from .comparison import RadicalComparison, _radical_comparison_bounds
+   9 from .exact import Case, exact_coefficient
+  10 from .label_polynomial import powered_product
+  11 
+  12 Label = tuple[int, ...]
+  13 Labels = Sequence[Sequence[Label]]
+  14 FaceData = list[tuple[int, Fraction]]
+  15 
+  16 
+  17 def _scalar_label_product(
+  18     cases: Sequence[Case], labels: Labels, oracles: Mapping[Case, FaceData]
+  19 ) -> dict[Label, Fraction] | None:
+  20     """Use a coefficient recurrence for repeated scalar labels on a short lattice."""
+  21     rows: Counter[tuple[Case, tuple[int, ...]]] = Counter()
+  22     offset = 0
+  23     for case, row in zip(cases, labels, strict=True):
+  24         minimum = min(label[0] for label in row)
+  25         offset += minimum
+  26         rows[case, tuple(label[0] - minimum for label in row)] += 1
+  27     step = gcd(*(value for _, row in rows for value in row)) or 1
+  28     degrees = {key: max(key[1]) // step for key in rows}
+  29     degree = sum(degrees[key] * multiplicity for key, multiplicity in rows.items())
+  30     label_variation = sum((len(set(row)) - 1) * multiplicity for (_, row), multiplicity in rows.items())
+  31     # For sparse or mostly unrepeated rows, the direct convolution preserves sparsity.
+  32     if not degree or degree < 4 * sum(degrees.values()) or degree > 4 * label_variation:
+  33         return None
+  34 
+  35     count_powers: Counter[tuple[int, ...]] = Counter()
+  36     trace_powers: Counter[tuple[int, ...]] = Counter()
+  37     scale = 1
+  38     constant_scale = Fraction(1)
+  39     for key, multiplicity in rows.items():
+  40         case, normalized = key
+  41         if not degrees[key]:
+  42             count = sum(count for count, _ in oracles[case])
+  43             trace_sum = sum((trace for _, trace in oracles[case]), Fraction(0))
+  44             constant_scale *= (count * trace_sum) ** multiplicity
+  45             continue
+  46         counts = [0] * (degrees[key] + 1)
+  47         traces = [Fraction(0)] * len(counts)
+  48         for label, (count, trace) in zip(normalized, oracles[case], strict=True):
+  49             exponent = label // step
+  50             counts[exponent] += count
+  51             traces[exponent] += trace
+  52         denominator = lcm(*(value.denominator for value in traces))
+  53         count_powers[tuple(counts)] += multiplicity
+  54         trace_powers[tuple(value.numerator * (denominator // value.denominator) for value in traces)] += multiplic
+ity
+  55         scale *= denominator**multiplicity
+  56 
+  57     coefficients: dict[Label, Fraction] = {}
+  58     product_counts = powered_product(count_powers)
+  59     product_traces = powered_product(trace_powers)
+  60     for n, (group_count, scaled_trace) in enumerate(zip(product_counts, product_traces, strict=True)):
+  61         if group_count:
+  62             coefficients[(offset + n * step,)] = Fraction(group_count * scaled_trace, scale) * constant_scale
+  63     return coefficients
+  64 
+  65 
+  66 def product_group_coefficients(
+  67     factors: Sequence[tuple[int, int]], *, labels: Labels | None = None, oracle: str = "scalar"
+  68 ) -> tuple[dict[Label, Fraction], int]:
+  69     """Return exact coefficients by group label and the all-at-once benchmark.
+  70 
+  71     Each factor is a pair of vertex count and degree. A label row gives one
+  72     vector per active face dimension, starting at zero. The default label is
+  73     face dimension. Use the Gram oracle for independent checks on small factors.
+  74     """
+  75     cases = [Case(vertices, degree, 0, oracle) for vertices, degree in factors]
+  76     active_dimensions = [range(min(case.vertices, case.degree)) for case in cases]
+  77     if labels is None:
+  78         labels = [tuple((m,) for m in dimensions) for dimensions in active_dimensions]
+  79     if len(labels) != len(cases) or any(
+  80         len(row) != len(dimensions) for row, dimensions in zip(labels, active_dimensions, strict=True)
+  81     ):
+  82         raise ValueError("provide one label per active face dimension of each factor")
+  83     if any(type(value) is not int for row in labels for label in row for value in label):
+  84         raise ValueError("label coordinates must be integers")
+  85     widths = {len(label) for row in labels for label in row}
+  86     if len(widths) > 1:
+  87         raise ValueError("all labels must have the same length")
+  88 
+  89     oracles: dict[Case, FaceData] = {}
+  90     for case, dimensions in zip(cases, active_dimensions, strict=True):
+  91         if case not in oracles:
+  92             data = []
+  93             for m in dimensions:
+  94                 count = comb(case.vertices, m + 1)
+  95                 coefficient = exact_coefficient(Case(case.vertices, case.degree, m, case.oracle))
+  96                 data.append((count, coefficient / count))
+  97             oracles[case] = data
+  98 
+  99     benchmark = prod(comb(case.vertices + case.degree - 1, case.degree) for case in cases)
+ 100     if widths == {1}:
+ 101         coefficients = _scalar_label_product(cases, labels, oracles)
+ 102         if coefficients is not None:
+ 103             return coefficients, benchmark
+ 104 
+ 105     groups: dict[Label, tuple[int, Fraction]] = {(0,) * next(iter(widths), 0): (1, Fraction(1))}
+ 106     for case, row in zip(cases, labels, strict=True):
+ 107         updated: dict[Label, tuple[int, Fraction]] = {}
+ 108         for label, (count, trace) in groups.items():
+ 109             for part, (factor_count, factor_trace) in zip(row, oracles[case], strict=True):
+ 110                 key = tuple(x + y for x, y in zip(label, part, strict=True))
+ 111                 old_count, old_trace = updated.get(key, (0, Fraction(0)))
+ 112                 updated[key] = old_count + count * factor_count, old_trace + trace * factor_trace
+ 113         groups = updated
+ 114 
+ 115     return {label: count * trace for label, (count, trace) in groups.items()}, benchmark
+ 116 
+ 117 
+ 118 def compare_grouped_product(
+ 119     factors: Sequence[tuple[int, int]], *, labels: Labels | None = None, oracle: str = "scalar", max_bits: int = 4
+096
+ 120 ) -> RadicalComparison:
+ 121     """Return integer certificate data, or raise if the enclosure permits a tie."""
+ 122     coefficients, benchmark = product_group_coefficients(factors, labels=labels, oracle=oracle)
+ 123     return _radical_comparison_bounds(tuple(coefficients.values()), benchmark, max_bits=max_bits)
+24:class Case:
+30:    oracle: str = "scalar"
+39:        if not isinstance(self.oracle, str) or self.oracle not in {"scalar", "gram"}:
+40:            raise ValueError("oracle must be scalar or gram")
+71:def exact_coefficient(case: Case) -> Fraction:
+75:    # Lazy imports keep the coordinator lightweight and bound oracle imports too.
+78:    if case.oracle == "scalar":
+84:    """Hash oracle/tool sources and environment versions, including dirty edits."""
+152:        raise ValueError("source changed before the oracle started; retry the batch")
+162:        raise ValueError("source changed during the oracle computation; retry the batch")
+194:        raise ValueError("source fingerprint differs from the requested oracle source")
+217:    name = f"M{case.vertices}-D{case.degree}-m{case.skeleton}-{case.oracle}.json"
+259:        return {**result, "status": "error", "error": f"invalid oracle output: {error}"}
+[pytest]
+testpaths = tests/tools/risk_research
+[mypy]
+python_version = 3.11
+# Match the Linux CI target for Unix-only resource accounting.
+platform = linux
+files = tools/risk_research, tests/sampling.py, tests/tools/risk_research
+explicit_package_bases = True
+warn_return_any = True
+warn_unused_configs = True
+disallow_untyped_defs = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+disallow_any_generics = True
+warn_unused_ignores = True
+warn_redundant_casts = True
+
+[mypy-tests.*]
+disallow_untyped_defs = False
+disallow_incomplete_defs = False
+
+[mypy-sympy.*]
+ignore_missing_imports = True
+
+[mypy-sage.*]
+ignore_missing_imports = True
+Python 3.12.4
+208d08a Accelerate grouped risk certificates for repeated scalar labels
+c9b037a Bound grouping at high precision for rational trace products (#36)
+d41b375 Determine small-tolerance group counts for lattice traces (#35)
+61930e6 Bound pooling excess by conditional log-trace variance (#34)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'; python -
+B -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_grouped_product.py; Get-Content tools/risk_research/e
+xact.py -TotalCount 83; rg -n 'skeleton_risk_vector_pooling|nitpick' docs/conf.py; git diff --check c9b037a2a82a85ee8d9
+f971a491cbe361d42e78d" in C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+ succeeded in 143ms:
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+"""Generate exact risk data in bounded, restartable subprocesses."""
+
+import hashlib
+import importlib.metadata
+import json
+import math
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from fractions import Fraction
+from pathlib import Path
+from typing import cast
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA = "skeleton-risk-exact-v1"
+
+
+@dataclass(frozen=True)
+class Case:
+    """Specify one simplex coefficient and its independent reference method."""
+
+    vertices: int
+    degree: int
+    skeleton: int
+    oracle: str = "scalar"
+
+    def __post_init__(self) -> None:
+        """Reject invalid cases before starting a process."""
+        for name in ("vertices", "degree", "skeleton"):
+            if type(getattr(self, name)) is not int:
+                raise ValueError(f"{name} must be an integer")
+        if self.vertices < 2 or self.degree < 1 or not 0 <= self.skeleton < self.vertices:
+            raise ValueError("require vertices >= 2, degree >= 1 and 0 <= skeleton < vertices")
+        if not isinstance(self.oracle, str) or self.oracle not in {"scalar", "gram"}:
+            raise ValueError("oracle must be scalar or gram")
+
+
+def fraction_record(value: Fraction) -> dict[str, str]:
+    """Encode an exact value without JSON integer-precision loss."""
+    return {"numerator": str(value.numerator), "denominator": str(value.denominator)}
+
+
+def record_fraction(value: dict[str, str]) -> Fraction:
+    """Decode a canonical exact value, rejecting invalid denominators."""
+    numerator_text, denominator_text = value["numerator"], value["denominator"]
+    if not isinstance(numerator_text, str) or not isinstance(denominator_text, str):
+        raise ValueError("exact numerators and denominators must be decimal strings")
+    numerator, denominator = int(numerator_text), int(denominator_text)
+    if str(numerator) != numerator_text or str(denominator) != denominator_text:
+        raise ValueError("exact values must use canonical decimal integers")
+    if denominator <= 0:
+        raise ValueError("an exact denominator must be positive")
+    return Fraction(numerator, denominator)
+
+
+def peak_rss_bytes() -> int | None:
+    """Return peak resident bytes, or None when OS resource accounting is unavailable."""
+    try:
+        import resource
+    except ImportError:
+        return None
+    # ru_maxrss is bytes on macOS and KiB on other supported Unix systems.
+    return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) * (1 if sys.platform == "darwin" else 1024)
+
+
+def exact_coefficient(case: Case) -> Fraction:
+    """Evaluate a coefficient with a reference separate from production code."""
+    if case.skeleton >= case.degree:
+        return Fraction(0)
+    # Lazy imports keep the coordinator lightweight and bound oracle imports too.
+    from tests.sampling import _exact_coefficients, _scalar_risk_sum
+
+    if case.oracle == "scalar":
+        return _scalar_risk_sum(case.vertices, case.degree, case.skeleton + 1)
+    return _exact_coefficients(case.vertices, case.degree)[0][case.skeleton]
+
+
+def source_fingerprint(root: Path = ROOT) -> str:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/risk_research/comparison.p
+y -TotalCount 170; Get-Content tests/sampling.py -TotalCount 100; Get-ChildItem C:\\Users\\hamak\\.conda\\envs -Name; G
+et-ChildItem build -Name; Get-Content docs/advanced/skeleton_risk_vector_pooling.rst | Select-Object -Skip 140 -First 1
+40; Get-Content tools/risk_research/README.md -TotalCount 105; git worktree list" in C:\Users\hamak\Documents\git\simpl
+oidal-risk-label-recurrence
+ succeeded in 180ms:
+"""Certify fixed-degree skeleton-risk comparisons for every simplex dimension.
+
+Exact binomial expansion constructs the dimension polynomials. Integer square
+roots settle a finite prefix, and a rational bound covers the infinite tail.
+These optional research tools use no numerical or computer-algebra dependency.
+"""
+
+import argparse
+import hashlib
+import math
+from collections import Counter
+from collections.abc import Iterable
+from fractions import Fraction
+from pathlib import Path
+from typing import TypedDict
+
+from .__main__ import integer_list
+from .exact import atomic_json, fraction_record
+
+Polynomial = tuple[Fraction, ...]
+PolynomialFamily = tuple[Polynomial, ...]
+Kernel = list[list[Fraction]]
+
+
+def _integer(value: int, minimum: int, name: str) -> None:
+    if type(value) is not int or value < minimum:
+        raise ValueError(f"{name} must be an integer >= {minimum}")
+
+
+def _falling_binomial(offset: int, order: int) -> Polynomial:
+    """Return binom(M-offset, order) in ascending powers of M."""
+    row = [Fraction(1)]
+    for j in range(order):
+        shifted = [Fraction(0)] * (len(row) + 1)
+        for i, coefficient in enumerate(row):
+            shifted[i] -= (offset + j) * coefficient
+            shifted[i + 1] += coefficient
+        row = shifted
+    return tuple(value / math.factorial(order) for value in row)
+
+
+def _kernel_powers(maximum: int) -> list[Kernel]:
+    """Construct the relevant rectangle of (F-1)^r, 0<=r<=2*maximum."""
+    base = [
+        [Fraction(math.comb(h + ell, h), (h + 1) * (ell + 1)) if h + ell else Fraction(0) for ell in range(maximum + 1)
+]
+        for h in range(maximum + 1)
+    ]
+    powers = [[[Fraction(int(h == ell == 0)) for ell in range(maximum + 1)] for h in range(maximum + 1)]]
+    for order in range(1, 2 * maximum + 1):
+        previous = powers[-1]
+        current = [[Fraction(0)] * (maximum + 1) for _ in range(maximum + 1)]
+        for h in range(maximum + 1):
+            for ell in range(maximum + 1):
+                if h + ell >= order:
+                    current[h][ell] = sum(
+                        (previous[h - i][ell - j] * base[i][j] for i in range(h + 1) for j in range(ell + 1) if i + j),
+                        Fraction(0),
+                    )
+        powers.append(current)
+    return powers
+
+
+def _angular_weight(degree: int, size: int, kernel: Kernel, factorials: list[int]) -> Fraction:
+    n = degree - size
+    total = Fraction(0)
+    for k in range(n + 1 if size >= 2 else 1):
+        multiplicity = math.comb(k + size - 2, size - 2) if size >= 2 else 1
+        radial = [
+            (-1) ** h * math.comb(n - k, h) * math.comb(n + k + 3 * size - 1, h) * factorials[h] for h in range(n - k +
+ 1)
+        ]
+        total += multiplicity * sum(
+            (
+                radial[h] * radial[ell] * factorials[2 * degree + size - h - ell - 1] * kernel[h][ell]
+                for h in range(n - k + 1)
+                for ell in range(n - k + 1)
+            ),
+            Fraction(0),
+        )
+    return total / factorials[size - 1]
+
+
+def dimension_polynomials(degree: int) -> PolynomialFamily:
+    """Construct every P_(D,s-1)(M) directly, in ascending powers of M.
+
+    The identity a_(s-1)=binom(M,s)^2*P_(D,s-1)(M)/(M)_(2D) holds
+    for every integer M>=s. There is no interpolation or propagation solve.
+    """
+    _integer(degree, 1, "degree")
+    kernels = _kernel_powers(degree - 1)
+    factorials = [math.factorial(j) for j in range(3 * degree)]
+    result = []
+    for size in range(1, degree + 1):
+        row = [Fraction(0)] * (2 * (degree - size) + 1)
+        for order in range(len(row)):
+            weight = _angular_weight(degree, size, kernels[order], factorials)
+            for i, coefficient in enumerate(_falling_binomial(size, order)):
+                row[i] += weight * coefficient
+        result.append(tuple(row))
+    return tuple(result)
+
+
+def _evaluate(polynomial: Polynomial, at: int) -> Fraction:
+    value = Fraction(0)
+    for coefficient in reversed(polynomial):
+        value = value * at + coefficient
+    return value
+
+
+def _validate_polynomials(polynomials: PolynomialFamily) -> None:
+    degree = len(polynomials)
+    if not degree or any(len(row) != 2 * (degree - size) + 1 for size, row in enumerate(polynomials, 1)):
+        raise ValueError("dimension polynomial rows must have lengths 2*(D-s)+1 for s=1,...,D")
+    if any(not isinstance(value, Fraction) for row in polynomials for value in row):
+        raise ValueError("dimension polynomial coefficients must be exact Fractions")
+
+
+def coefficient_values(polynomials: PolynomialFamily, vertices: int) -> tuple[Fraction, ...]:
+    """Evaluate the rational dimension polynomials, including absent-face zeros."""
+    _integer(vertices, 2, "vertices")
+    _validate_polynomials(polynomials)
+    denominator = math.prod(range(vertices, vertices + 2 * len(polynomials)))
+    values = tuple(
+        math.comb(vertices, size) ** 2 * _evaluate(row, vertices) / denominator if size <= vertices else Fraction(0)
+        for size, row in enumerate(polynomials, 1)
+    )
+    if any(value < 0 for value in values):
+        raise ValueError("dimension polynomials gave a negative risk coefficient")
+    return values
+
+
+def _root_bounds(value: Fraction, bits: int) -> tuple[int, int]:
+    """Return integer bounds for 2^bits*sqrt(value), with outward rounding."""
+    numerator = value.numerator << (2 * bits)
+    lower = math.isqrt(numerator // value.denominator)
+    upper = lower if lower * lower * value.denominator == numerator else lower + 1
+    return lower, upper
+
+
+def _rational_root(value: Fraction) -> Fraction | None:
+    """Return the nonnegative square root when it belongs to the rationals."""
+    numerator = math.isqrt(value.numerator)
+    denominator = math.isqrt(value.denominator)
+    if numerator**2 == value.numerator and denominator**2 == value.denominator:
+        return Fraction(numerator, denominator)
+    return None
+
+
+def rational_radical_square(values: Iterable[Fraction]) -> Fraction | None:
+    """Return the exact square of a radical sum when it is rational."""
+    terms = tuple(values)
+    if any(not isinstance(value, Fraction) or value < 0 for value in terms):
+        raise ValueError("radicands must be nonnegative Fractions")
+    positive = [value for value in terms if value]
+    if not positive:
+        return Fraction(0)
+    reference = positive[0]
+    total = Fraction(0)
+    for value in positive:
+        ratio_root = _rational_root(value / reference)
+        if ratio_root is None:
+            return None
+        total += ratio_root
+    return reference * total**2
+
+
+def radical_sums_equal(left: Iterable[Fraction], right: Iterable[Fraction]) -> bool:
+    """Test equality of two nonnegative radical sums without integer factorization."""
+    left_terms = tuple(left)
+    right_terms = tuple(right)
+    if any(not isinstance(value, Fraction) or value < 0 for terms in (left_terms, right_terms) for value in terms):
+"""Independent exact oracles extracted from PyTorch-BSF tests/sampling.py."""
+
+import math
+from fractions import Fraction
+from functools import cache
+from itertools import combinations
+from math import comb
+
+
+def _simplex_indices(n_vertices: int, degree: int) -> list[tuple[int, ...]]:
+    """The multi-indices of length ``n_vertices`` summing to ``degree``, in reverse lexicographic order."""
+    if n_vertices == 1:
+        return [(degree,)]
+    return [(i,) + rest for i in range(degree, -1, -1) for rest in _simplex_indices(n_vertices - 1, degree - i)]
+
+
+def _exact_solve(matrix: list[list[Fraction]], rhs: list[list[Fraction]]) -> list[list[Fraction]]:
+    """Gauss-Jordan elimination over the rationals (the Gram blocks are positive definite)."""
+    n = len(matrix)
+    rows = [matrix[i][:] + rhs[i][:] for i in range(n)]
+    for col in range(n):
+        pivot = next(r for r in range(col, n) if rows[r][col])
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        rows[col] = [x / rows[col][col] for x in rows[col]]
+        for r in range(n):
+            if r != col and rows[r][col]:
+                rows[r] = [x - rows[r][col] * y for x, y in zip(rows[r], rows[col], strict=True)]
+    return [row[n:] for row in rows]
+
+
+def _bernstein_moment(a: tuple[int, ...], b: tuple[int, ...], face: frozenset[int], degree: int) -> Fraction:
+    """The Gram entry of the Bernstein polynomials ``a`` and ``b`` under the uniform distribution on ``face``."""
+    k = len(face) - 1
+    multinomials = Fraction(math.factorial(degree) ** 2, math.prod(math.factorial(x) for x in a + b))
+    moment = Fraction(math.factorial(k) * math.prod(math.factorial(a[i] + b[i]) for i in face))
+    return multinomials * moment / math.factorial(2 * degree + k)
+
+
+@cache  # Pure; callers only read the returned lists.
+def _exact_coefficients(
+    n_vertices: int, degree: int
+) -> tuple[list[Fraction], list[list[list[Fraction]]], list[list[Fraction]]]:
+    """An independent rational evaluation of the risk coefficients, the Gram matrices it solves with, and the errors.
+
+    ``errors[i][k]`` is the error of control ``i`` per unit error of the interior control ``k`` of its face, in the
+    order of :func:`_simplex_indices`.
+    """
+    alpha = _simplex_indices(n_vertices, degree)
+    support = [frozenset(i for i, a in enumerate(x) if a) for x in alpha]
+    n = len(alpha)
+    errors = [[Fraction(0)] * n for _ in range(n)]
+    blocks = []
+    for size in range(1, min(degree, n_vertices) + 1):
+        for vertices in combinations(range(n_vertices), size):
+            face = frozenset(vertices)
+            interior = [i for i in range(n) if support[i] == face]
+            boundary = [i for i in range(n) if support[i] < face]
+            g_tt = [[_bernstein_moment(alpha[i], alpha[j], face, degree) for j in interior] for i in interior]
+            g_tb = [[_bernstein_moment(alpha[i], alpha[j], face, degree) for j in boundary] for i in interior]
+            rhs = [
+                [sum((g_tb[r][c] * errors[boundary[c]][k] for c in range(len(boundary))), Fraction(0)) for k in range(n
+)]
+                for r in range(len(interior))
+            ]
+            for r, row in enumerate(_exact_solve(g_tt, rhs)):
+                errors[interior[r]] = [-x for x in row]
+                errors[interior[r]][interior[r]] = Fraction(1)
+            blocks.append((size, interior, g_tt))
+    full = [[_bernstein_moment(a, b, frozenset(range(n_vertices)), degree) for b in alpha] for a in alpha]
+    coefficients = [Fraction(0)] * n_vertices
+    for size, interior, g_tt in blocks:
+        e = [[errors[i][j] for j in interior] for i in range(n)]
+        ge = [[sum((full[i][k] * e[k][j] for k in range(n)), Fraction(0)) for j in range(len(interior))] for i in range
+(n)]
+        ete = [
+            [sum((e[k][i] * ge[k][j] for k in range(n)), Fraction(0)) for j in range(len(interior))]
+            for i in range(len(interior))
+        ]
+        solved = _exact_solve(g_tt, ete)
+        coefficients[size - 1] += comb(n_vertices, size) * sum(solved[i][i] for i in range(len(interior)))
+    return coefficients, [full] + [g_tt for _, _, g_tt in blocks], errors
+
+
+_RISK_POLYNOMIALS = {
+    (1, 0): (Fraction(2), (1,)),
+    (2, 0): (Fraction(3, 2), (3, -15, 28)),
+    (2, 1): (Fraction(120), (1,)),
+    (3, 0): (Fraction(1, 2), (9, -114, 835, -2610, 3320)),
+    (3, 1): (Fraction(360), (3, -21, 58)),
+    (3, 2): (Fraction(20160), (1,)),
+    (4, 0): (Fraction(5, 8), (5, -115, 1825, -14765, 71250, -174840, 181152)),
+    (4, 1): (Fraction(105, 2), (63, -1050, 9481, -38654, 67512)),
+    (4, 2): (Fraction(136080), (3, -27, 94)),
+    (4, 3): (Fraction(6652800), (1,)),
+    (5, 0): (Fraction(1, 128), (225, -8100, 223650, -3352440, 33885265, -210684820, 810530924, -1692775952, 1526667648)
+),
+    (5, 1): (Fraction(840), (7, -203, 3573, -34441, 201644, -629700, 867312)),
+    (5, 2): (Fraction(56700), (45, -930, 9971, -49694, 106152)),
+    (5, 3): (Fraction(79833600), (3, -33, 136)),
+    (5, 4): (Fraction(3632428800), (1,)),
+    (6, 0): (
+        Fraction(7, 1536),
+        (
+mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455
+mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed
+mlflow-efcea2173544ff9536c36277c828657dabc7becb
+pytorch-bsf
+video-snipper
+.conda_envs_dir_test
+label-recurrence-html
+label-recurrence-latex
+label-recurrence-208d08a-codex-review.txt
+label-recurrence-2d4ec49-preview-review.txt
+label-recurrence-81daeb3-preview-review.txt
+label-recurrence-b49822d-preview-review.txt
+label-recurrence-f789dcb-preview-review.txt
+.. prf:corollary:: Exponents for nested linear summaries
+   :label: cor-risk-vector-pooling-coarsening
+
+   Suppose a coarse summary is obtained from a finer
+   vector summary of positive rank by a linear map :math:`B` giving
+   integer-valued coarse labels. In the finer coordinates, the coarse
+   exponent is the minimum
+   of :math:`\exp H` over
+   :math:`\operatorname{range}(B^\mathsf T)`. It is at least
+   the finer exponent, with equality exactly when the
+   finer minimizing tilt lies in that range.
+
+.. prf:proof::
+
+   Evaluation of the coarse objective at a tilt
+   :math:`\eta` replaces :math:`\eta\cdot B s` by
+   :math:`(B^\mathsf T\eta)\cdot s` in the fine objective.
+   Translating either label set gives cancelling constants
+   inside :math:`H`. The minimum on the resulting linear
+   subspace is attained by coercivity. Uniqueness of the
+   finer minimum gives the equality condition.
+
+For the mixed product in
+:prf:ref:`ex-risk-repeated-product-two-pure-winners`, use
+as labels the two total dimensions, one for each factor
+type. The fine polynomials factor into the two type
+polynomials in separate variables. The overlap identity
+then factorizes over those variables at every :math:`k`.
+Thus the risk for this grouping is the product of the two
+risks for the pure repeated products. Each pure risk is
+strictly below its all-at-once benchmark at every
+:math:`k` by its exponent bound, so this grouping wins
+at every block count in the mixed example.
+
+.. prf:corollary:: Moment grouping recovers shape allocation
+   :label: cor-risk-vector-pooling-moments
+
+   Repeat one simplex with active dimensions :math:`0,\ldots,m`,
+   where :math:`m\geq1`. Use the block label
+   :math:`T(r)=(r,r^2,\ldots,r^m)`. This grouping attains the
+   shape optimum at every :math:`k` and has exactly
+   :math:`\binom{k+m}{m}` groups.
+
+.. prf:proof::
+
+   Write :math:`n_r` for the number of factors at dimension
+   :math:`r` in the shape. The label sum and the fixed count
+   :math:`k` give :math:`\sum_r n_r r^j` for
+   :math:`j=0,\ldots,m`, using the constant coordinate one at
+   :math:`j=0`. The Vandermonde matrix on the distinct values
+   :math:`0,\ldots,m` is invertible, so these data determine
+   all the :math:`n_r`. Each group then has constant trace
+   :math:`\prod_r\tau_r^{n_r}`. Cauchy--Schwarz within
+   each group gives equality with individual-face allocation.
+   Every histogram of :math:`k` factors among the
+   :math:`m+1` dimensions is attained, giving the stated
+   count. For repeated cubic triangles, only the total
+   dimension and the sum of squared dimensions are needed.
+
+:doc:`skeleton_risk_minimal_integer_pooling` determines the
+fewest integer coordinates needed for exact shape allocation
+when the block's per-face traces are rational.
+
+Finite products and numerical comparisons
+-----------------------------------------
+
+At a fixed product size, the two convolutions in the proof give
+the exact grouped coefficients. When the factor traces are
+rational, round each square root outward with integer arithmetic
+and add the lower and upper endpoints separately. Squaring the
+two sums encloses the optimal risk. A strict comparison follows
+when the enclosure lies entirely on one side of the all-at-once
+benchmark.
+
+The research function
+``tools.risk_research.grouped_product.compare_grouped_product``
+uses the exact simplex coefficient oracle and the outward radical
+comparison. For four quadratic segments and four eleven-vertex
+cubic simplices, it certifies that all-at-once fitting wins under
+total-dimension allocation and that skeleton fitting wins when
+the two face dimensions are tracked separately by factor type.
+
+.. prf:proposition:: A coefficient recurrence for repeated scalar labels
+   :label: prop-risk-scalar-label-coefficient-recurrence
+
+   Shift scalar integer labels in each factor so their minimum
+   is zero. Use the powers of :math:`z` indexed by the shifted
+   labels to encode either face counts or face trace sums.
+   Write the product as :math:`G=\prod_i F_i^{k_i}` with
+   distinct polynomials :math:`F_i` of positive constant term.
+   Define
+
+   .. math::
+
+      A=\prod_i F_i,\qquad
+      B=\sum_i k_iF_i'\prod_{\ell\ne i} F_\ell,\qquad
+      d=\deg A.
+
+   If :math:`a_j,b_j,g_j` are the coefficients of
+   :math:`A,B,G`, respectively, then
+
+   .. math::
+
+      g_0=\prod_i F_i(0)^{k_i},\qquad
+      n a_0 g_n =
+      \sum_{j=1}^{\min(n,d)} [b_{j-1}-(n-j)a_j]g_{n-j}
+      \quad(1\leq n\leq \deg G).
+
+.. prf:proof::
+
+   The product rule gives :math:`AG'=BG`.
+   Equating coefficients at power :math:`n-1` yields
+   the displayed formula, and :math:`a_0>0` determines
+   each new coefficient. Scaling each trace polynomial by
+   a common denominator allows integer arithmetic and exact
+   division in both products. After restoring the trace scale
+   and label shifts, the grouped coefficients are the products
+   of the corresponding count and trace-sum coefficients.
+
+For fixed polynomials, the recurrence uses :math:`O(d\deg G)`
+arithmetic operations after forming :math:`A,B` and
+:math:`g_0`. The integers can grow with the multiplicities.
+The research tool uses the recurrence for repeated scalar labels
+with a short span after dividing by the common step. It uses
+sparse convolution for widely separated or vector labels.
+
+The logarithmic computation can be accompanied by a conditioning
+bound. For a fixed product, suppose the trace sum for every active
+dimension of factor :math:`i` is multiplied by a factor in
+:math:`[e^{-\epsilon_i},e^{\epsilon_i}]`. Keep the face counts and
+labels exact. Then the optimum for any additive grouping changes by
+at most :math:`\sum_i\epsilon_i` in logarithmic units. In particular
+the same bound holds for its log ratio to the all-at-once benchmark.
+
+For each group, its trace sum is a sum of positive products of the
+factor trace sums. The ratio of every perturbed product to its
+original value lies in
+:math:`[e^{-\sum_i\epsilon_i},e^{\sum_i\epsilon_i}]`, so the same
+interval bounds the ratio of group sums. Multiplication by the exact
+count and taking a square root halves this interval on the log scale.
+# Skeleton-risk research tools
+
+This checkout contains optional tools for generating exact risk coefficients,
+searching for recurrences, and checking rational telescoping certificates.
+The standalone exact references in `tests/sampling.py` evaluate the
+coefficients with independent scalar-sum and Gram-propagation methods.
+
+Run commands from the repository root. Install the Python test requirements
+from the [repository README](../../README.md). Use the separate SageMath
+environment for Ore algebra.
+
+## Cross-check a proof claim
+
+The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses
+these commands to reproduce finite checks and isolate counterexamples. Run
+them with the test requirements installed.
+
+```sh
+python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2
+python -m tools.risk_research.proof_checks simplex --vertices 2 --degrees 1 --skeletons 0 --expected 4/3
+python -m tools.risk_research.proof_checks --output .research/graph-check.json graph tools/risk_research/examples/mixed
+_multigraph.json
+python -m tools.risk_research.proof_checks replay .research/graph-check.json
+```
+
+For a simplex, the checker compares the scalar sum and the population Gram
+propagation. Indices are `M` vertices, degree `D`, and source skeleton
+dimension `m`. Ranges are inclusive. Inactive `m>=D` coefficients are zero
+by the common admissibility check. `--expected` checks one proposed rational
+value against both references. Each simplex oracle has a per-case `--timeout`
+in seconds and uses the existing exact-result cache.
+
+For a graph, the checker compares `thm-skeleton-graph-risk` in the
+[simploidal chapter](../../docs/advanced/simploidal_risk.rst) against
+Bernstein Gram elimination. To check another graph, supply a JSON file with
+`vertex_weights` and `edges` as in the example. List each nondegenerate edge
+with `endpoints` (two zero-based vertex indices), a positive integer `degree`,
+and its evaluation `weight`. Weights are nonnegative integers or exact strings
+such as `"1/8"` and must sum to one across all cells. Repeated endpoints encode
+a loop. Repeated edges have separate indices. Degree-one edges contribute
+through their endpoints and have no interior output row. Zero-weight vertices
+and degree-two-or-higher edges still have a fitting stage. Use small graph
+degrees for dense rational elimination.
+
+The JSON report includes checked coordinates, exact numerator/denominator
+pairs, and source provenance. For graphs it also includes the input and its
+SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+one exact mismatch, and `2` means invalid input or an unavailable check if no
+mismatch was obtained. Use [symbolic certificates](#check-a-symbolic-certificate)
+for supported all-parameter identities and the associated proof to discharge
+the remaining obligations. A proof assistant is optional and is most useful
+when a recurring proof obligation can be formalized and reused.
+
+Use `replay` before citing a saved finite check or when checking it against a
+new revision. It reruns both simplex oracles with a fresh temporary cache or
+recomputes the graph from its embedded specification. Exit code `0` means the
+recorded exact rows were reproduced, including any recorded counterexample.
+Exit code `1` reports changed, added, or missing rows with their exact values.
+Invalid inputs and unavailable calculations return `2`. Compare the saved and
+current revisions and fingerprints in the replay output when source provenance
+matters. Replay compares the listed mathematical cases and uses the embedded
+graph, so retain the original input file if its raw-byte digest matters.
+
+## Choose a proved quantity and its evaluator
+
+For finite products with additive face grouping, use
+`grouped_product.product_group_coefficients` for the exact rational
+coefficients and benchmark, or `grouped_product.compare_grouped_product`
+for a strict comparison. Read the
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+
+For nonvertex faces, `s` is the number of source-face vertices, `q` is
+outside codimension, and `M=s+q`. The constant index is `j=q+1`.
+These quantities are coefficients of sample-size-asymptotic risk under
+uniform-simplex design/evaluation and the documented noise assumptions.
+
+| Inputs | Quantity | Theorem / evaluator | Guarantee and boundary |
+| --- | --- | --- | --- |
+| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite expression
+s for all active faces |
+| Fixed `j>=3`, absolute bits | Leading constant `c_j` | Finite MZV representation; `mzv_dyadic` | Rational absolute-wi
+dth interval; operational refusals possible |
+| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Vanish
+ing error and sufficient all-tail thresholds at each fixed pair |
+| Fixed `q>=2,D>=16` | Error uniform in `2<=s<=floor(D**(1/4))` | Growing-face corollary; `nonvertex_growing_faces` | E
+xplicit rational tail; does not grow q |
+| `s,q,D,epsilon` | Finite-D interval and relative-accuracy approximation | [Composition theorem](../../docs/advanced/s
+keleton_risk_nonvertex_relative_certificate.rst); `nonvertex_relative_certificate` | One fixed-D success certificate, e
+xact inactive zero, or an explicit refusal |
+
+The complete route is `s,q -> c_(q+1) -> A_(s,q) -> [L,U]`.
+The final approximation is `2*L*U/(L+U)` and its certified error is
+`(U-L)/(U+L)`, with the **true coefficient** as denominator. The constant
+interval is clamped to the proved `c_(q+1)>=q+1` lower bound. Precision
+is chosen before a single dyadic evaluation; construction, cutoff search
+and evaluation share one additive numeric budget. The analytic selected
+input budget is separate. Neither is a CPU, RSS or total bit-complexity cap.
+
+For example, save a nondefault one-percent certificate and replay all its
+recorded options using only the standard library:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --face-size 3 --outside 4 --degree 1208925819614629174706193 \
+  --relative-target 1/100 --analytic-work-limit 190000 \
+  --numeric-work-limit 180000 --output /tmp/nonvertex-relative.json
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --verify /tmp/nonvertex-relative.json
+```
+
+This module has its own strict `--verify` command, rather than extending
+the three historical schemas in `saved_records`. Replay compares the
+C:/Users/hamak/Documents/git/simploidal-asymptotic-risk               b0c1052 [main]
+C:/Users/hamak/Documents/git/simploidal-risk-exact-pooling-comparison d928d4c [research/exact-pooling-comparison]
+C:/Users/hamak/Documents/git/simploidal-risk-exact-product-checks     de1ae83 [research/exact-grouped-product-checks]
+C:/Users/hamak/Documents/git/simploidal-risk-first-pooling-loss       2dfa87f [research/first-pooling-loss]
+C:/Users/hamak/Documents/git/simploidal-risk-joint-growth             e63c1ad [research/multiscale-face-pooling]
+C:/Users/hamak/Documents/git/simploidal-risk-label-recurrence         208d08a [research/additive-label-recurrence]
+C:/Users/hamak/Documents/git/simploidal-risk-lattice-tolerance        2306670 [research/lattice-pooling-tolerance]
+C:/Users/hamak/Documents/git/simploidal-risk-minimal-pooling          5823563 [research/adaptive-log-trace-pooling]
+C:/Users/hamak/Documents/git/simploidal-risk-mypy                     631427b [maintenance/research-mypy]
+C:/Users/hamak/Documents/git/simploidal-risk-pooling-variance         64a0e40 [research/pooled-risk-variance]
+C:/Users/hamak/Documents/git/simploidal-risk-prime-exponent-tolerance 536e1e6 [research/prime-exponent-pooling-toleranc
+e]
+C:/Users/hamak/Documents/git/simploidal-risk-rare-type-pooling        93bd4c5 [research/quantized-face-pooling]
+C:/Users/hamak/Documents/git/simploidal-risk-two-scale-pooling        d2c0422 [research/exact-radical-ties]
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:\\Users\\hamak\\.conda\\envs\\pytorc
+h-bsf\\python.exe'; & "'$p -B --version; & $p -B -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_groupe
+d_product.py; & $p -B -m mypy --cache-dir NUL' in C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+ exited 1 in 1157ms:
+Python 3.12.6
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconf
+ig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_pa
+rse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdl
+ine_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial
+_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_
+conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturi
+ng
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Use
+rs\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', '
+C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-label-
+recurrence']
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='"'1'; &
+ 'C:\\Users\\hamak\\.conda\\envs\\pytorch-bsf\\python.exe' -B -m pytest -q -s -p no:cacheprovider tests/tools/risk_rese
+arch/test_grouped_product.py; & 'C:\\Users\\hamak\\.conda\\envs\\pytorch-bsf\\python.exe' -B -m mypy --cache-dir=NUL --
+show-traceback" in C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+ exited 1 in 1087ms:
+.............
+13 passed in 0.47s
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+Please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: use --pdb to drop into pdb
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 225, in makedirs
+FileNotFoundError: [WinError 3] 指定されたパスが見つかりません。: 'NUL\\3.11'
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'positive|strictly' docs/advanced/skel
+eton_risk_vector_pooling.rst; rg -n 'def _scalar_risk_sum' tests/sampling.py -A55; git show --format=fuller --no-patch 
+HEAD; Get-Content requirements-typecheck.txt -TotalCount 45; & 'C:\\Users\\hamak\\.conda\\envs\\pytorch-bsf\\python.exe
+' -B -m mypy --cache-dir=nul --show-traceback" in C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+ succeeded in 4139ms:
+43:   positive definite covariance matrices. Then the optimal
+60:   :math:`\theta` and a positive constant :math:`c` satisfy
+88:   covariance matrices. They are positive definite because
+97:   strictly positive and has a positive minimum by
+107:   the torus their moduli are strictly below one, since
+145:   vector summary of positive rank by a linear map :math:`B` giving
+171:strictly below its all-at-once benchmark at every
+230:   distinct polynomials :math:`F_i` of positive constant term.
+275:For each group, its trace sum is a sum of positive products of the
+293:.. prf:proposition:: Rational squares of positive radical sums
+296:   Let :math:`A_1,\ldots,A_n` be the positive rational
+310:   :math:`S=\sum_j\sqrt{A_j}` for the sum of the positive
+314:   Since all summands are positive, the sum can stay at
+315:   :math:`S` only when all signs are positive. It can
+362:to representatives. For :math:`u` distinct uncancelled positive
+291:def _scalar_risk_sum(n_vertices: int, degree: int, size: int) -> Fraction:
+292-    """The scalar angular-mode sum, with no propagation solve or Gram inverse."""
+293-    n = degree - size
+294-    total = Fraction(0)
+295-    for k in range(n + 1):
+296-        multiplicity = comb(k + size - 2, size - 2) if size >= 2 else int(k == 0)
+297-        radial = [(-1) ** h * comb(n - k, h) * comb(n + k + 3 * size - 1, h) for h in range(n - k + 1)]
+298-        total += multiplicity * sum(
+299-            (
+300-                radial[h]
+301-                * radial[ell]
+302-                * math.factorial(2 * degree + size - h - ell - 1)
+303-                * math.factorial(h)
+304-                * math.factorial(ell)
+305-                * _vertex_kernel(n_vertices - size, h, ell)
+306-                for h in range(n - k + 1)
+307-                for ell in range(n - k + 1)
+308-            ),
+309-            Fraction(0),
+310-        )
+311-    return comb(n_vertices, size) ** 2 * total / (math.factorial(size - 1) * _rising(n_vertices, 2 * degree))
+312-
+313-
+314-def _triangle_vertex_risk(degree: int) -> Fraction:
+315-    d = degree
+316-    bracket = (
+317-        4 * _harmonic(d)
+318-        - 2 * _harmonic(2 * d + 1)
+319-        + Fraction(1, d)
+320-        + Fraction(1, d + 1)
+321-        + Fraction(1, d + 2)
+322-        - Fraction(1, d * (2 * d + 1) * comb(2 * d, d))
+323-    )
+324-    return Fraction(18, d * (d + 1) * (d + 2) * (d + 3)) * bracket
+commit 208d08a365570fb8343d499a335fad6a2d2ca1ba
+Author:     hamada-n <hamada-n@klab.com>
+AuthorDate: Tue Dec 1 16:30:32 2026 +0900
+Commit:     hamada-n <hamada-n@klab.com>
+CommitDate: Tue Dec 1 17:09:42 2026 +0900
+
+    Accelerate grouped risk certificates for repeated scalar labels
+# This file was autogenerated by uv via the following command:
+#    uv pip compile --universal --python-version 3.11 --no-annotate --output-file requirements-typecheck.txt requiremen
+ts-typecheck.in
+ast-serialize==0.13.1
+colorama==0.4.6 ; sys_platform == 'win32'
+iniconfig==2.3.1
+librt==0.17.0 ; platform_python_implementation != 'PyPy'
+mpmath==1.3.0
+mypy==2.4.1
+mypy-extensions==1.2.0
+packaging==26.4
+pathspec==1.1.1
+pluggy==1.7.0
+pygments==2.21.0
+pytest==9.2.0
+sympy==1.14.0
+typing-extensions==4.16.0
+Success: no issues found in 127 source files
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'def _radical_comparison_bounds' tools
+/risk_research/comparison.py -A105; "'$i=0; Get-Content AGENTS.md | ForEach-Object { '"'{0,4} {1}' -f (++"'$i),$_ }; $i
+=0; Get-Content .agents/skills/review-risk-proof/SKILL.md | ForEach-Object { '"'{0,4} {1}' -f (++"'$i),$_ }; $i=0; Get-
+Content docs/advanced/skeleton_risk_vector_pooling.rst | ForEach-Object {++$i; if ($i -ge 222 -and $i -le 268) { '"'{0,
+4} {1}' -f "'$i,$_ }}' in C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+ succeeded in 96ms:
+216:def _radical_comparison_bounds(values: tuple[Fraction, ...], target: int, *, max_bits: int) -> RadicalComparison:
+217-    """Find the outward bounds before encoding integers for a report."""
+218-    _integer(target, 1, "target")
+219-    _integer(max_bits, 1, "max_bits")
+220-    if not values or any(not isinstance(value, Fraction) or value < 0 for value in values):
+221-        raise ValueError("values must be a nonempty tuple of nonnegative Fractions")
+222-    bits = min(32, max_bits)
+223-    while True:
+224-        bounds = [_root_bounds(value, bits) for value in values]
+225-        lower, upper = sum(pair[0] for pair in bounds), sum(pair[1] for pair in bounds)
+226-        scaled_target = target << (2 * bits)
+227-        if upper * upper < scaled_target:
+228-            decision, margin = "inductive_wins", scaled_target - upper * upper
+229-        elif lower * lower > scaled_target:
+230-            decision, margin = "all_at_once_wins", lower * lower - scaled_target
+231-        elif bits == max_bits:
+232-            raise ArithmeticError(f"unresolved strict comparison at {max_bits} bits; equality is possible")
+233-        else:
+234-            bits = min(2 * bits, max_bits)
+235-            continue
+236-        return {
+237-            "decision": decision,
+238-            "bits": bits,
+239-            "sqrt_sum_lower_numerator": lower,
+240-            "sqrt_sum_upper_numerator": upper,
+241-            "target": target,
+242-            "strict_margin_numerator": margin,
+243-        }
+244-
+245-
+246-def _tail_bounds(polynomials: PolynomialFamily, start: int) -> tuple[tuple[Fraction, ...], Fraction]:
+247-    degree = len(polynomials)
+248-    bounds = tuple(
+249-        sum((abs(value) / start ** (2 * (degree - size) - i) for i, value in enumerate(row)), Fraction(0))
+250-        / math.factorial(size) ** 2
+251-        for size, row in enumerate(polynomials, 1)
+252-    )
+253-    return bounds, degree * sum(bounds, Fraction(0))
+254-
+255-
+256-def _certify_tail(polynomials: PolynomialFamily, max_tail: int) -> dict[str, object]:
+257-    degree = len(polynomials)
+258-    for start in range(max(2, degree), max_tail + 1):
+259-        bounds, risk_bound = _tail_bounds(polynomials, start)
+260-        target = math.comb(start + degree - 1, degree)
+261-        if risk_bound < target:
+262-            return {
+263-                "from_vertices": start,
+264-                "coefficient_upper_bounds": [fraction_record(value) for value in bounds],
+265-                "risk_upper_bound": fraction_record(risk_bound),
+266-                "all_at_once_lower_bound": str(target),
+267-                "strict_margin": fraction_record(target - risk_bound),
+268-                "argument": "a_s(M)<=B_s(L); Cauchy-Schwarz; increasing binom(M+D-1,D), for all M>=L>=D",
+269-            }
+270-    raise ArithmeticError(f"no sufficient infinite-tail bound found through M={max_tail}")
+271-
+272-
+273-def certify_degree(degree: int, *, max_tail: int = 10000, max_bits: int = 4096) -> dict[str, object]:
+274-    """Prove all strict comparisons at a fixed degree or fail without a result.
+275-
+276-    The returned JSON-compatible certificate contains the exact polynomial
+277-    coefficients, every finite radical comparison, and the infinite-tail
+278-    inequality. Loss sets need not be intervals. No formula for their
+279-    endpoints, or for arbitrary degrees, is inferred from a computed row.
+280-    """
+281-    _integer(degree, 1, "degree")
+282-    _integer(max_tail, max(2, degree), "max_tail")
+283-    _integer(max_bits, 1, "max_bits")
+284-    polynomials = dimension_polynomials(degree)
+285-    tail = _certify_tail(polynomials, max_tail)
+286-    start = tail["from_vertices"]
+287-    assert isinstance(start, int)
+288-    points = []
+289-    losses = []
+290-    for vertices in range(2, start):
+291-        point = radical_comparison(
+292-            coefficient_values(polynomials, vertices), math.comb(vertices + degree - 1, degree), max_bits=max_bits
+293-        )
+294-        point["vertices"] = vertices
+295-        points.append(point)
+296-        if point["decision"] == "all_at_once_wins":
+297-            losses.append(vertices)
+298-    return {
+299-        "degree": degree,
+300-        "proof_status": "strict_comparisons_certified_for_all_integer_vertices_ge_2",
+301-        "construction": "direct finite binomial expansion of F**(M-s); no interpolation",
+302-        "polynomial_order": "face size s=1,...,D; ascending powers of M within each row",
+303-        "polynomials": [[fraction_record(value) for value in row] for row in polynomials],
+304-        "finite_comparisons": points,
+305-        "all_at_once_wins_vertices": losses,
+306-        "tail": tail,
+307-    }
+308-
+309-
+310-def main(argv: list[str] | None = None) -> int:
+311-    """Write complete certificates atomically, preserving old output on failure."""
+312-    parser = argparse.ArgumentParser(description=__doc__)
+313-    parser.add_argument("--degrees", type=integer_list, required=True)
+314-    parser.add_argument("--max-tail", type=int, default=10000)
+315-    parser.add_argument("--max-bits", type=int, default=4096)
+316-    parser.add_argument("--output", type=Path, required=True)
+317-    arguments = parser.parse_args(argv)
+318-    original = Path(__file__).read_bytes()
+319-    try:
+320-        records = [
+321-            certify_degree(degree, max_tail=arguments.max_tail, max_bits=arguments.max_bits) for degree in argument
+s.degrees
+   1 # Research workflow
+   2 
+   3 - The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+   4 - For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the t
+heorem by its Sphinx label and record the exact domain of any result or certificate.
+   5 - Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, an
+d certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source
+ revision for evidence used in a claim.
+   6 - Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validatio
+n commands.
+   1 ---
+   2 name: review-risk-proof
+   3 description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fit
+ting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic 
+bounds, and comparisons with joint fitting.
+   4 ---
+   5 
+   6 # Review a risk proof
+   7 
+   8 Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, 
+and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version 
+of the statement you checked.
+   9 
+  10 ## Check the proof obligations
+  11 
+  12 - Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face d
+imension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton co
+efficients, multiplicities, and the inactive range `D<s`.
+  13 - Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asympt
+otic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argume
+nt for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrabil
+ity.
+  14 - In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Co
+unt face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active 
+zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+  15 - For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and 
+leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides fi
+rst.
+  16 
+  17 ## Test the weakest step
+  18 
+  19 Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that 
+exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indi
+ces, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moment
+s or the defining sum before relying on a closed-form evaluator.
+  20 
+  21 - For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --s
+keletons 0:2`. Use `--expected` for a single proposed rational value.
+  22 - For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixe
+d_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurr
+ences belonging to the same global vertex.
+  23 - For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its ex
+act rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+  24 - For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identi
+ty, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exce
+ptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclu
+sion requires an argument covering the stated domain.
+  25 
+  26 ## Report the review
+  27 
+  28 Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, mi
+ssing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and 
+any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the pro
+of obligations actually checked. If only a restricted claim is established, state its exact domain.
+ 222 
+ 223 .. prf:proposition:: A coefficient recurrence for repeated scalar labels
+ 224    :label: prop-risk-scalar-label-coefficient-recurrence
+ 225 
+ 226    Shift scalar integer labels in each factor so their minimum
+ 227    is zero. Use the powers of :math:`z` indexed by the shifted
+ 228    labels to encode either face counts or face trace sums.
+ 229    Write the product as :math:`G=\prod_i F_i^{k_i}` with
+ 230    distinct polynomials :math:`F_i` of positive constant term.
+ 231    Define
+ 232 
+ 233    .. math::
+ 234 
+ 235       A=\prod_i F_i,\qquad
+ 236       B=\sum_i k_iF_i'\prod_{\ell\ne i} F_\ell,\qquad
+ 237       d=\deg A.
+ 238 
+ 239    If :math:`a_j,b_j,g_j` are the coefficients of
+ 240    :math:`A,B,G`, respectively, then
+ 241 
+ 242    .. math::
+ 243 
+ 244       g_0=\prod_i F_i(0)^{k_i},\qquad
+ 245       n a_0 g_n =
+ 246       \sum_{j=1}^{\min(n,d)} [b_{j-1}-(n-j)a_j]g_{n-j}
+ 247       \quad(1\leq n\leq \deg G).
+ 248 
+ 249 .. prf:proof::
+ 250 
+ 251    The product rule gives :math:`AG'=BG`.
+ 252    Equating coefficients at power :math:`n-1` yields
+ 253    the displayed formula, and :math:`a_0>0` determines
+ 254    each new coefficient. Scaling each trace polynomial by
+ 255    a common denominator allows integer arithmetic and exact
+ 256    division in both products. After restoring the trace scale
+ 257    and label shifts, the grouped coefficients are the products
+ 258    of the corresponding count and trace-sum coefficients.
+ 259 
+ 260 For fixed polynomials, the recurrence uses :math:`O(d\deg G)`
+ 261 arithmetic operations after forming :math:`A,B` and
+ 262 :math:`g_0`. The integers can grow with the multiplicities.
+ 263 The research tool uses the recurrence for repeated scalar labels
+ 264 with a short span after dividing by the common step. It uses
+ 265 sparse convolution for widely separated or vector labels.
+ 266 
+ 267 The logarithmic computation can be accompanied by a conditioning
+ 268 bound. For a fixed product, suppose the trace sum for every active
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from random import Random
+from tools.risk_research.grouped_product import product_group_coefficients
+rng = Random(92871)
+for i in range(140):
+    factors, labels = [], []
+    for _ in range(rng.randint(1, 6)):
+        case = (rng.randint(2, 5), rng.randint(1, 4))
+        row = [rng.randint(-2, 2) for _ in range(min(case))]
+        for k in range(rng.randint(1, 9)):
+            offset = rng.randint(-50,50)
+            factors.append(case)
+            labels.append(tuple((x+offset,) for x in row))
+    actual, target = product_group_coefficients(factors, labels=labels)
+    expected, other_target = product_group_coefficients(factors, labels=[tuple((x,0) for x, in row) for row in labels],
+ oracle='gram')
+    assert target == other_target and actual == {(x,): value for (x, _), value in expected.items()}, i
+print('140 seeded exact mixed-product checks pass')
+'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence
+ exited 1 in 186ms:
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+  File "C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence\tools\risk_research\grouped_product.py", line 95,
+ in product_group_coefficients
+    coefficient = exact_coefficient(Case(case.vertices, case.degree, m, case.oracle))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence\tools\risk_research\exact.py", line 76, in exact_
+coefficient
+    from tests.sampling import _exact_coefficients, _scalar_risk_sum
+  File "C:\Users\hamak\Documents\git\simploidal-risk-label-recurrence\tests\__init__.py", line 3, in <module>
+    import pytest
+ModuleNotFoundError: No module named 'pytest'
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from random import Random
+from tools.risk_research.grouped_product import product_group_coefficients
+rng = Random(92871)
+for i in range(140):
+    factors, labels = [], []
+    for _ in range(rng.randint(1, 6)):
+        case = (rng.randint(2, 4), rng.randint(1, 4))
+        row = [rng.randint(-2, 2) for _ in range(min(case))]
+        for k in range(rng.randint(1, 9)):
+            offset = rng.randint(-50,50)
+            factors.append(case)
+            labels.append(tuple((x+offset,) for x in row))
+    actual, target = product_group_coefficients(factors, labels=labels)
+    expected, other_target = product_group_coefficients(factors, labels=[tuple((x,0) for x, in row) for row in labels],
+ oracle='gram')
+    assert target == other_target and actual == {(x,): value for (x, _), value in expected.items()}, i
+print('140 seeded exact mixed-product checks pass')
+'@ | & 'C:\\Users\\hamak\\.conda\\envs\\pytorch-bsf\\python.exe' -B -" in C:\Users\hamak\Documents\git\simploidal-risk-
+label-recurrence
+ succeeded in 1285ms:
+140 seeded exact mixed-product checks pass
+
+codex
+The recurrence in `prop-risk-scalar-label-coefficient-recurrence` follows from the product rule for finite products wit
+h scalar integer labels and positive constant terms. All 13 grouped-product tests passed, 140 seeded mixed products mat
+ched independent exact Gram convolution, and mypy reported no issues.
+The recurrence in `prop-risk-scalar-label-coefficient-recurrence` follows from the product rule for finite products with scalar integer labels and positive constant terms. All 13 grouped-product tests passed, 140 seeded mixed products matched independent exact Gram convolution, and mypy reported no issues.

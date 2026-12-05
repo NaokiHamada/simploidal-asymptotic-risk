@@ -1,0 +1,3 @@
+﻿For proportional leaf capacity vectors, the prefix flow algorithm can replace the vector of closed counts by a single sum of closed integer multipliers. This allows arbitrarily many distinct profiles and hubs. The algorithm gives an FPTAS for unary multipliers and an exact polynomial algorithm when the base capacity is one at each hub and closed lowers are integral. The two-hub reduction with binary multipliers explains why the size of this sum matters.
+
+Independent exact replay compared 5,737 opening modes, 2,265 budget/multiplier states, and 92 integral-lower optima. It also checked two accuracies on each of 100 positive residual optima.

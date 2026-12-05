@@ -1,0 +1,2194 @@
+2026-12-01T14:00:08.040320Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a231e7-d321-7793-aece-f45b14113cdb
+--------
+user
+changes against '508b44493f579a59f9ce12fb78a40d3059a15b6d'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:/Users/hamak/.codex/memories/MEMORY.md -Pattern 'target-risk-budget|simploidal-asymptotic-risk'; git diff 508b44493f579a59f9ce12fb78a40d3059a15b6d --stat; Get-ChildItem -Name -Force" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 156ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/finite_design_risk.rst               |  80 +++++++++++++
+ .../tools/risk_research/test_target_risk_budget.py |  88 ++++++++++++++
+ tools/risk_research/target_risk_budget.py          | 130 +++++++++++++++++++++
+ 3 files changed, 298 insertions(+)
+.agents
+.benchmarks
+.github
+.mypy_cache
+.pytest_cache
+.ruff_cache
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff 508b44493f579a59f9ce12fb78a40d3059a15b6d
+Get-Content .agents/skills/review-risk-proof/SKILL.md
+Get-ChildItem docs,tests,tools -Filter 'AGENTS*.md' -Recurse | Select-Object -ExpandProperty FullName
+Get-Content AGENTS.md
+Get-Content CONTRIBUTING.md
+Get-Content tools/risk_research/README.md" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 235ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/finite_design_risk.rst b/docs/advanced/finite_design_risk.rst
+index fd46d3a..1a662e5 100644
+--- a/docs/advanced/finite_design_risk.rst
++++ b/docs/advanced/finite_design_risk.rst
+@@ -505,6 +505,86 @@ The research function
+ ``tools.risk_research.finite_marginals.minimum_marginal_allocation``
+ implements the integer cutoff search.
+ 
++.. prf:proposition:: The least unrestricted budget for a target risk
++   :label: prop-finite-design-target-risk-budget
++
++   Let :math:`p_i\geq1` be integer floors and :math:`c_i\geq0`
++   be coefficients. For a target :math:`\tau>0`, let
++   :math:`B_{\rm real}` be the least total over real counts above
++   the floors with risk at most :math:`\tau`.
++   If the floors alone do not attain the target, the least integer
++   budget lies between :math:`\lceil B_{\rm real}\rceil` and
++   :math:`\lceil B_{\rm real}\rceil+a-1`, inclusive, where
++   :math:`a` is the number of counts strictly above their floors
++   at a continuous optimum. Exact finite allocation can locate the
++   minimum by binary search in that interval.
++
++.. prf:proof::
++
++   Suppose the target is below the risk at the floors. Choose
++   :math:`t>0` so the real counts
++   :math:`x_i=\max(p_i,t\sqrt{c_i})` attain risk
++   :math:`\tau`. Such a :math:`t` exists because the risk
++   varies continuously from that at the floors to zero.
++   Put :math:`\lambda=1/t^2`. The convex tangent
++   inequality for :math:`c_i/y_i` gives for any
++   :math:`y_i\geq p_i`
++
++   .. math::
++
++      \sum_i\frac{c_i}{y_i}
++      \geq \tau-\sum_i\frac{c_i}{x_i^2}(y_i-x_i)
++      \geq \tau-\lambda\sum_i(y_i-x_i).
++
++   For counts above the floor, :math:`c_i/x_i^2=\lambda`.
++   At the floor it is at most :math:`\lambda` and
++   :math:`y_i-x_i\geq0`. Thus attaining the target requires
++   :math:`\sum_i y_i\geq\sum_i x_i=B_{\rm real}`.
++   Rounding every :math:`x_i` upward preserves the target and
++   adds strictly fewer than :math:`a` rows. The integer
++   budget bound follows. Optimal risk decreases with budget
++   because extra rows can always be added. Hence a binary
++   search needs at most :math:`O(\log(a+1))` evaluations of
++   the optimal integer allocation.
++
++   The continuous solution can be computed by sorting the
++   positive coefficients by :math:`p_i/\sqrt{c_i}`.
++   These are the breakpoints at which a face can leave its floor.
++   With active set :math:`A`, put :math:`Z_A=\sum_{i\in A}\sqrt{c_i}`
++   and :math:`D=\tau-\sum_{i\notin A}c_i/p_i`.
++   If :math:`D>0`, the candidate scale is :math:`t=Z_A/D`.
++   At a breakpoint :math:`b`, the risk at scale :math:`b`
++   is the inactive baseline plus :math:`Z_{<b}/b`, where the
++   preceding breakpoints supply the root sum. Ties at the
++   breakpoint can be included in the preceding sum because
++   their count is exactly the floor. The risk is nonincreasing
++   at successive breakpoints. A face is active exactly when
++   the risk at its breakpoint exceeds the target. The first
++   inactive face can therefore be found with a binary search
++   on the sorted breakpoints. Each comparison uses a prefix
++   rational sum and one radical comparison. Equal radicands
++   in the root sum can be collected by multiplicity.
++
++   The exact real total is
++   :math:`\sum_{i\notin A}p_i+Z_A^2/D`. Its integer
++   ceiling can be computed by comparing :math:`Z_A`
++   with :math:`\sqrt{mD}` at integer candidates
++   :math:`m`. The research function
++   ``tools.risk_research.target_risk_budget.minimum_target_risk_budget``
++   does these comparisons with rational enclosures, then
++   evaluates the integer objective by batched marginal allocation.
++   If a comparison exhausts its precision, assigning every face
++   at least :math:`\lceil\sum_i c_i/\tau\rceil` rows gives
++   a certified upper budget for a longer integer search.
++
++The same inverse calculation applies to the exact repeat risk
++on the fixed interpolation lattice, using unit floors on its nodes.
++For a quadratic segment the integrated cardinal squares at
++:math:`0,1/2,1` are :math:`(2,8,2)/15`. At budget four the
++least risk is :math:`8/15`; at five it is :math:`4/9`.
++Thus five rows are necessary and sufficient for a conditional
++normalized risk target of :math:`1/2` on that lattice.
++
+ The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
+ The following continuous comparison describes what happens if a
+ bound on the number of distinct sampling shares is imposed as well.
+diff --git a/tests/tools/risk_research/test_target_risk_budget.py b/tests/tools/risk_research/test_target_risk_budget.py
+new file mode 100644
+index 0000000..c0640e7
+--- /dev/null
++++ b/tests/tools/risk_research/test_target_risk_budget.py
+@@ -0,0 +1,88 @@
++"""Compare target budgets with sequential marginal allocation."""
++
++from fractions import Fraction
++from random import Random
++
++from tools.risk_research.target_risk_budget import minimum_target_risk_budget
++
++
++def _risk(coefficients, rows):
++    return sum(cost / count for cost, count in zip(coefficients, rows, strict=True))
++
++
++def test_minimum_target_budget_matches_row_by_row_allocation():
++    generator = Random(860)
++    for _ in range(350):
++        size = generator.randrange(1, 8)
++        costs = tuple(
++            Fraction(generator.randrange(12), generator.randrange(1, 9))
++            for _ in range(size)
++        )
++        floors = tuple(generator.randrange(1, 12) for _ in range(size))
++        target = _risk(
++            costs, tuple(floor + generator.randrange(18) for floor in floors)
++        ) or Fraction(1)
++        rows = list(floors)
++        while _risk(costs, rows) > target:
++            index = max(range(size), key=lambda i: costs[i] / (rows[i] * (rows[i] + 1)))
++            rows[index] += 1
++        assert minimum_target_risk_budget(costs, floors, target) == sum(rows)
++
++
++def test_minimum_target_budget_handles_binding_floors_and_large_quotas():
++    assert (
++        minimum_target_risk_budget(
++            (Fraction(1), Fraction(16)), (100, 1), Fraction(201, 100)
++        )
++        == 108
++    )
++    scale = 10**85
++    costs = (Fraction(1), Fraction(4))
++    assert (
++        minimum_target_risk_budget(costs, (1, 1), Fraction(9, 3 * scale)) == 3 * scale
++    )
++    assert (
++        minimum_target_risk_budget(costs, (1, 1), Fraction(9, 3 * scale + 1))
++        == 3 * scale + 2
++    )
++    assert (
++        minimum_target_risk_budget(
++            (Fraction(0), *costs), (5, 1, 1), Fraction(9, 3 * scale)
++        )
++        == 3 * scale + 5
++    )
++
++
++def test_minimum_target_budget_can_search_without_radical_comparisons():
++    assert (
++        minimum_target_risk_budget(
++            (Fraction(1), Fraction(2)), (1, 1), Fraction(1, 2), max_bits=1
++        )
++        == 12
++    )
++
++
++def test_minimum_target_budget_is_invariant_under_tiny_common_scaling():
++    scale = Fraction(1, 2**10000)
++    budget = 2**512
++    assert minimum_target_risk_budget((scale,), (1,), scale / budget) == budget
++    assert minimum_target_risk_budget((scale, 2 * scale), (1, 1), scale / 2) == 12
++
++
++def test_precision_limited_inverse_keeps_a_certified_bracket(monkeypatch):
++    from tools.risk_research import target_risk_budget as inverse
++
++    allocations = inverse.minimum_marginal_allocation
++    calls = []
++
++    def counted(costs, floors, budget):
++        calls.append(budget)
++        return allocations(costs, floors, budget)
++
++    monkeypatch.setattr(inverse, "minimum_marginal_allocation", counted)
++    costs = (Fraction(1), Fraction(2), Fraction(3))
++    target = Fraction(1, 2**90)
++    budget = minimum_target_risk_budget(costs, (1, 1, 1), target, max_bits=80)
++    assert _risk(costs, allocations(costs, (1, 1, 1), budget)) <= target
++    assert _risk(costs, allocations(costs, (1, 1, 1), budget - 1)) > target
++    assert 1 <= len(calls) < 20
+diff --git a/tools/risk_research/target_risk_budget.py b/tools/risk_research/target_risk_budget.py
+new file mode 100644
+index 0000000..08e2d7a
+--- /dev/null
++++ b/tools/risk_research/target_risk_budget.py
+@@ -0,0 +1,130 @@
++"""The least unrestricted finite budget for a population-risk target."""
++
++from collections import Counter
++from collections.abc import Callable, Sequence
++from fractions import Fraction
++from itertools import accumulate
++from math import ceil, isqrt
++
++from tools.risk_research.finite_marginals import minimum_marginal_allocation
++from tools.risk_research.minimum_count_budget import _validate_budget_floors
++from tools.risk_research.penalized_pooling import _radical_order, _sum_bounds
++
++
++def _first_true(lower: int, upper: int, condition: Callable[[int], bool]) -> int:
++    while lower < upper:
++        middle = (lower + upper) // 2
++        if condition(middle):
++            upper = middle
++        else:
++            lower = middle + 1
++    return lower
++
++
++def _active_risk_target(
++    coefficients: Sequence[Fraction],
++    floors: Sequence[int],
++    baseline: Fraction,
++    target: Fraction,
++    max_bits: int,
++) -> tuple[tuple[Fraction, ...], int, int, Fraction]:
++    by_threshold = sorted(
++        ((c, p) for c, p in zip(coefficients, floors, strict=True) if c),
++        key=lambda face: face[1] ** 2 / face[0],
++    )
++    residual = list(
++        accumulate(
++            (cost / floor for cost, floor in by_threshold), initial=target - baseline
++        )
++    )
++
++    def root_terms(end: int) -> tuple[Fraction, ...]:
++        multiplicities = Counter(cost for cost, _ in by_threshold[:end])
++        return tuple(cost * count**2 for cost, count in multiplicities.items())
++
++    def inactive(index: int) -> bool:
++        remaining_target = residual[index]
++        if remaining_target <= 0:
++            return False
++        cost, floor = by_threshold[index]
++        bound = (remaining_target * floor) ** 2 / cost
++        return _radical_order(root_terms(index), (bound,), max_bits) <= 0
++
++    active = _first_true(0, len(by_threshold), inactive)
++    inactive_rows = sum(floors) - sum(floor for _, floor in by_threshold[:active])
++    return root_terms(active), active, inactive_rows, residual[active]
++
++
++def _active_budget_bounds(
++    terms: tuple[Fraction, ...], target: Fraction, max_bits: int
++) -> tuple[int, int]:
++    """Enclose the least continuous active budget rounded upward."""
++    if len(terms) == 1:
++        budget = ceil(terms[0] / target)
++        return budget, budget
++    if len(terms) == 2:
++        first, second = terms
++        center = (first + second) / target
++        square = 4 * first * second / target**2
++        floor_root = isqrt(square.numerator // square.denominator)
++        candidate = ceil(center) + floor_root + (floor_root**2 != square)
++        difference = candidate - 1 - center
++        budget = candidate - (difference >= 0 and difference**2 >= square)
++        return budget, budget
++
++    largest = max(terms)
++    terms = tuple(term / largest for term in terms)
++    target /= largest
++    maximum = ceil(len(terms) * sum(terms, Fraction(0)) / target)
++    bits = min(max_bits, max(32, maximum.bit_length() + 8))
++    low, high = _sum_bounds(terms, bits)
++    scale = (1 << (2 * bits)) * target
++    return ceil(low**2 / scale), min(maximum, ceil(high**2 / scale))
++
++
++def minimum_target_risk_budget(
++    coefficients: Sequence[Fraction],
++    floors: Sequence[int],
++    target: Fraction,
++    *,
++    max_bits: int = 4096,
++) -> int:
++    """Return the smallest total whose optimal unrestricted risk meets the target."""
++    _validate_budget_floors(floors, 1)
++    if len(coefficients) != len(floors) or any(
++        not isinstance(cost, Fraction) or cost < 0 for cost in coefficients
++    ):
++        raise ValueError("coefficients must supply one nonnegative fraction per floor")
++    if not isinstance(target, Fraction) or target <= 0:
++        raise ValueError("target must be a positive fraction")
++    if type(max_bits) is not int or max_bits < 1:
++        raise ValueError("max_bits must be a positive integer")
++    baseline = sum(
++        (cost / floor for cost, floor in zip(coefficients, floors, strict=True)),
++        Fraction(0),
++    )
++    if baseline <= target:
++        return sum(floors)
++
++    def meets_integer_target(budget: int) -> bool:
++        counts = minimum_marginal_allocation(coefficients, floors, budget)
++        return (
++            sum(cost / count for cost, count in zip(coefficients, counts, strict=True))
++            <= target
++        )
++
++    scale = max(coefficients)
++    scaled = [cost / scale for cost in coefficients]
++    try:
++        terms, active, inactive_rows, remaining_target = _active_risk_target(
++            scaled, floors, baseline / scale, target / scale, max_bits
++        )
++        lower_active, upper_active = _active_budget_bounds(
++            terms, remaining_target, max_bits
++        )
++        lower = inactive_rows + lower_active
++        upper = inactive_rows + upper_active + active - 1
++    except ArithmeticError:
++        equal = ceil(sum(coefficients, Fraction(0)) / target)
++        lower, upper = sum(floors), sum(max(floor, equal) for floor in floors)
++    return _first_true(lower, upper, meets_integer_target)
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+# Research workflow
+
+- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theorem by its Sphinx label and record the exact domain of any result or certificate.
+- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revision for evidence used in a claim.
+- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation commands.
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+# Skeleton-risk research tools
+
+This checkout contains optional tools for generating exact risk coefficients,
+searching for recurrences, and checking rational telescoping certificates.
+The standalone exact references in `tests/sampling.py` evaluate the
+coefficients with independent scalar-sum and Gram-propagation methods.
+
+Run commands from the repository root. Install the Python test requirements
+from the [repository README](../../README.md). Use the separate SageMath
+environment for Ore algebra.
+
+## Cross-check a proof claim
+
+The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses
+these commands to reproduce finite checks and isolate counterexamples. Run
+them with the test requirements installed.
+
+```sh
+python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2
+python -m tools.risk_research.proof_checks simplex --vertices 2 --degrees 1 --skeletons 0 --expected 4/3
+python -m tools.risk_research.proof_checks --output .research/graph-check.json graph tools/risk_research/examples/mixed_multigraph.json
+python -m tools.risk_research.proof_checks replay .research/graph-check.json
+```
+
+For a simplex, the checker compares the scalar sum and the population Gram
+propagation. Indices are `M` vertices, degree `D`, and source skeleton
+dimension `m`. Ranges are inclusive. Inactive `m>=D` coefficients are zero
+by the common admissibility check. `--expected` checks one proposed rational
+value against both references. Each simplex oracle has a per-case `--timeout`
+in seconds and uses the existing exact-result cache.
+
+For a graph, the checker compares `thm-skeleton-graph-risk` in the
+[simploidal chapter](../../docs/advanced/simploidal_risk.rst) against
+Bernstein Gram elimination. To check another graph, supply a JSON file with
+`vertex_weights` and `edges` as in the example. List each nondegenerate edge
+with `endpoints` (two zero-based vertex indices), a positive integer `degree`,
+and its evaluation `weight`. Weights are nonnegative integers or exact strings
+such as `"1/8"` and must sum to one across all cells. Repeated endpoints encode
+a loop. Repeated edges have separate indices. Degree-one edges contribute
+through their endpoints and have no interior output row. Zero-weight vertices
+and degree-two-or-higher edges still have a fitting stage. Use small graph
+degrees for dense rational elimination.
+
+The JSON report includes checked coordinates, exact numerator/denominator
+pairs, and source provenance. For graphs it also includes the input and its
+SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+one exact mismatch, and `2` means invalid input or an unavailable check if no
+mismatch was obtained. Use [symbolic certificates](#check-a-symbolic-certificate)
+for supported all-parameter identities and the associated proof to discharge
+the remaining obligations. A proof assistant is optional and is most useful
+when a recurring proof obligation can be formalized and reused.
+
+Use `replay` before citing a saved finite check or when checking it against a
+new revision. It reruns both simplex oracles with a fresh temporary cache or
+recomputes the graph from its embedded specification. Exit code `0` means the
+recorded exact rows were reproduced, including any recorded counterexample.
+Exit code `1` reports changed, added, or missing rows with their exact values.
+Invalid inputs and unavailable calculations return `2`. Compare the saved and
+current revisions and fingerprints in the replay output when source provenance
+matters. Replay compares the listed mathematical cases and uses the embedded
+graph, so retain the original input file if its raw-byte digest matters.
+
+## Choose a proved quantity and its evaluator
+
+For finite products with additive face grouping, use
+`grouped_product.product_group_coefficients` for the exact rational
+coefficients and benchmark, or `grouped_product.compare_grouped_product`
+for a strict comparison. Read the
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+
+For nonvertex faces, `s` is the number of source-face vertices, `q` is
+outside codimension, and `M=s+q`. The constant index is `j=q+1`.
+These quantities are coefficients of sample-size-asymptotic risk under
+uniform-simplex design/evaluation and the documented noise assumptions.
+
+| Inputs | Quantity | Theorem / evaluator | Guarantee and boundary |
+| --- | --- | --- | --- |
+| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite expressions for all active faces |
+| Fixed `j>=3`, absolute bits | Leading constant `c_j` | Finite MZV representation; `mzv_dyadic` | Rational absolute-width interval; operational refusals possible |
+| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Vanishing error and sufficient all-tail thresholds at each fixed pair |
+| Fixed `q>=2,D>=16` | Error uniform in `2<=s<=floor(D**(1/4))` | Growing-face corollary; `nonvertex_growing_faces` | Explicit rational tail; does not grow q |
+| `s,q,D,epsilon` | Finite-D interval and relative-accuracy approximation | [Composition theorem](../../docs/advanced/skeleton_risk_nonvertex_relative_certificate.rst); `nonvertex_relative_certificate` | One fixed-D success certificate, exact inactive zero, or an explicit refusal |
+
+The complete route is `s,q -> c_(q+1) -> A_(s,q) -> [L,U]`.
+The final approximation is `2*L*U/(L+U)` and its certified error is
+`(U-L)/(U+L)`, with the **true coefficient** as denominator. The constant
+interval is clamped to the proved `c_(q+1)>=q+1` lower bound. Precision
+is chosen before a single dyadic evaluation; construction, cutoff search
+and evaluation share one additive numeric budget. The analytic selected
+input budget is separate. Neither is a CPU, RSS or total bit-complexity cap.
+
+For example, save a nondefault one-percent certificate and replay all its
+recorded options using only the standard library:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --face-size 3 --outside 4 --degree 1208925819614629174706193 \
+  --relative-target 1/100 --analytic-work-limit 190000 \
+  --numeric-work-limit 180000 --output /tmp/nonvertex-relative.json
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --verify /tmp/nonvertex-relative.json
+```
+
+This module has its own strict `--verify` command, rather than extending
+the three historical schemas in `saved_records`. Replay compares the
+complete typed record and source union and checks the input's raw bytes,
+HEAD, tree and complete checkout status through verification. Use the
+clean-checkout harness below for frozen experiments and keep outputs
+outside that checkout. When the conservative analytic bound is at least
+the target, the command exits nonzero and preserves any existing output;
+this does not assert an excessive actual coefficient error. An inactive
+`D<s` face returns exact zero with null relative-error fields, after
+validating all inputs but without evaluating constants. This entry does
+not search all-tail thresholds or automatically select sharper q3/q4
+methods. Finite-sample risk and uniform growth of q remain outside its scope.
+
+## Replay saved enclosures and isolate validation checkouts
+
+The general vertex error, refined vertex error and large-vertex constant
+records can be rechecked without repeating their generation options:
+
+```sh
+.venv/bin/python -m tools.risk_research.vertex_refined_asymptotic \
+  --vertices 6 --degree 257 --constant-terms 17 \
+  --output .research/skeleton-risk/refined.json
+.venv/bin/python -m tools.risk_research.saved_records \
+  --verify .research/skeleton-risk/refined.json
+```
+
+This verifier supports only `skeleton-risk-general-vertex-error-v1`,
+`skeleton-risk-refined-vertex-error-v1` and
+`skeleton-risk-large-vertex-constant-v1`. It recovers the recorded terms,
+degree, precision, relative target and optional Arb calculations, regenerates
+into temporary storage in a captured subprocess from the same source checkout,
+and compares the complete record including source hashes and JSON scalar
+types. Each replay has a 60-second limit and leaves the parent process's
+streams alone. Replay does not require a clean Git checkout; the saved
+fingerprints must match the current sources. It never writes the supplied record. Unknown
+schemas, duplicate keys, extra fields, changed options or sources, and
+nonfinite values fail.
+Arb records require the recorded python-flint version and reproducible ball
+serialization; a different backend version fails the complete comparison.
+Each schema retains its existing source-hash policy: this verifier does not
+make raw-source hashes portable across LF/CRLF conversions. The existing
+comparison, tail and joint-growth certificate CLIs retain their own
+`--verify` or `--check` commands.
+
+`checkout_harness.run_python` is a standard-library helper for checks in a
+separate clean Git checkout. Pass the expected HEAD and tree plus the modules
+whose import locations must belong to that checkout. It sets the relative
+`PYTHONPATH=.` and disables child bytecode writes, checks imports before
+launching the command, and verifies HEAD, tree and tracked, untracked and
+ignored status afterward, including failed commands and timeouts. Ignored
+extensions, bytecode, data and caches also make the initial checkout dirty.
+Keep every output and cache directory outside the checkout; there is no
+ignored-cache allowlist. Start the parent Python process with
+`PYTHONDONTWRITEBYTECODE=1` before importing the helper, especially when the
+parent runs in the same target checkout. Setting it after imports is too late
+to prevent the parent's initial bytecode residue.
+Only explicit `-m module` and `-c code` commands are supported; script paths
+and Python path flags are rejected so the import search paths agree.
+The helper detects source changes; it is not a sandbox for untrusted code.
+
+## Install the symbolic environment
+
+With Conda already installed:
+
+```sh
+.venv/bin/python -m tools.risk_research.setup_environment
+```
+
+Pass `--conda /path/to/conda` if it is not on `PATH`. The default installation
+root is `.research/skeleton-risk`; `--root PATH` selects another location.
+The installer uses conda-forge, pins SageMath 10.6, Python 3.12, and Cython
+3.0.12, and builds
+Ore algebra at commit `afbe4dad50bd63f5b2ce112193555d6f9740e0d3` from its
+[official repository](https://github.com/mkauers/ore_algebra). This combination
+retains the Arb Cython headers used by that Ore algebra revision. An initial
+trial with SageMath 10.9 failed because those headers had moved.
+The Ore revision also precedes an upstream multivariate-ring regression
+that prevented creative telescoping in the tested newer revision, and a
+FLINT 3.4-only change incompatible with SageMath 10.6's FLINT 3.2 headers.
+Cython matches the host version in the Sage binary's build recipe; newer
+Cython produced incompatible native-extension type signatures in testing.
+
+The installer writes `conda-explicit.txt` with the exact platform-specific
+package URLs, `ore-source.json` with the upstream revision, and
+`sage-smoke.json` with the actual versions and mathematical check results.
+It keeps the Conda cache and Sage state under the installation root.
+On the same operating system and architecture, restore the Conda packages
+with `conda create --prefix NEW_PREFIX --file conda-explicit.txt`, then
+install the recorded Ore algebra revision in that environment.
+
+The smoke checks cover exact arithmetic, recurrence guessing with unseen
+central-binomial values, creative telescoping of the binomial theorem,
+128-bit real-ball containment, all four compiled extension imports, and
+the enclosed solution of `y' = y, y(0) = 1` at one. They verify the tools, rather than establish
+a new risk theorem. Rerun them directly with:
+
+```sh
+DOT_SAGE="$PWD/.research/skeleton-risk/sage-state" \
+  conda run --no-capture-output -p .research/skeleton-risk/sage-env \
+  python tools/risk_research/sage_smoke.py \
+  --output .research/skeleton-risk/sage-smoke.json
+```
+
+## Acquire searchable references
+
+```sh
+.venv/bin/python -m tools.risk_research.fetch_resources
+```
+
+The catalogue in `resources.json` identifies the authors' or publishers'
+public URLs and distinguishes full books, preprints, and samples. The
+downloaded PDFs, extracted text, and acquisition manifest stay under
+`.research/skeleton-risk/resources`, outside version control. Each manifest
+entry records its URL, SHA256, size, and available page/text metadata.
+Downloads are atomic and resumed by checksum. Poppler's `pdfinfo` and
+`pdftotext`, when available, inspect the PDFs and produce searchable text.
+
+The acquisition obtained these fifteen searchable public PDFs:
+
+| Reference | Scope | Pages |
+| --- | --- | ---: |
+| Petkovsek, Wilf, Zeilberger, *A=B* | Complete author-hosted book | 217 |
+| *A=B* reprint errata, March 2006 | Author-hosted errata | 5 |
+| Koutschan, *Creative Telescoping for Holonomic Functions* | Author preprint | 24 |
+| Kauers, Jaroschek, Johansson, *Ore Polynomials in Sage* | Author preprint/tutorial | 16 |
+| Xu, *Orthogonal polynomials of several variables* | Survey; separate from the monograph | 60 |
+| Flajolet, Sedgewick, *Analytic Combinatorics* | Complete author-hosted book | 826 |
+| Dunkl, Xu, *Orthogonal Polynomials of Several Variables*, second edition | Publisher frontmatter and contents | 17 |
+| Kauers, *Algorithms for D-Finite Functions* (2015) | Prose course notes | 30 |
+| *Creative Telescoping* long course (2023): Tuesday, Sister Celine's Method | Lecture slides | 173 |
+| Same course: Wednesday, Creative Telescoping | Lecture slides | 143 |
+| Same course: Thursday, Advanced Closure Properties | Lecture slides | 191 |
+| Same course: Friday, Conclusion | Lecture slides | 79 |
+| Kauers, *Guessing with Little Data* (2022) | Talk slides | 111 |
+| Kauers, *Desingularization of Ore Operators* (2014) | Talk slides | 109 |
+| Kauers, *Inequalities* (2010) | Talk slides | 844 |
+
+The seven new slide PDFs include incremental Beamer overlays; their PDF
+page counts are not counts of distinct slides. The Friday file is Kauers's
+conclusion and extensions, rather than every lecture delivered on Friday.
+
+The *A=B* errata required Playwright with headed Google Chrome using the
+`browser_url` recorded in `resources.json`. Direct HTTP clients and headless
+browsers returned 403. The PDF was saved through the browser PDF viewer's
+download button. The downloader reuses its verified local checksum but does
+not launch a browser automatically if that file is missing.
+
+The JNCF lecture notes and selected additional materials are linked from
+[Kauers's talks page](http://www.kauers.de/talks.html). The working course-notes
+URL is `http://www.algebra.uni-linz.ac.at/people/mkauers/publications/kauers15n.pdf`.
+The older JNCF conference endpoint timed out. These author links use HTTP;
+the affected catalogue entries explicitly set `allow_http: true`. Other
+entries continue to require HTTPS, including redirects. The downloader
+exits nonzero if an entry remains unavailable; verified PDFs remain usable.
+
+For the current risk questions, start with the 2015 prose notes. The 2023
+Tuesday and Wednesday slides supply recurrence-elimination and telescoping
+methods for the remaining scalar sums; Thursday covers useful closure
+operations. *Guessing with Little Data* supports exploratory recurrence
+searches, while *Desingularization* addresses leading-coefficient zeros and
+exceptional indices. *Inequalities* is relevant to risk comparisons after
+the coefficient formulas are obtained. These methods are research tools;
+they do not resolve the open risk questions by themselves.
+
+The catalogue does not download the complete Kauers *D-Finite Functions*
+or Dunkl-Xu monograph. Publisher links and access status are recorded in
+`resources.json`; samples are not presented as full books. User-supplied
+copies stay separately in these local, ignored paths:
+
+- `.research/skeleton-risk/resources/user-supplied/kauers-d-finite-functions.pdf`
+- `.research/skeleton-risk/resources/user-supplied/dunkl-xu-orthogonal-polynomials-2nd-edition.pdf`
+
+Search the acquired material, for example:
+
+```sh
+rg -n 'telescop|Jacobi|simplex' .research/skeleton-risk/resources/*.txt
+```
+
+## Generate exact data and resume experiments
+
+```sh
+.venv/bin/python -m tools.risk_research generate \
+  --vertices 4 --degrees 1:12 --skeletons 0,1 --oracle scalar \
+  --timeout 90 --output .research/skeleton-risk/results/tetrahedron-scalar.json
+
+.venv/bin/python -m tools.risk_research generate \
+  --vertices 4 --degrees 1:4 --skeletons 0,1 --oracle gram \
+  --role validation --timeout 120 \
+  --output .research/skeleton-risk/results/tetrahedron-gram.json
+```
+
+Degree ranges are inclusive. Fractions are stored as decimal numerator and
+denominator strings. Every case runs in a subprocess with a wall-clock limit;
+`--memory-mib N` additionally requests the OS address-space limit. Some OSes
+do not support that limit or need considerable virtual memory for PyTorch;
+such a worker failure is recorded as an error, not as a computed value.
+
+Only successful exact results are cached. Source-content and environment
+fingerprints invalidate stale entries, including uncommitted source changes.
+Workers check the fingerprint before and after calculation, so an edit during
+a calculation makes that case retryable. Records include the Git revision,
+dirty state, fingerprint, oracle, runtime, and exploration/validation role.
+The output is saved after each case. Rerun the same command to resume.
+
+## Search for a recurrence
+
+For a small known-family demonstration, generate curve vertex coefficients
+and fit a first-order recurrence with quadratic polynomial coefficients:
+
+```sh
+.venv/bin/python -m tools.risk_research generate \
+  --vertices 2 --degrees 1:20 --skeletons 0 --oracle scalar \
+  --output .research/skeleton-risk/results/curve-scalar.json
+
+.venv/bin/python -m tools.risk_research guess \
+  .research/skeleton-risk/results/curve-scalar.json \
+  --skeleton 0 --order 1 --poly-degree 2 --train-through 12 \
+  --output .research/skeleton-risk/results/curve-recurrence.json
+```
+
+The result describes `sum_j p_j(D) a(D+j) = 0`, with polynomial coefficients
+in ascending powers of `D`. Training and held-out windows use disjoint
+degree sets. Singular indices, initial values, and missing restart values
+are explicit. A candidate with successful finite checks is still labeled
+`conjecture`; a failed held-out check is `rejected`. Neither label supplies
+an all-degree proof. The manifest's role field is descriptive; recurrence
+validation is determined by the explicitly disjoint index sets.
+
+## Check a symbolic certificate
+
+```sh
+.venv/bin/python -m tools.risk_research.certificates \
+  tools/risk_research/examples/triangle_vertex_certificate.json
+```
+
+This independently verifies the existing triangle-vertex telescoping step:
+the weight shift ratio, the normalized rational identity, denominator
+nonvanishing, and both boundary values, including degree one. It returns
+`certified_identity` only for those claims; it does not certify the entire
+risk theorem or an unrelated guessed recurrence.
+
+The JSON schema supports integer `d >= degree_min` and
+`lower <= h <= d-upper_offset`, rational expressions in `d,h`, and binomial
+weights. Expressions use a restricted arithmetic parser. The denominator
+sign criterion is sufficient, not complete: unsupported certificates are
+rejected even when a stronger proof could establish them.
+
+## Validate the harness
+
+```sh
+.venv/bin/python -m pytest tests/tools/risk_research -q -o addopts=''
+```
+
+The tests include independent oracle agreement, cache invalidation and
+retry, source edits during a computation, false recurrences, missing initial
+values, certificate/boundary mutations, and download corruption repair.
+Sage smoke checks are separate from the normal development test suite.
+The triangular-face symbolic verifier has native-Sage regression tests.
+Run them from the project Python while selecting the separate Sage interpreter:
+
+```sh
+BSF_SAGE_PYTHON="$PWD/.research/skeleton-risk/sage-env/bin/python" \
+DOT_SAGE="$PWD/.research/skeleton-risk/sage-state" \
+  .venv/bin/python -m pytest tests/tools/risk_research/test_triangle_recurrence.py \
+  -q -o addopts=''
+```
+
+These tests verify the valid operator, reject altered coefficients and initial
+values, and reproduce all operator coefficients by symbolic state elimination.
+Without `BSF_SAGE_PYTHON`, only these optional symbolic tests are skipped;
+ordinary exact, parser and finite-residual tests still run without Sage.
+
+## Proved risk extensions
+
+The [nonvertex boundary-transfer theorem](../../docs/advanced/skeleton_risk_codimension_three.rst)
+bounds every nonvertex face by the same source face on smaller simplices.
+In particular `a_1(5,D)<30000/D^2` for every `D>=2`, with zero at degree1.
+`codimension_three.five_vertex_edge_upper_bound(D)` evaluates a stronger
+rational upper bound using only the standard library. This is an inequality,
+not an exact codimension-three evaluation. The CLI emits source-bound bound data. The optional symbolic checker verifies
+the finite rational and harmonic identities used in the proof.
+
+The [positive nonvertex diagonal theorem](../../docs/advanced/skeleton_risk_codimension_three_exact.rst)
+now evaluates every source size and outside-coordinate count by universal
+univariate diagonals. In codimension three it is a positive harmonic double
+sum, including `a_1(5,D)` and `a_2(6,D)`. At fixed `s>=2,q>=2` it also gives
+the leading large-degree term; for example
+`a_1(5,D)~3600*(zeta(2)-zeta(3))/D^3`. The sum lengths grow with degree.
+
+The [homogeneous q3 transform](../../docs/advanced/skeleton_risk_codimension_three_transform.rst)
+replaces the triangular angular/binomial loop by one integer polynomial
+transform and a final positive angular sum, for every `s>=2`. Its portable
+Karatsuba implementation uses a subquadratic integer-operation count at
+fixed `s`, with growing integer bit lengths. It gives the same exact
+fraction as the retained double-sum evaluator. This is an operation-count
+improvement, without a fixed-state or bounded special-function claim.
+
+```sh
+python -m tools.risk_research.codimension_three_transform --face-size 2 --degree 128 \
+  --output .research/skeleton-risk/q3-edge-transform.json
+```
+
+```sh
+python -m tools.risk_research.codimension_three_exact --face-size 2 --degree 40 \
+  --output .research/skeleton-risk/q3-edge-exact.json
+```
+
+The derivations and their limits are in
+[Further evaluations of the skeleton risk](../../docs/advanced/skeleton_risk_extensions.rst).
+They include a codimension-two mode reduction, the all-degree tetrahedron
+edge representation, its certified scalar recurrences, a general vertex
+boundary-pair reduction, and fixed-dimension P-recursiveness. The
+five-vertex triangular-face coefficient now also has an eight-state
+representation and an order-eight, degree-76 scalar recurrence.
+[Tetrahedron vertex risk](../../docs/advanced/skeleton_risk_vertex.rst)
+gives a positive harmonic-binomial single sum and the leading constant
+`48*pi^2/D^5`; its explicit order-ten, degree-69 recurrence is proved in
+[Tetrahedron vertex degree recurrence](../../docs/advanced/skeleton_risk_vertex_recurrence.rst).
+
+Generate tetrahedron edge coefficients from the proved auxiliary recurrences:
+
+```sh
+.venv/bin/python -m tools.risk_research.edge_closed --max-degree 600 \
+  --output .research/skeleton-risk/results/tetrahedron-edge-proved.json
+```
+
+Verify the complete polynomial operator over the exact rational function
+field, rather than testing finitely many sequence values:
+
+```sh
+DOT_SAGE="$PWD/.research/skeleton-risk/sage-state" \
+  conda run --no-capture-output -p .research/skeleton-risk/sage-env \
+  python -m tools.risk_research.edge_recurrence \
+  --verify tools/risk_research/examples/tetrahedron_edge_recurrence_order7.json \
+  --report .research/skeleton-risk/results/edge-order7-certificate.json
+```
+
+The order-seven operator has polynomial degree 67; the alternative
+`tetrahedron_edge_recurrence_order8.json` has order eight and degree 40.
+Both are proved for every positive integer degree, with explicit initial
+values and no positive-integer leading-coefficient exceptions. The verifier
+reconstructs the eight-dimensional rational state, checks all eight
+symbolic residuals, and records the operator and source hashes.
+
+The five-vertex triangular-face operator is verified in the same environment:
+
+```sh
+DOT_SAGE="$PWD/.research/skeleton-risk/sage-state" \
+  conda run --no-capture-output -p .research/skeleton-risk/sage-env \
+  python -m tools.risk_research.triangle_recurrence \
+  --verify tools/risk_research/examples/five_vertex_triangle_recurrence_order8.json \
+  --report .research/skeleton-risk/results/triangle-order8-certificate.json
+```
+
+`triangle_faces.triangle_face_coefficients(max_degree)` evaluates the
+fixed-state sequence, and `vertex_single.tetrahedron_vertex_coefficient(D)`
+evaluates the tetrahedron vertex single sum, both using standard Python
+exact fractions.
+
+Generate complete fixed-degree comparison certificates, including the exact
+dimension polynomials, finite radical enclosures and an infinite-tail bound:
+
+```sh
+.venv/bin/python -m tools.risk_research.comparison --degrees 9:20 \
+  --output .research/skeleton-risk/results/comparisons-9-20.json
+```
+
+Every vertex count is classified for those degrees; there are no ties.
+See [the proof and complete table](../../docs/advanced/skeleton_risk_comparisons.rst).
+The same proved construction now gives the complete classifications for degrees
+21 through 30. Use `--degrees 21:30` to reproduce that extension, including its
+finite radical certificates and infinite tails. Separate Newton interpolation
+of the original scalar reference reproduces all 255 new polynomial rows and
+all ten classifications; no uniform crossover law in the degree is inferred.
+The independent fixed-tetrahedron comparison over every positive degree is
+reproduced with:
+
+```sh
+.venv/bin/python -m tools.risk_research.tetrahedron_comparison \
+  --output .research/skeleton-risk/results/tetrahedron-comparison.json
+```
+
+The finite part checks degrees 1 through 624; an analytic inequality proves
+the rest. Inductive fitting wins at degrees 1, 2 and every degree at least 8;
+all-at-once fitting wins at degrees 3 through 7.
+
+The [five-vertex all-degree comparison](../../docs/advanced/skeleton_risk_five_vertex_comparison.rst)
+is also complete. Inductive fitting wins at degrees1,2 and every degree>=12;
+all-at-once wins exactly at degrees3..11, with no ties. All63 finite
+comparisons below64 use exact coefficients and rational radical bounds;
+a separate analytic inequality proves the entire infinite tail.
+
+```sh
+python -m tools.risk_research.five_vertex_comparison \
+  --output .research/skeleton-risk/five-vertex-comparison.json
+```
+
+The default uses the standard library; `--backend flint` optionally speeds
+up kernel multiplication. Unresolved signs or changing sources preserve
+any existing certificate and cause an error.
+
+For larger exact exploratory datasets, `research_exact.py` clears kernel
+denominators and multiplies integer polynomials using the optional FLINT
+backend. `research_scan.py` screens specified recurrence spaces modulo a
+prime before exact reconstruction. Full modular rank excludes only the
+recorded order/degree space; a successful finite fit remains a conjecture
+until a separate certificate proves it. `vertex_boundary.py` is a bounded
+exact reference for the proved vertex reduction, not a completed closed form.
+The experiment and scan reports record `peak_rss_bytes` where OS resource
+accounting is available, and JSON `null` otherwise (including Windows).
+
+## Certified dyadic evaluation of convergent MZVs
+
+`mzv_dyadic` splits the convergent iterated integral at one half and
+encloses each resulting multiple polylogarithm by exact rational prefixes
+and geometric tails. The proof covers every admissible descending-index
+MZV and every finite signed combination. Target-width selection terminates
+mathematically; the evaluator can reject work exceeding its disclosed
+operational limit. The same method evaluates all fixed-index `c_q`
+expressions from the existing compiler. Requested width concerns `c_q`;
+the scaled vertex-constant width is reported separately.
+See [the proof](../../docs/advanced/skeleton_risk_mzv_dyadic.rst).
+
+## Finite convergent MZV expressions for every fixed leading constant
+
+`leading_constant_mzv` constructs `c_q`, for every fixed `q>=3`, as a finite
+rational combination of the unit and convergent `zeta(2,w)` values with
+remaining entries one or two and weight at most `q-1`. Rational telescoping
+reduces harmonic-word depth and proves termination without divergent sums.
+The standard-library compiler has explicit operational work limits; its
+signed rational MZV intervals can be broad and claim no numerical speedup.
+See [the proof](../../docs/advanced/skeleton_risk_leading_constant_mzv.rst).
+
+## Coefficient heights in the general finite construction
+
+`leading_constant_height` proves that every stored symbolic rational
+denominator divides `(q!)**(5*(q+1))`. With `b=q.bit_length()`, numerator
+and denominator bits are bounded by `5*q*(q+1)*b+8*(q+1)*(b+1)+2`.
+The bound covers intermediate coefficient results, while saved observations
+report final coefficients separately. Expression size can still grow
+exponentially; numerical MZV prefixes, runtime and native internal buffers
+are separate costs. The compiler and its selected-work limit are unchanged.
+See [the proof](../../docs/advanced/skeleton_risk_leading_constant_height.rst).
+
+```console
+python -m tools.risk_research.leading_constant_height --constant-index 8 --work-limit 180000 --output .research/skeleton-risk/height.json
+python -m tools.risk_research.leading_constant_height --verify .research/skeleton-risk/height.json
+```
+
+## Leading constants at large vertex counts
+
+`vertex_large_dimension` proves an explicit large-M approximation to
+`C_M`, with relative error at most `25/(M-2)` for `M>=1026`.
+It provides standard-library rational intervals and an optional independent
+Arb integral. This concerns the leading constant, not a finite-degree
+coefficient interval. See [the proof](../../docs/advanced/skeleton_risk_vertex_large_dimension.rst).
+
+## A first large-vertex correction with a quadratic remainder
+
+`vertex_large_dimension_second_order` proves, for `n=M-2>=256`,
+`abs(C_M/B_M-1-beta/n)<=84/n**2`, with
+`beta=(28*log(2)**2-18*log(2)+1)/(8*(2*log(2)-1)**2)`.
+The corrected center differs from the original leading term. Exact rational
+logarithm intervals and optional original-integral checks retain their
+separate uncertainties; saved records restore nondefault options.
+See [the proof](../../docs/advanced/skeleton_risk_vertex_large_dimension_second_order.rst).
+
+## Six-vertex comparison at every degree
+
+The [six-vertex comparison](../../docs/advanced/skeleton_risk_six_vertex_comparison.rst)
+classifies every positive degree: inductive fitting wins at 1, 2 and all
+D>=17; all-at-once wins exactly at 3..16, with no ties. A separate analytic
+tail covers D>=128 and exact radical intervals certify all 127 smaller
+degrees. The default positive-diagonal evaluator uses the standard library;
+`--backend flint` independently evaluates the original edge/triangle kernels.
+
+```sh
+python -m tools.risk_research.six_vertex_comparison \
+  --output .research/skeleton-risk/six-vertex-comparison.json
+python -m tools.risk_research.six_vertex_comparison \
+  --verify .research/skeleton-risk/six-vertex-comparison.json
+```
+
+## A classical expression for the fifth leading constant
+
+`c5_closed_form` proves `c5=900*zeta(4)-600*zeta(3)-120*zeta(2)` by a
+finite harmonic telescope and low-weight zeta identities. Thus `C6=540*c5`
+and every fixed-source q4 leading constant has an ordinary-zeta formula.
+The standard-library evaluator uses positive Euler-transform sums and
+rigorous rational tails, including cancellation-aware endpoints:
+
+```sh
+python -m tools.risk_research.c5_closed_form --terms 64 --face-size 2 \
+  --output .research/skeleton-risk/c5.json
+python -m tools.risk_research.c5_closed_form --verify .research/skeleton-risk/c5.json
+```
+
+See [the proof](../../docs/advanced/skeleton_risk_c5_closed_form.rst).
+These are leading constants; no finite-degree remainder or joint limit is
+claimed by this evaluator. Saved records restore both nondefault parameters.
+
+## A classical expression for the sixth leading constant
+
+`c6_closed_form` proves
+`c6=600*zeta(2)+2520*zeta(3)+13980*zeta(4)-4320*zeta(2)*zeta(3)-10080*zeta(5)`
+from an exact finite harmonic telescope and convergent low-weight identities.
+The seven-vertex leading constant is `C7=2205*c6`. Its rational evaluator
+encloses the signed expression, including the zeta product, and saved records
+restore nondefault parameters. This concerns leading constants, separately
+from the seven-vertex comparison at every degree.
+See [the proof](../../docs/advanced/skeleton_risk_c6_closed_form.rst).
+
+## A bounded classical reduction for the seventh leading constant
+
+`c7_closed_form` reduces the general finite-MZV expression for `c7` to
+ordinary zeta values of orders two through six and their products, using
+finite coefficient algebra, convergent products and duality. The
+eight-vertex leading constant is `C8=10080*c7`. Signed rational intervals
+and strict saved-record verification include every monomial and source.
+This evaluator accepts `1 <= terms <= MAX_TERMS=4096` and rejects larger
+cutoffs before the zeta helper, including during record verification.
+The operational cutoff is separate from the all-positive-cutoff tail
+theorem and is not a CPU-time or memory guarantee.
+This completes a fixed-weight simplification; it makes no minimal-basis,
+finite-degree-error or automatic next-index claim.
+See [the proof](../../docs/advanced/skeleton_risk_c7_closed_form.rst).
+
+## Further vertex evaluations and explicit errors
+
+`vertex_general.vertex_coefficient(M,D)` constructs every vertex coefficient
+by exact univariate convolutions. For each fixed `M>=4`, the leading term is
+`C_M/D^(M+1)`, with a strictly positive integral formula for `C_M`.
+`vertex_general.leading_constant_enclosure(M,terms)` bounds that constant by
+two exact fractions using a proved series-tail majorant. Both functions use
+only the standard library; the limit is taken at fixed M. See
+[the general proof](../../docs/advanced/skeleton_risk_vertex_general.rst).
+
+For every `M>=4,D>=256`, the finite-degree error is additionally bounded
+by `R_M*(1+log(D))^(M-2)/D^(M+2)` with an explicit computable `R_M`.
+This bound shrinks relatively at each fixed M; the constants are conservative.
+`vertex_general_asymptotic` combines the constant interval and analytic
+remainder, uses the exact evaluator below 256, and optionally adds Arb
+rounding with restored precision. See
+[the error proof](../../docs/advanced/skeleton_risk_vertex_general_asymptotics.rst).
+
+```sh
+python -m tools.risk_research.vertex_general_asymptotic --vertices 6 \
+  --degree 100000 --relative-target 1/100 --output .research/skeleton-risk/vertex6-error.json
+```
+
+```sh
+.venv/bin/python -m tools.risk_research.vertex_general --vertices 6 \
+  --constant-terms 128 --output .research/skeleton-risk/results/vertex6-constant.json
+```
+
+`vertex_five.five_vertex_coefficient(D)` evaluates the five-vertex vertex
+coefficient using four harmonic states and one sum of length D. The exact
+formula, a positivity proof for every transformed kernel power, and its
+`7200*(zeta(2)-zeta(3))/D^6` leading term are in
+[Five-vertex vertex risk](../../docs/advanced/skeleton_risk_five_vertex.rst).
+For every integer `D>=256`, its leading-term error is at most
+`3000000*(1+log(D))/D^7`, as proved in
+[the quantitative chapter](../../docs/advanced/skeleton_risk_five_vertex_asymptotics.rst).
+`vertex_five_asymptotic` supplies an exact rational error majorant and an
+optional Arb enclosure. Its bound-only CLI works without python-flint:
+
+```sh
+.venv/bin/python -m tools.risk_research.vertex_five_asymptotic --degree 100000 \
+  --bound-only --output .research/skeleton-risk/results/vertex5-error.json
+```
+
+The tetrahedron vertex now has a proved next asymptotic term and an explicit
+error bound for every D>=256. Its
+[quantitative proof](../../docs/advanced/skeleton_risk_vertex_asymptotics.rst)
+supplies both the constant and the start of the valid domain. Generate a
+rational error majorant without any optional numerical dependency:
+
+```sh
+.venv/bin/python -m tools.risk_research.vertex_asymptotic --degree 10000 \
+  --bound-only --output .research/skeleton-risk/results/vertex-error.json
+```
+
+Without `--bound-only`, run this module in the prepared Sage environment,
+which includes python-flint. It evaluates pi, Euler's constant and the
+logarithm as real balls and returns an enclosure including the analytic error.
+Native regression tests can be run from the project Python with:
+
+```sh
+BSF_FLINT_PYTHON="$PWD/.research/skeleton-risk/sage-env/bin/python" \
+  .venv/bin/python -m pytest tests/tools/risk_research/test_vertex_asymptotic.py \
+  -q -o addopts=''
+```
+
+The native tests compare the returned ball to the existing exact single sum
+through D4096 and check that precision settings are restored. If python-flint
+is installed in the project Python it is used directly; otherwise those
+native tests are skipped unless an explicit native interpreter is selected.
+
+### Refined single-log vertex errors
+
+`vertex_refined_asymptotic` proves an explicit single-log error for every
+`M>=5,D>=256`, combines it with the existing guarantee, and keeps exact
+evaluation below 256. At M6 its 1% relative threshold is `2^38`, improving
+on the earlier `2^56`. The thresholds remain conservative.
+See [the proof](../../docs/advanced/skeleton_risk_vertex_refined_asymptotics.rst).
+
+## Further certified degree recurrences
+
+The nonvertex codimension-two family also has one common fifteen-state
+construction for every source-face size `s>=2`, with `M=s+2`. It removes
+the degree-length angular sum for every such face, includes the inactive
+degree prefix, and handles both half-range parities. This is a uniform
+state bound; the smaller eight-state cases remain useful, and no minimal
+order or exception-free eliminated scalar operator is inferred. See
+[the general proof](../../docs/advanced/codimension_two_family.rst).
+
+```sh
+.venv/bin/python -m tools.risk_research.codimension_two_family \
+  --face-size 5 --max-degree 50 --output .research/skeleton-risk/results/family-m7.json
+```
+
+The evaluator needs only exact standard-library fractions. The optional
+`codimension_two_family_certificate` module runs in the prepared Sage
+environment to verify a selected symbolic output construction and its
+domain, with both evaluator and verifier source hashes recorded.
+
+The tetrahedron vertex operator has order ten and polynomial degree 69.
+Its proof reduces to four rational telescoping identities with finite
+endpoints and no poles on the integer domain. The next codimension-two
+coefficient, `a_3(6,D)`, has eight rational states and an order-eight,
+degree-83 operator. Both cover every positive integer degree, with explicit
+initial values and no exceptional integer indices.
+
+Use the prepared Sage interpreter to verify either supplied artifact:
+
+```sh
+python -m tools.risk_research.vertex_degree_recurrence \
+  --verify tools/risk_research/examples/tetrahedron_vertex_recurrence_order10.json
+python -m tools.risk_research.codimension_two_states \
+  --verify tools/risk_research/examples/six_vertex_tetrahedral_face_recurrence_order8.json
+```
+
+The first module also supplies `recurrence_coefficients(maximum)` for
+standard-library exact evaluation. The second supplies
+`tetrahedral_face_coefficients(maximum)` using its fixed state, avoiding
+the original degree-dependent angular sum. Their native Sage regressions
+are selected by `BSF_SAGE_PYTHON` as for the triangular-face verifier above.
+The proofs and domain checks are in the new recurrence chapters.
+
+The five-vertex vertex also has an explicit order-seventeen, degree-188
+operator, proved by eight rational telescoping identities. All 189
+coefficients of its leading polynomial are positive, and all 280 certificate
+parameter denominators have positive domain certificates. It is valid for
+every positive integer degree with seventeen initial values and no exceptions.
+See [the proof](../../docs/advanced/skeleton_risk_five_vertex_recurrence.rst).
+Using the prepared Sage interpreter:
+
+```sh
+python -m tools.risk_research.vertex_five_recurrence \
+  --verify tools/risk_research/examples/five_vertex_vertex_recurrence_order17.json
+```
+
+`vertex_five_recurrence.recurrence_coefficients(maximum)` evaluates the
+sequence with exact standard-library arithmetic. Optional native Sage tests
+rederive every coefficient and exercise altered data and both CLI actions.
+
+## A simultaneous vertex-count and degree regime
+
+`vertex_joint_growth` certifies a genuine growing-M asymptotic using
+explicit control of every previous error-budget constant. For
+`D>=2^1024`, write `N=floor(log2(D))` and `ell=ceil(log2(N+2))`;
+all `4<=M<=1+floor(N/(16*ell))` have relative vertex error at most
+`D^(-3/4)`. The start is astronomical; this is a theoretical regime.
+See [the proof](../../docs/advanced/skeleton_risk_vertex_joint_growth.rst).
+
+```sh
+python -m tools.risk_research.vertex_joint_growth --vertices 6 \
+  --degree-floor-exponent 1024 --output .research/skeleton-risk/joint6.json
+python -m tools.risk_research.vertex_joint_growth \
+  --check .research/skeleton-risk/joint6.json
+```
+
+The source-bound standard-library certificate covers an entire dyadic
+block without materializing the degree or denominator. The checker
+rejects changed fields, types, budget constants and source hashes.
+
+## Certified finite-degree errors in codimension four
+
+`nonvertex_q4_error` specializes a proved finite-degree relative-error
+bound for fixed source size. Its explicit all-tail threshold separates
+finite-degree error from uncertainty in the positive leading constant.
+See [the proof](../../docs/advanced/skeleton_risk_nonvertex_q4_error.rst).
+The saved record verifies its own nondefault parameters and exact fields.
+It does not substitute fixed-source limits into growing source sizes.
+
+## Sharper finite-degree errors in codimension four
+
+`nonvertex_q4_refined` derives q4 diagonal and difference bounds directly
+from its transformed sequences. For every fixed source size it improves
+the finite-degree relative error to `O(log(D)/D)`, with explicit constants;
+source sizes two and three have a one-percent sufficient tail from `2**30`.
+The leading-constant interval and finite-degree error remain separate.
+See [the proof](../../docs/advanced/skeleton_risk_nonvertex_q4_refined.rst).
+
+## Explicit finite-degree errors at every fixed nonvertex codimension
+
+`nonvertex_general_error` proves a computable relative-error bound for
+every fixed source size `s>=2` and outside codimension `q>=2`.
+The rate is `O(D**(-1/2))` for `q>=3`, and `O(log(D)/sqrt(D))` for the
+critical `q=2`. Exact rational dyadic thresholds cover every later degree;
+the leading-constant interval remains a separate numerical uncertainty.
+This conservative general theorem retains the existing sharper q3/q4
+results and makes q5 a special case, without another codimension-specific
+proof. It is not uniform when the source size or codimension grows.
+See [the proof](../../docs/advanced/skeleton_risk_nonvertex_general_error.rst).
+
+## A sufficient linear vertex threshold at every degree
+
+For every integer `D>=1` and `M>=9720*D`, optimal inductive asymptotic
+risk is strictly below four fifths of all-at-once risk. This conservative
+region follows from positive-kernel and factorial bounds, without generating
+a separate dimension polynomial at each degree. It is not an exact crossover.
+See [the proof](../../docs/advanced/skeleton_risk_uniform_dimension_tail.rst).
+
+```sh
+python -m tools.risk_research.uniform_dimension_tail --degree 31 \
+  --output .research/skeleton-risk/uniform-tail31.json
+python -m tools.risk_research.uniform_dimension_tail \
+  --verify .research/skeleton-risk/uniform-tail31.json
+```
+
+The standard-library tool records exact specialized arithmetic, the domain
+and source fingerprints. Its `source_hash_policy` is `sha256-crlf-to-lf-v1`:
+each CRLF pair becomes LF before hashing, with every other byte retained.
+The raw-byte before/after guard still rejects any source edit during
+certification, including a line-ending change. A finite set of its
+certificates checks the implementation; the documented inequalities prove
+the all-degree theorem.
+
+## A sufficient degree threshold at every fixed vertex count
+
+For every integer `M>=4`, `fixed_vertex_tail.degree_threshold(M)` constructs
+an explicit `H(M)` such that inductive asymptotic risk is strictly smaller
+for all `D>=H(M)`. The conservative threshold uses rational coefficient
+majorants and integer roots, without evaluating degree-specific risks.
+See [the proof](../../docs/advanced/skeleton_risk_fixed_vertex_tail.rst).
+
+```sh
+python -m tools.risk_research.fixed_vertex_tail --vertices 6 \
+  --output .research/skeleton-risk/fixed6-tail.json
+python -m tools.risk_research.fixed_vertex_tail \
+  --verify .research/skeleton-risk/fixed6-tail.json
+```
+
+The certificate records every constant, the full tail domain and a strict
+rational margin; verification rejects changed fields or source hashes.
+This does not classify the finite prefix below `H(M)`.
+
+## A wider simultaneous vertex-count and degree regime
+
+`vertex_joint_growth_refined` lowers the dyadic start to exponent384 and
+allows `4<=M<=1+floor(N/(12*ceil(log2(N+2))))`, where
+`N=floor(log2(D))`, while retaining the relative error `D**(-3/4)`.
+The certificate stores compressed bounds without materializing the huge
+degree. This improves the vertex-approximation domain, separately from
+the quadratic sufficient region for comparing total risks.
+See [the proof](../../docs/advanced/skeleton_risk_vertex_joint_growth_refined.rst).
+
+## A composite vertex approximation and a wider degree regime
+
+`vertex_composite_asymptotic` combines a computable large-vertex center,
+its analytic error and finite-degree error, including their cross terms.
+For `M>=258` it uses the first corrected center; smaller counts retain
+the appropriate existing bounds. A separate uniform-degree proof lowers
+the dyadic start to exponent256 and enlarges the permitted vertex count
+using denominator8, retaining the `D**(-3/4)` relative-error rate.
+See [the proof](../../docs/advanced/skeleton_risk_vertex_composite_asymptotics.rst).
+
+## A quadratic degree region uniform in the vertex count
+
+The [quadratic-region proof](../../docs/advanced/skeleton_risk_quadratic_degree_tail.rst)
+shows strict inductive victory simultaneously for every `M>=4` and
+`D>=8*M**2`. It replaces the repeated transfer constants by direct
+positive-diagonal majorants and bounds the lower-skeleton sum uniformly.
+The quantitative margin is greater than
+`239/3200 * M/(M-2)! * D**(M-2)`; this is a sufficient region, not a
+classification below the threshold. The new standard-library tool
+specializes that theorem without evaluating actual risk coefficients:
+
+```sh
+python -m tools.risk_research.quadratic_degree_tail --vertices 6 \
+  --output .research/skeleton-risk/quadratic6.json
+python -m tools.risk_research.quadratic_degree_tail \
+  --verify .research/skeleton-risk/quadratic6.json
+```
+
+The certificate retains the full domain, exact rational margin, JSON
+types and source fingerprints. All `M` share the proved constant `8`;
+finite numerical checks are implementation validation, not its proof.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'def (_radical_order|_sum_bounds|_validate_budget_floors|minimum_marginal_allocation)' tools/risk_research
+Get-Content tools/risk_research/finite_marginals.py
+git status --short --branch; git rev-parse HEAD
+Get-Command python,py -ErrorAction SilentlyContinue
+rg -n 'pytest|mypy|ruff' CONTRIBUTING.md .github/workflows" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 237ms:
+tools/risk_research\finite_marginals.py:24:def minimum_marginal_allocation(
+tools/risk_research\minimum_count_budget.py:44:def _validate_budget_floors(minima: Sequence[int], max_distinct_counts: int) -> None:
+tools/risk_research\penalized_pooling.py:41:def _sum_bounds(terms: Sequence[Fraction], bits: int) -> tuple[int, int]:
+tools/risk_research\penalized_pooling.py:290:def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits: int) -> int:
+"""Select the largest finite-allocation marginal gains without listing them."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+from heapq import heapify, heapreplace
+from math import isqrt
+
+from tools.risk_research.minimum_count_budget import _validate_budget_floors
+
+
+def _counts_above(scaled: Sequence[Fraction], floors: Sequence[int], budget: int, cutoff: int) -> list[int]:
+    """Count all strict marginal gains above a positive integer cutoff."""
+    counts = []
+    for coefficient, floor in zip(scaled, floors, strict=True):
+        if not coefficient:
+            counts.append(floor)
+            continue
+        bound = (coefficient.numerator - 1) // (coefficient.denominator * cutoff)
+        last = (isqrt(1 + 4 * bound) - 1) // 2
+        counts.append(max(floor, min(budget, last + 1)))
+    return counts
+
+
+def minimum_marginal_allocation(
+    coefficients: Sequence[Fraction], floors: Sequence[int], budget: int
+) -> tuple[int, ...]:
+    """Return the unrestricted integer optimum, preferring earlier faces at ties."""
+    _validate_budget_floors(floors, 1)
+    if len(coefficients) != len(floors) or any(not isinstance(cost, Fraction) or cost < 0 for cost in coefficients):
+        raise ValueError("coefficients must supply one nonnegative fraction per floor")
+    reserved = sum(floors)
+    if type(budget) is not int or budget < reserved:
+        raise ValueError("budget must be an integer at least as large as the sum of floors")
+    counts = list(floors)
+    maximum = max(coefficients)
+    if not maximum:
+        counts[0] += budget - reserved
+        return tuple(counts)
+    if budget - reserved > len(floors):
+        scale = budget * (budget + 1) ** 2
+        scaled = [coefficient * scale / maximum for coefficient in coefficients]
+        low, high = budget + 1, scale // 2
+        while high - low > 1 and budget - reserved > len(floors):
+            middle = (low + high) // 2
+            proposed = _counts_above(scaled, floors, budget, middle)
+            used = sum(proposed)
+            if used <= budget:
+                high = middle
+                counts, reserved = proposed, used
+            else:
+                low = middle
+
+    gains = [(-coefficient / (count * (count + 1)), i) for i, (coefficient, count) in enumerate(zip(coefficients, counts, strict=True))]
+    heapify(gains)
+    for _ in range(budget - reserved):
+        _, i = gains[0]
+        counts[i] += 1
+        count = counts[i]
+        heapreplace(gains, (-coefficients[i] / (count * (count + 1)), i))
+    return tuple(counts)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+## research/target-risk-budget...origin/research/target-risk-budget
+e1db2c5bfc50c877b86444d3316e93344dbc7ad5
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     python.exe                                         3.12.41... C:\ProgramData\miniconda3\python.exe     
+CONTRIBUTING.md:63:The combined install supplies pytest, mypy, Sphinx and python-flint.
+CONTRIBUTING.md:88:python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools/risk_research/test_certificates.py
+CONTRIBUTING.md:91:Check the research tools and their tests with the same mypy settings as CI.
+CONTRIBUTING.md:97:python -m mypy
+CONTRIBUTING.md:101:From the repository root, pytest discovers the research suite by default.
+CONTRIBUTING.md:105:python -m pytest -q
+.github/workflows\research-checks.yml:31:          python -m pytest -q
+.github/workflows\research-checks.yml:35:      - run: python -m mypy
+.github/workflows\research-checks.yml:48:      - run: python -m pytest -q --durations=10
+.github/workflows\research-checks.yml:60:      - run: python -m mypy
+.github/workflows\research-checks.yml:109:          python -m pytest -q -k native tests/tools/risk_research/test_saved_records.py tests/tools/risk_research/test_vertex_asymptotic.py
+.github/workflows\research-checks.yml:135:          "$pythonLocation/bin/python" -m pytest -q -k native_sage tests/tools/risk_research/test_triangle_recurrence.py
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p=Get-Content tools/risk_research/penalized_pooling.py; $p[0..74]; $p[250..340]; Get-Content tools/risk_research/minimum_count_budget.py -TotalCount 75; Get-Content mypy.ini; Get-Content pytest.ini; python -B -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_target_risk_budget.py' in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ exited 1 in 167ms:
+"""Certify the interval partition for a rational per-group penalty."""
+
+from collections import Counter, deque
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from fractions import Fraction
+from functools import cached_property
+
+from .comparison import (
+    _limited_radical_difference_classes,
+    _radical_difference_classes,
+    _rational_root,
+    _root_bounds,
+    radical_sums_equal,
+)
+
+TraceClass = tuple[int, Fraction]
+Interval = tuple[int, int]
+
+
+def _compare_enclosures(
+    new: tuple[int, int], old: tuple[int, int], penalty: Fraction, bits: int
+) -> int | None:
+    floor, remainder = divmod(penalty.numerator << bits, penalty.denominator)
+    low = new[0] - old[1] + floor
+    high = new[1] - old[0] + floor + bool(remainder)
+    return _enclosure_sign(low, high)
+
+
+def _enclosure_sign(low: int, high: int) -> int | None:
+    if low == high == 0:
+        return 0
+    # Every nonzero-width ingredient has strict outward endpoints.
+    if high <= 0:
+        return -1
+    if low >= 0:
+        return 1
+    return None
+
+
+def _sum_bounds(terms: Sequence[Fraction], bits: int) -> tuple[int, int]:
+    low = high = 0
+    for value in terms:
+        lower, upper = _root_bounds(value, bits)
+        low += lower
+        high += upper
+    return low, high
+
+
+def _two_term_sign(rational: Fraction, coefficient: Fraction, radicand: Fraction) -> int:
+    """Compare a rational plus one radical to zero exactly."""
+    a_sign = int(rational > 0) - int(rational < 0)
+    b_sign = int(coefficient > 0) - int(coefficient < 0)
+    if not a_sign:
+        return b_sign
+    if not b_sign or a_sign == b_sign:
+        return a_sign
+    squared_difference = rational**2 - coefficient**2 * radicand
+    return a_sign * (int(squared_difference > 0) - int(squared_difference < 0))
+
+
+class _PenalizedCosts:
+    """Compare finalized prefix paths with outward integer enclosures."""
+
+    def __init__(self, traces: Sequence[TraceClass], penalty: Fraction, max_bits: int) -> None:
+        self.counts = [0]
+        self.traces = [Fraction(0)]
+        for count, trace in traces:
+            self.counts.append(self.counts[-1] + count)
+            self.traces.append(self.traces[-1] + count * trace)
+        self.penalty = penalty
+        self.max_bits = max_bits
+        smallest_trace = traces[0][1]
+        scale_bits = max(0, (smallest_trace.denominator.bit_length() - smallest_trace.numerator.bit_length() + 1) // 2)
+        self.initial_bits = min(max_bits, 32 + scale_bits)
+
+
+def _penalized_partition(costs: _PenalizedCosts, size: int, prefer_more: bool = False) -> tuple[Interval, ...]:
+    envelope = deque([(0, 1)])
+    for column in range(1, size + 1):
+        row, _ = envelope[0]
+        costs.finalize(column, row)
+        if column < size:
+            while len(envelope) > 1 and envelope[1][1] <= column + 1:
+                envelope.popleft()
+            _insert_row(envelope, column, size, costs, prefer_more)
+
+    intervals = []
+    end = size
+    while end:
+        start = costs.predecessor[end]
+        intervals.append((start, end))
+        end = start
+    return tuple(reversed(intervals))
+
+
+def penalized_trace_partition(
+    traces: Sequence[TraceClass], penalty: Fraction, *, prefer_more: bool = False, max_bits: int = 4096
+) -> tuple[Interval, ...]:
+    """Minimize total interval root cost plus a rational penalty per group.
+
+    Input classes are pairs of positive counts and strictly increasing positive
+    rational traces. Return half-open intervals in class index order. Among
+    equal optima, prefer fewer groups unless ``prefer_more`` is set. If the
+    precision limit cannot certify a strict comparison, raise ArithmeticError.
+    """
+    _validate_traces(traces, max_bits)
+    if not isinstance(penalty, Fraction) or penalty < 0:
+        raise ValueError("penalty must be a nonnegative Fraction")
+    if not penalty:
+        return tuple((i, i + 1) for i in range(len(traces)))
+    return _penalized_partition(_PenalizedCosts(traces, penalty, max_bits), len(traces), prefer_more)
+
+
+def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits: int) -> int:
+    """Compare two sums of nonnegative radicals by cancelling identical terms."""
+    if len(left) == len(right) == 1:
+        return (left[0] > right[0]) - (left[0] < right[0])
+    difference = Counter(left)
+    difference.subtract(right)
+    positive = [term * count**2 for term, count in difference.items() if count > 0]
+    negative = [term * count**2 for term, count in difference.items() if count < 0]
+    if not positive or not negative:
+        return int(bool(positive)) - int(bool(negative))
+    bits = min(32, max_bits)
+    checked_tie = False
+    while True:
+        decision = _compare_enclosures(_sum_bounds(positive, bits), _sum_bounds(negative, bits), Fraction(0), bits)
+        if decision is not None:
+            return decision
+        if not checked_tie and (len(positive) + len(negative) <= 16 or bits == max_bits):
+            checked_tie = True
+            if radical_sums_equal(positive, negative):
+                return 0
+        if bits == max_bits:
+            scale = max(max(positive), max(negative))
+            if scale < 1:
+                scaled_left = _sum_bounds([term / scale for term in positive], bits)
+                scaled_right = _sum_bounds([term / scale for term in negative], bits)
+                decision = _compare_enclosures(scaled_left, scaled_right, Fraction(0), bits)
+                if decision is not None:
+                    return decision
+            raise ArithmeticError(f"interval cost or tolerance bounds overlap at {max_bits} bits")
+        bits = min(2 * bits, max_bits)
+
+
+@dataclass(frozen=True)
+class _SecantPenalty:
+    left_cost: Sequence[Fraction]
+    right_cost: Sequence[Fraction]
+    width: int
+    root_bounds: dict[int, tuple[int, int]] = field(default_factory=dict, init=False, repr=False)
+
+    def rational_value(self) -> Fraction | None:
+        total = Fraction(0)
+        for sign, terms in ((1, self.left_cost), (-1, self.right_cost)):
+            for term in terms:
+                root = _rational_root(term)
+                if root is None:
+                    return None
+                total += sign * root
+        return total / self.width
+
+    def difference_bounds(self, bits: int, count_difference: int) -> tuple[int, int]:
+        """Bound the scaled penalty contribution using cached endpoint costs."""
+        if not count_difference:
+"""Compute the least finite budget compatible with a row-count limit."""
+
+from bisect import bisect_right
+from collections import Counter, deque
+from collections.abc import Iterator, Sequence
+from itertools import accumulate
+from math import gcd
+
+
+_Line = tuple[int, int]
+
+
+def _redundant(first: _Line, middle: _Line, last: _Line) -> bool:
+    """Check whether adjacent intersections are in decreasing order."""
+    first_slope, first_cost = first
+    middle_slope, middle_cost = middle
+    last_slope, last_cost = last
+    return (middle_cost - first_cost) * (middle_slope - last_slope) >= (last_cost - middle_cost) * (first_slope - middle_slope)
+
+
+def _value(line: _Line, count: int) -> int:
+    slope, cost = line
+    return slope * count + cost
+
+
+class _LowerEnvelope:
+    """Minimum of lines with decreasing slopes at nondecreasing queries."""
+
+    def __init__(self) -> None:
+        self.lines: deque[_Line] = deque()
+
+    def add(self, slope: int, cost: int) -> None:
+        line = (slope, cost)
+        while len(self.lines) > 1 and _redundant(self.lines[-2], self.lines[-1], line):
+            self.lines.pop()
+        self.lines.append(line)
+
+    def minimum(self, count: int) -> int | None:
+        while len(self.lines) > 1 and _value(self.lines[1], count) <= _value(self.lines[0], count):
+            self.lines.popleft()
+        return _value(self.lines[0], count) if self.lines else None
+
+
+def _validate_budget_floors(minima: Sequence[int], max_distinct_counts: int) -> None:
+    if not minima or any(type(count) is not int or count < 1 for count in minima):
+        raise ValueError("minima must be a nonempty sequence of positive integers")
+    if type(max_distinct_counts) is not int or max_distinct_counts < 1:
+        raise ValueError("max_distinct_counts must be a positive integer")
+
+
+def minimum_count_budget(minima: Sequence[int], max_distinct_counts: int) -> int:
+    """Return the minimum total over allocations that meet the given floors and count limit."""
+    _validate_budget_floors(minima, max_distinct_counts)
+    groups = Counter(minima)
+    size = len(groups)
+    if max_distinct_counts >= size:
+        return sum(minima)
+    if max_distinct_counts == 1:
+        return len(minima) * max(groups)
+    floors = sorted(groups)
+    sums = list(accumulate((groups[floor] for floor in floors), initial=0))
+    previous: list[int | None] = [0] + [None] * size
+    for _ in range(max_distinct_counts):
+        row: list[int | None] = [None] * (size + 1)
+        envelope = _LowerEnvelope()
+        for j, floor in enumerate(floors, start=1):
+            cost = previous[j - 1]
+            if cost is not None:
+                envelope.add(-sums[j - 1], cost)
+            best = envelope.minimum(floor)
+            if best is not None:
+                row[j] = sums[j] * floor + best
+        previous = row
+    total = previous[-1]
+    assert total is not None
+[mypy]
+python_version = 3.11
+# Match the Linux CI target for Unix-only resource accounting.
+platform = linux
+files = tools/risk_research, tests/sampling.py, tests/tools/risk_research
+explicit_package_bases = True
+warn_return_any = True
+warn_unused_configs = True
+disallow_untyped_defs = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+disallow_any_generics = True
+warn_unused_ignores = True
+warn_redundant_casts = True
+
+[mypy-tests.*]
+disallow_untyped_defs = False
+disallow_incomplete_defs = False
+
+[mypy-sympy.*]
+ignore_missing_imports = True
+
+[mypy-sage.*]
+ignore_missing_imports = True
+[pytest]
+testpaths = tests/tools/risk_research
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:/Users/hamak/.conda/envs -Name
+rg -n 'def _root_bounds|def radical_sums_equal' tools/risk_research/comparison.py
+@'
+from fractions import Fraction as F
+from tools.risk_research.target_risk_budget import minimum_target_risk_budget as f
+from random import Random
+r=Random(42)
+for i in range(10000):
+ n=r.randrange(3,8)
+ c=tuple(F(r.randrange(1,40),r.randrange(1,7)) for _ in range(n))
+ p=tuple(r.randrange(1,20) for _ in c)
+ b=sum(x/y for x,y in zip(c,p))
+ t=b*r.randrange(30,100)/100
+ try: f(c,p,t,max_bits=1)
+ except ValueError as e:
+  print(i,c,p,t,e)
+  break
+else:
+ print('not found')
+'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 1319ms:
+mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455
+mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed
+mlflow-efcea2173544ff9536c36277c828657dabc7becb
+pytorch-bsf
+video-snipper
+.conda_envs_dir_test
+131:def _root_bounds(value: Fraction, bits: int) -> tuple[int, int]:
+166:def radical_sums_equal(left: Iterable[Fraction], right: Iterable[Fraction]) -> bool:
+2525 (Fraction(19, 1), Fraction(22, 5), Fraction(5, 1), Fraction(7, 2), Fraction(1, 1)) (16, 6, 15, 6, 15) 29971/12000 budget must be an integer at least as large as the sum of floors
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe'; & "'$p -B -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_target_risk_budget.py; & $p -B -m mypy --no-incremental --cache-dir NUL tools/risk_research/target_risk_budget.py tests/tools/risk_research/test_target_risk_budget.py
+rg -n '"'"'^ *lower|''^ *upper|''^ *return _first_true'"' tools/risk_research/target_risk_budget.py
+rg -n 'Each comparison|does these comparisons|precision|integer.*ceiling' docs/advanced/finite_design_risk.rst
+rg -n '"'^[-#]|smallest known'"' AGENTS.md CONTRIBUTING.md .agents/skills/review-risk-proof/SKILL.md | Select-Object -First 40" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 1586ms:
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconfig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_parse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdline_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturing
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-target-risk-budget']
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+18:            upper = middle
+20:            lower = middle + 1
+122:        lower_active, upper_active = _active_budget_bounds(
+125:        lower = inactive_rows + lower_active
+126:        upper = inactive_rows + upper_active + active - 1
+129:        lower, upper = sum(floors), sum(max(floor, equal) for floor in floors)
+130:    return _first_true(lower, upper, meets_integer_target)
+564:   on the sorted breakpoints. Each comparison uses a prefix
+574:   does these comparisons with rational enclosures, then
+576:   If a comparison exhausts its precision, assigning every face
+CONTRIBUTING.md:1:# Contributing to the risk research
+CONTRIBUTING.md:3:## Record a research question
+CONTRIBUTING.md:9:smallest known input, exact expected and observed values, command, and revision.
+CONTRIBUTING.md:18:## Isolate the work with Git worktree
+CONTRIBUTING.md:44:## Set up a development environment
+CONTRIBUTING.md:70:## Validate the change
+CONTRIBUTING.md:124:## Open a pull request
+.agents/skills/review-risk-proof/SKILL.md:1:---
+.agents/skills/review-risk-proof/SKILL.md:4:---
+.agents/skills/review-risk-proof/SKILL.md:6:# Review a risk proof
+.agents/skills/review-risk-proof/SKILL.md:10:## Check the proof obligations
+.agents/skills/review-risk-proof/SKILL.md:12:- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+.agents/skills/review-risk-proof/SKILL.md:13:- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+.agents/skills/review-risk-proof/SKILL.md:14:- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+.agents/skills/review-risk-proof/SKILL.md:15:- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+.agents/skills/review-risk-proof/SKILL.md:17:## Test the weakest step
+.agents/skills/review-risk-proof/SKILL.md:21:- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+.agents/skills/review-risk-proof/SKILL.md:22:- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+.agents/skills/review-risk-proof/SKILL.md:23:- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+.agents/skills/review-risk-proof/SKILL.md:24:- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+.agents/skills/review-risk-proof/SKILL.md:26:## Report the review
+AGENTS.md:1:# Research workflow
+AGENTS.md:3:- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+AGENTS.md:4:- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theorem by its Sphinx label and record the exact domain of any result or certificate.
+AGENTS.md:5:- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revision for evidence used in a claim.
+AGENTS.md:6:- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation commands.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe'; & "'$p -B -m pytest -q -s -p no:cacheprovider tests/tools/risk_research/test_target_risk_budget.py; & $p -B -m mypy --show-traceback --no-incremental --cache-dir=NUL tools/risk_research/target_risk_budget.py tests/tools/risk_research/test_target_risk_budget.py
+@'"'
+from fractions import Fraction as F
+from itertools import combinations,product
+from tools.risk_research.target_risk_budget import minimum_target_risk_budget as f, _active_risk_target, _active_budget_bounds
+for cc in combinations(range(1,9),3):
+ c=tuple(map(F,cc))
+ for p in product(range(1,9), repeat=3):
+  b=sum(x/y for x,y in zip(c,p))
+  for k in range(1,9):
+   t=b*k/9
+   try: f(c,p,t,max_bits=1)
+   except ValueError:
+    print(c,p,t,f(c,p,t))
+    terms,n,s,rem=_active_risk_target([x/max(c) for x in c],p,b/max(c),t/max(c),1)
+    print(n,s,rem,_active_budget_bounds(terms,rem,1))
+    raise SystemExit
+'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 9111ms:
+.....
+5 passed in 0.56s
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+Please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: use --pdb to drop into pdb
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 225, in makedirs
+FileNotFoundError: [WinError 3] 指定されたパスが見つかりません。: 'NUL\\3.11'
+
+(Fraction(1, 1), Fraction(2, 1), Fraction(8, 1)) (3, 4, 8) 44/27 17
+3 0 11/54 (12, 20)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe'; & "'$p -B -m mypy --show-traceback --no-incremental --cache-dir=/dev/null tools/risk_research/target_risk_budget.py tests/tools/risk_research/test_target_risk_budget.py
+rg -n -A12 '"'def accumulate' C:/Users/hamak/.conda/envs/pytorch-bsf/Lib/site-packages/mypy/typeshed/stdlib/itertools.pyi
+rg -n 'minimum_target_risk|target budget' .github docs tools/risk_research/README.md" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 466ms:
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+Please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: use --pdb to drop into pdb
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 215, in makedirs
+  File "<frozen os>", line 215, in makedirs
+  File "<frozen os>", line 225, in makedirs
+PermissionError: [WinError 5] アクセスが拒否されました。: '/dev'
+
+docs\advanced\finite_design_risk.rst:573:   ``tools.risk_research.target_risk_budget.minimum_target_risk_budget``
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe'; "'$nullPath=& $p -B -c '"'import os; print(os.devnull)'; & "'$p -B -m mypy --no-incremental "--cache-dir=$nullPath" tools/risk_research/target_risk_budget.py tests/tools/risk_research/test_target_risk_budget.py
+@'"'
+from fractions import Fraction as F
+from itertools import product
+from tools.risk_research import target_risk_budget as m
+c=tuple(map(F,(1,2,8))); p=(3,4,8); t=F(44,27)
+for b in range(15,18):
+ outcomes = [(sum(x/y for x,y in zip(c,rows)),rows) for rows in product(*(range(floor,b+1) for floor in p)) if sum(rows)==b]
+ print(b,min(outcomes))
+old=m.minimum_marginal_allocation
+def log(costs,floors,budget):
+ print('Probe',budget)
+ return old(costs,floors,budget)
+m.minimum_marginal_allocation=log
+try: print(m.minimum_target_risk_budget(c,p,t,max_bits=1))
+except ValueError as e: print(type(e).__name__+':',e)
+'@ | python -B -
+Get-ChildItem -Name AGENTS*,GEMINI*,CLAUDE*
+rg -n 'compare|proof' tools/risk_research/README.md | Select-Object -First 12" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 3256ms:
+mypy.ini: note: unused section(s): [mypy-sage.*]
+Success: no issues found in 2 source files
+15 (Fraction(11, 6), (3, 4, 8))
+16 (Fraction(31, 18), (3, 4, 9))
+17 (Fraction(73, 45), (3, 5, 9))
+Probe 17
+Probe 14
+ValueError: budget must be an integer at least as large as the sum of floors
+AGENTS.md
+12:## Cross-check a proof claim
+14:The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses
+19:python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2
+20:python -m tools.risk_research.proof_checks simplex --vertices 2 --degrees 1 --skeletons 0 --expected 4/3
+21:python -m tools.risk_research.proof_checks --output .research/graph-check.json graph tools/risk_research/examples/mixed_multigraph.json
+22:python -m tools.risk_research.proof_checks replay .research/graph-check.json
+25:For a simplex, the checker compares the scalar sum and the population Gram
+32:For a graph, the checker compares `thm-skeleton-graph-risk` in the
+49:for supported all-parameter identities and the associated proof to discharge
+50:the remaining obligations. A proof assistant is optional and is most useful
+51:when a recurring proof obligation can be formalized and reused.
+60:matters. Replay compares the listed mathematical cases and uses the embedded
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction as F
+from tools.risk_research import target_risk_budget as m
+c=tuple(map(F,(1,2,3))); p=(1,1,1); t=F(1,2**40)
+old=m.minimum_marginal_allocation
+calls=[]
+def log(costs,floors,budget):
+ calls.append(budget)
+ return old(costs,floors,budget)
+m.minimum_marginal_allocation=log
+s=max(c); terms,a,rows,res=m._active_risk_target([x/s for x in c],p,sum(c)/s,t/s,1)
+print(a, m._active_budget_bounds(terms,res,1))
+print(m.minimum_target_risk_budget(c,p,t,max_bits=1),len(calls))
+'@ | python -B -
+"'$n=0; Get-Content .agents/skills/review-risk-proof/SKILL.md | ForEach-Object { $n++; if($n -ge 17){ "${n}: $_" } }
+git diff --check 508b44493f579a59f9ce12fb78a40d3059a15b6d' in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 437ms:
+3 (13194139533312, 19791209299968)
+18902263192890 43
+17: ## Test the weakest step
+18: 
+19: Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+20: 
+21: - For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+22: - For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+23: - For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+24: - For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+25: 
+26: ## Report the review
+27: 
+28: Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p=Get-Content docs/advanced/finite_design_risk.rst; for($i=553;$i -le 587;$i++){"$($i+1): $($p[$i])"}; rg -n '"'interpolation lattice|conditional normalized|population' docs/advanced/finite_design_risk.rst; git log --oneline 508b44493f579a59f9ce12fb78a40d3059a15b6d..HEAD" in C:\Users\hamak\Documents\git\simploidal-risk-target-risk-budget
+ succeeded in 180ms:
+554:    and :math:`D=\tau-\sum_{i\notin A}c_i/p_i`.
+555:    If :math:`D>0`, the candidate scale is :math:`t=Z_A/D`.
+556:    At a breakpoint :math:`b`, the risk at scale :math:`b`
+557:    is the inactive baseline plus :math:`Z_{<b}/b`, where the
+558:    preceding breakpoints supply the root sum. Ties at the
+559:    breakpoint can be included in the preceding sum because
+560:    their count is exactly the floor. The risk is nonincreasing
+561:    at successive breakpoints. A face is active exactly when
+562:    the risk at its breakpoint exceeds the target. The first
+563:    inactive face can therefore be found with a binary search
+564:    on the sorted breakpoints. Each comparison uses a prefix
+565:    rational sum and one radical comparison. Equal radicands
+566:    in the root sum can be collected by multiplicity.
+567: 
+568:    The exact real total is
+569:    :math:`\sum_{i\notin A}p_i+Z_A^2/D`. Its integer
+570:    ceiling can be computed by comparing :math:`Z_A`
+571:    with :math:`\sqrt{mD}` at integer candidates
+572:    :math:`m`. The research function
+573:    ``tools.risk_research.target_risk_budget.minimum_target_risk_budget``
+574:    does these comparisons with rational enclosures, then
+575:    evaluates the integer objective by batched marginal allocation.
+576:    If a comparison exhausts its precision, assigning every face
+577:    at least :math:`\lceil\sum_i c_i/\tau\rceil` rows gives
+578:    a certified upper budget for a longer integer search.
+579: 
+580: The same inverse calculation applies to the exact repeat risk
+581: on the fixed interpolation lattice, using unit floors on its nodes.
+582: For a quadratic segment the integrated cardinal squares at
+583: :math:`0,1/2,1` are :math:`(2,8,2)/15`. At budget four the
+584: least risk is :math:`8/15`; at five it is :math:`4/9`.
+585: Thus five rows are necessary and sufficient for a conditional
+586: normalized risk target of :math:`1/2` on that lattice.
+587: 
+588: The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
+4:The population coefficients in :prf:ref:`thm-skeleton-assembled-risk`
+417:.. prf:theorem:: Minimum-count allocation for the population objective
+421:   population coefficients, and :math:`N\geq\sum_s p_s` an integer. Among
+423:   the population objective :math:`\sum_s c_s/n_s` is minimized by starting
+581:on the fixed interpolation lattice, using unit floors on its nodes.
+593:population objective, which is :math:`N^{-1}\sum_s c_s/q_s` at
+e1db2c5 Preserve certified target budget bounds at the precision limit
+c24e926 Find the least finite budget for a target population risk
+
+codex
+The continuous bound in `prop-finite-design-target-risk-budget` holds for finitely many positive integer floors, nonnegative coefficients, and a positive target below the floor risk, but the implementation can raise on valid rational inputs at limited precision. The five added tests and targeted mypy check passed; independent exact enumeration confirmed the failing case.
+
+Full review comments:
+
+- [P2] Clamp the search bracket to the total row floor — C:/Users/hamak/Documents/git/simploidal-risk-target-risk-budget/tools/risk_research/target_risk_budget.py:125-125
+  With a low `max_bits`, the continuous lower enclosure can fall below `sum(floors)`, so the integer search can pass an invalid budget to `minimum_marginal_allocation`. For Fraction costs `(1, 2, 8)`, floors `(3, 4, 8)`, target `44/27`, and `max_bits=1`, the search probes 14 and raises `ValueError`. Exact enumeration confirms that 16 rows miss the target (`31/18`) and 17 meet it (`73/45`). Clamp the lower endpoint to `sum(floors)` and add this regression case. [Independent rational checks](AGENTS.md#L5)
+
+- [P3] Distinguish the exact-ceiling bound from the implemented search — C:/Users/hamak/Documents/git/simploidal-risk-target-risk-budget/docs/advanced/finite_design_risk.rst:573-577
+  The implementation does not resolve the continuous ceiling by comparing integer candidates when there are three or more distinct active radical terms. It searches the full enclosure instead, even when all breakpoint comparisons succeed: costs `(1, 2, 3)`, unit floors, target `2^-40`, and `max_bits=1` take 43 integer allocation evaluations for three active faces. Clarify that the proposition’s `O(log(a+1))` evaluation bound assumes an exact ceiling, and that the equal-count fallback is used when a breakpoint comparison cannot be resolved. [Proof-review scope](AGENTS.md#L4)
+The continuous bound in `prop-finite-design-target-risk-budget` holds for finitely many positive integer floors, nonnegative coefficients, and a positive target below the floor risk, but the implementation can raise on valid rational inputs at limited precision. The five added tests and targeted mypy check passed; independent exact enumeration confirmed the failing case.
+
+Full review comments:
+
+- [P2] Clamp the search bracket to the total row floor — C:/Users/hamak/Documents/git/simploidal-risk-target-risk-budget/tools/risk_research/target_risk_budget.py:125-125
+  With a low `max_bits`, the continuous lower enclosure can fall below `sum(floors)`, so the integer search can pass an invalid budget to `minimum_marginal_allocation`. For Fraction costs `(1, 2, 8)`, floors `(3, 4, 8)`, target `44/27`, and `max_bits=1`, the search probes 14 and raises `ValueError`. Exact enumeration confirms that 16 rows miss the target (`31/18`) and 17 meet it (`73/45`). Clamp the lower endpoint to `sum(floors)` and add this regression case. [Independent rational checks](AGENTS.md#L5)
+
+- [P3] Distinguish the exact-ceiling bound from the implemented search — C:/Users/hamak/Documents/git/simploidal-risk-target-risk-budget/docs/advanced/finite_design_risk.rst:573-577
+  The implementation does not resolve the continuous ceiling by comparing integer candidates when there are three or more distinct active radical terms. It searches the full enclosure instead, even when all breakpoint comparisons succeed: costs `(1, 2, 3)`, unit floors, target `2^-40`, and `max_bits=1` take 43 integer allocation evaluations for three active faces. Clarify that the proposition’s `O(log(a+1))` evaluation bound assumes an exact ceiling, and that the equal-count fallback is used when a breakpoint comparison cannot be resolved. [Proof-review scope](AGENTS.md#L4)

@@ -1,0 +1,1 @@
+﻿Give a unit-increment example where two paid leaf openings eliminate a one-unit transshipment deficit only when selected together. The same strict submodularity violation holds either with reciprocal capacities and arbitrarily close positive clone margins, or with equal positive clone margins and asymmetric directed support. Verify every opening mode by exact flow.

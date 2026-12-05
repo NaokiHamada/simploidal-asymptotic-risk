@@ -1,0 +1,51 @@
+0d4e72efbbbc57e53386650ae7ce37c2fc89bfc0 Solve full openings with a bounded number of capacity profiles
+449c1049ec289b7411ebd6b5d283f4c6bec97a16 Use profile counts as the only integer variables for full openings
+de2996b91e3db4f57da135b127de654aea0ac32a Show hardness with leaf-dependent capacities and full openings
+ef5733c358def6a4c05830bae729bb8401e1787c Show Set Cover hardness for unrestricted full openings
+4861c4e5e2c787f7b4bd7c2451b75dc5a940451a Prove weighted greedy bound for full leaf openings
+3349a2319add34a2dd62b136080247aafa7cd194 Remove the hub-count bound from the common-profile FPTAS
+2721982ddc9edd2e78c38aa84321212348009029 Extend prefix dominance to ordered capacity profiles
+0cc8922256fdf455f5d39b20e7fd923e436a0e02 Find and condition on bounded covers of boundary conflicts
+d8395a82af5bad63d1b5c409adace05de93ed371 Certify boundary conditioning from disjoint conflict edges
+f36930365c7f530346539ae428c530edc7772cbc Compress proportional capacity profiles to a scalar DP index
+bd74ec31993c07fbaa85e79589be851a0d856591 Recognize capacity-profile orders by threshold families
+305bc3b163ce481bc51454c6c8d9ca13de668aa9 Prove one-hub full-opening hardness with bounded rationals
+530b73c8101f81dda8f0aec38581330ab9f01105 Find the matching threshold for paid leaf openings
+93676d5b13d03302e00e2de7142be8880ce7f633 Bound greedy fees by the harmonic number of leaf relief
+f098531ba14ce80ca898d42bb82577621df30cf6 Prove the paid diagonal threshold for asymmetric transport
+31e51aaeabdc33066a3739318465f6b9728fac20 Guide readers through hub and leaf opening algorithms
+9e4544de8f14e261fa82fb421b8320479abdc724 Support several opening levels with two units of leaf relief
+363efbf1a293373c4a26823fb11a2ba0c13464b7 Exhibit complementary opening gains in asymmetric transports
+9842718fcfa7994ea7edd1715c590cf7d43cb55a Separate convex and discounted two-unit diagonal prices
+ffc2db334da8bbf3d81128608c5159b21030db23 Classify asymmetric transport by marginal diagonal prices
+1beea8e0024990162a1194fbde1d754c8c851c02 Use a density certificate for a conflict boundary shore
+be289ab506cfc6be078c135b132e1eeb88430419 Cover internal conflicts with complete crossing support
+14a77674338de562dfc28045219c2368a3ec03f5 Bound mixed covers from absent crossing pairs
+cb22e725f2d3f660d92d664b62e9943ef53e3d51 Reduce one-unit hub imbalance to symmetric path residuals
+04baf986cc7df26da77e438461e49956c0d64057 Parameterize hub imbalance by cycle rank
+b5b592ca23173d403fdf84870572cc2d0891cc4c Bound charges realizable by a four-terminal matching gadget
+b7bfec060b5210a1e246b837c5e90aecd5cdc4db Transfer fixed-charge forest algorithms to asymmetric transports
+36f3b9cd8d5677d179fd56def5108e33dc7d2532 Reduce weighted rank-two clique port penalties to a cut
+0582ccf2a8e036edada5b64f883bbe3dbe7e6722 Parameterize asymmetric transport by reciprocal support and excess
+a4b68d12d26b24c023c40d50272641a19fe2cfb3 Solve fixed charges on one-way cycles with attached trees
+56cf7cbd938f2a6a1e89963cad4164e5b3832bae Solve unicyclic fixed charges with bounded reciprocal blocks
+81511c2a1f83bcb108b43f56ec60a3d9ff93c30e Use minimum crossing degrees to certify a conflict shore
+bceeb0851b4703454067783e299bfe2b31ec6cc9 Solve bounded reciprocal components by chord-net projection
+6c9817c19b44f927908a09d5ece1d080254c2451 Compose fixed charges on bounded-rank reciprocal cores
+437c837ba766cc3a9695b10a46f2971aefd78958 Allow several diagonal price levels in directed forest algorithms
+90ba9eeea91fe277c959e1573eb54082dc8c4329 Bound private spoke multiplicity in the Hall test
+78916c6ada45b0c013bb15715989e7d8b86732d0 Specify spoke assignments in the bounded Hall example
+6a450e3d4656872babb9805ad87eed5c2c52bf14 Extend reciprocal-core algorithms to diagonal price lists
+55f15c9ba6c75df6dac9370ad1533bc2205ee957 Construct disconnected signed net regions on one cycle
+eff60b140cafbeb897a403b988b66eeb89b9ea4a Optimize independent priced vertices with free diagonal neighbors
+6d831c11fdaa7220925a1fccd32ceb5340bf89f1 Prove hardness with independent paid sites and free buffer vertices
+719ae0d9ec7ce33e0d461c527cdd778cfdf0248e Construct disconnected signed nets with reciprocal capacities
+d759ec6f2509705169437770c6288e5535a8af5d Bound integral reciprocal cycle components by imbalance
+f690a856c8da5910ed1536b4dc3fe355dc1149f7 Guide readers through the directed fixed-charge proofs
+2a6cfe376a46ccaf55b63cebc85d208ff37bc428 Allow arbitrary diagonal increases at bounded cycle rank
+f8021b0c3d36b0d2bb9c82a98b80e09daff2a764 Handle listed diagonal prices at bounded cycle rank
+1055dfcb0098eb75277f3488684fecbfc07583a3 Prove a degree-restricted crossing density certificate
+79fcd0460a0c33156ab0c4cc6433b751277b4f0c Combine the bounded spoke and restricted density certificates
+90d2dbb85a2963cc3be103cb5eb6175add2b46e7 Extend small diagonal opening algorithm to arbitrary support
+c54cefac8c02a5c3d08c51c0e71bcfff9f0cb665 Enumerate disjoint odd cycles for small diagonal openings
+734d6689388236667748fb7ca06bcb721a6625f8 Bound directed fixed-charge deviations on tree decompositions

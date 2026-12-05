@@ -1,0 +1,603 @@
+﻿"""Minimum vertex-cover witnesses for bipartite robust evaluation profiles."""
+
+from collections import deque
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+
+
+class _NonBipartiteSupport(ValueError):
+    """A support graph contains an odd cycle."""
+
+
+def _left_vertices(neighbors: Sequence[Sequence[int]]) -> list[int]:
+    sides = [0] * len(neighbors)
+    for seed in range(len(neighbors)):
+        if sides[seed]:
+            continue
+        sides[seed] = 1
+        queue = deque([seed])
+        while queue:
+            vertex = queue.popleft()
+            for other in neighbors[vertex]:
+                if sides[other] == sides[vertex]:
+                    raise _NonBipartiteSupport("the evaluation support graph must be bipartite")
+                if not sides[other]:
+                    sides[other] = -sides[vertex]
+                    queue.append(other)
+    return [vertex for vertex, side in enumerate(sides) if side == 1]
+
+
+def _alternating_layers(
+    roots: Sequence[int], neighbors: Sequence[Sequence[int]], mate: Sequence[int]
+) -> tuple[list[int], int | None, set[int]]:
+    distance = [-1] * len(neighbors)
+    for vertex in roots:
+        distance[vertex] = 0
+    reached_right: set[int] = set()
+    queue = deque(roots)
+    terminal = None
+    while queue:
+        vertex = queue.popleft()
+        depth = distance[vertex]
+        if terminal is not None and depth > terminal:
+            break
+        for other in neighbors[vertex]:
+            if other == mate[vertex]:
+                continue
+            reached_right.add(other)
+            linked = mate[other]
+            if linked < 0:
+                terminal = depth
+            elif terminal is None and distance[linked] < 0:
+                distance[linked] = depth + 1
+                queue.append(linked)
+    return distance, terminal, reached_right
+
+
+def _augment_layer(root: int, terminal: int, distance: list[int], remaining: Sequence[Iterator[int]], mate: list[int]) -> None:
+    left_path = [root]
+    right_path: list[int] = []
+    while left_path:
+        vertex = left_path[-1]
+        depth = distance[vertex]
+        for other in remaining[vertex]:
+            linked = mate[other]
+            if linked < 0 and depth == terminal:
+                right_path.append(other)
+                for u, v in zip(left_path, right_path, strict=True):
+                    mate[u], mate[v] = v, u
+                    distance[u] = -1
+                return
+            if depth < terminal and linked >= 0 and distance[linked] == depth + 1:
+                left_path.append(linked)
+                right_path.append(other)
+                break
+        else:
+            distance[vertex] = -1
+            left_path.pop()
+            if right_path:
+                right_path.pop()
+
+
+def _matching_cover(left: Sequence[int], neighbors: Sequence[Sequence[int]], mate: list[int]) -> set[int]:
+    """Augment vertex-disjoint shortest paths in batches, then extract a cover."""
+    while True:
+        roots = [vertex for vertex in left if mate[vertex] < 0]
+        distance, terminal, reached_right = _alternating_layers(roots, neighbors, mate)
+        if terminal is None:
+            return {vertex for vertex in left if distance[vertex] < 0} | reached_right
+        remaining = [iter(adjacent) for adjacent in neighbors]
+        for vertex in roots:
+            _augment_layer(vertex, terminal, distance, remaining, mate)
+
+
+def minimum_bipartite_evaluation_counts(size: int, edges: Iterable[tuple[int, int]]) -> tuple[int, ...]:
+    """Return robust counts for equal two-vertex profiles and targets in [3/4, 1)."""
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    adjacent: list[set[int]] = [set() for _ in range(size)]
+    for u, v in edges:
+        if type(u) is not int or type(v) is not int or not 0 <= u < size or not 0 <= v < size or u == v:
+            raise ValueError("edges must join two distinct vertex indices")
+        adjacent[u].add(v)
+        adjacent[v].add(u)
+    neighbors = [sorted(group) for group in adjacent]
+    left = _left_vertices(neighbors)
+    mate = [-1] * size
+    cover = _matching_cover(left, neighbors, mate)
+    return tuple(1 + (vertex in cover) for vertex in range(size))
+
+
+
+def minimum_two_row_cover_increments(size: int, edges: Iterable[tuple[int, int]]) -> tuple[int, ...]:
+    """Minimize integer increments subject to a sum of at least two on each edge."""
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+
+    def double_edges() -> Iterator[tuple[int, int]]:
+        for u, v in edges:
+            if type(u) is not int or type(v) is not int or not 0 <= u < size or not 0 <= v < size or u == v:
+                raise ValueError("edges must join two distinct vertex indices")
+            yield u, size + v
+            yield v, size + u
+
+    counts = minimum_bipartite_evaluation_counts(2 * size, double_edges())
+    return tuple(counts[i] + counts[size + i] - 2 for i in range(size))
+
+
+
+def verify_half_integral_cover_budget(
+    increments_twice: Sequence[int],
+    demands: Mapping[tuple[int, int], int],
+    matching: Iterable[tuple[int, int]],
+) -> bool:
+    """Check a feasible half-integral budget and a tight matching lower bound.
+
+    Demands use ascending original vertex pairs. Matching pairs list the
+    original index of the left copy first and the right copy second.
+    """
+    size = len(increments_twice)
+    if any(type(n) is not int or n < 0 for n in increments_twice):
+        return False
+    for (u, v), demand in demands.items():
+        if type(u) is not int or type(v) is not int or not 0 <= u < v < size:
+            return False
+        if type(demand) is not int or demand < 0 or increments_twice[u] + increments_twice[v] < 2 * demand:
+            return False
+    used_left: set[int] = set()
+    used_right: set[int] = set()
+    weight = 0
+    for u, v in matching:
+        if type(u) is not int or type(v) is not int or u in used_left or v in used_right:
+            return False
+        edge = (min(u, v), max(u, v))
+        if edge not in demands:
+            return False
+        used_left.add(u)
+        used_right.add(v)
+        weight += demands[edge]
+    return weight == sum(increments_twice)
+
+def _adjacency(edges: Sequence[tuple[int, int]]) -> dict[int, set[int]]:
+    neighbors: dict[int, set[int]] = {}
+    for u, v in edges:
+        neighbors.setdefault(u, set()).add(v)
+        neighbors.setdefault(v, set()).add(u)
+    return neighbors
+
+
+def _edge_components(edges: Sequence[tuple[int, int]]) -> Iterator[tuple[tuple[int, int], ...]]:
+    neighbors = _adjacency(edges)
+    unseen = set(neighbors)
+    for seed in neighbors:
+        if seed not in unseen:
+            continue
+        unseen.remove(seed)
+        pending = [seed]
+        connected = []
+        while pending:
+            v = pending.pop()
+            for other in neighbors[v]:
+                if v < other:
+                    connected.append((v, other))
+                if other in unseen:
+                    unseen.remove(other)
+                    pending.append(other)
+        yield tuple(sorted(connected))
+
+
+def minimum_half_integral_row_cover(
+    size: int, demands: Mapping[tuple[int, int], int], *, work_limit: int = 65_536
+) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...]]:
+    """Return doubled half-integral increments and a matching certificate.
+
+    Complete the bipartite double with zero-weight edges and solve an
+    integer assignment problem. The work allowance is independent of the
+    magnitudes of the edge demands. Exhausting it raises ArithmeticError.
+    """
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if size + 2 * len(demands) > work_limit:
+        raise ArithmeticError("the exact doubled assignment exceeds its work limit")
+    positive: list[tuple[int, int]] = []
+    for (u, v), demand in demands.items():
+        if type(u) is not int or type(v) is not int or not 0 <= u < v < size:
+            raise ValueError("demands must join ascending distinct vertex indices")
+        if type(demand) is not int or demand < 0:
+            raise ValueError("edge demands must be nonnegative integers")
+        if demand:
+            positive.append((u, v))
+    if not positive:
+        return (0,) * size, ()
+
+    increments_twice = [0] * size
+    matching: list[tuple[int, int]] = []
+    work = size + 2 * len(demands)
+    for component in _edge_components(positive):
+        active = sorted({vertex for edge in component for vertex in edge})
+        width = len(active)
+        tree = len(component) == width - 1
+        work += 8 * width if tree else width * (width + 1)**2
+        if work > work_limit:
+            raise ArithmeticError("the exact doubled assignment exceeds its work limit")
+        if tree:
+            integer, edges = _tree_row_cover_certificate(component, demands, active[0])
+            for vertex, value in integer.items():
+                increments_twice[vertex] = 2 * value
+        else:
+            largest = max(demands[edge] for edge in component)
+            labels, edges = _doubled_assignment_certificate(active, demands, largest)
+            for vertex, value in zip(active, labels, strict=True):
+                increments_twice[vertex] = value
+        matching.extend(edges)
+    result, certificate = tuple(increments_twice), tuple(matching)
+    assert verify_half_integral_cover_budget(result, demands, certificate)
+    return result, certificate
+
+
+def _tree_row_cover_certificate(
+    component: Sequence[tuple[int, int]], demands: Mapping[tuple[int, int], int], root: int
+) -> tuple[dict[int, int], tuple[tuple[int, int], ...]]:
+    neighbors = _adjacency(component)
+    parent = {root: -1}
+    order = [root]
+    for vertex in order:
+        for child in neighbors[vertex]:
+            if child != parent[vertex]:
+                parent[child] = vertex
+                order.append(child)
+    counts: dict[int, int] = {}
+    choices: dict[int, int] = {}
+    for vertex in reversed(order):
+        best = 0
+        for child in neighbors[vertex]:
+            if child == parent[vertex]:
+                continue
+            edge = (min(vertex, child), max(vertex, child))
+            increase = demands[edge] - counts[child]
+            if increase > best:
+                best = increase
+                choices[vertex] = child
+        counts[vertex] = best
+
+    matching: list[tuple[int, int]] = []
+    blocked: set[int] = set()
+    for vertex in order:
+        if vertex not in blocked and vertex in choices:
+            child = choices[vertex]
+            blocked.add(child)
+            matching.extend(((vertex, child), (child, vertex)))
+    return counts, tuple(matching)
+
+
+def _doubled_assignment_certificate(
+    active: Sequence[int], demands: Mapping[tuple[int, int], int], largest: int
+) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...]]:
+    width = len(active)
+
+    def weight(row: int, column: int) -> int:
+        i, j = active[row - 1], active[column - 1]
+        return demands.get((min(i, j), max(i, j)), 0)
+
+    left, right, mate = _minimum_doubled_assignment(width, lambda row, column: largest - weight(row, column))
+    increments_twice = tuple(largest - left[i] - right[i] for i in range(1, width + 1))
+    matching = tuple(
+        (active[row - 1], active[column - 1])
+        for column, row in enumerate(mate[1:], start=1)
+        if weight(row, column)
+    )
+    return increments_twice, matching
+
+
+def _minimum_doubled_assignment(
+    width: int, cost: Callable[[int, int], int]
+) -> tuple[list[int], list[int], list[int]]:
+    # The dummy column is the unmatched root of each augmenting search.
+    left, right, mate = [0] * (width + 1), [0] * (width + 1), [0] * (width + 1)
+    for root in range(1, width + 1):
+        mate[0] = root
+        predecessor = [0] * (width + 1)
+        slack: list[int | None] = [None] * (width + 1)
+        reached = [False] * (width + 1)
+        column = 0
+        while mate[column]:
+            reached[column] = True
+            row = mate[column]
+            delta = None
+            next_column = 0
+            for j in range(1, width + 1):
+                if reached[j]:
+                    continue
+                reduced = cost(row, j) - left[row] - right[j]
+                value = slack[j]
+                if value is None or reduced < value:
+                    value = slack[j] = reduced
+                    predecessor[j] = column
+                if delta is None or value < delta:
+                    delta, next_column = value, j
+            assert delta is not None
+            for j, value in enumerate(slack):
+                if reached[j]:
+                    left[mate[j]] += delta
+                    right[j] -= delta
+                elif value is not None:
+                    slack[j] = value - delta
+            column = next_column
+        while column:
+            previous = predecessor[column]
+            mate[column] = mate[previous]
+            column = previous
+    return left, right, mate
+
+
+def minimum_cycle_row_cover(demands: Sequence[int], *, work_limit: int = 65_536) -> tuple[int, ...]:
+    """Minimize integer counts on a cycle with consecutive pair demands.
+
+    Entry i constrains the sum of vertices i and i+1, with the last
+    edge wrapping to the first vertex. Exhausting the work allowance
+    raises ArithmeticError.
+    """
+    width = len(demands)
+    if width < 3:
+        raise ValueError("a simple cycle needs at least three demands")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if width > work_limit:
+        raise ArithmeticError("the exact cycle cover exceeds its work limit")
+    weights = tuple(demands)
+    if any(type(demand) is not int or demand < 0 for demand in weights):
+        raise ValueError("cycle demands must be nonnegative integers")
+
+    search_work = 8 if width % 2 else 16
+    if width * search_work > work_limit:
+        raise ArithmeticError("the exact cycle cover exceeds its work limit")
+    if width % 2:
+        return _odd_cycle_row_cover(weights)
+    return _even_cycle_row_cover(weights)
+
+
+def _cycle_path_cover(weights: tuple[int, ...], first: int) -> list[int]:
+    width = len(weights)
+    floors = [first, max(0, weights[0] - first), *([0] * (width - 3)), max(0, weights[-1] - first)]
+    counts = floors.copy()
+    child = 0
+    for i in range(width - 2, 0, -1):
+        child = max(0, weights[i] - floors[i] - floors[i + 1] - child)
+        counts[i] += child
+    return counts
+
+
+def _odd_cycle_row_cover(weights: tuple[int, ...]) -> tuple[int, ...]:
+    tight_twice = [sum(weight if i % 2 == 0 else -weight for i, weight in enumerate(weights))]
+    for weight in weights[:-1]:
+        tight_twice.append(2 * weight - tight_twice[-1])
+    root = min(range(len(weights)), key=tight_twice.__getitem__)
+    if tight_twice[root] < 0:
+        cycle = weights[root:] + weights[:root]
+        counts = _cycle_path_cover(cycle, 0)
+        return tuple(counts[(i - root) % len(weights)] for i in range(len(weights)))
+    return tuple(value // 2 + (value % 2 if i % 2 == 0 else 0) for i, value in enumerate(tight_twice))
+
+
+def _maximum_path_matching(weights: tuple[int, ...]) -> tuple[int, list[int]]:
+    prefix = [0, 0]
+    for weight in weights:
+        prefix.append(max(prefix[-1], prefix[-2] + weight))
+    selected: list[int] = []
+    end = len(weights)
+    while end > 0:
+        if prefix[end + 1] > prefix[end]:
+            selected.append(end - 1)
+            end -= 2
+        else:
+            end -= 1
+    return prefix[-1], selected
+
+
+def _even_cycle_row_cover(weights: tuple[int, ...]) -> tuple[int, ...]:
+    width = len(weights)
+    skip_last, selected = _maximum_path_matching(weights[:-1])
+    take_last, inside = _maximum_path_matching(weights[1:-2])
+    if take_last + weights[-1] > skip_last:
+        selected = [width - 1, *(i + 1 for i in inside)]
+
+    if 2 * len(selected) < width:
+        covered = {vertex for edge in selected for vertex in (edge, (edge + 1) % width)}
+        root = next(i for i in range(width) if i not in covered)
+        counts = _cycle_path_cover(weights[root:] + weights[:root], 0)
+    else:
+        root = selected[0] % 2
+        cycle = weights[root:] + weights[:root]
+        matched, other = cycle[::2], cycle[1::2]
+        size = width // 2
+        first = [0] * size
+        for i in range(2 * size):
+            j = i % size
+            first[(j + 1) % size] = max(0, first[j] + other[j] - matched[j])
+        counts = [value for a, x in zip(matched, first, strict=True) for value in (x, a - x)]
+    return tuple(counts[(i - root) % width] for i in range(width))
+
+
+def cycle_attachment_cost(
+    demands: Sequence[int], *, work_limit: int = 65_536
+) -> tuple[int, int, int]:
+    """Return the exact conditional integer cost of a cycle attached at vertex zero.
+
+    If the result is (base, first_end, second_end), the least total on the
+    other vertices at root count t is base + max(0, first_end - t)
+    + max(0, second_end - t). Demands follow the cycle in vertex order.
+    """
+    width = len(demands)
+    if width < 3:
+        raise ValueError("a simple cycle needs at least three demands")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if 24 * width > work_limit:
+        raise ArithmeticError("the exact cycle attachment exceeds its work limit")
+    weights = tuple(demands)
+    if any(type(demand) is not int or demand < 0 for demand in weights):
+        raise ValueError("cycle demands must be nonnegative integers")
+
+    base = _maximum_path_matching(weights[1:-1])[0]
+    one = max(
+        weights[0] + _maximum_path_matching(weights[2:-1])[0],
+        weights[-1] + _maximum_path_matching(weights[1:-2])[0],
+    )
+    two = weights[0] + weights[-1] + _maximum_path_matching(weights[2:-2])[0]
+    second_end = max(0, one - base, (two - base + 1) // 2)
+    first_end = max(base, one, two) - base - second_end
+    return base, first_end, second_end
+
+
+def minimum_cactus_cover_from_blocks(
+    size: int,
+    demands: Mapping[tuple[int, int], int],
+    blocks: Sequence[Sequence[int]],
+    *,
+    work_limit: int = 65_536,
+) -> tuple[int, ...]:
+    """Find exact counts given the rooted blocks of a cactus graph.
+
+    List each bridge or cycle in vertex order starting at its attachment.
+    List a block before any blocks attached at its new vertices. A new
+    component may start at any vertex. The demands must cover precisely
+    the listed bridge and cycle edges.
+    """
+    if type(size) is not int or size < 1:
+        raise ValueError("the number of vertices must be a positive integer")
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if size + len(blocks) + len(demands) > work_limit:
+        raise ArithmeticError("the exact cactus cover exceeds its work limit")
+
+    if any(type(i) is not int or type(j) is not int or not 0 <= i < j < size for i, j in demands):
+        raise ValueError("demands must join ascending distinct vertex indices")
+    seen: set[int] = set()
+    covered: set[tuple[int, int]] = set()
+    entries: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
+    remaining = work_limit - size - len(demands)
+    for block in blocks:
+        width = len(block)
+        remaining -= 32 * width
+        if remaining < 0:
+            raise ArithmeticError("the exact cactus cover exceeds its work limit")
+        order = tuple(block)
+        if width < 2 or any(type(vertex) is not int or not 0 <= vertex < size for vertex in order):
+            raise ValueError("each block needs at least two valid vertex indices")
+        if len(set(order)) != width or any(vertex in seen for vertex in order[1:]):
+            raise ValueError("a rooted block can share only its first vertex with preceding blocks")
+        seen.update(order)
+        path_end = order[1:] if width == 2 else (*order[1:], order[0])
+        edges = tuple((min(i, j), max(i, j)) for i, j in zip(order[:len(path_end)], path_end, strict=True))
+        if any(edge in covered or edge not in demands for edge in edges):
+            raise ValueError("each block edge must have exactly one supplied demand")
+        values = tuple(demands[edge] for edge in edges)
+        if any(type(demand) is not int or demand < 0 for demand in values):
+            raise ValueError("edge demands must be nonnegative integers")
+        covered.update(edges)
+        entries.append((order, values))
+    if len(covered) != len(demands):
+        raise ValueError("the block order must cover every supplied demand")
+
+    floors = [0] * size
+    reduced: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
+    for order, weights in reversed(entries):
+        adjusted: tuple[int, ...]
+        root = order[0]
+        if len(order) == 2:
+            adjusted = (max(0, weights[0] - floors[order[1]]),)
+            end = adjusted[0]
+        else:
+            local_floor = (0, *(floors[i] for i in order[1:]))
+            adjusted = tuple(
+                max(0, demand - local_floor[i] - local_floor[(i + 1) % len(order)])
+                for i, demand in enumerate(weights)
+            )
+            _, _, end = cycle_attachment_cost(adjusted, work_limit=24 * len(order))
+        floors[root] = max(floors[root], end)
+        reduced.append((order, adjusted))
+
+    counts = floors.copy()
+    for order, weights in reversed(reduced):
+        root = order[0]
+        if len(order) == 2:
+            counts[order[1]] += max(0, weights[0] - counts[root])
+        else:
+            above = _cycle_path_cover(weights, counts[root])
+            for i, value in zip(order[1:], above[1:], strict=True):
+                counts[i] += value
+    return tuple(counts)
+
+
+def minimum_theta_row_cover(
+    paths: Sequence[Sequence[int]], *, work_limit: int = 65_536
+) -> tuple[int, int, tuple[tuple[int, ...], ...]]:
+    """Find an exact integer cover for paths with two common endpoints.
+
+    Each input is the sequence of edge demands from the left endpoint to
+    the right endpoint. The interiors of the paths must be disjoint.
+    Return both endpoint counts and the interior counts of each path.
+    """
+    if type(work_limit) is not int or work_limit < 0:
+        raise ValueError("the work allowance must be a nonnegative integer")
+    if not paths:
+        raise ValueError("supply at least one path")
+    if len(paths) > work_limit:
+        raise ArithmeticError("the exact shared-path cover exceeds its work limit")
+    edges = sum(map(len, paths))
+    if len(paths) + 16 * edges > work_limit:
+        raise ArithmeticError("the exact shared-path cover exceeds its work limit")
+    weights = tuple(tuple(path) for path in paths)
+    if any(not path for path in weights):
+        raise ValueError("each path needs at least one edge")
+    if any(type(demand) is not int or demand < 0 for path in weights for demand in path):
+        raise ValueError("edge demands must be nonnegative integers")
+
+    lower, upper = 0, max(path[0] for path in weights)
+    if len(paths) + 16 * edges + 6 * len(paths) * (1 + 2 * upper.bit_length()) > work_limit:
+        raise ArithmeticError("the exact shared-path cover exceeds its work limit")
+    direct = max((path[0] for path in weights if len(path) == 1), default=0)
+    profiles = tuple(_theta_path_terms(path) for path in weights if len(path) > 1)
+
+    def minimum(left: int) -> tuple[int, int]:
+        right = max(0, direct - left)
+        total = left
+        for constant, a, b, both in profiles:
+            without_right = max(constant, a - left)
+            with_right = b if both is None else max(b, both - left)
+            total += without_right
+            right = max(right, with_right - without_right)
+        return total + right, right
+
+    while lower < upper:
+        middle = (lower + upper) // 2
+        if minimum(middle)[0] <= minimum(middle + 1)[0]:
+            upper = middle
+        else:
+            lower = middle + 1
+    left = lower
+    _, right = minimum(left)
+    interiors = tuple(_theta_path_interior(path, left, right) for path in weights)
+    return left, right, interiors
+
+
+def _theta_path_terms(weights: tuple[int, ...]) -> tuple[int, int, int, int | None]:
+    if len(weights) == 2:
+        return 0, weights[0], weights[1], None
+    return (
+        _maximum_path_matching(weights[1:-1])[0],
+        weights[0] + _maximum_path_matching(weights[2:-1])[0],
+        weights[-1] + _maximum_path_matching(weights[1:-2])[0],
+        weights[0] + weights[-1] + _maximum_path_matching(weights[2:-2])[0],
+    )
+
+
+def _theta_path_interior(weights: tuple[int, ...], left: int, right: int) -> tuple[int, ...]:
+    if len(weights) == 1:
+        return ()
+    first, last = max(0, weights[0] - left), max(0, weights[-1] - right)
+    if len(weights) == 2:
+        return (max(first, last),)
+    adjusted = (first, *weights[1:-1], last)
+    return tuple(_cycle_path_cover(adjusted, 0)[1:])

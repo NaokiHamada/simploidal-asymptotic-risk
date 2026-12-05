@@ -1,0 +1,1 @@
+﻿Add a guide before the hub–leaf fixed-charge proofs. It links the applicable algorithms and hardness boundaries based on symmetry, full or partial openings, capacity profiles, numerical encoding, and per-leaf relief.
