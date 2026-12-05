@@ -167,7 +167,9 @@ Use existing finite-sample results
   For prescribed unisolvent sites,
   :doc:`heterogeneous_fixed_site_counts` reduces the exact integer
   allocation under unequal prices to a search of width independent
-  of the total budget.
+  of the total budget. The same bound applies when readings have
+  already been taken or sites have capped counts, as in
+  :doc:`capped_heterogeneous_site_counts`.
   On interval graphs, :doc:`interval_graph_heteroscedastic_design`
   gives conditions on cost and variance under which an optimal design
   still uses exactly as many sites as there are graph controls.
