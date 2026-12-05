@@ -29,4 +29,5 @@ evaluation measure is specified separately from the sampling proportions.
    projected_mode_switch
    projected_reset_pilot
    projected_offset_moments
+   projected_scale_estimation
    references

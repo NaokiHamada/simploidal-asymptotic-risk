@@ -405,6 +405,23 @@ noise moments across modes closes that gap at two resets,
 without requiring the noise laws to agree. The general
 unmatched-moment comparison remains open.
 
+In :doc:`projected_scale_estimation`, an adaptive pilot learns
+the repeat depth for estimating an unknown root-variance scale.
+The expected squared risk is minimax with a hard raw-reading
+budget and no logarithmic loss. Any predetermined schedule
+pays a logarithmic penalty when repetitions are plentiful,
+and a common depth loses more. A priced-site extension keeps the adaptive minimax rate and
+starts its pilot at a depth that accounts for the opening price.
+The priced nonadaptive cost adds a logarithmic term; it matters
+when opening and cap costs do not dominate. The next checkpoint
+is a finite-budget comparison. The hierarchical-reset estimation
+rates also account for reset and site charges. Reoptimizing the integer reset schedule at each pilot scale
+gives a sharp adaptive risk bound uniform over large
+reading-to-reset variance ratios. A predetermined design has
+a logarithmic cost tied to its range of useful site precisions.
+The next checkpoint is to estimate latent scale when reference
+calibration is needed for a persistent offset.
+
 Publication
 -----------
 
