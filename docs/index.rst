@@ -31,6 +31,7 @@ evaluation measure is specified separately from the sampling proportions.
    certified_random_design_repair
    certified_jittered_interpolation_sites
    mixed_dimension_jitter
+   paired_site_jitter
    single_control_boundary_transfer
    zdt3_dominance_certificates
    zdt3_joint_structure_fit
