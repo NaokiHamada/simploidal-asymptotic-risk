@@ -2362,3 +2362,156 @@ radius above provides a separate way to control size when a
 conservative variance envelope is available. Run
 :code:`python -m tools.risk_research.projected_pair_moment_experiment`
 with NumPy 2.1.1 and SciPy 1.14.1 for seed 702019.
+
+
+Learning variance bounds for finite paired-moment certificates
+----------------------------------------------------------------
+
+The finite radius for paired deconvolution needs upper bounds
+on variances of the raw moment features. A finite pilot alone
+cannot supply an honest bound over all laws of finite variance.
+For example, take a law concentrated at zero. If the procedure returns a finite upper bound on its all-zero
+data with probability greater than :math:`\delta`, choose
+a finite threshold for which the probability of returning a
+bound below it still exceeds :math:`\delta`. Change the law to
+place small mass :math:`\eta` at a symmetric pair of large
+values and leave its remaining mass at zero. Choose
+:math:`\eta` so small that the all-zero data probability
+:math:`(1-\eta)^n` times the previous probability exceeds
+:math:`\delta`. The size of the two large values can make
+the variance exceed the threshold.
+Thus no such procedure has uniform coverage :math:`1-\delta`
+over the finite-variance class. The contamination can keep
+all moments finite.
+
+A bound on the kurtosis of each feature gives enough structure.
+This is a condition on the powers used as features, rather than
+only on the raw measurement noise.
+
+.. prf:proposition:: An independent variance pilot with bounded kurtosis
+   :label: prop-paired-variance-envelope-pilot
+
+   For each of :math:`d` features :math:`W_j`, assume
+   :math:`\mathbb E[(W_j-\mathbb EW_j)^4]\le\kappa_j V_j^2`,
+   where :math:`V_j=\operatorname{Var}(W_j)` and the
+   :math:`\kappa_j` are known. For a pilot, use differences
+   of independent feature vectors. Take the median of block
+   averages of :math:`(W_j-W_j')^2/2` for each feature, and
+   denote it by :math:`\hat V_j`. For :math:`0<\rho<1`,
+   an odd number of blocks at least
+   :math:`8\log(d/\delta)`, each with at least
+   :math:`2(\max_j\kappa_j+1)/\rho^2` independent differences,
+   gives, simultaneously with probability :math:`1-\delta`,
+
+   .. math::
+
+      V_j\le \overline V_j=\frac{\hat V_j}{1-\rho}
+      \le \frac{1+\rho}{1-\rho}V_j .
+
+   A subsequent independent median-of-means stage can use
+   the learned envelopes. For block size :math:`m`, set the
+   featurewise radius to :math:`2\sqrt{\overline V_j/m}`.
+   Using an odd number of blocks at least
+   :math:`8\log(d/\delta')` gives simultaneous radii with
+   probability at least :math:`1-\delta-\delta'` across
+   pilot and estimating samples.
+
+.. prf:proof::
+
+   A squared difference divided by two has mean :math:`V_j`.
+   Its variance is half the fourth central moment plus
+   :math:`V_j^2/2`, by expanding the fourth power of the
+   difference. Chebyshev's inequality makes each pilot block
+   accurate to :math:`\rho V_j` with probability at least
+   three quarters. Hoeffding's inequality makes its median
+   fail with probability at most :math:`\exp(-b/8)` for
+   :math:`b` blocks. Union over the features and rescale the
+   estimates to get the upper envelopes. Features of variance
+   zero have identically zero differences. For the estimating
+   sample, condition on the valid pilot and use Chebyshev's
+   inequality for the main block averages with the stated
+   radii. The same median and union bounds apply.
+
+The dependence on kurtosis in the generic pilot is necessary.
+For :math:`\kappa\ge2` take two symmetric laws with probability
+:math:`p=1/\kappa` and :math:`p'=p(1+2\rho)`, respectively,
+on the two values :math:`\pm1`, and their remaining mass at
+zero. Both kurtoses are at most :math:`\kappa`, and the two
+variances are :math:`p,p'`. For :math:`0<\rho\le1/4`,
+the information divergence per observation is that of two
+Bernoulli laws and is bounded above by a constant times
+:math:`\rho^2/\kappa`. An upper estimate between the true
+variance and :math:`1+\rho` times that variance, with
+probability :math:`1-\delta` under either law, distinguishes
+the two by thresholding. Data processing for relative
+entropy requires divergence of order :math:`\log(1/\delta)`
+for such a test when :math:`\delta\le1/4`. Hence the generic
+sample order is at least
+:math:`\kappa\rho^{-2}\log(1/\delta)` even for one feature.
+See also `Catoni on bounded-kurtosis variance estimation`_.
+
+.. _Catoni on bounded-kurtosis variance estimation: https://doi.org/10.1214/11-AIHP454
+
+Propagating featurewise bounds
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The finite paired-deconvolution radius also improves if the
+moment estimates keep their separate radii. Suppose
+:math:`|m_j|\le u_j` is a known latent moment envelope,
+and let :math:`\beta_p,\beta_e` denote the vectors of
+coordinatewise moment radii. Put
+:math:`B_{kj}=\binom{k}{j}u_{k-j}` for :math:`j\le k`
+and zero elsewhere. The triangular equation gives the
+entrywise bound
+
+.. math::
+
+   |\hat m-m|
+      \le |T(\hat e)^{-1}|\,(\beta_p+B\beta_e).
+
+Indeed the absolute :math:`k`-th component of the convolution
+error is bounded by :math:`(B\beta_e)_k`. For symmetric
+noise, odd entries of :math:`\beta_e` and the order-zero
+entry can be set to zero exactly.
+
+The following comparison uses orders through seven and
+:math:`u_j=1` for the previous two-interval model. Use true
+feature standard deviations and the population triangular
+matrix to compare the coefficients multiplying a common
+median-of-means block factor. In the common radius use
+the largest standard deviation among powers of each of
+the pair means and half differences. In the featurewise radius
+use the bound above, and report the largest coordinate.
+The last two columns are radius coefficients, before their
+common factor :math:`2/\sqrt m`.
+
+.. list-table:: Moment-feature kurtosis and latent moment radii
+   :header-rows: 1
+
+   * - Raw noise
+     - Kurtosis of :math:`D^2`
+     - Kurtosis of :math:`D^4`
+     - Kurtosis of :math:`D^6`
+     - Common radius
+     - Featurewise radius
+   * - Gaussian
+     - 15.00
+     - 207.00
+     - 3037.65
+     - 2.226231
+     - 0.638708
+   * - Mixture
+     - 55.77
+     - 2177.97
+     - 75098.47
+     - 2.992269
+     - 0.841140
+
+Separate feature radii reduce this worst-coordinate coefficient
+by more than a factor of three in both cases. The kurtoses
+also explain the sample cost of learning generic variance
+envelopes for high-order noise powers. A specified noise
+family can supply more informative bounds than a featurewise
+kurtosis class. Run
+:code:`python -m tools.risk_research.projected_paired_variance_envelopes`
+for the Gaussian mixture moment calculations.
