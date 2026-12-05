@@ -470,3 +470,202 @@ rows spent on the pilot.
 .. code-block:: bash
 
    python -m tools.risk_research.projected_moment_benchmark
+
+
+Learning the moment weights without discarding observations
+-----------------------------------------------------------
+
+Partition the moment vector :math:`m` and its design :math:`T`
+after the first :math:`p=r(D+1)` rows, writing the blocks as
+:math:`(m_0,m_1)` and :math:`(T_0,T_1)`. Define the baseline
+coefficient vector and the :math:`q` additional moment residuals by
+
+.. math::
+
+   b=T_0^{-1}m_0,\qquad h=m_1-T_1b.
+
+Then :math:`\mathbb E b=c` and :math:`\mathbb E h=0` in the
+stated density and geometry model. Every linear unbiased fit
+from the full moment vector is an average of :math:`b-Bh`
+for some matrix :math:`B`. With :math:`C=\operatorname{Cov}(h)`
+positive definite, the covariance-minimizing slope and residual
+covariance are
+
+.. math::
+
+   B_*=\operatorname{Cov}(b,h)C^{-1},\qquad
+   V_*=\operatorname{Cov}(b-B_*h).
+
+Indeed, any matrix :math:`[A_0,A_1]` with
+:math:`A_0T_0+A_1T_1=I` gives :math:`b+A_1h`. The residual
+:math:`b-B_*h` is uncorrelated with :math:`h`, so the covariance
+at another slope :math:`B` exceeds :math:`V_*` by
+:math:`(B-B_*)C(B-B_*)^\top`. This is the linear control-variate
+form of the full fit. See also `Portier and Segers on control variates`_
+and `Hansen on moment weighting`_.
+
+.. prf:proposition:: Finite covariance for two-fold moment weighting
+   :label: prop-projected-moment-cross-fit
+
+   Split :math:`N=2n` independent and identically distributed rows into two sets of size :math:`n`.
+   Fit a slope :math:`\hat B_i` using only rows in set :math:`i`.
+   Assume the slopes use the same rule and have finite second moments.
+   For sample means :math:`\bar b_i,\bar h_i` in the respective sets,
+   the estimator
+
+   .. math::
+
+      \hat c_{\mathrm{cf}}=
+      \tfrac12(\bar b_1-\hat B_2\bar h_1+\bar b_2-\hat B_1\bar h_2)
+
+   is unbiased. Writing
+   :math:`J=\mathbb E[(\hat B_i-B_*)C(\hat B_i-B_*)^\top]`, its
+   covariance lies between :math:`V_*/N` and
+   :math:`V_*/N+J/n` in positive semidefinite order.
+
+   In the joint Gaussian model for :math:`(b,h)`, fit the slope
+   by ordinary least squares with an intercept. If :math:`n>q+2`,
+   the exact covariance is
+
+   .. math::
+
+      \operatorname{Cov}(\hat c_{\mathrm{cf}})
+        =\frac{V_*}{N}\left(1+\frac{q}{n-q-2}\right).
+
+   If instead :math:`s>q+2` rows are used only to learn the slope
+   and the remaining :math:`N-s>0` rows to estimate :math:`c`,
+   the exact covariance is
+
+   .. math::
+
+      \frac{V_*}{N-s}\left(1+\frac{q}{s-q-2}\right).
+
+   For this last expression, the continuous optimum is
+   :math:`s=2+\sqrt{q(N-2)}` when the feasible interval is nonempty
+   and :math:`q\ge1`. For integer counts with a feasible split,
+   compare its two adjacent feasible integers, using the nearest
+   feasible endpoint if necessary.
+
+.. prf:proof::
+
+   Unbiasedness follows by conditioning each correction on the other
+   set. Subtract the oracle fit on all rows. The difference is the
+   negative mean of :math:`e_1=(\hat B_2-B_*)\bar h_1` and
+   :math:`e_2=(\hat B_1-B_*)\bar h_2`. Its cross covariance with the
+   oracle fit vanishes. For the oracle contribution from the same
+   set as :math:`\bar h_i`, condition on the slope to use
+   :math:`\operatorname{Cov}(b-B_*h,h)=0`. For the other oracle
+   contribution, condition on that entire set and use
+   :math:`\mathbb E \bar h_i=0`. Each :math:`e_i` has second moment
+   :math:`J/n`. The matrix inequality
+   :math:`(e_1+e_2)(e_1+e_2)^\top\preceq 2(e_1e_1^\top+e_2e_2^\top)`
+   gives the general upper bound.
+
+   In the Gaussian model, the slope uses only centered rows and
+   is therefore independent of the sample means from its set.
+   Consequently the pair of slopes is independent of both sets of
+   means, and the corrections have zero cross covariance.
+   Conditional on the centered control design in a training set,
+   the slope error is from independent Gaussian residuals with
+   covariance :math:`V_*` before centering. Its contribution to
+   :math:`J` is :math:`V_*` multiplied by the expected trace of the
+   inverse of a whitened control cross product. After centering
+   :math:`s` training rows, that cross product has the law of
+   :math:`Z^\top Z` for an :math:`(s-1)\times q` standard Gaussian
+   matrix :math:`Z`. By the Schur complement, a diagonal entry of
+   its inverse is the reciprocal of the squared length of one
+   column projected off the other :math:`q-1` columns.
+   Conditionally on those columns, that length squared is
+   chi-squared with :math:`s-q` degrees of freedom. Its reciprocal
+   has mean :math:`1/(s-q-2)`, by integration of the chi-squared
+   density. Hence :math:`J=qV_* /(s-q-2)`. Substitution with
+   :math:`s=n` gives the two-fold formula. In the single split,
+   independent prediction rows give covariance :math:`(V_*+J)/(N-s)`.
+   Differentiating its scalar factor gives the unique interior
+   minimum and the integer rule.
+
+For fixed :math:`q`, the two-fold Gaussian penalty tends to zero
+at order :math:`1/N`, while the optimal single-split penalty
+tends to zero at order :math:`1/\sqrt N`. Deconvolved moments
+need not follow a joint Gaussian law. The general covariance
+statement applies to them if the learned slope has finite second
+moment. The Gaussian calculation supplies a split-size benchmark.
+
+If the design misstates the density, write
+:math:`\mathbb E b=c+d` and :math:`\mathbb E h=u`. Under
+independent, identically distributed folds and integrable
+slopes, the exact bias of the two-fold fit is
+:math:`d-(\mathbb E\hat B_1)u`. Thus small additional moment
+residuals matter after multiplication by the learned slope.
+The bias norm in the evaluation Gram :math:`G` is bounded by
+:math:`\|G^{1/2}d\|+\|G^{1/2}\mathbb E\hat B_1\|_{\rm op}\|u\|`.
+
+.. _Portier and Segers on control variates: https://arxiv.org/abs/1801.01797
+.. _Hansen on moment weighting: https://larspeterhansen.org/wp-content/uploads/2016/11/Hansen-econometrica-GMM.pdf
+
+Fixed-budget comparison on noisy quadratic charts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use the two charts in the preceding benchmark, with known
+projection intervals, masses and noise variances. The projected
+noise standard deviation is :math:`0.12`. On each chart take the
+latent density proportional to :math:`1+\gamma(2t-1)` for the
+within-interval coordinate :math:`t\in[0,1]`, while all three
+fits use the uniform density for their design. The loss is
+the original, mass-weighted uniform integrated squared error.
+Compare six moments on all rows, eight moments with an
+independent single pilot of size
+:math:`\operatorname{round}(2+\sqrt{2(N-2)})`, and eight moments
+with two-fold weighting. Each row reports :math:`N` times the
+mean loss over 2560 independent clouds, with paired differences
+computed on the same clouds. Use NumPy 2.1.1 and
+:code:`python -m tools.risk_research.projected_moment_pilots`
+to reproduce the table with seed 101032.
+
+.. list-table:: Fixed-budget geometry risk
+   :header-rows: 1
+
+   * - Rows
+     - Density tilt
+     - Six moments
+     - Single split
+     - Two folds
+     - Paired SE versus six
+   * - 128
+     - 0
+     - 0.508
+     - 1.447
+     - 0.632
+     - 0.015
+   * - 512
+     - 0
+     - 0.539
+     - 0.973
+     - 0.463
+     - 0.010
+   * - 512
+     - 0.15
+     - 0.558
+     - 0.969
+     - 0.485
+     - 0.010
+   * - 2048
+     - 0
+     - 0.533
+     - 0.691
+     - 0.358
+     - 0.008
+   * - 2048
+     - 0.15
+     - 0.629
+     - 0.800
+     - 0.462
+     - 0.008
+
+Here the extra moment weights improve risk at 512 and 2048 rows
+with two folds. The comparison reverses at 128 rows. An independent
+run with seed 130363 and 5120 clouds has the same ordering. The selected
+single-split rule uses a Gaussian surrogate for the pilot size
+and is one specified comparator. The same-data risk differences
+are Monte Carlo comparisons in this model. The experiment leaves
+projection and endpoint recovery outside this comparison.
