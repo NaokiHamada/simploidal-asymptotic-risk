@@ -20,4 +20,5 @@ evaluation measure is specified separately from the sampling proportions.
    vertex
    comparison
    research_program
+   gap_query_design
    references
