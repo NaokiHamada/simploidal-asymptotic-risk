@@ -852,5 +852,143 @@ The latent support is therefore a disjoint union of
    bound then certifies exactly :math:`r` eigenvalues
    above :math:`\gamma/2`.
 
+Recovering intervals of unknown widths
+--------------------------------------
+
+Suppose the latent density is a positive weighted mixture of uniform
+laws on disjoint intervals :math:`[a_i,b_i]` within
+:math:`[-1,1]`, with an unknown count at most :math:`M`.
+Assume weights at least :math:`w_0` and pairwise separation
+at least :math:`\Delta\in(0,2]` between every pair of distinct
+endpoints, including the two endpoints of an interval. Observe
+the latent variable plus independent Gaussian noise of known
+variance :math:`\sigma^2`. The interval widths are unknown.
+A signed moment matrix constructed from the jumps of the
+latent density supplies endpoint locations as well as a count.
+
+.. prf:theorem:: A signed-moment certificate for unknown interval widths
+   :label: thm-passive-unknown-width-rank
+
+   Put :math:`K=2M` and
+   :math:`\gamma=(w_0/(2K))(\Delta/2)^{2(K-1)}`.
+   For endpoint tolerance :math:`0<\epsilon<\min(1,\Delta/4)`,
+   define
+
+   .. math::
+
+      \beta=\min\left\{\frac{\gamma}{4K},
+         \frac{\gamma\,\epsilon(\Delta/2)^{K-1}}{8K\,4^K}\right\}.
+
+   There is a computable :math:`V` depending only on
+   :math:`K,\sigma` such that
+   :math:`O((1+V/\beta^2)\log(K/\delta))` observations
+   suffice to recover the count and all ordered endpoints
+   to accuracy :math:`\epsilon`, jointly with probability
+   at least :math:`1-\delta` for :math:`0<\delta\leq1/4`.
+   Ordered pairs of estimated endpoints define disjoint
+   reconstructed support intervals.
+
+.. prf:proof::
+
+   Write :math:`T` for a latent draw. Define signed
+   moments :math:`z_0=0` and
+   :math:`z_k=k\mathbb E[T^{k-1}]` for :math:`k\geq1`.
+   Integration of each uniform density shows these are
+   moments of the atomic signed measure
+
+   .. math::
+
+      \sum_i \frac{w_i}{b_i-a_i}(\delta_{b_i}-\delta_{a_i}).
+
+   The formula holds at order zero because each pair of
+   jumps has zero total charge. The absolute mass at
+   each of its :math:`r` distinct endpoints is at least
+   :math:`w_0/2`, since each width is at most two. The
+   signed Hankel matrix :math:`H=(z_{i+j})_{0\leq i,j<K}`
+   factors as :math:`A D A^\top` with an endpoint
+   Vandermonde matrix :math:`A` and signed diagonal
+   :math:`D`. In a thin QR factorization
+   :math:`A=QR`, the nonzero eigenvalues of :math:`H`
+   are those of :math:`RDR^\top`. The smallest singular
+   value of the latter is at least
+   :math:`\min_i |D_{ii}|\,s_{\min}(R)^2`.
+   The Lagrange coefficient bound from
+   :prf:ref:`prop-passive-deconvolved-moment-rank` therefore
+   gives rank :math:`r` and an absolute eigenvalue gap
+   of at least :math:`\gamma`. Applying the same argument to
+   the leading :math:`r\times r` block :math:`H_r` bounds
+   its inverse norm by :math:`1/\gamma`.
+
+   Gaussian deconvolved moment polynomials, as in the
+   preceding proposition with measurement noise alone,
+   multiplied by the known moment orders, estimate every
+   needed signed moment through order :math:`2K-1`.
+   Their variances are bounded by a computable :math:`V`
+   uniformly since :math:`|T|\leq1`.
+   Median-of-means estimation with the stated sample order
+   gives simultaneous errors at most :math:`\beta`.
+   On this event
+   :math:`\|\hat H-H\|_{\mathrm{op}}\leq K\beta\leq\gamma/4`,
+   so counting absolute eigenvalues above
+   :math:`\gamma/2` gives the endpoint count :math:`r`.
+
+   Let :math:`f(x)=x^r+\sum_{j=0}^{r-1}c_jx^j` be the
+   monic polynomial whose roots are the true endpoints.
+   Since it vanishes on the signed measure's support,
+   its coefficient vector satisfies
+   :math:`H_r c=-(z_r,\ldots,z_{2r-1})^\top`.
+   Solve the estimated system for :math:`\hat c`.
+   The estimated leading block has inverse norm at most
+   :math:`2/\gamma`. Also
+   :math:`\|c\|_2\leq2^r` by expanding the product of
+   the linear factors with roots of magnitude at most one.
+   The moment error bound therefore gives
+
+   .. math::
+
+      \|\hat c-c\|_2
+         \leq \frac{2}{\gamma}(\sqrt{r}\beta+r\beta\,2^r)
+         \leq \frac{4K2^K}{\gamma}\beta.
+
+   On :math:`[-2,2]`, Cauchy--Schwarz then bounds
+   :math:`|\hat f-f|` by
+   :math:`4K4^K\beta/\gamma`.
+   At distance :math:`\epsilon` to either side of a true
+   endpoint, :math:`|f|` is at least
+   :math:`\epsilon(\Delta/2)^{K-1}` and its two signs
+   are opposite. The definition of :math:`\beta` makes
+   the uniform perturbation at most half this magnitude.
+   Thus :math:`\hat f` has a real root in each of the
+   disjoint endpoint neighborhoods. Its degree is
+   :math:`r`, so these roots exhaust its degree.
+   Sorting and pairing these roots gives the stated intervals.
+
+
+The next example verifies the signed moment equations for two
+different interval widths using exact arithmetic. The induction
+for the deconvolved moments applies before these equations.
+
+.. testcode::
+
+   from fractions import Fraction as F
+
+   intervals = [
+       (F(-3, 4), F(-1, 2), F(1, 3)),
+       (F(1, 8), F(5, 8), F(2, 3)),
+   ]
+   endpoints = [x for a, b, _ in intervals for x in (a, b)]
+   signed = [
+       sum(weight * (b**k - a**k) / (b - a) for a, b, weight in intervals)
+       for k in range(8)
+   ]
+   coefficients = [F(1)]
+   for endpoint in endpoints:
+       low = [-endpoint * value for value in coefficients] + [F(0)]
+       high = [F(0)] + coefficients
+       coefficients = [a + b for a, b in zip(low, high)]
+   assert signed[0] == 0
+   for row in range(4):
+       assert sum(c * signed[row + j] for j, c in enumerate(coefficients)) == 0
+
 .. _metric graph reconstruction: https://www.jmlr.org/papers/v15/lecci14a.html
 .. _Gaussian mixture detection: https://arxiv.org/abs/1211.2265

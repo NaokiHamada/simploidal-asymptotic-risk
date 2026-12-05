@@ -231,10 +231,12 @@ unknown direction, and unknown measurement covariance. The chapter
 also prices reference observations and compares passive sampling
 with a controlled-window oracle. A moment-matched construction
 gives a finite-resolution lower bound for detecting extra support
-components under Gaussian measurement noise. A deconvolved Hankel
-rank bound supplies a computable certificate in a known-width
-interval family. Next, test stability under uncertain interval
-widths and broaden the geometric benchmark beyond affine supports.
+components under Gaussian measurement noise. Deconvolved Hankel
+matrices give a component-count certificate in the known-width
+family, and signed moments give endpoint guarantees with unknown
+widths for a piecewise uniform density. Next, test how the
+certificate changes when the latent density varies along each
+interval, and broaden the geometric benchmark beyond affine supports.
 
 Publication
 -----------
