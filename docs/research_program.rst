@@ -613,8 +613,7 @@ three-chart known-coordinate experiment additionally charges fresh
 noise calibration and reuses the validation first reads to estimate
 the chart translations. With a bound on chart contamination, a
 median pilot removes the requirement for clean pilot point labels.
-The next point-cloud experiment can remove the supplied chart
-coordinates and learn which chart a reading belongs to.
+
 :doc:`noisy_chart_labels` describes what an independent,
 misclassified chart label can identify and gives a sharp
 two-chart support-testing budget, including the separate
@@ -634,14 +633,26 @@ and shows how independent label repeats remove the need for
 trusted chart references in this model.
 :doc:`nonparametric_label_calibration` allows the unknown
 accuracy to vary within a power-law envelope and computes
-the optimal reference budget for single proxy labels. Compare
-common-depth validation with sequential validation after fitting an
-occupied arc independently. Vary the omitted mass and its distance
-past the endpoint, and include fitted projections that require
-endpoint and angular padding. Record false structural decisions,
-inconclusive decisions, and the number of readings charged to each
-phase. Use the known-coordinate fitting risk as a separate geometry
-reference when that oracle is available.
+the optimal reference budget for single proxy labels.
+:doc:`heterogeneous_proxy_reliability` allows reliability to
+vary across latent sites and gives exact repeat-cap
+identifiability bounds for omitted mass. It also computes a
+finite-sample certificate for the repeated-label count distribution.
+The remaining budget question is when a small repeat cap is enough
+for identification but still makes validation expensive.
+
+The next integrated experiment fits occupied arcs without supplied
+chart coordinates or trusted point labels. Compare independent proxy
+labels with chart assignments from the fitted geometry, including
+cases where the latter share errors with the coordinate estimates.
+At one fixed total budget, compare common-depth and sequential
+validation as curvature, intersection margin, omitted mass, and
+distance past the fitted endpoint vary. Account for endpoint and
+angular padding. Report false structural decisions, inconclusive
+outcomes, and charges for training, calibration and validation.
+Use the known-coordinate fitting risk as a geometry reference
+when it is available.
+
 
 Publication
 -----------
