@@ -405,6 +405,14 @@ thirteen rows and each edge receives at least seventeen rows,
 with at least one reading at each vertex. The minimum total
 is therefore 67 readings.
 
+The interpolation in
+:prf:ref:`thm-fifth-degree-sharp-uniform-higher-moments`
+extends the exact range of finite positive moments to twelve and
+thirteen readings and improves the sufficient range at eight
+through ten readings. The corner estimates in
+:prf:ref:`cor-fifth-degree-eleven-uniform-sites`
+also give the exact cutoff at eleven readings.
+
 .. code-block:: console
 
    python -m tools.risk_research.fifth_degree_conic_anchor_density_demo

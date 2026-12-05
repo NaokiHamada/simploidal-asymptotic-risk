@@ -124,10 +124,11 @@ Use existing finite-sample results
   gives the density of the five-anchor conic in coefficient space
   and quantifies its singularity near a repeated line.
   Under uniform sampling the second risk moment starts at thirteen
-  readings, and all positive moments for fourteen or more readings
-  are characterized in
-  :prf:ref:`cor-fifth-degree-uniform-higher-moments`.
-  The exact positive moment thresholds for eight through twelve
+  readings, and all positive moments for eleven or more readings
+  are characterized by :prf:ref:`cor-fifth-degree-eleven-uniform-sites`
+  and
+  :prf:ref:`thm-fifth-degree-sharp-uniform-higher-moments`.
+  The exact positive moment thresholds for eight through ten
   uniform readings remain open. For fixed sites, use the six-, seven-,
   and twenty-reading benchmarks in
   :prf:ref:`prop-finite-design-fifth-degree-certified-sites`.
