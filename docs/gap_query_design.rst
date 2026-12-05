@@ -274,11 +274,11 @@ Noisy membership with a hard query budget
 -----------------------------------------
 
 Now the only structural reply is a membership bit independently
-flipped with known probability :math:\`0<p<1/2\` on each query.
+flipped with known probability :math:`0<p<1/2` on each query.
 Each candidate admits repeated queries at a single interior point.
 Outside the candidates, the reply distribution agrees under all
 hypotheses. The goal remains the binary decision between
-:math:\`H_0\` and the union of the alternatives. This oracle is related
+:math:`H_0` and the union of the alternatives. This oracle is related
 to `sequential anomaly detection`_, whose usual objective is expected
 search cost for identifying an anomalous process.
 `Distilled sensing`_ provides related filtering methods for sparse
@@ -611,10 +611,10 @@ and a deferred decision separately. Impose a worst-case upper bound
    :math:`(1-q)(1-\eta)`, matching the lower bound.
 
 A cut certified by a hit in the continuous model can trigger the
-localization procedure. A join reached on a no-hit history carries
-the stated error guarantee under the selected budget and deferral
-rate. The output unresolved is compatible with a geometry estimate
-reported on parts of the support whose membership was established.
+localization procedure. The error guarantee bounds the unconditional
+probability of issuing a wrong cut or join. Deferral has its own
+probability bound. The output unresolved is compatible with a geometry
+estimate reported where support membership was established.
 
 Recovering several gaps
 -----------------------

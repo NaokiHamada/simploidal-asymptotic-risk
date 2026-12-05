@@ -2,7 +2,7 @@ Risk-based decisions at a candidate seam
 =========================================
 
 This chapter proceeds from membership-based structural decisions in
-:doc:\`gap_query_design\` to an edit that changes the fitted geometry.
+:doc:`gap_query_design` to an edit that changes the fitted geometry.
 Two labeled interval charts have a specified pair of endpoints as
 a candidate seam. An acquisition at the seam specifies the chart,
 so the two one-sided means can differ and can both be observed.
@@ -19,12 +19,12 @@ Pooling the two seam controls
    :label: thm-seam-pooling-risk
 
    Let the true function be affine on each chart, with respective
-   seam values :math:\`\theta_L,\theta_R\`. Use fixed positive counts
-   at all endpoints, with seam counts :math:\`n_L,n_R\`. Errors
-   have mean zero, common positive variance :math:\`\sigma^2\` and
+   seam values :math:`\theta_L,\theta_R`. Use fixed positive counts
+   at all endpoints, with seam counts :math:`n_L,n_R`. Errors
+   have mean zero, common positive variance :math:`\sigma^2` and
    are independent. Give the uniform evaluation measures on the
-   charts positive weights :math:\`w_L,w_R\` summing to one.
-   Write :math:\`d=\theta_R-\theta_L\` and :math:\`n=n_L+n_R\`.
+   charts positive weights :math:`w_L,w_R` summing to one.
+   Write :math:`d=\theta_R-\theta_L` and :math:`n=n_L+n_R`.
    The integrated prediction risk of ordinary least squares after
    joining minus that after splitting is
 
@@ -36,23 +36,23 @@ Pooling the two seam controls
           \left(\frac{w_L}{n_L}+\frac{w_R}{n_R}
                  -\frac{1}{n}\right).
 
-   In particular, for equal seam counts :math:\`n_L=n_R=m\`,
+   In particular, for equal seam counts :math:`n_L=n_R=m`,
    a join gives smaller risk exactly when
-   :math:\`|d|<\sigma\sqrt{2/m}\`; at equality the risks agree.
+   :math:`|d|<\sigma\sqrt{2/m}`; at equality the risks agree.
 
 .. prf:proof::
 
-   The seam basis has squared uniform integral :math:\`1/3\` on
+   The seam basis has squared uniform integral :math:`1/3` on
    each chart. With split controls the seam estimates are the two
    sample means and contribute only variance. With joined controls
    the common estimate is the average of all seam readings, so
-   its variance is :math:\`\sigma^2/n\`. Its biases in the two
-   fitted seam controls are :math:\`dn_R/n\` and
-   :math:\`-dn_L/n\`. The other endpoint sample means are unchanged
+   its variance is :math:`\sigma^2/n`. Its biases in the two
+   fitted seam controls are :math:`dn_R/n` and
+   :math:`-dn_L/n`. The other endpoint sample means are unchanged
    and independent of either seam fit, so their squared contributions
    cancel in the difference. Summing the two chart integrals proves
    the formula. Equal counts reduce it to
-   :math:\`d^2/12-\sigma^2/(6m)\`.
+   :math:`d^2/12-\sigma^2/(6m)`.
 
 This is the two-chart risk analogue of a `preliminary pooling problem`_.
 The risk comparison depends on the declared future fitting counts
@@ -90,8 +90,8 @@ An independent pilot for the edit
    Gaussian with mean :math:`d` and variance
    :math:`2\sigma^2/r`. Select the join when
    :math:`|\hat d|<t`. A wrong decision requires
-   :math:`|\hat d-d|\geq\rho\), which has probability at most
-   :math:`2\exp(-r\rho^2/(4\sigma^2))\).
+   :math:`|\hat d-d|\geq\rho`, which has probability at most
+   :math:`2\exp(-r\rho^2/(4\sigma^2))`.
 
    For the lower bound, choose two hypotheses with positive
    differences :math:`t-\rho,t+\rho`, and with seam
@@ -127,7 +127,9 @@ endpoint remains separate. The chart evaluation weights
 :math:`w_i>0` sum to one, and the designated endpoint counts
 :math:`n_i>0` are fixed. The ordering is a constraint on permitted
 identifications, rather than a geometric ordering estimated from the
-data.
+data. As in :prf:ref:`thm-seam-pooling-risk`, errors at all
+fixed observation rows are independent, centered, and have common
+variance :math:`\sigma^2`.
 
 .. prf:theorem:: Globally optimal joins in an ordered family
    :label: thm-seam-ordered-partition
