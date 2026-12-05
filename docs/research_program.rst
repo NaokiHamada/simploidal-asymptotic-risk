@@ -239,8 +239,12 @@ certificate extends endpoint recovery to piecewise polynomial
 densities with explicit boundary-derivative margins.
 :doc:`projected_chart_geometry` shows how to recover curved graph
 charts after finding separated intervals in a known projection.
-Next, compare the endpoint and coefficient certificates under
-approximate density models and projections in which chart images overlap.
+It also identifies polynomial sheets from population mixed moments
+when they share a projected interval. A local Hankel pencil bound
+certifies sheet values where ordinate gaps and densities satisfy
+stated margins. Incidence at a crossing can remain ambiguous.
+Next, test how those guarantees degrade for an estimated projection
+and approximate density or geometry models.
 
 Publication
 -----------
