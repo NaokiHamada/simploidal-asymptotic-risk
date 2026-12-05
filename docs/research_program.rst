@@ -339,8 +339,15 @@ first non-Gaussian cumulant. For unknown symmetric shapes
 and single Gaussian noise, the exact worst singleton exponent
 follows from the largest Hermite quadrature node allowed by a
 positive variance floor. Independent pairs retain the fourth-power
-order. The next checkpoint is to find what replaces the Hermite
-boundary when the point-null noise can also mix scales.
+order. Allowing bounded Gaussian scale mixtures under the
+point null changes the sharp singleton exponents. The largest
+ten variance-floor thresholds were certified exactly by
+univariate polynomials at odd Hermite quadrature orders.
+Between consecutive thresholds the exponent is constant,
+and at a threshold it exceeds the exponent immediately above
+it by four. The next checkpoint is to prove the polynomial
+certificate for general order or find a counterexample, then
+use the certified orders to price sparse independent repeats.
 
 Publication
 -----------

@@ -958,3 +958,435 @@ The maximum row sum gives :math:`x_r\le2\sqrt{r-1}`.
 Together with the lower bound on :math:`x_r` this yields
 :math:`r_\eta=\Theta(1/\eta)` as :math:`\eta\downarrow0`.
 The testing constants are for fixed :math:`\eta`.
+
+
+Allowing scale mixtures at the point null
+------------------------------------------
+
+Keep the previous unknown symmetric shape class with variance
+floor :math:`\eta`. Here the alternative still has single Gaussian
+noise of unknown variance, while at the point null the noise
+can have any centered Gaussian scale mixture. The null scales
+and the alternative variance have a common bound. Assume
+a strictly positive variance in the interior of the allowed
+interval for the lower constructions.
+
+.. prf:theorem:: Three sharp width regimes with an arbitrary null scale law
+   :label: thm-unknown-shape-mixture-null
+
+   Set :math:`\gamma=105^{-1/3}`. For sufficiently small
+   :math:`\Delta` and :math:`0<\delta\le1/4`, the minimax
+   singleton count for both errors at most :math:`\delta`
+   is of order :math:`\Delta^{-p}\log(1/\delta)` with
+
+   .. math::
+
+      p=
+      \begin{cases}
+      8 & 1/3<\eta\le1,\\
+      12 & \eta=1/3,\\
+      16 & \gamma\le\eta<1/3.
+      \end{cases}
+
+   Independent repeat pairs retain order
+   :math:`\Delta^{-4}\log(1/\delta)` for every
+   :math:`0<\eta\le1`. More generally, if
+   :math:`\eta^{2k-1}>1/(4k-1)!!` for an integer
+   :math:`k\ge1`, the singleton order is at most
+   :math:`\Delta^{-8k}\log(1/\delta)`.
+
+.. prf:proof::
+
+   Write :math:`s=\mathbb E Z^2`. Since :math:`|Z|\le1`,
+   :math:`\kappa_4(Z)\le s-3s^2`. If :math:`\eta>1/3`,
+   the observed fourth cumulant is uniformly negative on the
+   alternative by order :math:`h^4` and nonnegative on the
+   null. The single Gaussian null and the Rademacher alternative
+   with matched total variance give the lower order by the
+   weighted density argument above.
+
+   At :math:`\eta=1/3`, the only admissible shape with zero
+   fourth cumulant is the symmetric law of total mass one
+   third at :math:`\{-1,1\}`, with remaining mass at zero.
+   Indeed equality requires :math:`s=1/3` and
+   :math:`Z^4=Z^2` almost surely. Its sixth cumulant is
+   :math:`-2/9`. By compactness, for shapes with fourth
+   cumulant sufficiently close to zero, the sixth cumulant
+   is negative and bounded away from zero. If the observed
+   null and alternative fourth cumulants differ by at most
+   :math:`c h^6`, the null variance variable :math:`V`
+   satisfies :math:`3\operatorname{Var}(V)\le c h^6`.
+   Its observed sixth cumulant has magnitude at most a
+   constant times :math:`c h^6` by the bounded-scale
+   cumulant inequality in :prf:ref:`prop-delayed-width-cumulants`.
+   The alternative fourth cumulant of the shape is within
+   :math:`c h^2` of zero. With bounded :math:`h`, choosing
+   :math:`c` sufficiently small forces sixth-cumulant
+   separation at order :math:`h^6`. Take the three-point shape
+   with matched total variance and single Gaussian noise
+   for the lower order.
+
+   For the remaining upper bounds let :math:`v` be the
+   alternative Gaussian variance. Multiply the formal centered
+   transforms of the two observed laws by :math:`e^{-vt^2/2}`.
+   If their moments through degree :math:`2j` differ by at
+   most :math:`e`, coefficient comparison gives
+
+   .. math::
+
+      \mathbb E(V-v)^i
+        = \frac{h^{2i}\mathbb E Z^{2i}}{(2i-1)!!}
+          + O(e),\qquad 1\le i\le j.
+
+   The constants are uniform since :math:`v` is bounded.
+   If :math:`e/h^{4k}\to0` for a sequence with
+   :math:`j=2k`, the first and :math:`2k`-th moments of
+   :math:`Q=(V-v)/h^2` therefore approach
+   :math:`s` and :math:`\mathbb E Z^{4k}/(4k-1)!!`,
+   respectively. Jensen's inequality for the even power
+   requires :math:`s^{2k}\le s/(4k-1)!!` in a subsequential
+   limit. This is impossible under the strict inequality
+   in the theorem, giving uniform moment separation by
+   order :math:`h^{4k}`.
+
+   For :math:`k=2`, the endpoint :math:`\eta=\gamma`
+   also gives separation. Otherwise take a sequence with
+   :math:`e/h^8\to0`. Shape laws admit a weak limit, and
+   :math:`Q` laws are tight by their bounded fourth
+   moments. The moments of :math:`Q` through order three
+   pass to the limit by uniform integrability, and its
+   fourth moment is lower semicontinuous. Jensen and
+   :math:`\mathbb E Z^8\le s` force equalities at
+   :math:`s=\gamma`. Hence the limit of :math:`Q` is
+   constant and the limit shape has :math:`Z^2\in\{0,1\}`
+   almost surely. The second moment of :math:`Q` would then
+   equal both :math:`s^2` and :math:`\mathbb E Z^4/3=s/3`,
+   which is impossible at :math:`s=\gamma`.
+
+   The upper tests estimate the finite moment or cumulant
+   vector using the independent mean pilot and robust moment
+   estimates above. The distance of this estimate from the
+   compact null moment set can be thresholded at the proved
+   separation. For cumulants of orders four and six it
+   suffices to use their null vectors. If a grid implementation
+   is wanted, the scale-moment test above gives a linear
+   feasibility test using raw scale moments.
+
+   To prove the lower order for every fixed :math:`\eta<1/3`,
+   choose :math:`s\in[\eta,1/3)`. Take the symmetric shape
+   with total mass :math:`s` on :math:`\{-1,1\}` and its
+   remaining mass at zero. A real two-point variable
+   :math:`Q` can have first three moments
+   :math:`s,s/3,s/15`. Its required centered variance
+   :math:`a=s/3-s^2` is positive. If the required third
+   centered moment is :math:`b`, take the two opposite-sign
+   roots of :math:`u^2-(b/a)u-a=0` and use their unique
+   zero-mean weights, then translate by :math:`s`.
+   The quadratic identity verifies the variance and third
+   centered moment. Give the alternative noise variance
+   :math:`v_0` and the null noise variance law
+   :math:`v_0+h^2 Q` for an interior :math:`v_0`. The
+   null variances are admissible for small :math:`h`,
+   although :math:`Q` itself can be negative.
+   The transforms agree through order :math:`h^6`.
+   Both densities are smooth in :math:`h` with bounded
+   derivatives through order eight in a common weighted
+   square norm for small :math:`h`. More precisely, use a
+   fixed Gaussian reference density of variance
+   :math:`v_*<v_0` sufficiently close to :math:`v_0`.
+   The null density is bounded below by a fixed multiple
+   of this reference and all shifted Gaussian derivatives
+   in the expansion are uniformly square integrable against
+   its reciprocal. This bounds the alternative-to-null
+   chi-squared divergence by :math:`O(h^{16})`.
+
+   The independent-pair upper bound still uses the latent
+   covariance and uniformly bounded fourth moments. The
+   Gaussian submodel gives the paired lower bound from
+   :prf:ref:`thm-unknown-shape-variance-floor`.
+
+At floor :math:`1/4`, the singleton exponent is 12 with
+single Gaussian noise under both hypotheses and 16 when
+the point-null noise may mix scales. For the three-point
+shape with :math:`s=1/4`, the two-point variance correction
+has node polynomial :math:`x^2+x/5-2/15`. Its first
+unmatched moment is of degree four in the variance
+correction, hence degree eight in the centered observations.
+
+.. testcode::
+
+   from fractions import Fraction as F
+
+   moments = [F(1), F(1, 4)]
+   for degree in range(2, 5):
+       moments.append(-moments[degree - 1] / 5 + 2 * moments[degree - 2] / 15)
+   assert moments[2:4] == [F(1, 12), F(1, 60)]
+   assert moments[4] == F(7, 900) != F(1, 420)
+
+The sharp boundary for matching four scale moments
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The lower end of the exponent-16 range is exactly
+:math:`s_*=(5+\sqrt{10})^{-1}`. The transition itself has a
+different exponent from the interior on either side.
+
+.. prf:theorem:: The first lower variance-floor transition
+   :label: thm-mixture-null-four-moment-boundary
+
+   In :prf:ref:`thm-unknown-shape-mixture-null`, the singleton
+   exponent is 16 for :math:`s_*<\eta<1/3` and 20 at
+   :math:`\eta=s_*`. For every fixed :math:`0<\eta<s_*`,
+   the singleton count is at least of order
+   :math:`\Delta^{-24}\log(1/\delta)`.
+
+.. prf:proof::
+
+   Write :math:`W=Z^2`, :math:`d=\sqrt{10}` and
+   :math:`a=(5-d)/(5+d)`. The polynomial
+   :math:`P(w)=w(1-w)(w-a)^2` is nonnegative on
+   :math:`[0,1]`. Define a polynomial in a real variable
+   :math:`q` by replacing each :math:`w^j` by
+   :math:`(2j-1)!!q^j` in :math:`P`. The resulting
+   polynomial :math:`L` satisfies
+
+   .. math::
+
+      L(q) = \lambda(q-s_*)-(q-s_*)^2 B(q),\qquad
+      \lambda=\frac{-220+68d}{45},\qquad
+      B(q)=105q^2+(6d-15)q+\frac{28-8d}{3}.
+
+   The identity follows by expanding
+   :math:`L(q)=a^2 q-3(2a+a^2)q^2+15(1+2a)q^3-105q^4`.
+   Here :math:`\lambda<0` and the discriminant
+   :math:`-3335+940d` is strictly negative, so
+   :math:`B(q)\ge c(1+q^2)` for some :math:`c>0` on the
+   entire real line.
+
+   As in the previous proof, let :math:`e` be the largest
+   centered observed moment discrepancy up to the degree
+   being tested and put :math:`Q=(V-v)/h^2`. For each
+   :math:`j` up to half the tested degree,
+   :math:`\mathbb E W^j=(2j-1)!!\mathbb E Q^j+O(e/h^{2j})`.
+   In particular :math:`\mathbb E P(W)=\mathbb E L(Q)+O(e/h^8)`
+   since :math:`h` is bounded. If :math:`\eta>s_*`, the
+   tangent term in :math:`\mathbb E L(Q)` is bounded
+   away from zero on the negative side when
+   :math:`e/h^8` is sufficiently small. The nonnegative
+   :math:`P` therefore gives uniform separation in the
+   moments through degree eight. The two-scale lower
+   construction above gives exponent 16 on the stated
+   open interval.
+
+   At :math:`\eta=s_*`, suppose along a sequence the
+   moments through degree ten have :math:`e/h^{10}\to0`.
+   The polynomial identity and :math:`\mathbb E W\ge s_*`
+   imply
+
+   .. math::
+
+      0\le \mathbb E[(Q-s_*)^2 B(Q)] = o(h^2),\qquad
+      \mathbb E W-s_*=o(h^2).
+
+   Bounded null and alternative scales give
+   :math:`|Q|=O(h^{-2})`. For :math:`2\le j\le5`, expand
+   :math:`Q^j` at :math:`s_*` through the linear term.
+   The absolute remainder is bounded by
+   :math:`C h^{-2}(Q-s_*)^2(1+Q^2)` since the remaining
+   polynomial has degree at most three and :math:`h`
+   is bounded. Its expectation tends to zero, and
+   :math:`\mathbb E Q\to s_*`. Thus any limit shape
+   law has its first five :math:`W` moments equal to
+   the corresponding even moments of :math:`N(0,s_*)`.
+   It also has :math:`\mathbb E P(W)=0` and is supported
+   on :math:`\{0,a,1\}` in the :math:`W` coordinate.
+   The polynomial :math:`w(w-a)^2(w-1)^2` of degree five
+   has zero expectation there and positive expectation
+   for the square of the Gaussian. This contradiction
+   proves uniform separation of order :math:`h^{10}`.
+   The five-node Gaussian quadrature shape at variance
+   :math:`s_*` has support :math:`0,\pm\sqrt a,\pm1`.
+   It matches through degree nine. Single Gaussian
+   noise under both hypotheses with variance adjusted
+   as above gives the matching exponent-20 lower bound.
+
+   If :math:`\eta<s_*`, fix :math:`s\in[\eta,s_*)`.
+   The five-node Gaussian quadrature shape at variance
+   :math:`s` gives a :math:`W` law on zero and two
+   distinct interior points with strictly positive weights.
+   Its first four moments lie in the interior of the
+   moment set for :math:`[0,1]`: a supporting hyperplane
+   would provide a nonzero polynomial of degree at most
+   four, nonnegative on :math:`[0,1]`, vanishing at zero
+   and both interior points. Counting multiplicities
+   gives at least five roots. Perturb the target real
+   scale law from the constant :math:`s` to a three-point
+   law with mean :math:`s` on nearby distinct points.
+   Set the four target :math:`W` moments to its first
+   four moments multiplied by :math:`(2j-1)!!`,
+   respectively. They remain in the interior, so a
+   representing :math:`W` law exists. The target
+   scale moment matrix through degree four is positive
+   definite by the three distinct atoms.
+
+   Now prescribe the fifth scale moment by the fifth
+   moment of the representing :math:`W` law divided by
+   :math:`9!!`. A real scale law with all five moments
+   exists. To see this, give polynomials through degree
+   two the inner product of the positive moment matrix
+   and define a symmetric operator :math:`A` by
+   :math:`\langle p,Aq\rangle=\mathcal L(xpq)`, where
+   :math:`\mathcal L` is the five-moment functional.
+   The operator acts as multiplication by :math:`x`
+   on polynomials of degree at most one. Its spectral
+   law at the constant unit polynomial realizes moments
+   through degree four by inner products of
+   :math:`1,A1,A^21`. For degree five use
+   :math:`\langle A^21,A A^21\rangle=\mathcal L(x^5)`.
+   The law is finite. Form the symmetric shape from
+   :math:`Z=\pm\sqrt W` with equal conditional signs, and
+   use the spectrum just constructed for :math:`Q` in
+   the point null. The two observed transforms agree
+   through order :math:`h^{10}`. The same weighted
+   density argument bounds chi-squared divergence by
+   :math:`O(h^{24})`.
+
+For example, the variance floor :math:`1/8` is just above
+:math:`s_*\approx0.122515`. It is in the sharp exponent-16
+range, whereas the variance floor :math:`1/9` already
+requires at least exponent 24 under the larger null.
+
+Higher variance-floor transitions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The preceding polynomial argument gives a finite certificate
+at further odd Hermite quadrature orders. It also supplies
+matching lower bounds independently of the certificate.
+
+For :math:`k\ge1` put :math:`n=2k+1`. Let
+:math:`0<R_1<\cdots<R_k` be the squares of the positive
+standard Gaussian quadrature nodes of order :math:`n`,
+and set :math:`s_k=1/R_k`. Define
+
+.. math::
+
+   P(w)=w(R_k-w)\prod_{i<k}(w-R_i)^2,\qquad
+   L(t)=\sum_{j=1}^{2k} [w^j]P(w)\,(2j-1)!!\,t^j.
+
+For nonnegative :math:`t`, :math:`L(t)` is the expected
+localizing polynomial under the square of :math:`N(0,t)`.
+The polynomial is also used at real negative :math:`t`.
+
+.. prf:proposition:: A certificate for higher width exponents
+   :label: prop-mixture-null-higher-transitions
+
+   In the model of :prf:ref:`thm-unknown-shape-mixture-null`,
+   suppose
+
+   .. math::
+
+      \frac{(2k+1)!}{2}(1-t)-L(t)=(t-1)^2 B(t)
+
+   with :math:`B` strictly positive on :math:`\mathbb R`.
+   For :math:`\eta>s_k`, the singleton count is at most
+   order :math:`\Delta^{-8k}\log(1/\delta)`. At
+   :math:`\eta=s_k` it has exact exponent :math:`8k+4`.
+   For :math:`0<\eta<s_k` it has lower order
+   :math:`\Delta^{-(8k+8)}\log(1/\delta)` independently
+   of the positivity condition. Here and below an exact
+   exponent means matching bounds with the confidence factor
+   :math:`\log(1/\delta)`.
+
+.. prf:proof::
+
+   Normalize the shape squared to :math:`W=Z^2/s_k` and
+   the variance correction to :math:`Q=(V-v)/(h^2s_k)`.
+   The transformed moment relation in
+   :prf:ref:`thm-unknown-shape-mixture-null` is unchanged
+   in these units. The first :math:`2k` moments imply
+   :math:`\mathbb EP(W)=\mathbb EL(Q)+O(e/h^{4k})`.
+   The left-hand side is nonnegative. If
+   :math:`\eta>s_k` then :math:`\mathbb E Q` is bounded
+   away from one on the upper side for small
+   :math:`e/h^{4k}`. The tangent bounds
+   :math:`\mathbb EL(Q)` above by a negative constant,
+   giving uniform separation through observed degree
+   :math:`4k`.
+
+   At :math:`\eta=s_k`, if the moments through observed
+   degree :math:`4k+2` have :math:`e/h^{4k+2}\to0`, the
+   certificate implies
+   :math:`\mathbb E[(Q-1)^2B(Q)]=o(h^2)` and
+   :math:`\mathbb E Q\to1`. The degree of :math:`B`
+   is :math:`2k-2` and its leading coefficient is positive.
+   Since :math:`|Q|=O(h^{-2})`, the higher-power remainders
+   after linear expansion at one are bounded by
+   :math:`C h^{-2}(Q-1)^2 B(Q)` through degree
+   :math:`2k+1`. This forces the corresponding
+   :math:`Q` moments to tend to one. A subsequential
+   limit of :math:`W` therefore matches the first
+   :math:`2k+1` moments of the square of a standard
+   Gaussian and satisfies :math:`\mathbb E P(W)=0`.
+   Its support is among :math:`0,R_1,\ldots,R_k`.
+   The polynomial :math:`w\prod_{i=1}^k(w-R_i)^2`
+   vanishes on that support and has strictly positive
+   Gaussian-square expectation. This gives the required
+   separation through degree :math:`4k+2`. The
+   :math:`(2k+1)`-node Gaussian quadrature shape scaled to
+   variance :math:`s_k` with matched total variance
+   gives the lower bound by the Gaussian density expansion.
+
+   If :math:`\eta<s_k`, choose
+   :math:`s\in[\eta,s_k)` and scale this quadrature
+   to variance :math:`s`. The law of the squared shape
+   has mass at zero and at :math:`k` distinct interior
+   points of :math:`[0,1]`. Its first :math:`2k` moments
+   are interior to the compact support moment set since
+   a supporting polynomial would have at least
+   :math:`2k+1` roots counted with multiplicity.
+   Perturb the real variance correction from the constant
+   :math:`s` to a law on :math:`k+1` nearby distinct
+   points with the same mean. Its first :math:`2k`
+   moments, multiplied by :math:`(2j-1)!!`, are still
+   realizable by a shape squared on :math:`[0,1]`.
+   Its moment Gram matrix through degree :math:`k`
+   is positive definite. Prescribe the one remaining odd
+   scale moment using the shape moment of order
+   :math:`2k+1`. Compress multiplication to the
+   polynomials through degree :math:`k` as in
+   :prf:ref:`thm-mixture-null-four-moment-boundary`.
+   The spectral law at the constant realizes these
+   :math:`2k+1` moments since :math:`A^j1=x^j` for
+   :math:`j\le k` and the last moment is
+   :math:`\langle A^k1,A A^k1\rangle`.
+   The density comparison with this finite null scale
+   law matches through observed degree :math:`4k+2`,
+   giving chi-squared divergence :math:`O(h^{8k+8})`.
+
+An exact check of the hypothesis uses three ranges of the
+scale variable. For :math:`t<0` the coefficients of
+:math:`P` alternate in sign starting with a positive
+coefficient of :math:`w`. Consequently :math:`L(t)<0`
+there and the tangent is positive. On :math:`[0,1]`
+the Bernstein coefficients of the polynomial
+:math:`L(t)/(1-t)` of degree :math:`2k-1` are strictly
+below the tangent height except for the last coefficient
+at equality. This gives strict positivity of :math:`B`
+throughout :math:`[0,1)`. For :math:`t\ge1` the
+power coefficients of :math:`B(1+u)` are all positive.
+These latter two checks have been certified for
+:math:`k=1,\ldots,10`. The certificate isolates the largest
+root of :math:`\operatorname{He}_{2k+1}(\sqrt w)/\sqrt w`
+by rational intervals, reduces coefficients modulo that
+polynomial, and checks signs by rational interval evaluation.
+Run :code:`python -m tools.risk_research.projected_width_thresholds`
+to reproduce the thresholds.
+
+It follows that for :math:`2\le k\le10` the exact
+singleton exponent on :math:`s_k<\eta<s_{k-1}` is
+:math:`8k`, and at each of the ten thresholds
+:math:`\eta=s_k` it is :math:`8k+4`. For example
+:math:`s_3\approx0.07109444`: the exponent is 24
+between :math:`s_3` and :math:`s_2`, and 28 at
+:math:`s_3`. The lowest certified threshold is
+:math:`s_{10}\approx0.01623039`. The positivity
+criterion beyond the verified range remains open.
