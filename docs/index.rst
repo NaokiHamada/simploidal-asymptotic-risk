@@ -30,4 +30,5 @@ evaluation measure is specified separately from the sampling proportions.
    projected_reset_pilot
    projected_offset_moments
    projected_scale_estimation
+   projected_reference_scale
    references
