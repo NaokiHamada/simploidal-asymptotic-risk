@@ -1878,3 +1878,165 @@ the noise, so a single reset with repeated readings is preferable
 at that cost. Run
 :code:`python -m tools.risk_research.projected_reset_repeat_design`
 for the exact search.
+
+
+Choosing the repeat design with a calibration pilot
+---------------------------------------------------
+
+When the two noise components are unknown, an independent
+pilot can measure both before committing the rest of the
+budget. At each of :math:`r` pilot coordinates, use two
+independent resets and two readings per reset. The difference
+of the readings in a reset, divided by :math:`\sqrt2`,
+has variance :math:`v_i`. The difference of the two reset
+means, also divided by :math:`\sqrt2`, has variance
+:math:`z=v_s+v_i/2`. The within-reset and between-reset
+contrasts are independent Gaussian variables. Thus the pilot
+sample means of their squared values, :math:`\hat v_i`
+and :math:`\hat z`, satisfy
+
+.. math::
+
+   \frac{2r\hat v_i}{v_i}\sim\chi^2_{2r},
+   \qquad
+   \frac{r\hat z}{z}\sim\chi^2_r .
+
+Each contrast cancels the latent coordinate. Every pilot
+coordinate costs four readings and two resets.
+
+.. prf:proposition:: Information guarantee after pilot-based design selection
+   :label: prop-projected-pilot-repeat-guarantee
+
+   Use the design information of
+   :prf:ref:`prop-independent-offset-reset-design` with a fixed
+   reference support and density model and a finite candidate
+   set :math:`\mathcal D`. Suppose the pilot supplies intervals
+   :math:`[\underline v_i,\overline v_i]` and
+   :math:`[\underline z,\overline z]` jointly covering the
+   two variance parameters with probability at least
+   :math:`1-\delta`. Then the shared variance lies in
+
+   .. math::
+
+      \left[\max(0,\underline z-\overline v_i/2),
+            \max(0,\overline z-\underline v_i/2)\right]
+
+   on the same event. If a reset cost is uncertain, also
+   include a simultaneous interval for it.
+   For each design :math:`d`, let :math:`L_d` and
+   :math:`U_d` be its information evaluated at the upper
+   and lower corners of the resulting parameter box.
+   Let :math:`d_*` maximize :math:`L_d`. Then the same
+   event gives
+
+   .. math::
+
+      I_{d_*}\geq\max_d L_d,\qquad
+      \max_d I_d-I_{d_*}\leq \max_d U_d-\max_d L_d.
+
+   For a fixed total budget :math:`B` and actual pilot cost
+   :math:`P<B`, the post-pilot information at the leading
+   design scale is at least :math:`(B-P)\max_d L_d`.
+   The corresponding oracle with the whole budget has
+   information at most :math:`B\max_d U_d`.
+   These statements use cost fractions without integer
+   rounding of the final incomplete repeat group.
+
+.. prf:proof::
+
+   The interval for the shared component follows by
+   subtracting half the within-reset variance from the
+   between-reset variance. By the Gaussian covariance
+   monotonicity proved in the preceding sections, increasing
+   either variance cannot increase the design information.
+   In a design with at least two resets, the rank-one term
+   from estimating the effective variance is also increasing
+   in covariance when either variance increases. For a
+   single reset the invariant information is a minimum of
+   inverse-covariance quadratic forms, which are all
+   nonincreasing. Increasing the reset cost increases
+   the cost denominator. Hence the corners bracket every
+   design simultaneously. Maximizing the lower corner and
+   subtracting from the upper bound gives the claimed
+   inequalities, and scaling by the available budgets
+   gives the information comparison.
+
+The rectangle assumes uncertainty in the two noise variances and
+possibly the reset cost, with the other population quantities
+fixed at the reference model. The guarantee concerns the
+leading information of the selected design conditional on the
+pilot. It is separate from the finite-sample power of a test
+that also learns the contrast weights.
+
+Pilot cost in the order-seven example
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use reset cost one and admissible designs
+:math:`(L,k)\in\{(1,1),(1,2),(1,3),(2,1),(2,2),(3,1)\}`.
+The reference total variance is :math:`0.12^2`.
+Compare a fixed design :math:`(2,1)` at full budget,
+selection at the point pilot estimate, and selection by the
+lower information bound from a 95 percent simultaneous
+variance rectangle. The two selected designs spend six cost
+units per pilot coordinate before starting the cloud.
+The table uses the true model information for the selected
+design, scaled by the remaining budget and divided by the
+oracle information at full budget. Results average 4096
+pilot draws. The candidate moment derivatives and evaluation
+of post-pilot information use the benchmark density.
+
+.. list-table:: Relative information after charging pilot observations
+   :header-rows: 1
+
+   * - Total cost
+     - Shared fraction
+     - Pilot coordinates
+     - Fixed design
+     - Plug-in selection
+     - Lower-bound selection
+   * - 2048
+     - 0.10
+     - 8
+     - 0.776
+     - 0.932
+     - 0.843
+   * - 2048
+     - 0.10
+     - 32
+     - 0.776
+     - 0.894
+     - 0.819
+   * - 2048
+     - 0.50
+     - 8
+     - 0.933
+     - 0.884
+     - 0.974
+   * - 2048
+     - 0.50
+     - 32
+     - 0.933
+     - 0.883
+     - 0.906
+   * - 32768
+     - 0.10
+     - 32
+     - 0.776
+     - 0.981
+     - 0.899
+   * - 32768
+     - 0.50
+     - 32
+     - 0.933
+     - 0.968
+     - 0.994
+
+The tighter guarantee can sacrifice average information under
+low shared noise. It reduces the cost of picking the wrong design
+in the higher-shared-noise scenario. At the smaller total budget,
+increasing the pilot from eight to 32 coordinates lowers the
+average information of both rules in these cases. Run
+:code:`python -m tools.risk_research.projected_repeat_pilot`
+with NumPy 2.1.1 and SciPy 1.14.1 for the default seed 170141.
+The ordering of the comparisons in the table also holds with
+seed 393241.

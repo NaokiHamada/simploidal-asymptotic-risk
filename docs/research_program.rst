@@ -273,8 +273,11 @@ all local tilt information regardless of the repeat design.
 Repeating at the same latent coordinate after independent resets
 restores tilt information in the low-order case. The cost
 calculation compares the number of resets with readings per reset.
-The next checkpoint is to assess pilot-based design selection
-when the shared variance and reset costs have to be learned.
+Independent reset contrasts supply variance intervals for
+pilot-based selection. The information guarantee and benchmark
+charge the pilot against the full budget. The next checkpoint
+is to validate the resulting plug-in tests under measured
+deviations from Gaussian repeat errors and uncertain support.
 
 Publication
 -----------
