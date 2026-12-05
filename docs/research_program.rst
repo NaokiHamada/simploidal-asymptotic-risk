@@ -394,8 +394,16 @@ it retains the fourth-power order. With only conditional second
 moments the sharp order for two or three resets is sixth power,
 whereas four resets suffice for the fourth-power order. The
 intermediate moment bounds give explicit upper and lower exponents.
-The next checkpoint is to close their gap and quantify the costs
-of certifying a conditional moment bound.
+In :doc:`projected_offset_moments`, a moment bound on the
+persistent effect gives a sharp interpolation at two resets
+when its moment cap has at least the order of the reset-error
+moment cap. Three resets recover the fourth-power order with just
+a persistent second-moment bound. The next checkpoint is to
+close the gap for intermediate reset-error moments when the
+persistent effect remains unbounded. Matching conditional
+noise moments across modes closes that gap at two resets,
+without requiring the noise laws to agree. The general
+unmatched-moment comparison remains open.
 
 Publication
 -----------
