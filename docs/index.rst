@@ -36,6 +36,7 @@ evaluation measure is specified separately from the sampling proportions.
    logarithmic_jitter_allocation
    covariance_uniform_jitter
    covariance_interval_risk
+   gaussian_covariance_pilots
    single_control_boundary_transfer
    zdt3_dominance_certificates
    zdt3_joint_structure_fit
