@@ -327,8 +327,12 @@ unrestricted. A Wronskian gives a sufficient finite moment count
 under endpoint, degree and scale-count caps. For resolving a short
 uniform interval, matching upper and lower bounds separate
 singleton and paired sample orders. Independent pairs recover the order available with known
-variance. The next checkpoint is to examine width and noise scale
-resolution together when the noise variance is itself mixed.
+variance. Gaussian quadrature and a monic polynomial norm
+give matching rate orders for uniform width with a finite
+alternative noise scale count, even when the point null
+has an arbitrary bounded scale law. The next checkpoint is
+to extend the comparison to nonuniform latent intervals
+and determine which shapes preserve the same moment obstruction.
 
 Publication
 -----------

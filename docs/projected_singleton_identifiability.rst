@@ -211,7 +211,7 @@ intervals and up to two noise scales it is order 134.
 
 
 Resolving a short latent interval
---------------------------------
+---------------------------------
 
 A population identification result still leaves a sample
 cost near a vanishing interval width. Suppose the latent
@@ -362,3 +362,224 @@ The moment constants can be checked without simulation:
    # Leading raw count coefficients after removing powers of v and h.
    assert 2 * 24 / F(1, 15)**2 == 10800
    assert 4 / F(1, 3)**2 == 2 * 2 / F(1, 3)**2 == 36
+
+
+Resolving width under an unknown finite scale mixture
+------------------------------------------------------
+
+Consider a Gaussian point null with unknown center and
+a variance in a bounded interval with positive interior.
+Under the alternative the signal is uniform with half-width
+:math:`h` and the raw noise is an independent mixture of
+at most :math:`q` centered Gaussians with bounded variances.
+The half-width is bounded above, and observations across
+latent draws are independent.
+
+.. prf:theorem:: Matching width orders against a Gaussian point null
+   :label: thm-width-quadrature-rates
+
+   For fixed :math:`q\ge1`, testing the point null
+   against :math:`h\ge\Delta` requires and suffices, up
+   to constants, to use
+   :math:`\Delta^{-8q}\log(1/\delta)` singleton
+   readings for both errors at most :math:`\delta\le1/4`.
+   Independent repeat pairs have raw sample order
+   :math:`\Delta^{-4}\log(1/\delta)`.
+
+.. prf:proof::
+
+   The `hyperbolic-sine product`_ gives
+
+   .. math::
+
+      g(u)=\frac{\sinh(\sqrt{2u})}{\sqrt{2u}}
+           =\prod_{j\ge1}\left(1+\frac{2u}{\pi^2j^2}\right).
+
+   Let :math:`T` be the sum of independent exponentials
+   with means :math:`2/(\pi^2j^2)`. The sum is finite
+   almost surely and has an exponential moment near zero.
+   Its Laplace transform is :math:`1/g(u)`. Its law has
+   infinite support and positive definite moment Gram matrices.
+   A `Gaussian quadrature rule`_ for this law gives a
+   positive :math:`q`-atom variable :math:`T_q` matching
+   its moments through order :math:`2q-1`.
+
+   Fix null noise variance :math:`v_0` in the interior.
+   Give the alternative noise variance the law
+   :math:`v_0-h^2T_q`, admissible for small :math:`h`.
+   At center zero the observed transform is
+
+   .. math::
+
+      e^{v_0 t^2/2}g(h^2t^2/2)
+                            \mathbb E e^{-h^2t^2T_q/2} .
+
+   Moment matching cancels all corrections of order
+   less than :math:`h^{4q}` to the null transform.
+   The alternative density averages a Gaussian of variance
+   :math:`v_0-h^2T_q` translated by :math:`hL`, where
+   :math:`L` is uniform on :math:`[-1,1]`. Its
+   derivatives in :math:`h` through order :math:`4q`
+   are uniformly bounded in :math:`L^2(f_{v_0}^{-1})`
+   for small :math:`h`, because shifts and variance
+   changes stay uniformly small. The coefficients up to
+   order :math:`4q-1` vanish after subtracting the null:
+   their Laplace transforms vanish by the displayed
+   matching, and at zero every coefficient is a polynomial
+   times :math:`f_{v_0}`. Chi-squared divergence per
+   reading is therefore :math:`O(h^{8q})`, giving
+   the lower order as in
+   :prf:ref:`thm-uniform-width-singleton-pair`.
+
+   For the singleton upper bound compare centered observed
+   even moments through order :math:`4q` to those of
+   a Gaussian of the same total variance :math:`s`.
+   Rescale units so :math:`h\le1`. Let :math:`F(z)`
+   be the centered observed moment series with
+   :math:`t=\sqrt{2z}`, multiplied by :math:`e^{-sz}`.
+   If the tested even moment discrepancies are all
+   bounded by :math:`\eta`, the nonconstant coefficients
+   of :math:`F(z)-1` through order :math:`2q` are
+   :math:`O_q(\eta)`, with the variance cap fixed.
+   For the alternative put :math:`Q=(s-V)/h^2`, which
+   has at most :math:`q` atoms. The transform identity is
+
+   .. math::
+
+      \mathbb E e^{-uQ}=F(u/h^2)/g(u).
+
+   The moments of :math:`Q` through order :math:`2q`
+   then differ from those of :math:`T` by
+   :math:`O_q(\eta h^{-4q})`. The moment matrix of
+   :math:`Q` on powers zero through :math:`q` has
+   rank at most :math:`q`. The corresponding matrix
+   for :math:`T` is positive definite. Therefore
+   :math:`\eta h^{-4q}` is bounded away from zero.
+   At least one of the tested observed moment differences
+   has magnitude at least a constant times :math:`h^{4q}`.
+
+   An independent mean pilot and median-of-means on
+   centered powers estimate the moments and variance to
+   accuracy of order :math:`\Delta^{4q}` with the
+   stated singleton upper order. Gaussian scale and
+   width bounds give uniform bounds on the needed
+   centered moments, and the mean pilot controls the
+   centering error. Thresholding the discrepancies
+   from fitted Gaussian moments completes the test.
+   The paired upper argument of
+   :prf:ref:`thm-uniform-width-singleton-pair` uses
+   independent centered errors with bounded fourth
+   moment and applies unchanged. The Gaussian
+   alternative from that result supplies the paired lower
+   bound.
+
+.. _hyperbolic-sine product: https://dlmf.nist.gov/4.36.E1
+.. _Gaussian quadrature rule: https://dlmf.nist.gov/3.5.v
+
+For each fixed number of permitted scales the lower
+construction uses variances arbitrarily close to the
+positive reference variance. Allowing arbitrarily many
+finite scales therefore precludes a uniform polynomial
+singleton sample bound in this comparison. The independent
+repeat order is uniform over the number of scales under the
+common variance cap.
+
+
+Allowing an arbitrary scale law under the point null
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The same orders hold under a larger null: the latent law
+is a point and its centered Gaussian noise can have any
+scale law supported below the common finite variance cap.
+The alternative retains at most :math:`q` noise scales.
+This follows by comparing the observed moment vector to
+the full set of null scale-mixture moment vectors.
+
+Take a candidate null variance variable :math:`V_0` and
+an alternative variance variable :math:`V_1`. If the
+centered observed moments through order :math:`4q` agree
+to accuracy :math:`\eta`, divide their formal generating
+series by :math:`g(h^2z)` with :math:`z=t^2/2`.
+The moments of :math:`V_1` through order :math:`2q`
+then agree to :math:`O_q(\eta)` with those of the real
+variable :math:`V_0-h^2T`, with an independent
+:math:`T` as above. The coefficients of the truncated
+division are uniformly bounded for bounded :math:`h`.
+Only moments of the real variable are used, so its values
+need not be admissible noise variances.
+
+Let :math:`\pi` be the monic polynomial of degree
+:math:`q` vanishing at every atom of :math:`V_1`,
+adding roots at zero if needed. The coefficient sum of
+:math:`\pi^2` in absolute value is bounded by
+:math:`(1+B_0)^{2q}` if :math:`B_0` is the common
+variance cap. Now :math:`\mathbb E\pi^2(V_1)=0`.
+For every fixed :math:`V_0=s`, the polynomial
+:math:`\pi(s-h^2T)` in :math:`T` has degree
+:math:`q` and leading coefficient :math:`(-h^2)^q`.
+Let :math:`G_q>0` be the smallest mean square of a
+monic degree-:math:`q` polynomial under the law of
+:math:`T`, attained by its orthogonal polynomial.
+It follows that
+
+.. math::
+
+   \mathbb E\,\pi^2(V_0-h^2T)\ge h^{4q}G_q .
+
+The moment difference bound therefore forces
+:math:`\eta\ge c h^{4q}` for a constant uniform in
+the null scale law. This gives the same singleton upper
+order by estimating the observed moments and testing their
+distance to the null moment set. For a finite implementation,
+discretize the bounded variance interval on a grid of mesh
+at most a constant times :math:`\Delta^{4q}`.
+Rounding a scale to its nearest grid point perturbs every
+fixed-order null moment by at most a constant times the
+mesh. Feasibility of grid weights within the required moment
+tolerances is a linear program. The Gaussian point null
+already gives the lower order, and the paired comparison
+still uses only an independent-noise fourth-moment bound.
+
+Exact quadrature gaps
+~~~~~~~~~~~~~~~~~~~~~
+
+The moments of :math:`T` come from the reciprocal power
+series of :math:`g`. The Gaussian quadrature gap in
+the moment of order :math:`2q` is exactly :math:`G_q`:
+subtracting the square of the monic node polynomial from
+:math:`t^{2q}` leaves a polynomial of degree at most
+:math:`2q-1`, and the square vanishes at all nodes.
+The first unmatched observed moment is of order
+:math:`4q`, with difference from the Gaussian null
+
+.. math::
+
+   -\frac{(4q)!}{2^{2q}(2q)!}G_q\, h^{4q}.
+
+Run :code:`python -m tools.risk_research.projected_width_quadrature_alias`
+for exact coefficients through four noise scales.
+
+
+.. list-table:: Low-order aliases and singleton sample exponents
+   :header-rows: 1
+
+   * - Noise scales in the quadrature alternative
+     - Observed moments matched through order
+     - First differing order
+     - Singleton exponent in the inverse half-width
+   * - 1
+     - 3
+     - 4
+     - 8
+   * - 2
+     - 7
+     - 8
+     - 16
+   * - 3
+     - 11
+     - 12
+     - 24
+   * - 4
+     - 15
+     - 16
+     - 32
