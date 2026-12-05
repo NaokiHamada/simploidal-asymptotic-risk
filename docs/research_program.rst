@@ -501,7 +501,10 @@ At fixed axial variance the same chapter proves that adaptive
 selection lowers validation cost by a logarithmic factor and gives
 an exact conditional null test without known noise variance. The next
 checkpoint is the adaptive validation lower bound at vanishing
-axial variance.
+axial variance. For affine charts, :doc:`implicit_affine_support`
+provides a projection-free route from noisy point-cloud moments to
+the occupied intervals, even when supporting lines cross. The same
+moment matrix gives a boundary estimate of isotropic reading noise.
 
 Publication
 -----------
