@@ -1,6 +1,6 @@
 # Recovered experiment evidence
 
-This collection preserves 98 saved experiment records and 117 Python scripts,
+This collection preserves 98 saved experiment records and 118 Python scripts,
 including imported helpers. The records cover exact finite comparisons, seed-based
 holdouts, counterexamples, and simulation results. The worktree names group the
 records with their inputs and checkers. The [manifest](manifest.json) records the

@@ -1207,6 +1207,13 @@
     "worktree_head": null
   },
   {
+    "path": "risk-positive-clone-margin-scratch/check_directional_excess_cycle_rank.py",
+    "kind": "dependency",
+    "original_path": "check_directional_excess_cycle_rank.py",
+    "original_sha256": "6dfcfe829a8ff409f011da61841e0922c65dfb0c4b1730fd35fa10c339087ee8",
+    "worktree_head": null
+  },
+  {
     "path": "risk-positive-clone-margin-scratch/check_nonbipartite_directional_parity.py",
     "kind": "dependency",
     "original_path": "check_nonbipartite_directional_parity.py",
