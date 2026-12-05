@@ -236,9 +236,11 @@ matrices give a component-count certificate in the known-width
 family, and signed moments give endpoint guarantees with unknown
 widths for a piecewise uniform density. A confluent moment
 certificate extends endpoint recovery to piecewise polynomial
-densities with explicit boundary-derivative margins. Next, compare
-these count and endpoint certificates on noisy fitted geometries
-where chart directions vary and the density model is approximate.
+densities with explicit boundary-derivative margins.
+:doc:`projected_chart_geometry` shows how to recover curved graph
+charts after finding separated intervals in a known projection.
+Next, compare the endpoint and coefficient certificates under
+approximate density models and projections in which chart images overlap.
 
 Publication
 -----------

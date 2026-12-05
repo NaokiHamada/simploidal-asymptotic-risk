@@ -24,4 +24,5 @@ evaluation measure is specified separately from the sampling proportions.
    seam_design
    pareto_oracles
    passive_topology
+   projected_chart_geometry
    references
