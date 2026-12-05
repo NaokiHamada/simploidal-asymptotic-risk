@@ -148,6 +148,9 @@ Use existing finite-sample results
   family, with an example where single-edge degree changes miss the optimum.
   With degree fixed on each edge, the same chapter gives a globally
   optimal probability design for interval graphs.
+  For regular graphs with equal edge weights and degrees,
+  :doc:`regular_interval_graph_design` reduces the optimum to one interval
+  and quantifies how cubic sites change with vertex valence.
 * **Latent coordinates.** Use :prf:ref:`thm-finite-design-point-cloud-risk`
   for conditional local shape uncertainty under a fixed incidence structure.
   Use :prf:ref:`thm-finite-design-point-cloud-shared-noise` when the same
