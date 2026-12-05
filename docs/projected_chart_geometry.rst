@@ -121,3 +121,137 @@ positive level, the two polynomial coefficient bounds control the
 quotient :math:`\hat g/\hat f` once the density error is below
 half that level. This separates uncertainty in the projected
 support from uncertainty in the estimated chart.
+
+Several graph charts on the same projected interval
+----------------------------------------------------
+
+Separating the projected intervals is one way to find the
+charts. A different population model allows whole intervals
+to overlap. Let all :math:`m\leq M` charts be graphs of pairwise
+distinct polynomials :math:`p_i` of degree at most :math:`D`
+on the same known interval :math:`I`. Let their sampling
+densities :math:`f_i` be nonzero nonnegative polynomials of
+degree at most :math:`d` there, with their integrals summing
+to one. Chart labels remain unobserved. Let both coordinate
+measurement noises be independent Gaussian errors with known
+variances, also independent of the latent point.
+
+.. prf:proposition:: Population recovery of the polynomial sheets
+   :label: prop-projected-overlapping-charts
+
+   All chart polynomials are determined up to permutation by
+   the deconvolved mixed population moments
+   :math:`\mathbb E[X^j Y^k]` for
+   :math:`0\leq k\leq2M-1` and :math:`0\leq j\leq d+kD`,
+   where :math:`Y` denotes the latent transverse coordinate.
+
+.. prf:proof::
+
+   Products of the one-dimensional Gaussian deconvolution
+   polynomials recover these moments from the noisy
+   coordinates by independence conditional on the latent
+   point. For each transverse order :math:`k` define
+
+   .. math::
+
+      g_k(x)=\sum_{i=1}^m f_i(x)p_i(x)^k.
+
+   The observed mixed moments are the ordinary Lebesgue
+   moments of :math:`g_k` on :math:`I`.
+   As :math:`g_k` has degree at most :math:`d+kD`,
+   the one-interval moment map from
+   :prf:ref:`thm-projected-chart-moments` recovers it.
+
+   At an intrinsic coordinate :math:`x`, the Hankel
+   matrix of :math:`g_0(x),\ldots,g_{2M-2}(x)` is the
+   moment matrix of a nonnegative finite measure with
+   atoms :math:`p_i(x)` and weights :math:`f_i(x)`.
+   Its rank equals :math:`m` when every density is
+   positive and all chart values differ. The exceptional
+   coordinates are finite: the densities and pairwise
+   polynomial differences are nonzero polynomials.
+   Thus the maximum rank over :math:`I` is :math:`m`.
+   At each rank-full coordinate, the leading
+   Hankel system from
+   :prf:ref:`thm-passive-unknown-width-rank` recovers
+   the monic polynomial in :math:`y` whose roots
+   are the :math:`m` chart values. This uses
+   :math:`g_k(x)` through order :math:`2m-1`.
+
+   Globally this monic polynomial is
+   :math:`B(x,y)=\prod_{i=1}^m(y-p_i(x))`.
+   Each coefficient of :math:`y^{m-j}` is a polynomial
+   in :math:`x` of degree at most :math:`jD`, so values
+   at :math:`mD+1` distinct rank-full coordinates
+   determine all coefficients by interpolation.
+   Factoring in :math:`\mathbb R[x,y]` recovers the
+   multiset of graph polynomials.
+
+Incidence at a crossing is a separate target. For example,
+two labeled sheets :math:`y=x` and :math:`y=-x` with
+the same positive sampling density give the same law of
+embedded observations whether the two preimages of the
+origin are identified or carry separate chart labels.
+Identification changes the connectedness of the abstract
+domain. The shared image and its sampling law are unchanged,
+so data in this observation model leave that incidence
+decision ambiguous.
+
+Stable ordinate recovery at separated coordinates
+--------------------------------------------------
+
+For the shared-projection model, fix a coordinate :math:`x`
+at which all :math:`f_i(x)\geq w_0>0`, all ordinate values
+lie in :math:`[-1,1]`, and all pairwise ordinate distances
+are at least :math:`\Delta\in(0,2]`. The ordinates may
+always be rescaled when an upper bound is available.
+
+.. prf:proposition:: A Hankel pencil bound for the local sheet values
+   :label: prop-projected-sheet-stability
+
+   Put :math:`\gamma=(w_0/M)(\Delta/2)^{2(M-1)}`.
+   If every estimated :math:`g_k(x)`, for
+   :math:`0\leq k\leq2M-1`, has error at most
+   :math:`\beta\leq\gamma/(4M)`, the number :math:`m`
+   of sheets is recovered by the Hankel eigenvalue threshold
+   :math:`\gamma/2`. Sorted generalized eigenvalues of
+   the leading shifted and unshifted estimated moment
+   matrices of size :math:`m` recover the sorted
+   ordinates with maximum error at most
+
+   .. math::
+
+      \frac{2M\beta}{\gamma-M\beta}.
+
+.. prf:proof::
+
+   The rank and gap bound follows from the positive
+   Vandermonde argument of
+   :prf:ref:`prop-passive-deconvolved-moment-rank`.
+   The weights here are density evaluations and need not
+   sum to one for that argument. The Hankel perturbation has
+   operator norm at most :math:`M\beta`, proving the rank
+   certificate and positive definiteness of the estimated
+   leading unshifted block.
+
+   For the exact leading blocks :math:`H,G`, with
+   :math:`G` the block shifted by one transverse moment,
+   the quotient :math:`v^\top Gv/(v^\top Hv)` is a
+   weighted average of the ordinates and belongs to
+   :math:`[-1,1]` for all nonzero :math:`v`.
+   Both estimated blocks have operator error at most
+   :math:`M\beta`, while
+   :math:`v^\top \hat H v\geq(\gamma-M\beta)\|v\|^2`.
+   Subtracting the quotients therefore bounds their
+   absolute difference by the displayed amount,
+   uniformly in :math:`v`. The generalized min-max
+   principle transfers this bound to the ordered
+   eigenvalues. The exact generalized eigenvalues are
+   the ordinates by simultaneous congruence of the
+   two exact blocks to their weight and
+   weight-times-ordinate diagonal matrices.
+
+The estimate is local to coordinates where the densities and
+ordinate gaps meet the specified margins. The guarantee therefore
+describes the resolution of the recovered sheets independently
+of the unknown abstract incidence at a crossing.
