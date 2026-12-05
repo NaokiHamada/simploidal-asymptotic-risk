@@ -2777,3 +2777,143 @@ variance must still be priced when converting that gain to
 a finite test. Run
 :code:`python -m tools.risk_research.projected_scalar_moment_bounds`
 for the exact paired covariance calculations.
+
+
+Allocating separate pilots for a scalar finite test
+--------------------------------------------------
+
+The scalar procedure has two pilot costs. The first controls
+the product remainder from estimating the noise and latent
+moments. The second can estimate the variance of the fixed
+scalar row after conditioning on the first pilot. Let
+:math:`N` be the budget in independent pairs,
+:math:`s` pairs used for the moment pilot, and
+:math:`t` pairs for the scalar variance pilot. Use
+:math:`n=N-s-t` pairs for the final contrast.
+
+Suppose the moment pilot gives componentwise errors
+of order :math:`s^{-1/2}` with uniform constants and the
+triangular inverse and contrast are bounded. The product
+remainder is then at most :math:`A/s`, for a suitable
+positive constant :math:`A`. After fixing the scalar row
+using the first pilot, apply median-of-means to squared
+differences of independent scalar rows from the second pilot.
+A known conditional fourth-moment envelope yields an absolute
+variance error radius proportional to :math:`t^{-1/2}`.
+On the variance event the sample estimate plus this radius
+is at most :math:`V+C/\sqrt t`, where :math:`V>0`
+is the true conditional scalar variance and :math:`C`
+is a positive constant. Pricing the main-stage variance and
+support allowance separately gives the sampling radius model
+
+.. math::
+
+   {\cal R}(s,t)=\frac{A}{s}
+           +B\sqrt{\frac{1+D/\sqrt t}{N-s-t}},
+              \qquad A,B,D>0 .
+
+Here :math:`B` includes the true standard deviation and
+the main block cost. The ratio :math:`D` is the variance
+uncertainty constant divided by :math:`V`. Pilot events
+and the main sampling event can be combined by a union bound.
+
+.. prf:proposition:: Optimal continuous allocations for the two pilot costs
+   :label: prop-two-pilot-paired-allocation
+
+   With fixed positive :math:`A,B,D`, the unique
+   continuous minimizer of :math:`{\cal R}` satisfies,
+   writing :math:`n=N-s-t`,
+
+   .. math::
+
+      s=\sqrt{2A/B}\;n^{3/4}(1+D/\sqrt t)^{-1/4},
+      \qquad
+      2t^{3/2}+2Dt=Dn.
+
+   As :math:`N\to\infty`, these counts satisfy
+
+   .. math::
+
+      s\sim\sqrt{2A/B}\,N^{3/4},\qquad
+      t\sim(D/2)^{2/3}N^{2/3},\qquad
+      {\cal R}(s,t)\sim B/\sqrt N.
+
+.. prf:proof::
+
+   The radius grows without bound at the boundary
+   :math:`s=0`, :math:`t=0`, or :math:`n=0`.
+   Differentiating at an interior minimizer gives the
+   two equations. For fixed :math:`n>0` the second
+   equation has one positive solution :math:`t(n)`
+   increasing in :math:`n`. Then the first gives
+   :math:`s(n)` increasing in :math:`n` too.
+   Consequently :math:`n+s(n)+t(n)=N` has a unique
+   root. This also provides a nested scalar search for
+   the optimal allocation.
+
+   Choosing positive counts of orders :math:`N^{3/4}`
+   and :math:`N^{2/3}` makes
+   :math:`\sqrt N{\cal R}(s,t)` tend to :math:`B`.
+   Since :math:`{\cal R}\ge B/\sqrt n`, the
+   minimizing main count therefore satisfies
+   :math:`n/N\to1`. The two equations give the claimed
+   pilot asymptotics and the limiting radius.
+
+Reference calculation for the order-seven contrast
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The table uses the reference scalar contrast of the preceding
+section. For the moment pilot it uses the true feature
+variances and the population inverse to evaluate the
+coefficient of the product bound. The scalar variance
+and its fourth central moment come from the exact joint
+pair law. The moment, variance and main block counts used
+in the constants are 53, 35 and 33, respectively. The
+calculation describes a reference budget, with continuous
+counts and without the separate support allowance.
+
+.. list-table:: Reference fractions and radius after both pilots
+   :header-rows: 1
+
+   * - Raw error
+     - Budget in pairs
+     - Moment pilot fraction
+     - Variance pilot fraction
+     - Radius
+   * - Gaussian
+     - 32768
+     - 0.419
+     - 0.170
+     - 0.009459
+   * - Gaussian
+     - 1000000
+     - 0.296
+     - 0.139
+     - 0.000710
+   * - Gaussian
+     - 100000000
+     - 0.140
+     - 0.054
+     - 0.000039
+   * - Mixture
+     - 32768
+     - 0.317
+     - 0.221
+     - 0.029352
+   * - Mixture
+     - 1000000
+     - 0.227
+     - 0.223
+     - 0.002017
+   * - Mixture
+     - 100000000
+     - 0.122
+     - 0.133
+     - 0.000084
+
+These radii price a conservative guarantee, whereas the previous
+finite rejection rates used a studentized limit. The fact that a
+reference radius exceeds the tilt signal at a given budget limits
+this guarantee for that budget. Run
+:code:`python -m tools.risk_research.projected_two_pilot_allocation`
+for the population moment calculation and allocation search.

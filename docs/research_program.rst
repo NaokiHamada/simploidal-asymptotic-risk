@@ -289,9 +289,12 @@ Gaussian scale mixture admits a pilot for one variance that
 bounds every needed power variance. A scalar paired contrast
 has an exact product remainder in the pilot errors and a
 quadratic allowance for coarse support. Its reference variance
-is much smaller than the featurewise bound. The next checkpoint
-is to price the pilot accuracy and scalar variance estimation in
-a complete finite detection rule.
+is much smaller than the featurewise bound. Separate moment and
+variance pilots give explicit budget orders and an exact scalar
+allocation search. At the benchmark signal, these conservative
+radii still need far more pairs than the asymptotic test. The
+next checkpoint is to compare tighter distribution-specific
+confidence rules and measure their support-uncertainty cost.
 
 Publication
 -----------
