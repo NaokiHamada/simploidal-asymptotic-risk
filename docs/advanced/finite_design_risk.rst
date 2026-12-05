@@ -1457,9 +1457,10 @@ which gives different lower bounds for the risk tail.
 
 Under uniform sampling the mean becomes finite at eight rows, by
 :prf:ref:`thm-fifth-degree-eight-uniform-sites`.
-The decisive improvement is controlling proximity to a
-repeated line by the probability that all five anchors
-fit into one thin strip.
+The exact uniform moment cutoff at each sample count is given in
+:prf:ref:`thm-fifth-degree-uniform-exact-all-counts`.
+It combines corner concentrations of the residual sites with
+concentration of the full design at a side.
 
 .. prf:theorem:: Sharp moments for a fifth-degree triangle with interior-biased sampling
    :label: thm-finite-design-quadratic-proper-sharp-moments

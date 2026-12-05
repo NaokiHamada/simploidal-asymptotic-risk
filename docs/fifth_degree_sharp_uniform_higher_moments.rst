@@ -92,6 +92,10 @@ uniform readings are :math:`127/100` and :math:`38/25`.
 At twelve readings the second moment diverges at the endpoint,
 while every strictly smaller positive moment is finite.
 
+The corner refinements in
+:prf:ref:`thm-fifth-degree-uniform-exact-all-counts`
+give the remaining exact cutoffs below eleven readings.
+
 Eleven uniform sites
 --------------------
 
