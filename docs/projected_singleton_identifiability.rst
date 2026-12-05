@@ -2335,3 +2335,6 @@ each mode's noise separately using only its variance bound.
 Two independent matched differences at each target site are
 therefore unnecessary. With larger caps split-batch products
 work directly, without the within-mode comparisons.
+
+For residual offsets that depend on the measurement mode, see
+:doc:`projected_mode_switch`.
