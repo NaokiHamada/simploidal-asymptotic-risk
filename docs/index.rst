@@ -26,6 +26,7 @@ evaluation measure is specified separately from the sampling proportions.
    fifth_degree_eight_uniform_sites
    fifth_degree_sharp_uniform_higher_moments
    fifth_degree_sharp_uniform_all_counts
+   fifth_degree_weak_dirichlet_exact_cutoffs
    single_control_boundary_transfer
    zdt3_dominance_certificates
    zdt3_joint_structure_fit

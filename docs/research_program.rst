@@ -129,7 +129,13 @@ Use existing finite-sample results
   Singular configurations at a corner govern the threshold from six
   through nine readings, with a repeated line at nine. Concentration
   along a side governs the threshold from ten readings, and the
-  second moment starts at thirteen. For fixed sites, use the six-, seven-,
+  second moment starts at thirteen.
+  For Dirichlet parameters between one and :math:`21/20`,
+  :prf:ref:`thm-fifth-degree-weak-dirichlet-exact-cutoffs`
+  gives exact cutoffs at every count, governed by the least-penalized
+  corner or side. The same result gives sharp side-dominated cutoffs
+  for larger counts when the smallest parameter is below
+  :math:`3/2`. For fixed sites, use the six-, seven-,
   and twenty-reading benchmarks in
   :prf:ref:`prop-finite-design-fifth-degree-certified-sites`.
   With one proper control, :doc:`single_control_boundary_transfer`
