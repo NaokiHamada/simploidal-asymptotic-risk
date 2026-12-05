@@ -103,7 +103,11 @@ def reject(
 
 
 def draw_pair_values(
-    rng: np.random.Generator, pairs: int, tilt: float, mixture: bool
+    rng: np.random.Generator,
+    pairs: int,
+    tilt: float,
+    mixture: bool,
+    mixture_weight: float = 0.15,
 ) -> tuple[Array, Array]:
     """Draw pair means and differences for Gaussian or variance-matched mixture error."""
     chart = CHART_PARAMETERS[(rng.random(pairs) > CHART_PARAMETERS[0, 2]).astype(int)]
@@ -112,7 +116,7 @@ def draw_pair_values(
     x = chart[:, 0] + position * (chart[:, 1] - chart[:, 0])
     if mixture:
         broad = np.sqrt((0.12**2 - 0.85 * 0.08**2) / 0.15)
-        sd = np.where(rng.random((2, pairs)) < 0.15, broad, 0.08)
+        sd = np.where(rng.random((2, pairs)) < mixture_weight, broad, 0.08)
         first, second = sd * rng.standard_normal((2, pairs))
     else:
         first, second = 0.12 * rng.standard_normal((2, pairs))

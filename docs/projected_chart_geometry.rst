@@ -3258,3 +3258,668 @@ fourth moment over the null family, even with the support
 uncertainty allowance. Run
 :code:`python -m tools.risk_research.projected_null_envelope_experiment`
 with NumPy 2.1.1 and SciPy 1.14.1 for the default seed 127087.
+
+
+Allowing uncertainty in a two-scale calibration
+-----------------------------------------------
+
+Suppose the raw Gaussian scale mixture has known component
+variances :math:`a<b` and unknown weight :math:`w` on
+the larger variance. The half-difference variance is
+:math:`\mu=(a+w(b-a))/2`. Thus an independent interval for
+:math:`\mu` from the scale pilot gives an interval
+:math:`W` for :math:`w` by affine inversion and
+intersection with :math:`[0,1]`. Conditional on the first
+pilot, hold the contrast polynomials fixed.
+
+Let :math:`G_{aa},G_{ab},G_{bb}` be the conditional
+fourth-moment polynomials for the three pairs of scale labels,
+with :math:`G_{ab}` averaging the two orders of the
+different labels. Let :math:`U_{aa},U_{ab},U_{bb}` be
+their coarse uniform-null envelopes. The following is a
+fourth-moment envelope over all nulls in the coarse support
+region and all weights in :math:`W`:
+
+.. math::
+
+   \sup_{w\in W}
+       \left[(1-w)^2U_{aa}+2w(1-w)U_{ab}+w^2U_{bb}\right].
+
+The inequality follows by conditioning on the two independent
+scale labels, then applying the earlier null-family bound to
+each label pair. The maximum of this quadratic is obtained
+by checking both endpoints and any interior stationary point.
+
+The same interval prices the unknown error moments in the
+pilot remainder. If :math:`\tilde e=e(w_0)`, set
+:math:`(b_e)_k=\sup_{w\in W}|e_k(w)-e_k(w_0)|`.
+These are maxima of absolute quadratics, with odd and
+order-zero errors equal to zero. If the pilot latent moments
+are those of the reference null support and mass
+:math:`\theta_0`, then on the coarse null family
+
+.. math::
+
+   (b_m)_0=0,\qquad (b_m)_k=r(k+2)\quad(k\ge1)
+
+is a valid componentwise error bound. Coupling interval
+quantiles bounds the change of :math:`x^k` by
+:math:`kr` on :math:`[-1,1]`. The difference in mass
+contributes at most :math:`2r`. Use these vectors in
+:prf:ref:`prop-scalar-paired-orthogonal`.
+
+For the previous mixture, take :math:`w_0=0.15` and
+:math:`r=0.001`. The table uses intervals centered at
+:math:`w_0` and reports the fourth-moment envelope and
+the absolute bound for the product remainder, separately
+from the coarse support term and the main sampling radius.
+
+.. list-table:: Calibration interval and two null allowances
+   :header-rows: 1
+
+   * - Weight interval half-width
+     - Fourth-moment envelope
+     - Pilot product allowance
+   * - 0
+     - 0.073793
+     - 0
+   * - 0.01
+     - 0.082647
+     - 0.000068
+   * - 0.03
+     - 0.101834
+     - 0.000204
+   * - 0.05
+     - 0.122991
+     - 0.000341
+
+The fourth-moment envelope remains much smaller than the
+position-uniform envelope. The direct product allowance
+can take up a larger share of the order-seven tilt signal
+of about 0.000713. Run
+:code:`python -m tools.risk_research.projected_mixture_envelope`
+for the exact extrema.
+
+
+A joint null mean allowance for noise and support
+-------------------------------------------------------
+
+The support allowance and the pilot product allowance can
+be combined before taking absolute values. Use the same
+two-scale calibration interval :math:`W`. Let
+:math:`e(w)` be the effective error moments, fix the
+pilot noise moments at :math:`e(w_0)`, and use the
+reference null moments :math:`F(\theta_0)` as the
+pilot latent moments. For a weight :math:`w\in W` define
+the transformed row
+
+.. math::
+
+   v(w)^\top=\omega^\top T(e(w_0))^{-1}T(e(w)).
+
+Then the population null mean of the scalar row, centered
+at the reference, is exactly
+
+.. math::
+
+   v(w)^\top\big(F(\theta)-F(\theta_0)\big).
+
+This follows from convolution symmetry as in
+:prf:ref:`prop-scalar-paired-orthogonal`. Under the coarse
+support and mass condition, an allowance uniform over
+the calibration interval is
+
+.. math::
+
+   r\sum_j \sup_{w\in W}
+      |(v(w)^\top J_\theta(\theta_0))_j|
+      +\frac{r^2}{2}
+         \sum_k [k(k-1)+4k]\sup_{w\in W}|v_k(w)|.
+
+Indeed, Taylor expansion in :math:`\theta` leaves the
+displayed first derivative and a remainder bounded by the
+same polynomial curvature argument as before, applied now
+to the polynomial with coefficients :math:`v(w)`.
+All terms maximized over :math:`w` are absolute quadratics
+for a two-scale mixture. At :math:`w=w_0` the first
+derivative vanishes. For nearby weights, keeping it in
+matrix form retains cancellations lost by bounding each
+moment error before convolution.
+
+For the order-seven contrast, take the calibration interval
+:math:`[0.12,0.18]` and :math:`r=0.001`. The separate
+support and product allowances sum to 0.000278240. The
+joint allowance is 0.000081710. Both use the fourth-moment
+envelope 0.101834499 and the same main confidence rule.
+
+
+
+The following comparison uses fixed pilot weight 0.15 and a
+true weight inside the reported interval. Both rules are
+evaluated on the same 128 clouds at each setting, with
+nominal main error probability 0.02. They use the same
+fourth-moment envelope. The budget counts main pairs after
+the fixed pilot information.
+
+.. list-table:: Rejections at tilt 0.15 with the two null mean allowances
+   :header-rows: 1
+
+   * - Pairs
+     - True mixture weight
+     - Separate allowances
+     - Joint allowance
+   * - 262144
+     - 0.12
+     - 0
+     - 0.117
+   * - 262144
+     - 0.15
+     - 0
+     - 0.016
+   * - 262144
+     - 0.18
+     - 0
+     - 0
+   * - 524288
+     - 0.12
+     - 0.500
+     - 1.000
+   * - 524288
+     - 0.15
+     - 0.055
+     - 0.992
+
+The corresponding uniform-null clouds in these settings were
+all accepted. Using the joint null mean bound substantially
+reduces the effect of calibration uncertainty on detection
+in this example. Run
+:code:`python -m tools.risk_research.projected_joint_null_allowance`
+with NumPy 2.1.1 and SciPy 1.14.1 for seed 187469.
+
+
+Recovering both noise scales from independent reset pairs
+----------------------------------------------------------
+
+The two component variances can be learned from repeat
+differences as well. Assume a known positive upper bound
+:math:`B_0` on the raw Gaussian variance. Normalize the
+random raw variance by :math:`B_0`, calling the result
+:math:`S\in[0,1]`. With two independent raw errors at
+the same latent position, define the normalized difference
+
+.. math::
+
+   D_*=\frac{U_1-U_2}{\sqrt{2B_0}}.
+
+Its conditional variance is
+:math:`T=(S_1+S_2)/2`. Thus its even moments of orders
+two, four and six, divided by :math:`1,3,15` respectively,
+give the first three moments :math:`m_1,m_2,m_3` of
+:math:`T`. The following are the corresponding mean,
+variance, and third cumulant of :math:`S`:
+
+.. math::
+
+   \mu=m_1,\qquad
+   v=2(m_2-m_1^2),\qquad
+   c=4(m_3-3m_2m_1+2m_1^3).
+
+.. prf:proposition:: Two-scale recovery and its conditioning
+   :label: prop-unknown-gaussian-scale-inverse
+
+   If :math:`S` takes two values :math:`a<b`, with
+   mass :math:`w` at :math:`b`, suppose
+   :math:`v>0`. Put :math:`t=c/v` and
+   :math:`\Delta=\sqrt{t^2+4v}`. Then
+
+   .. math::
+
+      a=\mu-(\Delta-t)/2,\qquad
+      b=\mu+(\Delta+t)/2,\qquad
+      w=(1-t/\Delta)/2 .
+
+   If :math:`v\ge\nu>0` and all three estimated
+   :math:`m_j` are within :math:`\beta`, then for
+   :math:`\beta` smaller than a fixed constant times
+   :math:`\nu`, the errors in the two scale estimates are
+   :math:`O(\beta/\nu)` and the weight error is
+   :math:`O(\beta/\nu^{3/2})`, with universal constants
+   under the normalization.
+
+.. prf:proof::
+
+   Cumulants add for independent variables and scale by the
+   corresponding powers of a scalar. This gives the formulas
+   for :math:`\mu,v,c` from the averaging law for :math:`T`.
+   For the two-atom law,
+   :math:`v=w(1-w)(b-a)^2` and
+   :math:`c=v(1-2w)(b-a)`. These identities imply the
+   displayed inverse.
+
+   All true moments of :math:`T` lie in :math:`[0,1]`,
+   so the three cumulant errors are :math:`O(\beta)`.
+   With :math:`\beta` small compared with :math:`\nu`,
+   the estimated variance is at least :math:`\nu/2`.
+   Since :math:`|t|\le\Delta\le1`, subtracting the two
+   ratios gives error :math:`O(\beta/\nu)` in :math:`t`.
+   The separation is the Euclidean norm of
+   :math:`(t,2\sqrt v)`. Its error is
+   :math:`O(\beta/\nu)` by the reverse triangle inequality
+   and the lower variance bound. The formulas for the scales
+   preserve that order. In the weight formula, divide the
+   errors by the estimated separation, which is at least
+   :math:`\sqrt{2\nu}`. Using :math:`|t/\Delta|\le1`
+   bounds the weight error by :math:`O(\beta/\nu^{3/2})`.
+
+The normalized difference is a Gaussian scale mixture with
+variance at most one, so its raw moments through order twelve
+are bounded by their standard Gaussian counterparts. A
+median-of-means estimate of the three divided even moments
+therefore achieves :math:`\beta` with :math:`O(\beta^{-2}
+\log(1/\delta))` independent pairs. Detecting
+:math:`v\ge\nu` versus :math:`v=0` takes
+:math:`O(\nu^{-2}\log(1/\delta))` pairs by thresholding
+the recovered variance. Estimating the mixture weight to a
+small absolute error :math:`\varepsilon` when :math:`v\ge\nu`
+takes :math:`O(\varepsilon^{-2}\nu^{-3}\log(1/\delta))` pairs.
+
+Noise-only lower bounds near coincident scales
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+These orders already arise with known latent calibration
+coordinates. Fix :math:`\mu=1/2` on the normalized scale.
+Take :math:`\nu>0` small and choose two scale atoms
+with mean :math:`\mu` and variance :math:`\nu`.
+For weights in :math:`[1/4,3/4]`, the atoms are
+
+.. math::
+
+   a=\mu-\sqrt{\nu w/(1-w)},\qquad
+   b=\mu+\sqrt{\nu(1-w)/w}.
+
+They lie in :math:`[3/8,5/8]` for all such weights
+when :math:`\nu` is sufficiently small. Write
+:math:`f_s` for the density of a centered Gaussian with
+variance :math:`s`, and use the norm
+:math:`L^2(f_{3/8}^{-1})`. The first three derivatives in
+:math:`s` have bounded norms for
+:math:`s\in[3/8,5/8]`: each is a polynomial in the
+observation times :math:`f_s`, and the ratio
+:math:`f_s^2/f_{3/8}` has a uniformly decaying Gaussian
+tail. Every mixture density in this variance range also
+dominates a fixed multiple of :math:`f_{3/8}`.
+
+For testing a single variance :math:`\mu` against a mixture
+of the same mean, Taylor expansion at :math:`\mu` cancels
+the first-order term. The norm of the density difference is
+:math:`O(\nu)`, giving chi-squared divergence
+:math:`O(\nu^2)`. For comparing weights at the same
+:math:`\mu,\nu`, the second-order term is also common.
+The remaining Taylor term has norm :math:`O(\nu^{3/2})`.
+Its derivative in :math:`w` has the same order:
+the differentiated weights multiply cubic remainders, and
+each differentiated atom is :math:`O(\sqrt\nu)` times
+a quadratic remainder derivative. Thus weights separated
+by :math:`h` give divergence :math:`O(h^2\nu^3)`.
+
+Relative entropy of independent raw readings adds and is
+bounded above by this chi-squared divergence per reading.
+A test with both errors at most :math:`\delta\le1/4`
+requires relative entropy of order :math:`\log(1/\delta)`
+by data processing to its binary decision. The detection
+cost is therefore at least
+:math:`\Omega(\nu^{-2}\log(1/\delta))`. Choosing weights
+separated by :math:`3\varepsilon` inside
+:math:`[1/4,3/4]`, for :math:`0<\varepsilon\le1/12`,
+gives the weight-estimation lower order
+:math:`\Omega(\varepsilon^{-2}\nu^{-3}\log(1/\delta))`.
+Paired differences can be formed from those raw errors, so
+using them cannot improve these lower orders. The paired
+upper bounds have the same orders up to constants.
+
+Run :code:`python -m tools.risk_research.projected_unknown_scales`
+for exact inversion and local Jacobian calculations as the
+two component variances approach one another.
+
+
+
+The table shrinks the two component variances toward their
+fixed average while keeping the larger-component weight at
+0.15. Condition numbers are row sums of absolute entries of
+the inverse Jacobian, for componentwise error in the three
+moments of :math:`T`. The scale columns refer to normalized
+variances.
+
+.. list-table:: Inverse sensitivity as the noise scales coalesce
+   :header-rows: 1
+
+   * - Relative separation
+     - Mixing variance
+     - Lower variance condition
+     - Upper variance condition
+     - Weight condition
+   * - 1
+     - 0.1016422
+     - 17.36
+     - 71.55
+     - 27.42
+   * - 0.5
+     - 0.0254106
+     - 57.01
+     - 274.15
+     - 198.43
+   * - 0.25
+     - 0.0063526
+     - 203.54
+     - 1060.19
+     - 1483.04
+   * - 0.125
+     - 0.0015882
+     - 765.42
+     - 4155.67
+     - 11405.72
+
+
+A moment-envelope certificate for an arbitrary scale law
+---------------------------------------------------------
+
+A fixed number of noise scales is unnecessary for bounding
+the fourth moment of the scalar contrast. Let the independent
+normalized raw variances be :math:`S_1,S_2\in[0,1]`, and
+fix the contrast using the pilot. Conditional on these two
+variances and the latent coordinate, the fourth moment of the
+scalar paired row is a polynomial. Each monomial contribution
+is a mixed Gaussian moment of the pair mean error and half
+difference. If the contrast uses powers through order :math:`K`,
+the degree in either scale is at most :math:`2K`.
+
+Take a common Bernstein degree :math:`d` at least that
+large and expand the conditional polynomial in the two
+scale variables. Let :math:`B_{ij}` be an upper bound
+on the null expected coefficient in positions :math:`i,j`.
+For a specified uniform null these entries are integrals
+over its two intervals. For a coarse null family, the
+quantile-coupling envelope can be applied to each coefficient
+as a function of the latent coordinate. The Bernstein weights
+are nonnegative, so coefficientwise upper bounds also bound
+their mixture.
+
+.. prf:proposition:: A finite dual certificate from scale moment intervals
+   :label: prop-unknown-scale-law-envelope
+
+   Write :math:`p_i=\mathbb E[b_{i,d}(S)]` for the common
+   scale law, where :math:`b_{i,d}` is the degree-:math:`d`
+   Bernstein basis. The vector :math:`p` is a probability
+   vector and the fourth moment is at most
+   :math:`\sum_{ij}p_i p_j B_{ij}`. For
+   :math:`0\le k\le d`, put
+   :math:`\phi_{ik}=\binom{i}{k}/\binom{d}{k}`,
+   with numerator zero if :math:`i<k`. Then
+
+   .. math::
+
+      \sum_i p_i\phi_{ik}=\mathbb E S^k .
+
+   Suppose a noise pilot gives intervals
+   :math:`[\ell_k,u_k]\subset[0,1]` for a selection of
+   scale moments, including the exact order-zero moment.
+   Any constants :math:`t,c_{kl}` with
+
+   .. math::
+
+      B_{ij}\le t+\sum_{k,l}c_{kl}\phi_{ik}\phi_{jl}
+                    \quad\text{for every }i,j
+
+   give the fourth-moment envelope
+
+   .. math::
+
+      t+\sum_{k,l}
+         \max\{c_{kl}\ell_k\ell_l,\ c_{kl}u_ku_l\}.
+
+.. prf:proof::
+
+   Bernstein weights sum to one and the binomial factorial
+   moment identity gives
+   :math:`\sum_i b_{i,d}(s)\phi_{ik}=s^k`.
+   Independence of the raw scales gives the two weight
+   factors :math:`p_i p_j`. Multiplying the certificate
+   inequality by those weights and summing gives products
+   of the two scale moments on the right. Nonnegativity
+   bounds each product by the interval endpoints in the
+   stated sign-dependent expression.
+
+A linear program can search for coefficients of this
+certificate. Given any rational candidate coefficients,
+set :math:`t` to the exact largest residual over
+:math:`i,j`. The resulting upper bound is then certified
+by finitely many rational inequalities. This also allows
+numerical optimization followed by an exact check.
+
+The raw scale moments for the pilot can be recovered to
+any fixed order from normalized pair differences by the
+same cumulant identity as in the two-atom example.
+For :math:`T=(S_1+S_2)/2`,
+:math:`\kappa_k(S)=2^{k-1}\kappa_k(T)`.
+Gaussian divided even moments recover the moments of
+:math:`T`. Interval propagation through the two
+finite moment--cumulant transformations extends the
+pilot to arbitrary bounded scale laws.
+
+
+
+Reference envelope from a few calibrated moments
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For the earlier two-interval null, now fix the reference
+latent distribution and allow any raw Gaussian scale law
+on the given bounded range. Use degree 14 for the
+order-seven scalar contrast. The benchmark draws the
+moment interval centers from the reference mixture. A
+zero interval radius gives the result when those moments
+are supplied exactly. The true fourth moment under the
+reference law is about 0.035606.
+
+.. list-table:: Certified clipping envelopes with incomplete scale information
+   :header-rows: 1
+
+   * - Highest supplied scale moment
+     - Radius of each moment interval
+     - Fourth-moment envelope
+   * - 0
+     - 0
+     - 1.370348
+   * - 1
+     - 0
+     - 0.082873
+   * - 2
+     - 0
+     - 0.037653
+   * - 3
+     - 0
+     - 0.035774
+   * - 5
+     - 0
+     - 0.035607
+   * - 3
+     - 0.001
+     - 0.036227
+
+Here three calibrated moments nearly give the reference-law
+fourth moment without specifying the number of scales.
+The numerical search supplies a candidate dual polynomial.
+The reported bounds use an exact recalculation of its
+intercept and objective after rationalizing its coefficients. The
+displayed envelopes are rounded upward.
+Run :code:`python -m tools.risk_research.projected_scale_moment_envelope`
+with NumPy 2.1.1 and SciPy 1.14.1.
+
+
+Charging calibration for an unknown bounded scale law
+-----------------------------------------------------
+
+The scale envelopes can be based on a finite pilot. Let
+:math:`q_k=(2k-1)!!` and let :math:`m_k(T)` be the
+normalized pair-scale moments. Each feature
+:math:`D_*^{2k}/q_k` has mean :math:`m_k(T)` and
+variance at most :math:`q_{2k}/q_k^2`, since
+:math:`T\le1`. For a pilot with :math:`d` selected
+features, use an odd number of blocks at least
+:math:`8\log(d/\delta_p)`. With :math:`m` pairs per
+block, their median radii are
+
+.. math::
+
+   \beta_k=2\sqrt{\frac{q_{2k}}{m q_k^2}}.
+
+Chebyshev's inequality, the median bound and a union bound
+give simultaneous coverage :math:`1-\delta_p`.
+
+The raw scale moment intervals can also be propagated without
+converting to cumulants. Independence and
+:math:`T=(S_1+S_2)/2` give the triangular recursion
+
+.. math::
+
+   m_k(S)=2^{k-1}m_k(T)
+          -\frac12\sum_{j=1}^{k-1}\binom{k}{j}
+                       m_j(S)m_{k-j}(S) .
+
+All true scale moments lie in :math:`[0,1]`. Bound
+each product with its endpoints, apply the recursion, and
+intersect with monotonicity and Jensen bounds such as
+:math:`m_k(S)\ge m_1(S)^k`. The resulting intervals
+supply the dual envelope of
+:prf:ref:`prop-unknown-scale-law-envelope`. An independent
+main sample then uses the clipped radius, with total
+failure probability bounded by the sum of pilot and main
+confidence errors.
+
+Reference cost comparison
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Keep the previous order-seven contrast and the uniform
+reference supports. This comparison charges the scale
+certificate pilot. It takes the contrast and support
+information as given. The nominal pilot intervals are
+centered at the reference scale moments and use the
+finite block radii above. The main reference radius
+uses the true scalar variance in place of the observed
+clipped variance. The pilot and main confidence errors
+are 0.02 and 0.03.
+
+For each number of measured scale moments, compare assigning
+one sixty-fourth, one sixteenth, or one quarter of the total
+pair budget to the pilot. The table reports the best of that
+grid, plus the option of using only the scale cap at full
+main budget.
+
+.. list-table:: Reference budget for learning a scale moment envelope
+   :header-rows: 1
+
+   * - Total pairs
+     - Scale moments
+     - Pilot pairs
+     - Fourth-moment envelope
+     - Main reference radius
+   * - 524288
+     - 0
+     - 0
+     - 1.370347
+     - 0.000783
+   * - 524288
+     - 1
+     - 32768
+     - 0.172910
+     - 0.000572
+   * - 524288
+     - 2
+     - 32768
+     - 0.179215
+     - 0.000575
+   * - 524288
+     - 3
+     - 32768
+     - 0.185280
+     - 0.000578
+   * - 2097152
+     - 0
+     - 0
+     - 1.370347
+     - 0.000306
+   * - 2097152
+     - 1
+     - 131072
+     - 0.123784
+     - 0.000223
+   * - 2097152
+     - 2
+     - 131072
+     - 0.126445
+     - 0.000223
+   * - 2097152
+     - 3
+     - 131072
+     - 0.128998
+     - 0.000224
+
+In this grid, measuring the mean scale already reduces the
+reference radius after charging the pilot. Higher-order
+features share the pilot observations, but the simultaneous
+confidence calculation uses more blocks and enlarges the
+low-order radii. At these budgets that effect outweighs
+the high-order constraints. Run
+:code:`python -m tools.risk_research.projected_scale_pilot_budget`
+for the pilot interval propagation and checked envelopes.
+
+
+Learning the clipping envelope on independent observations
+----------------------------------------------------------
+
+The dual majorant can be fixed before collecting the scale
+pilot. It certifies the pointwise Bernstein inequalities.
+The realized pilot intervals only enter its objective
+value. This permits a test with a learned envelope and an
+observed main-sample variance.
+
+In the following experiment, the contrast is fixed in
+advance and the uniform null support is specified. Under
+that null the scalar row is centered for every independent
+symmetric error law, since its two polynomial terms have
+matching convolution expectations. The noise scale count
+is unspecified in constructing the certificate.
+
+Compare a cap-only test using all 524288 pairs and error
+probability 0.05 with a scale-pilot test that spends 32768
+pairs estimating the mean scale. The pilot error probability
+is 0.02 and the main error probability is 0.03. Use the
+same cap and dual majorant in both noise examples. The
+two-scale law is the preceding mixture. The three-scale
+law adds a midpoint between its two variances and gives
+weights 0.75, 0.20 and 0.05, preserving the mean scale.
+The main sample uses the realized pilot envelope and its
+observed clipped variance.
+
+.. list-table:: Rejections at tilt 0.15 with an independent scale pilot
+   :header-rows: 1
+
+   * - Actual scale count
+     - Average learned envelope
+     - Cap-only rejection
+     - Pilot-based rejection
+   * - 2
+     - 0.172825
+     - 0.492
+     - 0.992
+   * - 3
+     - 0.172697
+     - 0.906
+     - 1.000
+
+Each row uses 128 clouds. All pilot intervals covered the
+mean scale in the displayed runs and all uniform-null clouds
+were accepted for both rules. This comparison isolates the
+cost of learning the scale envelope conditional on the
+reference support and the fixed test contrast.
+Run :code:`python -m tools.risk_research.projected_learned_scale_experiment`
+with NumPy 2.1.1 and SciPy 1.14.1 for seed 901903.
