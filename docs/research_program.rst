@@ -247,9 +247,11 @@ A covariance pilot and rotation bounds quantify the extra moment
 error from an estimated projection under a graph and eigengap
 condition. The covariance-weighted mixed-moment fit gives an exact
 oracle baseline, a finite-risk bound under an independent
-covariance pilot, and an explicit quadratic benchmark. Next, test
-the full projected-fit pipeline under approximate density or
-geometry models and quantify when its error margins are attainable.
+covariance pilot, and an explicit quadratic benchmark. A fixed-budget comparison tests
+learning the moment weights from the same cloud with two folds,
+including slight density misspecification. The next checkpoint is
+to estimate the projected intervals and sampling density in the
+same pipeline and quantify when their error margins are attainable.
 
 Publication
 -----------
