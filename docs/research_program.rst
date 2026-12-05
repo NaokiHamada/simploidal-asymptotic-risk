@@ -167,6 +167,8 @@ Use existing finite-sample results
   when the covariance lies in a matrix interval around a nominal value.
   :doc:`gaussian_covariance_pilots` obtains that interval from
   paired pilot vectors and charges those readings to the design.
+  :doc:`covariance_calibration_break_even` compares the pilot
+  expense with proposal savings across repeated fits.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
