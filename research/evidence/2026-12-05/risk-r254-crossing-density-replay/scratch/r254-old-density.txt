@@ -1,0 +1,8 @@
+dense15 None 256 529 1852 NoneType The bounded robust target search exceeds its work limit. [(882711, 1992, 0, 0)] 282a47df0cf0be9ed6105759b3fda302b29570123fa1d4e64de36cf37d543beb
+dense15 None 255 529 1852 NoneType The bounded robust target search exceeds its work limit. [(882711, 1989, 0, 0)] 77e5083bd58c6f2bfa562e5258a399cf885e6bebc5304d86212c143923a2f489
+dense15 3 256 529 1854 NoneType The bounded robust target search exceeds its work limit. [(855185, 1992, 0, 0)] 960d275d684135e4bd75f270f94a84a4ececfa482f1a243fc7cb6100301cd656
+dense15 3 255 529 1854 NoneType The bounded robust target search exceeds its work limit. [(855185, 1989, 0, 0)] f97c10dd06192dc6b6dde8c1d52fbede2dc229733143a5f315be94a931095443
+dense16 None 256 528 1850 NoneType The bounded robust target search exceeds its work limit. [(882848, 1992, 0, 0)] 222dc6b4aaea3f7807beb68c12cc7cf7cd3336c7628bbf4baa8763651b6557f5
+dense16 None 255 528 1850 NoneType The bounded robust target search exceeds its work limit. [(882848, 1989, 0, 0)] d8e5597b01b0c5c372e9199a42315256a9aa13dd5185aada24cff741bda01366
+dense16 3 256 528 1852 NoneType The bounded robust target search exceeds its work limit. [(855458, 1992, 0, 0)] adc62bc57ffeefc45e94cdb8b174835aa0c358cb68305d2e45395d726b246794
+dense16 3 255 528 1852 NoneType The bounded robust target search exceeds its work limit. [(855458, 1989, 0, 0)] 2774d0f03b08f30179454ed3d4a51268c4cc4be3fca01849e990a19c8e35266f

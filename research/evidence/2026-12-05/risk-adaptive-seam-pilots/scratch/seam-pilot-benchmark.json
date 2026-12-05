@@ -1,0 +1,61 @@
+{
+  "seed": 104729,
+  "results": [
+    {
+      "budget": 156,
+      "first_per_endpoint": 32,
+      "second_budget": 48,
+      "runs": 21000,
+      "methods": {
+        "box_equal": {
+          "certified": 0.013095238095238096,
+          "wrong_certificate": 0.0,
+          "excess": 0.02706349206349552
+        },
+        "box_sensitive": {
+          "certified": 0.020047619047619047,
+          "wrong_certificate": 0.0,
+          "excess": 0.02706349206349552
+        },
+        "directional_equal": {
+          "certified": 0.14161904761904762,
+          "wrong_certificate": 4.761904761904762e-05,
+          "excess": 0.027023769841273287
+        },
+        "directional_sensitive": {
+          "certified": 0.1717142857142857,
+          "wrong_certificate": 0.0,
+          "excess": 0.027017698412701862
+        }
+      }
+    },
+    {
+      "budget": 492,
+      "first_per_endpoint": 128,
+      "second_budget": 96,
+      "runs": 21000,
+      "methods": {
+        "box_equal": {
+          "certified": 0.12309523809523809,
+          "wrong_certificate": 0.0,
+          "excess": 0.02706349206349552
+        },
+        "box_sensitive": {
+          "certified": 0.1407142857142857,
+          "wrong_certificate": 0.0,
+          "excess": 0.02706349206349552
+        },
+        "directional_equal": {
+          "certified": 0.403,
+          "wrong_certificate": 0.00014285714285714287,
+          "excess": 0.012329629629629378
+        },
+        "directional_sensitive": {
+          "certified": 0.4500952380952381,
+          "wrong_certificate": 9.523809523809524e-05,
+          "excess": 0.010995013227513015
+        }
+      }
+    }
+  ]
+}

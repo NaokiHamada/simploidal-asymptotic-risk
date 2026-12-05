@@ -1,0 +1,1 @@
+Counter({'pinned real arc comparisons': 38440, 'allowed mode comparisons': 2072, 'feasible comparisons': 1015, 'maxima checked': 706, 'baseline not maximizing': 344, 'instances': 186, 'D strictly reduced': 128, 'reciprocal floor active': 46})

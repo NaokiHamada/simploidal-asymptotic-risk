@@ -1,0 +1,3 @@
+cases, zero-cost, positive-cost: {0: [42, 5, 25], 1: [42, 4, 27], 2: [42, 6, 29]}
+Forest and capped trees recover at exact budget and reject one-short. Scaled cheapest 44 vs arbitrary 56, original 11/5 vs 14/5.
+Scaled cases / infeasible / zero / positive: [36, 8, 2, 26]

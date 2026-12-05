@@ -1,0 +1,5 @@
+(1, 1) samples 25 witnessed grid 4 paid subsets per point 6
+(1, 2) samples 35 witnessed grid 6 paid subsets per point 10
+(2, 2) samples 49 witnessed grid 9 paid subsets per point 15
+(1, 1, 1) samples 125 witnessed grid 8 paid subsets per point 20
+(1, 2, 1) samples 175 witnessed grid 12 paid subsets per point 35

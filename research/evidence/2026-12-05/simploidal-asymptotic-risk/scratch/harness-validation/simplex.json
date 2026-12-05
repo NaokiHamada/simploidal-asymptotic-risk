@@ -1,0 +1,179 @@
+{
+  "checks": [
+    {
+      "degree": 1,
+      "gram": {
+        "denominator": "2",
+        "numerator": "3"
+      },
+      "scalar": {
+        "denominator": "2",
+        "numerator": "3"
+      },
+      "skeleton": 0,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 1,
+      "gram": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "scalar": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "skeleton": 1,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 1,
+      "gram": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "scalar": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "skeleton": 2,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 2,
+      "gram": {
+        "denominator": "8",
+        "numerator": "3"
+      },
+      "scalar": {
+        "denominator": "8",
+        "numerator": "3"
+      },
+      "skeleton": 0,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 2,
+      "gram": {
+        "denominator": "1",
+        "numerator": "3"
+      },
+      "scalar": {
+        "denominator": "1",
+        "numerator": "3"
+      },
+      "skeleton": 1,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 2,
+      "gram": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "scalar": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "skeleton": 2,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 3,
+      "gram": {
+        "denominator": "280",
+        "numerator": "41"
+      },
+      "scalar": {
+        "denominator": "280",
+        "numerator": "41"
+      },
+      "skeleton": 0,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 3,
+      "gram": {
+        "denominator": "28",
+        "numerator": "99"
+      },
+      "scalar": {
+        "denominator": "28",
+        "numerator": "99"
+      },
+      "skeleton": 1,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 3,
+      "gram": {
+        "denominator": "1",
+        "numerator": "1"
+      },
+      "scalar": {
+        "denominator": "1",
+        "numerator": "1"
+      },
+      "skeleton": 2,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 4,
+      "gram": {
+        "denominator": "1120",
+        "numerator": "79"
+      },
+      "scalar": {
+        "denominator": "1120",
+        "numerator": "79"
+      },
+      "skeleton": 0,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 4,
+      "gram": {
+        "denominator": "20",
+        "numerator": "71"
+      },
+      "scalar": {
+        "denominator": "20",
+        "numerator": "71"
+      },
+      "skeleton": 1,
+      "status": "agrees",
+      "vertices": 3
+    },
+    {
+      "degree": 4,
+      "gram": {
+        "denominator": "1",
+        "numerator": "3"
+      },
+      "scalar": {
+        "denominator": "1",
+        "numerator": "3"
+      },
+      "skeleton": 2,
+      "status": "agrees",
+      "vertices": 3
+    }
+  ],
+  "git_dirty": true,
+  "git_sha": "c1ee711318661b0c4ea2bc48178fb4c182e661cd",
+  "kind": "simplex",
+  "python": "3.12.6",
+  "schema": "skeleton-risk-finite-check-v1",
+  "source_fingerprint": "a015c87200941146732a444f4adb240b8bd3ff659676c7ae83728566f423f73a",
+  "status": "agrees"
+}

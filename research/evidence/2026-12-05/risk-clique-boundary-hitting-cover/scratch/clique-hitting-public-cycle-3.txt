@@ -1,0 +1,4 @@
+public 14 cycle 3 126 420 213 False ('_BoundedRobustWorkLimit', 'The bounded robust target search exceeds its work limit.') [(915443, 915443, None)]
+public 14 cycle 3 126 420 213 True 1221 [(915443, 907477, 87)]
+public 14 cycle 3 126 420 212 False ('_BoundedRobustWorkLimit', 'The bounded robust target search exceeds its work limit.') [(915443, 915443, None)]
+public 14 cycle 3 126 420 212 True ('ValueError', 'No robust design meets its targets within max_additional_rows.') [(915443, 907477, 87)]

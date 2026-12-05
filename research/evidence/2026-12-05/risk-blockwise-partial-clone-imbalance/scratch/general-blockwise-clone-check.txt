@@ -1,0 +1,1 @@
+Counter({'fixed mode comparisons': 732, 'feasible comparisons': 652, 'qualifying block reservations': 104, 'unreserved nonqualifying block': 104, 'instances': 102, 'unreserved blocks with nonconcentrated divergence': 52, 'simultaneous nontrivial block chord choices': 0, 'empty block net family': 0, 'negative articulation reservation': 0, 'global imbalance increases': 0})

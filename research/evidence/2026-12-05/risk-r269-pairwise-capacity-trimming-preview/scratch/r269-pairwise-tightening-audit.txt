@@ -1,0 +1,1 @@
+Counter({'allowed mode comparisons': 1848, 'feasible coordinate roundtrips': 846, 'brute pair box minima': 685, 'case M_a>m': 425, 'case M_a<=m': 260, 'instances': 163, 'D strictly reduced': 111, 'union support edges deleted': 51})

@@ -1,0 +1,1 @@
+Counter({'exact pinned real chord comparisons': 12000, 'fixed mode comparisons': 2452, 'feasible comparisons': 326, 'instances': 155, 'strictly diminished D': 97})

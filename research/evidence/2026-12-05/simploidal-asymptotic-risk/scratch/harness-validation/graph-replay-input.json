@@ -1,0 +1,125 @@
+{
+  "checks": [
+    {
+      "cell": "vertex:0",
+      "closed_form": {
+        "denominator": "192",
+        "numerator": "43"
+      },
+      "gram": {
+        "denominator": "192",
+        "numerator": "43"
+      },
+      "status": "agrees"
+    },
+    {
+      "cell": "vertex:1",
+      "closed_form": {
+        "denominator": "192",
+        "numerator": "31"
+      },
+      "gram": {
+        "denominator": "192",
+        "numerator": "31"
+      },
+      "status": "agrees"
+    },
+    {
+      "cell": "vertex:2",
+      "closed_form": {
+        "denominator": "8",
+        "numerator": "1"
+      },
+      "gram": {
+        "denominator": "8",
+        "numerator": "1"
+      },
+      "status": "agrees"
+    },
+    {
+      "cell": "edge:1",
+      "closed_form": {
+        "denominator": "8",
+        "numerator": "1"
+      },
+      "gram": {
+        "denominator": "8",
+        "numerator": "1"
+      },
+      "status": "agrees"
+    },
+    {
+      "cell": "edge:2",
+      "closed_form": {
+        "denominator": "8",
+        "numerator": "1"
+      },
+      "gram": {
+        "denominator": "8",
+        "numerator": "1"
+      },
+      "status": "agrees"
+    },
+    {
+      "cell": "edge:3",
+      "closed_form": {
+        "denominator": "2",
+        "numerator": "1"
+      },
+      "gram": {
+        "denominator": "2",
+        "numerator": "1"
+      },
+      "status": "agrees"
+    }
+  ],
+  "git_dirty": true,
+  "git_sha": "c1ee711318661b0c4ea2bc48178fb4c182e661cd",
+  "graph": {
+    "edges": [
+      {
+        "degree": 1,
+        "endpoints": [
+          0,
+          1
+        ],
+        "weight": "1/4"
+      },
+      {
+        "degree": 2,
+        "endpoints": [
+          0,
+          1
+        ],
+        "weight": "1/8"
+      },
+      {
+        "degree": 2,
+        "endpoints": [
+          1,
+          1
+        ],
+        "weight": "1/8"
+      },
+      {
+        "degree": 3,
+        "endpoints": [
+          1,
+          1
+        ],
+        "weight": "1/4"
+      }
+    ],
+    "vertex_weights": [
+      "1/8",
+      0,
+      "1/8"
+    ]
+  },
+  "graph_sha256": "d4595e83849d07e069bc6200d7823c1bfe262ab958165f6c769b19a92653417e",
+  "kind": "graph",
+  "python": "3.12.4",
+  "schema": "skeleton-risk-finite-check-v1",
+  "source_fingerprint": "17f0b6987c270a669d7660289b19d3569f67b4eba3db998cff6131749fd4346b",
+  "status": "agrees"
+}

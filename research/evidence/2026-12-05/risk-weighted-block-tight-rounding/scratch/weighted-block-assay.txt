@@ -1,0 +1,2 @@
+seed=60544, forests=240, conditioned blocks=1236
+seed=98340, forests=240, conditioned blocks=1186

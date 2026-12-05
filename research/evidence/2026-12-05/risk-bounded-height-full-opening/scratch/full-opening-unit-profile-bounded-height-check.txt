@@ -1,0 +1,2 @@
+hand triples exact, feasible noncover, and missing element (Fraction(6, 1), 1, 3, 512) (Fraction(336, 55), 0, 4, 512) (None, 0, 0, 128)
+seeded cases, feasible cases, exact covers, feasible modes, total modes [31, 21, 6, 84, 37392]

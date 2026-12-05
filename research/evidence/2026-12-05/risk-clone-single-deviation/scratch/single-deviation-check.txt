@@ -1,0 +1,2 @@
+positive minimum-cap fee, priced replacement arc, unavailable path, and 160-bit controls passed
+exhaustive mode comparisons in random all-cell lists {'infeasible': 18, 'no path': 51, 'baseline': 170, 'outside radius': 39, 'kept better baseline': 6, 'replacement': 4}

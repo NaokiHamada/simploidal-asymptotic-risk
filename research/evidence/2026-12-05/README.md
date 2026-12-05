@@ -1,0 +1,67 @@
+# Recovered experiment evidence
+
+This collection preserves 98 saved experiment records and 117 Python scripts,
+including imported helpers. The records cover exact finite comparisons, seed-based
+holdouts, counterexamples, and simulation results. The worktree names group the
+records with their inputs and checkers. The [manifest](manifest.json) records the
+original paths, SHA-256 digests, and the Git heads where the files were recovered.
+A recorded worktree head gives the recovery location. Use the revision recorded
+inside a report as the run revision when the report provides one.
+
+The scripts retain their experiment inputs and seeds. Paths have been adapted to
+the archived layout, including cross-worktree imports. The text is stored in UTF-8
+with LF line endings. Workstation path prefixes have been removed. When identical
+records were recovered from several worktrees, the manifest lists their locations
+beside the retained copy. A helper recovered from an external scratch directory
+has a content digest and no worktree head.
+
+## Exact coefficient and seam-pilot replays
+
+From the repository root with the [test requirements](../../../requirements-test.txt)
+installed, run the existing [research tools](../../../tools/risk_research/README.md).
+
+```sh
+evidence=research/evidence/2026-12-05
+python -m tools.risk_research.proof_checks replay "$evidence/simploidal-asymptotic-risk/scratch/harness-validation/graph-replay-input.json"
+python -m tools.risk_research.proof_checks replay "$evidence/simploidal-asymptotic-risk/scratch/harness-validation/simplex.json"
+python -m tools.risk_research.seam_pilot_benchmark --seed 104729 --replicates 1000
+```
+
+| Record | Exact scope |
+| --- | --- |
+| Graph replay | The six recorded coefficients on the embedded three-vertex graph with four edges, including two parallel edges and two loops. See [assembled skeleton risk](../../../docs/advanced/simploidal_risk.rst) (`thm-skeleton-assembled-risk`). |
+| Simplex replay | Twelve comparisons with three vertices, degrees 1 through 4, and skeleton dimensions 0 through 2. |
+| [Seam-pilot output](risk-adaptive-seam-pilots/scratch/seam-pilot-benchmark.json) | The documented Gaussian seam experiment with seed 104729 and 1,000 replicates per shape-scale combination. There are 21,000 runs at each budget, 156 and 492. See [seam design](../../../docs/seam_design.rst) (`thm-seam-adaptive-pilot`, `prop-seam-directional-pilot`). |
+
+The [Sage smoke record](simploidal-asymptotic-risk/outputs/ci-pr-1-sage/sage-smoke.json)
+is accompanied by its Ore algebra revision and Conda package list. The
+[environment guide](../../../tools/risk_research/README.md#install-the-symbolic-environment)
+describes the Sage/Ore setup and verification commands.
+
+## Historical allocation and transport checks
+
+Run stand-alone checkers with Python 3.11 from their experiment group directory.
+The file name often matches the result file stem. For example, run this from the
+repository root.
+
+```sh
+cd research/evidence/2026-12-05/risk-blockwise-concentrated-clone-imbalance
+python scratch/blockwise-clone-check.py
+```
+
+Add the supplied `risk-positive-clone-margin-scratch` or
+`risk-fixed-path-block-scratch` directory to `PYTHONPATH` when an archived checker
+imports a helper from it. Scripts that import project code require the repository
+root on `PYTHONPATH`. Where the checker uses PyTorch-BSF, NumPy, or SciPy, install
+the corresponding library in the experiment environment. Check any revision in
+the report against that checkout before comparing results.
+
+The [R254 trace checker](risk-r254-crossing-density-replay/scratch/r254-assert-claims.py)
+can validate its five saved tables without PyTorch-BSF. Run it from
+`risk-r254-crossing-density-replay`. Its separate public-path probes require the
+historical PyTorch-BSF implementation.
+
+The original command or exact checker revision is unavailable for some historical
+outputs. The archive keeps those observations together with any recovered source
+or input. A finite replay checks the recorded cases. Mathematical claims and
+their domains remain in the monograph.

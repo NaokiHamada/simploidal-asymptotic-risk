@@ -1,0 +1,2 @@
+two-unit integral gadget costs {1: {1}, 2: {1}, 0: {0}} half-integral relaxation at paid degree 1 1/2
+triangle closed reciprocal half-integral witness and integral cost-1 fallback verified

@@ -1,0 +1,2 @@
+mandatory positive fee on a zero-capacity cell outside width-zero support passed
+width-two all-cell cases / feasible / radius above one / maximum radius [110, 103, 53, 6]

@@ -1,0 +1,2 @@
+one-way and reciprocal shifted chords; integral and half-integral lifts exact: (16, ((0, 2), (0, 3)), 6, 28)
+asymmetric seeded mode checks / feasible / sharper branch-grid cases: 720 488 45

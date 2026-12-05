@@ -1,0 +1,3 @@
+three large relative SCCs, exact adjusted-supply bound, and 160-bit clone repair passed
+nonlinear networks / feasible / nonempty feedback set / max set [186, 41, 83, 2]
+priced clones / checked / radius at least 3 / changed baseline [74, 74, 4, 2]

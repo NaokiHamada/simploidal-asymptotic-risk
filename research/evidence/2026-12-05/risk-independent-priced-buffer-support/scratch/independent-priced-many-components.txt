@@ -1,0 +1,8 @@
+2 connected components; 11 rational endpoint/gap probes
+3 connected components; 15 rational endpoint/gap probes
+4 connected components; 19 rational endpoint/gap probes
+5 connected components; 23 rational endpoint/gap probes
+6 connected components; 27 rational endpoint/gap probes
+7 connected components; 31 rational endpoint/gap probes
+8 connected components; 35 rational endpoint/gap probes
+total exact branch probes 161

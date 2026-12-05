@@ -1,0 +1,3 @@
+Two-vertex genuine join partial clone loads: [((-1, 0), (0, -1)), ((1, 0), (0, 1))] baseline fee 7/3 �� optimum 2/5
+161-bit capacities and exact sum of coprime 127/128-bit fee denominators; radius 2.
+Two-vertex join: cases / feasible / positive radius / audited feasible modes / baseline fee improved: [96, 72, 60, 2660, 1]

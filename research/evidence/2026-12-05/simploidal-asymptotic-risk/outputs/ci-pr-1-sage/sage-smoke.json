@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "created_utc": "2026-12-01T01:22:42.500048+00:00",
+  "script_sha256": "33ad682573825f09958cbd6116c6b2218e8f258288852af00a1d3ee838d4b67d",
+  "python": "3.12.16",
+  "sage": "10.6",
+  "ore_algebra": "0.5",
+  "python_flint": "0.8.0",
+  "cython": "3.0.12",
+  "central_binomial_recurrence": "(-n - 1)*Sn + 4*n + 2",
+  "recurrence_training_indices": [
+    0,
+    24
+  ],
+  "recurrence_heldout_indices": [
+    25,
+    39
+  ],
+  "creative_telescoper": "Sn - 2",
+  "creative_certificate": "k/(-n + k - 1)",
+  "ball_precision_bits": 128,
+  "native_extensions": [
+    "binary_splitting_arb",
+    "dac_sum_c",
+    "eval_poly_at_int",
+    "naive_sum_c"
+  ],
+  "analytic_ode_value": "[2.7182818284590452353602874713527 +/- 4.78e-32]",
+  "analytic_reference_overlap": true,
+  "note": "Toolchain smoke checks; these do not prove a new skeleton-risk formula."
+}

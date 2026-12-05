@@ -1,0 +1,1 @@
+Counter({'mode comparisons': 7443, 'feasible original modes': 6122, 'attachments': 363, 'strict partial instances': 207})
