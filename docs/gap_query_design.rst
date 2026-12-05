@@ -147,6 +147,128 @@ random probe order.
 
    2/9 43/240
 
+Noiseless gaps at unknown locations
+-----------------------------------
+
+Replace the finite candidate list by all open gaps :math:`(a,b)`
+such that :math:`0<a<b<1` and :math:`b-a\geq\Delta`, where
+:math:`0<\Delta<1` is known. Retain the same noiseless oracle
+and the same coupling of geometry replies outside the gap. In
+particular the endpoints zero and one are known to be present.
+
+.. prf:theorem:: Exact detection budget for an unknown interval gap
+   :label: thm-gap-query-continuous-minimax
+
+   Set :math:`M=\lfloor1/\Delta\rfloor` if :math:`\Delta<1/2`
+   and set :math:`M=1` otherwise. At a hard budget of :math:`k`,
+   the exact minimax binary error is :math:`(1-q)/(2-q)`,
+   where :math:`q=\min(k/M,1)`.
+
+.. prf:proof::
+
+   For :math:`\Delta\geq1/2`, every admissible gap contains the
+   midpoint, since both endpoints of the gap lie strictly inside
+   the interval. This gives exact detection with one query. With
+   zero queries the two labels have common observation law and
+   the minimax error is one half.
+
+   For :math:`\Delta<1/2`, a grid at :math:`i/(M+1)`,
+   :math:`i=1,\ldots,M`, intersects every admissible open gap:
+   the spacings, including those at the two ends, are strictly
+   smaller than :math:`\Delta`. Sample :math:`\min(k,M)` grid
+   points uniformly without replacement. Each gap is hit with
+   probability at least :math:`q`. With the same randomized
+   terminal decision as in :prf:ref:`thm-gap-query-minimax`,
+   this gives worst-case error at most :math:`(1-q)/(2-q)`.
+
+   For the lower bound it suffices to consider :math:`k<M`. If
+   :math:`M\Delta<1`, there is room to put :math:`M` disjoint
+   candidate gaps of length :math:`\Delta` in the strict interior.
+   Apply :prf:ref:`thm-gap-query-minimax` to this subfamily.
+
+   The remaining case is :math:`\Delta=1/M` with :math:`M\geq3`.
+   Start from the :math:`M` open grid intervals of length
+   :math:`\Delta`, move the first to the right by :math:`\eta`
+   and the last to the left by :math:`\eta`, for
+   :math:`0<\eta<\Delta/2`. This makes every candidate admissible.
+   The only overlaps are in the open strips
+   :math:`(\Delta,\Delta+\eta)` and
+   :math:`(1-\Delta-\eta,1-\Delta)`.
+   Under the null, let :math:`O_\eta` count the queries in these
+   strips. A transcript now hits at most :math:`k+O_\eta`
+   candidates. Each strip shrinks to the empty set, since the
+   limiting grid boundary is excluded. Thus
+   :math:`\mathbb E_0 O_\eta\to0` by bounded convergence, even
+   if query locations have atoms on grid boundaries.
+   If the null false-positive probability is :math:`\alpha`,
+   coupling the untouched candidates as before gives average
+   miss probability at least
+   :math:`(1-k/M)(1-\alpha)-\mathbb E_0 O_\eta/M`.
+   The supremum over permitted gaps bounds this average for every
+   :math:`\eta`. Sending :math:`\eta\downarrow0` and balancing
+   with :math:`\alpha` proves the lower bound.
+
+Localization after a certified hit
+----------------------------------
+
+If a noiseless query at :math:`h` finds absence, the left endpoint
+:math:`a` lies in :math:`[0,h]` and the right endpoint
+:math:`b` lies in :math:`[h,1]`. On each side of :math:`h`,
+presence tests compare the coordinate with the corresponding
+gap endpoint. This permits localization without any new model fit.
+
+.. prf:proposition:: Query cost of localizing the two endpoints
+   :label: prop-gap-query-localization
+
+   For :math:`0<\varepsilon<1`, after a certified hit at
+   :math:`h`, one can estimate both endpoints within
+   :math:`\varepsilon` with at most
+
+   .. math::
+
+      \max(0,\lceil\log_2(h/\varepsilon)\rceil)
+      +\max(0,\lceil\log_2((1-h)/\varepsilon)\rceil)
+
+   new queries. The reconstructed support differs in Lebesgue
+   measure by at most :math:`2\varepsilon` in symmetric difference.
+
+   Conversely, suppose the supplied brackets permit :math:`A`
+   left endpoint values and :math:`B` right endpoint values, each
+   separated by more than :math:`2\varepsilon` within its own
+   bracket, such that all :math:`AB` combinations are admissible.
+   In the membership-only model, simultaneous accuracy with
+   probability at least :math:`1-\beta` uniformly over these
+   pairs requires at least
+   :math:`\log_2((1-\beta)AB)` further queries as a hard budget.
+
+.. prf:proof::
+
+   Bisection in each bracket preserves it under either binary reply,
+   including equality at a present endpoint. After the indicated
+   number of queries each bracket has length at most
+   :math:`\varepsilon`. Choosing the midpoints estimates the
+   endpoints to the desired accuracy. Both brackets remain on
+   their respective sides of :math:`h`; the union of the two
+   intervals between true and estimated endpoints covers the
+   symmetric difference.
+
+   At a fixed random seed, a decision procedure using at most
+   :math:`k` binary replies has at most :math:`2^k` leaves.
+   One reported endpoint pair can be accurate for at most one
+   of the separated true pairs. Under the uniform distribution
+   over those pairs, the success probability is at most
+   :math:`2^k/(AB)`. Averaging over seeds gives the same bound
+   for a randomized procedure, which proves the claim.
+
+For a single hard budget, reserve a localization allowance before
+choosing the search cap. Twice
+:math:`\max(0,\lceil\log_2(1/\varepsilon)\rceil)` is a uniform
+allowance independent of the hit position. With an early hit,
+the realized allowance can be computed from its two brackets.
+Use the remaining observations for a fresh geometry fit. On a
+search path without a hit, there is no localization certificate
+and no localization queries are spent.
+
 Noisy membership with a hard query budget
 -----------------------------------------
 
@@ -303,6 +425,137 @@ remaining budget is available to the independent fitting stage.
    :math:`D_2\leq (1-2p)^2/[p(1-p)]`. Together with
    :prf:ref:`thm-gap-query-noisy-budget` these give the claimed
    separation, with constants uniform over the stated noise range.
+
+
+.. prf:corollary:: Noisy detection at an unknown location
+   :label: cor-gap-query-continuous-noisy-budget
+
+   Let :math:`\Delta` be the minimum gap width in
+   :prf:ref:`thm-gap-query-continuous-minimax`, and assume independent
+   noisy membership with :math:`1/4\leq p<1/2`. For error
+   :math:`0<\delta\leq1/4` the optimal adaptive hard query budget
+   is of order
+
+   .. math::
+
+      \Delta^{-1}(1-2p)^{-2}\log(1/\delta).
+
+   At fixed :math:`\delta\leq1/8`, the nonadaptive optimum has
+   an additional factor of order :math:`\log(1/\Delta)` as
+   :math:`\Delta\downarrow0`.
+
+.. prf:proof::
+
+   For the lower bounds, pack :math:`M_0=\max(1,\lceil1/\Delta\rceil-1)`
+   disjoint open intervals strictly in the interior, all of length
+   :math:`\Delta`. This is possible since
+   :math:`M_0\Delta<1`. Restrict the alternatives to gaps in this
+   list and apply :prf:ref:`thm-gap-query-noisy-budget` and, when
+   :math:`M_0\geq2`, :prf:ref:`prop-gap-query-nonadaptive-budget`.
+   As :math:`\Delta\downarrow0`, :math:`M_0` is of order
+   :math:`\Delta^{-1}`, and it is bounded below by
+   :math:`(2\Delta)^{-1}` throughout the range.
+
+   For the adaptive upper bound, use the grid from the noiseless
+   theorem and apply the same noisy filter to the grid points.
+   A gap may contain more than one grid point. Conditional on
+   still having a missing point at the start of a stage, select
+   any one such point for the analysis. If it passes and fewer
+   than :math:`\lfloor m/2\rfloor` present points pass, at least
+   one missing point survives the filtering rule. Hence the same
+   stage error bounds apply to the event that all missing points
+   are eliminated. The terminal confirmation and hard-budget
+   calculation are unchanged. For the nonadaptive upper bound,
+   query each grid point equally often and use the majority test
+   with a union bound, as for the finite list.
+
+
+Geometry fitted on an estimated support
+---------------------------------------
+
+Consider the unknown-location model under the gap alternative, with
+:math:`a\geq\tau>0` and :math:`1-b\geq\tau`. The geometric mean is
+affine on each component and bounded by :math:`A` there.
+The target for the loss is this mean on the support, extended by zero
+on the gap. Define two actions of unit cost. A membership query returns
+the flipped bit of the noisy model. A geometry query in the support
+returns the mean plus independent centered noise of common variance
+:math:`\sigma^2`. Outside the support the geometry response may be
+arbitrary. Use the geometry oracle only after structure selection
+and localization, with fresh noise independent of the membership
+stage. A bounded fallback predictor is allowed when localization fails.
+
+.. prf:proposition:: Prediction risk with inner estimates of the support
+   :label: prop-gap-query-inner-support-risk
+
+   Use the noisy grid search of
+   :prf:ref:`cor-gap-query-continuous-noisy-budget` with target
+   :math:`0<\delta_d\leq1/4` and hard cap :math:`k_d`. Use the
+   confirmed grid point as the tentative hit. Let
+   :math:`0<\varepsilon<\tau` and :math:`0<\delta_\ell<1`. Put
+
+   .. math::
+
+      B=2\lceil\log_2(1/\varepsilon)\rceil,\qquad
+      r=\left\lceil
+        \frac{\log(B/\delta_\ell)}{2(1/2-p)^2}
+      \right\rceil.
+
+   Apply the noiseless localization algorithm with each comparison
+   replaced by a majority vote on :math:`r` independent membership
+   probes. Allocate the remaining budget to geometry. If the total
+   budget is :math:`N` with :math:`m=N-k_d-Br\geq4`, the quoted
+   procedure can attain integrated squared prediction risk at most
+
+   .. math::
+
+      \frac{2\sigma^2}{3\lfloor m/4\rfloor}
+      +2A^2\varepsilon+4A^2(\delta_d+\delta_\ell).
+
+   The geometry variance on successful localization can also be
+   optimized by exact integer allocation with the estimated
+   component lengths as evaluation weights.
+
+.. prf:proof::
+
+   The probability that the noisy grid search fails to output a
+   true missing point is at most :math:`\delta_d`: the filtering
+   argument bounds the chance of losing all missing points, and
+   the confirmation bound applies to any missing survivor.
+   Conditional on a true hit and the entire earlier history,
+   fresh majority queries have error at most :math:`\delta_\ell/B`
+   each. A union bound over at most :math:`B` comparisons gives
+   simultaneous correctness with failure probability at most
+   :math:`\delta_\ell`. On success the two brackets have length
+   at most :math:`\varepsilon`. Choose the present endpoint of
+   each bracket, obtaining :math:`\hat a\leq a` and
+   :math:`\hat b\geq b`. Thus the retained support
+   :math:`[0,\hat a]\cup[\hat b,1]` is contained in the true
+   support and misses at most :math:`2\varepsilon` in length.
+   Both retained intervals have positive length by the assumption
+   on :math:`\tau`.
+
+   Independently fit an affine curve on each retained interval
+   by averaging fresh endpoint observations and interpolating.
+   The contribution of an interval of length :math:`L` is
+   :math:`L(\sigma^2/3)(1/n_0+1/n_1)`, with endpoint row
+   counts :math:`n_0,n_1`. Choose counts by minimizing the sum
+   of these reciprocal costs or allocate at least
+   :math:`\lfloor m/4\rfloor` to every endpoint. The latter
+   ensures the stated variance bound, since the two intervals
+   have combined length at most one. Use zero prediction outside the retained
+   support and clip each fitted value to :math:`[-A,A]`.
+   Clipping can only reduce the squared error on the success
+   event. Its error on the omitted true support is at most
+   :math:`2A^2\varepsilon`. On any failure, clipping or the
+   bounded fallback gives integrated squared error at most
+   :math:`4A^2`. The success event depends only on the
+   membership stage, so the variance calculation conditions on
+   a fixed design with independent fresh geometry observations.
+   Adding the two event contributions proves the bound.
+
+The bound accounts for discovery, confirmation, localization and
+fitting using one hard budget.
 
 .. _sequential anomaly detection: https://arxiv.org/abs/1405.4659
 .. _Distilled sensing: https://arxiv.org/abs/1001.5311

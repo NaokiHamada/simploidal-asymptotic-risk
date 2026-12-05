@@ -200,12 +200,14 @@ and geometric prediction as separate outputs.
 For noisy membership on the same candidate list, the chapter also
 gives a hard-budget policy and a lower bound for nonadaptive queries.
 At fixed error and in the stated noise regime, adaptivity saves a
-logarithmic factor in the number of candidates. The next checkpoint
-removes the discrete list or estimates the endpoints of a detected
-gap. Count finding a candidate, verifying its signal, localizing its
-boundaries, and fitting the geometry under the same budget. Advance
-to topology updates when the evidence supports an explicit decision
-to cut, join or abstain.
+logarithmic factor in the number of candidates. The same chapter
+now covers unknown gap locations through a minimum gap width, gives
+the localization cost after a noiseless hit, and gives a prediction
+bound for fitting on the estimated support after noisy localization.
+All phases share one hard budget. Next, consider several gaps and a
+minimum length for the components between them. Test whether local
+decisions to cut, join or abstain can recover the component count
+and localize all endpoints with a useful budget guarantee.
 
 Publication
 -----------
