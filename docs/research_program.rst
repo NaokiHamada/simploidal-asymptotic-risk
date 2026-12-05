@@ -493,7 +493,15 @@ The next checkpoint is finite-data validation of the tail condition
 and the choice between fixed and screened designs.
 :doc:`projected_held_out_screening` gives a finite-budget obstruction
 to certifying the global tail and a split-repeat validation test for
-the loss ordering of two fitted directions.
+the loss ordering of two fitted directions. For the absolute angular
+tolerance used by the chart certificate,
+:doc:`projected_angular_validation` gives sharp predetermined
+validation cost under independent rank-one Gaussian calibration.
+At fixed axial variance the same chapter proves that adaptive
+selection lowers validation cost by a logarithmic factor and gives
+an exact conditional null test without known noise variance. The next
+checkpoint is the adaptive validation lower bound at vanishing
+axial variance.
 
 Publication
 -----------
