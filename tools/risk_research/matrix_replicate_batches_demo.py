@@ -7,10 +7,22 @@ import sympy as sp
 from tools.risk_research.replicate_batch_budget_demo import _feasible_depths
 
 
-def _fit(covariances: tuple[Any, ...]) -> tuple[Any, tuple[Any, ...]]:
-    inverses = tuple(covariance.inv() for covariance in covariances)
-    covariance = sum(inverses, sp.zeros(2)).inv()
-    return covariance, tuple(covariance * precision for precision in inverses)
+def _fit(
+    covariances: tuple[Any, ...], designs: tuple[Any, ...]
+) -> tuple[Any, tuple[Any, ...]]:
+    responses = tuple(
+        design.T * covariance.inv()
+        for design, covariance in zip(designs, covariances, strict=True)
+    )
+    information = sum(
+        (
+            response * design
+            for response, design in zip(responses, designs, strict=True)
+        ),
+        sp.zeros(designs[0].cols),
+    )
+    covariance = information.inv()
+    return covariance, tuple(covariance * response for response in responses)
 
 
 def _batch_covariances(
@@ -26,14 +38,20 @@ def _risk(covariances: tuple[Any, ...], weights: tuple[Any, ...], gram: Any) -> 
             weight * cov * weight.T
             for cov, weight in zip(covariances, weights, strict=True)
         ),
-        sp.zeros(2),
+        sp.zeros(gram.rows),
     )
     return sp.trace(gram * covariance)
 
 
 def _oracle(options: list[tuple[int, ...]], pair: tuple[Any, Any], gram: Any) -> Any:
     return min(
-        sp.trace(gram * _fit(_batch_covariances(counts, pair))[0]) for counts in options
+        sp.trace(
+            gram
+            * _fit(
+                _batch_covariances(counts, pair), (sp.eye(gram.rows),) * len(counts)
+            )[0]
+        )
+        for counts in options
     )
 
 
@@ -47,13 +65,21 @@ def _ratio_bounds(
         tuple(cov / benchmark for cov in _batch_covariances(counts, pair))
         for pair, benchmark in zip(pairs, oracle, strict=True)
     )
+    return _minimax_bounds(left, right, (sp.eye(gram.rows),) * len(counts), gram)
 
+
+def _minimax_bounds(
+    left: tuple[Any, ...], right: tuple[Any, ...], designs: tuple[Any, ...], gram: Any
+) -> tuple[Any, Any, tuple[Any, ...]]:
     def solve(mixing: Any) -> tuple[Any, Any, tuple[Any, ...]]:
         mixed = tuple(
             mixing * a + (1 - mixing) * b for a, b in zip(left, right, strict=True)
         )
-        _, weights = _fit(mixed)
-        assert sum(weights, sp.zeros(2)) == sp.eye(2)
+        _, weights = _fit(mixed, designs)
+        assert sum(
+            (weight * design for weight, design in zip(weights, designs, strict=True)),
+            sp.zeros(gram.rows),
+        ) == sp.eye(gram.rows)
         return _risk(left, weights, gram), _risk(right, weights, gram), weights
 
     risk_left, risk_right, weights = solve(sp.S.Zero)
