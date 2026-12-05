@@ -55,4 +55,5 @@ evaluation measure is specified separately from the sampling proportions.
    general_omission_budget
    exponential_omission_allocation
    noisy_chart_labels
+   repeated_chart_labels
    references
