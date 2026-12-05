@@ -721,6 +721,10 @@ The next integrated experiment fits occupied arcs without supplied
 chart coordinates or trusted point labels. Compare independent proxy
 labels with chart assignments from the fitted geometry, including
 cases where the latter share errors with the coordinate estimates.
+:doc:`geometry_assignment_coordinate_reuse` isolates this dependence
+in a two-chart Gaussian model. It quantifies the bias from reusing a
+reading and gives the correction, risk and calibration budget when
+fresh repeat pairs identify the error covariance.
 At one fixed total budget, compare common-depth and sequential
 validation as curvature, intersection margin, omitted mass, and
 distance past the fitted endpoint vary. Account for endpoint and
