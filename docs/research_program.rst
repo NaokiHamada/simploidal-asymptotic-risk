@@ -324,9 +324,11 @@ signal law and a noise law with an isolated largest scale from the
 singleton population distribution. Finite moment prefixes can
 agree with different noise laws when the signal degree is
 unrestricted. A Wronskian gives a sufficient finite moment count
-under endpoint, degree and scale-count caps. The next checkpoint
-is to quantify how many singleton and repeated readings are
-needed to resolve small latent intervals.
+under endpoint, degree and scale-count caps. For resolving a short
+uniform interval, matching upper and lower bounds separate
+singleton and paired sample orders. Independent pairs recover the order available with known
+variance. The next checkpoint is to examine width and noise scale
+resolution together when the noise variance is itself mixed.
 
 Publication
 -----------
