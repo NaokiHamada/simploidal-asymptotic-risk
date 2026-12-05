@@ -317,8 +317,30 @@ scale moment intervals, without fixing the number of scales.
 Charging the calibration sample favors learning just the mean
 scale in the conservative benchmark. The paired simulation validates the learned-envelope test using
 actual pilot intervals and observed main variance for two-scale
-and three-scale noise. The next checkpoint is to characterize
-what can be identified when independent replicate data are unavailable.
+and three-scale noise.
+
+:doc:`projected_singleton_identifiability` identifies a compact
+signal law and a noise law with an isolated largest scale from the
+singleton population distribution. Finite moment prefixes can
+agree with different noise laws when the signal degree is
+unrestricted. A Wronskian gives a sufficient finite moment count
+under endpoint, degree and scale-count caps. For resolving a short
+uniform interval, matching upper and lower bounds separate
+singleton and paired sample orders. Independent pairs recover the order available with known
+variance. Gaussian quadrature and a monic polynomial norm
+give matching rate orders for uniform width with a finite
+alternative noise scale count, even when the point null
+has an arbitrary bounded scale law. A finite reciprocal moment matrix distinguishes shapes that retain
+the full width exponent from shapes with an earlier obstruction.
+Triangular and symmetric beta shapes retain the former case.
+A delayed-cumulant argument resolves one singular family,
+including continuous compact shapes with arbitrarily late
+first non-Gaussian cumulant. For unknown symmetric shapes
+and single Gaussian noise, the exact worst singleton exponent
+follows from the largest Hermite quadrature node allowed by a
+positive variance floor. Independent pairs retain the fourth-power
+order. The next checkpoint is to find what replaces the Hermite
+boundary when the point-null noise can also mix scales.
 
 Publication
 -----------
