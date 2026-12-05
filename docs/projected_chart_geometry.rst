@@ -1202,3 +1202,234 @@ with NumPy 2.1.1 and SciPy 1.14.1 for the default seed 161803.
 The simulated power difference is already visible at 8192
 rows. These are model-specific rejection rates with oracle
 contrast weights and a known projected noise variance.
+
+
+Unknown noise variance and the cost of calibration
+--------------------------------------------------
+
+Take the projected Gaussian measurement variance to be
+:math:`v=v_0+\ell/\sqrt B` near a positive reference
+:math:`v_0`, where :math:`B` counts all measurement rows.
+Form the deconvolved moments with the reference variance.
+The derivative of the mean of the deconvolved order-:math:`k`
+moment with respect to the true variance at :math:`v_0` is
+
+.. math::
+
+   \tau_{v,k}=\frac{k(k-1)}{2}\mathbb E[X^{k-2}]
+   \quad (k\geq2),
+
+with zero derivative for orders zero and one. Indeed, the
+conditional Hermite generating function at true variance :math:`v`
+is :math:`\exp(tX+(v-v_0)t^2/2)`. Let :math:`\tau_{v,0}` and
+:math:`\tau_{v,+}` denote the blocks for the fitted and the
+extra marginal orders. The noise nuisance tangent after fitting
+the support is :math:`j=\tau_{v,+}-M\tau_{v,0}`, with
+:math:`M` defined in :prf:ref:`prop-projected-density-diagnostic`.
+For local tilt :math:`h/\sqrt B`, the mean of the extra
+residual is :math:`(hg+\ell j)/\sqrt B` to first order.
+
+.. prf:proposition:: Optimal allocation for local variance calibration
+   :label: prop-projected-noise-calibration-budget
+
+   Suppose the null residual covariance :math:`\Omega` is
+   positive definite and :math:`g\ne0`. If :math:`j=0`, all
+   rows can be used for the cloud while retaining the known-noise
+   information. For :math:`j\ne0`, write
+
+   .. math::
+
+      J=j^\top\Omega^{-1}j,\qquad
+      I_\parallel=\frac{(g^\top\Omega^{-1}j)^2}{J},\qquad
+      I_\perp=g^\top\Omega^{-1}g-I_\parallel.
+
+   A contrast of cloud moments that is insensitive to
+   :math:`\ell` to first order has optimal information
+   :math:`I_\perp` per row. For repeated measurements, use
+   independent calibration groups of size :math:`k\ge2`,
+   with the same latent coordinate within a group and independent
+   Gaussian errors. Dedicate fraction :math:`f` of all raw
+   measurement rows to calibration and use the rest for the
+   cloud. Do not use calibration group means in the cloud fit.
+   Set :math:`\kappa=2v_0^2 kJ/(k-1)`. The optimum
+   information per raw measurement row with fraction
+   :math:`0<f<1` is
+
+   .. math::
+
+      {\cal I}(f)=(1-f)
+      \left[I_\perp+I_\parallel
+                   \frac{f}{f+\kappa(1-f)}\right].
+
+   The optimum over fractions, including no calibration, is zero
+   calibration when :math:`I_\parallel\le\kappa I_\perp`.
+   Otherwise the unique optimum is interior and solves
+   :math:`{\cal I}'(f)=0`. If :math:`I_\perp=0`, the optimal
+   fraction is :math:`\sqrt{\kappa}/(1+\sqrt{\kappa})`.
+
+.. prf:proof::
+
+   For cloud-only inference a weight :math:`w` must satisfy
+   :math:`w^\top j=0`. Whiten the residual covariance and
+   project the whitened :math:`g` away from the whitened
+   :math:`j`. The resulting squared length is
+   :math:`I_\perp`.
+
+   The pooled within-group sample variance estimates :math:`v`
+   using :math:`k-1` Gaussian degrees of freedom per group.
+   With :math:`f B` raw calibration rows, its variance, multiplied
+   by :math:`B`, tends to :math:`c/f` for
+   :math:`c=2v_0^2 k/(k-1)`. In the local limit,
+   the independent variance estimator has mean shift
+   :math:`\ell` in the :math:`\sqrt B` scale.
+   Subtracting :math:`j(\hat v-v_0)` from the residual removes
+   the nuisance shift. Every scalar contrast of the augmented
+   observations that removes this shift has this form with some
+   weight :math:`w` applied to the adjusted residual.
+   Its scaled covariance is
+
+   .. math::
+
+      \frac{\Omega}{1-f}+\frac{c}{f}jj^\top .
+
+   Whiten again and resolve :math:`g` into its components along
+   and orthogonal to the whitened :math:`j`. The squared shift
+   per unit variance gives :math:`{\cal I}(f)`. The endpoints
+   of this function are :math:`I_\perp` at zero and zero at one.
+   When :math:`I_\parallel>0`, the second derivative of the
+   nonlinear term is
+   :math:`-2\kappa I_\parallel/(f+\kappa(1-f))^3`.
+   The derivative at zero is
+   :math:`-I_\perp+I_\parallel/\kappa`. This proves the
+   boundary rule and uniqueness of any interior optimum.
+   For :math:`I_\perp=0`, direct differentiation gives
+   the stated closed form.
+
+For the preceding two-interval example, pairs of measurements
+of a common latent coordinate each cost two raw rows. The table
+reports the local information with known variance, with unknown
+variance and no calibration, and when the pair-calibration
+fraction is optimized. The reference noise standard deviation
+is 0.12.
+
+.. list-table:: Information per raw measurement with variance uncertainty
+   :header-rows: 1
+
+   * - Maximum order
+     - Known variance
+     - Unknown variance
+     - Optimal calibration fraction
+     - Optimally calibrated information
+   * - 6
+     - 0.00029590
+     - 0
+     - 0.195667
+     - 0.00019143
+   * - 7
+     - 0.01340420
+     - 0.01302885
+     - 0
+     - 0.01302885
+   * - 9
+     - 0.03185370
+     - 0.03162108
+     - 0
+     - 0.03162108
+   * - 10
+     - 0.03205462
+     - 0.03203020
+     - 0
+     - 0.03203020
+
+Through order six, there is only one residual and its tilt and
+variance directions are collinear. Including higher orders
+separates the two directions in this model. Through order
+nine the best noise-insensitive contrast retains about
+99.3 percent of the known-variance information. Diverting
+cloud rows to calibration then raises overall detection variance.
+Run :code:`python -m tools.risk_research.projected_noise_calibration`
+for the exact covariance calculation and scalar budget optimization.
+
+
+Using repeat-group means as cloud observations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If each repeat group samples a fresh latent coordinate from
+the target density, the group mean is also a cloud observation
+with a lower noise variance. Allocate all :math:`B` raw rows
+to groups of a common size :math:`k\ge2`. Each group applies
+:math:`k` independent Gaussian errors at one latent coordinate.
+The mean then has projected noise variance :math:`v/k`.
+The pooled within-group variance estimate is independent of
+all the group means, since Gaussian within-group contrasts are
+independent of the corresponding mean and of the latent draw.
+
+Let :math:`\Omega_k` be the covariance of the residual row
+formed with the deconvolution variance :math:`v_0/k`.
+The support and tilt derivatives are unchanged because the
+population deconvolved moments at the null equal the same
+latent moments. The derivative with respect to the raw noise
+variance is :math:`j/k`. Accordingly, using the group means
+for the local support fit and adjusting the residual with
+the pooled variance gives scaled covariance
+
+.. math::
+
+   \Gamma_k=k\Omega_k+\frac{2v_0^2}{k(k-1)}jj^\top,
+
+and information per raw row :math:`g^\top\Gamma_k^{-1}g`.
+The first term uses :math:`B/k` independent means; the
+second is the pooled variance contribution multiplied by
+:math:`1/k^2`. As in the separate calibration experiment,
+subtracting :math:`(j/k)(\hat v-v_0)` is the nuisance-invariant
+linear use of the variance estimate.
+
+Let :math:`\Omega_\infty` be the residual covariance under
+zero projected noise. Deconvolution makes each residual row
+conditionally unbiased for its zero-noise polynomial in the
+latent coordinate. The law of total covariance then gives
+:math:`\Omega_k\succeq\Omega_\infty`. When
+:math:`\Omega_\infty\succ0`,
+
+.. math::
+
+   g^\top\Gamma_k^{-1}g
+      \leq \frac{g^\top\Omega_\infty^{-1}g}{k}.
+
+In the polynomial interval model this positive definiteness
+holds since a nonzero contrast has a nonzero coefficient at
+its highest extra order, so it cannot be a constant on an
+interval of positive density. A positive incumbent information
+and the last bound certify a finite search over all integer
+repeat sizes. Include size one using :math:`I_\perp`.
+
+.. list-table:: Optimal common repeat size using the group means
+   :header-rows: 1
+
+   * - Maximum order
+     - Independent rows, unknown variance
+     - Optimal repeat size
+     - Optimal information per raw row
+   * - 6
+     - 0
+     - 2
+     - 0.00037060
+   * - 7
+     - 0.01302885
+     - 3
+     - 0.02378324
+   * - 9
+     - 0.03162108
+     - 2
+     - 0.04057007
+   * - 10
+     - 0.03203020
+     - 2
+     - 0.04068318
+
+In this example, dedicated calibration would receive zero
+rows with the order-nine diagnostic. Sampling repeat pairs
+and using their means instead increases information by about
+28 percent per raw row. The gain comes from the reduced noise
+of those means as well as the accompanying variance estimate.
+The two designs assume different uses of a repeated observation.
