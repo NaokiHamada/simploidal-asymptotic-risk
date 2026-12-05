@@ -46,4 +46,6 @@ evaluation measure is specified separately from the sampling proportions.
    parametric_implicit_endpoints
    wishart_repeat_deconvolution
    independent_repeat_moments
+   held_out_implicit_support
+   adaptive_omitted_mass_testing
    references

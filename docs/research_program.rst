@@ -499,9 +499,9 @@ tolerance used by the chart certificate,
 validation cost under independent rank-one Gaussian calibration.
 At fixed axial variance the same chapter proves that adaptive
 selection lowers validation cost by a logarithmic factor and gives
-an exact conditional null test without known noise variance. The next
-checkpoint is the adaptive validation lower bound at vanishing
-axial variance. For affine charts, :doc:`implicit_affine_support`
+an exact conditional null test with unknown noise variance. The
+adaptive lower bound at vanishing axial variance is open.
+For affine charts, :doc:`implicit_affine_support`
 provides a projection-free route from noisy point-cloud moments to
 the occupied intervals, even when supporting lines cross. The same
 moment matrix gives a boundary estimate of isotropic reading noise.
@@ -528,7 +528,31 @@ provides calibration-free deconvolution for independent
 non-Gaussian reading errors with only covariance bounds. Its
 cost formulas identify the optimal common depth for each moment. A
 mixed-cumulant construction gives a lower-repeat route when higher
-error moments are available.
+error moments are available. :doc:`held_out_implicit_support`
+validates the omitted mass outside occupied arcs at a stated
+spatial resolution, including points beyond the endpoints on a
+correct full graph. It separates a low-degree full-curve check
+from the higher-moment certificate for occupied support. Along one
+interval it gives the sharp exact-moment omitted-mass bound and a
+matching exponent scale for single readings with fixed Gaussian noise.
+:doc:`adaptive_omitted_mass_testing` gives the sharp omitted-mass
+threshold when the repeat cap permits logarithmic depth. Adaptive
+stopping then reduces the detectable mass from order
+:math:`\log(N)/N` to order :math:`1/N`. Below logarithmic depth,
+common-depth testing and an adaptive lower bound agree on the exponent
+scale of the separation threshold.
+
+A seeded single-chart experiment charges projection and interval
+training before comparing adaptive and fixed-depth validation.
+A next point-cloud experiment can fix one raw budget for training,
+repeat calibration, and held-out support validation. Compare
+common-depth validation with sequential validation after fitting an
+occupied arc independently. Vary the omitted mass and its distance
+past the endpoint, and include fitted projections that require
+endpoint and angular padding. Record false structural decisions,
+inconclusive decisions, and the number of readings charged to each
+phase. Use the known-coordinate fitting risk as a separate geometry
+reference when that oracle is available.
 
 Publication
 -----------
