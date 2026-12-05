@@ -30,6 +30,7 @@ evaluation measure is specified separately from the sampling proportions.
    variance_adaptive_degree_validation
    interval_degree_pilot
    tree_mixed_degree_budget
+   regular_interval_graph_design
    gap_query_design
    seam_design
    interval_noisy_boundary_design
