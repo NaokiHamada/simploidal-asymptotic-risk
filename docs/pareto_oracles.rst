@@ -75,11 +75,14 @@ of a vector contribute only one point to the front.
 
    For raw value calls, an alternative differs from the
    null only within its own slot interior. A probe at its
-   center detects the difference exactly. Apply the
-   untouched-candidate proof and randomization in
-   :prf:ref:`thm-gap-query-minimax` with a slot in place of
-   each candidate gap. The binary labels in this construction
-   are the two possible component counts.
+   center detects the difference exactly. On any null transcript
+   choosing the null label, at least :math:`M-\min(k,M)`
+   alternatives therefore share the complete transcript.
+   As in :prf:ref:`thm-gap-query-minimax`, the average miss
+   probability is at least :math:`(1-q)(1-\alpha)` when
+   the false-positive probability is :math:`\alpha`. The
+   bound is attained by probing a uniformly sampled subset and
+   randomizing on a no-hit transcript.
 
 The invisibility of unsupported front points under weighted sums
 is a familiar limitation of `weighted-sum scalarization`_.

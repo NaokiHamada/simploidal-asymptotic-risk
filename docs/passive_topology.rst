@@ -449,5 +449,180 @@ hypotheses. Allow any :math:`0<\eta\leq1/2` and
    sample order. A majority of independent blocks gives
    the target error.
 
+Charging for reference observations
+-----------------------------------
+
+In the known-noise model of
+:prf:ref:`thm-passive-component-offset`, keep the normal
+offset :math:`c` unknown but allow reference observations.
+Each reference is guaranteed to come from the first segment,
+with the same independent measurement error as the ordinary
+samples. Thus reference observations can calibrate the offset
+under either hypothesis. Fix :math:`r` reference queries and
+:math:`n` ordinary queries, with fixed declared costs.
+
+.. prf:proposition:: Information supplied by a reference budget
+   :label: prop-passive-component-reference-budget
+
+   Keep :math:`0<d\leq\sigma`, :math:`0<\eta\leq1/2`,
+   and :math:`0<\delta\leq1/4`. Write
+   :math:`\tau=\eta(1-\eta)d^2` and
+   :math:`h(n,r)=nr/(n+r)` when :math:`n+r>0`,
+   with :math:`h(0,0)=0`. Up to absolute factors, the
+   condition on the two budgets for worst-case error
+   :math:`\delta` is
+
+   .. math::
+
+      n\,\frac{\tau^2}{\sigma^4}
+         +h(n,r)\frac{\eta^2 d^2}{\sigma^2}
+                     \ \gtrsim\ \log(1/\delta).
+
+   Precisely, the left side is at least a constant times the
+   right side for every successful design, and error at most
+   :math:`\delta` is attainable whenever it exceeds a larger
+   constant times the right side.
+
+.. prf:proof::
+
+   For necessity take null offset zero and alternative offset
+   :math:`c_1=-n\eta d/(n+r)` when :math:`n+r>0`.
+   The reference mean shift is :math:`c_1`, and the ordinary
+   mean shift is :math:`c_1+\eta d`. The relative entropy of
+   the ordinary alternative from the null Gaussian decomposes
+   into its relative entropy from a Gaussian with the same
+   mean and variance :math:`\sigma^2`, plus
+   :math:`(c_1+\eta d)^2/(2\sigma^2)`. This follows by
+   taking the expectation of the log ratio of the two
+   Gaussian densities, whose variances agree. The first
+   term is bounded by :math:`C\tau^2/\sigma^4` by the
+   centered chi-square argument of
+   :prf:ref:`thm-passive-component-offset`. Reference
+   queries have relative entropy :math:`c_1^2/(2\sigma^2)`
+   per row. By the choice of :math:`c_1`, the summed
+   mean-shift term is exactly
+   :math:`h(n,r)\eta^2d^2/(2\sigma^2)`.
+   The binary test lower bound on relative entropy proves
+   necessity. With no observations the two hypotheses
+   have common observation law.
+
+   For sufficiency, if the ordinary-sample contribution
+   is the larger term, use the pair-difference variance
+   test of :prf:ref:`thm-passive-component-offset`.
+   Otherwise use the difference of the two sample means,
+   whose mean is zero under the null and :math:`\eta d`
+   under the alternative. Under either hypothesis its
+   centered variance proxy is at most
+   :math:`(\sigma^2+d^2/4)/n+\sigma^2/r`, by independence
+   and Hoeffding's lemma for the bounded component shift.
+   Thresholding at :math:`\eta d/2` gives error at most
+   :math:`\exp(-c_0 h(n,r)\eta^2d^2/\sigma^2)`
+   for an absolute :math:`c_0>0`. Because one of the
+   two terms is at least half their sum, the better
+   of the two tests attains the asserted budget criterion.
+
+For reference cost :math:`c_r>0` and ordinary cost one, the
+continuous allocation maximizing just the mean-shift information
+at cost :math:`N=n+c_r r` has :math:`n=\sqrt{c_r}\,r\)
+and gives :math:`h=N/(1+\sqrt{c_r})^2`. This follows by
+minimizing :math:`1/n+1/r` under the cost constraint.
+The comparison above includes the alternative of spending all
+queries on the ordinary variance test.
+
+A component confined to an unknown window
+-----------------------------------------
+
+Keep the known-offset, known-noise Gaussian model. Let the
+tangential coordinate be uniform on :math:`[0,1]` and
+observed exactly. Divide it into :math:`K` equal windows.
+Under the alternative, only one unknown window has the
+extra parallel component, with conditional probability
+:math:`\eta` within that window. Elsewhere the normal
+coordinate has the null law. The latent support under each
+alternative has one extra connected component.
+
+.. prf:proposition:: Passive and controlled sampling of windows
+   :label: prop-passive-component-hidden-window
+
+   For :math:`K\geq2,\ 0<d\leq\sigma` and
+   :math:`0<\delta\leq1/8`, the optimal passive sample count
+   for minimax error at most :math:`\delta` is of order
+
+   .. math::
+
+      \frac{K\sigma^2}{\eta^2d^2}\log(K/\delta).
+
+   With an oracle that lets the observer choose a window before
+   drawing from its conditional distribution, the optimal hard
+   query count is instead of order
+   :math:`K\sigma^2\log(1/\delta)/(\eta^2d^2)`.
+
+.. prf:proof::
+
+   For passive sampling let
+   :math:`\gamma=\eta^2(e^{d^2/\sigma^2}-1)`
+   be the chi-square divergence of the normal-coordinate
+   mixture from the null. For alternative :math:`j`,
+   a single-observation likelihood ratio :math:`L_j` is one
+   outside its window and has null mean one and second moment
+   :math:`1+\gamma` inside it. Thus
+   :math:`\mathbb E_0[L_iL_j]=1` for distinct indices,
+   and :math:`\mathbb E_0[L_j^2]=1+\gamma/K`.
+   With :math:`n` independent observations, the chi-square
+   divergence of the uniform mixture of the :math:`K`
+   alternatives from the null is
+
+   .. math::
+
+      \frac{(1+\gamma/K)^n-1}{K}.
+
+   An error bound of :math:`\delta\leq1/8` requires total
+   variation at least :math:`1-2\delta` for the null and
+   this mixture. The chi-square upper bound on total variation
+   therefore forces :math:`n\geq c(K/\gamma)\log K`.
+   Testing one specified window additionally requires
+   :math:`n\geq c(K/\gamma)\log(1/\delta)`: the
+   single-observation relative entropy toward the null is
+   at most :math:`\gamma/K`. Combining the two bounds
+   and using :math:`d\leq\sigma` gives the passive lower
+   order.
+
+   For its upper bound, threshold the sample mean of the
+   normal coordinates in each window at
+   :math:`c+\eta d/2`. The known-offset test needs at most
+   order :math:`(\sigma/(\eta d))^2\log(K/\delta)`
+   samples conditional on the window. With a sufficiently
+   large constant in the claimed total count, binomial
+   concentration and a union bound guarantee every window
+   this many observations except with probability at most
+   :math:`\delta/2`. Conditional on their window assignments,
+   use independent observations in each window and bound the
+   probability of any mistaken classification by
+   :math:`\delta/2`.
+
+   With controlled windows, comparing the full null
+   transcript to alternative :math:`j` charges relative
+   entropy only to queries of :math:`j`.
+   In this direction the local divergence is also at most
+   :math:`2\gamma`: writing :math:`p` for the mixture
+   density and :math:`p_0` for the null density, the bound
+   :math:`p\geq(1-\eta)p_0\geq p_0/2` gives
+   :math:`\chi^2(p_0,p)\leq2\chi^2(p,p_0)`.
+   Summing the lower bounds on expected window counts under
+   the null gives :math:`c(K/\gamma)\log(1/\delta)`
+   as a hard-budget lower bound. For the upper bound, apply
+   the deterministic-cap filtering schedule of
+   :prf:ref:`thm-gap-query-noisy-budget` to these windows.
+   Use the sample-mean threshold instead of the majority
+   membership test at each stage. Its error in either local
+   law decays as
+   :math:`\exp(-c r\eta^2d^2/\sigma^2)` after
+   :math:`r` observations, so choosing stage counts
+   of order
+   :math:`(\sigma/(\eta d))^2\log(8\cdot2^j/\delta)`
+   gives the same summable discard and confirmation bounds.
+   The deterministic survivor caps give the claimed
+   controlled query count.
+
 .. _metric graph reconstruction: https://www.jmlr.org/papers/v15/lecci14a.html
 .. _Gaussian mixture detection: https://arxiv.org/abs/1211.2265

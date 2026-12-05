@@ -226,10 +226,12 @@ declared fallback. :doc:`pareto_oracles` gives an explicit
 oracle separation for Pareto component recovery and a case with
 the same front and different decision-space topology.
 :doc:`passive_topology` then gives weak-component detection
-benchmarks with latent chart labels, unknown normal translation
-or variance, and unknown orientation with calibrated noise.
-Next, assess chart identification where directions or chart shapes
-vary locally, using weak-component detection as a baseline.
+benchmarks with latent chart labels, unknown normal translation,
+unknown direction, and unknown measurement covariance. The chapter
+also prices reference observations and compares passive sampling
+with a controlled-window oracle. Next, assess chart identification
+where directions or chart shapes vary locally, using these
+weak-component detection guarantees as baselines.
 
 Publication
 -----------
