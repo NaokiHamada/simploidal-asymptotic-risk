@@ -204,10 +204,13 @@ logarithmic factor in the number of candidates. The same chapter
 now covers unknown gap locations through a minimum gap width, gives
 the localization cost after a noiseless hit, and gives a prediction
 bound for fitting on the estimated support after noisy localization.
-All phases share one hard budget. Next, consider several gaps and a
-minimum length for the components between them. Test whether local
-decisions to cut, join or abstain can recover the component count
-and localize all endpoints with a useful budget guarantee.
+All phases share one hard budget. Multiple independent candidate
+gaps give a separate benchmark. In the noisy model, even recovering
+the component count requires the same budget order as recovering all
+cuts. A grid under minimum feature lengths gives known-coordinate
+localization for several gaps. Next, use these guarantees to select
+or abstain on local edits in a model where a split or join changes
+the fitted geometry, and compare with the fixed-topology designs.
 
 Publication
 -----------

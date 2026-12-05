@@ -560,5 +560,236 @@ stage. A bounded fallback predictor is allowed when localization fails.
 The bound accounts for discovery, confirmation, localization and
 fitting using one hard budget.
 
+Cut, join, or defer under a fixed search budget
+-----------------------------------------------
+
+In the noiseless single-gap candidate model, allow a third decision
+called unresolved. A cut means a disconnected report, and a join
+means a connected report. Count a wrong cut or join as an error,
+and a deferred decision separately. Impose a worst-case upper bound
+:math:`\eta\in[0,1]` on the probability of deferral.
+
+.. prf:proposition:: Exact error and deferral tradeoff
+   :label: prop-gap-query-deferral-tradeoff
+
+   At hard budget :math:`k`, the minimum worst-case error
+   with this deferral constraint is
+   :math:`(1-\eta)(1-q)/(2-q)`, where :math:`q=\min(k/M,1)`.
+   If cuts must identify a gap by a hit, the minimum worst-case
+   error is :math:`(1-\eta)(1-q)`. The same formulas hold in
+   the noiseless unknown-location interval model with the
+   width-dependent value of :math:`M` from
+   :prf:ref:`thm-gap-query-continuous-minimax`.
+
+.. prf:proof::
+
+   Under the full-support hypothesis let :math:`\alpha` be the
+   probability of a cut and :math:`\beta` the probability of
+   deferring. The error under full support is :math:`\alpha`;
+   a miss under some gap alternative has probability at least
+   :math:`(1-q)(1-\alpha-\beta)` by applying the untouched
+   candidate argument to join transcripts. For the reciprocal
+   continuous gap widths, the same argument uses the overlap
+   correction tending to zero as in the continuous theorem.
+   If :math:`\Delta\geq1/2`, the midpoint gives complete
+   information for :math:`k\geq1` and the zero-budget lower
+   argument uses identical transcripts.
+
+   Minimize the maximum of these two lower bounds over
+   :math:`\alpha\geq0` and :math:`\beta\leq\eta`.
+   The optimum sets :math:`\beta=\eta` and equalizes the
+   two errors. If cuts require a hit,
+   :math:`\alpha=0` instead, giving the second formula.
+
+   Use the uniform subset search from the corresponding detection
+   theorem. A hit gives a cut. With no hit, defer with probability
+   :math:`\eta`; use the minimax terminal coin for the remaining
+   probability mass. This bounds deferral by :math:`\eta` under
+   every hypothesis and attains the first value. For cuts requiring
+   evidence, join on every no-hit outcome that is not deferred.
+   The worst-case join error is then bounded by
+   :math:`(1-q)(1-\eta)`, matching the lower bound.
+
+A cut certified by a hit in the continuous model can trigger the
+localization procedure. A join reached on a no-hit history carries
+the stated error guarantee under the selected budget and deferral
+rate. The output unresolved is compatible with a geometry estimate
+reported on parts of the support whose membership was established.
+
+Recovering several gaps
+-----------------------
+
+The binary detection question is cheaper than specifying every cut
+when many cuts can vary independently. Take the same list of
+:math:`M` pairwise disjoint candidate intervals, now with positive
+separation between consecutive intervals. An arbitrary subset may
+be removed. The target is the full vector of gap indicators.
+Structural queries return only membership bits. Recovering this
+vector recovers the support in the finite candidate model.
+
+.. prf:theorem:: Exact recovery of a subset of candidate gaps
+   :label: thm-gap-query-all-cuts-noiseless
+
+   Under noiseless membership, the minimax probability of recovering
+   the entire indicator vector correctly with hard budget :math:`k`
+   is :math:`2^{-\max(M-k,0)}`.
+
+.. prf:proof::
+
+   Put the uniform prior on all indicator vectors, so the indicators
+   are initially independent fair bits. A query inside a candidate
+   reveals that bit. Outside the candidates the replies carry no
+   information. Given any transcript and the policy seed, the
+   unqueried bits remain independent fair bits. At most
+   :math:`\min(k,M)` bits have been revealed, so posterior
+   success is at most the claimed value. This bounds worst-case
+   success from above. A design querying :math:`\min(k,M)`
+   distinct intervals and answering the remaining bits by
+   independent fair guesses has exactly that success probability
+   under every vector.
+
+.. prf:theorem:: Noisy hard-budget recovery of all candidate gaps
+   :label: thm-gap-query-all-cuts-noisy
+
+   Suppose :math:`1/4\leq p<1/2` and
+   :math:`0<\delta\leq1/8`. With the independent flip model,
+   the optimal hard budget for exact vector recovery with worst-case
+   error at most :math:`\delta` is of order
+
+   .. math::
+
+      M(1-2p)^{-2}\bigl(\log M+\log(1/\delta)\bigr).
+
+   Both adaptive and nonadaptive policies have this order.
+
+.. prf:proof::
+
+   The upper bound repeats a fixed probe in each candidate
+   :math:`\lceil\log(M/\delta)/(2(1/2-p)^2)\rceil` times.
+   Majority tests and a union bound give probability of any error
+   at most :math:`\delta`.
+
+   Write :math:`D=\operatorname{kl}(p,1-p)`.
+   The family includes the no-gap vector and every vector with one
+   gap. Any policy that recovers the vector also decides whether
+   it is empty with the same or smaller error. The lower bound
+   from :prf:ref:`thm-gap-query-noisy-budget` gives
+   :math:`kD\geq M\operatorname{kl}(1-\delta,\delta)`, which
+   is of order at least :math:`M\log(1/\delta)`.
+
+   To obtain the dimension term, use independent fair gap signs
+   :math:`S_i\in\{-1,1\}` as a prior, with :math:`1` indicating
+   a gap. Include policy randomization in the transcript. The
+   posterior still factors over candidate indices: for a realized
+   history, its likelihood as a function of the signs is the
+   product of the per-candidate likelihoods. The policy chooses
+   queries from the history, and its action probabilities supply
+   only factors common to all signs. Let :math:`L_i` be the
+   posterior log odds in favor of a gap. One queried candidate
+   updates its log odds by the binary log-likelihood ratio.
+   Conditional on the true signs and the past, the expected
+   increment of :math:`\sum_i S_i L_i` is :math:`D` for a query
+   inside a candidate and zero for any other query. Therefore
+
+   .. math::
+
+      \mathbb E\sum_i S_i L_i\leq Dk,\qquad
+      \mathbb E\sum_i |L_i|\leq Dk+2M/e.
+
+   The second inequality follows by conditioning on the transcript:
+   :math:`\mathbb E[S_i\mid\text{transcript}]=\tanh(L_i/2)`,
+   and :math:`t(1-\tanh(t/2))\leq 2t e^{-t}\leq2/e` for
+   :math:`t\geq0`.
+
+   The largest posterior probability of a full vector is
+   :math:`Z=\prod_i(1+e^{-|L_i|})^{-1}`. A policy with uniform
+   error at most :math:`\delta` has
+   :math:`\mathbb E[1-Z]\leq\delta`, so
+   :math:`\Pr(Z\geq1/2)\geq1-2\delta`. On this event, Jensen's
+   inequality for the convex function :math:`t\mapsto\log(1+e^{-t})`
+   gives
+
+   .. math::
+
+      \sum_{i=1}^M |L_i|
+      \geq M\log\!\left(\frac1{2^{1/M}-1}\right).
+
+   Combining the last two displays yields
+
+   .. math::
+
+      Dk\geq (1-2\delta) M
+                 \log\!\left(\frac1{2^{1/M}-1}\right)-2M/e.
+
+   For large :math:`M` this is a lower bound of order
+   :math:`M\log M`, and the first lower bound covers bounded
+   :math:`M`. Using :math:`D\leq C(1-2p)^2` on the stated noise
+   range proves the order uniformly in all three parameters.
+
+
+.. prf:corollary:: The same noisy budget is needed for the count
+   :label: cor-gap-query-noisy-component-count
+
+   Under the assumptions of :prf:ref:`thm-gap-query-all-cuts-noisy`,
+   recovering only the number of missing intervals, equivalently
+   the number of connected components minus one, has the same
+   optimal hard-budget order.
+
+.. prf:proof::
+
+   The two-hypothesis KL bound from the vector theorem already
+   applies to the count. For the dimension term, retain the
+   independent fair prior and the posterior log odds
+   :math:`L_i`. The posterior gap count is a sum of independent
+   Bernoulli variables. Let :math:`V=\sum_i u_i(1-u_i)`, with
+   :math:`u_i` their posterior means. The squared modulus of the
+   characteristic function of one summand is
+   :math:`1-4u_i(1-u_i)\sin^2(t/2)`. Multiplying and taking
+   square roots bounds the modulus for the sum by
+   :math:`\exp(-2V\sin^2(t/2))`. Fourier inversion on
+   :math:`[-\pi,\pi]`, using
+   :math:`\sin(|t|/2)\geq |t|/\pi` and the Gaussian integral,
+   bounds any posterior point probability by
+   :math:`\sqrt{\pi}/(2\sqrt{2V})`.
+
+   With error at most :math:`\delta` under every sign vector,
+   the maximum posterior point probability of the count is at
+   least one half with probability at least :math:`1-2\delta`,
+   by the same posterior-failure bound as for vector recovery.
+   On this event :math:`V\leq\pi/2`. Since
+   :math:`u_i(1-u_i)\geq e^{-|L_i|}/4`, we have
+   :math:`\sum_i e^{-|L_i|}\leq2\pi`.
+   Jensen's inequality then gives
+   :math:`\sum_i |L_i|\geq M\log(M/(2\pi))` on that event.
+   Combining this with the log-odds bound in the vector proof
+   proves :math:`Dk\geq cM\log M` for large :math:`M`, with an
+   absolute positive constant. The first KL bound covers bounded
+   :math:`M`; full vector recovery provides the upper bound.
+
+For a continuous model with several gaps, let every gap and every
+present component between consecutive gaps have length at least
+:math:`\rho>0`, with the endpoints zero and one always present.
+A noiseless regular grid with spacing strictly smaller than
+:math:`\rho` hits each feature. Its sign transitions form one
+bracket for each true endpoint, including the transitions next
+to the end components. This uses :math:`O(1/\rho)` queries and
+gives the correct component count. Each bracket contains one
+boundary, so bisection gives endpoint accuracy
+:math:`\varepsilon` using another
+:math:`O(g[1+\max(0,\log(\rho/\varepsilon))])` queries for
+:math:`g` gaps, choosing the uniform spacing of order
+:math:`\rho`. Boundary accuracy and component count are separate
+outputs.
+
+With independent flipped membership, the same construction gives
+a hard-budget benchmark by repeating every logical query and
+allocating a union-bound error probability. Use a declared
+upper bound on the number of gaps and stop with an unresolved
+decision if the estimated initial grid pattern requires more
+localizations than that bound. On the event that each majority
+reply is correct no such stop is needed, and the guarantee for
+the noiseless grid applies. This benchmark requires a minimum
+feature length for both removed and retained pieces.
+
 .. _sequential anomaly detection: https://arxiv.org/abs/1405.4659
 .. _Distilled sensing: https://arxiv.org/abs/1001.5311
