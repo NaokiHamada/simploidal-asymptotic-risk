@@ -153,6 +153,10 @@ Use existing finite-sample results
   allocation is optimal for that objective, for the realized finite design,
   or for an approximation. Record how shared controls transfer errors across
   incident charts and how observation costs enter the budget.
+  For prescribed unisolvent sites,
+  :doc:`heterogeneous_fixed_site_counts` reduces the exact integer
+  allocation under unequal prices to a search of width independent
+  of the total budget.
   On interval graphs, :doc:`interval_graph_heteroscedastic_design`
   gives conditions on cost and variance under which an optimal design
   still uses exactly as many sites as there are graph controls.
