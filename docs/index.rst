@@ -39,6 +39,7 @@ evaluation measure is specified separately from the sampling proportions.
    gaussian_covariance_pilots
    covariance_calibration_break_even
    reuse_gaussian_covariance_pilots
+   correlated_gaussian_replicates
    single_control_boundary_transfer
    zdt3_dominance_certificates
    zdt3_joint_structure_fit

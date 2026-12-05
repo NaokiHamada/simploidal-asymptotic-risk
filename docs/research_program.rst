@@ -172,6 +172,9 @@ Use existing finite-sample results
   :doc:`reuse_gaussian_covariance_pilots` gives the conditional
   risk when designs with planned Gaussian replicas are selected
   using their covariance contrasts.
+  :doc:`correlated_gaussian_replicates` handles known replicate
+  dependence and gives sharp relative-risk bounds with unknown
+  common compound symmetry.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
