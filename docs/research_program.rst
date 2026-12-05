@@ -472,7 +472,19 @@ variance, :doc:`projected_weak_gaussian_screening` identifies the
 variance-normalized cap that controls this gain, including the
 regime in which predetermined acquisition is order-optimal.
 The next checkpoint is adaptation to unknown variance and the
-dimension needed for the initial line estimate.
+dimension needed for the initial line estimate. With unknown Gaussian
+variance, :doc:`projected_unknown_gaussian_screening` gives a trace
+pilot that preserves the angular bounds in the resolved regimes,
+and states the finite-budget limitation on pointwise covariance-root
+risk near the zero-width model. The next checkpoint is to understand
+whether directional screening helps when the initial PCA pilot
+cannot resolve the axis. :doc:`projected_weak_direction_pilot` shows
+that the weaker pilot overlap available in high dimension is enough
+when the screening measurements are averaged at a deeper scale.
+This gives the sharp Gaussian angular rate at every dimension and
+for unknown positive width. The next checkpoint is whether the
+adaptive gain can be certified from the observed latent tails
+without assuming a Gaussian law.
 
 Publication
 -----------

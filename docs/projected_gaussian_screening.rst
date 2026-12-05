@@ -7,6 +7,15 @@ A Gaussian latent distribution does allow this selection. We
 quantify its effect on estimating a line of known nonzero latent
 width, with a hard reading budget and a cap on visits per site.
 
+Browne, MacKay and Steiner's `two-stage measurement-system study`_
+remeasures parts with extreme baseline readings to estimate scalar
+intraclass correlation more efficiently. Here the target is a
+vector covariance direction. The analysis permits arbitrary
+response-dependent repeat selection and quantifies the finite-budget
+gain and its repeat-cap dependence.
+
+.. _two-stage measurement-system study: https://uwaterloo.ca/statistics-and-actuarial-science/sites/default/files/uploads/documents/2009_two_stage_leverage_technometrics.pdf
+
 At fresh site :math:`i` the latent vector is :math:`Z_i u`, where
 the :math:`Z_i` are independent standard normals and
 :math:`u\in\mathbb R^d` is a unit vector. Reading :math:`j` at that

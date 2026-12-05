@@ -211,5 +211,6 @@ ratio. The gain is logarithmic in the normalized cap
 :math:`H\lambda` after averaging to that scale. For
 :math:`H\lambda\le1`, breadth and depth already exhaust the
 available angular information when used at the best common depth.
-The sharp high-dimensional transition at
-:math:`N\lambda<Cd` with :math:`H\lambda\gg1` remains open.
+The upper proof in this chapter uses a strong directional pilot.
+:doc:`projected_weak_direction_pilot` extends the upper bound
+to higher dimensions using weaker pilot overlap.
