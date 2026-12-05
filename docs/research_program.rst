@@ -154,6 +154,9 @@ Use existing finite-sample results
   With two readings per moving site, :doc:`paired_site_jitter`
   uses reflected offsets to make the risk bound quadratic in the
   displacement and gives a same-budget cubic replay.
+  When the derivative can vanish in some chart directions,
+  :doc:`quadratic_jitter_degeneracy` gives a smaller acceptance
+  exponent under a quadratic condition and verifies it on a loop.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
