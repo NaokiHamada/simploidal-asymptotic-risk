@@ -1,8 +1,9 @@
 """Replay the F interval from Gaussian replicate pilots."""
 
 from fractions import Fraction
+from math import log, sqrt
 from random import Random
-from statistics import fmean
+from statistics import NormalDist, fmean
 
 from mpmath import betainc  # type: ignore[import-untyped]
 
@@ -61,6 +62,28 @@ def _interval(
     )
 
 
+def _check_large_budget(opening: int, price: int) -> None:
+    depth = 2
+    while price * depth * (depth - 1) < opening + price:
+        depth += 1
+    critical = NormalDist().inv_cdf(0.975)
+    limit = 2 * critical * sqrt(2 * (opening + price * depth) * depth / (depth - 1))
+    errors = []
+    for budget in (480, 1920):
+        widths = []
+        for candidate in range(2, depth + 4):
+            batches = budget // (opening + price * candidate)
+            lower, upper = _quantiles(batches, candidate)
+            widths.append((sqrt(budget) * log(upper / lower), candidate))
+        scaled_width, best_depth = min(widths)
+        assert best_depth == depth
+        errors.append(abs(scaled_width - limit))
+        print(
+            f"pilot_budget={budget} depth={best_depth} scaled_log_width={scaled_width:.9g} limit={limit:.9g}"
+        )
+    assert errors[1] < errors[0] and errors[1] < 0.01 * limit
+
+
 def main() -> None:
     budget, opening, price = 55, 2, 1
     choices = []
@@ -73,6 +96,7 @@ def main() -> None:
         f"pilot_budget={budget} batches={batches} depth={depth} multiplicative_width={width:.9g}"
     )
 
+    _check_large_budget(opening, price)
     rng = Random(20261206)
     batches, depth = 5, 3
     quantiles = _quantiles(batches, depth)

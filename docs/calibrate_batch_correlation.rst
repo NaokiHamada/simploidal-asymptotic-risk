@@ -64,6 +64,54 @@ in the pilot mean variance relative to the independent
 variance. The width in :math:`t` and the later prediction
 risk also depend on the observed statistic.
 
+Pilot depth for large budgets
+-----------------------------
+
+For fixed depth :math:`m` and large pilot budget :math:`B_0`,
+use :math:`g=\lfloor B_0/(h+cm)\rfloor`. If
+:math:`z=z_{1-\delta/2}` is the standard normal quantile,
+the log multiplicative width satisfies
+
+.. math::
+
+   \sqrt{B_0}\log(f_u/f_l)
+   \ \longrightarrow\
+   2z\sqrt{2(h+cm)\frac{m}{m-1}} .
+
+The smallest minimizing integer depth for this limit is the
+first :math:`m\ge2` such that
+:math:`m(m-1)\ge(h+c)/c`. Equality also permits depth
+:math:`m+1`. Every sequence of finite-budget optima has bounded
+depths, and if the limiting minimizer is unique then the
+finite-budget optima eventually use that depth.
+
+For the limit, write the log F variate as the difference of
+independent log normalized chi-squared variates with
+degrees :math:`g-1` and :math:`g(m-1)`. The central limit
+theorem and delta method give a standard normal limit after
+division by :math:`\sqrt{2/(g-1)+2/[g(m-1)]}`.
+Convergence of the two quantiles gives the formula. If
+:math:`m` and :math:`g` both diverge, the second term
+is negligible, and the log width has order
+:math:`g^{-1/2}`. Its product with :math:`\sqrt{B_0}`
+then diverges since :math:`B_0/g\ge h+cm`.
+For bounded :math:`g` the width stays away from zero
+along any subsequence with fixed numerator degrees, whether
+the denominator degrees are fixed or diverge. These cases
+exclude an unbounded depth for an optimal pilot, since a
+fixed depth using all affordable batches has log width
+of order :math:`B_0^{-1/2}`.
+
+For a fixed depth and any feasible sequence of batch counts
+with :math:`g\to\infty`, the quantile limit combined with
+:math:`B_0/g\ge h+cm` gives the same expression as a lower
+bound on the limiting scaled log width. Using all
+affordable batches attains it. Over the bounded set of
+optimal depths the limiting criterion can thus be minimized
+over integers. Its squared factor
+:math:`(h+cm)m/(m-1)` has forward difference
+:math:`c-(h+c)/[m(m-1)]`, which gives the threshold.
+
 Reusing the pilot mean
 ----------------------
 
