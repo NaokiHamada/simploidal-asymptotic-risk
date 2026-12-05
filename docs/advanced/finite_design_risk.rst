@@ -1603,6 +1603,437 @@ variables is obtained from the linear system
 The replay also perturbs a single Dirichlet evaluation shape
 near uniform and checks the displaced sites on a finite grid.
 
+Optimal interior sites with an estimated boundary
+-------------------------------------------------
+
+The preceding optimal-site results assume that the boundary
+controls are exact. A boundary fit from independent data
+produces an error shared by the interior prediction and the
+interior responses after subtracting the fitted boundary.
+The design criterion must account for both effects.
+
+Let :math:`a(x)` and :math:`b(x)` be the vectors of proper
+and boundary Bernstein functions for degree :math:`d+2`
+on a simplex of dimension :math:`d`. For a probability
+design :math:`\xi` put
+
+.. math::
+
+   M=\int aa^\top\,d\xi,\qquad
+   L=\int ab^\top\,d\xi,\qquad T=M^{-1}L.
+
+Use the uniform evaluation Gram blocks :math:`G_{AA}, G_{AB},
+G_{BA}, G_{BB}`. Suppose the fixed boundary estimate for
+the interior fitting stage is unbiased, with covariance
+:math:`\sigma^2\varepsilon\Sigma/n` for a fixed positive
+semidefinite matrix :math:`\Sigma`. The :math:`n` interior
+errors have variance :math:`\sigma^2` and are independent
+of the boundary estimate. For an empirical interior design
+with nonsingular :math:`M`, the full conditional prediction
+risk multiplied by :math:`n/\sigma^2` is
+
+.. math::
+
+   F_\varepsilon(\xi)=\operatorname{tr}(G_{AA}M^{-1})
+     +\varepsilon\operatorname{tr}\bigl[
+       \Sigma(G_{BB}-G_{BA}T-T^\top G_{AB}+T^\top G_{AA}T)
+       \bigr].
+
+Indeed, if the boundary estimation error is :math:`\eta`,
+the residual interior responses have mean shifted by
+:math:`-b(x)^\top\eta`. The proper fitted coefficients
+then have shift :math:`-T\eta`. The total prediction
+shift is :math:`(b(x)-T^\top a(x))^\top\eta`, which
+gives the boundary term. The interior reading-noise
+term is independent and has the displayed inverse-Gram
+form. The same expression defines a criterion on probability
+designs, in which :math:`\varepsilon` compares boundary
+uncertainty with the interior noise scale.
+
+.. prf:theorem:: Stability of optimal sites with an estimated boundary
+   :label: thm-finite-design-optimal-sites-estimated-boundary
+
+   Fix :math:`\Sigma` and use the preceding model. For all
+   sufficiently small :math:`\varepsilon\ge0`, the criterion
+   over probability designs has a unique minimizer with
+   exactly :math:`d+1` interior sites of positive mass.
+   As functions of :math:`\varepsilon`, the sites and masses
+   in their respective neighborhoods of the exact-boundary
+   optimum are real analytic.
+
+.. prf:proof::
+
+   Write :math:`F_\varepsilon=F_0+\varepsilon B`. The
+   boundary term :math:`B` is nonnegative and smooth in
+   :math:`M,L` on nonsingular designs. At a singular
+   information matrix :math:`F_0` diverges since
+   :math:`G_{AA}` is positive definite. Existence of an
+   optimum follows from weak compactness of probability
+   laws on the closed simplex and continuity of the moment
+   maps. Let :math:`\xi_0` be the unique exact-boundary
+   optimum and let :math:`\xi_\varepsilon` be any minimizer.
+   Then
+
+   .. math::
+
+      F_0(\xi_0)\le F_0(\xi_\varepsilon)
+       \le F_\varepsilon(\xi_\varepsilon)
+       \le F_0(\xi_0)+\varepsilon B(\xi_0).
+
+   Every limiting design as :math:`\varepsilon\downarrow0`
+   is therefore :math:`\xi_0`, by uniqueness and lower
+   semicontinuity of :math:`F_0`. In particular the moments
+   of every sequence of minimizing designs tend to those
+   of :math:`\xi_0`.
+
+   Let :math:`V=M^{-1}(G_{AA}T-G_{AB})\Sigma`. The
+   sensitivity at a point is the negative derivative in the
+   moment direction :math:`(aa^\top,ab^\top)`, given by
+
+   .. math::
+
+      s_\varepsilon(x)=
+       a^\top M^{-1}G_{AA}M^{-1}a
+       -2\varepsilon\,(V^\top a)^\top(b-T^\top a).
+
+   To obtain the second term, differentiate
+   :math:`T=M^{-1}L` to give
+   :math:`dT=M^{-1}(dL-dM T)` and then differentiate
+   :math:`B`. The boundary sensitivity has design average
+   zero since :math:`\int a(b-T^\top a)^\top\,d\xi=L-MT=0`.
+   At a minimizer the derivative toward a point mass is
+   :math:`F_0(\xi)-s_\varepsilon(x)\ge0`.
+   Since the sensitivity has design average :math:`F_0(\xi)`,
+   the design is supported on its global maxima. By smoothness and convergence
+   of the moments, the sensitivity and its first two
+   derivatives converge uniformly to the exact-boundary
+   sensitivity. The latter has a strict gap outside disjoint
+   small neighborhoods of the :math:`d+1` optimal sites
+   and negative definite Hessian within those neighborhoods,
+   as shown in
+   :prf:ref:`cor-finite-design-optimal-fixed-sites-rounding-loss`.
+   The gap and strict concavity within the neighborhoods
+   therefore persist for all sufficiently small
+   :math:`\varepsilon`. Each neighborhood contains at most
+   one maximizing site. Weak convergence to
+   :math:`\xi_0` requires positive mass in each, so every
+   minimizing design has exactly the asserted sites.
+
+   In these neighborhoods, parameterize the sites and masses
+   by :math:`z` as in
+   :prf:ref:`prop-finite-design-optimal-sites-evaluation-perturbation`.
+   The finite-dimensional gradient equation is analytic.
+   Its Hessian at :math:`\varepsilon=0` is positive definite
+   by that same argument. The analytic implicit function
+   theorem gives a unique nearby stationary solution. Every
+   global minimizer lies on this solution for sufficiently
+   small :math:`\varepsilon`.
+
+Let :math:`H=\nabla_z^2 F_0(z_0)` and
+:math:`g=\nabla_z B(z_0)`. The derivative of the optimum is
+:math:`z'(0)=-H^{-1}g`. Taylor expansion now quantifies the cost
+of using the exact-boundary design unchanged:
+
+.. math::
+
+   F_\varepsilon(z_0)-F_\varepsilon(z(\varepsilon))
+      =\frac{\varepsilon^2}{2}g^\top H^{-1}g
+         +O(\varepsilon^3).
+
+The site shift is first order in the relative boundary noise,
+and the excess risk of the original sites is second order.
+The replay computes the boundary transfer for a quartic triangle
+and follows the symmetric optimal-site family as boundary
+uncertainty increases from zero.
+
+.. code-block:: console
+
+   python -m tools.risk_research.optimal_sites_with_boundary_uncertainty_demo
+
+In the replay a common boundary error shifts the minimizing radial
+parameter within the symmetric family from 0.341554 to 0.342030
+at scale 0.08. The reduction compared with the exact-boundary sites
+is about 0.000005 in the scaled risk. The shift with independent
+boundary errors of the same marginal variance is smaller.
+
+More sites when boundary uncertainty dominates
+----------------------------------------------
+
+.. prf:proposition:: Limiting cubature for large boundary uncertainty
+   :label: prop-finite-design-estimated-boundary-more-sites
+
+   In the preceding model put :math:`K=d+1` and assume
+   :math:`\Sigma` is positive definite on all boundary
+   controls. As :math:`\varepsilon\to\infty`, every weak
+   limit of minimizing designs minimizes :math:`F_0`
+   subject to the transfer constraint
+   :math:`T=G_{AA}^{-1}G_{AB}`. A nonsingular probability
+   design satisfies this constraint exactly when its law
+   reweighted by :math:`P(x)=\prod_i x_i` integrates
+   polynomials through degree :math:`K+2` exactly under
+   the Dirichlet law with all shape parameters two.
+
+   Consequently, for all sufficiently large
+   :math:`\varepsilon`, every minimizing design requires
+   at least :math:`\binom{d+\lfloor(K+2)/2\rfloor}{d}`
+   distinct interior sites. This bound is six for the
+   quartic triangle.
+
+.. prf:proof::
+
+   Put :math:`T_0=G_{AA}^{-1}G_{AB}`. Completing the square
+   gives
+
+   .. math::
+
+      B(\xi)=B_{\min}+
+        \operatorname{tr}\bigl[
+         \Sigma(T-T_0)^\top G_{AA}(T-T_0)
+        \bigr].
+
+   The uniform probability design attains
+   :math:`B_{\min}` and has :math:`F_0=K`. At a minimizer
+   of :math:`F_\varepsilon` the interior criterion is
+   therefore at most :math:`K` and the boundary excess
+   is at most :math:`K/\varepsilon`. The information
+   matrices stay nonsingular in any limit since the
+   evaluation Gram is positive definite. The transfer
+   converges to :math:`T_0` by positive definiteness of
+   :math:`\Sigma`. Comparing with any other design that
+   has transfer :math:`T_0` gives the minimum of
+   :math:`F_0` under that constraint at every limit.
+
+   Rescale the proper basis by its common multiplier so that
+   :math:`a(x)=P(x)x`, which leaves the transfer residual
+   unchanged. Write :math:`\mu` for uniform evaluation
+   and use the rescaled :math:`M,G_{AA}` as well.
+   The transfer condition is equivalent to equality of the
+   fitted proper projections under :math:`\xi` and
+   :math:`\mu` for every polynomial :math:`p` through
+   degree :math:`K+1`. This follows by decomposing
+   :math:`p` into boundary and proper Bernstein terms:
+   the proper part is fitted identically and the
+   boundary part is determined by :math:`T`.
+   Equivalently, with :math:`C=M G_{AA}^{-1}`,
+
+   .. math::
+
+      \int P(x)x p(x)\,d\xi(x)
+       = C\int P(x)x p(x)\,d\mu(x)
+       \qquad(\deg p\le K+1).
+
+   For indices :math:`i,j` use the :math:`i`-th component
+   of this identity with polynomial :math:`x_j q(x)`
+   and the :math:`j`-th component with :math:`x_i q(x)`.
+   Their left sides agree. Subtraction gives
+
+   .. math::
+
+      \int P(x)\big[(Cx)_i x_j-(Cx)_j x_i\big] q(x)\,d\mu(x)=0
+           \qquad(\deg q\le K).
+
+   Taking :math:`q` equal to the quadratic in brackets
+   shows that it vanishes throughout the simplex, since
+   :math:`K\ge2` and :math:`P` is positive in the
+   interior. Hence :math:`Cx` is parallel to :math:`x`
+   everywhere on the simplex. At the vertices this makes
+   :math:`C` diagonal, and at the edge midpoints it
+   forces all diagonal entries to agree.
+   We have :math:`M=\lambda G_{AA}` with :math:`\lambda>0`.
+
+   The products :math:`x_i p(x)` span the polynomials
+   through degree :math:`K+2` on the simplex, using
+   :math:`\sum_i x_i=1` to include the constant.
+   The preceding moment identity thus becomes
+
+   .. math::
+
+      \int P q\,d\xi=\lambda\int P q\,d\mu
+              \qquad(\deg q\le K+2).
+
+   Normalizing these weighted measures proves the stated
+   cubature property because :math:`P\,d\mu/\int P\,d\mu`
+   is Dirichlet with shape two. The implication also reverses:
+   exactness through degree :math:`K+2` gives equality of
+   the proper projections through degree :math:`K+1` and
+   thus the transfer constraint.
+
+   Put :math:`k=\lfloor(K+2)/2\rfloor`. Exactness for
+   the square of every polynomial through degree :math:`k`
+   forces full rank of that polynomial evaluation operator
+   on the cubature sites, because the reference law has
+   positive density in the interior. Its dimension is
+   :math:`\binom{d+k}{d}`. Boundary sites carry no
+   :math:`P` weight. If minimizers along some sequence of
+   diverging :math:`\varepsilon` had fewer than this many
+   interior sites, their weighted probability measures would
+   also have fewer points, including in a weak limit by
+   compactness. Their limiting weighted measure is defined
+   because :math:`M` stays nonsingular. This contradicts
+   the exact cubature rank bound.
+
+The constrained optimization is convex in the moments
+:math:`M,L` since :math:`L=MT_0` is linear in them.
+Equivalently it chooses a Dirichlet cubature with the smallest
+average reciprocal product :math:`P^{-1}`. In fact
+the objective is :math:`K/\lambda`; for interior designs,
+the mass normalization gives
+:math:`\lambda^{-1}=(\int P\,d\mu)(\int P^{-1}\,d\nu)`,
+where :math:`\nu` is the weighted cubature. Any boundary
+mass can be removed and the interior mass renormalized to
+improve the criterion while preserving the constraint.
+
+Seven sites suffice for quartic boundary transfer
+-------------------------------------------------
+
+.. prf:corollary:: Minimum support for the uniform quartic boundary transfer
+   :label: cor-finite-design-quartic-boundary-seven-sites
+
+   The smallest interior design that exactly matches the uniform
+   quartic boundary transfer has seven sites. A design with seven
+   sites attains the minimum boundary risk and has
+   :math:`F_0=1341/560`. In particular, once boundary uncertainty
+   is sufficiently large every minimizing design has at least
+   seven interior sites.
+
+.. prf:proof::
+
+   By the preceding proposition the weighted cubature must be
+   exact through degree five under the Dirichlet law with
+   shapes :math:`(2,2,2)`. Suppose it had six sites. On the
+   degree-two polynomial space use the ordered basis
+   :math:`(1,x,y,x^2,xy,y^2)` and write :math:`U` for its
+   square evaluation matrix at the sites. It is invertible
+   by exactness for squares. Write :math:`W` for the diagonal
+   matrix of the positive cubature weights. Let
+   :math:`G_2` be the degree-two Gram of the reference law and
+   :math:`G_x,G_y` its Gram matrices with the extra multipliers
+   :math:`x,y` respectively. Exactness would give
+
+   .. math::
+
+      G_2=U^\top WU,\qquad
+      G_2^{-1}G_x=U^{-1}\operatorname{diag}(x_i)U,\qquad
+      G_2^{-1}G_y=U^{-1}\operatorname{diag}(y_i)U.
+
+   The two operators on the right commute. But the
+   real reference moments are
+   :math:`\mathbb E[x^i y^j]=5!(i+1)!(j+1)!/(5+i+j)!`.
+   Using these moments, row one and column four of
+   :math:`G_2^{-1}G_xG_2^{-1}G_y-G_2^{-1}G_yG_2^{-1}G_x`
+   give :math:`-1/300\ne0`. The replay verifies this entry
+   exactly, excluding six sites.
+
+   For the construction, put weighted mass at the barycenter
+   and on the two permutation orbits :math:`x(r_-)` and
+   :math:`x(r_+)`, where :math:`r_-,r_+` are the roots of
+   :math:`5r^2-r-1=0`. Both radii lie in :math:`(-1/2,1)`.
+   Write :math:`e_2,e_3` for the second and third elementary
+   symmetric functions of the three barycentric coordinates.
+   Symmetric polynomials through degree five are spanned by
+   :math:`1,e_2,e_3,e_2^2,e_2e_3` since the coordinates
+   sum to one. Their nonconstant reference moments are
+   :math:`2/7,1/42,1/12,1/140`. On the orbit
+   :math:`e_2=(1-r^2)/3` and
+   :math:`e_3=(1-3r^2+2r^3)/27`. The four constraints
+   are thus equivalent to moments
+   :math:`(m_2,m_3,m_4,m_5)=(1/7,1/28,1/28,1/70)`
+   for the signed radius.
+
+   Give the two orbits masses
+   :math:`w_-=u_-/r_-^2` and :math:`w_+=u_+/r_+^2`,
+   where :math:`u_-+u_+=m_2` and
+   :math:`r_-u_-+r_+u_+=m_3`. The weights :math:`u_-,u_+`
+   are positive since :math:`m_3/m_2=1/4` lies between
+   the roots. The recurrence
+   :math:`m_{j+2}=(m_{j+1}+m_j)/5` on the two roots
+   then gives the required :math:`m_4,m_5`, also
+   :math:`m_1=1/28` and
+   :math:`w_-+w_+=19/28`. Put the remaining mass
+   :math:`9/28` at the center. Symmetry and the five
+   matched symmetric moments imply exactness for all
+   polynomials through degree five.
+
+   Finally divide the cubature masses by their respective
+   :math:`P` and normalize to get the interior design.
+   At the two nonzero radii, the root equation gives
+   :math:`1/P(x(r))=57+15r`. At the barycenter it is 27,
+   so its mean under the cubature is
+   :math:`27(9/28)+57(19/28)+15(1/28)=1341/28`.
+   Since uniform :math:`\int P\,d\mu=1/60`, the preceding
+   formula :math:`F_0=3/\lambda` gives :math:`1341/560`.
+   The same limiting-support argument now rules out all
+   supports of at most six points at sufficiently large
+   boundary uncertainty.
+
+The replay verifies the moments, the commutator entry, and the
+transfer of the seven-site design. It also constructs a
+nine-site product Gauss--Jacobi rule as an independent check
+of the cubature transformation.
+
+Joint budget for the boundary and the interior
+----------------------------------------------
+
+Suppose independent boundary-fit batches reduce the boundary
+covariance to :math:`\sigma^2\tau^2\Sigma/n_B`, where
+:math:`n_B` is the boundary batch count and :math:`\tau`
+is the boundary noise scale relative to the interior.
+Let :math:`n_T` denote interior readings and
+:math:`p_B,p_T>0` their respective costs. For the continuous
+budget :math:`p_B n_B+p_T n_T=\mathcal B`,
+jointly choosing the counts and the interior design amounts
+to minimizing
+
+.. math::
+
+   J_\tau(\xi)=\sqrt{p_T F_0(\xi)}
+                    +\tau\sqrt{p_B B(\xi)}.
+
+Indeed, for fixed :math:`\xi` the risk divided by
+:math:`\sigma^2` is :math:`F_0(\xi)/n_T+\tau^2 B(\xi)/n_B`.
+Cauchy--Schwarz gives the optimum :math:`J_\tau(\xi)^2/\mathcal B`
+and the boundary expenditure fraction
+
+.. math::
+
+   \frac{p_B n_B}{\mathcal B}
+      =\frac{\tau\sqrt{p_B B(\xi)}}{J_\tau(\xi)}.
+
+.. prf:corollary:: Joint allocation with a reliable boundary fit
+   :label: cor-finite-design-optimal-sites-joint-boundary-budget
+
+   For fixed :math:`\Sigma\ne0` and sufficiently small
+   :math:`\tau>0`, there is a unique interior design
+   minimizing :math:`J_\tau`. It still has exactly
+   :math:`d+1` interior sites, with sites and masses analytic
+   in :math:`\tau`. If :math:`\xi_0` is the exact-boundary
+   optimum, the optimal boundary expenditure fraction is
+
+   .. math::
+
+      \tau\sqrt{\frac{p_B B(\xi_0)}{p_T F_0(\xi_0)}}+O(\tau^2).
+
+.. prf:proof::
+
+   The residual boundary Gram in :math:`B` is bounded below
+   by the Schur complement of :math:`G_{AA}` in the full
+   uniform Gram. This follows by completing the square in
+   :math:`T`. The full Gram is positive definite, so
+   :math:`B(\xi)>0` for nonzero positive semidefinite
+   :math:`\Sigma`. Therefore the perturbing term
+   :math:`\sqrt{p_B B(\xi)}` is nonnegative and analytic in
+   the nonsingular moment variables.
+
+   The base term :math:`\sqrt{p_T F_0}` has the same
+   unique minimizer as :math:`F_0`, and at its minimizer
+   the sensitivity Hessian and site-mass Hessian retain
+   their definiteness under the positive scaling. The compactness, support and
+   implicit function arguments of
+   :prf:ref:`thm-finite-design-optimal-sites-estimated-boundary`
+   now apply with perturbation parameter :math:`\tau`.
+   Expanding the expenditure fraction at the resulting
+   analytic optimum gives the claimed coefficient.
+
 Inverse moments for uniform interval designs
 --------------------------------------------
 

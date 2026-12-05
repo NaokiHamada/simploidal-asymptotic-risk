@@ -99,6 +99,11 @@ Use existing finite-sample results
   the global risk optimum when the observations divide evenly.
   Strongly barycenter-weighted evaluation can add the barycenter
   to the optimal support.
+  Small uncertainty in the independent boundary fit preserves
+  the number of optimal interior sites and can change their positions.
+  When boundary noise dominates, a cubature condition controls
+  the necessary support size and a seven-site construction matches
+  the uniform quartic boundary transfer.
 * **Allocation under a fixed budget or target risk.** Start with the current
   results for the applicable design family and its constraints. For example,
   :prf:ref:`thm-finite-design-integer-allocation` gives the exact count
