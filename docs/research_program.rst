@@ -501,7 +501,23 @@ At fixed axial variance the same chapter proves that adaptive
 selection lowers validation cost by a logarithmic factor and gives
 an exact conditional null test without known noise variance. The next
 checkpoint is the adaptive validation lower bound at vanishing
-axial variance.
+axial variance. For affine charts, :doc:`implicit_affine_support`
+provides a projection-free route from noisy point-cloud moments to
+the occupied intervals, even when supporting lines cross. The same
+moment matrix gives a boundary estimate of isotropic reading noise.
+:doc:`implicit_polynomial_graph_support` extends this recovery to
+curved polynomial graphs with independently unknown directions, and
+gives fixed-margin support stability. With nonzero endpoint density
+and nonzero separating weights at the endpoints, :doc:`parametric_implicit_endpoints`
+reaches parametric endpoint accuracy. For two uniform quadratic arcs
+the endpoint fit needs no higher moment degree than the curve fit.
+On a finite crossing example, the factor-constrained moment residual
+with a local initializer approaches the true-factor endpoint accuracy.
+Projecting the smallest Gram eigenvector is much less accurate. A
+random-subset initializer on independent data also supports refinement
+on the crossing fixture. The next checkpoint is to validate the recovered
+image support over a range of curvature and intersection margins, and
+quantify when the moment fit should report an unresolved structure.
 
 Publication
 -----------
