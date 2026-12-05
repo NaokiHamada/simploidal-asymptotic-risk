@@ -25,4 +25,5 @@ evaluation measure is specified separately from the sampling proportions.
    pareto_oracles
    passive_topology
    projected_chart_geometry
+   projected_singleton_identifiability
    references

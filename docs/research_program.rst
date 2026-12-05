@@ -317,8 +317,16 @@ scale moment intervals, without fixing the number of scales.
 Charging the calibration sample favors learning just the mean
 scale in the conservative benchmark. The paired simulation validates the learned-envelope test using
 actual pilot intervals and observed main variance for two-scale
-and three-scale noise. The next checkpoint is to characterize
-what can be identified when independent replicate data are unavailable.
+and three-scale noise.
+
+:doc:`projected_singleton_identifiability` identifies a compact
+signal law and a noise law with an isolated largest scale from the
+singleton population distribution. Finite moment prefixes can
+agree with different noise laws when the signal degree is
+unrestricted. A Wronskian gives a sufficient finite moment count
+under endpoint, degree and scale-count caps. The next checkpoint
+is to quantify how many singleton and repeated readings are
+needed to resolve small latent intervals.
 
 Publication
 -----------
