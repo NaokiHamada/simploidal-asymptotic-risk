@@ -95,6 +95,8 @@ Use existing finite-sample results
   suppresses the boundary contributions while retaining uniform evaluation.
   Excessive concentration near the barycenter increases typical risk
   at fixed sample counts.
+  For this proper block, a set of fixed interior sites attains
+  the global risk optimum when the observations divide evenly.
 * **Allocation under a fixed budget or target risk.** Start with the current
   results for the applicable design family and its constraints. For example,
   :prf:ref:`thm-finite-design-integer-allocation` gives the exact count
