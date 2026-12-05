@@ -2780,7 +2780,7 @@ for the exact paired covariance calculations.
 
 
 Allocating separate pilots for a scalar finite test
---------------------------------------------------
+---------------------------------------------------
 
 The scalar procedure has two pilot costs. The first controls
 the product remainder from estimating the noise and latent
@@ -2917,3 +2917,132 @@ reference radius exceeds the tilt signal at a given budget limits
 this guarantee for that budget. Run
 :code:`python -m tools.risk_research.projected_two_pilot_allocation`
 for the population moment calculation and allocation search.
+
+
+A clipped scalar rule with one moment pilot
+-------------------------------------------
+
+A known conditional fourth-moment envelope also permits a
+variance-sensitive bound based on the main sample. After the
+moment pilot fixes the row :math:`Z=Z_\omega`, suppose
+:math:`\mathbb E[|Z|^4\mid\text{pilot}]\le U`. For
+example, a bounded Gaussian scale model controls the
+:math:`L^4` norms of powers of the pair mean and half
+difference. Combining those norms with the absolute polynomial
+coefficients yields a conditional envelope.
+
+For independent main rows, let
+:math:`Y_i=\max(-\tau,\min(Z_i,\tau))`. Write
+:math:`\bar Y` and :math:`\hat V_Y` for their sample
+mean and unbiased variance.
+
+.. prf:proposition:: Finite radius for the clipped scalar contrast
+   :label: prop-clipped-scalar-paired-certificate
+
+   For a threshold :math:`\tau>0` fixed before the main
+   sample, the following conditional bound holds with
+   probability at least :math:`1-\delta`:
+
+   .. math::
+
+      |\bar Y-\mathbb E[Z\mid\text{pilot}]|
+         \le
+           \sqrt{\frac{2\hat V_Y\log(4/\delta)}{n}}
+           +\frac{14\tau\log(4/\delta)}{3(n-1)}
+           +\frac{27U}{256\tau^3} .
+
+   Add the pilot remainder and coarse support allowance
+   from the preceding scalar test to obtain the null rejection
+   threshold. When :math:`U>0`, the two deterministic
+   clipping terms are smallest at
+
+   .. math::
+
+      \tau=\left(
+        \frac{(81U/256)\,3(n-1)}{14\log(4/\delta)}
+      \right)^{1/4}.
+
+   Their sum is of order :math:`n^{-3/4}` at this
+   threshold for fixed :math:`U,\delta`.
+
+.. prf:proof::
+
+   On :math:`[-\tau,\tau]`, the empirical Bernstein
+   inequality of `Maurer and Pontil`_ gives the first
+   two terms for
+   :math:`|\bar Y-\mathbb E[Y\mid\text{pilot}]|`
+   by applying the one-sided result in both directions.
+   For :math:`x\ge\tau` the maximum of
+   :math:`(x-\tau)/x^4` occurs at :math:`x=4\tau/3`
+   and equals :math:`27/(256\tau^3)`. This bounds the
+   change in population mean under clipping by the third
+   term. Minimizing :math:`a\tau+b/\tau^3` for the two
+   positive coefficients gives the proposed threshold.
+   The sample variance in the first term is evaluated
+   at that threshold.
+
+.. _Maurer and Pontil: https://arxiv.org/abs/0907.3740
+
+Clipping is a contraction, so the clipped population variance
+is at most that of :math:`Z`, by the independent-copy
+variance identity. The population variance converges to that
+of :math:`Z` as the threshold grows, and a bounded fourth
+moment makes the sample variance consistent along this sequence.
+The finite radius uses the observed clipped sample variance.
+
+Reference comparison with a variance pilot
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For the order-seven contrast, keep the same nominal population
+constants for the moment pilot. The reference calculation
+uses the true scalar variance in place of the random clipped
+sample variance, the exact fourth moment at the reference,
+and main error probability 0.02. The clipping terms are kept.
+Pilot counts minimize the respective reference radius. Both
+columns omit the separate support allowance.
+
+.. list-table:: Reference radius with clipping or a variance pilot
+   :header-rows: 1
+
+   * - Raw error
+     - Budget in pairs
+     - Clipped-rule moment pilot fraction
+     - Clipped-rule radius
+     - Two-pilot radius
+   * - Gaussian
+     - 32768
+     - 0.643
+     - 0.003876
+     - 0.009459
+   * - Gaussian
+     - 1000000
+     - 0.474
+     - 0.000268
+     - 0.000710
+   * - Gaussian
+     - 100000000
+     - 0.237
+     - 0.000013
+     - 0.000039
+   * - Mixture
+     - 32768
+     - 0.558
+     - 0.009188
+     - 0.029352
+   * - Mixture
+     - 1000000
+     - 0.412
+     - 0.000615
+     - 0.002017
+   * - Mixture
+     - 100000000
+     - 0.217
+     - 0.000027
+     - 0.000084
+
+Clipping lowers the reference radius in both noise models,
+even after charging its larger moment pilot. The feasible
+fourth-moment envelope and the support allowance govern how
+much of this gain transfers to a particular experiment. Run
+:code:`python -m tools.risk_research.projected_clipped_allocation`
+for the reference optimization.
