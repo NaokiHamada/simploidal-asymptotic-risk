@@ -137,6 +137,9 @@ Use existing finite-sample results
   For a quadratic interval, the joint placement and count benchmark in
   :prf:ref:`thm-finite-design-quadratic-degree-budget` gives the exact
   degree-one versus degree-two threshold at every integer budget.
+  On a known tree of interval charts, :doc:`tree_mixed_degree_budget`
+  optimizes mixed degrees and counts together for the midpoint design
+  family, with an example where single-edge degree changes miss the optimum.
 * **Latent coordinates.** Use :prf:ref:`thm-finite-design-point-cloud-risk`
   for conditional local shape uncertainty under a fixed incidence structure.
   Use :prf:ref:`thm-finite-design-point-cloud-shared-noise` when the same

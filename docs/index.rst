@@ -28,6 +28,7 @@ evaluation measure is specified separately from the sampling proportions.
    zdt3_polynomial_slice
    paired_degree_validation
    variance_adaptive_degree_validation
+   tree_mixed_degree_budget
    gap_query_design
    seam_design
    pareto_oracles
