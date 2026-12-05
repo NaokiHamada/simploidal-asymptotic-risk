@@ -1878,3 +1878,902 @@ the noise, so a single reset with repeated readings is preferable
 at that cost. Run
 :code:`python -m tools.risk_research.projected_reset_repeat_design`
 for the exact search.
+
+
+Choosing the repeat design with a calibration pilot
+---------------------------------------------------
+
+When the two noise components are unknown, an independent
+pilot can measure both before committing the rest of the
+budget. At each of :math:`r` pilot coordinates, use two
+independent resets and two readings per reset. The difference
+of the readings in a reset, divided by :math:`\sqrt2`,
+has variance :math:`v_i`. The difference of the two reset
+means, also divided by :math:`\sqrt2`, has variance
+:math:`z=v_s+v_i/2`. The within-reset and between-reset
+contrasts are independent Gaussian variables. Thus the pilot
+sample means of their squared values, :math:`\hat v_i`
+and :math:`\hat z`, satisfy
+
+.. math::
+
+   \frac{2r\hat v_i}{v_i}\sim\chi^2_{2r},
+   \qquad
+   \frac{r\hat z}{z}\sim\chi^2_r .
+
+Each contrast cancels the latent coordinate. Every pilot
+coordinate costs four readings and two resets.
+
+.. prf:proposition:: Information guarantee after pilot-based design selection
+   :label: prop-projected-pilot-repeat-guarantee
+
+   Use the design information of
+   :prf:ref:`prop-independent-offset-reset-design` with a fixed
+   reference support and density model and a finite candidate
+   set :math:`\mathcal D`. Suppose the pilot supplies intervals
+   :math:`[\underline v_i,\overline v_i]` and
+   :math:`[\underline z,\overline z]` jointly covering the
+   two variance parameters with probability at least
+   :math:`1-\delta`. Then the shared variance lies in
+
+   .. math::
+
+      \left[\max(0,\underline z-\overline v_i/2),
+            \max(0,\overline z-\underline v_i/2)\right]
+
+   on the same event. If a reset cost is uncertain, also
+   include a simultaneous interval for it.
+   For each design :math:`d`, let :math:`L_d` and
+   :math:`U_d` be its information evaluated at the upper
+   and lower corners of the resulting parameter box.
+   Let :math:`d_*` maximize :math:`L_d`. Then the same
+   event gives
+
+   .. math::
+
+      I_{d_*}\geq\max_d L_d,\qquad
+      \max_d I_d-I_{d_*}\leq \max_d U_d-\max_d L_d.
+
+   For a fixed total budget :math:`B` and actual pilot cost
+   :math:`P<B`, the post-pilot information at the leading
+   design scale is at least :math:`(B-P)\max_d L_d`.
+   The corresponding oracle with the whole budget has
+   information at most :math:`B\max_d U_d`.
+   These statements use cost fractions without integer
+   rounding of the final incomplete repeat group.
+
+.. prf:proof::
+
+   The interval for the shared component follows by
+   subtracting half the within-reset variance from the
+   between-reset variance. By the Gaussian covariance
+   monotonicity proved in the preceding sections, increasing
+   either variance cannot increase the design information.
+   In a design with at least two resets, the rank-one term
+   from estimating the effective variance is also increasing
+   in covariance when either variance increases. For a
+   single reset the invariant information is a minimum of
+   inverse-covariance quadratic forms, which are all
+   nonincreasing. Increasing the reset cost increases
+   the cost denominator. Hence the corners bracket every
+   design simultaneously. Maximizing the lower corner and
+   subtracting from the upper bound gives the claimed
+   inequalities, and scaling by the available budgets
+   gives the information comparison.
+
+The rectangle assumes uncertainty in the two noise variances and
+possibly the reset cost, with the other population quantities
+fixed at the reference model. The guarantee concerns the
+leading information of the selected design conditional on the
+pilot. It is separate from the finite-sample power of a test
+that also learns the contrast weights.
+
+Pilot cost in the order-seven example
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use reset cost one and admissible designs
+:math:`(L,k)\in\{(1,1),(1,2),(1,3),(2,1),(2,2),(3,1)\}`.
+The reference total variance is :math:`0.12^2`.
+Compare a fixed design :math:`(2,1)` at full budget,
+selection at the point pilot estimate, and selection by the
+lower information bound from a 95 percent simultaneous
+variance rectangle. The two selected designs spend six cost
+units per pilot coordinate before starting the cloud.
+The table uses the true model information for the selected
+design, scaled by the remaining budget and divided by the
+oracle information at full budget. Results average 4096
+pilot draws. The candidate moment derivatives and evaluation
+of post-pilot information use the benchmark density.
+
+.. list-table:: Relative information after charging pilot observations
+   :header-rows: 1
+
+   * - Total cost
+     - Shared fraction
+     - Pilot coordinates
+     - Fixed design
+     - Plug-in selection
+     - Lower-bound selection
+   * - 2048
+     - 0.10
+     - 8
+     - 0.776
+     - 0.932
+     - 0.843
+   * - 2048
+     - 0.10
+     - 32
+     - 0.776
+     - 0.894
+     - 0.819
+   * - 2048
+     - 0.50
+     - 8
+     - 0.933
+     - 0.884
+     - 0.974
+   * - 2048
+     - 0.50
+     - 32
+     - 0.933
+     - 0.883
+     - 0.906
+   * - 32768
+     - 0.10
+     - 32
+     - 0.776
+     - 0.981
+     - 0.899
+   * - 32768
+     - 0.50
+     - 32
+     - 0.933
+     - 0.968
+     - 0.994
+
+The tighter guarantee can sacrifice average information under
+low shared noise. It reduces the cost of picking the wrong design
+in the higher-shared-noise scenario. At the smaller total budget,
+increasing the pilot from eight to 32 coordinates lowers the
+average information of both rules in these cases. Run
+:code:`python -m tools.risk_research.projected_repeat_pilot`
+with NumPy 2.1.1 and SciPy 1.14.1 for the default seed 170141.
+The ordering of the comparisons in the table also holds with
+seed 393241.
+
+
+Symmetric non-Gaussian errors and calibration by pairs
+------------------------------------------------------
+
+A test that removes a variance shift can still respond to
+non-Gaussian measurement errors. Let the projected error be
+independent of the latent coordinate and symmetric about zero.
+Work near a Gaussian reference and use moments only through a
+fixed maximum order. The standard Gaussian deconvolution divides
+the formal moment series by its reference Gaussian factor.
+If the true error changes by its :math:`\ell`-th cumulant,
+the derivative of the deconvolved moment of order :math:`k` is
+
+.. math::
+
+   t_{\ell,k}=\binom{k}{\ell}\mathbb E[X^{k-\ell}]
+       \quad(k\geq\ell),
+
+and it vanishes for :math:`k<\ell`. Indeed the log of the
+formal error moment series is its cumulant series. After removing
+the reference series, differentiation in the cumulant multiplies
+the latent series by :math:`t^\ell/\ell!`. Symmetry leaves
+only even noise cumulants. Finite moments through the selected
+order suffice for this formal calculation.
+
+These directions occur in genuine nearby symmetric error laws.
+For finitely many even moments, choose a bounded even score
+supported on a fixed finite interval. A polynomial in the even
+monomials times that interval indicator can realize any prescribed
+derivative of the even moments, including zero derivative of
+total mass. Its coefficient matrix is the Gram of the even
+monomials against the Gaussian density on that interval, and
+is positive definite. Multiplying the Gaussian density by one
+plus a sufficiently small multiple of that bounded score gives a
+nonnegative normalized density. The change from moments to
+cumulants is triangular with ones on its diagonal, so the
+specified cumulant directions can be realized independently.
+
+After removing the support nuisance, collect the additional
+noise directions as columns of a matrix :math:`C`. The
+information for a local tilt among scalar linear contrasts
+insensitive to these cumulants is
+
+.. math::
+
+   \min_b (g-Cb)^\top\Omega^{-1}(g-Cb).
+
+It vanishes when :math:`g` lies in the nuisance span. In
+particular, two independent noise directions spanning two extra
+residuals can remove all tilt information even if a
+variance-only calculation retained positive information.
+
+Population calibration from repeat pairs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+At each independently sampled latent coordinate :math:`X`,
+take two readings :math:`U_1=X+\epsilon_1` and
+:math:`U_2=X+\epsilon_2` with independent, identically
+distributed symmetric errors, both independent of :math:`X`.
+Store the mean :math:`M=(U_1+U_2)/2` and the half
+difference :math:`D=(U_1-U_2)/2`. This design requires
+independent error realizations, for example from independent
+resets at the same coordinate in the preceding model.
+
+The noise in :math:`M` and the variable :math:`D` have
+the same marginal law by symmetry. Consequently, whenever the
+moments exist, the latent cumulants are recovered by
+
+.. math::
+
+   \kappa_\ell(X)=\kappa_\ell(M)-\kappa_\ell(D).
+
+The equality uses the two marginal laws and the independence
+of the noise in :math:`M` from :math:`X`.
+
+Indeed if the raw error variance is :math:`v` and its fourth
+cumulant is :math:`\kappa_4`, then the covariance between
+the squared mean error and :math:`D^2` is
+:math:`\kappa_4/8`. Expanding their product gives
+:math:`(\epsilon_1^2-\epsilon_2^2)^2/16` and
+subtracting the product of the second moments gives the
+covariance. For general symmetric noise, a joint covariance
+calculation is needed when using both parts of a pair.
+
+Local information with pair calibration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+At a Gaussian reference with single-reading variance
+:math:`v_0`, the pair mean and half difference are independent,
+and the effective projected noise variance is :math:`w_0=v_0/2`.
+For unknown even cumulants through the maximum selected order,
+the Hermite statistics of :math:`D` computed at :math:`w_0`
+have mean derivatives forming an identity in those cumulants.
+Under the reference their covariance is diagonal, with entry
+:math:`\ell!\,w_0^\ell` for the statistic of order :math:`\ell`.
+This follows by multiplying the Gaussian Hermite generating
+functions and collecting coefficients. Use these statistics
+to remove the corresponding nuisance shifts from the extra
+moments of the pair means. If :math:`V_D` denotes their
+diagonal covariance, the resulting information per raw row is
+
+.. math::
+
+   \frac12 g^\top\left[\Omega(w_0)+CV_D C^\top\right]^{-1}g.
+
+The factor one half prices two raw readings per pair. The
+coefficient is a local Gaussian-reference calculation, so
+orthogonality of pair parts is needed only at the reference.
+With correlated pair parts at the reference the covariance
+would also have the cross terms from this residual subtraction.
+
+
+For the two-interval example, use reference standard deviation
+0.12 per reading. The first three columns below use singleton
+data, with different unknown cumulants. The last column uses
+calibrated pairs and treats all even cumulants through the
+selected maximum order as unknown in the local model.
+
+.. list-table:: Information per raw row under local symmetric noise uncertainty
+   :header-rows: 1
+
+   * - Maximum order
+     - Unknown variance
+     - Unknown variance and fourth cumulant
+     - All selected even cumulants unknown
+     - Calibrated pairs
+   * - 6
+     - 0
+     - 0
+     - 0
+     - 0.00036992
+   * - 7
+     - 0.01302885
+     - 0
+     - 0
+     - 0.02218877
+   * - 8
+     - 0.01361369
+     - 0.01313708
+     - 0
+     - 0.02246084
+   * - 9
+     - 0.03162108
+     - 0.03050694
+     - 0.01197084
+     - 0.04056815
+   * - 10
+     - 0.03203020
+     - 0.03203019
+     - 0.01197084
+     - 0.04068297
+
+At order seven, allowing a fourth-cumulant shift eliminates
+the variance-robust singleton signal. Pair calibration restores
+information despite allowing additional unknown cumulant
+directions, and its covariance accounts for the cost of two
+readings. Run
+:code:`python -m tools.risk_research.projected_symmetric_noise`
+for the exact reference calculations.
+
+
+Joint paired-moment inference away from Gaussian noise
+------------------------------------------------------
+
+The pair means and differences can be used together without
+assuming Gaussian error. Retain their full joint sampling
+covariance. Let :math:`m` be the vector of latent moments
+through order :math:`K`, including :math:`m_0=1`, and let
+:math:`e` be the moments of the half difference. Write
+:math:`p` for the moments of the pair mean. By symmetry and
+independent error realizations, the error in the pair mean
+has moments :math:`e`. Define the unit lower triangular
+convolution matrix by
+
+.. math::
+
+   T(e)_{kj}=\binom{k}{j}e_{k-j},\qquad 0\leq j\leq k\leq K .
+
+Then :math:`p=T(e)m`. Fit the exact triangular system
+with any estimates :math:`\hat p,\hat e` having the
+order-zero moment equal to one. Odd moments of :math:`e`
+are zero by symmetry.
+
+.. prf:proposition:: Joint covariance and a finite moment error bound
+   :label: prop-paired-deconvolution-inference
+
+   Suppose the pair observations are independent between
+   coordinates and have moments through order :math:`2K`.
+   Use empirical moments in the triangular system. Let
+   :math:`P` be the single-pair vector of powers of the mean,
+   and let :math:`E` be the powers of the half difference
+   with odd orders set to zero. The first-order per-pair
+   influence of the recovered moments is
+
+   .. math::
+
+      S=T(e)^{-1}\big[(P-p)-T(m)(E-e)\big].
+
+   Its covariance is the full covariance of this vector.
+   Fit a smooth local support model using the first fitted
+   marginal moments and form the extra residual :math:`R_N`
+   from :math:`N` pairs. Under that null model, let :math:`A`
+   be the residual derivative in the recovered moments and
+   suppose :math:`\operatorname{Cov}(AS)` is positive
+   definite. The fitted covariance :math:`\hat\Omega`
+   from the empirical transforms of the pair rows is consistent
+   and :math:`N R_N^\top\hat\Omega^{-1}R_N` converges in law
+   to a chi-squared variable with dimension equal to the
+   number of extra residuals.
+
+   More generally, suppose :math:`|X|\le1` and any moment
+   estimates satisfy :math:`\|\hat p-p\|_\infty\le\beta_p`
+   and :math:`\|\hat e-e\|_\infty\le\beta_e`. Then
+
+   .. math::
+
+      \|\hat m-m\|_\infty
+        \le\|T(\hat e)^{-1}\|_\infty
+                \big(\beta_p+(2^K-1)\beta_e\big).
+
+   The matrix norm on the right is computable from the data.
+
+.. prf:proof::
+
+   Differentiate :math:`T(e)m=p`. The convolution derivative
+   satisfies :math:`T(\delta e)m=T(m)\delta e`, giving the
+   first-order influence. Independent pairs give a multivariate
+   central limit theorem for jointly estimated :math:`p,e`.
+   The triangular solve and local support fit are smooth near
+   the truth, so the residual influence is :math:`AS`.
+   Sample covariances of the raw pair powers converge by the
+   law of large numbers. The plug-in linear transformations
+   converge to the corresponding population ones. Studentizing
+   the limiting Gaussian gives the chi-squared law.
+
+   For the finite bound, subtract the two exact triangular
+   equations and multiply by :math:`T(\hat e)^{-1}`.
+   Since :math:`|m_j|\le1` and the order-zero moment of
+   the error is exact, the maximum absolute component of
+   :math:`T(\hat e-e)m` is at most
+   :math:`(2^K-1)\beta_e`. Taking the induced maximum
+   norm gives the bound.
+
+Median-of-means estimates of the paired powers turn known
+variance bounds into simultaneous intervals for :math:`p,e`.
+A union bound applies even though the two observations in one
+pair are dependent. For example, a finite size-controlled
+rejection rule uses the distance from :math:`\hat m` to
+the set of null moment vectors. Reject only if a verified lower
+bound on that distance exceeds the displayed radius. On the
+simultaneous moment event, a true null moment vector lies within
+the radius.
+
+Finite comparison with a variance-only correction
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use the same uniform or tilted latent intervals and fit
+marginal orders 1 through 5, retaining orders 6 and 7 for
+the chi-squared test. Compare estimating only the variance
+from the half differences with estimating every needed even
+error moment. Both fits use an empirical joint covariance of
+the pair transforms for their respective error model. Raw
+error standard deviation is 0.12. The symmetric mixture
+uses a Gaussian component of standard deviation 0.08 with
+weight 0.85, and a second Gaussian with its variance chosen
+to preserve the raw variance. The other noise law is
+Gaussian with the same raw variance.
+
+Each entry is the fraction of 256 independent clouds rejected
+with the nominal five-percent cutoff. The count is pairs
+(two raw readings each). All support fits displayed were
+accepted under the stated numerical criteria.
+
+.. list-table:: Rejection rates under paired calibration
+   :header-rows: 1
+
+   * - Pairs
+     - Raw noise
+     - Density tilt
+     - Variance only
+     - All needed even moments
+   * - 8192
+     - Gaussian
+     - 0
+     - 0.039
+     - 0.035
+   * - 8192
+     - Gaussian
+     - 0.15
+     - 0.750
+     - 0.750
+   * - 8192
+     - Mixture
+     - 0
+     - 0.137
+     - 0.078
+   * - 8192
+     - Mixture
+     - 0.15
+     - 0.598
+     - 0.336
+   * - 32768
+     - Mixture
+     - 0
+     - 0.754
+     - 0.078
+   * - 32768
+     - Mixture
+     - 0.15
+     - 1.000
+     - 0.789
+
+With mixture noise the variance-only test can reject a uniform
+latent density as the sample size grows. Calibrating the even
+moments lowers that false rejection rate substantially in this
+comparison. Its asymptotic cutoff still gives about eight-percent
+false rejections in the displayed mixture runs. The finite
+radius above provides a separate way to control size when a
+conservative variance envelope is available. Run
+:code:`python -m tools.risk_research.projected_pair_moment_experiment`
+with NumPy 2.1.1 and SciPy 1.14.1 for seed 702019.
+
+
+Learning variance bounds for finite paired-moment certificates
+----------------------------------------------------------------
+
+The finite radius for paired deconvolution needs upper bounds
+on variances of the raw moment features. A finite pilot alone
+cannot supply an honest bound over all laws of finite variance.
+For example, take a law concentrated at zero. If the procedure returns a finite upper bound on its all-zero
+data with probability greater than :math:`\delta`, choose
+a finite threshold for which the probability of returning a
+bound below it still exceeds :math:`\delta`. Change the law to
+place small mass :math:`\eta` at a symmetric pair of large
+values and leave its remaining mass at zero. Choose
+:math:`\eta` so small that the all-zero data probability
+:math:`(1-\eta)^n` times the previous probability exceeds
+:math:`\delta`. The size of the two large values can make
+the variance exceed the threshold.
+Thus no such procedure has uniform coverage :math:`1-\delta`
+over the finite-variance class. The contamination can keep
+all moments finite.
+
+A bound on the kurtosis of each feature gives enough structure.
+This is a condition on the powers used as features, rather than
+only on the raw measurement noise.
+
+.. prf:proposition:: An independent variance pilot with bounded kurtosis
+   :label: prop-paired-variance-envelope-pilot
+
+   For each of :math:`d` features :math:`W_j`, assume
+   :math:`\mathbb E[(W_j-\mathbb EW_j)^4]\le\kappa_j V_j^2`,
+   where :math:`V_j=\operatorname{Var}(W_j)` and the
+   :math:`\kappa_j` are known. For a pilot, use differences
+   of independent feature vectors. Take the median of block
+   averages of :math:`(W_j-W_j')^2/2` for each feature, and
+   denote it by :math:`\hat V_j`. For :math:`0<\rho<1`,
+   an odd number of blocks at least
+   :math:`8\log(d/\delta)`, each with at least
+   :math:`2(\max_j\kappa_j+1)/\rho^2` independent differences,
+   gives, simultaneously with probability :math:`1-\delta`,
+
+   .. math::
+
+      V_j\le \overline V_j=\frac{\hat V_j}{1-\rho}
+      \le \frac{1+\rho}{1-\rho}V_j .
+
+   A subsequent independent median-of-means stage can use
+   the learned envelopes. For block size :math:`m`, set the
+   featurewise radius to :math:`2\sqrt{\overline V_j/m}`.
+   Using an odd number of blocks at least
+   :math:`8\log(d/\delta')` gives simultaneous radii with
+   probability at least :math:`1-\delta-\delta'` across
+   pilot and estimating samples.
+
+.. prf:proof::
+
+   A squared difference divided by two has mean :math:`V_j`.
+   Its variance is half the fourth central moment plus
+   :math:`V_j^2/2`, by expanding the fourth power of the
+   difference. Chebyshev's inequality makes each pilot block
+   accurate to :math:`\rho V_j` with probability at least
+   three quarters. Hoeffding's inequality makes its median
+   fail with probability at most :math:`\exp(-b/8)` for
+   :math:`b` blocks. Union over the features and rescale the
+   estimates to get the upper envelopes. Features of variance
+   zero have identically zero differences. For the estimating
+   sample, condition on the valid pilot and use Chebyshev's
+   inequality for the main block averages with the stated
+   radii. The same median and union bounds apply.
+
+The dependence on kurtosis in the generic pilot is necessary.
+For :math:`\kappa\ge2` take two symmetric laws with probability
+:math:`p=1/\kappa` and :math:`p'=p(1+2\rho)`, respectively,
+on the two values :math:`\pm1`, and their remaining mass at
+zero. Both kurtoses are at most :math:`\kappa`, and the two
+variances are :math:`p,p'`. For :math:`0<\rho\le1/4`,
+the information divergence per observation is that of two
+Bernoulli laws and is bounded above by a constant times
+:math:`\rho^2/\kappa`. An upper estimate between the true
+variance and :math:`1+\rho` times that variance, with
+probability :math:`1-\delta` under either law, distinguishes
+the two by thresholding. Data processing for relative
+entropy requires divergence of order :math:`\log(1/\delta)`
+for such a test when :math:`\delta\le1/4`. Hence the generic
+sample order is at least
+:math:`\kappa\rho^{-2}\log(1/\delta)` even for one feature.
+See also `Catoni on bounded-kurtosis variance estimation`_.
+
+.. _Catoni on bounded-kurtosis variance estimation: https://doi.org/10.1214/11-AIHP454
+
+Propagating featurewise bounds
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The finite paired-deconvolution radius also improves if the
+moment estimates keep their separate radii. Suppose
+:math:`|m_j|\le u_j` is a known latent moment envelope,
+and let :math:`\beta_p,\beta_e` denote the vectors of
+coordinatewise moment radii. Put
+:math:`B_{kj}=\binom{k}{j}u_{k-j}` for :math:`j\le k`
+and zero elsewhere. The triangular equation gives the
+entrywise bound
+
+.. math::
+
+   |\hat m-m|
+      \le |T(\hat e)^{-1}|\,(\beta_p+B\beta_e).
+
+Indeed the absolute :math:`k`-th component of the convolution
+error is bounded by :math:`(B\beta_e)_k`. For symmetric
+noise, odd entries of :math:`\beta_e` and the order-zero
+entry can be set to zero exactly.
+
+The following comparison uses orders through seven and
+:math:`u_j=1` for the previous two-interval model. Use true
+feature standard deviations and the population triangular
+matrix to compare the coefficients multiplying a common
+median-of-means block factor. In the common radius use
+the largest standard deviation among powers of each of
+the pair means and half differences. In the featurewise radius
+use the bound above, and report the largest coordinate.
+The last two columns are radius coefficients, before their
+common factor :math:`2/\sqrt m`.
+
+.. list-table:: Moment-feature kurtosis and latent moment radii
+   :header-rows: 1
+
+   * - Raw noise
+     - Kurtosis of :math:`D^2`
+     - Kurtosis of :math:`D^4`
+     - Kurtosis of :math:`D^6`
+     - Common radius
+     - Featurewise radius
+   * - Gaussian
+     - 15.00
+     - 207.00
+     - 3037.65
+     - 2.226231
+     - 0.638708
+   * - Mixture
+     - 55.77
+     - 2177.97
+     - 75098.47
+     - 2.992269
+     - 0.841140
+
+Separate feature radii reduce this worst-coordinate coefficient
+by more than a factor of three in both cases. The kurtoses
+also explain the sample cost of learning generic variance
+envelopes for high-order noise powers. A specified noise
+family can supply more informative bounds than a featurewise
+kurtosis class. Run
+:code:`python -m tools.risk_research.projected_paired_variance_envelopes`
+for the Gaussian mixture moment calculations.
+
+
+Variance envelopes for a bounded Gaussian scale mixture
+---------------------------------------------------------
+
+A bound on instrument noise can avoid learning the variance
+of every high-order feature separately. Suppose each raw error
+is centered Gaussian conditional on its random variance,
+which has a known upper bound. Raw error realizations in a
+pair are independent. Conditional on the two raw variances, the
+half difference :math:`D` is Gaussian with variance
+:math:`W` equal to their sum divided by four. Write
+:math:`0\le W\le\bar w` and :math:`\mu=\mathbb E W`.
+The pair mean has the same marginal error law as :math:`D`.
+
+.. prf:proposition:: A common scale pilot for the paired-moment bounds
+   :label: prop-paired-bounded-scale-envelope
+
+   Let :math:`q_j=(2j-1)!!` for :math:`j\ge1` and
+   :math:`q_0=1`. Suppose a pilot gives an interval
+   :math:`[\mu_-,\mu_+]` for :math:`\mu`.
+   On that interval event, for every :math:`j\ge1`,
+
+   .. math::
+
+      q_j\mu_-^j
+        \le\mathbb E[D^{2j}]
+        \le q_j\bar w^{j-1}\mu_+ .
+
+   Therefore :math:`\operatorname{Var}(D^{2j})` is bounded
+   by the upper moment of order :math:`4j` minus the
+   square of the lower moment of order :math:`2j`. For a
+   pair mean :math:`M` with :math:`|X|\le1`, its power
+   variance satisfies
+
+   .. math::
+
+      \operatorname{Var}(M^k)
+        \le \sum_{j=0}^k\binom{2k}{2j}U_{2j},
+
+   where :math:`U_0=1` and
+   :math:`U_{2j}=q_j\bar w^{j-1}\mu_+`.
+
+   If the instrument also supplies a positive lower bound
+   :math:`\mu_{\min}\le\mu`, use a median of block
+   averages of :math:`D^2` to estimate :math:`\mu`.
+   For relative tolerance :math:`0<\rho<1`, blocks of
+   size at least
+   :math:`4(3\bar w/\mu_{\min}-1)/\rho^2` and an odd
+   block count at least :math:`8\log(1/\delta)` give
+   relative accuracy :math:`\rho` with probability
+   :math:`1-\delta`. Inverting that relative interval
+   supplies :math:`[\mu_-,\mu_+]` for the whole set of
+   moment variances.
+
+.. prf:proof::
+
+   By conditioning, :math:`\mathbb E[D^{2j}]=q_j\mathbb E[W^j]`.
+   Jensen's inequality gives the lower moment bound. The upper
+   bound follows from :math:`W^j\le\bar w^{j-1}W`.
+   For :math:`M=X+\epsilon` the error is symmetric and
+   independent of :math:`X`, so expanding
+   :math:`\mathbb E[M^{2k}]` leaves only even error
+   powers, with the accompanying even latent powers bounded
+   by one. This bounds the variance of :math:`M^k`.
+   Finally
+
+   .. math::
+
+      \operatorname{Var}(D^2)
+        =3\mathbb E W^2-\mu^2
+        \le (3\bar w/\mu_{\min}-1)\mu^2 .
+
+   Chebyshev's inequality yields the stipulated single-block
+   accuracy. The median bound is again Hoeffding's inequality
+   applied to the indicators of inaccurate blocks.
+
+The bounds supply radii for the main sample estimates of all
+needed powers, including high powers of :math:`D`.
+They use the scale-mixture restriction to bound variances;
+the main sample still estimates the moments needed for the
+triangular deconvolution.
+
+The following calculation uses the preceding two noise laws and
+illustrates the sizing formulas at their true ratio and nominal
+scale variance. The radius coefficients use the population
+triangular inverse, with the common block multiplier omitted.
+The structured radius uses the variance bounds above with
+:math:`\mu_-=\mu_+=\mu` and the support bound
+:math:`|X|\le1`. The generic pilot column concerns just
+the variance of :math:`D^6`, uses its true kurtosis as
+the supplied bound, and counts both observations of each
+difference of features. Both block formulas use relative
+tolerance one half; a confidence guarantee also multiplies
+the block sizes by the required number of independent blocks.
+
+.. list-table:: Structured and generic variance-pilot calculations
+   :header-rows: 1
+
+   * - Raw noise
+     - Scale ratio
+     - Exact feature radius
+     - Structured radius
+     - Structured observations per block
+     - Generic observations per block for :math:`D^6`
+   * - Gaussian
+     - 1.000
+     - 0.639
+     - 1.782
+     - 32
+     - 48620
+   * - Mixture
+     - 4.148
+     - 0.841
+     - 2.533
+     - 184
+     - 1201592
+
+The structured guarantee uses a wider radius because it bounds
+many variances using the same noise scale and a latent support
+bound. Its pilot cost is far lower than the generic high-power
+variance pilot in these examples. Run
+:code:`python -m tools.risk_research.projected_structured_variance`
+for the exact moment calculations behind the table.
+
+
+Finite scalar tests with coarse support and paired data
+-------------------------------------------------------
+
+A scalar contrast can combine the paired measurements before
+estimating its mean. This retains cancellations among the
+moment coordinates. Suppose independent pilot data give
+moment vectors :math:`\tilde m,\tilde e` and a contrast
+:math:`\omega`. Use the remaining pairs to estimate the
+mean of the scalar row
+
+.. math::
+
+   Z_\omega=\omega^\top T(\tilde e)^{-1}
+                  [P-T(\tilde m)E],
+
+where :math:`P,E` are the raw pair power rows with the
+symmetry convention from
+:prf:ref:`prop-paired-deconvolution-inference`.
+Define the estimate of the latent contrast by adding
+:math:`\omega^\top\tilde m` to the median-of-means estimate
+of :math:`\mathbb E[Z_\omega\mid\text{pilot}]`.
+
+.. prf:proposition:: An exact pilot remainder for the scalar paired contrast
+   :label: prop-scalar-paired-orthogonal
+
+   Conditional on the pilot, the population target of the
+   scalar procedure differs from :math:`\omega^\top m`
+   by exactly
+
+   .. math::
+
+      \omega^\top T(\tilde e)^{-1}T(e-\tilde e)(m-\tilde m).
+
+   In particular both pilot errors must enter the remainder.
+   If :math:`|\tilde m-m|\le b_m` and
+   :math:`|\tilde e-e|\le b_e` componentwise, its absolute
+   value is at most
+   :math:`|\omega^\top T(\tilde e)^{-1}|\,T(b_e)b_m`.
+   Conditional on a valid pilot variance bound
+   :math:`V_\omega\ge\operatorname{Var}(Z_\omega\mid
+   \text{pilot})`, main blocks of size :math:`n_b` give
+   sampling radius :math:`2\sqrt{V_\omega/n_b}`
+   using an odd number of blocks at least
+   :math:`8\log(1/\delta)`. Add this radius to the
+   pilot remainder bound.
+
+.. prf:proof::
+
+   Convolution is symmetric, so
+   :math:`T(\tilde m)e=T(e)\tilde m`. Thus the expectation
+   of :math:`P-T(\tilde m)E` equals
+   :math:`T(e)(m-\tilde m)`. Multiply by the pilot inverse
+   and add the pilot contrast to obtain the exact remainder.
+   The absolute value bound follows entrywise. Given the
+   pilot, the scalar rows are independent across pairs.
+   Chebyshev's inequality bounds each block failure by
+   one quarter and Hoeffding's inequality bounds the
+   median failure by :math:`\delta`.
+
+A coarse two-interval description can also bound the null
+contrast. Write its fitted uniform moment map as :math:`F(\theta)`,
+where :math:`\theta=(a_1,b_1,a_2,b_2,w)` includes one mass.
+Let :math:`\theta_0` be a reference with
+:math:`\|\theta-\theta_0\|_\infty\le r` under the null.
+Assume both parameter values have ordered intervals within
+:math:`[-1,1]` and masses between zero and one. Choose the
+contrast so that
+:math:`\omega^\top J_\theta(\theta_0)=0`.
+For :math:`P_\omega(x)=\sum_k\omega_k x^k`, Taylor's
+formula gives the explicit support allowance
+
+.. math::
+
+   |\omega^\top(F(\theta)-F(\theta_0))|
+        \le \frac{r^2}{2}
+               \big(\|P_\omega''\|_\infty+4\|P_\omega'\|_\infty\big),
+
+with suprema over :math:`[-1,1]`. To see this, represent
+each interval by affine interpolation at a uniform coordinate
+:math:`t\in[0,1]`. On the path from :math:`\theta_0`
+to :math:`\theta` the two interval points each have
+derivative bounded by :math:`r`. The mass derivatives are
+opposite and bounded by :math:`r`. Two derivatives of the
+weighted polynomial averages give at most
+:math:`r^2\|P_\omega''\|_\infty` from the two within-interval
+terms and :math:`4r^2\|P_\omega'\|_\infty` from the mixed
+terms. The first derivative vanishes by the choice of contrast.
+
+Reject when the absolute difference between the estimated scalar
+contrast and the reference null contrast exceeds the sum of this
+support allowance, the pilot remainder, and the main sampling
+radius. With valid pilot bounds this event has conditional
+probability at most :math:`\delta` under the null. Add the
+pilot failure probability for unconditional size control.
+
+Reference width comparison
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For the extra order-seven contrast in the two-interval
+example, the absolute latent signal at tilt 0.15 and fixed
+support is 0.000712921. The coefficient bound
+:math:`\sum_k (k(k-1)+4k)|\omega_k|` for the support
+curvature term is 147.759609. At :math:`r=0.001` it
+therefore charges about 0.000073880 of that signal.
+
+The table compares sampling-radius coefficients using the
+reference population moments. The featurewise column
+transfers the separate standard deviations through the
+triangular inverse, taking absolute values before adding
+their contributions to the scalar contrast. The scalar
+column uses the exact standard deviation of the paired
+influence, including the mean--difference covariance.
+The common main block factor :math:`2/\sqrt{n_b}`
+is omitted in both columns. Pilot uncertainty and cost
+are separate from these reference coefficients.
+
+.. list-table:: Reference sampling coefficients for the scalar contrast
+   :header-rows: 1
+
+   * - Raw error
+     - Featurewise coefficient
+     - Scalar coefficient
+   * - Gaussian
+     - 1.773216
+     - 0.026241
+   * - Mixture
+     - 2.097151
+     - 0.046893
+
+Combining the terms before bounding variance reduces the
+coefficient by factors of about 68 and 45 in these examples.
+The pilot remainder and the uncertainty of the scalar
+variance must still be priced when converting that gain to
+a finite test. Run
+:code:`python -m tools.risk_research.projected_scalar_moment_bounds`
+for the exact paired covariance calculations.

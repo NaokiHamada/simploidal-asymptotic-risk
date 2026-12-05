@@ -273,8 +273,25 @@ all local tilt information regardless of the repeat design.
 Repeating at the same latent coordinate after independent resets
 restores tilt information in the low-order case. The cost
 calculation compares the number of resets with readings per reset.
-The next checkpoint is to assess pilot-based design selection
-when the shared variance and reset costs have to be learned.
+Independent reset contrasts supply variance intervals for
+pilot-based selection. The information guarantee and benchmark
+charge the pilot against the full budget. Unknown symmetric noise
+cumulants can remove the tilt signal of a variance-only contrast.
+Independent repeat pairs identify the error law at the level of
+the needed moments and restore local information. A joint paired
+covariance gives a plug-in test and a separate finite moment
+radius. The simulation shows the false-rejection cost of a
+variance-only correction. A kurtosis condition permits learned variance envelopes, with
+a matching generic sample order for one feature. Propagating
+featurewise radii instead of a common bound reduces the
+two-interval radius by more than a factor of three. A bounded
+Gaussian scale mixture admits a pilot for one variance that
+bounds every needed power variance. A scalar paired contrast
+has an exact product remainder in the pilot errors and a
+quadratic allowance for coarse support. Its reference variance
+is much smaller than the featurewise bound. The next checkpoint
+is to price the pilot accuracy and scalar variance estimation in
+a complete finite detection rule.
 
 Publication
 -----------
