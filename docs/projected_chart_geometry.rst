@@ -3753,3 +3753,121 @@ intercept and objective after rationalizing its coefficients. The
 displayed envelopes are rounded upward.
 Run :code:`python -m tools.risk_research.projected_scale_moment_envelope`
 with NumPy 2.1.1 and SciPy 1.14.1.
+
+
+Charging calibration for an unknown bounded scale law
+-----------------------------------------------------
+
+The scale envelopes can be based on a finite pilot. Let
+:math:`q_k=(2k-1)!!` and let :math:`m_k(T)` be the
+normalized pair-scale moments. Each feature
+:math:`D_*^{2k}/q_k` has mean :math:`m_k(T)` and
+variance at most :math:`q_{2k}/q_k^2`, since
+:math:`T\le1`. For a pilot with :math:`d` selected
+features, use an odd number of blocks at least
+:math:`8\log(d/\delta_p)`. With :math:`m` pairs per
+block, their median radii are
+
+.. math::
+
+   \beta_k=2\sqrt{\frac{q_{2k}}{m q_k^2}}.
+
+Chebyshev's inequality, the median bound and a union bound
+give simultaneous coverage :math:`1-\delta_p`.
+
+The raw scale moment intervals can also be propagated without
+converting to cumulants. Independence and
+:math:`T=(S_1+S_2)/2` give the triangular recursion
+
+.. math::
+
+   m_k(S)=2^{k-1}m_k(T)
+          -\frac12\sum_{j=1}^{k-1}\binom{k}{j}
+                       m_j(S)m_{k-j}(S) .
+
+All true scale moments lie in :math:`[0,1]`. Bound
+each product with its endpoints, apply the recursion, and
+intersect with monotonicity and Jensen bounds such as
+:math:`m_k(S)\ge m_1(S)^k`. The resulting intervals
+supply the dual envelope of
+:prf:ref:`prop-unknown-scale-law-envelope`. An independent
+main sample then uses the clipped radius, with total
+failure probability bounded by the sum of pilot and main
+confidence errors.
+
+Reference cost comparison
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Keep the previous order-seven contrast and the uniform
+reference supports. This comparison charges the scale
+certificate pilot. It takes the contrast and support
+information as given. The nominal pilot intervals are
+centered at the reference scale moments and use the
+finite block radii above. The main reference radius
+uses the true scalar variance in place of the observed
+clipped variance. The pilot and main confidence errors
+are 0.02 and 0.03.
+
+For each number of measured scale moments, compare assigning
+one sixty-fourth, one sixteenth, or one quarter of the total
+pair budget to the pilot. The table reports the best of that
+grid, plus the option of using only the scale cap at full
+main budget.
+
+.. list-table:: Reference budget for learning a scale moment envelope
+   :header-rows: 1
+
+   * - Total pairs
+     - Scale moments
+     - Pilot pairs
+     - Fourth-moment envelope
+     - Main reference radius
+   * - 524288
+     - 0
+     - 0
+     - 1.370347
+     - 0.000783
+   * - 524288
+     - 1
+     - 32768
+     - 0.172910
+     - 0.000572
+   * - 524288
+     - 2
+     - 32768
+     - 0.179215
+     - 0.000575
+   * - 524288
+     - 3
+     - 32768
+     - 0.185280
+     - 0.000578
+   * - 2097152
+     - 0
+     - 0
+     - 1.370347
+     - 0.000306
+   * - 2097152
+     - 1
+     - 131072
+     - 0.123784
+     - 0.000223
+   * - 2097152
+     - 2
+     - 131072
+     - 0.126445
+     - 0.000223
+   * - 2097152
+     - 3
+     - 131072
+     - 0.128998
+     - 0.000224
+
+In this grid, measuring the mean scale already reduces the
+reference radius after charging the pilot. Higher-order
+features share the pilot observations, but the simultaneous
+confidence calculation uses more blocks and enlarges the
+low-order radii. At these budgets that effect outweighs
+the high-order constraints. Run
+:code:`python -m tools.risk_research.projected_scale_pilot_budget`
+for the pilot interval propagation and checked envelopes.

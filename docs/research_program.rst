@@ -314,8 +314,11 @@ lower bounds separate the cost of detecting scale variation
 from the harder cost of recovering its mixture weight. A Bernstein
 certificate bounds the test fourth moment from a few calibrated
 scale moment intervals, without fixing the number of scales.
-The next checkpoint is to charge the calibration sample and
-choose how many scale moments are worth measuring.
+Charging the calibration sample favors learning just the mean
+scale in the conservative benchmark. The next checkpoint is
+to validate the resulting test using actual pilot intervals
+and observed main-sample variance, with a noise law of
+unknown mixture size.
 
 Publication
 -----------
