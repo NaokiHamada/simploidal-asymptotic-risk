@@ -34,6 +34,7 @@ evaluation measure is specified separately from the sampling proportions.
    tree_mixed_degree_budget
    regular_interval_graph_design
    interval_graph_design_types
+   fixed_design_interval_loops
    gap_query_design
    seam_design
    interval_noisy_boundary_design

@@ -173,6 +173,9 @@ Use existing finite-sample results
   :doc:`interval_graph_design_types` gives a reduction whenever
   counts by edge type and endpoint orientation are constant within
   each vertex class.
+  :doc:`fixed_design_interval_loops` extends optimal placement
+  to self-identified edges, including the contribution from both
+  endpoint cardinals to the shared vertex.
 * **Latent coordinates.** Use :prf:ref:`thm-finite-design-point-cloud-risk`
   for conditional local shape uncertainty under a fixed incidence structure.
   Use :prf:ref:`thm-finite-design-point-cloud-shared-noise` when the same
