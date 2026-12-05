@@ -574,7 +574,14 @@ noise calibration and reuses the validation first reads to estimate
 the chart translations. With a bound on chart contamination, a
 median pilot removes the requirement for clean pilot point labels.
 The next point-cloud experiment can remove the supplied chart
-coordinates and learn which chart a reading belongs to. Compare
+coordinates and learn which chart a reading belongs to.
+:doc:`noisy_chart_labels` describes what an independent,
+misclassified chart label can identify and gives a sharp
+two-chart support-testing budget, including the separate
+reference cost of learning the label error rate.
+:doc:`repeated_chart_labels` shows when independently
+refreshed labels restore the linear inverse-omission budget
+and identifies the corresponding fixed-depth penalty. Compare
 common-depth validation with sequential validation after fitting an
 occupied arc independently. Vary the omitted mass and its distance
 past the endpoint, and include fitted projections that require
