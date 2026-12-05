@@ -499,8 +499,10 @@ tolerance used by the chart certificate,
 validation cost under independent rank-one Gaussian calibration.
 At fixed axial variance the same chapter proves that adaptive
 selection lowers validation cost by a logarithmic factor and gives
-an exact conditional null test with unknown noise variance. The
-adaptive lower bound at vanishing axial variance is open.
+an exact conditional null test with unknown noise variance.
+:doc:`axial_adaptive_validation` matches the upper bound at vanishing
+variance when the repeat decisions use only longitudinal measurements.
+The lower bound for policies using transverse responses remains open.
 For affine charts, :doc:`implicit_affine_support`
 provides a projection-free route from noisy point-cloud moments to
 the occupied intervals, even when supporting lines cross. The same
