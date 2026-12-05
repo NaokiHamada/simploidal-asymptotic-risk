@@ -70,9 +70,19 @@ cd research/evidence/2026-12-05/risk-blockwise-concentrated-clone-imbalance
 python scratch/blockwise-clone-check.py
 ```
 
-Add the supplied `risk-positive-clone-margin-scratch` or
-`risk-fixed-path-block-scratch` directory to `PYTHONPATH` when an archived checker
-imports a helper from it. Scripts that import project code require the repository
+The three checkers below load their recovered helpers directly from the
+[graph replay package](../2026-12-06/legacy-graph-replays/README.md).
+Run the commands from the repository root.
+
+```sh
+python -B research/evidence/2026-12-05/risk-hub-nets-directed-forest-release-preview/scratch/forest-parent-cap-control.py
+python -B research/evidence/2026-12-05/risk-r257-integral-leaf-caps-preview/scratch/check-fractional-diagonal-net.py
+python -B research/evidence/2026-12-05/risk-r271-fixed-rank-diagonal-pricing-preview/scratch/r271-cap-sensitive-review.py
+```
+
+The manifest preserves the original SHA-256 and records a separate
+`replay_sha256_lf` digest for the path-only revisions. Scripts that import
+project code require the repository
 root on `PYTHONPATH`. Where the checker uses PyTorch-BSF, NumPy, or SciPy, install
 the corresponding library in the experiment environment. Check any revision in
 the report against that checkout before comparing results.

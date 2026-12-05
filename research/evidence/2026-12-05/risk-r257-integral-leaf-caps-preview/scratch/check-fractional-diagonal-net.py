@@ -2,7 +2,9 @@ from fractions import Fraction as Q
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "risk-positive-clone-margin-scratch"))
+evidence = Path(__file__).resolve().parents[3]
+snapshot = evidence / "2026-12-06/legacy-graph-replays/snapshot"
+sys.path.insert(0, str(snapshot / "risk-positive-clone-margin-scratch"))
 from directed_oracle import direct
 
 arcs = {(u, v): 1 for u in range(4) for v in range(4) if (u < 2) != (v < 2)}

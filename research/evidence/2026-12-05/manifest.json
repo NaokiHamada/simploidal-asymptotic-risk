@@ -994,7 +994,8 @@
     "kind": "script",
     "original_path": ".research/forest-parent-cap-control.py",
     "original_sha256": "e7422996651038a20498eb039d2be618fafb59d43213470053c4fe72da30a67e",
-    "worktree_head": "1e5faaa9356708beaffa7ef252d5d2b6ad6eb513"
+    "worktree_head": "1e5faaa9356708beaffa7ef252d5d2b6ad6eb513",
+    "replay_sha256_lf": "a49902d92163f68d2a0f3ac5782220abe8434cdcbece950b4efc749061485a3e"
   },
   {
     "path": "risk-hub-nets-directed-forest-release-preview/scratch/hub-nets-oracle-forest.log",
@@ -1337,7 +1338,8 @@
     "kind": "script",
     "original_path": ".research/check-fractional-diagonal-net.py",
     "original_sha256": "9ca108b3edb203a3f49f1689ce66de712c7fb0c6d4adf6838e2a622c65b9fc9c",
-    "worktree_head": "083af68e3291ffa2ed7d99f034437915007cec72"
+    "worktree_head": "083af68e3291ffa2ed7d99f034437915007cec72",
+    "replay_sha256_lf": "4cbbd6869ef2f0049833f974928311c6a2aa52f201ed8d6745e4b7e97151616a"
   },
   {
     "path": "risk-r257-integral-leaf-caps-preview/scratch/integral-leaf-caps-check.log",
@@ -1491,7 +1493,8 @@
     "kind": "script",
     "original_path": ".research/r271-cap-sensitive-review.py",
     "original_sha256": "3287ec0a2f9bf2fbdd085e1aa5f7287dfaf8aed7d84d07d7f83ce8d4e9492c00",
-    "worktree_head": "43e5de8297c3a4a4da5ae3a45fd6a85a11374b7e"
+    "worktree_head": "43e5de8297c3a4a4da5ae3a45fd6a85a11374b7e",
+    "replay_sha256_lf": "5e3d859ad11aec7e5b990329276555bc06b4dd5f63136c457ce9df979fe0694b"
   },
   {
     "path": "risk-r271-fixed-rank-diagonal-pricing-preview/scratch/r271-cap-sensitive-review.txt",

@@ -3,7 +3,9 @@ from itertools import product
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "risk-positive-clone-margin-scratch"))
+evidence = Path(__file__).resolve().parents[3]
+snapshot = evidence / "2026-12-06/legacy-graph-replays/snapshot"
+sys.path.insert(0, str(snapshot / "risk-positive-clone-margin-scratch"))
 from directed_oracle import direct
 
 
