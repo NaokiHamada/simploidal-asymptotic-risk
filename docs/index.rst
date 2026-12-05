@@ -33,4 +33,5 @@ evaluation measure is specified separately from the sampling proportions.
    projected_reference_scale
    projected_latent_axis
    projected_separated_allocation
+   projected_spectral_rotation
    references

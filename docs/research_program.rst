@@ -456,7 +456,12 @@ pilot. A separate bandwise estimator recovers the full root
 covariance at bounded rank. Weighting spectral-band pilot errors
 by their energy removes the confidence logarithm, including at
 low dimension. The next checkpoint is growing rank and the
-depth costs of estimating many unknown spectral bands.
+depth costs of estimating many unknown spectral bands. With known
+rotation planes and supplied eigenvalues, :doc:`projected_spectral_rotation`
+determines the optimal angular risk over predetermined schedules up to
+universal factors. It gives a geometric-mean repeat-depth rule for
+a single pair of nonzero variances. The next checkpoint is to estimate
+the rotation planes as well as their angles.
 
 Publication
 -----------
