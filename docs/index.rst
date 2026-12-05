@@ -21,4 +21,5 @@ evaluation measure is specified separately from the sampling proportions.
    comparison
    research_program
    gap_query_design
+   seam_design
    references

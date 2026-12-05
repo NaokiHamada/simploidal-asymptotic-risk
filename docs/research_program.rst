@@ -200,12 +200,23 @@ and geometric prediction as separate outputs.
 For noisy membership on the same candidate list, the chapter also
 gives a hard-budget policy and a lower bound for nonadaptive queries.
 At fixed error and in the stated noise regime, adaptivity saves a
-logarithmic factor in the number of candidates. The next checkpoint
-removes the discrete list or estimates the endpoints of a detected
-gap. Count finding a candidate, verifying its signal, localizing its
-boundaries, and fitting the geometry under the same budget. Advance
-to topology updates when the evidence supports an explicit decision
-to cut, join or abstain.
+logarithmic factor in the number of candidates. The same chapter
+now covers unknown gap locations through a minimum gap width, gives
+the localization cost after a noiseless hit, and gives a prediction
+bound for fitting on the estimated support after noisy localization.
+All phases share one hard budget. Multiple independent candidate
+gaps give a separate benchmark. In the noisy model, even recovering
+the component count requires the same budget order as recovering all
+cuts. A grid under minimum feature lengths gives known-coordinate
+localization for several gaps. An explicit split or join that
+changes the geometry is analyzed in :doc:`seam_design`. The seam
+comparison gives a risk threshold for a shared control and bounds
+the cost of deciding which side of it applies. Ordered candidate
+joins now have an exact finite-risk partition baseline and an
+example where greedy edits fail. Next, allocate pilot observations
+among candidate joins under one budget. Compare fixed pilot counts
+and risk-driven allocation by their rate of certifying a partition
+and the prediction risk achieved by the remaining geometry budget.
 
 Publication
 -----------
