@@ -103,7 +103,17 @@ Use existing finite-sample results
   the number of optimal interior sites and can change their positions.
   When boundary noise dominates, a cubature condition controls
   the necessary support size and a seven-site construction matches
-  the uniform quartic boundary transfer.
+  the uniform quartic boundary transfer. The ten-site design in
+  :prf:ref:`thm-finite-design-quartic-transfer-optimal-cubature`
+  minimizes interior variance among designs with that transfer.
+  For the fifth-degree triangle with exact boundary controls, the
+  mean-risk threshold is eight random interior readings at symmetric
+  Dirichlet shape above :math:`4/3`. At uniform random sampling,
+  the mean is infinite through seven readings and finite from ten.
+  Resolve the eight- and nine-reading cases if uniform sampling is
+  required. If sites can be chosen, use the six-, seven-, and
+  twenty-reading benchmarks in
+  :prf:ref:`prop-finite-design-fifth-degree-certified-sites`.
   The next degree distinguishes conic and repeated-line degeneracies;
   eight interior rows are necessary and sufficient under symmetric
   Dirichlet sampling with shape above four thirds.
