@@ -50,6 +50,7 @@ evaluation measure is specified separately from the sampling proportions.
    refined_chart_validation_envelopes
    noisy_hausdorff_calibration
    reverse_support_validation
+   anisotropic_union_validation
    wishart_repeat_deconvolution
    independent_repeat_moments
    held_out_implicit_support
