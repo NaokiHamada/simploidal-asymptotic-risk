@@ -1860,3 +1860,478 @@ moment of the site precisions gives a stronger bound.
    order via the fixed-batch construction.
 
 .. _Doob's fourth-power maximal inequality: https://www.statslab.cam.ac.uk/~ps422/lectures.pdf#page=20
+
+A persistent offset that resets cannot remove
+----------------------------------------------
+
+Suppose the priced reset model also has a site offset :math:`C_i`
+that is shared across all resets at site :math:`i`, independent
+of the latent draw and other errors. Its centered law can differ
+between hypotheses. Assume a known variance cap :math:`T`
+and :math:`|C_i|\le L\Delta` almost surely for fixed
+:math:`L\ge1`. Fix a normalized shape variance floor
+:math:`0<\eta<1`. These assumptions specify a local regime
+in which the persistent offset can be as large as the target
+latent width. The noise that resets remove still has the
+fixed positive bounds :math:`\tau^2,\sigma^2`.
+
+.. prf:theorem:: Width separation near the persistent variance ceiling
+   :label: thm-persistent-offset-width-margin
+
+   Let :math:`g=\eta\Delta^2-T`. If :math:`g\le0`,
+   the point null and width alternatives have overlapping
+   observation laws even with arbitrarily many independent
+   resets. If :math:`g>0`, under the same caps and costs as
+   :prf:ref:`thm-adaptive-reset-minimax-width`, the minimax
+   hard cost is of order
+
+   .. math::
+
+      \left(\frac{\Delta^2}{g}\right)^2
+       \max\left\{c_0,\frac{1}{\rho_1\Delta^2},
+                        \frac{1}{R\rho_2\Delta^4}\right\}
+       \log(1/\delta).
+
+   This holds for sufficiently small :math:`\Delta` and
+   :math:`0<\delta\le1/4`, with constants uniform over
+   :math:`g>0`, the caps, and costs.
+
+.. prf:proof::
+
+   If :math:`g\le0`, take the alternative shape with total
+   probability :math:`\eta` at :math:`\{-1,1\}`,
+   the rest at zero, width :math:`\Delta` and zero
+   persistent offset. At the null assign that same scaled
+   three-point law to the persistent offset. The site values
+   have identical laws, so all subsequent adaptive
+   reading transcripts have identical laws.
+
+   For :math:`g>0`, use the split-batch products of
+   :prf:ref:`prop-priced-reset-width`, which estimate twice
+   the variance of the site value, including the persistent
+   offset. The latent-plus-persistent component of each
+   site is bounded in magnitude by a constant times
+   :math:`h` under the alternative and by a constant
+   times :math:`\Delta` at the null. With :math:`m`
+   resets per site and batch variance :math:`u_k`,
+   the product standard deviation is bounded by
+   :math:`C(h^2+u_k/m)` and :math:`C(\Delta^2+u_k/m)`,
+   respectively. Threshold the robust product mean at
+   :math:`2T+g`. The null gap is at least :math:`g`,
+   and the alternative gap is at least
+   :math:`g+2\eta(h^2-\Delta^2)`. The ratio of the
+   alternative standard deviation bound to this gap is
+   at most a constant times
+   :math:`(\Delta^2+u_k/m)/g`, since
+   :math:`g\le\eta\Delta^2`. Thus the number of blocks
+   from the independent-reset test is multiplied by at
+   most a constant times :math:`(\Delta^2/g)^2`.
+   Use the fixed integer batch and reset group from the
+   preceding cost theorem.
+
+   For the lower bound first take
+   :math:`0<g\le \eta\Delta^2/2` and write
+   :math:`\varepsilon=g/\Delta^2`. Set the alternative
+   persistent offset to zero and give the shape total
+   mass :math:`p_1=\eta` at :math:`\{-1,1\}`, with the
+   remaining mass at zero. Use :math:`h=\Delta`
+   and, at the null, use a persistent offset of amplitude
+   :math:`h` and total outer mass
+   :math:`p_0=T/\Delta^2=p_1-\varepsilon`. The two
+   centered site priors differ only in the occupancy
+   of the outer points and lie in a compact subinterval
+   of :math:`(0,1)`. Each site's complete latent value
+   gives relative entropy at most :math:`C\varepsilon^2`.
+   Data processing for all preassigned site values and
+   the independent acquisition randomness yields the
+   lower opening cost of order
+   :math:`c_0\varepsilon^{-2}\log(1/\delta)`.
+
+   Use Gaussian reset and reading errors at the given
+   bounds. After any fixed history, let :math:`a_j` be
+   the posterior outer occupancy at a selected site
+   under hypothesis :math:`j`. Conditional on occupancy,
+   the posterior sign mean :math:`s` is common to both
+   hypotheses. Indeed the conditional sign prior and
+   likelihood are the same. Posterior occupancy odds
+   equal the prior odds times the same likelihood ratio,
+   which gives uniformly
+
+   .. math::
+
+      |a_1-a_0|\le C\varepsilon\,a_0(1-a_0),\qquad
+      a_0\le C a_1.
+
+   The next standardized innovation, with precision
+   increment :math:`\lambda`, has density
+   :math:`(1-a_j)f_0+a_j f_s`, where :math:`f_0`
+   is the standard Gaussian density and :math:`f_s`
+   mixes its shifts by :math:`\pm h\sqrt\lambda`
+   with sign mean :math:`s`. The same conditional
+   standardization applies to both hypotheses since
+   the reset-noise model and their common center agree.
+   Bound the null predictive density below by
+   :math:`(1-a_0)f_0`. The Gaussian chi-squared
+   calculation above then bounds the conditional
+   relative entropy by
+
+   .. math::
+
+      C\varepsilon^2\big(h^4\lambda^2+
+                                      h^2\lambda A^2\big),
+      \qquad A=a_1s.
+
+   Here :math:`A` is the alternative posterior mean
+   of the site's three-valued label. This follows
+   from :math:`a_0^2(1-a_0)s^2\le C A^2` and the
+   Gaussian expression
+   :math:`\cosh(h^2\lambda)-1+s^2\sinh(h^2\lambda)`.
+   For small :math:`h`, the precision increment is
+   bounded and the hyperbolic functions satisfy the
+   stated power bounds. The same conditional entropy
+   is at most :math:`C\varepsilon^2 h^2\lambda`
+   since :math:`|A|\le1`.
+
+   These sign-mean martingales satisfy the same second
+   and fourth increment estimates as before. To verify
+   this directly, the posterior weight for label
+   :math:`x\in\{-1,0,1\}` multiplies by
+
+   .. math::
+
+      \exp\big(h\sqrt\lambda\,Yx-h^2\lambda x^2/2\big)
+
+   at the standardized observation :math:`Y`.
+   The derivatives of the updated label mean with
+   respect to the linear and quadratic tilt parameters
+   are a variance and a covariance of bounded variables.
+   The mean increment therefore has magnitude at most
+   :math:`C(h\sqrt\lambda\,|Y|+h^2\lambda)`.
+   Uniform conditional second and fourth bounds on
+   :math:`Y` give
+   :math:`O(h^2\lambda)` and :math:`O(h^4\lambda^2)`
+   for the moments of the increment. The per-site
+   fourth-moment argument of
+   :prf:ref:`thm-adaptive-reset-minimax-width` now gives
+   total transcript divergence at most the smaller of
+
+   .. math::
+
+      C\varepsilon^2 h^2\mathbb E\sum_i W_i,\qquad
+      C\varepsilon^2 h^4\mathbb E\sum_i W_i^2,
+
+   with :math:`W_i` the final site precision. Their
+   deterministic budget bounds with :math:`\rho_1`
+   and :math:`\rho_2` give the two precision cost
+   lower bounds including :math:`\varepsilon^{-2}`.
+   For :math:`g>\eta\Delta^2/2` the multiplicative
+   factor is bounded by a constant depending on
+   :math:`\eta`. The submodel with zero persistent
+   offset and the preceding cost lower bound suffice.
+
+The boundary concerns the persistent component. More
+within-reset readings reduce the variance of the independent
+reading error, and more resets reduce the variance of the
+reset offset, while neither changes :math:`T`.
+
+Calibrating a persistent offset with independent reference sites
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Suppose that fresh reference sites have a common known
+latent value and an independently drawn persistent offset
+from the same law as the target sites. The offset has
+unknown law, with variance at most :math:`a^2>0` and
+fourth moment at most :math:`\kappa a^4` for a fixed
+:math:`\kappa\ge3`. The cap :math:`a` is fixed as the
+width tends to zero. Target and reference sites can
+both be observed through the same priced reset model.
+The reference protocol uses independent offsets across
+sites and shares the offset law, rather than sharing
+the actual offsets, with the target protocol.
+
+.. prf:theorem:: Sharp cost with independent reference calibration
+   :label: thm-persistent-offset-reference-calibration
+
+   In this model, for sufficiently small :math:`\Delta`
+   and :math:`0<\delta\le1/4`, the minimax hard cost
+   for testing width is of order
+
+   .. math::
+
+      \Delta^{-4}\log(1/\delta)
+      \min_{\substack{2\le m\le R\\1\le k\le K}}
+       \left[c_0+m(d+ck)\right]
+       \left(a^2+\frac{\tau^2+\sigma^2/k}{m}\right)^2.
+
+   Costs and caps may vary. A common fixed batch size
+   and number of resets for the target and reference
+   sites attain the order even when the lower comparison
+   permits arbitrary sequential allocation.
+
+.. prf:proof::
+
+   For a fixed :math:`k,m`, make independent blocks of
+   two target and two reference sites. Use the split-batch
+   products from the priced reset theorem on the target
+   pair and the reference pair. Their difference has
+   mean :math:`2h^2\operatorname{Var}(Z)`, since the
+   persistent variance contributes equally to both
+   products. Each pair uses disjoint resets for the
+   two batches. The reading and reset variance in
+   a batch mean is bounded by a constant times
+   :math:`(\tau^2+\sigma^2/k)/m`. Conditional on
+   the two site values its two batch differences have
+   independent centered errors around the common
+   latent-plus-persistent contrast. The shape bound
+   and persistent fourth moment bound therefore give a
+   product-difference variance bounded by a constant
+   times :math:`(h^2+a^2+(\tau^2+\sigma^2/k)/m)^2`.
+   Median-of-means testing at threshold
+   :math:`\eta\Delta^2` has the stated block complexity
+   by the relative error calculation for the alternative
+   and the absolute error calculation at the null.
+   There are four charged sites per block.
+
+   For the lower bound use Gaussian persistent offsets
+   of variance :math:`a^2`, Gaussian reset and reading
+   errors at the given positive bounds, and an independent
+   symmetric sign at each target site under the
+   alternative. Reference site laws are the same under
+   both hypotheses. Put :math:`h=\Delta`. For a realized
+   collection of readings at one target site, let
+   :math:`W=\sum_r w_{k_r}` be its reset precision
+   before adding the persistent offset. Its Gaussian
+   location precision after adding that offset is
+
+   .. math::
+
+      P(W)=\frac{W}{1+a^2 W}.
+
+   Indeed the covariance without the persistent offset is
+   block diagonal and the Gaussian location precision of
+   each block is :math:`w_{k_r}`. Adding the covariance
+   :math:`a^2\mathbf 1\mathbf 1^\top` and applying the
+   rank-one inverse formula gives :math:`P(W)`. Under
+   adaptive acquisition the one-reading innovation
+   conditional on the sign and history has variance one
+   and conditional mean :math:`\pm h\sqrt{\lambda}` up to
+   an observed-history normalization, where
+   :math:`\lambda=P(W_{\rm new})-P(W_{\rm old})`.
+   To see this, in the Gaussian block inverse formula for
+   adding the new reading, the precision increases by
+   the squared coefficient of the common site mean in
+   the innovation divided by its conditional variance.
+   The choice of reading is determined by the past,
+   and the conditional likelihood still factors by site.
+
+   Thus all increment and entropy bounds of
+   :prf:ref:`thm-adaptive-reset-minimax-width` apply to
+   these precision increments. A reference reading
+   contributes zero conditional divergence and leaves
+   the target posteriors unchanged. The fourth-moment
+   argument gives total entropy at most
+   :math:`C h^4\mathbb E\sum_i P(W_i)^2`. In this
+   regime each :math:`P(W_i)\le1/a^2`, so small
+   :math:`h` suffices uniformly for the conditional
+   Gaussian estimates.
+
+   For any site using :math:`m` resets with integer
+   reading counts :math:`k_1,\ldots,k_m`, concavity of
+   :math:`w_k` as a function of the real batch size
+   gives :math:`W_i\le m w_{\lceil\bar k\rceil}`,
+   where :math:`\bar k=m^{-1}\sum_r k_r`. Replacing the
+   batches by that common integer does not exceed the
+   caps and increases the cost by at most a factor two.
+   If :math:`m=1`, adding a second reset at that batch
+   size again costs at most twice as much and increases
+   precision. Hence the largest possible
+   :math:`P(W_i)^2` per unit site cost is bounded by a
+   constant times its largest value over the fixed
+   designs in the theorem. At total cost :math:`C`
+   sum these site-wise bounds. Binary testing then
+   gives the claimed lower cost because
+   :math:`1/P(mw_k)=a^2+(\tau^2+\sigma^2/k)/m`.
+
+Independent references remove the identifiability restriction
+imposed by the unknown persistent variance. The cost still
+reflects that variance because increasing the repetitions
+cannot reduce the spread of independently drawn persistent
+offsets across the target or reference sites.
+
+Matched references within the same reset
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A different reference protocol gives a known latent response
+at each target site, under the same persistent offset and
+the same reset offset as the target reading. Assume the
+measurement mode can switch between target and reference
+within a reset, either mode counts as one reading, and
+their remaining centered reading errors are independent.
+Subtracting a reference reading from a target reading and
+adding the known reference latent response removes both
+offsets for that pair. The offsets need no moment bound
+for this subtraction.
+
+.. prf:proposition:: Cost when a reference shares both offsets
+   :label: prop-same-reset-reference-width
+
+   Let :math:`R\ge2` be the reset cap and :math:`K\ge2`
+   the total target and reference reading cap per reset.
+   Assume the independent reading errors have a fixed
+   positive variance cap and the model contains independent
+   Gaussian errors with the two offsets set to zero.
+   For sufficiently small :math:`\Delta` and
+   :math:`0<\delta\le1/4`, the minimax hard cost is of order
+
+   .. math::
+
+      \left[
+      c\max\left\{\Delta^{-2},\frac{\Delta^{-4}}{RK}\right\}
+      +d\max\left\{1,\frac{\Delta^{-2}}{K},
+                          \frac{\Delta^{-4}}{RK^2}\right\}
+      +c_0\max\left\{1,\frac{\Delta^{-4}}{R^2K^2}\right\}
+      \right]\log(1/\delta).
+
+   Here both readings in a matched pair are charged, and
+   the lower comparison allows arbitrary sequential
+   choices of readings and modes.
+
+.. prf:proof::
+
+   Within each reset take at most :math:`\ell=\lfloor K/2\rfloor`
+   disjoint matched pairs. After subtraction each pair is an
+   independent centered measurement of its target latent
+   value with variance bounded by twice the independent
+   error variance cap. This independence holds even for
+   two pairs in the same reset because their common offsets
+   cancel pointwise. Use the split-batch width test with
+   :math:`m=\min\{R\ell,\max(2,\lceil\Delta^{-2}\rceil)\}`
+   pairs per site. The required number of sites is of order
+   :math:`\max(1,\Delta^{-4}/(R\ell)^2)\log(1/\delta)`.
+   Each site uses :math:`2m` raw readings and
+   :math:`\lceil m/\ell\rceil` resets. If
+   :math:`R\ell<\max(2,\lceil\Delta^{-2}\rceil)`,
+   the caps bind and each site uses all :math:`R`
+   resets. Otherwise the reset count per site is of order
+   :math:`\max(1,\Delta^{-2}/K)`. As :math:`\ell`
+   is within a fixed factor of :math:`K`, these charges
+   give the upper bound.
+
+   In the zero-offset Gaussian lower submodel, reference
+   readings have the same law under both hypotheses and
+   are independent of all site signs. A sequential method
+   has at most :math:`RK` target readings per site.
+   Apply :prf:ref:`thm-adaptive-repeat-budget-width`
+   to its target readings treating references as
+   additional independent randomness, or use directly the
+   same conditional entropy argument with zero increments
+   for the reference steps. This gives the raw reading
+   lower bound. The site-sign event and the raw cap give
+   the site lower bound at order
+   :math:`\max(1,\Delta^{-4}/(RK)^2)\log(1/\delta)`.
+   The number of resets is at least the number of
+   used sites and at least the raw reading count divided
+   by :math:`K`. The latter two bounds give the three
+   reset terms. A hard cost bounds every charged resource,
+   and the largest of the three separate cost lower
+   bounds is within a factor three of their sum.
+
+This protocol can reach the second-power reading order.
+Fresh independent reference sites with a fixed positive
+persistent variance instead retain the fourth-power order
+from :prf:ref:`thm-persistent-offset-reference-calibration`.
+
+Matched sites with separate target and reference resets
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Suppose target and reference readings at a site share its
+persistent offset but must use separate resets. A reset
+contains only one mode. The centered reset and reading error
+laws may differ between modes but are stationary within each
+mode, with the same variance caps. Reset offsets and reading
+errors are independent as in the priced reset model.
+The persistent offset itself can have any law. Within each
+matched site, subtract the reference batch mean from the
+target batch mean and add back the known latent reference.
+This cancels the persistent offset exactly. Independent
+matched differences require separate target and reference
+resets.
+
+.. prf:proposition:: Cost when a reference shares only the persistent offset
+   :label: prop-separate-reset-reference-width
+
+   With :math:`R\ge2` resets and :math:`K\ge1` readings
+   per reset, and fixed positive reset and reading variance
+   bounds, the minimax cost has the same order as in
+   :prf:ref:`thm-adaptive-reset-minimax-width`.
+   The conclusion holds for both the binding and nonbinding
+   caps, including :math:`R=2,3`. The Gaussian submodel
+   with zero persistent offset supplies the lower bound.
+
+.. prf:proof::
+
+   For the lower bound set the persistent offset to zero
+   and fix independent Gaussian reset and reading noises.
+   References have the same law under both hypotheses,
+   independent of all target readings and signs. They can
+   supply independent randomization but do not increase the
+   allowed target reset cap. The adaptive reset lower bound
+   therefore still applies.
+
+   If :math:`R\ge4`, group the resets into disjoint target
+   and reference pairs with common batch size :math:`k`.
+   Each contrast is an independent measurement of the
+   target latent value with variance at most :math:`2u_k`,
+   where :math:`u_k=\tau^2+\sigma^2/k`. Its cost is
+   :math:`2(d+ck)` and its per-site cap is
+   :math:`\lfloor R/2\rfloor`. The fixed-batch construction
+   in :prf:ref:`thm-adaptive-reset-minimax-width` uses only
+   fixed batches and therefore applies to these contrasts.
+   Multiplying the variance and acquisition cost by two
+   and reducing the reset cap by at most three changes
+   each term of the fixed-batch cost by only a constant.
+   Taking the same fixed optimum gives the upper bound.
+
+   For :math:`R=2,3`, use only two resets at each site and
+   three protocols: target-target, reference-reference, and
+   target-reference. Let :math:`D_{TT}`, :math:`D_{RR}` and
+   :math:`D_{TR}` be the corresponding batch differences,
+   adjusting known reference responses. All three cancel the
+   persistent offset. The within-mode differences also cancel
+   the target latent value or the known reference value.
+   Use equal batch sizes and denote the characteristic
+   functions of the mode-specific reset-average errors by
+   :math:`\varphi_T,\varphi_R`. With all sites in a block
+   independent, form
+
+   .. math::
+
+      \cos(tD_{TT})\cos(tD_{RR})-\cos(t(D_{TR}-D_{TR}')).
+
+   Its mean is zero under the point null and equals
+   :math:`|\varphi_T(t)\varphi_R(t)|^2(1-|\varphi_Z(ht)|^2)`
+   under the alternative. Each mode has variance at most
+   :math:`u_k`. Choose positive :math:`t` of order
+   :math:`u_k^{-1/2}` so that :math:`t^2u_k\le1/4`
+   and :math:`2th\le1` over the bounded width range.
+   This is possible uniformly since :math:`u_k\ge\tau^2>0`.
+   As :math:`\Re\varphi_T(t),\Re\varphi_R(t)\ge1-t^2u_k/2`,
+   their product modulus stays bounded away from zero.
+   From :math:`1-|\varphi_Z(ht)|^2=\mathbb E[1-\cos(th(Z-Z'))]`
+   and bounded shape, the mean contrast is at least a
+   constant times :math:`\eta\Delta^2 t^2`.
+   Hoeffding's inequality gives
+   :math:`O(u_k^2\Delta^{-4}\log(1/\delta))`
+   blocks with both errors controlled. A block costs order
+   :math:`c_0+d+ck`. With :math:`R=2,3` and
+   :math:`\Delta^2\le\tau^2`, this cost is within constant
+   factors of the binding term
+   :math:`(d+ck+c_0/R)u_k^2/(R\Delta^4)`, which
+   dominates the other terms of the fixed-batch cost.
+   Select the integer :math:`k` minimizing that term.
+
+At small reset caps the within-mode comparisons calibrate
+each mode's noise separately using only its variance bound.
+Two independent matched differences at each target site are
+therefore unnecessary. With larger caps split-batch products
+work directly, without the within-mode comparisons.
