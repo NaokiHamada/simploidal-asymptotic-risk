@@ -206,6 +206,91 @@ As above the location is unknown under both hypotheses.
    required error. Each statistic costs six raw observations,
    a constant factor in the sample size.
 
+Unknown Gaussian variance away from balanced weights
+-----------------------------------------------------
+
+The third moment supplies a different signal when one component
+is sufficiently smaller than the other. Keep the unknown location
+and measurement variance range from
+:prf:ref:`prop-passive-component-variance`, but prescribe
+:math:`0<\eta\leq1/4` and :math:`0<d\leq S/2`.
+
+.. prf:proposition:: Sixth-power separation for an unbalanced mixture
+   :label: prop-passive-component-skew
+
+   For :math:`0<\delta\leq1/4`, the optimal sample size for
+   uniform error at most :math:`\delta` is of order
+
+   .. math::
+
+      \eta^{-2}(S/d)^6\log(1/\delta).
+
+.. prf:proof::
+
+   For the upper bound combine three independent normal-coordinate
+   observations as :math:`W=Y_1+Y_2-2Y_3`. Its mean is zero
+   regardless of the unknown translation. Under the null its
+   third moment vanishes. Under the alternative it is
+   :math:`-6\eta(1-\eta)(1-2\eta)d^3`, by additivity
+   and scaling of third cumulants for independent centered
+   variables. Its absolute value is bounded below by a fixed
+   positive multiple of :math:`\eta d^3`, since
+   :math:`\eta\leq1/4`.
+   The variance of :math:`W^3` is at most its sixth moment,
+   bounded by :math:`CS^6` since the translation cancels
+   and the remaining shifts are bounded and the Gaussian
+   variances are bounded. Block averaging and a majority as
+   in the fourth-cumulant argument give the stated order.
+
+   For the lower bound take alternative noise standard deviation
+   :math:`S/2` and null standard deviation matching the
+   alternative's total normal variance. Both lie in the allowed
+   range. Scale by :math:`S/2`, let :math:`D=2d/S\leq1`,
+   and center both normal means at zero. Write
+   :math:`\phi_v` for the centered Gaussian density of variance
+   :math:`v`. Then the alternative density is
+   :math:`p(y)=\mathbb E\phi_1(y-A)`, with
+   :math:`\mathbb EA=0`,
+   :math:`\tau=\mathbb EA^2=\eta(1-\eta)D^2` and
+   :math:`\mathbb E|A|^3\leq2\eta D^3`.
+   The matched null density is
+   :math:`q=\phi_{1+\tau}`.
+
+   In the norm :math:`\|f\|_q=(\int f^2/q)^{1/2}`, Taylor's
+   formula in the shift gives
+
+   .. math::
+
+      \left\|p-\phi_1-\tfrac{\tau}{2}\phi_1''\right\|_q
+                     \leq C\,\mathbb E |A|^3.
+
+   The translated third derivatives of :math:`\phi_1`
+   have uniformly bounded :math:`\|\cdot\|_q` norms
+   for translations of magnitude at most one. Indeed,
+   :math:`q\geq (1+\tau)^{-1/2}\phi_1`, and dividing the
+   squared derivative by :math:`\phi_1` gives a polynomial
+   times :math:`\exp(-y^2/2+2uy-u^2)` for a shift
+   :math:`|u|\leq1`. These integrals have a uniform bound.
+   Similarly, Taylor expansion in the Gaussian variance uses
+   :math:`\partial_v\phi_v=\phi_v''/2` and gives
+
+   .. math::
+
+      \left\|q-\phi_1-\tfrac{\tau}{2}\phi_1''\right\|_q
+                     \leq C\,\tau^2.
+
+   The second variance derivatives are bounded in this norm:
+   for :math:`1\leq v\leq1+\tau\leq5/4`,
+   :math:`\phi_v^2/q` is bounded by a constant times
+   :math:`\exp(-y^2/(2(1+\tau)))`, and derivatives add only
+   uniformly bounded-degree polynomial factors with bounded
+   coefficients. These two remainders give
+   :math:`\|p-q\|_q\leq C\eta D^3`, since
+   :math:`\tau^2\leq \eta^2D^4\leq\eta D^3`.
+   Thus :math:`\chi^2(p,q)\leq C\eta^2D^6`, and the
+   relative-entropy argument for the binary test proves
+   the matching lower bound.
+
 Unknown direction with calibrated noise
 ---------------------------------------
 

@@ -456,8 +456,8 @@ ordered partitions evaluated at the same fitting counts.
 
    where :math:`\Phi` is the standard Gaussian distribution
    function. Its sign can be certified whenever this interval
-   excludes zero. For a fixed second-stage budget, the minimum
-   continuous width uses :math:`m_i` proportional to
+   excludes zero. For a fixed second-stage budget, the continuous
+   relaxation without count floors uses :math:`m_i` proportional to
    :math:`|a_i|\sigma_i`, and the exact integer width minimum
    uses the marginal rule for the reciprocal costs
    :math:`a_i^2\sigma_i^2/m_i`.
