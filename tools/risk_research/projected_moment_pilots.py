@@ -35,8 +35,10 @@ def uniform_design() -> tuple[Array, Array]:
     return design, gram
 
 
-def draw_moments(rng: np.random.Generator, rows: int, draws: int, tilt: float) -> Array:
-    """Draw deconvolved moments for uniform or linearly tilted charts."""
+def draw_statistics(
+    rng: np.random.Generator, rows: int, draws: int, tilt: float
+) -> tuple[Array, Array]:
+    """Draw deconvolved marginal powers and observed responses."""
     u = rng.random((draws, rows))
     position = 2 * u / (1 - tilt + np.sqrt((1 - tilt) ** 2 + 4 * tilt * u))
     chart = CHART_PARAMETERS[
@@ -49,7 +51,13 @@ def draw_moments(rng: np.random.Generator, rows: int, draws: int, tilt: float) -
     hermite = [np.ones_like(wx), wx]
     for k in range(1, ORDERS - 1):
         hermite.append(wx * hermite[-1] - k * PROJECTED_SD**2 * hermite[-2])
-    return np.asarray(np.stack(hermite, axis=-1) * wy[..., None], dtype=np.float64)
+    return np.stack(hermite, axis=-1), wy
+
+
+def draw_moments(rng: np.random.Generator, rows: int, draws: int, tilt: float) -> Array:
+    """Draw deconvolved mixed moments for uniform or linearly tilted charts."""
+    powers, response = draw_statistics(rng, rows, draws, tilt)
+    return np.asarray(powers * response[..., None], dtype=np.float64)
 
 
 def regress(base: Array, controls: Array) -> Array:

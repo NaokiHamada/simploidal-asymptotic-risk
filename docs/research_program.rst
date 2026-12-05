@@ -249,9 +249,15 @@ condition. The covariance-weighted mixed-moment fit gives an exact
 oracle baseline, a finite-risk bound under an independent
 covariance pilot, and an explicit quadratic benchmark. A fixed-budget comparison tests
 learning the moment weights from the same cloud with two folds,
-including slight density misspecification. The next checkpoint is
-to estimate the projected intervals and sampling density in the
-same pipeline and quantify when their error margins are attainable.
+including slight density misspecification. A low-order moment Jacobian identifies the chart pipeline locally,
+and five marginal moments identify two uniform support intervals
+globally. A covariance calculation compares estimating the support
+and fitting the geometry on common rows with the best independent
+split. The finite comparison uses
+coarse support initialization and shows endpoint bias from a density
+tilt even when the solver converges. The next checkpoint is to test
+excess marginal moments for this bias and compare their diagnostic
+power with fitting a larger density family.
 
 Publication
 -----------
