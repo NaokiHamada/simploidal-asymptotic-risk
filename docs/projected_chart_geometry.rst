@@ -2639,3 +2639,141 @@ bound. Its pilot cost is far lower than the generic high-power
 variance pilot in these examples. Run
 :code:`python -m tools.risk_research.projected_structured_variance`
 for the exact moment calculations behind the table.
+
+
+Finite scalar tests with coarse support and paired data
+-------------------------------------------------------
+
+A scalar contrast can combine the paired measurements before
+estimating its mean. This retains cancellations among the
+moment coordinates. Suppose independent pilot data give
+moment vectors :math:`\tilde m,\tilde e` and a contrast
+:math:`\omega`. Use the remaining pairs to estimate the
+mean of the scalar row
+
+.. math::
+
+   Z_\omega=\omega^\top T(\tilde e)^{-1}
+                  [P-T(\tilde m)E],
+
+where :math:`P,E` are the raw pair power rows with the
+symmetry convention from
+:prf:ref:`prop-paired-deconvolution-inference`.
+Define the estimate of the latent contrast by adding
+:math:`\omega^\top\tilde m` to the median-of-means estimate
+of :math:`\mathbb E[Z_\omega\mid\text{pilot}]`.
+
+.. prf:proposition:: An exact pilot remainder for the scalar paired contrast
+   :label: prop-scalar-paired-orthogonal
+
+   Conditional on the pilot, the population target of the
+   scalar procedure differs from :math:`\omega^\top m`
+   by exactly
+
+   .. math::
+
+      \omega^\top T(\tilde e)^{-1}T(e-\tilde e)(m-\tilde m).
+
+   In particular both pilot errors must enter the remainder.
+   If :math:`|\tilde m-m|\le b_m` and
+   :math:`|\tilde e-e|\le b_e` componentwise, its absolute
+   value is at most
+   :math:`|\omega^\top T(\tilde e)^{-1}|\,T(b_e)b_m`.
+   Conditional on a valid pilot variance bound
+   :math:`V_\omega\ge\operatorname{Var}(Z_\omega\mid
+   \text{pilot})`, main blocks of size :math:`n_b` give
+   sampling radius :math:`2\sqrt{V_\omega/n_b}`
+   using an odd number of blocks at least
+   :math:`8\log(1/\delta)`. Add this radius to the
+   pilot remainder bound.
+
+.. prf:proof::
+
+   Convolution is symmetric, so
+   :math:`T(\tilde m)e=T(e)\tilde m`. Thus the expectation
+   of :math:`P-T(\tilde m)E` equals
+   :math:`T(e)(m-\tilde m)`. Multiply by the pilot inverse
+   and add the pilot contrast to obtain the exact remainder.
+   The absolute value bound follows entrywise. Given the
+   pilot, the scalar rows are independent across pairs.
+   Chebyshev's inequality bounds each block failure by
+   one quarter and Hoeffding's inequality bounds the
+   median failure by :math:`\delta`.
+
+A coarse two-interval description can also bound the null
+contrast. Write its fitted uniform moment map as :math:`F(\theta)`,
+where :math:`\theta=(a_1,b_1,a_2,b_2,w)` includes one mass.
+Let :math:`\theta_0` be a reference with
+:math:`\|\theta-\theta_0\|_\infty\le r` under the null.
+Assume both parameter values have ordered intervals within
+:math:`[-1,1]` and masses between zero and one. Choose the
+contrast so that
+:math:`\omega^\top J_\theta(\theta_0)=0`.
+For :math:`P_\omega(x)=\sum_k\omega_k x^k`, Taylor's
+formula gives the explicit support allowance
+
+.. math::
+
+   |\omega^\top(F(\theta)-F(\theta_0))|
+        \le \frac{r^2}{2}
+               \big(\|P_\omega''\|_\infty+4\|P_\omega'\|_\infty\big),
+
+with suprema over :math:`[-1,1]`. To see this, represent
+each interval by affine interpolation at a uniform coordinate
+:math:`t\in[0,1]`. On the path from :math:`\theta_0`
+to :math:`\theta` the two interval points each have
+derivative bounded by :math:`r`. The mass derivatives are
+opposite and bounded by :math:`r`. Two derivatives of the
+weighted polynomial averages give at most
+:math:`r^2\|P_\omega''\|_\infty` from the two within-interval
+terms and :math:`4r^2\|P_\omega'\|_\infty` from the mixed
+terms. The first derivative vanishes by the choice of contrast.
+
+Reject when the absolute difference between the estimated scalar
+contrast and the reference null contrast exceeds the sum of this
+support allowance, the pilot remainder, and the main sampling
+radius. With valid pilot bounds this event has conditional
+probability at most :math:`\delta` under the null. Add the
+pilot failure probability for unconditional size control.
+
+Reference width comparison
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For the extra order-seven contrast in the two-interval
+example, the absolute latent signal at tilt 0.15 and fixed
+support is 0.000712921. The coefficient bound
+:math:`\sum_k (k(k-1)+4k)|\omega_k|` for the support
+curvature term is 147.759609. At :math:`r=0.001` it
+therefore charges about 0.000073880 of that signal.
+
+The table compares sampling-radius coefficients using the
+reference population moments. The featurewise column
+transfers the separate standard deviations through the
+triangular inverse, taking absolute values before adding
+their contributions to the scalar contrast. The scalar
+column uses the exact standard deviation of the paired
+influence, including the mean--difference covariance.
+The common main block factor :math:`2/\sqrt{n_b}`
+is omitted in both columns. Pilot uncertainty and cost
+are separate from these reference coefficients.
+
+.. list-table:: Reference sampling coefficients for the scalar contrast
+   :header-rows: 1
+
+   * - Raw error
+     - Featurewise coefficient
+     - Scalar coefficient
+   * - Gaussian
+     - 1.773216
+     - 0.026241
+   * - Mixture
+     - 2.097151
+     - 0.046893
+
+Combining the terms before bounding variance reduces the
+coefficient by factors of about 68 and 45 in these examples.
+The pilot remainder and the uncertainty of the scalar
+variance must still be priced when converting that gain to
+a finite test. Run
+:code:`python -m tools.risk_research.projected_scalar_moment_bounds`
+for the exact paired covariance calculations.

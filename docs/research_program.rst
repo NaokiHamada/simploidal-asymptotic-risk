@@ -286,9 +286,12 @@ a matching generic sample order for one feature. Propagating
 featurewise radii instead of a common bound reduces the
 two-interval radius by more than a factor of three. A bounded
 Gaussian scale mixture admits a pilot for one variance that
-bounds every needed power variance. The next checkpoint is
-to convert these moment radii into feasible detection thresholds
-when only coarse support information is available.
+bounds every needed power variance. A scalar paired contrast
+has an exact product remainder in the pilot errors and a
+quadratic allowance for coarse support. Its reference variance
+is much smaller than the featurewise bound. The next checkpoint
+is to price the pilot accuracy and scalar variance estimation in
+a complete finite detection rule.
 
 Publication
 -----------
