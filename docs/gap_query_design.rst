@@ -235,7 +235,8 @@ gap endpoint. This permits localization without any new model fit.
    Conversely, suppose the supplied brackets permit :math:`A`
    left endpoint values and :math:`B` right endpoint values, each
    separated by more than :math:`2\varepsilon` within its own
-   bracket, such that all :math:`AB` combinations are admissible.
+   bracket, such that all :math:`AB` combinations are admissible
+   and compatible with the same supplied localization history.
    In the membership-only model, simultaneous accuracy with
    probability at least :math:`1-\beta` uniformly over these
    pairs requires at least
@@ -512,9 +513,9 @@ stage. A bounded fallback predictor is allowed when localization fails.
       \frac{2\sigma^2}{3\lfloor m/4\rfloor}
       +2A^2\varepsilon+4A^2(\delta_d+\delta_\ell).
 
-   The geometry variance on successful localization can also be
-   optimized by exact integer allocation with the estimated
-   component lengths as evaluation weights.
+   The pre-clipping geometry variance on successful localization
+   can also be optimized by exact integer allocation with the
+   estimated component lengths as evaluation weights.
 
 .. prf:proof::
 
@@ -535,7 +536,9 @@ stage. A bounded fallback predictor is allowed when localization fails.
    Both retained intervals have positive length by the assumption
    on :math:`\tau`.
 
-   Independently fit an affine curve on each retained interval
+   If the search returns no point or either estimated interval is
+   degenerate, return the zero predictor. Otherwise independently
+   fit an affine curve on each retained interval
    by averaging fresh endpoint observations and interpolating.
    The contribution of an interval of length :math:`L` is
    :math:`L(\sigma^2/3)(1/n_0+1/n_1)`, with endpoint row
