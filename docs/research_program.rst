@@ -145,6 +145,10 @@ Use existing finite-sample results
   For fixed sites, use the six-, seven-,
   and twenty-reading benchmarks in
   :prf:ref:`prop-finite-design-fifth-degree-certified-sites`.
+  If sites can be randomized around prescribed references,
+  :doc:`certified_jittered_interpolation_sites` gives a uniform
+  risk bound and a rule for allocating the displacement allowance
+  across sites.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
