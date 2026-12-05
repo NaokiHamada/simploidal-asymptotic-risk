@@ -2200,3 +2200,165 @@ directions, and its covariance accounts for the cost of two
 readings. Run
 :code:`python -m tools.risk_research.projected_symmetric_noise`
 for the exact reference calculations.
+
+
+Joint paired-moment inference away from Gaussian noise
+------------------------------------------------------
+
+The pair means and differences can be used together without
+assuming Gaussian error. Retain their full joint sampling
+covariance. Let :math:`m` be the vector of latent moments
+through order :math:`K`, including :math:`m_0=1`, and let
+:math:`e` be the moments of the half difference. Write
+:math:`p` for the moments of the pair mean. By symmetry and
+independent error realizations, the error in the pair mean
+has moments :math:`e`. Define the unit lower triangular
+convolution matrix by
+
+.. math::
+
+   T(e)_{kj}=\binom{k}{j}e_{k-j},\qquad 0\leq j\leq k\leq K .
+
+Then :math:`p=T(e)m`. Fit the exact triangular system
+with any estimates :math:`\hat p,\hat e` having the
+order-zero moment equal to one. Odd moments of :math:`e`
+are zero by symmetry.
+
+.. prf:proposition:: Joint covariance and a finite moment error bound
+   :label: prop-paired-deconvolution-inference
+
+   Suppose the pair observations are independent between
+   coordinates and have moments through order :math:`2K`.
+   Use empirical moments in the triangular system. Let
+   :math:`P` be the single-pair vector of powers of the mean,
+   and let :math:`E` be the powers of the half difference
+   with odd orders set to zero. The first-order per-pair
+   influence of the recovered moments is
+
+   .. math::
+
+      S=T(e)^{-1}\big[(P-p)-T(m)(E-e)\big].
+
+   Its covariance is the full covariance of this vector.
+   Fit a smooth local support model using the first fitted
+   marginal moments and form the extra residual :math:`R_N`
+   from :math:`N` pairs. Under that null model, let :math:`A`
+   be the residual derivative in the recovered moments and
+   suppose :math:`\operatorname{Cov}(AS)` is positive
+   definite. The fitted covariance :math:`\hat\Omega`
+   from the empirical transforms of the pair rows is consistent
+   and :math:`N R_N^\top\hat\Omega^{-1}R_N` converges in law
+   to a chi-squared variable with dimension equal to the
+   number of extra residuals.
+
+   More generally, suppose :math:`|X|\le1` and any moment
+   estimates satisfy :math:`\|\hat p-p\|_\infty\le\beta_p`
+   and :math:`\|\hat e-e\|_\infty\le\beta_e`. Then
+
+   .. math::
+
+      \|\hat m-m\|_\infty
+        \le\|T(\hat e)^{-1}\|_\infty
+                \big(\beta_p+(2^K-1)\beta_e\big).
+
+   The matrix norm on the right is computable from the data.
+
+.. prf:proof::
+
+   Differentiate :math:`T(e)m=p`. The convolution derivative
+   satisfies :math:`T(\delta e)m=T(m)\delta e`, giving the
+   first-order influence. Independent pairs give a multivariate
+   central limit theorem for jointly estimated :math:`p,e`.
+   The triangular solve and local support fit are smooth near
+   the truth, so the residual influence is :math:`AS`.
+   Sample covariances of the raw pair powers converge by the
+   law of large numbers. The plug-in linear transformations
+   converge to the corresponding population ones. Studentizing
+   the limiting Gaussian gives the chi-squared law.
+
+   For the finite bound, subtract the two exact triangular
+   equations and multiply by :math:`T(\hat e)^{-1}`.
+   Since :math:`|m_j|\le1` and the order-zero moment of
+   the error is exact, the maximum absolute component of
+   :math:`T(\hat e-e)m` is at most
+   :math:`(2^K-1)\beta_e`. Taking the induced maximum
+   norm gives the bound.
+
+Median-of-means estimates of the paired powers turn known
+variance bounds into simultaneous intervals for :math:`p,e`.
+A union bound applies even though the two observations in one
+pair are dependent. For example, a finite size-controlled
+rejection rule uses the distance from :math:`\hat m` to
+the set of null moment vectors. Reject only if a verified lower
+bound on that distance exceeds the displayed radius. On the
+simultaneous moment event, a true null moment vector lies within
+the radius.
+
+Finite comparison with a variance-only correction
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use the same uniform or tilted latent intervals and fit
+marginal orders 1 through 5, retaining orders 6 and 7 for
+the chi-squared test. Compare estimating only the variance
+from the half differences with estimating every needed even
+error moment. Both fits use an empirical joint covariance of
+the pair transforms for their respective error model. Raw
+error standard deviation is 0.12. The symmetric mixture
+uses a Gaussian component of standard deviation 0.08 with
+weight 0.85, and a second Gaussian with its variance chosen
+to preserve the raw variance. The other noise law is
+Gaussian with the same raw variance.
+
+Each entry is the fraction of 256 independent clouds rejected
+with the nominal five-percent cutoff. The count is pairs
+(two raw readings each). All support fits displayed were
+accepted under the stated numerical criteria.
+
+.. list-table:: Rejection rates under paired calibration
+   :header-rows: 1
+
+   * - Pairs
+     - Raw noise
+     - Density tilt
+     - Variance only
+     - All needed even moments
+   * - 8192
+     - Gaussian
+     - 0
+     - 0.039
+     - 0.035
+   * - 8192
+     - Gaussian
+     - 0.15
+     - 0.750
+     - 0.750
+   * - 8192
+     - Mixture
+     - 0
+     - 0.137
+     - 0.078
+   * - 8192
+     - Mixture
+     - 0.15
+     - 0.598
+     - 0.336
+   * - 32768
+     - Mixture
+     - 0
+     - 0.754
+     - 0.078
+   * - 32768
+     - Mixture
+     - 0.15
+     - 1.000
+     - 0.789
+
+With mixture noise the variance-only test can reject a uniform
+latent density as the sample size grows. Calibrating the even
+moments lowers that false rejection rate substantially in this
+comparison. Its asymptotic cutoff still gives about eight-percent
+false rejections in the displayed mixture runs. The finite
+radius above provides a separate way to control size when a
+conservative variance envelope is available. Run
+:code:`python -m tools.risk_research.projected_pair_moment_experiment`
+with NumPy 2.1.1 and SciPy 1.14.1 for seed 702019.

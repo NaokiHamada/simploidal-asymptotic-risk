@@ -278,9 +278,12 @@ pilot-based selection. The information guarantee and benchmark
 charge the pilot against the full budget. Unknown symmetric noise
 cumulants can remove the tilt signal of a variance-only contrast.
 Independent repeat pairs identify the error law at the level of
-the needed moments and restore local information. The next
-checkpoint is to fit and test with the joint covariance of the
-pair means and differences under non-Gaussian errors.
+the needed moments and restore local information. A joint paired
+covariance gives a plug-in test and a separate finite moment
+radius. The simulation shows the false-rejection cost of a
+variance-only correction. The next checkpoint is to assess
+power and interval width when the moment bounds are learned
+from independent replicate data.
 
 Publication
 -----------
