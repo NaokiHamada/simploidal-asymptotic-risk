@@ -176,7 +176,9 @@ Use existing finite-sample results
   dependence and gives sharp relative-risk bounds with unknown
   common compound symmetry.
   :doc:`replicate_batch_budget` allocates a fixed reading budget
-  between independent batches and correlated repeats.
+  between independent batches and correlated repeats. It also
+  gives the minimax relative-risk allocation and fixed batch
+  weights when the shared variance is specified by an interval.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.

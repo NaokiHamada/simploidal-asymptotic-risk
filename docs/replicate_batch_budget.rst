@@ -91,3 +91,126 @@ preferred depth with the size of the shared error.
 .. code-block:: console
 
    python -m tools.risk_research.replicate_batch_budget_demo
+
+One depth when the shared covariance is uncertain
+-------------------------------------------------
+
+Suppose the shared variance multiplier is only known to lie in an
+interval :math:`[a,b]` with :math:` 0\le a\le b`. Choose a depth
+:math:`m` before sampling and open
+:math:`g_m=\lfloor B/(h+cm)\rfloor` batches at that depth. Equal
+weights on the batch means are optimal for every :math:`t` in
+the interval, so the estimator can use those weights without
+knowing :math:`t`.
+
+Let :math:`P_B(t)` be the exact finite-budget precision of the
+oracle that knows :math:`t` and can use unequal batch depths.
+The worst ratio of prediction risk to the oracle risk for the
+chosen uniform depth is exactly
+
+.. math::
+
+   \max_{a\le t\le b}\frac{P_B(t)}{g_m q(m)}
+   =
+   \max\left\{\frac{P_B(a)(a+1/m)}{g_m},
+              \frac{P_B(b)(b+1/m)}{g_m}\right\}.
+
+Evaluate the finite-budget oracle at the two endpoints and
+minimize this expression over the feasible depths
+:math:` 1\le m\le\lfloor(B-h)/c\rfloor`. This gives the
+minimax relative-risk design among uniform depths, including
+budget rounding and the possibility that the oracle uses
+unequal depths.
+
+For any fixed budget-feasible depths :math:`j_i` and fixed
+weights :math:`v_i` summing to one, the risk after dividing out
+the common trace factor is affine in :math:`t`. It is
+:math:`\sum_i(t+1/j_i)v_i^2`. Its infimum over all depths and
+weights is the oracle risk :math:`Q(t)=1/P_B(t)>0`, which is
+concave as an infimum of affine functions. If the risk
+:math:`N(t)` of a fixed design and weights satisfies
+:math:`N(s)\le rQ(s)` at both endpoints :math:`s=a,b`, then this
+inequality holds throughout the interval. Interpolate the two
+inequalities and use affinity of :math:`N` and concavity of
+:math:`Q`. The minimum such :math:`r` is the larger of the two
+endpoint ratios.
+
+For example, with :math:`(B,h,c)=(37,7,2)` and
+:math:`t\in[0,1]`, one minimizer opens two batches of five
+readings and has worst risk ratio :math:` 3/2`. The endpoint
+oracles use one batch of fifteen at zero and three batches of
+sizes two, three and three at one.
+
+The replay also compares the endpoint calculation to exact
+oracle values at interior points of several uncertainty
+intervals, including intervals that contain zero.
+
+Minimax allocation with unequal depths and fixed weights
+--------------------------------------------------------
+
+The endpoint reduction also applies when the batch depths
+:math:`m_i` differ. Choose scalar weights :math:`w_i` in advance
+with :math:`\sum_i w_i=1`. Then the relative risk is
+
+.. math::
+
+   P_B(t)\sum_i (t+1/m_i)w_i^2.
+
+The fixed-weight risk is affine in :math:`t`. Thus only
+the endpoint ratios :math:`L_a(w)` and
+:math:`L_b(w)` need to be minimized in the worst case, where
+
+.. math::
+
+   L_s(w)=P_B(s)\sum_i(s+1/m_i)w_i^2 .
+
+For :math:` 0\le\lambda\le1` define
+
+.. math::
+
+   D_i(\lambda)=\lambda P_B(a)(a+1/m_i)
+                    +(1-\lambda)P_B(b)(b+1/m_i),\qquad
+   J(\lambda)=\left(\sum_i D_i(\lambda)^{-1}\right)^{-1}.
+
+The minimum of the mixed endpoint objective
+:math:`\lambda L_a+(1-\lambda)L_b` is :math:`J(\lambda)`,
+with unique weights :math:`w_i(\lambda)=J(\lambda)/D_i(\lambda)`.
+This follows from Cauchy--Schwarz, and the weights are
+positive. The function :math:`J` is concave as the pointwise
+minimum of affine functions of :math:`\lambda`. By differentiating
+its explicit formula,
+:math:`J'(\lambda)=L_a(w(\lambda))-L_b(w(\lambda))`.
+At an interior maximizer the endpoint risks are equal. At a
+maximizer :math:`\lambda=0` the second endpoint is worst, and at
+:math:`\lambda=1` the first endpoint is worst, by the one-sided
+derivative signs. In every case the chosen weights attain the
+lower bound :math:`\max_\lambda J(\lambda)` on the worst risk.
+Bisection on the derivative therefore suffices when both
+endpoint risks are active.
+
+For a fixed number of batches :math:`g`, the budget-filling
+balanced allocation from the known-variance problem is again
+optimal. Indeed, :math:`D_i(\lambda)=A_\lambda+B_\lambda/m_i`
+with :math:`A_\lambda\ge0` and :math:`B_\lambda>0`. For every
+:math:`\lambda`, the reciprocal
+:math:`m_i/(A_\lambda m_i+B_\lambda)` is increasing with
+nonincreasing increments. Thus balancing with the full reading
+count maximizes the sum of reciprocals and minimizes
+:math:`J(\lambda)` pointwise. It also minimizes the maximum of
+:math:`J(\lambda)`. Comparing the balanced allocations for all
+feasible batch counts gives a global minimizer among fixed
+scalar weights and deterministic batch depths. Here an oracle
+that knows :math:`t` is still allowed to choose its own depths
+and weights for each :math:`t`.
+
+In the same :math:`(B,h,c)=(37,7,2)` example, the minimax
+allocation opens batches of sizes five and six and uses
+weights :math:`(5/11,6/11)`. The worst relative risk is
+:math:` 15/11`, compared with :math:` 3/2` for a single
+common depth.
+
+The replay checks the fixed-weight construction by enumerating
+all feasible depth multisets for small budgets. For each
+multiset it evaluates a rational lower bound from the mixed
+endpoint objective and an upper bound from the larger endpoint
+risk of the proposed weights.
