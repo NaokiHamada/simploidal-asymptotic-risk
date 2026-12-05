@@ -213,10 +213,25 @@ changes the geometry is analyzed in :doc:`seam_design`. The seam
 comparison gives a risk threshold for a shared control and bounds
 the cost of deciding which side of it applies. Ordered candidate
 joins now have an exact finite-risk partition baseline and an
-example where greedy edits fail. Next, allocate pilot observations
-among candidate joins under one budget. Compare fixed pilot counts
-and risk-driven allocation by their rate of certifying a partition
-and the prediction risk achieved by the remaining geometry budget.
+example where greedy edits fail. For independent seams, a pilot
+with adaptive allocation has a simultaneous certification budget
+and a matching per-seam information lower bound up to confidence
+and scheduling factors. Competing partitions now have a confidence
+bound whose second-stage pilot allocation is exactly optimizable.
+A directional Gaussian comparison gives a different exact pilot
+allocation for two fixed competitors and accounts explicitly for
+the quadratic remainder. The reproducible three-chart comparison
+records certification, wrong decisions, and excess risk under a
+declared fallback. :doc:`pareto_oracles` gives an explicit
+oracle separation for Pareto component recovery and a case with
+the same front and different decision-space topology.
+:doc:`passive_topology` then gives weak-component detection
+benchmarks with latent chart labels, unknown normal translation,
+unknown direction, and unknown measurement covariance. The chapter
+also prices reference observations and compares passive sampling
+with a controlled-window oracle. Next, assess chart identification
+where directions or chart shapes vary locally, using these
+weak-component detection guarantees as baselines.
 
 Publication
 -----------
