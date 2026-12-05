@@ -560,6 +560,9 @@ test calibrated by fresh repeat pairs. :doc:`shared_validation_geometry_budget`
 then combines support validation with a verified first-reading
 geometry risk bound, giving an explicit allocation when the target
 omission tolerance translates to per-chart count floors.
+:doc:`general_omission_budget` gives the exact feasibility budget
+for arbitrary omission tolerances and a linear-size convex
+formulation of the geometry allocation.
 
 A seeded single-chart experiment charges projection and interval
 training before comparing adaptive and fixed-depth validation.

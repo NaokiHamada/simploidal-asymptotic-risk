@@ -52,4 +52,5 @@ evaluation measure is specified separately from the sampling proportions.
    adaptive_repeat_calibration
    axial_adaptive_validation
    shared_validation_geometry_budget
+   general_omission_budget
    references
