@@ -33,6 +33,7 @@ evaluation measure is specified separately from the sampling proportions.
    mixed_dimension_jitter
    paired_site_jitter
    quadratic_jitter_degeneracy
+   logarithmic_jitter_allocation
    single_control_boundary_transfer
    zdt3_dominance_certificates
    zdt3_joint_structure_fit

@@ -157,6 +157,9 @@ Use existing finite-sample results
   When the derivative can vanish in some chart directions,
   :doc:`quadratic_jitter_degeneracy` gives a smaller acceptance
   exponent under a quadratic condition and verifies it on a loop.
+  :doc:`logarithmic_jitter_allocation` determines which sites dominate
+  the proposal cost when some acceptance probabilities have logarithmic
+  factors.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
