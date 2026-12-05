@@ -683,8 +683,8 @@ for reusing rows between support estimation and geometry fitting.
 .. prf:proposition:: Global identification of uniform interval mixtures
    :label: prop-uniform-support-low-moments
 
-   For a probability density that is constant and positive on each
-   of at most :math:`r` pairwise separated intervals, the moments of
+   For a probability density supported on the union of at most :math:`r` pairwise separated intervals, with a positive constant density
+   on each interval, the moments of
    orders 1 through 2 determine the density when :math:`r=1`.
    When :math:`r\ge2`, the moments of orders 1 through
    :math:`4r-3` suffice, including when the count is unknown.
@@ -900,3 +900,79 @@ for the symbolic covariance calculation. The risk reduction relative
 to using mixed moments alone comes from a negative covariance
 between the two influence terms. Given the support, using the
 marginal moments as controls recovers a further improvement.
+
+
+Finite-sample behavior of the local inverse
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In the same example with projected noise standard deviation
+:math:`0.12`, initialize the endpoints and first mass at
+:math:`(-0.96,-0.32,0.17,0.89,0.51)`. Solve the first five
+marginal moment equations and use the fitted support and mass in
+the mixed moment equations. Accept a numerical root only if the
+moment residual is below :math:`10^{-8}` in each coordinate,
+the gap and widths are at least :math:`0.08`, the endpoints
+have magnitude at most :math:`1.15`, the first mass is in
+:math:`[0.1,0.9]`, and the fitted parameters stay within
+:math:`0.3` of the initialization in maximum norm. On failure,
+use the initial support and mass for the mixed fit.
+The split fit uses 34 percent of the rows for the support and
+mass, rounded to the nearest integer. This is the rounded
+optimal fraction from the leading risk calculation at zero tilt.
+
+The table reports :math:`N` times the mean risk over 512 independent
+clouds and the common-row median of the maximum absolute endpoint
+error among accepted fits. The same quadratic charts are sampled
+from the uniform or tilted densities used in the preceding
+fixed-budget experiment. Every common-row fit shown was accepted.
+The split fit rejected one cloud at :math:`N=512` and tilt
+:math:`0.15`. All other split fits shown were accepted.
+
+.. list-table:: Finite-sample support and shape estimates
+   :header-rows: 1
+
+   * - Rows
+     - Tilt
+     - Common-row risk
+     - Split risk
+     - Common-row endpoint error
+   * - 512
+     - 0
+     - 0.601
+     - 5.956
+     - 0.0419
+   * - 2048
+     - 0
+     - 0.496
+     - 1.657
+     - 0.0227
+   * - 32768
+     - 0
+     - 0.459
+     - 1.180
+     - 0.0054
+   * - 512
+     - 0.15
+     - 1.007
+     - 8.928
+     - 0.0557
+   * - 2048
+     - 0.15
+     - 0.743
+     - 2.215
+     - 0.0449
+   * - 32768
+     - 0.15
+     - 2.221
+     - 3.106
+     - 0.0396
+
+To reproduce, use NumPy 2.1.1, SciPy 1.14.1, and
+:code:`python -m tools.risk_research.projected_chart_inverse_experiment`
+with its default seed 164023. A second run with seed 130363
+preserves the risk ordering. The numerical acceptance criteria
+check that the fitted model matches the first five moments.
+The tilted examples show that a successful solve can have a
+persistent endpoint error. Additional moment restrictions or a
+larger density family are needed to diagnose or eliminate that
+bias in this example.

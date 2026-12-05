@@ -253,9 +253,11 @@ including slight density misspecification. A low-order moment Jacobian identifie
 and five marginal moments identify two uniform support intervals
 globally. A covariance calculation compares estimating the support
 and fitting the geometry on common rows with the best independent
-split. The next checkpoint is to quantify how often projected
-clouds of practical size enter the stable local inverse region,
-including when the density model is approximate.
+split. The finite comparison uses
+coarse support initialization and shows endpoint bias from a density
+tilt even when the solver converges. The next checkpoint is to test
+excess marginal moments for this bias and compare their diagnostic
+power with fitting a larger density family.
 
 Publication
 -----------
