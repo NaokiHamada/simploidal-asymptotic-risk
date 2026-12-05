@@ -1390,3 +1390,473 @@ between :math:`s_3` and :math:`s_2`, and 28 at
 :math:`s_3`. The lowest certified threshold is
 :math:`s_{10}\approx0.01623039`. The positivity
 criterion beyond the verified range remains open.
+
+Width testing with a capped repeat budget
+-----------------------------------------
+
+A sequential sampler can spend each reading on a fresh latent
+draw or repeat a previously drawn site. Its choices may depend
+on earlier readings. A site label identifies which readings
+share the draw. The latent coordinates are hidden.
+Each site can be read at most :math:`M` times with
+:math:`M\ge2`. Measurement errors are independent over
+readings, centered with a known common upper variance bound,
+and independent of the draws. The model contains Gaussian
+errors at some fixed positive variance. The null has a common
+unknown center and zero width. The alternative has latent law
+:math:`\mu+hZ` with bounded :math:`h\ge\Delta` and
+:math:`Z` supported on :math:`[-1,1]` with
+:math:`\operatorname{Var}(Z)\ge\eta`, where :math:`0<\eta\le1`. The upper bound
+also applies to nonsymmetric shapes in this class.
+
+.. prf:theorem:: Adaptive repeat-budget width order
+   :label: thm-adaptive-repeat-budget-width
+
+   For sufficiently small :math:`\Delta` and
+   :math:`0<\delta\le1/4`, the minimax raw reading budget
+   is of order
+
+   .. math::
+
+      \max\left\{\Delta^{-2},\frac{\Delta^{-4}}{M}\right\}
+        \log(1/\delta).
+
+   A fixed group size achieves this order. Even adaptive
+   selection of repeat sites cannot improve the order.
+   If a reading costs :math:`c>0` and opening a fresh
+   site costs :math:`c_0\ge0`, the minimax total cost
+   under a hard budget is of order
+
+   .. math::
+
+      \left[
+      c\max\left\{\Delta^{-2},\frac{\Delta^{-4}}{M}\right\}
+       + c_0\max\left\{1,\frac{\Delta^{-4}}{M^2}\right\}
+      \right]\log(1/\delta).
+
+   Constants depend on the shape variance floor and noise
+   and width bounds, uniformly over repeat caps and costs.
+
+.. prf:proof::
+
+   Take :math:`m=\min\{M,\max(2,\lceil\Delta^{-2}\rceil)\}`.
+   Group the sites in independent blocks of two and read
+   each :math:`m` times. Split the readings at each site
+   into two fixed batches of sizes
+   :math:`\lfloor m/2\rfloor` and :math:`\lceil m/2\rceil`.
+   In each block form the two differences of batch means
+   across its sites and take their product. If the latent
+   difference is :math:`U=h(Z_1-Z_2)`, the differences
+   are :math:`U+E_1,U+E_2`, with conditionally independent
+   centered errors of variances at most :math:`C/m`.
+   Thus the product has mean at least :math:`2\eta h^2`
+   under the alternative, mean zero at the null, and
+   variance at most :math:`C'(h^2+1/m)^2`. The common
+   center cancels. A median-of-means estimate with
+   :math:`O((1+1/(m\Delta^2))^2\log(1/\delta))` blocks
+   has both errors bounded by :math:`\delta` when
+   thresholded at :math:`\eta\Delta^2`. The bound follows
+   from absolute precision :math:`\eta\Delta^2` at the
+   null and relative precision less than half the product
+   mean under the alternative. Multiplying by sites and
+   readings per block gives both upper budgets.
+
+   For the lower bound choose independent Gaussian errors
+   of variance :math:`v>0` and test a null centered at zero
+   against independent symmetric signs at each site
+   with latent values :math:`\pm h`, taking
+   :math:`h=\Delta`. Index sites by the order they are
+   opened and give each possible label an independent
+   initial sign. Conditional on all earlier readings and
+   on the sampler's independent random seed, the posterior
+   factorizes across sites. The selection rule is determined
+   by that history, and each new likelihood factor depends
+   only on the chosen sign.
+
+   Let :math:`A_{i,t}` be the posterior mean of sign
+   :math:`i` after :math:`t` readings under the alternative.
+   Each is a bounded martingale starting from zero. On a
+   reading of site :math:`i`, if the current log odds
+   divided by two is :math:`z` and the value is :math:`Y`,
+   the posterior mean changes from :math:`\tanh z` to
+   :math:`\tanh(z+hY/v)`. Its conditional squared
+   increment is at most :math:`(h^2/v^2)(v+h^2)` by the
+   Lipschitz bound and the predictive second moment.
+   Only the chosen site's posterior changes. Over
+   :math:`N` readings the sum of terminal second moments
+   of all the sign martingales is therefore
+   :math:`O(Nh^2)`, by orthogonality of increments.
+   Padding with no readings allows the same argument
+   for stopping within a hard budget.
+
+   Given history and a chosen site with current posterior
+   mean :math:`A`, the conditional alternative reading is
+   a two-Gaussian mixture with weights :math:`(1\pm A)/2`.
+   Its chi-squared divergence to the null reading is
+
+   .. math::
+
+      \cosh(h^2/v)-1+A^2\sinh(h^2/v).
+
+   This follows by integrating the products of the two
+   shifted Gaussian likelihood ratios. It is bounded
+   by :math:`C(h^4+h^2 A^2)` for small :math:`h`.
+   Convexity also bounds the conditional relative entropy
+   by :math:`h^2/(2v)`. The sum of the expected squared
+   posterior means used on the selected readings is at
+   most :math:`M\sum_i\mathbb E\max_{t\le N}|A_{i,t}|^2`.
+   By `Doob's square maximal inequality`_ this is at
+   most :math:`4M\sum_i\mathbb E A_{i,N}^2=O(MNh^2)`.
+   The chain rule for relative entropy gives transcript
+   divergence at most
+   :math:`C N\min\{h^2,Mh^4\}`, including the
+   selected labels and the seed. The binary decision
+   with both errors at most :math:`\delta` requires
+   divergence of order at least :math:`\log(1/\delta)`.
+   This proves the raw-budget lower bound.
+
+   With opening costs, the raw-budget bound and at most
+   :math:`M` readings per site imply a site-budget lower
+   bound of order :math:`(\Delta^{-4}/M^2)\log(1/\delta)`.
+   A second site-budget bound is of order
+   :math:`\log(1/\delta)` regardless of the number of
+   readings. To see this, use a null centered at :math:`h`
+   and the same sign alternative centered at zero.
+   On the event that the first :math:`S` potential signs
+   are all positive, the alternative transcript has the
+   null law for any procedure opening at most
+   :math:`S` sites. This event has probability
+   :math:`2^{-S}` before any decisions. The alternative
+   acceptance probability is at least
+   :math:`2^{-S}(1-\delta)`, giving the bound.
+   A hard cost budget bounds both the number of readings
+   and the number of opened sites. Combining these
+   two cost lower bounds, using that their maximum is
+   at least half their sum, gives the stated order.
+
+.. _Doob's square maximal inequality: https://ocw.mit.edu/courses/18-175-theory-of-probability-spring-2014/4432037cee29a8d296b09c24b05e6bcf_MIT18_175S14_Lecture28.pdf#page=12
+
+A fixed cap :math:`M=2` recovers the fourth-power raw
+budget. A cap of order :math:`\Delta^{-2}` realizes the
+second-power raw budget using only order
+:math:`\log(1/\delta)` independently opened sites.
+The independent-reading assumption includes independently
+reset errors. With persistent site offsets the latent
+covariance can be confounded with noise, as in the repeat
+calibration comparisons in :doc:`projected_chart_geometry`.
+
+A priced reset budget with shared offsets
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+At site :math:`i`, let reading :math:`j` of reset
+:math:`r` be
+
+.. math::
+
+   X_{irj}=\mu+h Z_i+B_{ir}+E_{irj}.
+
+The reset offsets and independent reading errors are
+centered, mutually independent and independent of the
+sites, with variance bounds :math:`\tau^2` and
+:math:`\sigma^2`, respectively. A fresh site costs
+:math:`c_0\ge0`, each reset costs :math:`d\ge0`, and each
+reading costs :math:`c>0`. The first reset is charged.
+If each site has only one reset and the offset law is
+unrestricted subject to its variance bound, an offset
+with law :math:`hZ` at the point null can equal the
+between-site variation under an alternative with
+zero offset. This construction uses a centered
+symmetric shape and :math:`h^2\mathbb E Z^2\le\tau^2`.
+The data laws agree for any number of readings
+within the one reset.
+
+.. prf:proposition:: Sharp reset cost for fixed readings per reset
+   :label: prop-priced-reset-width
+
+   Suppose a reset always returns :math:`k\ge1` readings,
+   at most :math:`R\ge2` resets may be opened per site,
+   and reset and site choices can be made after each
+   completed batch. Put :math:`u_k=\tau^2+\sigma^2/k>0`
+   and :math:`z=u_k/\Delta^2`. For
+   :math:`0<\delta\le1/4` the minimax hard cost is of
+   order
+
+   .. math::
+
+      \left[
+        (d+ck)\max\{1,z,z^2/R\}
+        +c_0\max\{1,z^2/R^2\}
+      \right]\log(1/\delta).
+
+   The bound holds uniformly in :math:`k,R` and the
+   costs, at fixed shape variance floor.
+
+.. prf:proof::
+
+   Each reset average is an independent centered
+   measurement of its site's latent value with variance
+   at most :math:`u_k`. Use the two-site split-batch
+   contrast of :prf:ref:`thm-adaptive-repeat-budget-width`
+   with :math:`m=\min\{R,\max(2,\lceil z\rceil)\}`
+   resets in each site. The product variance is
+   :math:`O((h^2+u_k/m)^2)`. The upper budget follows
+   from :math:`O((1+z/m)^2\log(1/\delta))` blocks.
+
+   For the lower bound take independent Gaussian reset
+   offsets and reading errors at the bounds, allowing a
+   zero-variance Gaussian for one of them. Conditional
+   on the reset average, the centered within-reset
+   residual vector is independent of the latent value,
+   offset, and average. It can only supply an independent
+   random seed. The reset means in this submodel have
+   noise variance :math:`u_k`. Rescaling the means by
+   :math:`\sqrt{u_k}` in the posterior argument gives
+   a required reset count of order
+   :math:`\max(z,z^2/R)\log(1/\delta)` when
+   :math:`\Delta^2/u_k\le1`. If
+   :math:`\Delta^2/u_k>1`, use the site-sign event
+   from :prf:ref:`thm-adaptive-repeat-budget-width` to
+   require order :math:`\log(1/\delta)` sites and hence
+   resets. For all values of :math:`z`, the limit of
+   :math:`R` resets per site and the same sign event
+   give the site lower bound. Charging both resources
+   gives the result.
+
+For example, when the site cost is zero and there are
+enough resets to reach :math:`u_k/\Delta^2\gg1` per site,
+the leading cost factor from this bound is
+:math:`(d+ck)u_k/\Delta^2`. Its continuous minimizer is
+:math:`k=\sqrt{d\sigma^2/(c\tau^2)}` when all four
+parameters in the expression are positive. When
+:math:`R\ll u_k/\Delta^2`, the leading factor is
+:math:`(d+ck)u_k^2/(R\Delta^4)`. Its continuous minimizer
+is the positive root of
+:math:`c\tau^2 k^2-c\sigma^2 k-2d\sigma^2=0`.
+For integer planning one can minimize the full bound
+over allowed :math:`k` to include regime boundaries.
+
+.. prf:proposition:: Precision lower bound for variable reset sizes
+   :label: prop-variable-offset-reset-width
+
+   Consider the Gaussian submodel with
+   :math:`\tau^2,\sigma^2>0` and allow sequential
+   choices even between readings within a reset. Define
+   the precision of a reset with :math:`k` readings by
+
+   .. math::
+
+      w_k=\frac{k}{\sigma^2+k\tau^2},\qquad w_0=0.
+
+   If every transcript has total precision at most
+   :math:`I` and each of its sites has precision at most
+   :math:`J`, the two error probabilities cannot both
+   be at most :math:`\delta\le1/4` unless
+
+   .. math::
+
+      I\ \gtrsim\
+       \max\left\{\Delta^{-2},\frac{\Delta^{-4}}{J}\right\}
+       \log(1/\delta)
+
+   for sufficiently small :math:`\Delta` at fixed noise
+   variances. Precision sums across resets. For a
+   cap :math:`K` on readings in a reset, a hard budget
+   :math:`C` gives :math:`I\le
+   C\max_{1\le k\le K} w_k/(d+ck)`.
+
+.. prf:proof::
+
+   Use the same null and symmetric sign alternative
+   as in the adaptive repeat theorem. After :math:`k`
+   readings in a reset, condition on its site's sign.
+   Gaussian conditioning gives the next predictive
+   mean
+
+   .. math::
+
+      \frac{\tau^2\sum_{j=1}^k X_{irj}}{\sigma^2+k\tau^2}
+        \ \pm\ \frac{\sigma^2h}{\sigma^2+k\tau^2}
+
+   at :math:`\mu=0`, with variance
+   :math:`\sigma^2(\sigma^2+(k+1)\tau^2)/(\sigma^2+k\tau^2)`.
+   Subtracting the shared history term and dividing by
+   the conditional standard deviation gives a unit
+   variance innovation with conditional mean
+   :math:`\pm h\sqrt{\lambda_k}`, where
+   :math:`\lambda_k=w_{k+1}-w_k`. The null innovation
+   is standard Gaussian. Posterior factors over signs
+   still depend only on readings from their sites.
+   The likelihood update at the selected site is
+   the previous sign update with
+   :math:`h/\sqrt v` replaced by :math:`h\sqrt{\lambda_k}`.
+
+   On a reading with current mean :math:`A`, the
+   squared sign-martingale increment has conditional
+   expectation :math:`O(h^2\lambda_k)`. The conditional
+   relative entropy is bounded both by
+   :math:`h^2\lambda_k/2` and by
+   :math:`O(h^4\lambda_k^2+h^2\lambda_k A^2)`,
+   using the conditional Gaussian chi-squared formula.
+   The sum of expected squared terminal sign means is
+   :math:`O(h^2 I)`. Each site's total precision is at
+   most :math:`J`, so the expected sum of
+   :math:`\lambda_k A^2` is at most
+   :math:`J` times the sum of the expected squared
+   maximal sign means. Doob's inequality bounds this by
+   :math:`O(Jh^2 I)`. Also
+   :math:`\sum\lambda_k^2\le J I`. The chain rule
+   yields relative entropy at most
+   :math:`O(I\min\{h^2,Jh^4\})`.
+   Set :math:`h=\Delta` and use the binary testing
+   lower bound. The hard cost inequality follows by
+   bounding each reset's precision by its acquisition
+   cost times the largest allowed precision per unit cost.
+
+In particular, let :math:`k_*`
+maximize :math:`w_k/(d+ck)` over :math:`1\le k\le K`.
+When the allowed reset cap is at least
+:math:`\max(2,\lceil u_{k_*}/\Delta^2\rceil)` and
+:math:`u_{k_*}/\Delta^2\ge1`, fixed batch size
+:math:`k_*` attains the order of the variable-batch
+precision cost lower bound. Adding site cost gives
+order :math:`c_0\log(1/\delta)` from the sign event.
+This establishes an order comparison with fully adaptive
+within-reset acquisition in the nonbinding-reset regime.
+
+The sharp cost with variable batches
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The per-site precision cap alone does not account for the
+cost of attaining high precision at many sites. A second
+moment of the site precisions gives a stronger bound.
+
+.. prf:theorem:: Minimax cost under adaptive reset and reading choices
+   :label: thm-adaptive-reset-minimax-width
+
+   In the priced reset model with :math:`\tau^2,\sigma^2>0`,
+   at most :math:`R\ge2` resets per site, and at most
+   :math:`K\ge1` readings per reset, define
+
+   .. math::
+
+      \rho_1=\max_{1\le k\le K}\frac{w_k}{d+ck},
+      \qquad
+      \rho_2=\max_{1\le k\le K}\frac{w_k^2}{d+ck+c_0/R}.
+
+   For sufficiently small :math:`\Delta` at fixed noise
+   bounds and :math:`0<\delta\le1/4`, the minimax hard cost,
+   allowing arbitrary sequential decisions, has order
+
+   .. math::
+
+      \max\left\{c_0,\frac{1}{\rho_1\Delta^2},
+                          \frac{1}{R\rho_2\Delta^4}\right\}
+            \log(1/\delta).
+
+   The constants are uniform in the caps and costs. A
+   fixed integer batch size and fixed reset group size attain
+   the order.
+
+.. prf:proof::
+
+   In the Gaussian lower experiment of
+   :prf:ref:`prop-variable-offset-reset-width`, let
+   :math:`W_i` be the final, potentially random, total
+   precision at site :math:`i`. For its sign martingale
+   :math:`A_{i,t}`, write :math:`A_i^*=\max_t |A_{i,t}|`.
+   Each conditional second and fourth moment of a
+   martingale increment is bounded by
+   :math:`C h^2\lambda` and :math:`C h^4\lambda^2`,
+   where :math:`\lambda` is the current precision increase
+   at that site and zero for other readings. These bounds
+   follow by the Lipschitz sign update and the bounded
+   second and fourth moments of the standardized Gaussian
+   innovation. Expanding the fourth power of the sign
+   martingale one reading at a time eliminates the linear
+   increment term. Bound mixed cubic terms using
+   :math:`2|A(\Delta A)^3|\le A^2(\Delta A)^2+(\Delta A)^4`.
+   Since :math:`\sum\lambda^2\le W_i^2`, this gives
+
+   .. math::
+
+      \mathbb E A_{i,N}^4
+      \le C h^2\mathbb E[W_i(A_i^*)^2]+C h^4\mathbb E W_i^2 .
+
+   `Doob's fourth-power maximal inequality`_ and
+   Cauchy--Schwarz now give
+   :math:`\mathbb E(A_i^*)^4\le C'h^4\mathbb E W_i^2`.
+   Indeed, with :math:`x=(\mathbb E(A_i^*)^4)^{1/2}`
+   and :math:`y=h^2(\mathbb E W_i^2)^{1/2}`, the preceding
+   display gives :math:`x^2\le C''(xy+y^2)`.
+   Applying Cauchy--Schwarz again bounds the
+   expected sum of :math:`\lambda A_{i,t-1}^2`
+   at the site by :math:`O(h^2\mathbb E W_i^2)`. Thus
+   the conditional relative entropy bounds in the
+   variable-reset proposition give total divergence at
+   most a constant times the smaller of
+   :math:`h^2\mathbb E\sum_i W_i` and
+   :math:`h^4\mathbb E\sum_i W_i^2`.
+
+   At hard cost :math:`C`, the total precision is at most
+   :math:`C\rho_1`. Per transcript,
+   :math:`W_i^2\le R\sum_r w_{k_{ir}}^2` by Cauchy--Schwarz
+   over the resets actually opened at site :math:`i`.
+   The sum over resets of :math:`d+ck_{ir}+c_0/R`
+   charges at most the actual cost. Thus
+   :math:`\sum_i W_i^2\le R\rho_2 C`,
+   even for adaptive stopping and allocation. Taking
+   :math:`h=\Delta` and using equal testing errors gives
+   both precision cost lower bounds. The site-sign event
+   gives the remaining opening cost term.
+
+   For the upper bound put :math:`u_k=1/w_k`.
+   Since :math:`u_k\ge\tau^2` we may take
+   :math:`u_k/\Delta^2\ge1` for all :math:`k`.
+   Up to a constant, the fixed-batch cost divided
+   by :math:`\log(1/\delta)` is
+
+   .. math::
+
+      \max\left\{c_0,\frac{(d+ck)u_k}{\Delta^2},
+            \frac{(d+ck+c_0/R)u_k^2}{R\Delta^4}\right\}.
+
+   It suffices to choose one :math:`k` for which both
+   variable terms are within constant factors of the
+   maximum of the three lower terms. To compare them
+   define :math:`b=c\sigma^2/\tau^2`,
+   :math:`a=d/b`, :math:`e=c_0/(Rb)` and
+   :math:`r=k\tau^2/\sigma^2`. In these units the two
+   objectives are proportional to
+
+   .. math::
+
+      f_1(r)=(a+r)(1+1/r),\qquad
+      f_2(r)=(a+e+r)(1+1/r)^2.
+
+   Their unconstrained minimizers are
+   :math:`\sqrt a` and
+   :math:`r_2=(1+\sqrt{1+8(a+e)})/2`, respectively.
+   Clip them to the allowed real interval of :math:`r`.
+   The second minimizer is at least the first. If
+   :math:`r_2` is below the interval, both clipped
+   minimizers are the lower endpoint. Otherwise, at the
+   clipped second minimizer the term :math:`a/r` in
+   :math:`f_1=a+1+r+a/r` is at most its value at the
+   clipped first minimizer, and
+   :math:`r\le r_2\le1+\sqrt{2a}+\sqrt{2e}`.
+   Hence :math:`f_1` there is at most a constant times
+   its constrained minimum plus :math:`\sqrt{2e}`.
+   Round the chosen real :math:`k` up to an allowed
+   integer. This at most doubles the acquisition cost
+   and decreases :math:`u_k`, so each objective rises
+   by at most a factor two. The extra term in the
+   reading objective is, up to a constant,
+   :math:`b\tau^2\sqrt e/\Delta^2
+   = \sqrt{c_0\,b\tau^4/(R\Delta^4)}`.
+   It is bounded by the maximum of the opening and
+   binding-reset lower terms because
+   :math:`f_2(r)\ge r(1+1/r)^2\ge4`. The rounded minimizer
+   of :math:`f_2` therefore attains the stated hard cost
+   order via the fixed-batch construction.
+
+.. _Doob's fourth-power maximal inequality: https://www.statslab.cam.ac.uk/~ps422/lectures.pdf#page=20
