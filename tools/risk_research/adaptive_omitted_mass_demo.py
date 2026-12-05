@@ -38,11 +38,13 @@ def _adaptive(
     noise_sd: float = NOISE_SD,
     budget: int = BUDGET,
     opening_cost: int = 0,
+    *,
+    family_sites: int | None = None,
 ) -> tuple[bool, int, bool]:
     sites, cap = readings.shape
     midpoint = (null_edge + outside) / 2
     slope = (outside - null_edge) / noise_sd**2
-    threshold = log(40 * sites)
+    threshold = log(40 * (sites if family_sites is None else family_sites))
 
     positive = (slope * (readings - midpoint)).cumsum(axis=1)
     negative = (slope * (-readings - midpoint)).cumsum(axis=1)

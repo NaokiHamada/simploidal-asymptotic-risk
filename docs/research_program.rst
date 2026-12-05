@@ -565,9 +565,13 @@ for arbitrary omission tolerances and a linear-size convex
 formulation of the geometry allocation.
 
 A seeded single-chart experiment charges projection and interval
-training before comparing adaptive and fixed-depth validation.
-A next point-cloud experiment can fix one raw budget for training,
-repeat calibration, and held-out support validation. Compare
+training before comparing adaptive and fixed-depth validation. A
+three-chart known-coordinate experiment additionally charges fresh
+noise calibration and reuses the validation first reads to estimate
+the chart translations. With a bound on chart contamination, a
+median pilot removes the requirement for clean pilot point labels.
+The next point-cloud experiment can remove the supplied chart
+coordinates and learn which chart a reading belongs to. Compare
 common-depth validation with sequential validation after fitting an
 occupied arc independently. Vary the omitted mass and its distance
 past the endpoint, and include fitted projections that require
