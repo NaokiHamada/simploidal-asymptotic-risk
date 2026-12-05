@@ -131,6 +131,9 @@ Use existing finite-sample results
   when their assumptions apply. This gives a common comparison for low
   degree, high degree, and geometric refinement. Changing topology
   introduces additional errors such as missing support or incorrect joins.
+  For a quadratic interval, the joint placement and count benchmark in
+  :prf:ref:`thm-finite-design-quadratic-degree-budget` gives the exact
+  degree-one versus degree-two threshold at every integer budget.
 * **Latent coordinates.** Use :prf:ref:`thm-finite-design-point-cloud-risk`
   for conditional local shape uncertainty under a fixed incidence structure.
   Use :prf:ref:`thm-finite-design-point-cloud-shared-noise` when the same

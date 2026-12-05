@@ -194,6 +194,386 @@ Risk with an approximation residual
    two wins exactly when :math:`\gamma^2>\sigma^2/2`. The degrees
    tie at equality and degree one wins for smaller :math:`\gamma^2`.
 
+Degree selection at an arbitrary interval budget
+------------------------------------------------
+
+.. prf:theorem:: Joint placement, allocation, and degree on a quadratic interval
+   :label: thm-finite-design-quadratic-degree-budget
+
+   Use the observation and evaluation model of
+   :prf:ref:`ex-finite-design-quadratic-degree-choice`, with total
+   budget :math:`N\ge3` in place of twelve. Let :math:`V_1(N)`
+   be the minimum variance coefficient for a degree-one fit and
+   :math:`V_2(N)` the minimum coefficient for a degree-two fit,
+   with coefficients normalized by :math:`\sigma^2`. Then
+
+   .. math::
+
+      V_1(N)=\frac13\left(\frac1{\lfloor N/2\rfloor}
+                                 +\frac1{\lceil N/2\rceil}\right).
+
+   Every optimal degree-two design repeats one interior site. Its
+   positive integer counts :math:`n_0,n_1,k` satisfy
+   :math:`n_0+n_1+k=N` and :math:`5k<4N`. To find
+   :math:`V_2(N)`, enumerate those counts and minimize
+
+   .. math::
+
+      \frac1{30}\left[
+        \frac{(1+r)^4}{k r^2}
+        +\frac{6-3/r+1/r^2}{n_0}
+        +\frac{6-3r+r^2}{n_1}\right]
+
+   over :math:`r>0`, with site :math:`t=r/(1+r)`. For each set
+   of counts, only the positive roots of a quartic need be tested.
+
+   When four divides :math:`N`, the optimal site is the midpoint,
+   the counts are :math:`(N/4,N/4,N/2)`, and
+   :math:`V_2(N)=32/(15N)`. When :math:`N\equiv2\pmod4`,
+   no optimal design has its interior site at the midpoint.
+   Degree two has lower prediction risk exactly when
+
+   .. math::
+
+      \gamma^2/\sigma^2>\frac{15}{2}\bigl(V_2(N)-V_1(N)\bigr).
+
+   This threshold is :math:`6/N` when four divides :math:`N`
+   and :math:`6/N+O(N^{-3})` for arbitrary integer budgets.
+
+.. prf:proof::
+
+   The degree-one bias is :math:`2\gamma^2/15` and balancing the
+   endpoint counts minimizes its variance. For degree two, use
+   :math:`h(t)=2t(1-t)`, :math:`S=\sum_i h(t_i)^2` and endpoint
+   transfers :math:`c_0,c_1` as in the preceding example.
+   Give row :math:`i` weight :math:`h(t_i)^2/S`. In these
+   weights the transfers are the means of
+   :math:`(1-t_i)/(2t_i)` and :math:`t_i/(2(1-t_i))`.
+   Cauchy–Schwarz gives :math:`c_0c_1\ge1/4`, with equality only
+   when all interior sites are the same. Write :math:`s=c_0+c_1`.
+   The weighted mean of :math:`1/h(t_i)` is :math:`s+1` and
+   the weighted mean of :math:`1/h(t_i)^2` is :math:`k/S`.
+   Thus :math:`1/S\ge(s+1)^2/k`. With
+   :math:`b(c)=1/5-c/5+2c^2/15`, the risk coefficient is at least
+
+   .. math::
+
+      \frac{2(s+1)^2}{15k}+\frac{b(c_0)}{n_0}+\frac{b(c_1)}{n_1}.
+
+   This is strictly convex and coercive in :math:`(c_0,c_1)`
+   on the closed convex region of positive transfers with product
+   at least :math:`1/4`. A stationary point in its interior would
+   satisfy :math:`c_i=3/4-n_i(s+1)/k` for both endpoints.
+   Summing gives :math:`s+1=5k/(2N)`. If :math:`5k<4N`,
+   this contradicts :math:`s>1`. The minimizer is on the
+   product boundary. Any point on that boundary is attained by
+   repeating a single site, with both preceding inequalities equalities.
+
+   To exclude :math:`5k\ge4N`, put :math:`q=N-k`. The elementary
+   bounds in the preceding example give
+   :math:`1/(2q)+8/(15k)` as a lower bound for any such design.
+   Because :math:`q\le N/5`, it exceeds :math:`3/N`. These
+   counts are feasible only when :math:`N\ge10`. A feasible midpoint
+   design with :math:`n_0=n_1=\lfloor N/4\rfloor` has coefficient at
+   most :math:`(2/15)[8/(N-3)+8/N]<3/N` for that range.
+   This excludes every large interior count.
+
+   At a repeated site, :math:`c_0=1/(2r)`,
+   :math:`c_1=r/2`, and :math:`h=2r/(1+r)^2`. Substitution gives
+   the stated objective. Multiplying its derivative by
+   :math:`30r^3` yields a polynomial of degree four. The objective
+   diverges at zero and infinity, so the positive roots suffice.
+
+   To prove the divisible-budget claim, use the weighted lower
+   bound above followed by Cauchy–Schwarz over the three counts.
+   The sum of the square roots of the weights of the three reciprocal-count terms
+   is at least
+
+   .. math::
+
+      \sqrt{2/15}\left(s+1+
+                  2\sqrt{(s/2-3/4)^2+15/16}\right).
+
+   Here :math:`b(c)=(2/15)[(c-3/4)^2+15/16]` and its square root
+   is convex in :math:`c`. The expression in parentheses is strictly
+   increasing in :math:`s\ge1` with value four at :math:`s=1`.
+   Equality is possible at the midpoint, with counts proportional
+   to :math:`(1,1,2)`.
+
+   At budget :math:`N=4a+2` for :math:`a\ge1`, the best
+   midpoint allocation can be obtained by starting with
+   :math:`(a,a,2a)` and adding two readings using the largest
+   marginal reduction of the reciprocal coefficients :math:`(1,1,4)`.
+   The first goes to the interior because
+   :math:`4/[2a(2a+1)]>1/[a(a+1)]`. The second goes to one
+   endpoint because :math:`4/[(2a+1)(2a+2)]<1/[a(a+1)]`.
+   Both inequalities are strict, so the midpoint optimum has unequal
+   endpoint counts up to reflection. At those counts the derivative of
+   thirty times the site objective at :math:`r=1` is
+   :math:`1/n_0-1/n_1\ne0`. Moving the common site therefore
+   lowers risk.
+
+   Comparing prediction risks gives the stated degree threshold.
+   It is positive because the degree-two coefficient is at least
+   :math:`1/(2q)+1/(2k)\ge2/N`, whereas
+   :math:`V_1(N)\le3/(2N)`.
+   The balanced continuous allocation gives
+   :math:`32/(15N)` as a lower bound for :math:`V_2(N)`. Round its
+   midpoint counts to sum to :math:`N` with bounded errors. In
+   the reciprocal-count expansion, the first-order terms cancel
+   because the weights divided by the squared continuous shares all
+   coincide and the rounding errors sum to zero. This gives
+   :math:`V_2(N)=32/(15N)+O(N^{-3})`. The same expansion or the
+   explicit formula gives :math:`V_1(N)=4/(3N)+O(N^{-3})`.
+
+Large-budget integer corrections
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. prf:corollary:: Eventual count pattern and integer degree thresholds
+   :label: cor-finite-design-quadratic-degree-budget-residues
+
+   Write :math:`N=4a+j` with :math:`j\in\{0,1,2,3\}`. For all
+   sufficiently large :math:`N`, the optimal counts in the order
+   :math:`(n_0,n_1,k)` are
+
+   .. list-table::
+      :header-rows: 1
+
+      * - :math:`j`
+        - Counts, up to endpoint reflection
+        - Coefficient of :math:`N^{-3}` in the degree threshold
+      * - 0
+        - :math:`(a,a,2a)`
+        - 0
+      * - 1
+        - :math:`(a,a,2a+1)`
+        - 6
+      * - 2
+        - :math:`(a,a+1,2a+1)`
+        - :math:`156/5`
+      * - 3
+        - :math:`(a+1,a+1,2a+1)`
+        - 6
+
+   The leading term of the degree threshold is :math:`6/N`
+   and the remainder after the tabulated correction is
+   :math:`O(N^{-4})`. In the :math:`j=2` row, with the
+   smaller count at the left endpoint, the optimal interior position
+   is :math:`1/2-1/(10N)+O(N^{-2})`. The other rows use
+   the midpoint.
+
+.. prf:proof::
+
+   For a repeated interior site, write its ratio as
+   :math:`r=\exp(\eta)` and its endpoint shares as
+   :math:`p_i=n_i/N`. Multiply the risk coefficient by :math:`N`
+   to obtain a smooth function of :math:`(p_0,p_1,\eta)`.
+   Its unique continuous optimum is the midpoint with endpoint
+   shares one quarter, by the convex lower bound and its equality
+   conditions above. A bounded sublevel set stays away from zero
+   shares, since all three reciprocal weights are bounded below
+   by positive constants. It also bounds :math:`|\eta|`
+   since the interior weight diverges as the site tends to an
+   endpoint. The Hessian at the optimum in this coordinate order is
+
+   .. math::
+
+      \begin{pmatrix}
+        128/5 & 128/15 & -8/15\\
+        128/15 & 128/5 & 8/15\\
+        -8/15 & 8/15 & 4/3
+      \end{pmatrix}.
+
+   This matrix is positive definite by its last diagonal entry
+   and the positive Schur complement computed below. Rounded
+   midpoint counts give a gap of order :math:`N^{-2}` in the
+   function multiplied by :math:`N`. Compactness and the local
+   positive quadratic bound imply that both share deviations and
+   :math:`\eta` are :math:` O(N^{-1})` at the integer optimum.
+   In particular, the offsets :math:`u=n_0-N/4` and
+   :math:`v=n_1-N/4` are bounded.
+
+   For bounded offsets, minimizing the quadratic Taylor term over
+   :math:`w=N\eta` sets :math:`w=2(u-v)/5`. The exact optimal
+   :math:`w` differs by :math:` O(N^{-1})`, using the equation
+   for the derivative in :math:`\eta` and the positive last
+   diagonal entry. The quadratic term after eliminating :math:`w` is
+
+   .. math::
+
+      \frac{128}{15}(u+v)^2+\frac{104}{25}(u-v)^2.
+
+   It is positive away from zero. The scaled objective at optimal
+   placement for those counts therefore equals
+   :math:`32/15` plus this term divided by :math:`N^2` and
+   an :math:` O(N^{-3})` remainder uniform over bounded offsets.
+   For :math:`j=0` the unique minimum is :math:`u=v=0`.
+   For odd :math:`j` the smallest :math:`|u+v|` is one half.
+   Having :math:`u=v` at that magnitude is possible at
+   :math:`u=v=-1/4` for :math:`j=1` and at
+   :math:`u=v=1/4` for :math:`j=3`. These give the minimum
+   :math:`32/15` in the quadratic term. For :math:`j=2`,
+   :math:`u+v=0` requires odd :math:`u-v`. The best offsets
+   are :math:`(-1/2,1/2)` and its reflection, with quadratic
+   term :math:`104/25`. Nonzero :math:`u+v` costs at least
+   :math:`128/15`. The positive gap to all other bounded
+   lattice offsets gives the eventual count pattern.
+
+   At equal endpoint counts the site is the midpoint. Indeed,
+   the unique minimizer of the convex transfer bound is symmetric
+   and lies on the product boundary for those counts, hence has
+   transfers one half. For :math:`j=2` and :math:`u<v`,
+   :math:`\eta=-2/(5N)+O(N^{-2})` gives the stated site shift.
+   Dividing the scaled objective by :math:`N` and using
+   :math:`V_1(N)=4/(3N)+4/(3N^3)+O(N^{-5})` for odd
+   :math:`N` and :math:`4/(3N)` for even :math:`N` gives
+   the threshold corrections.
+
+When endpoint counts have already been fixed
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. prf:corollary:: Two interior sites with scarce endpoint readings
+   :label: cor-finite-design-quadratic-two-interior-sites
+
+   Fix positive counts :math:`n_0,n_1,k` and let
+   :math:`N=n_0+n_1+k`. Allow the :math:`k` interior readings
+   to be allocated fractionally between sites as a probability
+   design. Set
+
+   .. math::
+
+      z_i=3/4-\frac{5n_i}{2N},\qquad i=0,1.
+
+   If :math:`z_0,z_1>0` and :math:`z_0z_1>1/4`, the optimal design
+   uses two sites related by reflection. Write
+
+   .. math::
+
+      \bar z=(z_0+z_1)/2,\qquad
+      h=\frac1{1+2\bar z},\qquad
+      D=\sqrt{\bar z^2-1/4}.
+
+   The sites are :math:`(1\pm\sqrt{1-2h})/2`. The weight
+   of the smaller site is :math:`[1+(z_0-z_1)/(2D)]/2`. If this
+   weight times :math:`k` is integral, the design also attains the
+   integer optimum. Otherwise nearest-integer rounding stays within
+
+   .. math::
+
+      \frac{2D^2}{15k^2}\left(\frac1{n_0}+\frac1{n_1}\right)
+
+   of the relaxed risk coefficient. If the condition on :math:`z_i`
+   fails, a single repeated site is optimal for both problems.
+
+.. prf:proof::
+
+   Use the strictly convex lower bound in the preceding proof with
+   variables :math:`(c_0,c_1)`. Its unconstrained stationary point
+   is :math:`(z_0,z_1)`. If an interior feasible stationary point
+   does not exist, the bound is minimized on the product boundary,
+   where a single repeated site implements equality.
+
+   At an interior feasible stationary point, fixing the two sites
+   to have the same value :math:`h` makes the bound on
+   :math:`1/S` exact. Each site has transfer pair
+   :math:`(\bar z+D,\bar z-D)` or its reversal because the pair
+   sums to :math:`1/h-1` and has product :math:`1/4`. Both
+   sites have the same leverage, so their convex mixture with
+   the stated weight gives exactly :math:`(z_0,z_1)`. Positivity
+   of their product excess ensures both weights are positive. A
+   single site cannot give those transfers because its transfer
+   product equals :math:`1/4`.
+
+   At integer counts, nearest rounding shifts the two transfers by
+   opposite displacements of magnitude at most :math:`D/k`.
+   The lower bound has vanishing gradient at the stationary point,
+   and its interior term is unchanged because the transfer sum
+   is unchanged. The endpoint quadratic terms therefore give the
+   stated excess. Equality with the relaxed optimum requires
+   constant :math:`h` across the sites and the exact transfers.
+   Hence a nonintegral split cannot attain the relaxed value.
+
+For equal endpoint counts :math:`n_0=n_1=n` the transition occurs
+at :math:`k=8n`. Up to that count the midpoint is optimal.
+Above it the relaxed optimum uses equal mass at the two sites.
+For example, with one reading at each endpoint and ten interior
+readings, use five at :math:`t=2/5` and five at :math:`t=3/5`.
+The risk coefficient is :math:`23/72`, compared with
+:math:`8/25` at the midpoint.
+
+.. prf:proposition:: Three-site reduction with arbitrary fixed integer counts
+   :label: prop-finite-design-quadratic-integer-three-sites
+
+   With positive fixed counts :math:`n_0,n_1,k`, the exact integer
+   placement problem has an optimum in the interior of the interval.
+   Every optimum uses at most three distinct sites. Its search
+   therefore reduces to integer multiplicities and a continuous
+   minimization in at most three coordinates, even when the relaxed
+   two-site solution cannot be rounded exactly.
+
+.. prf:proof::
+
+   Extend the placement domain to the closed interval, counting
+   a row at an endpoint as contributing zero proper information
+   to the interior fit. The objective tends to infinity when
+   :math:`S\to0`, so a minimum is attained with :math:`S>0`.
+   Suppose one row is at an endpoint. Moving that row into the
+   interior adds :math:`h^2` to :math:`S` and
+   :math:`hb_i` to the endpoint cross-products.
+
+   If one of the endpoint transfers :math:`c_i` is below
+   :math:`3/4`, put the row very close to that endpoint.
+   Its transfer increases at first order in :math:`h` and all
+   other changes are of order :math:`h^2` or smaller.
+   Since :math:`b'(c_i)<0` for the endpoint variance polynomial
+   :math:`b`, this lowers risk.
+
+   If both transfers are at least :math:`3/4`, move the wasted
+   row to the midpoint. With :math:`\lambda=(1/4)/(S+1/4)`,
+   both transfers move a fraction :math:`\lambda` toward one half.
+   For any transfer at least one, this cannot increase its
+   endpoint coefficient because :math:`b` is a quadratic
+   centered at :math:`3/4`. For a transfer in
+   :math:`[3/4,1]` the linear term in the change is nonpositive,
+   and the squared change is at most :math:`\lambda^2/4`.
+   The total increase in the endpoint coefficients is thus at most
+   :math:`(2/15)\lambda^2/2` since both endpoint counts are at
+   least one. The proper variance decreases by
+   :math:`(2/15)\lambda/S`. This is a strict improvement because
+   :math:`\lambda S<1/4`. Hence no optimum wastes an interior row
+   at an endpoint.
+
+   Write :math:`C_i=\sum h(t)b_i(t)` and regard the risk as a
+   function of :math:`(S,C_0,C_1)`, with
+   :math:`c_i=C_i/S`. Its partial derivatives are common to all
+   rows. At each interior optimum, the row coordinate is a root
+   of the derivative of one quartic polynomial
+
+   .. math::
+
+      a_S h(t)^2+a_0 h(t)b_0(t)+a_1 h(t)b_1(t),
+
+   where the three coefficients are the partial derivatives.
+   The quartic vanishes at the endpoints. If its derivative
+   vanished identically, dividing the quartic by :math:`h`
+   would give a zero linear combination of the three quadratic
+   Bernstein basis functions. Thus all partial derivatives would
+   vanish. With zero partials in the cross-products, both
+   endpoint terms have zero transfer derivative, leaving the
+   strictly negative partial in :math:`S` from the proper
+   variance. This is a contradiction. The derivative is a
+   nonzero polynomial of degree at most three, which gives the
+   shared set of at most three roots.
+
+.. code-block:: console
+
+   python -m tools.risk_research.quadratic_degree_budget_demo
+
+The replay isolates positive roots with rational intervals and bounds
+the risk of every candidate. It reports the counts still compatible
+with the minimum and prints the site and threshold to displayed
+precision. Additional integer budgets can be passed on the command line.
+
 Joint placement and counts on quadratic triangles
 -------------------------------------------------
 
@@ -2736,6 +3116,114 @@ risk improvement with the analytic leading coefficient along
 that mixture.
 At boundary scale 100,000 the scaled improvement is 23.01431,
 compared with the leading coefficient 23.01372.
+
+Boundary covariance supported on a proper subspace
+--------------------------------------------------
+
+.. prf:proposition:: Boundary noise that preserves the exact-boundary optimum
+   :label: prop-finite-design-quartic-boundary-noise-subspace
+
+   Use a quartic triangle with uniform evaluation and common interior
+   reading variance. Let :math:`\xi_*` be the optimal three-site design
+   for exact boundary controls, :math:`F_{\rm exact}` its interior
+   coefficient, :math:`T_*=T(\xi_*)` its boundary transfer, and
+   :math:`T_0` the uniform transfer. For a positive semidefinite
+   covariance factor :math:`\Sigma` and any :math:`\varepsilon>0`,
+   the minimum of :math:`F_\varepsilon` is
+   :math:`F_{\rm exact}+\varepsilon B_{\min}` if and only if
+
+   .. math::
+
+      \operatorname{range}(\Sigma)\subseteq\ker(T_*-T_0).
+
+   In that case :math:`\xi_*` attains the minimum. The kernel has
+   dimension nine in the twelve-dimensional boundary coefficient space.
+   If the condition fails, the three-site design is suboptimal for
+   sufficiently large :math:`\varepsilon`.
+   In particular, the alternating polynomial
+   :math:`(x_1-x_2)(x_2-x_3)(x_3-x_1)`, expressed in the quartic
+   Bernstein basis, gives a nonzero rank-one mode in the kernel.
+
+.. prf:proof::
+
+   For positive semidefinite :math:`\Sigma` the completion of the
+   boundary square gives
+
+   .. math::
+
+      F_\varepsilon(\xi)
+        =F_0(\xi)+\varepsilon B_{\min}
+         +\varepsilon\|G^{1/2}(T(\xi)-T_0)\Sigma^{1/2}\|_F^2 .
+
+   Here :math:`G` is the positive definite proper evaluation Gram.
+   This gives the proposed lower bound for every design. The
+   exact-boundary optimum is unique by
+   :prf:ref:`thm-finite-design-optimal-fixed-simplex-sites`.
+   Attainment of the lower bound therefore requires
+   :math:`\xi=\xi_*` and the displayed range condition. The
+   condition also suffices by substitution. A minimizing sequence
+   with bounded criterion has proper information bounded away
+   from singularity because :math:`G\succ0`. The attainable moment
+   set is compact, so if the condition fails the attained minimum is
+   strictly above the lower bound. At :math:`\xi_*` the transfer
+   penalty then has a strictly positive coefficient of
+   :math:`\varepsilon`. The uniform design has zero transfer penalty
+   and interior coefficient three, so it beats :math:`\xi_*` for
+   all :math:`\varepsilon>(3-F_{\rm exact})/
+   \|G^{1/2}(T_*-T_0)\Sigma^{1/2}\|_F^2`.
+
+   To compute the kernel dimension, use the proper basis
+   :math:`a=P x`, where :math:`P=x_1x_2x_3`. Any polynomial
+   of degree at most four has a unique quartic Bernstein
+   expansion. The difference between the proper least-squares
+   fits under :math:`\xi_*` and the uniform law equals
+   :math:`(T_*-T_0)d` for its boundary coefficient vector
+   :math:`d`, since each design fits the proper part exactly.
+
+   The product :math:`P_*` is constant at the three sites. The
+   proper fit interpolates there because the design is saturated
+   and nonsingular. For the constant polynomial one, the
+   coefficient vector is :math:`\mathbf 1/P_*`. The uniform
+   projection has coefficient vector
+   :math:`(\int P/\int P^2)\mathbf 1=42\mathbf 1` by symmetry
+   and the Dirichlet moments. For the contrast
+   :math:`x_1-x_2`, the interpolating coefficient vector is
+   :math:`(e_1-e_2)/P_*`. Symmetry under exchange of
+   coordinates one and two makes the uniform coefficient vector
+   proportional to :math:`(e_1-e_2)`. Its multiplier is
+
+   .. math::
+
+      \frac{\int P x_1(x_1-x_2)}{\int P^2 x_1(x_1-x_2)}
+      = \frac{1/1260}{1/75600} = 60.
+
+   The radius of the three-site design lies between :math:`0.34`
+   and :math:`0.35` by the sign change of its defining polynomial
+   :math:`30r^4+8r^2-r-1` and uniqueness of its positive root.
+   Thus :math:`P_*=(1+2r)(1-r)^2/27>1/42`. The image of
+   :math:`T_*-T_0` contains the constant direction and the two
+   independent contrast directions obtained by permuting the
+   coordinates. The rank is three, giving the claimed kernel.
+
+   The alternating polynomial changes sign under any
+   transposition. Each proper quartic multi-index has two
+   repeated entries, so its coefficient in the quartic expansion
+   of this polynomial is zero. Its values vanish at all three
+   sites, which each have two equal coordinates. Its uniform
+   inner product with each :math:`P x_i` is zero by swapping the
+   other two coordinates. Its boundary vector therefore lies in
+   the kernel, although its contribution
+   :math:`\int [(x_1-x_2)(x_2-x_3)(x_3-x_1)]^2>0` to
+   :math:`B_{\min}` remains.
+
+.. code-block:: console
+
+   python -m tools.risk_research.quartic_boundary_noise_subspace_demo
+
+The replay checks the quartic coefficients and uniform projections by
+exact integration, then checks the transfer rank and alternating mode
+at the fixed sites numerically. The exact integrated boundary coefficient
+for the alternating mode is :math:`1/840`.
 
 Joint budget for the boundary and the interior
 ----------------------------------------------
