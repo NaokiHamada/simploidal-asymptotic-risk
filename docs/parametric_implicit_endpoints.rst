@@ -220,7 +220,8 @@ different directions using moments through total degree eight.
 It compares projection of the smallest Gram eigenvector onto the
 two-factor class, direct fitting of the moment equation residual,
 and an oracle check with the true factors supplied. All three
-versions use the same weighted endpoint solve. The two factor
+versions use the same weighted endpoint solve, matching arcs
+and endpoint orientations in the error calculation. The two factor
 fits use a local initialization obtained by independently
 perturbing the true curve parameters with standard deviation
 0.05. The simulation therefore tests local fitting rather
@@ -245,7 +246,7 @@ than global factor discovery.
      - 0.0749
    * - 4096
      - 0.040
-     - 0.8169
+     - 0.7631
      - 0.0812
      - 0.0558
    * - 32768
@@ -263,8 +264,8 @@ The constrained fit uses the deconvolved Gram residual with
 each row divided by the estimated monomial standard scale, clipped
 below at 0.03. In this fixture it keeps the endpoint error near
 the true-factor check, while kernel projection has substantially
-larger error. The comparison does not supply a general relative
-ordering of the two estimators or a global initialization.
+larger error. The initialization is local and the measured
+ordering is specific to this fixture.
 
 
 Data-driven initialization on a separate sample

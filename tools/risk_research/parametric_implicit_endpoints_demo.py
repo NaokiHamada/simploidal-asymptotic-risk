@@ -119,12 +119,20 @@ def _curve_points(np: Any, chart: Any, coordinate: Any) -> Any:
 
 
 def _loss(np: Any, optimize: Any, moments: Any, charts: Any, truth: Any) -> float:
-    target_errors = []
-    for i in range(2):
-        span = _estimate_endpoints(np, optimize, moments, charts, i)
-        found = _curve_points(np, charts[i], np.array(span))
-        target_errors.extend(np.linalg.norm(found - truth[i], axis=1))
-    return float(max(target_errors))
+    endpoints = [
+        _curve_points(np, charts[i], np.array(_estimate_endpoints(np, optimize, moments, charts, i)))
+        for i in range(2)
+    ]
+
+    def distance(first: Any, second: Any) -> float:
+        forward = np.linalg.norm(first - second, axis=1).max()
+        reverse = np.linalg.norm(first - second[::-1], axis=1).max()
+        return float(min(forward, reverse))
+
+    return min(
+        max(distance(endpoints[0], truth[i]), distance(endpoints[1], truth[1 - i]))
+        for i in (0, 1)
+    )
 
 
 def main() -> None:

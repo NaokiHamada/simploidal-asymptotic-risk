@@ -9,8 +9,8 @@ from typing import Any
 
 from tools.risk_research.parametric_implicit_endpoints_demo import (
     _curve_points,
-    _estimate_endpoints,
     _estimate_factors,
+    _loss,
     _moments,
 )
 
@@ -60,23 +60,6 @@ def _initializer(np: Any, optimize: Any, points: Any, std: float, rng: Any) -> A
         loss="soft_l1", f_scale=std, max_nfev=60,
     )
     return fit.x
-
-
-def _loss(np: Any, optimize: Any, moment: Any, fitted: Any, truth: Any) -> float:
-    endpoints = [
-        _curve_points(np, fitted[i], np.array(_estimate_endpoints(np, optimize, moment, fitted, i)))
-        for i in range(2)
-    ]
-
-    def distance(first: Any, second: Any) -> float:
-        forward = np.linalg.norm(first - second, axis=1).max()
-        reverse = np.linalg.norm(first - second[::-1], axis=1).max()
-        return float(min(forward, reverse))
-
-    return min(
-        max(distance(endpoints[0], truth[i]), distance(endpoints[1], truth[1 - i]))
-        for i in (0, 1)
-    )
 
 
 def main() -> None:
