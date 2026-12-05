@@ -1254,3 +1254,139 @@ For example, the variance floor :math:`1/8` is just above
 :math:`s_*\approx0.122515`. It is in the sharp exponent-16
 range, whereas the variance floor :math:`1/9` already
 requires at least exponent 24 under the larger null.
+
+Higher variance-floor transitions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The preceding polynomial argument gives a finite certificate
+at further odd Hermite quadrature orders. It also supplies
+matching lower bounds independently of the certificate.
+
+For :math:`k\ge1` put :math:`n=2k+1`. Let
+:math:`0<R_1<\cdots<R_k` be the squares of the positive
+standard Gaussian quadrature nodes of order :math:`n`,
+and set :math:`s_k=1/R_k`. Define
+
+.. math::
+
+   P(w)=w(R_k-w)\prod_{i<k}(w-R_i)^2,\qquad
+   L(t)=\sum_{j=1}^{2k} [w^j]P(w)\,(2j-1)!!\,t^j.
+
+For nonnegative :math:`t`, :math:`L(t)` is the expected
+localizing polynomial under the square of :math:`N(0,t)`.
+The polynomial is also used at real negative :math:`t`.
+
+.. prf:proposition:: A certificate for higher width exponents
+   :label: prop-mixture-null-higher-transitions
+
+   In the model of :prf:ref:`thm-unknown-shape-mixture-null`,
+   suppose
+
+   .. math::
+
+      \frac{(2k+1)!}{2}(1-t)-L(t)=(t-1)^2 B(t)
+
+   with :math:`B` strictly positive on :math:`\mathbb R`.
+   For :math:`\eta>s_k`, the singleton count is at most
+   order :math:`\Delta^{-8k}\log(1/\delta)`. At
+   :math:`\eta=s_k` it has exact exponent :math:`8k+4`.
+   For :math:`0<\eta<s_k` it has lower order
+   :math:`\Delta^{-(8k+8)}\log(1/\delta)` independently
+   of the positivity condition. Here and below an exact
+   exponent means matching bounds with the confidence factor
+   :math:`\log(1/\delta)`.
+
+.. prf:proof::
+
+   Normalize the shape squared to :math:`W=Z^2/s_k` and
+   the variance correction to :math:`Q=(V-v)/(h^2s_k)`.
+   The transformed moment relation in
+   :prf:ref:`thm-unknown-shape-mixture-null` is unchanged
+   in these units. The first :math:`2k` moments imply
+   :math:`\mathbb EP(W)=\mathbb EL(Q)+O(e/h^{4k})`.
+   The left-hand side is nonnegative. If
+   :math:`\eta>s_k` then :math:`\mathbb E Q` is bounded
+   away from one on the upper side for small
+   :math:`e/h^{4k}`. The tangent bounds
+   :math:`\mathbb EL(Q)` above by a negative constant,
+   giving uniform separation through observed degree
+   :math:`4k`.
+
+   At :math:`\eta=s_k`, if the moments through observed
+   degree :math:`4k+2` have :math:`e/h^{4k+2}\to0`, the
+   certificate implies
+   :math:`\mathbb E[(Q-1)^2B(Q)]=o(h^2)` and
+   :math:`\mathbb E Q\to1`. The degree of :math:`B`
+   is :math:`2k-2` and its leading coefficient is positive.
+   Since :math:`|Q|=O(h^{-2})`, the higher-power remainders
+   after linear expansion at one are bounded by
+   :math:`C h^{-2}(Q-1)^2 B(Q)` through degree
+   :math:`2k+1`. This forces the corresponding
+   :math:`Q` moments to tend to one. A subsequential
+   limit of :math:`W` therefore matches the first
+   :math:`2k+1` moments of the square of a standard
+   Gaussian and satisfies :math:`\mathbb E P(W)=0`.
+   Its support is among :math:`0,R_1,\ldots,R_k`.
+   The polynomial :math:`w\prod_{i=1}^k(w-R_i)^2`
+   vanishes on that support and has strictly positive
+   Gaussian-square expectation. This gives the required
+   separation through degree :math:`4k+2`. The
+   :math:`(2k+1)`-node Gaussian quadrature shape scaled to
+   variance :math:`s_k` with matched total variance
+   gives the lower bound by the Gaussian density expansion.
+
+   If :math:`\eta<s_k`, choose
+   :math:`s\in[\eta,s_k)` and scale this quadrature
+   to variance :math:`s`. The law of the squared shape
+   has mass at zero and at :math:`k` distinct interior
+   points of :math:`[0,1]`. Its first :math:`2k` moments
+   are interior to the compact support moment set since
+   a supporting polynomial would have at least
+   :math:`2k+1` roots counted with multiplicity.
+   Perturb the real variance correction from the constant
+   :math:`s` to a law on :math:`k+1` nearby distinct
+   points with the same mean. Its first :math:`2k`
+   moments, multiplied by :math:`(2j-1)!!`, are still
+   realizable by a shape squared on :math:`[0,1]`.
+   Its moment Gram matrix through degree :math:`k`
+   is positive definite. Prescribe the one remaining odd
+   scale moment using the shape moment of order
+   :math:`2k+1`. Compress multiplication to the
+   polynomials through degree :math:`k` as in
+   :prf:ref:`thm-mixture-null-four-moment-boundary`.
+   The spectral law at the constant realizes these
+   :math:`2k+1` moments since :math:`A^j1=x^j` for
+   :math:`j\le k` and the last moment is
+   :math:`\langle A^k1,A A^k1\rangle`.
+   The density comparison with this finite null scale
+   law matches through observed degree :math:`4k+2`,
+   giving chi-squared divergence :math:`O(h^{8k+8})`.
+
+An exact check of the hypothesis uses three ranges of the
+scale variable. For :math:`t<0` the coefficients of
+:math:`P` alternate in sign starting with a positive
+coefficient of :math:`w`. Consequently :math:`L(t)<0`
+there and the tangent is positive. On :math:`[0,1]`
+the Bernstein coefficients of the polynomial
+:math:`L(t)/(1-t)` of degree :math:`2k-1` are strictly
+below the tangent height except for the last coefficient
+at equality. This gives strict positivity of :math:`B`
+throughout :math:`[0,1)`. For :math:`t\ge1` the
+power coefficients of :math:`B(1+u)` are all positive.
+These latter two checks have been certified for
+:math:`k=1,\ldots,10`. The certificate isolates the largest
+root of :math:`\operatorname{He}_{2k+1}(\sqrt w)/\sqrt w`
+by rational intervals, reduces coefficients modulo that
+polynomial, and checks signs by rational interval evaluation.
+Run :code:`python -m tools.risk_research.projected_width_thresholds`
+to reproduce the thresholds.
+
+It follows that for :math:`2\le k\le10` the exact
+singleton exponent on :math:`s_k<\eta<s_{k-1}` is
+:math:`8k`, and at each of the ten thresholds
+:math:`\eta=s_k` it is :math:`8k+4`. For example
+:math:`s_3\approx0.07109444`: the exponent is 24
+between :math:`s_3` and :math:`s_2`, and 28 at
+:math:`s_3`. The lowest certified threshold is
+:math:`s_{10}\approx0.01623039`. The positivity
+criterion beyond the verified range remains open.

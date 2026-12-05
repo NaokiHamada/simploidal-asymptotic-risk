@@ -340,14 +340,14 @@ and single Gaussian noise, the exact worst singleton exponent
 follows from the largest Hermite quadrature node allowed by a
 positive variance floor. Independent pairs retain the fourth-power
 order. Allowing bounded Gaussian scale mixtures under the
-point null changes the sharp singleton exponent to 16 between
-the open variance-floor thresholds :math:`(5+\sqrt{10})^{-1}`
-and :math:`1/3`. At the lower threshold it is 20, and
-below it at least 24. At the upper threshold it is 12, and
-above it 8. A supporting polynomial of the compact shape
-moment set proves the lower transition. The next checkpoint
-is to see which higher Gaussian quadrature thresholds admit
-such bounds.
+point null changes the sharp singleton exponents. The largest
+ten variance-floor thresholds were certified exactly by
+univariate polynomials at odd Hermite quadrature orders.
+Between consecutive thresholds the exponent is constant,
+and at a threshold it exceeds the exponent immediately above
+it by four. The next checkpoint is to prove the polynomial
+certificate for general order or find a counterexample, then
+use the certified orders to price sparse independent repeats.
 
 Publication
 -----------
