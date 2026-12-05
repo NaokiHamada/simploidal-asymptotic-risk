@@ -23,4 +23,5 @@ evaluation measure is specified separately from the sampling proportions.
    gap_query_design
    seam_design
    pareto_oracles
+   passive_topology
    references

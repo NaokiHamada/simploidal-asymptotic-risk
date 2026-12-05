@@ -224,10 +224,11 @@ the quadratic remainder. The reproducible three-chart comparison
 records certification, wrong decisions, and excess risk under a
 declared fallback. :doc:`pareto_oracles` gives an explicit
 oracle separation for Pareto component recovery and a case with
-the same front and different decision-space topology. Next,
-test a recovery policy on this oracle benchmark and add a model
-with unknown chart coordinates before interpreting the result
-as recovery for general optimization problems.
+the same front and different decision-space topology.
+:doc:`passive_topology` then gives a weak-component detection
+benchmark with latent chart labels and unknown normal translation.
+Next, assess chart identification in settings where the reference
+geometry has to be fitted and its uncertainty enters detection.
 
 Publication
 -----------

@@ -2,7 +2,7 @@ Which Pareto components can an oracle reveal?
 ==============================================
 
 The distinction between decision-space and objective-space topology
-in :doc:\`research_program\` already matters for a continuous
+in :doc:`research_program` already matters for a continuous
 piecewise affine map on one interval. This chapter compares two
 different actions. A value call at a given decision returns both
 objective values. A weighted-sum solve at a given weight returns
@@ -21,40 +21,40 @@ of a vector contribute only one point to the front.
 .. prf:theorem:: An explicit Pareto topology test with two oracles
    :label: thm-pareto-gap-oracle
 
-   For every :math:\`M\geq1\` there is a finite family
-   :math:\`F_0,F_1,\ldots,F_M:[0,1]\to\mathbb R^2\` of
+   For every :math:`M\geq1` there is a finite family
+   :math:`F_0,F_1,\ldots,F_M:[0,1]\to\mathbb R^2` of
    continuous piecewise affine maps, coordinatewise
-   :math:\`12(M+2)\`-Lipschitz, with the following properties.
+   :math:`12(M+2)`-Lipschitz, with the following properties.
 
-   * The Pareto set and front of :math:\`F_0\` each have two
-     connected components, and those of each :math:\`F_i\`,
-     :math:\`i>0\`, each have three.
-   * For every :math:\`\lambda\in[0,1]\`, the complete solution
+   * The Pareto set and front of :math:`F_0` each have two
+     connected components, and those of each :math:`F_i`,
+     :math:`i>0`, each have three.
+   * For every :math:`\lambda\in[0,1]`, the complete solution
      sets and objective values of the exact weighted-sum solve
      agree across the family. The binary decision whether there
      are three components has minimax error one half even with
      arbitrarily many such solves.
    * With exact value calls at arbitrary decisions, the minimax
-     binary error under a hard budget of :math:\`k\` calls is
-     :math:\`(1-q)/(2-q)\`, with :math:\`q=\min(k/M,1)\`.
+     binary error under a hard budget of :math:`k` calls is
+     :math:`(1-q)/(2-q)`, with :math:`q=\min(k/M,1)`.
 
 .. prf:proof::
 
-   Divide the decision interval into :math:\`M+2\` equal slots
-   of length :math:\`\ell=1/(M+2)\` with disjoint interiors.
+   Divide the decision interval into :math:`M+2` equal slots
+   of length :math:`\ell=1/(M+2)` with disjoint interiors.
    In each slot let a scalar tent with flat top be zero at
    the endpoints, grow linearly to one over the first quarter,
    stay at one over the middle half, and decrease linearly to
    zero over the last quarter. Extend it by zero outside
-   the slot. Use baseline objective vector :math:\`(3,3)\`.
-   In the first two slots, interpolate from :math:\`(3,3)\`
-   toward :math:\`(0,2)\` and :math:\`(2,0)\`, respectively,
+   the slot. Use baseline objective vector :math:`(3,3)`.
+   In the first two slots, interpolate from :math:`(3,3)`
+   toward :math:`(0,2)` and :math:`(2,0)`, respectively,
    with the local tent value as interpolation fraction.
-   This defines :math:\`F_0\`, with baseline values in the
-   other slots. For :math:\`F_i\`, interpolate in candidate
-   slot :math:\`i\` toward :math:\`(5/4,5/4)\` in the same way.
+   This defines :math:`F_0`, with baseline values in the
+   other slots. For :math:`F_i`, interpolate in candidate
+   slot :math:`i` toward :math:`(5/4,5/4)` in the same way.
    The slopes in each coordinate are bounded by
-   :math:\`3(4/\ell)\`, giving the Lipschitz bound.
+   :math:`3(4/\ell)`, giving the Lipschitz bound.
 
    Each ramp is strictly dominated by its flat top. The
    three flat-top vectors are pairwise incomparable when
@@ -64,9 +64,9 @@ of a vector contribute only one point to the front.
    two or three distinct objective vectors.
 
    The lower of the two anchor scalarizations is
-   :math:\`\min(2\lambda,2(1-\lambda))\leq1\`.
+   :math:`\min(2\lambda,2(1-\lambda))\leq1`.
    Every point in the modified candidate slot has both
-   coordinates at least :math:\`5/4\`, so the set of
+   coordinates at least :math:`5/4`, so the set of
    weighted-sum minimizers comprises only the same anchor
    plateaus, including both of them at a weight tie. Their
    objectives are unchanged, so even adaptive solves return
@@ -77,7 +77,7 @@ of a vector contribute only one point to the front.
    null only within its own slot interior. A probe at its
    center detects the difference exactly. Apply the
    untouched-candidate proof and randomization in
-   :prf:ref:\`thm-gap-query-minimax\` with a slot in place of
+   :prf:ref:`thm-gap-query-minimax` with a slot in place of
    each candidate gap. The binary labels in this construction
    are the two possible component counts.
 
