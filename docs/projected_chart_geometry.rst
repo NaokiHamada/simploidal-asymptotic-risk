@@ -1,0 +1,472 @@
+Recovering curved charts from projected moments
+================================================
+
+A point cloud can contain curved components even when its tangential
+projection has interval support. Consider disjoint intervals
+:math:`I_i=[a_i,b_i]\subset[-1,1]` in a specified projection
+direction. Let the latent projected coordinate :math:`X` have
+a positive piecewise polynomial density :math:`f_i` of degree
+at most :math:`d` on each interval, and let the transverse
+mean on that component be a polynomial :math:`p_i(X)` of degree
+at most :math:`D`. The chart labels and intrinsic coordinates
+are unobserved. Measurements are
+:math:`U=X+\sigma Z` and :math:`V=p_i(X)+E`, where
+:math:`Z` is standard Gaussian independent of :math:`X`,
+the scale :math:`\sigma>0` is known, and :math:`E` is centered finite-variance
+noise independent of :math:`(X,Z)`.
+The projection is an input to this model.
+
+.. prf:theorem:: Population identification of separated polynomial graph charts
+   :label: thm-projected-chart-moments
+
+   The projected marginal population moments needed in
+   :prf:ref:`thm-passive-piecewise-polynomial-endpoints`
+   determine the intervals. If there are :math:`r` intervals,
+   the first :math:`r(d+1)` deconvolved marginal moments and
+   the first :math:`r(d+D+1)` deconvolved mixed moments
+   determine the density and every chart polynomial. The
+   mixed moment of order :math:`k` here is
+   :math:`\mathbb E[\sigma^k\mathrm{He}_k(U/\sigma)V]`,
+   starting at order zero.
+
+.. prf:proof::
+
+   The projection has the previously treated piecewise polynomial
+   density plus known Gaussian measurement noise, so its marginal
+   moments determine the interval endpoints. To recover
+   coefficients on those intervals, fix an integer :math:`q\geq0`
+   and write :math:`s=r(q+1)`. The space of functions that
+   are polynomial of degree at most :math:`q` on each
+   interval and zero elsewhere has dimension :math:`s`.
+   The map taking their ordinary Lebesgue moments
+   of orders zero through :math:`s-1` is injective.
+   Indeed a nonzero such function has at most
+   :math:`rq+(r-1)=s-1` sign changes after ignoring its
+   zero intervals and isolated zeros. A change across
+   distinct nonzero intervals can be marked in the
+   intervening gap. A polynomial with simple zeros at
+   just these sign changes, and with a suitable leading
+   sign, has product with the function nonnegative
+   almost everywhere and strictly positive on a set of
+   positive measure. Thus it cannot integrate to zero,
+   contradicting vanishing moments through degree
+   :math:`s-1`. This proves invertibility.
+
+   Gaussian deconvolution gives
+   :math:`\mathbb E[\sigma^k\mathrm{He}_k(U/\sigma)\mid X]=X^k`.
+   For the mixed moments, conditional independence
+   gives the Lebesgue moments of the function
+   :math:`g_i(x)=f_i(x)p_i(x)` on interval :math:`i`,
+   because :math:`E` has zero mean. Invert the two linear
+   moment maps with degrees :math:`d` and :math:`d+D`
+   for the density and :math:`g`, respectively. On a
+   nontrivial subinterval where :math:`f_i>0`
+   the quotient :math:`g_i/f_i` equals :math:`p_i`.
+   A polynomial is determined by its values on any such
+   subinterval, which proves chart identification.
+
+Endpoint error in the coefficient solve
+---------------------------------------
+
+For degree :math:`q`, let :math:`L_q` denote the
+square matrix of the moment map just used, in the local
+monomial basis :math:`1,x,\ldots,x^q` on each interval.
+Each column integrates these monomials against the global
+moment tests over the corresponding interval. Let
+:math:`s_q=r(q+1)` and let :math:`\lambda_q>0` be the
+smallest singular value of this known-interval matrix.
+
+.. prf:proposition:: Stability with estimated projection endpoints
+   :label: prop-projected-chart-coefficient-stability
+
+   Suppose ordered estimated endpoints are within
+   :math:`\varepsilon` of the true endpoints and remain
+   in :math:`[-1,1]`, with the same association into
+   disjoint intervals. Suppose the corresponding estimated
+   moments are within :math:`\beta` coordinatewise.
+   If :math:`2s_q\varepsilon\leq\lambda_q/2` then the
+   coefficient solve using the estimated intervals is
+   invertible, and its error for a true coefficient vector
+   :math:`c` is bounded by
+
+   .. math::
+
+      \|\hat c-c\|_2
+       \leq \frac{2}{\lambda_q}
+          \left(\sqrt{s_q}\,\beta
+                    +2s_q\varepsilon\|c\|_2\right).
+
+.. prf:proof::
+
+   The endpoints move each matrix integration bound by
+   at most :math:`\varepsilon`. The monomial
+   integrand has absolute value at most one on
+   :math:`[-1,1]`. Thus every matrix entry changes
+   by at most :math:`2\varepsilon`, and its operator
+   norm changes by at most :math:`2s_q\varepsilon`.
+   The inverse norm of the estimated matrix is then
+   at most :math:`2/\lambda_q`. Subtracting the two
+   linear systems yields the bound.
+
+With a fresh estimating sample, the projected and mixed moment
+statistics have bounded variance when the chart values and the
+transverse noise variance are bounded, because the projected latent
+coordinate lies in a compact interval. Thus a simultaneous
+coordinatewise accuracy :math:`\beta` can be obtained by
+median-of-means at the cost of order
+:math:`(1+C/\beta^2)\log(s_q/\delta)` rows for a computable
+moment variance bound :math:`C`.
+On a subinterval with density uniformly above a prescribed
+positive level, the two polynomial coefficient bounds control the
+quotient :math:`\hat g/\hat f` once the density error is below
+half that level. This separates uncertainty in the projected
+support from uncertainty in the estimated chart.
+
+Several graph charts on the same projected interval
+----------------------------------------------------
+
+Separating the projected intervals is one way to find the
+charts. A different population model allows whole intervals
+to overlap. Let all :math:`m\leq M` charts be graphs of pairwise
+distinct polynomials :math:`p_i` of degree at most :math:`D`
+on the same known interval :math:`I`. Let their sampling
+densities :math:`f_i` be nonzero nonnegative polynomials of
+degree at most :math:`d` there, with their integrals summing
+to one. Chart labels remain unobserved. Let both coordinate
+measurement noises be independent Gaussian errors with known
+variances, also independent of the latent point.
+
+.. prf:proposition:: Population recovery of the polynomial sheets
+   :label: prop-projected-overlapping-charts
+
+   All chart polynomials are determined up to permutation by
+   the deconvolved mixed population moments
+   :math:`\mathbb E[X^j Y^k]` for
+   :math:`0\leq k\leq2M-1` and :math:`0\leq j\leq d+kD`,
+   where :math:`Y` denotes the latent transverse coordinate.
+
+.. prf:proof::
+
+   Products of the one-dimensional Gaussian deconvolution
+   polynomials recover these moments from the noisy
+   coordinates by independence conditional on the latent
+   point. For each transverse order :math:`k` define
+
+   .. math::
+
+      g_k(x)=\sum_{i=1}^m f_i(x)p_i(x)^k.
+
+   The observed mixed moments are the ordinary Lebesgue
+   moments of :math:`g_k` on :math:`I`.
+   As :math:`g_k` has degree at most :math:`d+kD`,
+   the one-interval moment map from
+   :prf:ref:`thm-projected-chart-moments` recovers it.
+
+   At an intrinsic coordinate :math:`x`, the Hankel
+   matrix of :math:`g_0(x),\ldots,g_{2M-2}(x)` is the
+   moment matrix of a nonnegative finite measure with
+   atoms :math:`p_i(x)` and weights :math:`f_i(x)`.
+   Its rank equals :math:`m` when every density is
+   positive and all chart values differ. The exceptional
+   coordinates are finite: the densities and pairwise
+   polynomial differences are nonzero polynomials.
+   Thus the maximum rank over :math:`I` is :math:`m`.
+   At each rank-full coordinate, the leading
+   Hankel system from
+   :prf:ref:`thm-passive-unknown-width-rank` recovers
+   the monic polynomial in :math:`y` whose roots
+   are the :math:`m` chart values. This uses
+   :math:`g_k(x)` through order :math:`2m-1`.
+
+   Globally this monic polynomial is
+   :math:`B(x,y)=\prod_{i=1}^m(y-p_i(x))`.
+   Each coefficient of :math:`y^{m-j}` is a polynomial
+   in :math:`x` of degree at most :math:`jD`, so values
+   at :math:`mD+1` distinct rank-full coordinates
+   determine all coefficients by interpolation.
+   Factoring in :math:`\mathbb R[x,y]` recovers the
+   multiset of graph polynomials.
+
+Incidence at a crossing is a separate target. For example,
+two labeled sheets :math:`y=x` and :math:`y=-x` with
+the same positive sampling density give the same law of
+embedded observations whether the two preimages of the
+origin are identified or carry separate chart labels.
+Identification changes the connectedness of the abstract
+domain. The shared image and its sampling law are unchanged,
+so data in this observation model leave that incidence
+decision ambiguous.
+
+Stable ordinate recovery at separated coordinates
+--------------------------------------------------
+
+For the shared-projection model, fix a coordinate :math:`x`
+at which all :math:`f_i(x)\geq w_0>0`, all ordinate values
+lie in :math:`[-1,1]`, and all pairwise ordinate distances
+are at least :math:`\Delta\in(0,2]`. The ordinates may
+always be rescaled when an upper bound is available.
+
+.. prf:proposition:: A Hankel pencil bound for the local sheet values
+   :label: prop-projected-sheet-stability
+
+   Put :math:`\gamma=(w_0/M)(\Delta/2)^{2(M-1)}`.
+   If every estimated :math:`g_k(x)`, for
+   :math:`0\leq k\leq2M-1`, has error at most
+   :math:`\beta\leq\gamma/(4M)`, the number :math:`m`
+   of sheets is recovered by the Hankel eigenvalue threshold
+   :math:`\gamma/2`. Sorted generalized eigenvalues of
+   the leading shifted and unshifted estimated moment
+   matrices of size :math:`m` recover the sorted
+   ordinates with maximum error at most
+
+   .. math::
+
+      \frac{2M\beta}{\gamma-M\beta}.
+
+.. prf:proof::
+
+   The rank and gap bound follows from the positive
+   Vandermonde argument of
+   :prf:ref:`prop-passive-deconvolved-moment-rank`.
+   The weights here are density evaluations and need not
+   sum to one for that argument. The Hankel perturbation has
+   operator norm at most :math:`M\beta`, proving the rank
+   certificate and positive definiteness of the estimated
+   leading unshifted block.
+
+   For the exact leading blocks :math:`H,G`, with
+   :math:`G` the block shifted by one transverse moment,
+   the quotient :math:`v^\top Gv/(v^\top Hv)` is a
+   weighted average of the ordinates and belongs to
+   :math:`[-1,1]` for all nonzero :math:`v`.
+   Both estimated blocks have operator error at most
+   :math:`M\beta`, while
+   :math:`v^\top \hat H v\geq(\gamma-M\beta)\|v\|^2`.
+   Subtracting the quotients therefore bounds their
+   absolute difference by the displayed amount,
+   uniformly in :math:`v`. The generalized min-max
+   principle transfers this bound to the ordered
+   eigenvalues. The exact generalized eigenvalues are
+   the ordinates by simultaneous congruence of the
+   two exact blocks to their weight and
+   weight-times-ordinate diagonal matrices.
+
+The estimate is local to coordinates where the densities and
+ordinate gaps meet the specified margins. The guarantee therefore
+describes the resolution of the recovered sheets independently
+of the unknown abstract incidence at a crossing.
+
+An estimated projection direction
+---------------------------------
+
+A small rotation can be treated as a controlled model error
+in the deconvolved moment method. Suppose the latent support
+of the separated-interval model lies in the Euclidean ball
+of radius :math:`R` about the chosen origin. Assume each
+polynomial graph has slope bounded in magnitude by
+:math:`L` on its true projected interval. Use independent
+isotropic Gaussian measurement noise with known coordinate
+variance, so that a rotated measurement has the same noise
+law conditional on the rotation. The rotation is supplied
+by an independent pilot.
+
+.. prf:proposition:: Deterministic projection tolerances
+   :label: prop-projected-chart-rotation-stability
+
+   Let :math:`\alpha` be the angular error and put
+   :math:`u=2R|\sin(\alpha/2)|`, the maximum
+   displacement of a latent point under the rotation.
+   If :math:`\cos\alpha-|\sin\alpha|L>0`, every chart
+   remains a graph in the rotated coordinates. If the
+   true projected intervals have gaps larger than
+   :math:`2u`, the rotated projections remain disjoint.
+   For rotated latent coordinates :math:`X',Y'`, the
+   deterministic marginal moment errors for :math:`k\geq1`
+   and mixed moment errors for :math:`k\geq0` satisfy
+
+   .. math::
+
+      |\mathbb E[(X')^k]-\mathbb E[X^k]|
+            \leq kR^{k-1}u,
+      \qquad
+      |\mathbb E[(X')^kY']-\mathbb E[X^k Y]|
+            \leq (k+1)R^k u.
+
+.. prf:proof::
+
+   The rotated projected coordinate along a chart is
+   :math:`\cos\alpha\,x+\sin\alpha\,p_i(x)`. Its
+   derivative is bounded below by the stated positive
+   quantity, so it is strictly increasing and its image
+   endpoints are the rotations of the original endpoints.
+   Each input or output coordinate changes by at most
+   :math:`u`, since the Euclidean norm of a two-dimensional
+   rotation minus the identity is :math:`2|\sin(\alpha/2)|`.
+   This gives the gap claim. Both original and rotated
+   coordinates have magnitude at most :math:`R`, since
+   rotations preserve the Euclidean norm. The identity
+   for the difference of powers gives the marginal bound
+   pointwise. For the product, add and subtract
+   :math:`(X')^kY`; the parts are bounded by
+   :math:`R^k u` and :math:`kR^k u`.
+   Taking expectations proves both inequalities.
+
+These tolerances can be added to the coordinatewise estimation
+errors in the earlier endpoint and chart coefficient certificates.
+For example, when using derivative moments of degree
+:math:`d+1`, multiply the marginal moment tolerance by the
+corresponding falling factorial before comparing with the
+signed-moment error bound. The fitted projection is usable
+for that certificate if its deterministic contribution and
+the fresh sample error fit within the same tolerance.
+
+A projection direction can be estimated independently when it
+is defined as the leading eigenvector of the population covariance.
+Suppose that covariance has eigengap at least :math:`\kappa>0`.
+Use a pilot of independent scaled pair differences and estimate
+each covariance entry by median-of-means. The fourth moments of
+the pair differences are of order :math:`(R+\sigma)^4`.
+By estimating the four entries and using the Frobenius norm, order
+
+.. math::
+
+   \left(1+\frac{(R+\sigma)^4}{\kappa^2 a^2}\right)\log(1/\delta)
+
+pilot rows suffice for covariance operator error at most
+:math:`\kappa a/2` with probability :math:`1-\delta`, for
+:math:`0<a\leq1/2`. If :math:`\hat v` is the estimated
+leading eigenvector and :math:`w` the exact perpendicular
+eigenvector of eigenvalue :math:`\lambda_2`, then
+
+.. math::
+
+   |\langle w,\hat v\rangle|
+     \leq \frac{\|\hat C-C\|}{\hat\lambda_1-\lambda_2}
+     \leq \frac{\|\hat C-C\|}{\kappa-\|\hat C-C\|}
+     \leq a.
+
+The first bound is the estimated eigenvector equation projected
+onto :math:`w`, and the second is eigenvalue perturbation.
+Choose the axes with consistent signs and use this angle in
+:prf:ref:`prop-projected-chart-rotation-stability`.
+The model requires the stated graph and gap conditions in the
+population leading projection.
+
+Using the covariance of projected moment estimates
+---------------------------------------------------
+
+A moment vector computed from the same cloud points has correlated
+entries. Suppose the projection intervals and their sampling
+densities are known, and the graph coefficients of interest are
+stacked in :math:`c`. For transverse degree :math:`D`, the
+mean vector of the deconvolved mixed moment statistics is
+:math:`Tc`, with
+
+.. math::
+
+   T_{k,(i,j)}=\int_{I_i} x^{k+j} f_i(x)\,dx,
+                         \qquad 0\leq j\leq D.
+
+The first :math:`r(D+1)` rows are invertible by the
+sign-change proof of :prf:ref:`thm-projected-chart-moments`,
+since multiplication by the positive density preserves signs.
+Additional moment rows give an overdetermined system. Write
+:math:`\Sigma_m` for the covariance of the complete moment
+vector contributed by one observation, and suppose it is
+positive definite.
+
+.. prf:proposition:: Optimal linear fitting from projected moments
+   :label: prop-projected-moment-gls
+
+   Let :math:`\bar m` average the moment vectors of
+   :math:`n` independent observations. When
+   :math:`\Sigma_m` is known, the linear unbiased
+   estimator of minimum covariance uses
+
+   .. math::
+
+      A_*=(T^\top\Sigma_m^{-1}T)^{-1}T^\top\Sigma_m^{-1},
+      \qquad \hat c=A_*\bar m.
+
+   Its covariance is :math:`(T^\top\Sigma_m^{-1}T)^{-1}/n`.
+   The corresponding integrated geometry risk is the trace of
+   this covariance times the evaluation Gram of the chart basis.
+
+   Suppose an independent pilot supplies a covariance estimate
+   :math:`\widehat\Sigma_m` with
+
+   .. math::
+
+      (1-\eta)\Sigma_m\preceq\widehat\Sigma_m
+         \preceq(1+\eta)\Sigma_m,
+      \qquad 0\leq\eta<1.
+
+   Conditional on that pilot, the estimator obtained by
+   replacing :math:`\Sigma_m` with :math:`\widehat\Sigma_m`
+   in :math:`A_*` has covariance bounded above by
+   :math:`(1+\eta)/(1-\eta)` times the oracle covariance.
+
+.. prf:proof::
+
+   Every linear unbiased estimator has matrix :math:`A`
+   with :math:`AT=I`. The difference in the covariance
+   matrices, multiplied by :math:`n`, is
+   :math:`(A-A_*)\Sigma_m(A-A_*)^\top`, since the cross
+   terms vanish by :math:`(A-A_*)T=0`.
+   This gives the minimum in positive semidefinite order.
+
+   With :math:`W=\widehat\Sigma_m^{-1}` and
+   :math:`H=T^\top W T`, the conditional covariance is
+   :math:`H^{-1}T^\top W\Sigma_m WT H^{-1}/n`.
+   The assumed comparison gives the bounds
+
+   .. math::
+
+      W\Sigma_m W\preceq W/(1-\eta),\qquad
+      H^{-1}\preceq(1+\eta)(T^\top\Sigma_m^{-1}T)^{-1}.
+
+   Applying these inequalities proves the bound.
+
+For example, consider two quadratic charts on
+:math:`[-1,-7/20]` and :math:`[1/5,17/20]`, with uniform
+within-chart sampling masses :math:`11/20,9/20`. Their
+coefficient vectors in monomials are
+:math:`(1/5,3/10,1/5)` and :math:`(-1/10,1/5,-3/20)`.
+Use independent normal noise of standard deviation
+:math:`3/20` in the transverse coordinate. Compute the
+measurement moment vectors in orders zero through seven by
+deconvolution in the projected coordinate. The next table
+uses identical geometry rows and evaluates with the
+sampling measure. Its entries are integrated risks multiplied
+by :math:`n`, rounded from exact rational calculations.
+
+.. list-table:: Risk for projected moment fitting
+   :header-rows: 1
+
+   * - Projected noise standard deviation
+     - Six moments
+     - Eight, equal weights
+     - Eight, covariance weighted
+   * - 0
+     - 0.176860
+     - 0.185190
+     - 0.166574
+   * - 0.05
+     - 0.219688
+     - 0.245727
+     - 0.187415
+   * - 0.12
+     - 0.531740
+     - 0.766021
+     - 0.339884
+
+In this example the equal-weight fit becomes worse when the
+extra moments are included, while weighting by their covariance
+improves the fit. The covariance-weighted column is an oracle
+comparison. The pilot comparison above prices estimation error
+in that covariance. Its practical gain must also cover the
+rows spent on the pilot.
+
+.. code-block:: bash
+
+   python -m tools.risk_research.projected_moment_benchmark

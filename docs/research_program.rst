@@ -229,9 +229,27 @@ the same front and different decision-space topology.
 benchmarks with latent chart labels, unknown normal translation,
 unknown direction, and unknown measurement covariance. The chapter
 also prices reference observations and compares passive sampling
-with a controlled-window oracle. Next, assess chart identification
-where directions or chart shapes vary locally, using these
-weak-component detection guarantees as baselines.
+with a controlled-window oracle. A moment-matched construction
+gives a finite-resolution lower bound for detecting extra support
+components under Gaussian measurement noise. Deconvolved Hankel
+matrices give a component-count certificate in the known-width
+family, and signed moments give endpoint guarantees with unknown
+widths for a piecewise uniform density. A confluent moment
+certificate extends endpoint recovery to piecewise polynomial
+densities with explicit boundary-derivative margins.
+:doc:`projected_chart_geometry` shows how to recover curved graph
+charts after finding separated intervals in a known projection.
+It also identifies polynomial sheets from population mixed moments
+when they share a projected interval. A local Hankel pencil bound
+certifies sheet values where ordinate gaps and densities satisfy
+stated margins. Incidence at a crossing can remain ambiguous.
+A covariance pilot and rotation bounds quantify the extra moment
+error from an estimated projection under a graph and eigengap
+condition. The covariance-weighted mixed-moment fit gives an exact
+oracle baseline, a finite-risk bound under an independent
+covariance pilot, and an explicit quadratic benchmark. Next, test
+the full projected-fit pipeline under approximate density or
+geometry models and quantify when its error margins are attainable.
 
 Publication
 -----------
