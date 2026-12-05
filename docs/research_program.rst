@@ -461,7 +461,13 @@ rotation planes and supplied eigenvalues, :doc:`projected_spectral_rotation`
 determines the optimal angular risk over predetermined schedules up to
 universal factors. It gives a geometric-mean repeat-depth rule for
 a single pair of nonzero variances. The next checkpoint is to estimate
-the rotation planes as well as their angles.
+the rotation planes as well as their angles. A complementary Gaussian
+model in :doc:`projected_gaussian_screening` shows that screening
+sites by their initial response and targeting fresh repeats yields
+a logarithmic angular gain at fixed known width. Its adaptive lower
+bound uses a cap on the contribution of every latent site. The next
+checkpoint is to quantify how much of the gain survives when the
+latent distribution or the width is unknown.
 
 Publication
 -----------
