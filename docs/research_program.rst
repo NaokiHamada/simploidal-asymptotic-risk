@@ -169,9 +169,11 @@ source revisions, protocols, and failure cases.
 and uniform queries on the ZDT3 efficient slice.
 :doc:`zdt3_joint_structure_fit` charges both structural and
 fitting queries and compares degree and allocated prediction risk.
-The next benchmark
-can withhold the efficient slice while retaining a known reference
-Pareto set and at least one topological feature the learner could miss. Specify whether an evaluation is
+:doc:`zdt3_hidden_slice` hides the efficient slice in the input box,
+charges balanced contrast probes to estimate it, and propagates slice
+error to the structural certificates. The next benchmark can relax
+the quadratic nuisance-coordinate model while retaining a reference
+Pareto set. Specify whether an evaluation is
 an objective or constraint call, a scalarized solve, or another operation,
 and charge the corresponding costs to every method. Verify what the chosen
 oracle can expose about the target. Compare against an equal-cost
