@@ -2777,3 +2777,484 @@ variance must still be priced when converting that gain to
 a finite test. Run
 :code:`python -m tools.risk_research.projected_scalar_moment_bounds`
 for the exact paired covariance calculations.
+
+
+Allocating separate pilots for a scalar finite test
+---------------------------------------------------
+
+The scalar procedure has two pilot costs. The first controls
+the product remainder from estimating the noise and latent
+moments. The second can estimate the variance of the fixed
+scalar row after conditioning on the first pilot. Let
+:math:`N` be the budget in independent pairs,
+:math:`s` pairs used for the moment pilot, and
+:math:`t` pairs for the scalar variance pilot. Use
+:math:`n=N-s-t` pairs for the final contrast.
+
+Suppose the moment pilot gives componentwise errors
+of order :math:`s^{-1/2}` with uniform constants and the
+triangular inverse and contrast are bounded. The product
+remainder is then at most :math:`A/s`, for a suitable
+positive constant :math:`A`. After fixing the scalar row
+using the first pilot, apply median-of-means to squared
+differences of independent scalar rows from the second pilot.
+A known conditional fourth-moment envelope yields an absolute
+variance error radius proportional to :math:`t^{-1/2}`.
+On the variance event the sample estimate plus this radius
+is at most :math:`V+C/\sqrt t`, where :math:`V>0`
+is the true conditional scalar variance and :math:`C`
+is a positive constant. Pricing the main-stage variance and
+support allowance separately gives the sampling radius model
+
+.. math::
+
+   {\cal R}(s,t)=\frac{A}{s}
+           +B\sqrt{\frac{1+D/\sqrt t}{N-s-t}},
+              \qquad A,B,D>0 .
+
+Here :math:`B` includes the true standard deviation and
+the main block cost. The ratio :math:`D` is the variance
+uncertainty constant divided by :math:`V`. Pilot events
+and the main sampling event can be combined by a union bound.
+
+.. prf:proposition:: Optimal continuous allocations for the two pilot costs
+   :label: prop-two-pilot-paired-allocation
+
+   With fixed positive :math:`A,B,D`, the unique
+   continuous minimizer of :math:`{\cal R}` satisfies,
+   writing :math:`n=N-s-t`,
+
+   .. math::
+
+      s=\sqrt{2A/B}\;n^{3/4}(1+D/\sqrt t)^{-1/4},
+      \qquad
+      2t^{3/2}+2Dt=Dn.
+
+   As :math:`N\to\infty`, these counts satisfy
+
+   .. math::
+
+      s\sim\sqrt{2A/B}\,N^{3/4},\qquad
+      t\sim(D/2)^{2/3}N^{2/3},\qquad
+      {\cal R}(s,t)\sim B/\sqrt N.
+
+.. prf:proof::
+
+   The radius grows without bound at the boundary
+   :math:`s=0`, :math:`t=0`, or :math:`n=0`.
+   Differentiating at an interior minimizer gives the
+   two equations. For fixed :math:`n>0` the second
+   equation has one positive solution :math:`t(n)`
+   increasing in :math:`n`. Then the first gives
+   :math:`s(n)` increasing in :math:`n` too.
+   Consequently :math:`n+s(n)+t(n)=N` has a unique
+   root. This also provides a nested scalar search for
+   the optimal allocation.
+
+   Choosing positive counts of orders :math:`N^{3/4}`
+   and :math:`N^{2/3}` makes
+   :math:`\sqrt N{\cal R}(s,t)` tend to :math:`B`.
+   Since :math:`{\cal R}\ge B/\sqrt n`, the
+   minimizing main count therefore satisfies
+   :math:`n/N\to1`. The two equations give the claimed
+   pilot asymptotics and the limiting radius.
+
+Reference calculation for the order-seven contrast
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The table uses the reference scalar contrast of the preceding
+section. For the moment pilot it uses the true feature
+variances and the population inverse to evaluate the
+coefficient of the product bound. The scalar variance
+and its fourth central moment come from the exact joint
+pair law. The moment, variance and main block counts used
+in the constants are 53, 35 and 33, respectively. The
+calculation describes a reference budget, with continuous
+counts and without the separate support allowance.
+
+.. list-table:: Reference fractions and radius after both pilots
+   :header-rows: 1
+
+   * - Raw error
+     - Budget in pairs
+     - Moment pilot fraction
+     - Variance pilot fraction
+     - Radius
+   * - Gaussian
+     - 32768
+     - 0.419
+     - 0.170
+     - 0.009459
+   * - Gaussian
+     - 1000000
+     - 0.296
+     - 0.139
+     - 0.000710
+   * - Gaussian
+     - 100000000
+     - 0.140
+     - 0.054
+     - 0.000039
+   * - Mixture
+     - 32768
+     - 0.317
+     - 0.221
+     - 0.029352
+   * - Mixture
+     - 1000000
+     - 0.227
+     - 0.223
+     - 0.002017
+   * - Mixture
+     - 100000000
+     - 0.122
+     - 0.133
+     - 0.000084
+
+These radii price a conservative guarantee, whereas the previous
+finite rejection rates used a studentized limit. The fact that a
+reference radius exceeds the tilt signal at a given budget limits
+this guarantee for that budget. Run
+:code:`python -m tools.risk_research.projected_two_pilot_allocation`
+for the population moment calculation and allocation search.
+
+
+A clipped scalar rule with one moment pilot
+-------------------------------------------
+
+A known conditional fourth-moment envelope also permits a
+variance-sensitive bound based on the main sample. After the
+moment pilot fixes the row :math:`Z=Z_\omega`, suppose
+:math:`\mathbb E[|Z|^4\mid\text{pilot}]\le U`. For
+example, a bounded Gaussian scale model controls the
+:math:`L^4` norms of powers of the pair mean and half
+difference. Combining those norms with the absolute polynomial
+coefficients yields a conditional envelope.
+
+For independent main rows, let
+:math:`Y_i=\max(-\tau,\min(Z_i,\tau))`. Write
+:math:`\bar Y` and :math:`\hat V_Y` for their sample
+mean and unbiased variance.
+
+.. prf:proposition:: Finite radius for the clipped scalar contrast
+   :label: prop-clipped-scalar-paired-certificate
+
+   For a threshold :math:`\tau>0` fixed before the main
+   sample, the following conditional bound holds with
+   probability at least :math:`1-\delta`:
+
+   .. math::
+
+      |\bar Y-\mathbb E[Z\mid\text{pilot}]|
+         \le
+           \sqrt{\frac{2\hat V_Y\log(4/\delta)}{n}}
+           +\frac{14\tau\log(4/\delta)}{3(n-1)}
+           +\frac{27U}{256\tau^3} .
+
+   Add the pilot remainder and coarse support allowance
+   from the preceding scalar test to obtain the null rejection
+   threshold. When :math:`U>0`, the two deterministic
+   clipping terms are smallest at
+
+   .. math::
+
+      \tau=\left(
+        \frac{(81U/256)\,3(n-1)}{14\log(4/\delta)}
+      \right)^{1/4}.
+
+   Their sum is of order :math:`n^{-3/4}` at this
+   threshold for fixed :math:`U,\delta`.
+
+.. prf:proof::
+
+   On :math:`[-\tau,\tau]`, the empirical Bernstein
+   inequality of `Maurer and Pontil`_ gives the first
+   two terms for
+   :math:`|\bar Y-\mathbb E[Y\mid\text{pilot}]|`
+   by applying the one-sided result in both directions.
+   For :math:`x\ge\tau` the maximum of
+   :math:`(x-\tau)/x^4` occurs at :math:`x=4\tau/3`
+   and equals :math:`27/(256\tau^3)`. This bounds the
+   change in population mean under clipping by the third
+   term. Minimizing :math:`a\tau+b/\tau^3` for the two
+   positive coefficients gives the proposed threshold.
+   The sample variance in the first term is evaluated
+   at that threshold.
+
+.. _Maurer and Pontil: https://arxiv.org/abs/0907.3740
+
+Clipping is a contraction, so the clipped population variance
+is at most that of :math:`Z`, by the independent-copy
+variance identity. The population variance converges to that
+of :math:`Z` as the threshold grows, and a bounded fourth
+moment makes the sample variance consistent along this sequence.
+The finite radius uses the observed clipped sample variance.
+
+Reference comparison with a variance pilot
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For the order-seven contrast, keep the same nominal population
+constants for the moment pilot. The reference calculation
+uses the true scalar variance in place of the random clipped
+sample variance, the exact fourth moment at the reference,
+and main error probability 0.02. The clipping terms are kept.
+Pilot counts minimize the respective reference radius. Both
+columns omit the separate support allowance.
+
+.. list-table:: Reference radius with clipping or a variance pilot
+   :header-rows: 1
+
+   * - Raw error
+     - Budget in pairs
+     - Clipped-rule moment pilot fraction
+     - Clipped-rule radius
+     - Two-pilot radius
+   * - Gaussian
+     - 32768
+     - 0.643
+     - 0.003876
+     - 0.009459
+   * - Gaussian
+     - 1000000
+     - 0.474
+     - 0.000268
+     - 0.000710
+   * - Gaussian
+     - 100000000
+     - 0.237
+     - 0.000013
+     - 0.000039
+   * - Mixture
+     - 32768
+     - 0.558
+     - 0.009188
+     - 0.029352
+   * - Mixture
+     - 1000000
+     - 0.412
+     - 0.000615
+     - 0.002017
+   * - Mixture
+     - 100000000
+     - 0.217
+     - 0.000027
+     - 0.000084
+
+Clipping lowers the reference radius in both noise models,
+even after charging its larger moment pilot. The feasible
+fourth-moment envelope and the support allowance govern how
+much of this gain transfers to a particular experiment. Run
+:code:`python -m tools.risk_research.projected_clipped_allocation`
+for the reference optimization.
+
+
+Calibrated and scale-only fourth-moment envelopes
+-------------------------------------------------
+
+For the clipped test, a fourth-moment envelope can depend on
+the amount of calibration information. Given the moment pilot,
+write the scalar row as :math:`Z=P(M)-Q(D)`, for two
+polynomials :math:`P,Q`. When the pair noise is a bounded
+Gaussian scale mixture with effective variance cap
+:math:`\bar w` and mean effective variance bound
+:math:`\mu_+`, put
+
+.. math::
+
+   b_j=\left((4j-1)!!\,\bar w^{2j-1}\mu_+\right)^{1/4}
+           \quad (j\ge1).
+
+If :math:`|X|\le1`, one uniform fourth-moment envelope is
+
+.. math::
+
+   U_{\mathrm{scale}}=
+   \left[
+      \|P-Q(0)\|_\infty+
+      \sum_{j\ge1}
+      \left(\frac{\|P^{(j)}\|_\infty}{j!}+|q_j|\right)b_j
+   \right]^4,
+
+where :math:`q_j` is the coefficient of :math:`D^j`
+in :math:`Q` and the suprema are over :math:`[-1,1]`.
+To derive the bound, expand :math:`P(X+\epsilon)` exactly in
+powers of the effective error about :math:`X`, then use the
+:math:`L^4` triangle inequality. The moment bounds for both
+the effective error and :math:`D` come from
+:prf:ref:`prop-paired-bounded-scale-envelope`. Eight
+subintervals and Bernstein coefficients give explicit bounds
+on the polynomial suprema in the numerical example. On each
+subinterval a polynomial is a convex combination of its
+Bernstein coefficients, so its absolute supremum is at most
+the largest absolute coefficient.
+
+If the full raw noise law is known, one can retain more
+cancellation. For a Gaussian scale mixture in particular,
+conditioning on raw variances :math:`u,v` makes the mean
+error and half difference a centered bivariate Gaussian
+with equal variance :math:`(u+v)/4` and covariance
+:math:`(u-v)/4`. Integrating :math:`[P(x+\epsilon)-Q(D)]^4`
+under this law gives a polynomial :math:`G(x)` of degree
+at most four times the maximum contrast order. Its maximum
+over :math:`[-1,1]` bounds the fourth moment uniformly over
+latent densities on that interval. The calculation keeps the
+mean--difference cross terms and uses Gaussian product moments
+before applying a Bernstein bound to :math:`G`.
+
+For the order-seven contrast, the comparison below fixes the
+moment pilot at the reference noise and uniform latent moments.
+The error law stays fixed when the latent density is tilted.
+Thus the paired contrast has zero product remainder in this
+comparison. The oracle column uses the exact fourth moment under
+the uniform null. The known-noise column uses the envelope over
+all latent positions with the raw noise distribution given.
+The scale-only column uses the variance cap and the true mean
+effective variance as a supplied bound.
+
+
+The three fourth-moment values in the Gaussian example are
+0.00010937, 0.02734994 and 0.10254438. With the symmetric
+Gaussian mixture they are 0.03560573, 1.69544400 and 48.29870941.
+Each entry below is a rejection rate from 128 clouds at main
+error probability 0.02. The fourth procedure adds the coarse
+support allowance with :math:`r=0.001` to the scale-only
+test. The latent intervals themselves stay fixed in the
+simulations.
+
+.. list-table:: Rejection rates at tilt 0.15 by available noise information
+   :header-rows: 1
+
+   * - Raw error
+     - Pairs
+     - Oracle
+     - Known noise
+     - Scale only
+     - Scale and coarse support
+   * - Gaussian
+     - 32768
+     - 0.031
+     - 0
+     - 0
+     - 0
+   * - Gaussian
+     - 131072
+     - 1.000
+     - 0.008
+     - 0
+     - 0
+   * - Gaussian
+     - 524288
+     - 1.000
+     - 1.000
+     - 1.000
+     - 1.000
+   * - Mixture
+     - 131072
+     - 0
+     - 0
+     - 0
+     - 0
+   * - Mixture
+     - 524288
+     - 1.000
+     - 0.016
+     - 0
+     - 0
+
+All corresponding uniform-null runs gave zero rejections
+on these 128-cloud samples. With the mixture, even knowing
+its full noise law leaves a loose envelope when it must cover
+every latent position. The finite test uses the observed sample
+variance, so this comparison isolates the fourth-moment envelope
+and, in the last column, the extra support allowance.
+Run :code:`python -m tools.risk_research.projected_clipped_experiment`
+with NumPy 2.1.1 and SciPy 1.14.1 for seed 127087.
+
+
+A fourth-moment envelope for the uniform null family
+-----------------------------------------------------
+
+A size guarantee for a test only needs a fourth-moment
+envelope under the null fitted by that test. With the raw
+noise law specified, retain the conditional fourth-moment
+polynomial :math:`G(x)` of the clipped contrast. Its supremum
+over positions can be much larger than its average over the
+uniform null family.
+
+Let the reference intervals be :math:`I_1^0,I_2^0` with
+first mass :math:`w_0` and let :math:`h_1,h_2` be their
+uniform averages of :math:`G`. Suppose the null intervals
+remain within :math:`[-1,1]`, each endpoint is within
+:math:`r` of the corresponding reference, and
+:math:`|w-w_0|\le r`. A uniform null envelope is
+
+.. math::
+
+   U_{\mathrm{null}}
+     =w_0h_1+(1-w_0)h_2
+       + r\big(\|G'\|_\infty+|h_1-h_2|\big),
+
+where the supremum is over :math:`[-1,1]`. Couple each
+uniform interval to its reference at the same quantile.
+Endpoint perturbations move every such quantile by at most
+:math:`r`, so each average changes by at most
+:math:`r\|G'\|_\infty`. Their two weights sum to one.
+Then changing the mass on the reference averages contributes
+at most :math:`r|h_1-h_2|`. This proves the bound for all
+nulls in the coarse support and mass region. If a pilot defines
+that region, combine its coverage event with the conditional
+main test guarantee.
+
+This envelope can be used together with the quadratic
+support allowance in the latent contrast. The two allowances
+price different changes: the former bounds a fourth moment
+and the latter bounds the null mean contrast. Both use the
+same coarse support radius.
+
+
+
+In the two examples with :math:`r=0.001`, the null-family
+fourth-moment envelopes are 0.001060279 for Gaussian noise
+and 0.073792501 for mixture noise. The corresponding
+position-uniform envelopes are 0.027349941 and 1.695444004.
+As before, fix the contrast using the reference moment
+pilot and keep the noise law unchanged under tilting. The
+last column adds the coarse support allowance to the
+null-family envelope.
+
+.. list-table:: Rejection at tilt 0.15 using a null-family envelope
+   :header-rows: 1
+
+   * - Raw noise
+     - Pairs
+     - Position-uniform envelope
+     - Null-family envelope
+     - Null-family envelope and coarse support
+   * - Gaussian
+     - 131072
+     - 0.008
+     - 0.992
+     - 0.938
+   * - Gaussian
+     - 524288
+     - 1.000
+     - 1.000
+     - 1.000
+   * - Mixture
+     - 131072
+     - 0
+     - 0
+     - 0
+   * - Mixture
+     - 524288
+     - 0.016
+     - 1.000
+     - 1.000
+
+Each cell uses the same 128 clouds per setting as the
+preceding experiment. All uniform-null clouds were accepted.
+The empirical gain comes from averaging the conditional
+fourth moment over the null family, even with the support
+uncertainty allowance. Run
+:code:`python -m tools.risk_research.projected_null_envelope_experiment`
+with NumPy 2.1.1 and SciPy 1.14.1 for the default seed 127087.

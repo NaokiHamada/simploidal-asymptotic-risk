@@ -289,9 +289,16 @@ Gaussian scale mixture admits a pilot for one variance that
 bounds every needed power variance. A scalar paired contrast
 has an exact product remainder in the pilot errors and a
 quadratic allowance for coarse support. Its reference variance
-is much smaller than the featurewise bound. The next checkpoint
-is to price the pilot accuracy and scalar variance estimation in
-a complete finite detection rule.
+is much smaller than the featurewise bound. Separate moment and
+variance pilots give explicit budget orders and an exact scalar
+allocation search. At the benchmark signal, these conservative
+radii still need far more pairs than the asymptotic test. The
+clipped empirical Bernstein rule uses only the moment pilot
+and prices its fourth-moment envelope explicitly. A coarse uniform null family can bound the fourth moment much
+more tightly than a supremum over individual latent positions.
+The simulation shows the resulting gain in finite rejection
+rates. The next checkpoint is to price uncertainty in the
+calibrated noise-law parameters jointly with the coarse support.
 
 Publication
 -----------
