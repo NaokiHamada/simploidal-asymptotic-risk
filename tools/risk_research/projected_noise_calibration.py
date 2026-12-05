@@ -44,14 +44,16 @@ def residual_model(last_order: int) -> tuple[tuple[int, ...], Any, Any, Any]:
     return orders, residual, tilt, noise
 
 
-def components(last_order: int, group_size: int) -> tuple[Any, Any, Any]:
+def components(
+    last_order: int, group_size: int, projected_sd: Any = PROJECTED_SD
+) -> tuple[Any, Any, Any]:
     """Return information off and along the noise tangent, and the relative cost."""
     orders, residual, tilt, noise = residual_model(last_order)
-    precision = (residual * covariance(PROJECTED_SD, orders, ()) * residual.T).inv()
+    precision = (residual * covariance(projected_sd, orders, ()) * residual.T).inv()
     known = (tilt.T * precision * tilt)[0]
     tangent_size = (noise.T * precision * noise)[0]
     along = (tilt.T * precision * noise)[0] ** 2 / tangent_size if tangent_size else 0
-    relative_cost = 2 * PROJECTED_SD**4 * R(group_size, group_size - 1) * tangent_size
+    relative_cost = 2 * projected_sd**4 * R(group_size, group_size - 1) * tangent_size
     return known - along, along, relative_cost
 
 
@@ -77,7 +79,9 @@ def best_calibration_fraction(
     return (low + high) / 2
 
 
-def optimal_repeats(last_order: int) -> tuple[int, Any]:
+def optimal_repeats(
+    last_order: int, projected_sd: Any = PROJECTED_SD
+) -> tuple[int, Any]:
     """Find and certify the best common repeat size, including one."""
     orders, residual, tilt, noise = residual_model(last_order)
 
@@ -85,14 +89,14 @@ def optimal_repeats(last_order: int) -> tuple[int, Any]:
         return residual * covariance(sd, orders, ()) * residual.T
 
     def information(group_size: int) -> Any:
-        sd = PROJECTED_SD / sp.sqrt(group_size)
+        sd = projected_sd / sp.sqrt(group_size)
         effective = (
             group_size * residual_covariance(sd)
-            + 2 * PROJECTED_SD**4 / (group_size * (group_size - 1)) * noise * noise.T
+            + 2 * projected_sd**4 / (group_size * (group_size - 1)) * noise * noise.T
         )
         return (tilt.T * effective.inv() * tilt)[0]
 
-    no_repeats = components(last_order, 2)[0]
+    no_repeats = components(last_order, 2, projected_sd)[0]
     best_size, best_info = max(
         ((1, no_repeats), (2, information(2))), key=lambda candidate: candidate[1]
     )

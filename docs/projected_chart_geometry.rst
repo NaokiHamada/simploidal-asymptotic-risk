@@ -1433,3 +1433,144 @@ and using their means instead increases information by about
 28 percent per raw row. The gain comes from the reduced noise
 of those means as well as the accompanying variance estimate.
 The two designs assume different uses of a repeated observation.
+
+
+Mixing repeat-group sizes
+-------------------------
+
+A common repeat size can be restrictive. A design can keep
+many independent latent draws while allocating repeat groups
+to estimate the noise and supply less noisy observations.
+The nuisance parameters are shared across group sizes, so the
+information should be combined before removing them.
+
+Write :math:`\psi=(\gamma,\theta,v)` for the target tilt,
+support and density nuisance, and raw noise variance.
+Use the full selected vector of marginal moments in each size
+class. Let :math:`\Sigma_k` be the covariance of that vector
+from one group mean, and let :math:`D_k` be the derivative of
+its expectation with respect to :math:`\psi` at the reference
+model. Its columns are the tilt derivative, the support and
+density Jacobian, and the raw variance derivative divided by
+:math:`k`. One raw row of budget assigned to size :math:`k`
+contributes the information matrix
+
+.. math::
+
+   A_k=\frac{1}{k}D_k^\top\Sigma_k^{-1}D_k
+       +\frac{k-1}{2v_0^2 k}e_v e_v^\top ,
+
+where :math:`e_v` is the variance coordinate vector. The
+second term is from the independent within-group variance
+statistic and vanishes at :math:`k=1`. Information here refers
+to local linear contrasts of these moment and variance summaries.
+
+.. prf:proposition:: Information certificate for a repeat-size allocation
+   :label: prop-mixed-repeat-equivalence
+
+   Let :math:`f_k` be the fraction of raw rows assigned to
+   repeat size :math:`k`, with :math:`f_k\ge0` and
+   :math:`\sum_k f_k=1`. In the local Gaussian limit of the
+   selected independent group summaries, the largest squared
+   tilt shift per unit variance of a linear contrast that
+   removes the nuisance shifts is the information
+
+   .. math::
+
+      q(f)=\inf_{a:\,a_\gamma=1}
+             a^\top\left(\sum_k f_k A_k\right)a
+
+   per raw row, for a unit local tilt. This function is concave
+   in :math:`f`. Every fixed vector :math:`a` with
+   :math:`a_\gamma=1` gives an upper bound
+   :math:`\sup_k a^\top A_k a` on the optimal value across
+   all admissible repeat sizes. At a design whose nuisance block
+   is positive definite, take the minimizing vector :math:`a_f`.
+   That design is optimal if and only if
+   :math:`a_f^\top A_k a_f\le q(f)` for every admissible
+   :math:`k`.
+
+.. prf:proof::
+
+   Whiten the independent summaries. Their tilt derivative,
+   after projecting away all whitened nuisance derivatives,
+   has squared length equal to the infimum over their linear
+   combinations in the displayed formula. Each covariance
+   block contributes its size-weighted matrix :math:`A_k`.
+   This gives the local information. An infimum of linear
+   functions of :math:`f` is concave. Substituting a fixed
+   :math:`a` gives the upper bound for any design.
+   If the nuisance block is positive definite, the minimizer
+   is unique and depends smoothly on the information matrix
+   near that design. The directional derivative toward any
+   pure size :math:`k` is :math:`a_f^\top A_k a_f-q(f)`.
+   A positive derivative rules out optimality. If every such
+   derivative is nonpositive, the upper bound from :math:`a_f`
+   equals the current value. This is the local scalar version
+   of an equivalence condition in approximate optimal design.
+   See also `Kiefer's equivalence theory`_.
+
+.. _Kiefer's equivalence theory: https://doi.org/10.1214/aos/1176342810
+
+An upper bound on all large sizes requires only the noiseless
+moment covariance. Let :math:`\Sigma_\infty` be that covariance,
+assumed positive definite. For a fixed
+:math:`a=(1,a_\theta,a_v)`, put
+:math:`x=\tau_\gamma+J_\theta a_\theta` and
+:math:`y=\tau_v a_v`, using marginal derivatives before
+removing the support nuisance. For every :math:`k\ge K`,
+conditional unbiasedness of deconvolution and the inequality
+for a squared sum give
+
+.. math::
+
+   a^\top A_k a
+      \le \frac{a_v^2}{2v_0^2}
+       +\frac{2}{K}x^\top\Sigma_\infty^{-1}x
+       +\frac{2}{K^3}y^\top\Sigma_\infty^{-1}y.
+
+Indeed :math:`\Sigma_k\succeq\Sigma_\infty`, so the
+first contribution is bounded by the noiseless weighted
+norm of :math:`x+y/k` squared, divided by :math:`k`.
+This permits a certificate over arbitrary integer repeat sizes
+using finitely many exact covariance calculations.
+
+For the two-interval example with marginal orders 1 through 6,
+the table gives a rational pair fraction and a certified bracket
+on the best information among all mixtures. The lower endpoint
+comes from using that pair fraction and putting the other rows
+in singletons. The upper endpoint uses its nuisance minimizer,
+evaluating small sizes exactly and bounding the tail from the
+indicated size. The displayed bounds are rounded outward.
+
+.. list-table:: Certified improvement from mixed repeat sizes
+   :header-rows: 1
+
+   * - Projected noise standard deviation
+     - Fraction of rows in pairs
+     - Best common size
+     - Best common-size information
+     - Mixed information lower bound
+     - Mixed information upper bound
+     - First size in tail
+   * - 0.03
+     - 0.05452
+     - 2
+     - 0.00099194302
+     - 0.0017798807
+     - 0.0017798810
+     - 26
+   * - 0.06
+     - 0.20520
+     - 2
+     - 0.00082648481
+     - 0.0011281023
+     - 0.0011281055
+     - 12
+
+In both cases a small or moderate fraction of pairs supports
+many more independent latent draws than using pairs throughout.
+The design certifies the local comparison among these
+moment estimators. Run
+:code:`python -m tools.risk_research.projected_mixed_repeat_design`
+for its exact arithmetic.

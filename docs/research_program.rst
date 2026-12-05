@@ -265,9 +265,11 @@ tangent gives the information cost of eliminating the nuisance.
 The allocation theorem accounts for the raw-row cost of repeat
 measurements. Reuse of the group means gives a different
 information comparison and a finite search for the best common
-repeat size. The next checkpoint is to compare mixtures of repeat
-sizes and test whether the same gains persist with fitted weights
-at finite sample sizes.
+repeat size. Mixing singleton and paired observations gives
+a certified improvement over every common size in two examples.
+The next checkpoint is to estimate design weights from a pilot
+and test whether the gains persist after charging the pilot rows
+and allowing deviations from independent Gaussian repeat errors.
 
 Publication
 -----------
