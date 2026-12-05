@@ -547,6 +547,12 @@ queries can name a chart, the same analysis yields an explicit optimal
 allocation for a weighted omitted-mass target across charts. For
 passive chart labels the limit depends on the least omitted
 mass visible under the sampling mixture.
+:doc:`adaptive_repeat_calibration` shows how fresh contrasts preserve
+unbiased Gaussian deconvolution after response-dependent batch selection,
+and exhibits the bias from reusing a selected screening reading.
+For omitted-mass testing it gives thresholds uniform in both
+the opening price and reading variance, with an adaptive
+test calibrated by fresh repeat pairs.
 
 A seeded single-chart experiment charges projection and interval
 training before comparing adaptive and fixed-depth validation.
