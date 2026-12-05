@@ -244,10 +244,10 @@ of common positive variance, including the readings at fixed sites.
    infinite mean for :math:`q=1,2`, including logarithmic
    divergence at :math:`q=2`.
 
-The all-uniform case of eight sites remains open.
-:prf:ref:`thm-fifth-degree-nine-uniform-sites` gives a finite mean
-with nine uniform sites. The four fixed points used here exclude
-repeated lines from the residual quadratic family.
+:prf:ref:`thm-fifth-degree-eight-uniform-sites` also gives finite mean
+with eight uniform sites. The four fixed points used here exclude
+repeated lines from the residual quadratic family and give a sharp
+moment threshold for the hybrid design.
 The random sites still cover the triangle under the uniform law.
 
 Risk tails for other uniform counts and perturbed fixed sites

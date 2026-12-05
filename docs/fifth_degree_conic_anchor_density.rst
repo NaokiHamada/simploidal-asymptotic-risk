@@ -339,8 +339,9 @@ Mean risk from nine uniform readings
    This covers the three side-square neighborhoods
    and completes the proof.
 
-Together with the divergence result for six and seven uniform
-rows, this leaves the mean-risk threshold at eight or nine.
+The corner estimates in :prf:ref:`thm-fifth-degree-eight-uniform-sites`
+sharpen the mean-risk threshold to eight. The argument here gives
+the larger moment bound at nine.
 
 The second moment and large row counts
 ---------------------------------------
