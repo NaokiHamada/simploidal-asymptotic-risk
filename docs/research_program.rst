@@ -197,8 +197,12 @@ when known-variance allocation is unavailable.
 :doc:`zdt3_hidden_slice` hides the efficient slice in the input box,
 charges balanced contrast probes to estimate it, and propagates slice
 error to the structural certificates. The next benchmark can relax
-the quadratic nuisance-coordinate model while retaining a reference
-Pareto set. Specify whether an evaluation is
+the separability of the nuisance-coordinate model while retaining a
+reference Pareto set. The two-radius calibration in
+:prf:ref:`prop-zdt3-hidden-quartic-slice-calibration` handles unknown
+coordinate-specific quartic terms. Vertex probes alone can leave two
+different slices observationally equivalent in that model.
+Specify whether an evaluation is
 an objective or constraint call, a scalarized solve, or another operation,
 and charge the corresponding costs to every method. Verify what the chosen
 oracle can expose about the target. Compare against an equal-cost
@@ -206,6 +210,18 @@ nonadaptive design and an appropriate optimization baseline. Evaluate
 decision-space and objective-space recovery separately when both matter.
 Proceed to an application with unknown ground truth once benchmarks give a
 way to assess the claims and report unresolved regions.
+
+For nonseparable quadratic nuisance coordinates,
+:doc:`zdt3_coupled_slice` supplies shifted-center probes with a
+finite-budget slice bound. A comparison that varies the spectral
+condition and the total budget can now test when the cost of extra
+calibration leaves insufficient budget for structural certification.
+For strongly convex polynomial nuisance functions,
+:doc:`zdt3_polynomial_slice` uses feasible paired paths to measure
+the gradient of the nuisance objective, including at the box boundary.
+The next comparison can test the tradeoff between using a higher
+polynomial degree for calibration and reserving evaluations for the
+dominance certificate.
 
 Validation and handoff
 ----------------------

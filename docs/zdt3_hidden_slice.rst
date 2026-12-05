@@ -232,3 +232,169 @@ use 232, 240, 256 and 256 calls, respectively. In 96 runs per
 limit the median squared errors are 0.015142, 0.004941, 0.001886
 and 0.000443. The replay checks the active-coordinate count for
 every probe and reports the actual calls used by complete blocks.
+
+Unknown coordinate-specific quartic terms
+-----------------------------------------
+
+Consider a separable nuisance function whose quartic distortion varies by
+coordinate,
+
+.. math::
+
+   g(z)=1+c\sum_{i=1}^d\left[(z_i-\theta_i)^2+
+                         \lambda_i(z_i-\theta_i)^4\right],
+   \qquad 0\le\lambda_i\le1.
+
+The quadratic coefficient is known and positive. Both :math:`\theta`
+and :math:`\lambda` are unknown. The same efficient slice and
+structural objective apply. Probing only vertices can fail even with
+noiseless readings at every vertex and every :math:`t`. For two
+coordinates write the parameter pair as the offset from one half and the
+quartic coefficient. Choose :math:`(1/4,0)` and
+:math:`(1/5,25/58)`. These pairs yield identical differences between
+the readings at zero and one. Exchanging them therefore leaves the
+sum of the two coordinate contributions unchanged at every vertex.
+It exchanges two distinct coordinates of the efficient slice.
+
+.. prf:proposition:: Two-radius calibration with unknown quartic coefficients
+   :label: prop-zdt3-hidden-quartic-slice-calibration
+
+   Use an orthogonal sign block of :math:`M\ge d` rows at each
+   radius :math:`1/2` and :math:`1/4`. With independent Gaussian
+   reading errors of common variance :math:`\sigma^2` and total
+   calibration budget :math:`R=4M`, the clipped estimator below
+   satisfies, with probability at least :math:`1-\alpha`,
+
+   .. math::
+
+      \|\widehat\theta-\theta\|^2
+        \le \frac{562\sigma^2}{9c^2R}\,q_{2d,1-\alpha}.
+
+   Once a complete block at both radii fits in the budget, the minimax
+   expected squared error is of order
+   :math:`d\min(1,\sigma^2/(c^2R))`. For subsequent structural probes,
+   twice :math:`c` times the displayed upper bound is a simultaneous
+   upper bound on the upward bias in the second objective.
+
+.. prf:proof::
+
+   Put :math:`h=\theta-\mathbf 1/2`,
+   :math:`v_i=\lambda_i h_i`, and :math:`w_i=h_i+2v_i h_i^2`.
+   Expand the objective difference at :math:`t=0` between
+   :math:`\mathbf 1/2+r s` and :math:`\mathbf 1/2-r s`.
+   Its mean is :math:`-4cr\,s^\top(w+2r^2 v)`.
+   Let :math:`D_r` be the least-squares estimate of
+   :math:`w+2r^2 v` obtained by dividing the difference by
+   :math:`-4cr` and using the orthogonal sign matrix. Its
+   covariance is :math:`\sigma^2 I/(8c^2r^2 M)`.
+   Use independent readings at the two radii, including any
+   coincident probes, and put
+
+   .. math::
+
+      \widehat w=(4D_{1/4}-D_{1/2})/3,\qquad
+      \widehat v=8(D_{1/2}-D_{1/4})/3.
+
+   For each coordinate, solve the following equation for the nonnegative
+   root.
+
+   .. math::
+
+      x+2\max(0,\operatorname{sign}(\widehat w_i)\widehat v_i)x^2
+        =|\widehat w_i|.
+
+   Clip the root at
+   :math:`1/2`, give it the sign of :math:`\widehat w_i`,
+   and add one half to obtain :math:`\widehat\theta_i`.
+   When the estimated sign is correct, the inverse has Lipschitz
+   constant one in the right-hand side. At the true root
+   :math:`|h_i|`, the perturbation in the quadratic term is at
+   most :math:`|\widehat v_i-v_i|/2`, since projecting the coefficient
+   onto the correct half-line reduces its error. Clipping reduces the
+   root error. When the signs disagree, the estimated root is at most
+   :math:`|\widehat w_i|` and the true root at most
+   :math:`|w_i|`, so the signed error is at most
+   :math:`|\widehat w_i-w_i|`. In either case,
+
+   .. math::
+
+      |\widehat\theta_i-\theta_i|
+          \le|\widehat w_i-w_i|+|\widehat v_i-v_i|/2.
+
+   For the errors :math:`e_r=D_r-(w+2r^2v)` this is at
+   most :math:`5|e_{1/2,i}|/3+8|e_{1/4,i}|/3`. The two
+   variances are :math:`2\sigma^2/(c^2R)` and
+   :math:`8\sigma^2/(c^2R)`. Standardize the Gaussian errors
+   and apply Cauchy–Schwarz to each coordinate. The constant is
+   :math:`2(5/3)^2+8(8/3)^2=562/9` and the sum of the
+   standardized squares has :math:`2d` degrees of freedom.
+   Its expectation gives the upper risk order, with the box center
+   supplying a bound at high noise. The quadratic subfamily
+   :math:`\lambda=0` gives the matching lower order for all
+   adaptive queries by the hypercube argument above.
+
+   The displacement lies in :math:`[-1,1]^d` by clipping.
+   Fourth powers are at most squares in that box, so
+   :math:`g(\widehat\theta)-1\le 2c\|\widehat\theta-\theta\|^2`.
+   The upper derivative bound of one transfers this to the one-sided
+   structural allowance. Use fresh structural readings and add the
+   two phase error probabilities as in the quadratic benchmark.
+
+Choosing the radii and repeat counts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The pair of radii above minimizes the preceding confidence bound when
+the repeat counts can also be optimized. Write :math:`0<a<b\le1/2`
+for the inner and outer radii and :math:`M_a,M_b` for their numbers
+of sign rows. For arbitrary radii, the same inversion bound gives
+the coordinate error upper bound
+
+.. math::
+
+   \frac{a^2+1/4}{b^2-a^2}|e_b|
+       +\frac{b^2+1/4}{b^2-a^2}|e_a|.
+
+After inserting the contrast variances and applying Cauchy–Schwarz,
+the coefficient multiplying the chi-square quantile is
+
+.. math::
+
+   \frac{\sigma^2}{8c^2}
+      \left(\frac{u_a^2}{M_a}+\frac{u_b^2}{M_b}\right),
+   \qquad
+   u_a=\frac{b^2+1/4}{a(b^2-a^2)},\qquad
+   u_b=\frac{a^2+1/4}{b(b^2-a^2)}.
+
+With :math:`M_a+M_b=R/2`, the continuous minimum allocates
+rows in proportion to :math:`u_a,u_b`. The minimized coefficient
+is proportional to the square of
+
+.. math::
+
+   u_a+u_b=\frac{a^2-ab+b^2+1/4}{ab(b-a)}.
+
+At fixed ratio :math:`t=a/b` this strictly decreases with
+:math:`b`. At :math:`b=1/2` it becomes
+:math:`4/[t(1-t)]-2`, minimized at :math:`t=1/2`.
+Thus the optimal radii for this bound are one quarter and one half,
+and the ideal outer-to-inner row ratio is :math:`5:16`. The factor
+in the confidence bound drops from :math:`562/9` to :math:`49`
+before rounding to complete sign blocks. At the chosen radii, the
+best feasible block allocation is found by minimizing the displayed
+one-variable expression over the possible outer counts.
+
+.. code-block:: console
+
+   python -m tools.risk_research.zdt3_quartic_slice_calibration_demo
+
+The replay checks the exact rational alias at the vertices and compares
+equal and optimized two-radius allocations with the quadratic estimator
+applied to the same number of vertex readings. At 256 of 1,024 calls for
+calibration, the outer and inner radii receive 32 and 96 sign pairs in
+the optimized allocation. The median squared slice errors over 32
+trials are 0.001651, 0.001297, and 0.342068, respectively. The adaptive
+dominance rule spends the remaining calls using the optimized
+two-radius allowance. The certified dominated share at that split has
+median 0.77901. The 128, 256 and 512 call splits all have median five
+represented components, with no false exclusions or missed calibration
+bounds in this fixture.
