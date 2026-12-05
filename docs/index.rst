@@ -36,6 +36,7 @@ evaluation measure is specified separately from the sampling proportions.
    gap_query_design
    seam_design
    interval_noisy_boundary_design
+   interval_graph_heteroscedastic_design
    pareto_oracles
    passive_topology
    projected_chart_geometry
