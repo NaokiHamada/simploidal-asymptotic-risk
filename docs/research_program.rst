@@ -518,6 +518,17 @@ random-subset initializer on independent data also supports refinement
 on the crossing fixture. The next checkpoint is to validate the recovered
 image support over a range of curvature and intersection margins, and
 quantify when the moment fit should report an unresolved structure.
+:doc:`wishart_repeat_deconvolution` supplies unbiased multivariate
+moments at predetermined repeat sites with unknown anisotropic
+Gaussian noise, using the site means and their independent pooled
+residuals. The common-depth second-moment cost and the optimal
+weights at mixed depths are explicit. When the repeat cap can
+accommodate the moment degree, :doc:`independent_repeat_moments`
+provides calibration-free deconvolution for independent
+non-Gaussian reading errors with only covariance bounds. Its
+cost formulas identify the optimal common depth for each moment. A
+mixed-cumulant construction gives a lower-repeat route when higher
+error moments are available.
 
 Publication
 -----------
