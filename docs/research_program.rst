@@ -356,7 +356,24 @@ spent at each site yields the minimax cost with arbitrary
 adaptive resets and raw readings, including a binding reset
 cap. A fixed batch and repeat group attain the order. The
 next checkpoint is to study what remains identifiable if
-resets only partially remove a shared offset.
+resets only partially remove a shared offset. For a bounded
+persistent site effect, a known variance ceiling gives an exact
+identifiability boundary and a squared penalty as latent variance
+approaches that ceiling. The repeat and reset allocation remains
+order-optimal up to that common factor. Independent reference
+sites that share the offset law identify the latent variance
+contrast. Their sharp cost is a finite search over readings per
+reset and resets per site, with a lower bound covering adaptive
+allocation. A reference that shares both the target site's
+persistent offset and its current reset offset cancels both by
+subtraction. The resulting second-power regime has matching
+reading, reset, and opening costs. If the same-site reference
+requires a separate reset, the independent-reset cost order
+returns. At the smallest reset caps, within-mode differences
+calibrate target and reference noise separately before a
+bounded characteristic-function contrast. The next checkpoint
+is to quantify incomplete offset cancellation when switching
+modes changes the site's persistent effect.
 
 Publication
 -----------
