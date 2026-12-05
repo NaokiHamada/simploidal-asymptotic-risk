@@ -121,6 +121,10 @@ Use existing finite-sample results
   For the all-uniform problem, :doc:`fifth_degree_conic_anchor_density`
   gives the density of the five-anchor conic in coefficient space
   and quantifies its singularity near a repeated line.
+  Under uniform sampling the second risk moment starts at thirteen
+  readings, and all positive moments for fourteen or more readings
+  are characterized in
+  :prf:ref:`cor-fifth-degree-uniform-higher-moments`.
   Resolve the eight- and nine-reading cases if uniform sampling is
   required. If sites can be chosen, use the six-, seven-, and
   twenty-reading benchmarks in

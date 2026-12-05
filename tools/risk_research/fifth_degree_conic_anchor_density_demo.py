@@ -2,6 +2,8 @@
 
 from fractions import Fraction
 from importlib import import_module
+from itertools import product
+from math import log
 from typing import Any
 
 from .fifth_degree_hybrid_triangle_demo import _risk, _symbolic_geometry
@@ -22,14 +24,30 @@ def _weighted_scaling(sympy: Any) -> None:
 def _uniform_comparison(np: Any, sympy: Any) -> None:
     _, _, gram = _symbolic_geometry(np, sympy)
     rng = np.random.default_rng(20261206)
-    points = rng.dirichlet(np.ones(3), size=(4096, 10))[..., :2]
+    points = rng.dirichlet(np.ones(3), size=(4096, 14))[..., :2]
     print("rows median_risk 90th_percentile 99th_percentile")
     previous = np.full(len(points), np.inf)
-    for rows in (8, 9, 10):
+    for rows in (8, 9, 10, 12, 13, 14):
         risk = _risk(np, points[:, :rows], gram)
         assert np.all(risk <= previous * (1 + 1e-10))
         previous = risk
         print(rows, *(f"{value:.6g}" for value in np.quantile(risk, [0.5, 0.9, 0.99])))
+
+    rows = np.array(list(product((1.0, 1.5, 2.0), (0.15, 0.25, 0.4, 0.55, 0.65)))[:-1])
+    radii = (1e-3, 5e-4, 2e-4)
+    conditional = []
+    for radius in radii:
+        design = rows * np.array([radius, 1])
+        conditional.append(float(_risk(np, design, gram)))
+    slope = log(conditional[-1] / conditional[-2]) / log(radii[-2] / radii[-1])
+    assert abs(slope - 6) < 0.02
+    print("side_strip_row_count", len(rows), "conditional_growth", f"{slope:.7f}")
+
+    def proved_moments(n: int) -> Fraction:
+        return min(Fraction(n - 5, 4) + Fraction(1, 8), Fraction(n, 6))
+
+    assert proved_moments(12) <= 2 < proved_moments(13)
+    assert all(proved_moments(n) == Fraction(n, 6) for n in range(14, 31))
 
 
 def main() -> None:
