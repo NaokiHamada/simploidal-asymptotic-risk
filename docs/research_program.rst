@@ -155,7 +155,10 @@ source revisions, protocols, and failure cases.
 
 **4. Validate with a black-box optimization problem.**
 :doc:`zdt3_dominance_certificates` compares equal-cost adaptive
-and uniform queries on the ZDT3 efficient slice. The next benchmark
+and uniform queries on the ZDT3 efficient slice.
+:doc:`zdt3_joint_structure_fit` charges both structural and
+fitting queries and compares degree and allocated prediction risk.
+The next benchmark
 can withhold the efficient slice while retaining a known reference
 Pareto set and at least one topological feature the learner could miss. Specify whether an evaluation is
 an objective or constraint call, a scalarized solve, or another operation,

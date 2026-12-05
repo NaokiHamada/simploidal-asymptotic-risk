@@ -21,6 +21,7 @@ evaluation measure is specified separately from the sampling proportions.
    comparison
    research_program
    zdt3_dominance_certificates
+   zdt3_joint_structure_fit
    gap_query_design
    seam_design
    pareto_oracles
