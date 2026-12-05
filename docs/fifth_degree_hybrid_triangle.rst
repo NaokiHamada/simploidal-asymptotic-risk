@@ -248,6 +248,162 @@ The all-uniform case of eight or nine sites remains open. Here the four
 fixed points exclude repeated lines from the residual quadratic family.
 The random sites still cover the triangle under the uniform law.
 
+Risk tails for other uniform counts and perturbed fixed sites
+--------------------------------------------------------------
+
+.. prf:theorem:: Sharp hybrid tails for every full-rank sample count
+   :label: thm-fifth-degree-hybrid-all-counts
+
+   Place the four fixed sites in sufficiently small neighborhoods of the
+   four rectangle sites in :prf:ref:`thm-fifth-degree-hybrid-triangle`,
+   one in each neighborhood. For :math:`m\ge2` further uniform sites,
+
+   .. math::
+      \mathbb P(R>z)\asymp
+      \begin{cases}
+         z^{-1/2}(\log z)^2,&m=2,\\
+         z^{-(2m-1)/6},&m\ge3
+      \end{cases}
+      \qquad (z\to\infty).
+
+   The neighborhoods can be chosen so that the comparison is uniform
+   over the fixed sites, for each fixed :math:`m`.
+
+.. prf:proof::
+
+   First consider the exact rectangle. Write :math:`q=m-1` and
+   take the maximum-norm random row as an anchor. The determinant
+   bound from :prf:ref:`thm-fifth-degree-hybrid-triangle` gives a union
+   bound over :math:`m` possible anchors and requires the other
+   :math:`q` projections to be at most :math:`\sqrt m t` when
+   the smallest eigenvalue is at most :math:`t^2`.
+
+   **At least three uniform sites.**
+   Use the local negative-moment bounds from the preceding proof
+   with :math:`\eta=7/8`. At a corner with
+   :math:`\delta=|h(v)|`, the inverse-moment bound is
+   :math:`C\delta^{-5/8}`. The dyadic shell argument gives
+   the same uniform sublevel bound :math:`Ct^{2/3}`, since the
+   contribution outside radius :math:`t^{1/3}` is at most
+   :math:`C t^{7/8}(t^{1/3})^{-5/8}`.
+   On raising to the :math:`q`th power and averaging the anchor,
+   the split at :math:`\delta=t^{1/3}`, with
+   :math:`\mathbb P(\delta\le u)\le Cu`, gives order
+   :math:`t^{(2q+1)/3}`. Here :math:`5q/8>1` for all
+   :math:`q\ge2`, so the truncated inverse moment has order
+   at most :math:`(t^{1/3})^{1-5q/8}`.
+
+   At an edge tangency, the inverse-moment bound at angle distance
+   :math:`\delta_\theta` from the tangency is
+   :math:`C\delta_\theta^{-1/4}`. We also need a uniform
+   sublevel bound. At fixed tangential coordinate :math:`w`,
+   the length of :math:`|z(z-\phi(w))|\le t` for :math:`z\ge0`
+   is at most :math:`C\min(\sqrt t,t/|\phi(w)|)`. This follows
+   by separating the cases :math:`|\phi(w)|\le C'\sqrt t`
+   and :math:`|\phi(w)|>C'\sqrt t`. The latter confines
+   :math:`z` to disjoint intervals near the roots with length
+   :math:`O(t/|\phi(w)|)`. The quadratic tangency gives
+   length :math:`O(\sqrt u)` for the tangential sublevel
+   :math:`|\phi(w)|\le u`. Integrating the length bound
+   in :math:`w` with cutoff :math:`\sqrt t` yields
+   :math:`Ct^{3/4}` uniformly in the anchor angle.
+
+   The anchor-angle bound is
+   :math:`\mathbb P(\delta_\theta\le u)\le C u^{4/5}`,
+   by the simple-zero and crossing estimates for the tangent
+   direction. Splitting the conditional sublevel bounds at
+   :math:`\delta_\theta=t^{1/2}` and raising to the
+   :math:`q`th power gives an expected contribution of order
+   at most :math:`t^{\min(7q/8,\,3q/4+2/5)}`.
+   Equality of the two powers would require :math:`q/4=4/5`,
+   impossible for integer :math:`q`. Both powers exceed
+   :math:`(2q+1)/3` for :math:`q\ge2`.
+   Interior and transverse edge regions give order
+   :math:`t^{7q/8}`, also smaller. Combining the contributions
+   proves the upper bound from the corners. The lower-bound
+   construction near a corner uses one anchor within distance
+   :math:`r` of an interior arc, then all :math:`q` other rows
+   within radius :math:`r` of the corner. Its probability is
+   at least :math:`c r^{2q+1}`, with Gram eigenvalue of order
+   at most :math:`r^6`. This proves the tail for :math:`m\ge3`.
+
+   **Exactly two uniform sites.**
+   The direction of a random anchor has probability at most
+   :math:`C s\log(e/s)` in any angular interval of length
+   :math:`s\le1`. For concentration near an angle, take the
+   sublevel of its fixed pencil polynomial as in the preceding
+   proof. Uniformly in that polynomial, a regular chart gives
+   order :math:`s` and a crossing chart uses
+   :math:`|uv-c|\le Cs`. At fixed :math:`u` the latter
+   has length at most :math:`C\min(1,s/|u|)`, which integrates
+   to :math:`O(s\log(e/s))`. In an angular neighborhood of a
+   corner direction the bound improves to :math:`Cs`, since
+   all its zeros are simple throughout that neighborhood.
+   A bound below by :math:`cs` holds for intervals there as
+   well, by taking the anchor in a small interior chart at a
+   regular zero away from the common zeros of :math:`h_1,h_2`.
+   In that chart the angle of the anchor normal is a smooth
+   coordinate with derivative bounded away from zero.
+
+   Conditional on the second row at :math:`X`, the small
+   projection event restricts the anchor angle to within
+   :math:`C t/[P(X)\|(h_1,h_2)(X)\|]` of the direction
+   that vanishes at :math:`X`, up to sign. Near a corner that
+   direction stays in the regular angular neighborhood and
+   the norm is bounded below. Using both angular bounds,
+   integration of :math:`\min(1,t/(x'y'))` in the corner
+   gives order :math:`t(\log(1/t))^2`. Along the other edge
+   regions the norm is still bounded below and :math:`P`
+   is comparable to the inward coordinate :math:`z'`.
+   Integrating the global angular bound for
+   :math:`s=\min(1,Ct/z')` gives at most the same order.
+   In the interior, the norm is bounded below away from the
+   four common zeros. Near each common zero the norm is
+   comparable to its distance, since the Jacobian is
+   invertible. Radial integration of the same angular bound
+   there gives :math:`O(t\log(1/t))`.
+   The maximal-anchor upper bound and the corner lower bound
+   for a fixed anchor prove the result. For the lower bound,
+   the chosen anchor is annihilated by its normal, so the
+   second projection being at most :math:`t` suffices for a
+   Gram eigenvalue at most :math:`t^2`.
+
+   **Perturbing the fixed sites.**
+   Keep the invertible four-column evaluation matrix of
+   :math:`1,x,y,xy` at the four fixed locations. Subtract
+   from each of :math:`h_1,h_2` its interpolant in that
+   four-dimensional span at the perturbed sites. These two
+   updated polynomials span the new residual pencil and their
+   coefficients depend smoothly on the sites. The common
+   zeros retain their nonsingular Jacobians. The other
+   estimates persist uniformly on small closed neighborhoods
+   of the four sites. In detail, the only possible singular
+   zeros lie near the original interior crossings by
+   compactness. The Hessian stays indefinite and invertible
+   there. Centering at its smoothly varying critical point
+   and diagonalizing gives the uniform :math:`uv-c` charts.
+   Corner directions remain regular on the whole triangle and
+   retain their two nonzero inward derivatives. Edge zeros
+   outside the tangency charts remain transverse. Within
+   those charts the quadratic tangential derivative and the
+   angle derivative of the stationary value remain bounded
+   away from zero, so the same sublevel and angular bounds
+   hold with nearby tangent directions. A regular interior
+   arc for each corner direction also persists and can be
+   kept away from the common zeros. These facts preserve both
+   the upper estimates and the positive lower-bound constants.
+
+The uniformity also applies when the four sites are drawn uniformly
+and independently on their respective neighborhoods. Equivalently,
+for eight independent uniform sites on the triangle, the same
+risk tail holds conditional on the event that the first four fall
+in the four specified neighborhoods. The last four are independent
+uniform sites on the whole triangle under this conditioning.
+
+.. code-block:: console
+
+   python -m tools.risk_research.fifth_degree_hybrid_counts_demo
+
 Five fixed sites on an interior circle
 ---------------------------------------
 
