@@ -235,13 +235,15 @@ higher error moments and the distinct-repeat products above.
    :label: thm-repeat-depth-cumulant-tradeoff
 
    Suppose :math:`m\ge2` readings are available at all
-   sites used for a specified moment, and put
+   sites used for a specified moment. In this theorem the
+   errors are independent across readings and jointly
+   independent of the latent vector. Put
    :math:`s=\lceil q/m\rceil`. For degree :math:`q\ge2`,
    the joint moments of the readings with total
    order at most :math:`q` and individual reading
    order at most :math:`s` determine all latent
    moments through degree :math:`q`, for arbitrary
-   independent centered reading errors. If the
+   centered reading-error laws satisfying that independence. If the
    latent vector has finite moments through order
    :math:`2q` and each reading error has finite
    moments through order :math:`2s`, unbiased
@@ -361,6 +363,19 @@ higher error moments and the distinct-repeat products above.
    joint moments of the allowed
    orders when paired with the same
    reading-error law.
+
+For identification, conditional independence also suffices if
+every error's conditional moments through order :math:`s` are
+constant in the latent vector. The relevant observed moments
+then agree with those of an independent-error model. For the
+variance bound under this extension use a uniform conditional
+bound on error moments through order :math:`2s`. Conditional
+centering and constant covariance alone do not establish the
+higher-order identity. In the replay, take a Rademacher latent
+:math:`Z` and errors :math:`Z E_j` with independent
+:math:`E_j=-1` with probability two thirds and :math:`E_j=2`
+otherwise. The mixed-cumulant sixth-moment calculation
+returns minus three although the latent sixth moment is one.
 
 For example, the degree-eight implicit quadratic-arc
 experiment can use eight repeats and only error covariance,

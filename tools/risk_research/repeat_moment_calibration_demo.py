@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from functools import cache
 from importlib import import_module
+from itertools import combinations
 from math import comb
 from typing import Any
 
@@ -86,6 +88,30 @@ def _non_gaussian_repeat_cost(np: Any, rng: Any) -> None:
         print(depth, sites, f"{exact_risk(depth):.7g}", f"{empirical_risk:.7g}")
 
 
+def _conditional_dependence_counterexample() -> None:
+    def moment(arguments: tuple[int, ...]) -> int:
+        if len(arguments) % 2:
+            return 0
+        return 3 ** (len(arguments) - len(set(arguments)))
+
+    @cache
+    def cumulant(arguments: tuple[int, ...]) -> int:
+        answer = moment(arguments)
+        for size in range(len(arguments) - 1):
+            for indices in combinations(range(1, len(arguments)), size):
+                block = (arguments[0], *(arguments[i] for i in indices))
+                rest = tuple(arguments[j] for j in range(1, len(arguments)) if j not in indices)
+                answer -= cumulant(block) * moment(rest)
+        return answer
+
+    second = cumulant((0, 1))
+    fourth = cumulant((0, 0, 1, 1))
+    sixth = cumulant((0, 0, 0, 1, 1, 1))
+    reconstructed = sixth + 15 * fourth * second + 15 * second**3
+    assert (second, fourth, sixth, reconstructed) == (1, -2, 12, -3)
+    print(f"conditionally_independent_reconstructed_sixth={reconstructed} latent_sixth=1")
+
+
 def main() -> None:
     np = import_module("numpy")
     seed = 4_780_291
@@ -93,6 +119,7 @@ def main() -> None:
     print(f"seed={seed} numpy={np.__version__}")
     _gaussian_mixed_fourth(np, np.random.default_rng(gaussian_seed))
     _non_gaussian_repeat_cost(np, np.random.default_rng(non_gaussian_seed))
+    _conditional_dependence_counterexample()
 
 
 if __name__ == "__main__":
