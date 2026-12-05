@@ -27,4 +27,5 @@ evaluation measure is specified separately from the sampling proportions.
    projected_chart_geometry
    projected_singleton_identifiability
    projected_mode_switch
+   projected_reset_pilot
    references
