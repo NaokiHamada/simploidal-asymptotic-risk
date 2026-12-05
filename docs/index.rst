@@ -42,6 +42,7 @@ evaluation measure is specified separately from the sampling proportions.
    pareto_oracles
    passive_topology
    projected_chart_geometry
+   geometry_assignment_coordinate_reuse
    projected_singleton_identifiability
    projected_mode_switch
    projected_reset_pilot
