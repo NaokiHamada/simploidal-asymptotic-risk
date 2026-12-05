@@ -20,6 +20,7 @@ evaluation measure is specified separately from the sampling proportions.
    vertex
    comparison
    research_program
+   single_control_boundary_transfer
    zdt3_dominance_certificates
    zdt3_joint_structure_fit
    zdt3_hidden_slice
