@@ -10,8 +10,9 @@ Its latent vector is :math:`Zu`, with unknown unit direction
 :math:`u\in\mathbb R^d`. The repeat cap and total reading budget
 are :math:`M` and :math:`N`, and :math:`H=\min(M,N)`.
 
-For some :math:`\beta\in[1,2]` assume both one-sided latent tails
-satisfy, for all sufficiently large :math:`z`,
+For some :math:`\beta\in[1,2]` and supplied class constants
+:math:`c_1,C_1,c_2,C_2,z_0>0`, assume both one-sided latent tails
+satisfy for every :math:`z\ge z_0`
 
 .. math::
 
@@ -19,7 +20,8 @@ satisfy, for all sufficiently large :math:`z`,
    \Pr(Z>z),\ \Pr(Z<-z)\le C_2 e^{-c_2 z^\beta}
 
 with the lower and upper bounds applying to each probability.
-The constants below may depend on the common tail constants.
+The risk constants below may depend on these values, including the
+common onset :math:`z_0`.
 
 .. prf:theorem:: Tail-dependent adaptive angular gain
    :label: thm-tail-dependent-screening
@@ -33,7 +35,7 @@ The constants below may depend on the common tail constants.
            {N[\log(1+H)]^{2/\beta}}\right\}.
 
    The upper bound holds with one acquisition policy across the
-   class with common tail constants. It does not require the
+   class with common tail constants and onset. It does not require the
    latent law or :math:`\beta`. Predetermined acquisition has
    minimax order :math:`\min\{1,(d-1)/N\}`. If the latent
    amplitudes are uniformly bounded and the latent variance
