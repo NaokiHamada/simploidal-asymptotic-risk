@@ -206,16 +206,15 @@ As above the location is unknown under both hypotheses.
    required error. Each statistic costs six raw observations,
    a constant factor in the sample size.
 
-Unknown Gaussian variance away from balanced weights
------------------------------------------------------
+Unknown Gaussian variance at arbitrary weights
+----------------------------------------------
 
-The third moment supplies a different signal when one component
-is sufficiently smaller than the other. Keep the unknown location
-and measurement variance range from
-:prf:ref:`prop-passive-component-variance`, but prescribe
-:math:`0<\eta\leq1/4` and :math:`0<d\leq S/2`.
+Keep the unknown location and measurement variance range from
+:prf:ref:`prop-passive-component-variance`, and prescribe
+:math:`0<\eta\leq1/2` and :math:`0<d\leq S/2`.
+The third moment supplies another signal when the weights differ.
 
-.. prf:proposition:: Sixth-power separation for an unbalanced mixture
+.. prf:proposition:: Separation rate with an unknown noise scale
    :label: prop-passive-component-skew
 
    For :math:`0<\delta\leq1/4`, the optimal sample size for
@@ -223,7 +222,8 @@ and measurement variance range from
 
    .. math::
 
-      \eta^{-2}(S/d)^6\log(1/\delta).
+      \frac{\log(1/\delta)}
+           {\eta^2[(1-2\eta)^2(d/S)^6+(d/S)^8]}.
 
 .. prf:proof::
 
@@ -233,14 +233,22 @@ and measurement variance range from
    third moment vanishes. Under the alternative it is
    :math:`-6\eta(1-\eta)(1-2\eta)d^3`, by additivity
    and scaling of third cumulants for independent centered
-   variables. Its absolute value is bounded below by a fixed
-   positive multiple of :math:`\eta d^3`, since
-   :math:`\eta\leq1/4`.
+   variables. Its absolute value is at least a fixed
+   multiple of :math:`\eta(1-2\eta)d^3`.
    The variance of :math:`W^3` is at most its sixth moment,
    bounded by :math:`CS^6` since the translation cancels
-   and the remaining shifts are bounded and the Gaussian
-   variances are bounded. Block averaging and a majority as
-   in the fourth-cumulant argument give the stated order.
+   and the remaining shifts and Gaussian variances are bounded.
+   The fourth cumulant of one observation under the alternative
+   is :math:`\eta(1-\eta)[1-6\eta(1-\eta)]d^4`.
+   For :math:`\eta\geq1/3` its magnitude is at least
+   a fixed multiple of :math:`\eta d^4`. The independent
+   pair-difference construction of
+   :prf:ref:`prop-passive-component-variance` estimates half
+   this cumulant with variance bounded by :math:`CS^8`
+   per block statistic. If :math:`\eta<1/3` the normalized
+   third-moment signal already dominates :math:`\eta(d/S)^4`
+   up to a constant. Taking the stronger available signal and
+   using block averaging and a majority gives the stated order.
 
    For the lower bound take alternative noise standard deviation
    :math:`S/2` and null standard deviation matching the
@@ -251,8 +259,9 @@ and measurement variance range from
    :math:`v`. Then the alternative density is
    :math:`p(y)=\mathbb E\phi_1(y-A)`, with
    :math:`\mathbb EA=0`,
-   :math:`\tau=\mathbb EA^2=\eta(1-\eta)D^2` and
-   :math:`\mathbb E|A|^3\leq2\eta D^3`.
+   :math:`\tau=\mathbb EA^2=\eta(1-\eta)D^2`,
+   :math:`\mathbb EA^3=\eta(1-\eta)(1-2\eta)D^3` and
+   :math:`\mathbb E|A|^4\leq2\eta D^4`.
    The matched null density is
    :math:`q=\phi_{1+\tau}`.
 
@@ -261,10 +270,11 @@ and measurement variance range from
 
    .. math::
 
-      \left\|p-\phi_1-\tfrac{\tau}{2}\phi_1''\right\|_q
-                     \leq C\,\mathbb E |A|^3.
+      \left\|p-\phi_1-\tfrac{\tau}{2}\phi_1''
+                   +\tfrac{\mathbb EA^3}{6}\phi_1'''\right\|_q
+                     \leq C\,\mathbb E |A|^4.
 
-   The translated third derivatives of :math:`\phi_1`
+   The translated fourth derivatives of :math:`\phi_1`
    have uniformly bounded :math:`\|\cdot\|_q` norms
    for translations of magnitude at most one. Indeed,
    :math:`q\geq (1+\tau)^{-1/2}\phi_1`, and dividing the
@@ -284,12 +294,12 @@ and measurement variance range from
    :math:`\phi_v^2/q` is bounded by a constant times
    :math:`\exp(-y^2/(2(1+\tau)))`, and derivatives add only
    uniformly bounded-degree polynomial factors with bounded
-   coefficients. These two remainders give
-   :math:`\|p-q\|_q\leq C\eta D^3`, since
-   :math:`\tau^2\leq \eta^2D^4\leq\eta D^3`.
-   Thus :math:`\chi^2(p,q)\leq C\eta^2D^6`, and the
-   relative-entropy argument for the binary test proves
-   the matching lower bound.
+   coefficients. These two remainders and the norm of
+   :math:`\phi_1'''` give
+   :math:`\|p-q\|_q\leq C\eta[(1-2\eta)D^3+D^4]`,
+   since :math:`\tau^2\leq\eta D^4`.
+   Squaring this bound and applying the relative-entropy argument
+   for the binary test proves the matching lower order.
 
 Unknown direction with calibrated noise
 ---------------------------------------
@@ -350,6 +360,94 @@ coordinate and the chart label is preserved.
 
 The procedure uses a rotation-invariant statistic on unlabeled
 points to test for a second component.
+
+Unknown direction and anisotropic Gaussian noise
+------------------------------------------------
+
+Let the latent segments have length :math:`S`, with independent
+uniform intrinsic coordinate. Their position and direction are
+unknown. Measurement noise in the plane is centered Gaussian with
+unknown covariance whose eigenvalues are in
+:math:`[S^2/4,S^2]`. The covariance is common to all points within
+each hypothesis. It is a nuisance parameter that can differ between
+hypotheses. Allow any :math:`0<\eta\leq1/2` and
+:math:`0<d\leq S/2` as in
+:prf:ref:`prop-passive-component-skew`.
+
+.. prf:corollary:: The same unidentified-noise rate in the plane
+   :label: cor-passive-component-anisotropic
+
+   For prescribed :math:`\eta,d`, the order in
+   :prf:ref:`prop-passive-component-skew` is unchanged when
+   the direction and the indicated covariance are both unknown.
+
+.. prf:proof::
+
+   For the lower bound fix the direction and use the
+   variance-matched construction of
+   :prf:ref:`prop-passive-component-skew` in the normal
+   coordinate, with the same independent tangential law under
+   both hypotheses. Those diagonal noise covariances are
+   allowed by the assumed range.
+
+   For the upper bound let :math:`v,w` be the tangent and
+   normal unit vectors. A centered latent draw has the form
+   :math:`Uv+Aw`, with :math:`U` uniform on
+   :math:`[-S/2,S/2]` and :math:`A` the independent
+   centered component shift. Under the null let :math:`A=0`.
+   Write :math:`\kappa_j` for univariate cumulants of order
+   :math:`j`. The order-three cumulant tensor is
+   :math:`\kappa_3(A)w^{\otimes3}`, since the centered
+   uniform variable is symmetric and Gaussian third cumulants
+   vanish. The order-four cumulant tensor is
+
+   .. math::
+
+      \kappa_4(U)v^{\otimes4}+\kappa_4(A)w^{\otimes4},
+      \qquad \kappa_4(U)=-S^4/120.
+
+   These formulas follow by additivity of cumulants of
+   independent vectors and the fact that the log moment
+   generating function of a Gaussian is quadratic. Flatten
+   the four-index tensor into a matrix grouping the first
+   two and the last two indices. Its two displayed terms
+   are orthogonal rank-one matrices because
+   :math:`v\otimes v` and :math:`w\otimes w` are
+   orthonormal. Its second singular value is zero under
+   the null and :math:`\min(S^4/120,|\kappa_4(A)|)`
+   under the alternative. For :math:`\eta\geq1/3`
+   this is bounded below by a constant times
+   :math:`\eta d^4`: the same bound holds for
+   :math:`|\kappa_4(A)|` by the preceding proposition,
+   and :math:`d\leq S/2`.
+
+   Estimate the third tensor by the cubic tensor power of
+   :math:`Y_1+Y_2-2Y_3`, divided by :math:`-6`.
+   For the fourth tensor form three independent pair
+   differences :math:`Z_i`, scaled by :math:`1/\sqrt2`.
+   Subtract from :math:`Z_1^{\otimes4}` the three
+   pairings of the indices in the product of
+   :math:`Z_2^{\otimes2}` and :math:`Z_3^{\otimes2}`.
+   Its expectation is the fourth cumulant of a scaled
+   difference, which is half the original cumulant tensor.
+   Multiply by two for an unbiased estimate. Both constructions
+   eliminate translation, and coordinatewise variances are
+   bounded by constants times :math:`S^6,S^8`, respectively,
+   by bounded latent shifts and Gaussian moments.
+
+   The dimension is fixed. A block average thus bounds
+   tensor Frobenius error by Chebyshev's inequality with
+   the same orders as the scalar mean estimators. The
+   Frobenius norm of the third tensor and the second
+   singular value of the flattened fourth tensor change
+   by at most the respective Frobenius errors.
+   Threshold the statistic with the larger available
+   lower bound after scaling by :math:`S^3` or
+   :math:`S^4`. The same comparison of third and fourth
+   signals as in :prf:ref:`prop-passive-component-skew`
+   gives block error at most one quarter at the required
+   sample order. A majority of independent blocks gives
+   the target error.
 
 .. _metric graph reconstruction: https://www.jmlr.org/papers/v15/lecci14a.html
 .. _Gaussian mixture detection: https://arxiv.org/abs/1211.2265
