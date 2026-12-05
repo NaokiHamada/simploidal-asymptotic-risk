@@ -37,6 +37,7 @@ def _adaptive(
     outside: float = OUTSIDE,
     noise_sd: float = NOISE_SD,
     budget: int = BUDGET,
+    opening_cost: int = 0,
 ) -> tuple[bool, int, bool]:
     sites, cap = readings.shape
     midpoint = (null_edge + outside) / 2
@@ -57,9 +58,9 @@ def _adaptive(
     local_cost = np.minimum(first_upper, first_discard)
     hits = np.flatnonzero(first_upper <= cap)
     inspected = len(local_cost) if not len(hits) else int(hits[0]) + 1
-    raw_cost = int(local_cost[:inspected].sum())
-    exhausted = raw_cost > budget
-    return exhausted or bool(len(hits)), min(raw_cost, budget), exhausted
+    charged_cost = int(local_cost[:inspected].sum()) + opening_cost * inspected
+    exhausted = charged_cost > budget
+    return exhausted or bool(len(hits)), min(charged_cost, budget), exhausted
 
 
 def main() -> None:

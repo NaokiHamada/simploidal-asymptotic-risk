@@ -540,7 +540,13 @@ threshold when the repeat cap permits logarithmic depth. Adaptive
 stopping then reduces the detectable mass from order
 :math:`\log(N)/N` to order :math:`1/N`. Below logarithmic depth,
 common-depth testing and an adaptive lower bound agree on the exponent
-scale of the separation threshold.
+scale of the separation threshold. :doc:`priced_omitted_mass_testing`
+includes the cost of opening sites and identifies when that cost
+absorbs the high-cap advantage of adaptive repeats. When validation
+queries can name a chart, the same analysis yields an explicit optimal
+allocation for a weighted omitted-mass target across charts. For
+passive chart labels the limit depends on the least omitted
+mass visible under the sampling mixture.
 
 A seeded single-chart experiment charges projection and interval
 training before comparing adaptive and fixed-depth validation.
