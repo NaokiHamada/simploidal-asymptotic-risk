@@ -335,9 +335,12 @@ the full width exponent from shapes with an earlier obstruction.
 Triangular and symmetric beta shapes retain the former case.
 A delayed-cumulant argument resolves one singular family,
 including continuous compact shapes with arbitrarily late
-first non-Gaussian cumulant. The next checkpoint is to bound
-the worst singleton order when the latent shape is unknown
-and its variance has a prescribed positive floor.
+first non-Gaussian cumulant. For unknown symmetric shapes
+and single Gaussian noise, the exact worst singleton exponent
+follows from the largest Hermite quadrature node allowed by a
+positive variance floor. Independent pairs retain the fourth-power
+order. The next checkpoint is to find what replaces the Hermite
+boundary when the point-null noise can also mix scales.
 
 Publication
 -----------

@@ -833,3 +833,128 @@ interval and the density is positive there for large
 and a different moment at order :math:`2r`. Rescaling
 to :math:`[-1,1]` preserves the vanishing pattern of
 its cumulants.
+
+
+Unknown symmetric shapes with a variance floor
+------------------------------------------------
+
+Let the shape :math:`Z` be any symmetric law on :math:`[-1,1]`
+with variance at least :math:`\eta`, for fixed
+:math:`0<\eta\le1`. Compare the Gaussian point null to
+:math:`\mu+hZ` with bounded :math:`h\ge\Delta`. Under both
+hypotheses the independent centered measurement noise is
+Gaussian with unknown variance in a common bounded interval
+with positive interior.
+
+Write :math:`x_r` for the largest node of the :math:`r`-point
+standard Gaussian quadrature rule. It is the largest eigenvalue
+of the symmetric tridiagonal matrix :math:`J_r` with zero
+diagonal and entries :math:`(J_r)_{k,k+1}=(J_r)_{k+1,k}=\sqrt{k}`
+for :math:`1\le k<r`. Define
+
+.. math::
+
+   r_\eta=\max\{r\ge2:\eta x_r^2\le1\}.
+
+Here :math:`x_2=1`, interlacing is strict for this irreducible
+tridiagonal matrix, and :math:`x_r\ge\sqrt{r-1}` by the
+quadratic form on the last two coordinates.
+
+.. prf:theorem:: Worst-case width orders with a shape variance floor
+   :label: thm-unknown-shape-variance-floor
+
+   For sufficiently small :math:`\Delta` and
+   :math:`0<\delta\le1/4`, the minimax singleton sample order
+   is :math:`\Delta^{-4r_\eta}\log(1/\delta)`.
+   Independent repeat pairs have raw sample order
+   :math:`\Delta^{-4}\log(1/\delta)`.
+   Constants may depend on the variance floor, noise variance
+   interval, and width bound.
+
+.. prf:proof::
+
+   A symmetric law on :math:`[-1,1]` matches :math:`N(0,s)`
+   through degree :math:`2r-1` exactly when
+   :math:`\sqrt{s}\,x_r\le1`. For necessity, the Gaussian
+   orthonormal polynomials of degrees zero through
+   :math:`r-1` are orthonormal for the matching law.
+   In their basis, the compression of multiplication by the
+   argument is :math:`\sqrt{s}\,J_r` since its entries use
+   moments through degree :math:`2r-1`. Its quadratic forms
+   on unit vectors have magnitude at most one by the
+   support constraint. For sufficiency, the Gaussian
+   quadrature law scaled by :math:`\sqrt{s}` has positive
+   symmetric weights and matches through degree :math:`2r-1`.
+   The standard `Hermite recurrence`_ and
+   `quadrature eigenvalue characterization`_ give the
+   matrix and nodes.
+
+   Set :math:`r=r_\eta`. Matching a Gaussian of the same
+   variance through degree :math:`2r` also matches degree
+   :math:`2r+1` by symmetry. This would require
+   :math:`s x_{r+1}^2\le1` with :math:`s\ge\eta`, which is
+   impossible. The admissible laws are weakly compact,
+   and their moments are continuous. Thus the maximum
+   magnitude of :math:`\kappa_{2j}(Z)` over
+   :math:`2\le j\le r` has a positive uniform lower bound.
+   Simultaneous vanishing would give the excluded moment
+   match. The observed cumulants are
+   :math:`h^{2j}\kappa_{2j}(Z)` under the alternative and
+   zero at the null. At least one is separated by a constant
+   times :math:`\Delta^{2r}` for :math:`\Delta\le1`.
+   The mean pilot and robust centered moment estimates above
+   estimate this finite vector uniformly at that accuracy.
+
+   For the singleton lower bound take the scaled :math:`r`-node
+   quadrature law with variance :math:`\eta` at :math:`h=\Delta`.
+   Set the noise variances to :math:`v_0-h^2\eta` under the
+   alternative and an interior :math:`v_0` at the null.
+   The first unmatched term of the Laplace transform is
+   of order :math:`h^{2r}`. The weighted Gaussian density
+   expansion in :prf:ref:`thm-width-quadrature-rates`
+   bounds one-reading chi-squared divergence by
+   :math:`O(h^{4r})`, giving the stated testing lower order.
+
+   For the paired upper bound, the latent covariance separates
+   by at least :math:`\eta\Delta^2` and the centered fourth
+   moments are uniformly bounded. For the lower bound, use
+   the symmetric law on :math:`\{-1,1\}` with the same
+   interior noise variance under both hypotheses. The pair
+   density averages opposite translations of the null pair
+   density. The linear term vanishes, and the second
+   derivative is bounded in the weighted square norm.
+   The pair chi-squared divergence is :math:`O(h^4)`.
+
+.. _Hermite recurrence: https://dlmf.nist.gov/18.9.T1
+.. _quadrature eigenvalue characterization: https://dlmf.nist.gov/3.5.vi
+
+At variance floors :math:`1/2,1/4,1/8,1/9` the singleton
+exponents are respectively :math:`8,12,16,20`. Equality at
+a threshold is included because quadrature nodes are allowed
+at the endpoints. A three-node Gaussian moment match is
+possible through a floor of :math:`1/3`, and a four-node
+match through :math:`1/(3+\sqrt{6})`.
+
+The four rational cases have an exact determinant check.
+The leading determinants of :math:`I-\sqrt{\eta}\,J_r`
+start with :math:`D_0=D_1=1` and obey
+:math:`D_k=D_{k-1}-(k-1)\eta D_{k-2}`. They are positive
+through the last admissible degree, and the next determinant
+is negative.
+
+.. testcode::
+
+   from fractions import Fraction
+
+   for denominator, last_degree in [(2, 2), (4, 3), (8, 4), (9, 5)]:
+       floor = Fraction(1, denominator)
+       previous, current = Fraction(1), Fraction(1)
+       for degree in range(2, last_degree + 2):
+           previous, current = current, current - (degree - 1) * floor * previous
+           expected_positive = degree <= last_degree
+           assert current != 0 and (current > 0) == expected_positive
+
+The maximum row sum gives :math:`x_r\le2\sqrt{r-1}`.
+Together with the lower bound on :math:`x_r` this yields
+:math:`r_\eta=\Theta(1/\eta)` as :math:`\eta\downarrow0`.
+The testing constants are for fixed :math:`\eta`.
