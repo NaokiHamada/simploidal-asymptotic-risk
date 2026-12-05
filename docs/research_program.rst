@@ -123,23 +123,23 @@ Use existing finite-sample results
   For the all-uniform problem, :doc:`fifth_degree_conic_anchor_density`
   gives the density of the five-anchor conic in coefficient space
   and quantifies its singularity near a repeated line.
-  Under uniform sampling the second risk moment starts at thirteen
-  readings, and all positive moments for eleven or more readings
-  are characterized by :prf:ref:`cor-fifth-degree-eleven-uniform-sites`
-  and
-  :prf:ref:`thm-fifth-degree-sharp-uniform-higher-moments`.
-  The exact positive moment thresholds for eight through ten
-  uniform readings remain open. For fixed sites, use the six-, seven-,
+  The exact positive risk-moment threshold is known for every
+  uniform sample count by
+  :prf:ref:`thm-fifth-degree-uniform-exact-all-counts`.
+  Singular configurations at a corner govern the threshold from six
+  through nine readings, with a repeated line at nine. Concentration
+  along a side governs the threshold from ten readings, and the
+  second moment starts at thirteen. For fixed sites, use the six-, seven-,
   and twenty-reading benchmarks in
   :prf:ref:`prop-finite-design-fifth-degree-certified-sites`.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
-  The next degree distinguishes conic and repeated-line degeneracies;
-  eight interior rows are necessary and sufficient under symmetric
-  Dirichlet sampling with shape above four thirds.
-  All moment thresholds are sharp when the density is bounded by
-  the barycentric product.
+  For the quintic triangle, eight rows also suffice for finite mean
+  risk under Dirichlet sampling with all shape parameters at least one.
+  The exact moment thresholds for densities bounded by the barycentric
+  product are given in
+  :prf:ref:`thm-finite-design-quadratic-proper-sharp-moments`.
 * **Allocation under a fixed budget or target risk.** Start with the current
   results for the applicable design family and its constraints. For example,
   :prf:ref:`thm-finite-design-integer-allocation` gives the exact count
