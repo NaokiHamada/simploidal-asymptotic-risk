@@ -2515,3 +2515,127 @@ family can supply more informative bounds than a featurewise
 kurtosis class. Run
 :code:`python -m tools.risk_research.projected_paired_variance_envelopes`
 for the Gaussian mixture moment calculations.
+
+
+Variance envelopes for a bounded Gaussian scale mixture
+---------------------------------------------------------
+
+A bound on instrument noise can avoid learning the variance
+of every high-order feature separately. Suppose each raw error
+is centered Gaussian conditional on its random variance,
+which has a known upper bound. Raw error realizations in a
+pair are independent. Conditional on the two raw variances, the
+half difference :math:`D` is Gaussian with variance
+:math:`W` equal to their sum divided by four. Write
+:math:`0\le W\le\bar w` and :math:`\mu=\mathbb E W`.
+The pair mean has the same marginal error law as :math:`D`.
+
+.. prf:proposition:: A common scale pilot for the paired-moment bounds
+   :label: prop-paired-bounded-scale-envelope
+
+   Let :math:`q_j=(2j-1)!!` for :math:`j\ge1` and
+   :math:`q_0=1`. Suppose a pilot gives an interval
+   :math:`[\mu_-,\mu_+]` for :math:`\mu`.
+   On that interval event, for every :math:`j\ge1`,
+
+   .. math::
+
+      q_j\mu_-^j
+        \le\mathbb E[D^{2j}]
+        \le q_j\bar w^{j-1}\mu_+ .
+
+   Therefore :math:`\operatorname{Var}(D^{2j})` is bounded
+   by the upper moment of order :math:`4j` minus the
+   square of the lower moment of order :math:`2j`. For a
+   pair mean :math:`M` with :math:`|X|\le1`, its power
+   variance satisfies
+
+   .. math::
+
+      \operatorname{Var}(M^k)
+        \le \sum_{j=0}^k\binom{2k}{2j}U_{2j},
+
+   where :math:`U_0=1` and
+   :math:`U_{2j}=q_j\bar w^{j-1}\mu_+`.
+
+   If the instrument also supplies a positive lower bound
+   :math:`\mu_{\min}\le\mu`, use a median of block
+   averages of :math:`D^2` to estimate :math:`\mu`.
+   For relative tolerance :math:`0<\rho<1`, blocks of
+   size at least
+   :math:`4(3\bar w/\mu_{\min}-1)/\rho^2` and an odd
+   block count at least :math:`8\log(1/\delta)` give
+   relative accuracy :math:`\rho` with probability
+   :math:`1-\delta`. Inverting that relative interval
+   supplies :math:`[\mu_-,\mu_+]` for the whole set of
+   moment variances.
+
+.. prf:proof::
+
+   By conditioning, :math:`\mathbb E[D^{2j}]=q_j\mathbb E[W^j]`.
+   Jensen's inequality gives the lower moment bound. The upper
+   bound follows from :math:`W^j\le\bar w^{j-1}W`.
+   For :math:`M=X+\epsilon` the error is symmetric and
+   independent of :math:`X`, so expanding
+   :math:`\mathbb E[M^{2k}]` leaves only even error
+   powers, with the accompanying even latent powers bounded
+   by one. This bounds the variance of :math:`M^k`.
+   Finally
+
+   .. math::
+
+      \operatorname{Var}(D^2)
+        =3\mathbb E W^2-\mu^2
+        \le (3\bar w/\mu_{\min}-1)\mu^2 .
+
+   Chebyshev's inequality yields the stipulated single-block
+   accuracy. The median bound is again Hoeffding's inequality
+   applied to the indicators of inaccurate blocks.
+
+The bounds supply radii for the main sample estimates of all
+needed powers, including high powers of :math:`D`.
+They use the scale-mixture restriction to bound variances;
+the main sample still estimates the moments needed for the
+triangular deconvolution.
+
+The following calculation uses the preceding two noise laws and
+illustrates the sizing formulas at their true ratio and nominal
+scale variance. The radius coefficients use the population
+triangular inverse, with the common block multiplier omitted.
+The structured radius uses the variance bounds above with
+:math:`\mu_-=\mu_+=\mu` and the support bound
+:math:`|X|\le1`. The generic pilot column concerns just
+the variance of :math:`D^6`, uses its true kurtosis as
+the supplied bound, and counts both observations of each
+difference of features. Both block formulas use relative
+tolerance one half; a confidence guarantee also multiplies
+the block sizes by the required number of independent blocks.
+
+.. list-table:: Structured and generic variance-pilot calculations
+   :header-rows: 1
+
+   * - Raw noise
+     - Scale ratio
+     - Exact feature radius
+     - Structured radius
+     - Structured observations per block
+     - Generic observations per block for :math:`D^6`
+   * - Gaussian
+     - 1.000
+     - 0.639
+     - 1.782
+     - 32
+     - 48620
+   * - Mixture
+     - 4.148
+     - 0.841
+     - 2.533
+     - 184
+     - 1201592
+
+The structured guarantee uses a wider radius because it bounds
+many variances using the same noise scale and a latent support
+bound. Its pilot cost is far lower than the generic high-power
+variance pilot in these examples. Run
+:code:`python -m tools.risk_research.projected_structured_variance`
+for the exact moment calculations behind the table.

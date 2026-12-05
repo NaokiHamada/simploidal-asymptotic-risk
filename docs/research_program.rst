@@ -284,9 +284,11 @@ radius. The simulation shows the false-rejection cost of a
 variance-only correction. A kurtosis condition permits learned variance envelopes, with
 a matching generic sample order for one feature. Propagating
 featurewise radii instead of a common bound reduces the
-two-interval radius by more than a factor of three. The next
-checkpoint is to compare structured noise-envelope models and
-their achievable finite detection resolution.
+two-interval radius by more than a factor of three. A bounded
+Gaussian scale mixture admits a pilot for one variance that
+bounds every needed power variance. The next checkpoint is
+to convert these moment radii into feasible detection thresholds
+when only coarse support information is available.
 
 Publication
 -----------
