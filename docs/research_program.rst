@@ -306,6 +306,12 @@ record, or existing issue and link to it from the research work in progress.
 * The next bounded experiment or proof obligation, what outcome would change
   the plan, and any overlap with work in progress elsewhere.
 
+Include the runnable replay and the inputs needed for reported results
+in the pull request. Before removing a merged worktree or branch,
+verify that the replay and inputs are available on the target branch.
+Carry forward any distinct replay needed to reproduce an earlier result
+when a newer proof or experiment replaces it.
+
 The first checkpoint in step 1 uses noiseless membership queries on an
 interval. In :doc:`gap_query_design`, the binary structural decision is
 whether a gap exists among disjoint candidates. The chapter gives the
