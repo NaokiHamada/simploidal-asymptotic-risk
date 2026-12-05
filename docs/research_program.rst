@@ -528,7 +528,13 @@ provides calibration-free deconvolution for independent
 non-Gaussian reading errors with only covariance bounds. Its
 cost formulas identify the optimal common depth for each moment. A
 mixed-cumulant construction gives a lower-repeat route when higher
-error moments are available.
+error moments are available. :doc:`held_out_implicit_support`
+validates the omitted mass outside occupied arcs at a stated
+spatial resolution, including points beyond the endpoints on a
+correct full graph. It separates a low-degree full-curve check
+from the higher-moment certificate for occupied support. Along one
+interval it gives the sharp exact-moment omitted-mass bound and a
+matching exponent scale for testing with fixed Gaussian noise.
 
 Publication
 -----------
