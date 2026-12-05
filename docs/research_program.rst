@@ -354,9 +354,9 @@ variance equal to the offset variance plus the averaged
 reading variance. A second-moment bound on the precision
 spent at each site yields the minimax cost with arbitrary
 adaptive resets and raw readings, including a binding reset
-cap. A fixed batch and repeat group attain the order. The
-next checkpoint is to study what remains identifiable if
-resets only partially remove a shared offset. For a bounded
+cap. A fixed batch and repeat group attain the order.
+
+For a bounded
 persistent site effect, a known variance ceiling gives an exact
 identifiability boundary and a squared penalty as latent variance
 approaches that ceiling. The repeat and reset allocation remains
@@ -371,9 +371,21 @@ reading, reset, and opening costs. If the same-site reference
 requires a separate reset, the independent-reset cost order
 returns. At the smallest reset caps, within-mode differences
 calibrate target and reference noise separately before a
-bounded characteristic-function contrast. The next checkpoint
-is to quantify incomplete offset cancellation when switching
-modes changes the site's persistent effect.
+bounded characteristic-function contrast.
+
+In :doc:`projected_mode_switch`, a bound on negative
+correlation with the latent shape gives an exact variance
+threshold for identifiability and a matching squared margin
+penalty below it. A third same-reset mode that probes the
+residual restores identifiability, with sharp costs governed by
+its sensitivity when the residual could fully cancel the signal.
+Below the cancellation boundary, a cross-covariance with a
+weak calibration yields sharp adaptive costs at shallow and
+deep repeat caps. When the target becomes well observed
+before the calibration does, partial correction attains the
+linear precision budget. The integer design and matched-budget
+simulation are reproducible. The next checkpoint is to check
+these design regimes on a concrete acquisition protocol.
 
 Publication
 -----------

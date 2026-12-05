@@ -26,4 +26,5 @@ evaluation measure is specified separately from the sampling proportions.
    passive_topology
    projected_chart_geometry
    projected_singleton_identifiability
+   projected_mode_switch
    references
