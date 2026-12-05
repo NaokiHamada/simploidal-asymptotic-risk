@@ -267,9 +267,12 @@ measurements. Reuse of the group means gives a different
 information comparison and a finite search for the best common
 repeat size. Mixing singleton and paired observations gives
 a certified improvement over every common size in two examples.
-The next checkpoint is to estimate design weights from a pilot
-and test whether the gains persist after charging the pilot rows
-and allowing deviations from independent Gaussian repeat errors.
+A Gaussian offset shared within each repeat group supplies an
+additional nuisance direction. A single residual can then lose
+all local tilt information regardless of the repeat design.
+The next checkpoint is to compare repeat designs across
+independent offset realizations and test their finite-sample
+behavior with estimated design weights.
 
 Publication
 -----------

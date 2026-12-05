@@ -1574,3 +1574,162 @@ The design certifies the local comparison among these
 moment estimators. Run
 :code:`python -m tools.risk_research.projected_mixed_repeat_design`
 for its exact arithmetic.
+
+
+When repeat errors share a random offset
+----------------------------------------
+
+A Gaussian offset drawn once per repeat group changes the
+value of repeats. Suppose the projected measurements in a
+group are
+
+.. math::
+
+   U_j=X+\eta+\epsilon_j,\qquad
+   \eta\sim{\cal N}(0,v_s),\qquad
+   \epsilon_j\sim{\cal N}(0,v_i),
+
+where the offset, the independent errors and the latent
+coordinate are independent. Groups are independent. Assume
+:math:`v_s,v_i>0` so that each variance has a two-sided local
+perturbation. With a group of size :math:`k` the mean has
+noise variance :math:`v_s+v_i/k`. The within-group variance
+still estimates :math:`v_i` and is independent of the group
+mean. Its expectation has zero derivative with respect to
+:math:`v_s`.
+
+Use the same marginal orders and support parameters across
+group sizes. Deconvolve each group mean at its reference
+noise variance. The tilt derivative :math:`\tau_\gamma`
+and the support Jacobian :math:`J_\theta` are unchanged.
+The derivative in the shared variance is the full moment
+direction :math:`\tau_v`, independent of :math:`k`.
+The derivative in the independent variance is
+:math:`\tau_v/k`.
+
+.. prf:proposition:: A shared-noise obstruction for repeat designs
+   :label: prop-projected-shared-repeat-obstruction
+
+   Remove the marginal support fit from the extra moments
+   as in :prf:ref:`prop-projected-density-diagnostic`. Let
+   :math:`g` and :math:`j` be the tilt and shared variance
+   residual directions. If :math:`j\ne0` and
+   :math:`g=\lambda j` for some scalar :math:`\lambda`,
+   every mixture of repeat sizes has zero local information
+   for the tilt among linear contrasts of the chosen marginal
+   moments and the within-group variances. In particular,
+   this holds for a single extra residual with a nonzero
+   shared variance derivative.
+
+.. prf:proof::
+
+   Let :math:`A=[-J_+J_0^{-1},I]` be the map to the
+   extra residuals. Its kernel is the column space of the
+   full support derivative :math:`J_\theta`, since that
+   matrix has full column rank and is annihilated by
+   :math:`A`. Collinear residuals therefore give
+
+   .. math::
+
+      \tau_\gamma=J_\theta b+\lambda\tau_v
+
+   for some nuisance direction :math:`b`. This equality
+   holds in every group size. A support perturbation
+   :math:`b` and shared variance perturbation
+   :math:`\lambda` reproduce the tilt derivative in all
+   marginal means and leave the within-group variance means
+   unchanged. The tilt derivative lies in the nuisance
+   span of the combined moment experiment. Every
+   nuisance-insensitive contrast therefore has zero tilt shift.
+
+There is an exact moment obstruction when just one extra
+residual is used and its shared variance derivative is nonzero.
+Keep :math:`v_i` fixed at the reference value. Conditional on
+:math:`X`, deconvolution at the group-specific reference
+variance gives the generating function
+:math:`\exp(tX+(v_s-v_{s,0})t^2/2)` in every repeat size.
+Thus the selected mean moment vector is the same function
+of :math:`(\gamma,\theta,v_s)` for every group size.
+Its derivative in :math:`(\theta,v_s)` is square and
+invertible, since the shared derivative is nonzero after
+removing the first support moments. By the implicit function
+theorem, small changes in the tilt can be exactly offset
+by changing the support and shared variance so that all
+selected moment means and all within-group variance means
+stay fixed.
+
+With a fixed group size and more extra moments, requiring
+:math:`w^\top j=0` removes both noise directions, since the
+independent variance direction is :math:`j/k`. The
+within-group statistic has no effect on the optimal invariant
+contrast for that fixed size. For residual covariance
+:math:`\Omega(v_s+v_i/k)`, write
+:math:`P_k=\Omega(v_s+v_i/k)^{-1}`. Its information per raw
+row is
+
+.. math::
+
+   \frac{1}{k}\left[
+      g^\top P_k g-\frac{(g^\top P_k j)^2}{j^\top P_k j}
+   \right].
+
+Here the denominators are positive when the residual covariance
+is positive definite and :math:`j\ne0`. As the Gaussian noise
+variance increases, the covariance of the deconvolved powers
+increases in positive semidefinite order. To see this, add an
+independent Gaussian increment to the observation at the lower
+variance. The conditional mean of each higher-variance
+deconvolved power given the lower-variance observation is its
+lower-variance deconvolved power, by the Gaussian generating
+function. The law of total covariance proves the order.
+The same argument applies after the fixed map to residuals.
+Consequently the invariant information of one group is bounded
+by the invariant information at the shared variance floor.
+Dividing this bound by :math:`k` certifies a finite search for
+the best common size whenever an incumbent has positive
+information.
+
+Use the two-interval example with total marginal variance
+:math:`v_s+v_i=0.12^2`. The best common size and its
+information depend on the proportion shared within each
+repeat group.
+
+.. list-table:: Optimal common size under shared repeat noise
+   :header-rows: 1
+
+   * - Maximum order
+     - Shared proportion
+     - Best common size
+     - Information per raw row
+   * - 7
+     - 0.10
+     - 3
+     - 0.01906864
+   * - 7
+     - 0.25
+     - 2
+     - 0.01549840
+   * - 7
+     - 0.50
+     - 1
+     - 0.01302885
+   * - 9
+     - 0.10
+     - 2
+     - 0.03684634
+   * - 9
+     - 0.25
+     - 2
+     - 0.03193856
+   * - 9
+     - 0.50
+     - 1
+     - 0.03162108
+
+At maximum order six the shared variance derivative is nonzero
+and the local information is zero for every mixture of repeat
+sizes. The higher orders restore information, but a sufficiently
+large shared proportion makes singleton sampling preferable
+to every common repeat size in this example. Run
+:code:`python -m tools.risk_research.projected_shared_repeat_noise`
+for the exact calculations.
