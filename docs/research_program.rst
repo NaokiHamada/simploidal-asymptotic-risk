@@ -301,9 +301,12 @@ rates. A confidence interval for a two-scale mixture weight
 gives exact fourth-moment and pilot-product envelopes.
 Expanding the joint null mean retains sign cancellations when
 the noise weight and support are uncertain. The next
-checkpoint is to infer the noise component variances as well
-as the mixture weight, and quantify the cost of nearly
-coincident noise scales.
+first three moments of the normalized pair scale recover both
+raw component variances and their mixture weight. Upper and
+lower bounds separate the cost of detecting scale variation
+from the harder cost of recovering its mixture weight. The next
+checkpoint is to propagate calibrated scale intervals through
+the finite test without assuming a fixed number of noise scales.
 
 Publication
 -----------
