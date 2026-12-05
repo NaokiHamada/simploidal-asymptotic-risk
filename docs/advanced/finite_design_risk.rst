@@ -1164,6 +1164,445 @@ that has an explicit unique minimizer over shapes
    Continuity, bounded sublevel sets and uniqueness of the
    minimizer force :math:`\kappa_n\to\kappa_*`.
 
+Optimal fixed sites for the first multivariate proper block
+-----------------------------------------------------------
+
+The preceding results compare independent Dirichlet designs. When
+sites can be chosen directly, the proper degree-:math:`K+1` fit
+on a simplex with :math:`K` barycentric coordinates has a
+globally optimal design on :math:`K` interior sites. All criteria
+below use uniform evaluation and the exact boundary controls.
+
+.. prf:theorem:: Prediction-optimal sites with exact boundary controls
+   :label: thm-finite-design-optimal-fixed-simplex-sites
+
+   Let :math:`K\ge2`. Write :math:`a(x)=P(x)x` with
+   :math:`P(x)=\prod_{i=1}^K x_i`, omitting the common basis
+   coefficient. Let :math:`G` be its uniform evaluation Gram,
+   and let :math:`g_T` be the tangent eigenvalue of :math:`G`
+   from :prf:ref:`thm-finite-design-concentrated-dirichlet-risk`.
+   Define :math:`D=3K+1`. There is a unique root :math:`r_*`
+   in :math:`(0,1)` of
+
+   .. math::
+
+      KD r^4+(K^2-1)r^2-(K-2)r-1=0.
+
+   The unique probability design minimizing the integrated
+   prediction variance is the uniform law on the permutations
+   of the point
+
+   .. math::
+
+      x(r_*)=\frac1K\bigl(1+(K-1)r_*,1-r_*,\ldots,1-r_*\bigr).
+
+   Its criterion value is
+
+   .. math::
+
+      F_* =
+        \frac{K g_T}{P(x(r_*))^2}
+           \left(D+\frac{K-1}{r_*^2}\right).
+
+   For a hard count :math:`n\ge K`, the best conditional
+   risk over all fixed designs equals :math:`F_*/n` if
+   :math:`n` is divisible by :math:`K`. Otherwise, writing
+   :math:`n=Km+t` with :math:`0<t<K`, it is strictly larger
+   than :math:`F_*/n` and is at most
+
+   .. math::
+
+      \frac{F_*}{n}\left(1+
+             \frac{t(K-t)}{K^2m(m+1)}\right).
+
+.. prf:proof::
+
+   A probability design with information matrix :math:`M`
+   has criterion :math:`F(M)=\operatorname{tr}(GM^{-1})`
+   when :math:`M` is nonsingular. Singular designs cannot
+   identify the full proper block. For a candidate nonsingular
+   matrix :math:`M_*`, optimality follows if
+
+   .. math::
+
+      a(x)^\top M_*^{-1}G M_*^{-1}a(x)\le F(M_*)
+            \qquad(x\text{ in the simplex}).
+
+   This is the general equivalence condition for integrated
+   prediction variance, see `Kiefer`_. In this case it
+   follows by differentiating the convex criterion toward
+   another design. The derivative is the candidate criterion
+   minus the competitor's integrated left side, so the
+   displayed inequality guarantees nonnegative directional
+   derivatives everywhere.
+
+   For each fixed radius about the barycenter, the left side
+   for a permutation-invariant :math:`M_*` is maximized by
+   maximizing :math:`P(x)`. The maximizer has one larger
+   coordinate and all others equal. In fact, at every radius
+   strictly between zero and the radius of a vertex there is
+   a point of this form with positive product. Thus any
+   maximizer lies in the interior. The Lagrange equations for
+   :math:`\sum_i\log x_i` with fixed sum and sum of squares
+   imply :math:`1/x_i=\lambda+2\mu x_i`. There are at most
+   two values :math:`u<v` and :math:`2\mu=-1/(uv)`.
+   If two coordinates had the larger value :math:`v`, the
+   tangent direction increasing one and decreasing the other
+   would have positive second variation of the Lagrangian,
+   since :math:`-1/v^2+1/(uv)>0`. This violates the
+   second-order necessary condition at the maximum. The
+   same form includes the barycenter and the vertex by
+   continuity.
+
+   For the uniform law on the points of the form
+   :math:`x(r)`, its eigenvalues in the constant and tangent
+   directions are :math:`P(x(r))^2/K` and
+   :math:`P(x(r))^2 r^2/K`. Indeed the distance squared from
+   the barycenter is :math:`(K-1)r^2/K` and all tangent
+   eigenvalues are equal. The evaluation Gram eigenvalues are
+   :math:`Dg_T` and :math:`g_T`. The candidate criterion
+   :math:`F(r)` is therefore the expression for
+   :math:`F_*` with :math:`r` in place of :math:`r_*`.
+   Differentiating it gives the quartic equation. The quartic
+   is strictly convex on :math:`[0,1]`, starts below zero
+   and ends above zero, so there is exactly one root there.
+
+   For the candidate at :math:`r_*`, the left side of the
+   equivalence inequality on the maximizing points at each
+   radius has the form :math:`P(x(r))^2(A+B r^2)` with
+   positive constants and :math:`A/B=D r_*^4/(K-1)`.
+   For :math:`0<r<1` its derivative has the sign of
+
+   .. math::
+
+      1-KD r_*^4+(K-2)r-(K^2-1)r^2.
+
+   Its constant term is positive. To see this, put
+   :math:`r_0=(K-2)/(K^2-1)<1/K`. The quartic at
+   :math:`r_0` is :math:`KD r_0^4-1<0` because
+   :math:`(3K+1)/K^3<1` for :math:`K\ge2`. Hence
+   :math:`r_*>r_0`, and the quartic equation gives
+   :math:`1-KD r_*^4=r_*[(K^2-1)r_*-(K-2)]>0`.
+   The derivative sign polynomial has exactly one positive
+   zero and that zero is :math:`r_*`. Thus the sensitivity
+   reaches its unique radial maximum there and the product
+   argument restricts equality to the designated sites.
+   The maximum equals :math:`F(M_*)` because it is the same
+   at each of the candidate's sites and their average
+   sensitivity is the criterion. This proves optimality.
+
+   Every minimizing design must be supported on these same
+   sites. Otherwise its integrated sensitivity is strictly
+   below the criterion and the linear lower bound from
+   convexity would make that design strictly worse.
+   The :math:`K` site vectors are linearly independent.
+   For arbitrary positive masses :math:`w_i` on them,
+   inverting the weighted Gram gives
+   :math:`F=\sum_i c_i/w_i`. All :math:`c_i` are equal by
+   permutation symmetry, and at equal masses this sum is
+   :math:`F_*`. Thus :math:`c_i=F_*/K^2` for every site.
+   Cauchy--Schwarz gives the unique minimizing masses
+   :math:`w_i=1/K`.
+
+   An empirical design is a probability design with masses
+   in units of :math:`1/n` and risk equal to its criterion
+   divided by :math:`n`. A globally optimal empirical design
+   can match :math:`F_*/n` exactly when uniform masses on the
+   :math:`K` sites are feasible. For other counts, put
+   :math:`m+1` readings on :math:`t` of the sites and
+   :math:`m` on the rest. Substitute these masses in
+   :math:`F=\sum_i F_*/(K^2 w_i)` to obtain the upper bound.
+   A finite optimum exists over the compact product simplex:
+   the risk is continuous on nonsingular designs and diverges
+   at singular designs since :math:`G` is positive definite.
+   Therefore failure to attain the lower bound implies strict
+   inequality of the optimum.
+
+The smallest eligible count :math:`n=K` already attains the
+global design bound with one reading at each site.
+
+.. prf:corollary:: Order of the unavoidable count discretization loss
+   :label: cor-finite-design-optimal-fixed-sites-rounding-loss
+
+   For fixed :math:`K` and :math:`n\ge K` not divisible
+   by :math:`K`, the optimum over all fixed designs exceeds
+   :math:`F_*/n` by an amount of order :math:`n^{-3}`.
+   The constants can depend on :math:`K`.
+
+.. prf:proof::
+
+   The rounded design above gives the upper bound. For the
+   lower bound write :math:`\xi` for the empirical probability
+   design, :math:`M` for its information matrix, and
+   :math:`s_*(x)` for the sensitivity at the optimal
+   information matrix :math:`M_*`. Let
+   :math:`\mathcal S` denote the :math:`K` optimal sites.
+
+   Each site is a nondegenerate maximum of :math:`s_*`.
+   The radial second derivative is negative there because
+   the derivative sign polynomial in the proof has a simple
+   positive root with negative derivative. At fixed radius,
+   local angular tangent directions have zero larger
+   coordinate and sum zero over the smaller coordinates.
+   The log-product Lagrangian restricted to those directions
+   has Hessian :math:`-1/u^2+1/(uv)<0`, using the smaller
+   and larger coordinates :math:`u<v`. The product is
+   stationary in the angular directions along the radial
+   maximizing family, so in a smooth radial and angular chart
+   the mixed second derivatives vanish at the sites.
+   In dimension one only the radial derivative is needed.
+   Hence near the sites :math:`F_*-s_*(x)` bounds a positive
+   multiple of :math:`\operatorname{dist}(x,\mathcal S)^2`.
+   It does so on the whole simplex by compactness and the
+   equality characterization.
+
+   The criterion :math:`F(M)=\operatorname{tr}(GM^{-1})`
+   is also uniformly strongly convex on the nonsingular
+   information matrices of designs here. To see this, let
+   :math:`B` uniformly bound their maximum eigenvalue. Its
+   second derivative in a symmetric direction :math:`H` is
+   :math:`2\operatorname{tr}(GM^{-1}HM^{-1}HM^{-1})`.
+   Write the matrix following :math:`G` as
+   :math:`M^{-1/2}(M^{-1/2}HM^{-1/2})^2M^{-1/2}` to bound
+   this derivative below by
+   :math:`2\lambda_{\min}(G)B^{-3}\|H\|_F^2`.
+   The linear term of the lower bound at :math:`M_*` is
+   :math:`\int(F_*-s_*(x))\,d\xi(x)`. Thus, writing
+   :math:`\Delta=F(M)-F_*`, we obtain
+
+   .. math::
+
+      \|M-M_*\|_F^2 + \int \operatorname{dist}(x,\mathcal S)^2\,d\xi(x)
+          \le C\Delta.
+
+   Move every point of :math:`\xi` to a nearest site in
+   :math:`\mathcal S` and let :math:`w_i` be the resulting
+   masses. The smooth map :math:`x\mapsto a(x)a(x)^\top`
+   is Lipschitz on the simplex, so the information matrix
+   changes by at most a constant times
+   :math:`\sqrt\Delta` by Cauchy--Schwarz. The linear map
+   from the site masses to information is injective, since
+   the site vectors are a basis. Hence each difference
+   :math:`|w_i-1/K|` is bounded by :math:`C\sqrt\Delta`.
+   These masses are multiples of :math:`1/n`. When
+   :math:`n` is not divisible by :math:`K`, every such mass
+   differs from :math:`1/K` by at least :math:`1/(Kn)`.
+   Therefore :math:`\Delta\ge c/n^2`. Dividing by
+   :math:`n` proves the lower bound on conditional risk.
+
+.. code-block:: console
+
+   python -m tools.risk_research.optimal_fixed_simplex_design_demo
+
+The replay computes the optimal sites, verifies their sensitivity
+on a finite grid and checks the cost of rounding the counts.
+For the quartic triangle the sites are the three permutations
+of approximately (0.561036, 0.219482, 0.219482). Its risk
+coefficient is 1.474673, compared with the uniform-design
+large-sample coefficient 3.
+
+.. _Kiefer: https://doi.org/10.1214/aos/1176342810
+
+Fixed sites under symmetric evaluation weights
+----------------------------------------------
+
+Uniform evaluation has a prescribed ratio of the constant-direction
+and tangent-direction eigenvalues of the evaluation Gram. A different
+permutation-invariant evaluation measure changes that ratio. If
+evaluation is concentrated enough near the barycenter, an optimal
+design includes the barycenter in addition to a symmetric orbit.
+
+.. prf:theorem:: Change in optimal support under symmetric evaluation
+   :label: thm-finite-design-symmetric-evaluation-optimal-sites
+
+   Keep the proper block and observation model of
+   :prf:ref:`thm-finite-design-optimal-fixed-simplex-sites`,
+   and let the evaluation Gram be permutation invariant and positive
+   definite. Write :math:`D=g_{\parallel}/g_T>0` for the ratio
+   of its constant-direction and tangent-direction eigenvalues.
+   Define
+
+   .. math::
+
+      f(r)=(1+(K-1)r)^2(1-r)^{2(K-1)},\qquad
+      h(r)=\frac{r^2 f(r)}{1-f(r)},\qquad 0<r<1.
+
+   For :math:`K=2` the unique optimal design is the equal-mass
+   orbit at the positive quartic root of
+   :prf:ref:`thm-finite-design-optimal-fixed-simplex-sites`
+   with the new value of :math:`D`.
+
+   For :math:`K\ge3`, the function :math:`h` has a unique
+   global maximum :math:`C_*` at an interior point :math:`s`.
+   Put :math:`D_*=(K-1)C_*/s^4`. If :math:`D\le D_*`,
+   the optimum is the equal-mass orbit at the positive quartic
+   root with ratio :math:`D`. If :math:`D>D_*`, put
+
+   .. math::
+
+      \rho=\sqrt{\frac{(K-1)C_*}{D}},
+      \qquad
+      w=\frac{\rho}{f(s)s^2+\rho[1-f(s)]}.
+
+   The unique optimum puts mass :math:`1-w` at the barycenter
+   and spreads mass :math:`w` uniformly on the orbit at radius
+   parameter :math:`s`. At :math:`D=D_*` the one-orbit design
+   has radius :math:`s` and the barycenter has zero mass.
+
+.. prf:proof::
+
+   In the sensitivity calculation from the fixed-site theorem,
+   the largest value for each radial parameter is proportional
+   to :math:`f(r)(C+r^2)` where :math:`C=A/B`.
+   For a permutation-invariant candidate with information
+   eigenvalues :math:`m_\parallel,m_T`, this ratio is
+   :math:`C=D(m_T/m_\parallel)^2/(K-1)`. The sensitivity
+   at the barycenter is proportional to :math:`C`, and
+   for :math:`0<r<1` the difference from that value has
+   the sign of :math:`h(r)-C`.
+
+   For :math:`K=2`,
+   :math:`h(r)=(1-r^2)^2/(2-r^2)` decreases from
+   :math:`1/2`. At the positive quartic root with ratio
+   :math:`D` we have :math:`C=D r^4<1/2`, since
+   :math:`2D r^4+3r^2=1`. The sensitivity derivative
+   then starts positive and vanishes only at the candidate
+   radius in :math:`(0,1)`. The one-orbit optimum follows.
+
+   For :math:`K\ge3`, expanding :math:`\log f` at zero gives
+
+   .. math::
+
+      h(r)=\frac{1}{K(K-1)}
+              \left[1+\frac{2(K-2)}{3}r+O(r^2)\right].
+
+   The function tends to zero at one. Its maximum is attained
+   at some interior radius and is strictly greater than
+   :math:`1/[K(K-1)]`. At :math:`C=C_*` the nonzero
+   equality radii must be positive local maxima of the
+   sensitivity. For :math:`r>0` the derivative sign is
+   that of the concave quadratic
+
+   .. math::
+
+      1-K(K-1)C+(K-2)r-(K^2-1)r^2.
+
+   At :math:`C_*` it is negative at zero, and only its
+   larger positive root can be a positive local maximum.
+   Thus the equality radius :math:`s` is unique and
+   :math:`s>(K-2)/[2(K^2-1)]`.
+
+   The quartic root for a single orbit decreases strictly with
+   :math:`D`. At :math:`D=D_*` it equals :math:`s` because
+   the sensitivity derivative vanishes there. Below that
+   threshold the quartic root :math:`r` is larger than
+   :math:`s`. At a stationary radius the ratio :math:`C`
+   equals :math:`[1+(K-2)r-(K^2-1)r^2]/[K(K-1)]`.
+   This expression is strictly decreasing for
+   :math:`r\ge s`. Thus :math:`C<C_*` and the sensitivity
+   at :math:`s` is strictly larger than its value at zero.
+   The candidate radius lies on the decreasing branch of
+   the quadratic and is the unique positive maximum.
+   The equivalence condition proves the one-orbit optimum.
+
+   Above the threshold, the mixture in the statement has
+   :math:`m_T/m_\parallel= w f(s)s^2/[1-w(1-f(s))]=\rho`
+   and hence :math:`C=C_*`. Its sensitivity reaches the same
+   maximum at the barycenter and at each site in the orbit,
+   so it satisfies the equivalence condition.
+
+   The criterion is strictly convex as a function of a positive
+   definite information matrix, as in
+   :prf:ref:`cor-finite-design-optimal-fixed-sites-rounding-loss`.
+   Thus every optimum has the same information matrix and is
+   supported on the equality sites of the sensitivity.
+   The orbit rank-one matrices are linearly independent.
+   In the basis of their site vectors, they are diagonal
+   whereas the barycenter rank-one matrix has nonzero
+   off-diagonal entries. Hence the masses are uniquely
+   determined even when the barycenter is an equality site.
+
+For a triangle, this switch occurs at
+:math:`D_*\approx7002`, much greater than the uniform evaluation
+ratio 10. The replay evaluates the sensitivity for ratios on
+both sides of the threshold.
+
+.. code-block:: console
+
+   python -m tools.risk_research.symmetric_evaluation_simplex_design_demo
+
+Stability under a nonsymmetric evaluation perturbation
+------------------------------------------------------
+
+.. prf:proposition:: Local stability of the prediction-optimal sites
+   :label: prop-finite-design-optimal-sites-evaluation-perturbation
+
+   Let :math:`G_0` be the uniform evaluation Gram for
+   :prf:ref:`thm-finite-design-optimal-fixed-simplex-sites`.
+   For evaluation Grams sufficiently close to :math:`G_0`,
+   the unique optimal probability design still has exactly
+   :math:`K` interior sites with positive masses. Ordered by
+   their neighborhoods around the uniform-optimal sites, the
+   optimal sites and masses are real analytic functions of the
+   entries of the evaluation Gram.
+
+.. prf:proof::
+
+   Use variables :math:`z` consisting of affine coordinates for
+   the :math:`K` sites and :math:`K-1` independent masses,
+   determining the last mass by the sum constraint. Around the
+   uniform optimum :math:`z_0`, the criterion
+   :math:`F(z,G)=\operatorname{tr}(G M(z)^{-1})` is real
+   analytic. Its gradient in :math:`z` vanishes at
+   :math:`(z_0,G_0)`.
+
+   The Hessian in :math:`z` is positive definite there.
+   In fact the lower bound in
+   :prf:ref:`cor-finite-design-optimal-fixed-sites-rounding-loss`
+   gives, for every nearby probability design, a positive
+   multiple of the sum of squared site displacements and
+   the squared information change. The first term controls
+   displacements because the masses stay bounded away from
+   zero and each site has a designated nearest optimal site.
+   The information change controls the mass changes up to a
+   term linear in the displacements, since the matrix map from
+   the original masses is injective. Therefore the criterion
+   excess bounds a positive multiple of :math:`\|z-z_0\|^2`
+   near :math:`z_0`, which proves the Hessian claim.
+
+   The analytic implicit function theorem gives a stationary
+   solution :math:`z(G)` near :math:`z_0` with all sites
+   interior and masses positive. Stationarity in the masses
+   makes the sensitivity equal at the sites, hence equal to
+   the criterion. Stationarity in the sites makes them
+   critical points of the sensitivity as functions of position.
+   For :math:`G_0` the sensitivity has negative definite
+   Hessian at each optimal site. Choose disjoint convex
+   neighborhoods on which its Hessian is negative definite.
+   This property persists under small changes of :math:`G`
+   and :math:`M(z(G))`, so each new site maximizes sensitivity
+   in its neighborhood. Outside the neighborhoods the original
+   sensitivity has a strict gap from its maximum by compactness.
+   That gap persists after the perturbation, yielding the
+   global equivalence condition.
+
+   Strict convexity in the information matrix gives uniqueness
+   of that matrix. The equality set of the perturbed sensitivity
+   consists of the :math:`K` stationary sites, and their row
+   vectors stay independent, so the optimal masses are unique
+   as well.
+
+If :math:`G=G_0+\epsilon E`, the derivative of the optimal
+variables is obtained from the linear system
+
+.. math::
+
+   \nabla_z^2F(z_0,G_0)\,z'(0)=
+      -\nabla_z\operatorname{tr}(E M(z)^{-1})\big|_{z=z_0}.
+
+The replay also perturbs a single Dirichlet evaluation shape
+near uniform and checks the displaced sites on a finite grid.
+
 Inverse moments for uniform interval designs
 --------------------------------------------
 
