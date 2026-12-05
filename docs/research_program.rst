@@ -522,6 +522,9 @@ random-subset initializer on independent data also supports refinement
 on the crossing fixture. The next checkpoint is to validate the recovered
 image support over a range of curvature and intersection margins, and
 quantify when the moment fit should report an unresolved structure.
+:doc:`unlabeled_union_support_validation` validates the
+geometric union of fitted occupied chart regions and compares
+sequential and fixed-depth readings at crossing quadratic arcs.
 :doc:`wishart_repeat_deconvolution` supplies unbiased multivariate
 moments at predetermined repeat sites with unknown anisotropic
 Gaussian noise, using the site means and their independent pooled
