@@ -222,6 +222,9 @@ whole triangle, and all boundary controls are known exactly.
    :math:`T_\epsilon` and gives divergence at six
    and seven sites.
 
+The full moment cutoffs for this truncated law are given in
+:prf:ref:`thm-fifth-degree-trimmed-exact-cutoffs`.
+
 .. code-block:: console
 
    python -m tools.risk_research.fifth_degree_eight_sites_without_corners_demo

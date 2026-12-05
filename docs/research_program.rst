@@ -112,8 +112,10 @@ Use existing finite-sample results
   :prf:ref:`thm-fifth-degree-eight-uniform-sites`. Its upper
   moment bound extends to bounded interior sampling densities.
   When sampling excludes neighborhoods of the triangle vertices,
-  :doc:`fifth_degree_eight_sites_without_corners` proves finite
-  mean from eight uniform readings on the remaining region.
+  :prf:ref:`thm-fifth-degree-trimmed-exact-cutoffs` gives exact
+  cutoffs of :math:`1/2` at six, :math:`1` at seven, and
+  :math:`n/6` at eight or more uniform readings on the
+  remaining region.
   At a total of eight readings, :doc:`fifth_degree_hybrid_triangle`
   proves finite mean risk from four fixed interior sites and four
   uniform sites on the whole triangle, with sharp moment threshold
