@@ -49,6 +49,7 @@ evaluation measure is specified separately from the sampling proportions.
    unlabeled_union_support_validation
    refined_chart_validation_envelopes
    noisy_hausdorff_calibration
+   reverse_support_validation
    wishart_repeat_deconvolution
    independent_repeat_moments
    held_out_implicit_support
