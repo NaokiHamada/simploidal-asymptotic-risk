@@ -46,7 +46,9 @@ def _noise_calibration(np: Any, stats: Any, rng: Any) -> tuple[float, float]:
     return sqrt(sum_squares / degrees), sqrt(sum_squares / float(stats.chi2.ppf(0.025, degrees)))
 
 
-def _fit_regions(np: Any, optimize: Any, rng: Any, readings: Any, estimated_noise: float) -> tuple[Any, Any] | None:
+def _fit_occupied_charts(
+    np: Any, optimize: Any, rng: Any, readings: Any, estimated_noise: float
+) -> list[tuple[Any, float, float]] | None:
     first = _initializer(np, optimize, readings, estimated_noise, rng)
     if first is None:
         return None
@@ -57,15 +59,29 @@ def _fit_regions(np: Any, optimize: Any, rng: Any, readings: Any, estimated_nois
     charts = (first, second)
     residuals = np.column_stack([np.abs(_residual(readings, chart)) for chart in charts])
     winners = np.argmin(residuals, axis=1)
-    normals, bounds = [], []
+    occupied = []
     for i, chart in enumerate(charts):
         selected = (winners == i) & (residuals[:, i] < 4 * estimated_noise)
         if np.count_nonzero(selected) < 30:
             return None
+        angle = float(chart[0])
+        axial = np.array([cos(angle), sin(angle)])
+        lo, hi = np.quantile(readings[selected] @ axial, [0.01, 0.99]) + np.array([-0.12, 0.12])
+        occupied.append((chart, float(lo), float(hi)))
+    return occupied
+
+
+def _fit_regions(np: Any, optimize: Any, rng: Any, readings: Any, estimated_noise: float) -> tuple[Any, Any] | None:
+    occupied = _fit_occupied_charts(np, optimize, rng, readings, estimated_noise)
+    return _coarse_regions(np, occupied) if occupied is not None else None
+
+
+def _coarse_regions(np: Any, occupied: list[tuple[Any, float, float]]) -> tuple[Any, Any]:
+    normals, bounds = [], []
+    for chart, lo, hi in occupied:
         angle, offset, slope, curvature = map(float, chart)
         axial = np.array([cos(angle), sin(angle)])
         transverse = np.array([-sin(angle), cos(angle)])
-        lo, hi = np.quantile(readings[selected] @ axial, [0.01, 0.99]) + np.array([-0.12, 0.12])
         projected = [lo, hi]
         if curvature and lo < -slope / (2 * curvature) < hi:
             projected.append(-slope / (2 * curvature))

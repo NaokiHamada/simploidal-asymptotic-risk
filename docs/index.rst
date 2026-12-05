@@ -47,6 +47,8 @@ evaluation measure is specified separately from the sampling proportions.
    implicit_polynomial_graph_support
    parametric_implicit_endpoints
    unlabeled_union_support_validation
+   refined_chart_validation_envelopes
+   noisy_hausdorff_calibration
    wishart_repeat_deconvolution
    independent_repeat_moments
    held_out_implicit_support
