@@ -225,10 +225,11 @@ records certification, wrong decisions, and excess risk under a
 declared fallback. :doc:`pareto_oracles` gives an explicit
 oracle separation for Pareto component recovery and a case with
 the same front and different decision-space topology.
-:doc:`passive_topology` then gives a weak-component detection
-benchmark with latent chart labels and unknown normal translation.
-Next, assess chart identification in settings where the reference
-geometry has to be fitted and its uncertainty enters detection.
+:doc:`passive_topology` then gives weak-component detection
+benchmarks with latent chart labels, unknown normal translation
+or variance, and unknown orientation with calibrated noise.
+Next, assess chart identification where directions or chart shapes
+vary locally, using weak-component detection as a baseline.
 
 Publication
 -----------

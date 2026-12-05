@@ -206,5 +206,65 @@ As above the location is unknown under both hypotheses.
    required error. Each statistic costs six raw observations,
    a constant factor in the sample size.
 
+Unknown direction with calibrated noise
+---------------------------------------
+
+Let the segment length be :math:`\sigma`. The noise in the
+plane is isotropic Gaussian with known standard deviation
+:math:`\sigma` in each coordinate. Both the translation and the
+direction of the parallel segments are unknown. Under the
+alternative, the second segment is shifted by :math:`d` along
+a perpendicular, so the independence of the uniform intrinsic
+coordinate and the chart label is preserved.
+
+.. prf:proposition:: Detection using the smallest covariance eigenvalue
+   :label: prop-passive-component-unknown-direction
+
+   For :math:`0<d\leq\sigma,\ 0<\eta\leq1/2` and
+   :math:`0<\delta\leq1/4`, the optimal sample size for
+   error at most :math:`\delta` uniformly over translations
+   and directions is of order
+
+   .. math::
+
+      \frac{\sigma^4}{[\eta(1-\eta)d^2]^2}\log(1/\delta).
+
+.. prf:proof::
+
+   Restriction to one fixed direction and the pair of offsets
+   in :prf:ref:`thm-passive-component-offset` gives the lower
+   bound, with independent tangential measurements supplying no
+   extra information. For the upper bound let
+   :math:`\tau=\eta(1-\eta)d^2`. The two covariance eigenvalues
+   under the alternative are :math:`\sigma^2+\sigma^2/12`
+   along the segment and :math:`\sigma^2+\tau`
+   in the perpendicular direction. Under the null the
+   latter eigenvalue is :math:`\sigma^2`.
+   The difference in smallest eigenvalues is
+   :math:`\min(\sigma^2/12,\tau)\geq\tau/3`, since
+   :math:`\tau\leq\sigma^2/4`.
+
+   An independent pair of observations gives
+   :math:`Z=(Y_2-Y_1)/\sqrt2`, a centered vector with
+   covariance equal to that of one observation. The squared
+   Frobenius norm of :math:`ZZ^\top` is
+   :math:`\lVert Z\rVert^4`, whose expectation is at most
+   :math:`C\sigma^4` for an absolute :math:`C`: pair
+   differencing removes translation, the noiseless support
+   has diameter at most :math:`\sqrt2\sigma`,
+   and the remaining Gaussian vector is isotropic.
+   For a block of :math:`b` independent pairs, the average
+   of :math:`ZZ^\top` thus has expected squared
+   Frobenius error at most :math:`C\sigma^4/b` by independence.
+   The smallest eigenvalue changes by at most the Frobenius
+   error. Use the threshold :math:`\sigma^2+\tau/6` and
+   choose :math:`b` of order :math:`\sigma^4/\tau^2`
+   so the block error is at most one quarter.
+   A majority over order :math:`\log(1/\delta)` independent
+   blocks completes the guarantee.
+
+The procedure uses a rotation-invariant statistic on unlabeled
+points to test for a second component.
+
 .. _metric graph reconstruction: https://www.jmlr.org/papers/v15/lecci14a.html
 .. _Gaussian mixture detection: https://arxiv.org/abs/1211.2265
