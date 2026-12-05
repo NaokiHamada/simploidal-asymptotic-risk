@@ -197,8 +197,12 @@ when known-variance allocation is unavailable.
 :doc:`zdt3_hidden_slice` hides the efficient slice in the input box,
 charges balanced contrast probes to estimate it, and propagates slice
 error to the structural certificates. The next benchmark can relax
-the quadratic nuisance-coordinate model while retaining a reference
-Pareto set. Specify whether an evaluation is
+the separability of the nuisance-coordinate model while retaining a
+reference Pareto set. The two-radius calibration in
+:prf:ref:`prop-zdt3-hidden-quartic-slice-calibration` handles unknown
+coordinate-specific quartic terms. Vertex probes alone can leave two
+different slices observationally equivalent in that model.
+Specify whether an evaluation is
 an objective or constraint call, a scalarized solve, or another operation,
 and charge the corresponding costs to every method. Verify what the chosen
 oracle can expose about the target. Compare against an equal-cost
