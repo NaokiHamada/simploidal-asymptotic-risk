@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import argparse
 from math import sqrt
+from typing import TypeAlias
 
 import numpy as np  # type: ignore[import-not-found,unused-ignore]
 from numpy.typing import NDArray  # type: ignore[import-not-found,unused-ignore]
 
 from tools.risk_research.projected_moment_benchmark import CHARTS, ORDERS, TRANSVERSE_SD
 
-Array = NDArray[np.float64]
+Array: TypeAlias = NDArray[np.float64]
 PROJECTED_SD = 0.12
 COEFFICIENTS = 6
 CONTROLS = ORDERS - COEFFICIENTS
