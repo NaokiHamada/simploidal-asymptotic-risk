@@ -23,3 +23,12 @@ def test_fractional_rounding_preserves_budget_and_information() -> None:
 def test_rounding_scales_down_an_over_budget_input() -> None:
     design = SiteDesign(2, 1, Fraction(5), Fraction(1, 2))
     assert round_allocation([(design, Fraction(32))], Fraction(121)) == {design: 3}
+
+
+def test_two_site_rounding_charges_both_sites_for_mixed_depth_groups() -> None:
+    deep = SiteDesign(8, 1, Fraction(8), Fraction(1, 8))
+    shallow = SiteDesign(2, 1, Fraction(2), Fraction(1, 2))
+    allocation = [(deep, Fraction(3)), (shallow, Fraction(3))]
+    rounded = round_allocation(allocation, Fraction(30), group_size=2)
+    assert rounded == {deep: 1, shallow: 2}
+    assert 2 * sum(count * design.cost for design, count in rounded.items()) <= 30
