@@ -348,8 +348,15 @@ and at a threshold it exceeds the exponent immediately above
 it by four. With a per-site repeat cap, a pair of split-batch
 means gives the optimal raw and site budget orders for width
 detection. A posterior-martingale lower bound covers adaptive
-site selection. The next checkpoint is to price resets when
-a site offset persists within each batch.
+site selection. Under a shared offset, independent resets
+reduce the experiment to a repeat test on reset means with
+variance equal to the offset variance plus the averaged
+reading variance. A second-moment bound on the precision
+spent at each site yields the minimax cost with arbitrary
+adaptive resets and raw readings, including a binding reset
+cap. A fixed batch and repeat group attain the order. The
+next checkpoint is to study what remains identifiable if
+resets only partially remove a shared offset.
 
 Publication
 -----------
