@@ -211,9 +211,12 @@ cuts. A grid under minimum feature lengths gives known-coordinate
 localization for several gaps. An explicit split or join that
 changes the geometry is analyzed in :doc:`seam_design`. The seam
 comparison gives a risk threshold for a shared control and bounds
-the cost of deciding which side of it applies. Next, examine a
-sequence of candidate seams or chart refinements under one budget,
-where evidence acquired for one edit can change the value of others.
+the cost of deciding which side of it applies. Ordered candidate
+joins now have an exact finite-risk partition baseline and an
+example where greedy edits fail. Next, allocate pilot observations
+among candidate joins under one budget. Compare fixed pilot counts
+and risk-driven allocation by their rate of certifying a partition
+and the prediction risk achieved by the remaining geometry budget.
 
 Publication
 -----------

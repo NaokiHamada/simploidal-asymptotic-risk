@@ -115,4 +115,86 @@ uses independent observations. When a total budget includes this
 pilot, compute :math:`t` using the seam counts available after
 charging the pilot and the outer endpoint observations.
 
+
+Several candidate joins
+-----------------------
+
+Consider :math:`J` labeled affine interval charts, each with one
+designated endpoint. A fixed order of the designated endpoints
+specifies the allowed edits. A partition into contiguous groups pools
+the designated endpoint controls within each group. Every outer
+endpoint remains separate. The chart evaluation weights
+:math:`w_i>0` sum to one, and the designated endpoint counts
+:math:`n_i>0` are fixed. The ordering is a constraint on permitted
+identifications, rather than a geometric ordering estimated from the
+data.
+
+.. prf:theorem:: Globally optimal joins in an ordered family
+   :label: thm-seam-ordered-partition
+
+   For a group :math:`G`, write :math:`W_G=\sum_{i\in G}w_i`,
+   :math:`n_G=\sum_{i\in G}n_i`, and
+   :math:`\bar\theta_G=\sum_{i\in G}n_i\theta_i/n_G`,
+   where :math:`\theta_i` is the true designated endpoint
+   mean. The integrated risk contribution of that group is
+
+   .. math::
+
+      C(G)=\frac13\left[
+        \frac{\sigma^2W_G}{n_G}
+        +\sum_{i\in G}w_i(\theta_i-\bar\theta_G)^2
+      \right].
+
+   An oracle knowing the endpoint means minimizes the risk using
+   :math:`F(0)=0` and
+   :math:`F(j)=\min_{0\leq i<j}
+   \{F(i)+C(\{i+1,\ldots,j\})\}`. Prefix sums compute the group
+   costs in constant time per group, so the optimum requires
+   :math:`O(J^2)` operations.
+
+.. prf:proof::
+
+   The common estimate in a group is the sample-count weighted
+   mean of its endpoint estimates. It has variance
+   :math:`\sigma^2/n_G` and expectation :math:`\bar\theta_G`.
+   In the evaluation of each labeled chart only its own
+   designated endpoint contributes this pooled error, with
+   squared basis integral :math:`1/3`. Its outer endpoint
+   estimate is independent and centered, so contributes a fixed
+   additive risk. This proves additivity over groups.
+   The optimal prefix must have a final contiguous group,
+   giving the recurrence by considering all its possible starts.
+   Group cost uses sums of :math:`n_i,n_i\theta_i,w_i,w_i\theta_i`
+   and :math:`w_i\theta_i^2`, each available from prefix sums.
+
+Greedy adjacent merging can fail even with equal counts and evaluation
+weights. For four endpoints take one observation at each, unit noise
+variance and means :math:`(0,3/4,5/4,2)`. Scale costs by 12, so that
+each group costs one plus its unweighted sum of squared deviations
+from its mean. The middle pair has the unique largest initial gain
+:math:`7/8`, versus :math:`23/32` for either outer pair. The
+best partition that retains this first join has scaled cost
+:math:`67/24`, attained by joining one neighboring endpoint next.
+The optimum instead consists of the two outer pairs and costs
+:math:`41/16`. A locally optimal join can therefore rule out the
+best combination of edits.
+
+For an independent pilot, suppose simultaneous endpoint confidence
+intervals are centered at :math:`\hat\theta_i` with radii
+:math:`u_i`. For each group form the pooled center
+:math:`\bar{\hat\theta}_G` and use radius
+:math:`u_i+\sum_{j\in G}n_j u_j/n_G` around
+:math:`\hat\theta_i-\bar{\hat\theta}_G`
+to bound its bias in chart :math:`i`. The minimum and maximum
+squared values in each interval give additive lower and upper
+bounds on each group cost. On the simultaneous coverage event,
+these bounds apply to every candidate partition. Certify a
+partition only if its upper bound lies below the smallest lower
+bound among competitors. The lower-bound recurrence can exclude
+the chosen partition by tracking whether any selected group
+differs from its groups. If certification fails, a bound on
+the chosen partition's excess risk is its upper endpoint minus
+the smallest lower bound over all partitions. The geometry fit
+uses fresh data after this decision.
+
 .. _preliminary pooling problem: https://mavmatrix.uta.edu/math_technicalpapers/1/
