@@ -48,4 +48,6 @@ evaluation measure is specified separately from the sampling proportions.
    independent_repeat_moments
    held_out_implicit_support
    adaptive_omitted_mass_testing
+   priced_omitted_mass_testing
+   adaptive_repeat_calibration
    references
