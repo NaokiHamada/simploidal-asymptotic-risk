@@ -30,6 +30,7 @@ evaluation measure is specified separately from the sampling proportions.
    fifth_degree_trimmed_exact_cutoffs
    certified_random_design_repair
    certified_jittered_interpolation_sites
+   mixed_dimension_jitter
    single_control_boundary_transfer
    zdt3_dominance_certificates
    zdt3_joint_structure_fit
