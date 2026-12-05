@@ -631,7 +631,10 @@ with position-dependent accuracy and adaptive repeat labels.
 :doc:`calibrating_position_dependent_labels` quantifies the
 reference budget for learning an unknown label accuracy scale,
 and shows how independent label repeats remove the need for
-trusted chart references in this model. Compare
+trusted chart references in this model.
+:doc:`nonparametric_label_calibration` allows the unknown
+accuracy to vary within a power-law envelope and computes
+the optimal reference budget for single proxy labels. Compare
 common-depth validation with sequential validation after fitting an
 occupied arc independently. Vary the omitted mass and its distance
 past the endpoint, and include fitted projections that require

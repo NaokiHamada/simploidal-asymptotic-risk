@@ -69,4 +69,5 @@ evaluation measure is specified separately from the sampling proportions.
    position_dependent_chart_labels
    position_dependent_repeat_labels
    calibrating_position_dependent_labels
+   nonparametric_label_calibration
    references
