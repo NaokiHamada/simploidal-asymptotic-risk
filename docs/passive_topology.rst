@@ -456,8 +456,9 @@ In the known-noise model of
 :prf:ref:`thm-passive-component-offset`, keep the normal
 offset :math:`c` unknown but allow reference observations.
 Each reference is guaranteed to come from the first segment,
-with the same independent measurement error as the ordinary
-samples. Thus reference observations can calibrate the offset
+and returns only its noisy normal coordinate, with the same
+independent measurement error as the ordinary samples. Thus
+reference observations can calibrate the offset
 under either hypothesis. Fix :math:`r` reference queries and
 :math:`n` ordinary queries, with fixed declared costs.
 
