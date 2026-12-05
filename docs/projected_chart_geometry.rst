@@ -669,3 +669,234 @@ single-split rule uses a Gaussian surrogate for the pilot size
 and is one specified comparator. The same-data risk differences
 are Monte Carlo comparisons in this model. The experiment leaves
 projection and endpoint recovery outside this comparison.
+
+
+Estimating the support and geometry from the same rows
+------------------------------------------------------
+
+A count and a coarse description of the intervals can locate a
+local inverse of the moment equations. Within that neighborhood,
+fewer marginal moments suffice than in the global endpoint
+certificate. The covariance of that local inverse also accounts
+for reusing rows between support estimation and geometry fitting.
+
+.. prf:proposition:: Global identification of uniform interval mixtures
+   :label: prop-uniform-support-low-moments
+
+   For a probability density that is constant and positive on each
+   of at most :math:`r` pairwise separated intervals, the moments of
+   orders 1 through 2 determine the density when :math:`r=1`.
+   When :math:`r\ge2`, the moments of orders 1 through
+   :math:`4r-3` suffice, including when the count is unknown.
+   In particular, five marginal moments suffice for two intervals.
+
+.. prf:proof::
+
+   Consider the difference of two such densities. Give their
+   intervals two colors, with disjoint intervals of each color.
+   First suppose all endpoints are distinct. Let :math:`v` be the
+   total number of intervals and :math:`C` the number of connected
+   components of their union. Each interval either starts a new
+   component or overlaps exactly one previously started interval
+   at its left endpoint. For the latter, the active interval has
+   the opposite color. Thus there are :math:`v-C` overlaps.
+
+   Within a component, a sign change can occur only across an
+   overlap, since the difference has fixed sign on each singly
+   covered piece. In a crossing overlap the singly covered
+   pieces on its two sides have opposite signs, and the difference
+   is constant on the overlap itself. There is one sign change
+   after ignoring any zero piece. If one interval is contained
+   in the other, the signs on the sides agree and there are at
+   most two changes. With :math:`\ell` contained intervals,
+   the maximum including transitions across gaps is therefore
+   :math:`v-C+\ell+C-1=v+\ell-1`. A containment chain of
+   length three is impossible, since its first and last intervals
+   would have the same color. If both colors occur at least twice,
+   there must be at least two maximal intervals, so
+   :math:`\ell\le v-2`. Then :math:`v+\ell-1\le4r-3`.
+   If one color occurs only once, then :math:`v\le r+1` and
+   :math:`v+\ell-1\le 2r`, which is at most :math:`4r-3`
+   for :math:`r\ge2`. For :math:`r=1` the bound is two.
+
+   With coincident endpoints, any proposed alternating sequence
+   of signs can be witnessed at points away from endpoints.
+   Perturbing the endpoints slightly to separate them preserves
+   these signs and the within-color gaps, so the same bound
+   applies. This perturbation is only for counting signs and
+   requires no normalization.
+
+   If the given moments agree, the difference is orthogonal to
+   every polynomial of degree at most the sign-change bound,
+   including the constant by normalization. A nonzero difference
+   cannot satisfy this: the polynomial with simple roots across
+   its successive sign changes makes their product one-signed
+   with a nonzero integral. The two densities therefore agree
+   almost everywhere, determining their intervals and heights.
+
+.. prf:theorem:: Local identification by a minimal moment Jacobian
+   :label: thm-local-projected-chart-pipeline
+
+   Suppose the count :math:`r` is known, the endpoints are strictly
+   ordered, and the latent density is a polynomial of degree at most
+   :math:`d` on each of the :math:`r` intervals. Assume each density
+   is strictly positive on its closed interval. After imposing
+   total mass one, the parameter vector :math:`\theta` for
+   endpoints and density has dimension :math:`s=r(d+3)-1`.
+   The marginal deconvolved moments of orders :math:`1,\ldots,s`
+   determine :math:`\theta` locally and have a smooth local inverse.
+
+   Let :math:`c` be the coefficients of the graph polynomials
+   of degree at most :math:`D`, and let :math:`T=T(\theta)`
+   use the first :math:`p=r(D+1)` mixed moments. This square
+   matrix is invertible. The joint map from :math:`(\theta,c)`
+   to these :math:`s+p` moments has a smooth local inverse.
+
+.. prf:proof::
+
+   First allow the total mass to vary and include the moment of
+   order zero. The resulting square Jacobian of the marginal
+   moment map has :math:`s+1` rows. To show that its left
+   kernel vanishes, associate to a left null vector a polynomial
+   :math:`P` of degree at most :math:`s`. Derivatives with
+   respect to the two endpoints give
+   :math:`P(a_i)=P(b_i)=0` because both boundary density values
+   are positive. Derivatives in the density coefficients give
+   :math:`\int_{a_i}^{b_i} P(x)x^j\,dx=0` for
+   :math:`0\le j\le d`. If :math:`P` is nonzero, it must
+   change sign at least :math:`d+1` times on the interior of each
+   interval. With fewer changes, multiplication by a polynomial
+   vanishing simply at those changes gives a product of one sign
+   with a strictly nonzero integral. Thus :math:`P` has at least
+   :math:`r(d+3)` distinct zeros including the endpoints,
+   contradicting its degree. The inverse function theorem gives
+   a smooth inverse of the unconstrained map. Fixing the order-zero
+   moment to one gives the normalized inverse. For the joint map,
+   the mixed block in the coefficients :math:`c` is invertible by
+   the density-weighted sign-change argument used in
+   :prf:ref:`prop-projected-moment-gls`. The joint Jacobian is
+   block triangular with invertible diagonal blocks.
+
+The local inverse requires the count and a neighborhood. The
+five uniform marginal moments identify two intervals globally by
+:prf:ref:`prop-uniform-support-low-moments`. More generally, the
+moment reconstruction in :doc:`passive_topology` can provide an
+initializer. See also `Batenkov on piecewise moment inversion`_.
+
+.. _Batenkov on piecewise moment inversion: https://doi.org/10.1088/0266-5611/25/10/105001
+
+.. prf:proposition:: Geometry risk under local support estimation
+   :label: prop-projected-chart-pipeline-risk
+
+   Let :math:`u` and :math:`v` be the marginal and mixed
+   moment rows in :prf:ref:`thm-local-projected-chart-pipeline`,
+   with their means denoted by :math:`\mu` and :math:`\nu`.
+   Suppose both rows have finite fourth moments. Write
+   :math:`J=\partial_\theta\mu` and
+   :math:`K=\partial_\theta(T(\theta)c)` at the true
+   parameters, holding :math:`c` fixed in the latter derivative.
+   Define
+
+   .. math::
+
+      L=T^{-1},\qquad Q=-T^{-1}KJ^{-1}.
+
+   Fit using the local inverse on a fixed neighborhood of the
+   true moment vector. Require that the fitted coefficients stay
+   bounded, for example by using a smaller inverse neighborhood
+   with compact closure and returning a fixed bounded fallback
+   outside it. Let :math:`G\succeq0` be the evaluation Gram for
+   comparing graph polynomials on the true intervals. The risk
+   from :math:`N` common rows satisfies
+
+   .. math::
+
+      N\mathbb E \|\hat c-c\|_G^2
+         \longrightarrow a+b+2z,
+
+   where, using the row covariance blocks :math:`\Sigma`,
+
+   .. math::
+
+      a=\operatorname{tr}(GQ\Sigma_{uu}Q^\top),\qquad
+      b=\operatorname{tr}(GL\Sigma_{vv}L^\top),\qquad
+      z=\operatorname{tr}(GQ\Sigma_{uv}L^\top).
+
+   If independent row fractions :math:`f` and :math:`1-f`
+   estimate the two moment vectors, the limit is
+   :math:`a/f+b/(1-f)`. For :math:`a,b>0` its minimum is
+   :math:`(\sqrt a+\sqrt b)^2` at
+   :math:`f=\sqrt a/(\sqrt a+\sqrt b)`. The common-row limit
+   is at most this minimum. If a contribution vanishes, the
+   same comparison holds against the infimum over :math:`0<f<1`.
+
+.. prf:proof::
+
+   Linearizing the marginal inversion gives
+   :math:`\delta\theta=J^{-1}\delta\mu`. Differentiating
+   :math:`T(\theta)c=\nu` then gives
+   :math:`\delta c=Q\delta\mu+L\delta\nu`.
+   The difference between the fit error and this linear term is
+   quadratic in the sample mean deviations on a fixed ball around
+   the true means. Fourth moments give fourth powers of those
+   deviations of expectation :math:`O(N^{-2})`, since the common
+   sample or each positive-fraction sample has order :math:`N`
+   independent rows. The probability of being outside the ball
+   is :math:`O(N^{-2})`. Boundedness of the fit and the same
+   fourth-moment estimate for the linear term make the squared
+   remainder on that complement :math:`O(N^{-2})` in expectation.
+   Cauchy--Schwarz bounds its contribution with the linear term
+   by :math:`O(N^{-3/2})`. The leading risk is therefore the
+   stated covariance trace. This is the two-step covariance
+   calculation for the specified moment maps. See also
+   `Murphy and Topel on two-step estimation`_.
+
+   For independent samples the cross covariance is zero.
+   Minimizing :math:`a/f+b/(1-f)` gives the claimed fraction,
+   and :math:`z\le\sqrt{ab}` follows from Cauchy--Schwarz
+   applied to the two per-row influence vectors in the
+   evaluation seminorm.
+
+.. _Murphy and Topel on two-step estimation: https://doi.org/10.1080/07350015.1985.10509471
+
+Exact leading risks for two unknown uniform intervals
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use the earlier two quadratic charts. Estimate four endpoints
+and one independent mass with marginal moment orders 1 through 5
+and use mixed orders 0 through 5 for the geometry. The local
+comparison evaluates the fitted polynomials on the true intervals.
+The known-support adjusted fit uses the five marginal moments,
+whose means are known under that comparator, as control variates
+for the six mixed moments. Its covariance is the Schur complement
+of the marginal block, transformed by :math:`L`.
+
+.. list-table:: Exact comparison of leading geometry risk constants
+   :header-rows: 1
+
+   * - Projected noise standard deviation
+     - Known support, mixed only
+     - Estimated support, common rows
+     - Estimated support, optimal split
+     - Known support, adjusted
+   * - 0
+     - 0.176860
+     - 0.154292
+     - 0.399291
+     - 0.147140
+   * - 0.05
+     - 0.219688
+     - 0.191490
+     - 0.496196
+     - 0.182903
+   * - 0.12
+     - 0.531740
+     - 0.472351
+     - 1.215887
+     - 0.443761
+
+Run :code:`python -m tools.risk_research.projected_chart_pipeline_benchmark`
+for the symbolic covariance calculation. The risk reduction relative
+to using mixed moments alone comes from a negative covariance
+between the two influence terms. Given the support, using the
+marginal moments as controls recovers a further improvement.
