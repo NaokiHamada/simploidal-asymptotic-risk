@@ -330,9 +330,11 @@ singleton and paired sample orders. Independent pairs recover the order availabl
 variance. Gaussian quadrature and a monic polynomial norm
 give matching rate orders for uniform width with a finite
 alternative noise scale count, even when the point null
-has an arbitrary bounded scale law. The next checkpoint is
-to extend the comparison to nonuniform latent intervals
-and determine which shapes preserve the same moment obstruction.
+has an arbitrary bounded scale law. A finite reciprocal moment matrix distinguishes shapes that retain
+the full width exponent from shapes with an earlier obstruction.
+Triangular and symmetric beta shapes retain the former case.
+The next checkpoint is to classify singular reciprocal moment
+matrices and measure the consequences of uncertain latent shape.
 
 Publication
 -----------

@@ -583,3 +583,157 @@ for exact coefficients through four noise scales.
      - 15
      - 16
      - 32
+
+
+How the latent shape changes the width exponent
+-----------------------------------------------
+
+The moment obstruction can be read from a finite reciprocal
+series of the latent shape. Let :math:`Z` be a fixed bounded
+symmetric shape with positive variance, and use latent value
+:math:`\mu+hZ`. For :math:`u` near zero, write
+
+.. math::
+
+   g_Z(u)=\mathbb E e^{\sqrt{2u}Z},\qquad
+   \rho_j=(-1)^j j!\,[u^j]\,g_Z(u)^{-1}.
+
+The series is analytic in :math:`u` near zero by symmetry.
+Treat the :math:`\rho_j` as a linear functional
+:math:`L(t^j)=\rho_j` on polynomials, and let
+:math:`H_r=(\rho_{j+k})_{0\le j,k\le r}`. These
+formal moments need only be evaluated through finite order.
+
+.. prf:proposition:: Two nonsingular reciprocal-moment cases
+   :label: prop-width-shape-reciprocal-criteria
+
+   Consider the width test with at most :math:`q` raw
+   noise scales under the alternative.
+
+   * If :math:`H_q` is positive definite, the singleton
+     order is :math:`\Delta^{-8q}\log(1/\delta)`,
+     including against the point null with an arbitrary
+     bounded scale law.
+   * If :math:`H_{r-1}` is positive definite and
+     :math:`H_r` has a negative direction for some
+     :math:`1\le r\le q`, the singleton order against a
+     Gaussian point null is
+     :math:`\Delta^{-8r}\log(1/\delta)`.
+
+   The paired order is :math:`\Delta^{-4}\log(1/\delta)`
+   in both cases.
+
+.. prf:proof::
+
+   First suppose :math:`H_{r-1}\succ0`. Give the
+   polynomials of degree at most :math:`r-1` the inner
+   product :math:`L(pq)`. Define the self-adjoint
+   compression of multiplication by :math:`t` by the
+   bilinear form :math:`L(tpq)`. This uses moments
+   through :math:`2r-1`. Powers of the compressed
+   operator applied to the constant one agree with
+   :math:`1,t,\ldots,t^{r-1}`. Its spectral measure at
+   one is a probability measure with at most :math:`r`
+   real atoms. Its moments through :math:`2r-2` follow
+   by taking inner products of powers applied to one.
+   The moment of order :math:`2r-1` follows by inserting
+   one multiplication between the two
+   :math:`(r-1)`-st powers. Hence the spectral measure
+   has moments :math:`\rho_j` through order :math:`2r-1`.
+   Using its atoms as the scaled noise variance deficits
+   in the quadrature construction gives observed agreement
+   through order :math:`4r-1` with the Gaussian point
+   null. The deficit atoms may have either sign, while
+   the physical variances are positive for small
+   :math:`h`. The same weighted Gaussian Taylor bound
+   gives the singleton lower order.
+
+   In the first case take :math:`r=q`. In the comparison
+   against an arbitrary bounded null scale law, the
+   functional :math:`L` takes the place of expectation
+   in the variance-deficit argument. For any monic
+   degree-:math:`q` polynomial :math:`\pi` and fixed
+   :math:`s`, positivity of :math:`H_q` bounds
+   :math:`L(\pi(s-h^2t)^2)` below by a positive
+   constant times :math:`h^{4q}`. Averaging in the null
+   scale preserves that bound. This proves the same
+   observed moment separation and upper order.
+
+   For the second case choose a polynomial of degree at
+   most :math:`r` for which :math:`L(p^2)<0`. If the
+   observed moments through order :math:`4r` were within
+   :math:`o(h^{4r})` of a Gaussian with the same total
+   variance, division of the scaled series by
+   :math:`g_Z` would make the true variance-deficit
+   moments approach the formal moments of :math:`L`
+   through order :math:`2r`. This contradicts the negative
+   square expectation because the true moments are those
+   of a probability law. Quantitatively the same argument
+   gives a separation of order :math:`h^{4r}` and the
+   corresponding median-of-means upper order. The paired
+   bounds use :math:`h^2\operatorname{Var}(Z)` and the
+   same upper and lower arguments as for uniform shape.
+
+Shapes with positive reciprocal moments
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For the average of two independent unit half-width uniforms,
+:math:`g_Z(u)=g(u/4)^2`. The reciprocal is the Laplace
+transform of the sum of two independent copies of
+:math:`T/4`. Thus all the required Hankel matrices are
+positive definite for the triangular shape.
+
+The same holds for the symmetric beta densities proportional
+to :math:`(1-x^2)^\alpha` on :math:`[-1,1]` with
+:math:`\alpha>-1`. Their even moments are
+:math:`(1/2)_j/(\alpha+3/2)_j`. For
+:math:`\nu=\alpha+1/2` the `Bessel product`_ gives
+
+.. math::
+
+   g_Z(u)=\prod_{k\ge1}
+          \left(1+\frac{2u}{j_{\nu,k}^2}\right).
+
+The reciprocal is again a Laplace transform of a sum of
+independent exponentials with summable means. These cases
+include the arcsine, uniform and semicircle densities.
+
+.. _Bessel product: https://dlmf.nist.gov/10.21.E15
+
+For other compact shapes the first negative matrix can
+change the exponent. The following exact determinant checks
+use three permitted noise scales. The last two shapes mix
+uniforms of half-widths one and one tenth with the indicated
+mass on the wider interval.
+
+.. list-table:: Shape criteria with up to three alternative noise scales
+   :header-rows: 1
+
+   * - Latent shape
+     - Signs through :math:`H_3`
+     - Singleton inverse-width exponent against a Gaussian null
+   * - Arcsine
+     - :math:`+,+,+`
+     - 24
+   * - Uniform
+     - :math:`+,+,+`
+     - 24
+   * - Semicircle
+     - :math:`+,+,+`
+     - 24
+   * - Triangular
+     - :math:`+,+,+`
+     - 24
+   * - Wider weight two thirds
+     - :math:`+,-,-`
+     - 16
+   * - Wider weight one tenth
+     - :math:`-,-,+`
+     - 8
+
+The signs are leading determinants
+:math:`(\det H_1,\det H_2,\det H_3)`. A zero
+leading determinant before a negative direction needs
+a separate argument. Run
+:code:`python -m tools.risk_research.projected_width_shape_criteria`
+for the exact moment calculations.

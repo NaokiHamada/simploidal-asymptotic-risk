@@ -10,15 +10,19 @@ import sympy as sp
 from tools.risk_research.projected_moment_benchmark import R
 
 
-def exponential_sum_moments(order: int) -> list[Any]:
-    """Return moments from the reciprocal hyperbolic-sine series."""
-    multiplier = [R(2**k, factorial(2 * k + 1)) for k in range(order + 1)]
+def reciprocal_moments(multiplier: list[Any]) -> list[Any]:
+    """Turn a reciprocal generating series into formal Laplace moments."""
     inverse = [R(1)]
-    for k in range(1, order + 1):
+    for k in range(1, len(multiplier)):
         inverse.append(-sum(multiplier[j] * inverse[k - j] for j in range(1, k + 1)))
     return [
         (-1) ** k * factorial(k) * coefficient for k, coefficient in enumerate(inverse)
     ]
+
+
+def exponential_sum_moments(order: int) -> list[Any]:
+    """Return moments from the reciprocal hyperbolic-sine series."""
+    return reciprocal_moments([R(2**k, factorial(2 * k + 1)) for k in range(order + 1)])
 
 
 def first_gap(scales: int) -> tuple[Any, Any]:
