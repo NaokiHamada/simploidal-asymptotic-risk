@@ -179,6 +179,9 @@ Use existing finite-sample results
   between independent batches and correlated repeats. It also
   gives the minimax relative-risk allocation and fixed batch
   weights when the shared variance is specified by an interval.
+  :doc:`matrix_replicate_batches` extends this allocation to
+  nonproportional shared and independent covariance matrices
+  given by a convex hull of covariance pairs.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
