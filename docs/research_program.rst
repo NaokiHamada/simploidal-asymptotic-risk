@@ -189,11 +189,23 @@ record, or existing issue and link to it from the research work in progress.
 * The next bounded experiment or proof obligation, what outcome would change
   the plan, and any overlap with work in progress elsewhere.
 
-The starting checkpoint is step 1. Compare existing adaptive-curve evidence
-with the latest finite-sample allocation results. Choose one declared
-observation model, one structural decision, and a risk-based within-chart
-baseline. Update this checkpoint when the working session selects that case
-or when a new result changes the priority.
+The first checkpoint in step 1 uses noiseless membership queries on an
+interval. In :doc:`gap_query_design`, the binary structural decision is
+whether a gap exists among disjoint candidates. The chapter gives the
+exact worst-case error at a fixed search budget and compares a fixed
+budget split with using the remaining observations to fit the geometry
+as soon as a gap is detected. Keep the binary decision, gap localization
+and geometric prediction as separate outputs.
+
+For noisy membership on the same candidate list, the chapter also
+gives a hard-budget policy and a lower bound for nonadaptive queries.
+At fixed error and in the stated noise regime, adaptivity saves a
+logarithmic factor in the number of candidates. The next checkpoint
+removes the discrete list or estimates the endpoints of a detected
+gap. Count finding a candidate, verifying its signal, localizing its
+boundaries, and fitting the geometry under the same budget. Advance
+to topology updates when the evidence supports an explicit decision
+to cut, join or abstain.
 
 Publication
 -----------
