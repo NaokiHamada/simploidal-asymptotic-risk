@@ -151,6 +151,9 @@ Use existing finite-sample results
   across sites. On glued complexes,
   :doc:`mixed_dimension_jitter` extends this to unequal variances
   and sites on faces of different dimensions.
+  With two readings per moving site, :doc:`paired_site_jitter`
+  uses reflected offsets to make the risk bound quadratic in the
+  displacement and gives a same-budget cubic replay.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
