@@ -523,7 +523,7 @@ under either hypothesis. Fix :math:`r` reference queries and
 
 For reference cost :math:`c_r>0` and ordinary cost one, the
 continuous allocation maximizing just the mean-shift information
-at cost :math:`N=n+c_r r` has :math:`n=\sqrt{c_r}\,r\)
+at cost :math:`N=n+c_r r` has :math:`n=\sqrt{c_r}\,r`
 and gives :math:`h=N/(1+\sqrt{c_r})^2`. This follows by
 minimizing :math:`1/n+1/r` under the cost constraint.
 The comparison above includes the alternative of spending all
