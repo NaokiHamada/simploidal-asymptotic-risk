@@ -1,6 +1,6 @@
 # Recovered experiment evidence
 
-This collection preserves 98 saved experiment records and 118 Python scripts,
+This collection preserves 98 saved experiment records and 122 Python scripts,
 including imported helpers. The records cover exact finite comparisons, seed-based
 holdouts, counterexamples, and simulation results. The worktree names group the
 records with their inputs and checkers. The [manifest](manifest.json) records the
@@ -37,6 +37,27 @@ The [Sage smoke record](simploidal-asymptotic-risk/outputs/ci-pr-1-sage/sage-smo
 is accompanied by its Ore algebra revision and Conda package list. The
 [environment guide](../../../tools/risk_research/README.md#install-the-symbolic-environment)
 describes the Sage/Ore setup and verification commands.
+
+## Projected-moment validation scripts
+
+Run these scripts from the repository root in a Python 3.11 environment with
+NumPy 2.1.1, SciPy 1.14.1, and SymPy 1.14.0. They preserve the original
+quadrature and simulation checks for the experiments in
+[projected chart geometry](../../../docs/projected_chart_geometry.rst).
+
+```sh
+evidence=research/evidence/2026-12-05
+python "$evidence/risk-moment-matched-components/scratch/projected-risk-oracle.py"
+python "$evidence/risk-projected-moment-pilots/scratch/pilot-experiment.py"
+python "$evidence/risk-local-chart-pipeline/scratch/local-inverse-pilot.py"
+python "$evidence/risk-projected-density-diagnostics/scratch/finite-diagnostic.py"
+```
+
+The quadrature oracle compares three weighting rules at projected noise standard
+deviations 0, 0.05, and 0.12. The other scripts fix their Monte Carlo seeds and
+print summaries for cross-fitted moment weights, local inverse recovery, and
+density misspecification, respectively. The manifest gives the recorded
+worktree head and the original file digest for each script.
 
 ## Historical allocation and transport checks
 

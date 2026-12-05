@@ -1123,6 +1123,20 @@
     "worktree_head": "0642ac8c2c571e3bbe324e46049d048b5f439c47"
   },
   {
+    "path": "risk-local-chart-pipeline/scratch/local-inverse-pilot.py",
+    "kind": "script",
+    "original_path": ".research/local-inverse-pilot.py",
+    "original_sha256": "985cc84f599c9d7ae5cd5ca3c6e186220e7bcd7e283c0e39657404a0107e345e",
+    "worktree_head": "6c901fbc969255376201670f8d1acea3f83f08db"
+  },
+  {
+    "path": "risk-moment-matched-components/scratch/projected-risk-oracle.py",
+    "kind": "script",
+    "original_path": ".research/projected-risk-oracle.py",
+    "original_sha256": "2dd57db2dd6a1cc2fc9cdc17e92af25dc5f4da12fb2a81d8aa04ba06d16dca16",
+    "worktree_head": "6ba9dd0e70b6eb5a90744e3eaa64f75156836fcf"
+  },
+  {
     "path": "risk-one-hub-fixed-charge-interval/scratch/one-hub-replay-0f93d18.txt",
     "kind": "record",
     "original_path": ".research/one-hub-replay-0f93d18.txt",
@@ -1247,6 +1261,20 @@
     "original_path": ".research/two-binary-attachments-check.py",
     "original_sha256": "63c7dc3fbc17438bcd7c0121cae1ad40f4d88df1d6916ae5a5fe2ab04464db7e",
     "worktree_head": "0dce7264351be1a780f3e625c8eb0a1ceea8a40b"
+  },
+  {
+    "path": "risk-projected-density-diagnostics/scratch/finite-diagnostic.py",
+    "kind": "script",
+    "original_path": ".research/finite-diagnostic.py",
+    "original_sha256": "6265fe9021033991ffbe25cc9621942d1001512b77437246cc7d23bd003cf22e",
+    "worktree_head": "186fcb2154b30a87c4a2883587424f1259f41bf5"
+  },
+  {
+    "path": "risk-projected-moment-pilots/scratch/pilot-experiment.py",
+    "kind": "script",
+    "original_path": ".research/pilot-experiment.py",
+    "original_sha256": "72ab09c6059874198d02e74ccc09bad0e2f14be08929b8c6eefadb7378f69a51",
+    "worktree_head": "a9f776861b924b127c53d243bcab60861820ea3b"
   },
   {
     "path": "risk-r254-crossing-density-replay/scratch/r254-assert-claims.py",
