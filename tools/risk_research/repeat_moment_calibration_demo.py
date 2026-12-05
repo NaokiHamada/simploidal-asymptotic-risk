@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import cache
 from importlib import import_module
 from itertools import combinations
-from math import comb
+from math import comb, prod
 from typing import Any
 
 
@@ -92,7 +92,7 @@ def _conditional_dependence_counterexample() -> None:
     def moment(arguments: tuple[int, ...]) -> int:
         if len(arguments) % 2:
             return 0
-        return 3 ** (len(arguments) - len(set(arguments)))
+        return prod(3 for _ in range(len(arguments) - len(set(arguments))))
 
     @cache
     def cumulant(arguments: tuple[int, ...]) -> int:
