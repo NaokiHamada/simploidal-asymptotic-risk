@@ -420,7 +420,15 @@ gives a sharp adaptive risk bound uniform over large
 reading-to-reset variance ratios. A predetermined design has
 a logarithmic cost tied to its range of useful site precisions.
 The next checkpoint is to estimate latent scale when reference
-calibration is needed for a persistent offset.
+calibration is needed for a persistent offset. An oracle envelope in
+:doc:`projected_reference_scale` resolves the adaptive risk with
+independent references, including a persistent variance that
+changes with the budget. The predetermined risk is characterized
+by a fractional allocation problem and a hard-budget rounding
+rule. A reproducible linear-program comparison shows how the
+persistent variance can narrow the adaptive advantage. The next
+checkpoint is to compare allocation and fitted-scale error in a
+finite calibrated acquisition experiment.
 
 Publication
 -----------
