@@ -78,7 +78,7 @@ def _split_line(line: list[int]) -> tuple[list[int], list[int]]:
     # Store each midpoint sum without dividing by two. At level k the
     # accumulated denominator is 2**k. The output uses 2**degree throughout.
     left, right = [], []
-    for shift in range(_DEGREE, -1, -1):
+    for shift in range(len(line) - 1, -1, -1):
         left.append(line[0] << shift)
         right.append(line[-1] << shift)
         line = [a + b for a, b in zip(line[:-1], line[1:], strict=True)]

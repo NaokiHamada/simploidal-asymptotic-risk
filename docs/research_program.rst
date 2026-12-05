@@ -114,6 +114,9 @@ Use existing finite-sample results
   required. If sites can be chosen, use the six-, seven-, and
   twenty-reading benchmarks in
   :prf:ref:`prop-finite-design-fifth-degree-certified-sites`.
+  With one proper control, :doc:`single_control_boundary_transfer`
+  gives exact transfer-matching designs on an interval and a triangle
+  and certified bounds in a tetrahedron.
   The next degree distinguishes conic and repeated-line degeneracies;
   eight interior rows are necessary and sufficient under symmetric
   Dirichlet sampling with shape above four thirds.
