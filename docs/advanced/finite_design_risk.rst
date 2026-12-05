@@ -839,6 +839,331 @@ uniform to the Dirichlet law of shape two keeps the mean threshold
 at five rows and lowers the second-moment threshold from nine to
 seven rows. The evaluation distribution stays uniform.
 
+Concentration and risk for symmetric Dirichlet designs
+------------------------------------------------------
+
+The sampling density in
+:prf:ref:`prop-finite-design-quartic-interior-law-moments`
+controls the effect of points close to the boundary. Increasing the
+Dirichlet shape also concentrates the points near the barycenter.
+The following fixed-sample limit measures the latter effect with
+uniform evaluation.
+
+.. prf:theorem:: Risk limit for a concentrated simplex design
+   :label: thm-finite-design-concentrated-dirichlet-risk
+
+   Fix a simplex of dimension :math:`d\ge1`, put :math:`K=d+1`,
+   and fit the proper controls of degree :math:`K+1` with the
+   exact boundary controls known. Let the :math:`n\ge K` rows
+   be independent symmetric Dirichlet draws with common shape
+   :math:`\kappa`. Keep the uniform evaluation and conditional
+   noise model of the preceding result. As :math:`\kappa\to\infty`,
+   the normalized conditional risk satisfies
+
+   .. math::
+
+      \frac{R_\kappa}{\kappa}
+      \ \Longrightarrow\ C_K\,\operatorname{tr}(W^{-1}),
+      \qquad
+      C_K=\frac{12\,2^{K-2}(K-1)! K^{2K+2}}{(3K+1)!},
+
+   where :math:`W=Z^\top Z` for an
+   :math:`(n-1)\times d` matrix :math:`Z` with independent
+   standard normal entries. For a triangle the constant is
+   :math:`C_3=243/2800`. The moments of :math:`R_\kappa/\kappa`
+   converge to the corresponding limit moments for every
+   :math:`0<s<(n-d)/2`. In particular, if :math:`n>d+2`,
+
+   .. math::
+
+      \lim_{\kappa\to\infty}
+      \frac{\mathbb E R_\kappa}{\kappa}
+      = C_K\,\frac{d}{n-d-2}.
+
+.. prf:proof::
+
+   As before omit the common basis coefficient and use the row
+   :math:`a(x)=P(x)x` with :math:`P(x)=\prod_{j=1}^K x_j`.
+   Write :math:`m=\mathbf1/K` and let :math:`Q` have
+   first column :math:`\mathbf1/\sqrt K` and remaining columns
+   an orthonormal basis of the tangent space :math:`\mathbf1^\perp`.
+   For independent :math:`G_j\sim\operatorname{Gamma}(\kappa,1)`,
+   the vector :math:`(G_j/\sum_iG_i)_j` has the prescribed
+   Dirichlet law. The moment generating function of
+   :math:`(G_j-\kappa)/\sqrt\kappa` tends to that of a standard
+   normal. Differentiating the normalization map at
+   :math:`\mathbf1` shows that
+   :math:`\sqrt\kappa(X-m)` converges to the orthogonal
+   projection of a standard normal vector onto the tangent
+   space, divided by :math:`K`.
+
+   The product :math:`P(X)` tends in probability to
+   :math:`K^{-K}`. Thus, for the design matrix :math:`A_\kappa`,
+   the orthogonal-coordinate matrix
+   :math:`\widetilde A_\kappa=A_\kappa Q\,
+   \operatorname{diag}(1,\sqrt\kappa I_d)` converges
+   to a matrix with constant first column :math:`K^{-K}/\sqrt K`
+   and independent tangent entries
+   :math:`N(0,K^{-2K-2})`. The limit has full column rank
+   almost surely. In the inverse limiting Gram the tangent
+   block is obtained by projecting its tangent columns
+   off the constant column, then inverting the residual Gram.
+   Orthogonal invariance of independent standard normal columns
+   gives the tangent block law :math:`K^{2K+2}W^{-1}`.
+
+   The uniform evaluation Gram :math:`G` of the rows
+   :math:`a(x)` has a common diagonal and common off-diagonal.
+   Their difference is the tangent eigenvalue
+
+   .. math::
+
+      g=\frac{(K-1)!\,[4!\,(2!)^{K-1}-(3!)^2(2!)^{K-2}]}{(3K+1)!}.
+
+   This follows by integrating the diagonal monomial
+   :math:`P(x)^2 x_i^2` and the off-diagonal monomial
+   :math:`P(x)^2 x_i x_j`. Returning to the original coordinate
+   scaling in the risk :math:`\operatorname{tr}(G(A_\kappa^\top
+   A_\kappa)^{-1})`, division by :math:`\kappa` kills the
+   contribution of the constant direction and multiplies the
+   limiting inverse tangent trace by :math:`g`. This gives
+   the claimed law.
+
+   For moment convergence, use tangent coordinates
+   :math:`u=\sqrt\kappa Q_T^\top(X-m)`, where :math:`Q_T`
+   consists of the tangent columns of :math:`Q`.
+   The density :math:`f_\kappa` in these coordinates satisfies
+   :math:`f_\kappa(u)/f_\kappa(0)=[P(X)/P(m)]^{\kappa-1}`.
+   All coordinates of :math:`X` are at most one, so the
+   Hessian of :math:`\log P` along the simplex is bounded
+   above by minus the identity. Its tangent gradient vanishes
+   at :math:`m`, yielding
+   :math:`\log(P(X)/P(m))\le-\|u\|^2/(2\kappa)`.
+   On the unit ball of the :math:`u` coordinates for sufficiently
+   large :math:`\kappa`, all coordinates of :math:`X` are at least
+   :math:`1/(2K)`. There the Hessian norm is bounded by
+   :math:`4K^2`, and the density ratio is bounded below by a
+   positive constant. Since the density integrates to one,
+   :math:`f_\kappa(0)` is bounded uniformly from above.
+   Consequently for :math:`0<p<1` and sufficiently large
+   :math:`\kappa`,
+
+   .. math::
+
+      f_\kappa(u)P(X)^{-p}\le C\exp(-\|u\|^2/4).
+
+   A scaled row in :math:`\widetilde A_\kappa` equals
+   :math:`P(X)(1/\sqrt K,u)`. Its negative projection moment
+   against a unit vector :math:`w=(w_0,w_T)` is uniformly
+   bounded in :math:`\kappa,w`. Indeed, integrate the Gaussian
+   upper bound in directions orthogonal to :math:`w_T`. It
+   remains to bound an integral with negative power
+   :math:`|w_0/\sqrt K+\|w_T\|y|^{-p}` and Gaussian weight
+   in :math:`y`. If :math:`\|w_T\|\ge1/2`, changing to the
+   affine argument on its unit neighborhood of zero
+   gives an integrable bound independent of the intercept.
+   Away from that neighborhood the negative power is bounded
+   by one. If :math:`0<\|w_T\|<1/2`, the intercept is
+   bounded away from zero. On the region where the affine
+   argument has magnitude below half the absolute intercept,
+   :math:`|y|` is at least a constant times
+   :math:`1/\|w_T\|`. Changing to the affine argument there
+   costs a factor :math:`1/\|w_T\|`, which is absorbed
+   by the Gaussian decay. The rest of the integral has a
+   bounded negative power, including the case :math:`w_T=0`.
+
+   Apply the maximal-volume anchor argument of the preceding
+   proposition to the scaled rows. For :math:`\kappa\ge1`,
+   :math:`R_\kappa/\kappa` is bounded by a fixed constant times
+   the inverse smallest scaled Gram eigenvalue, since the
+   factors for transforming back are bounded after division
+   by :math:`\sqrt\kappa`. The tail of :math:`R_\kappa/\kappa`
+   is therefore at most :math:`C_p r^{-(n-d)p/2}` uniformly
+   for sufficiently large :math:`\kappa`. For any
+   :math:`s<(n-d)/2`, choose :math:`p<1` with
+   :math:`s<(n-d)p/2` to obtain uniform integrability of the
+   :math:`s`-th powers. This proves moment convergence.
+
+   For each column of :math:`Z`, the corresponding diagonal of
+   :math:`W^{-1}` is the reciprocal squared norm of that column
+   after projection off the other :math:`d-1` columns. Conditional
+   on those columns, the squared norm is chi-square with
+   :math:`n-d` degrees of freedom. Its reciprocal has mean
+   :math:`1/(n-d-2)` when :math:`n>d+2`, which gives the
+   limit for the expectation.
+
+Since the limiting random variable is strictly positive,
+:math:`\Pr(R_\kappa>M)\to1` for any fixed finite
+:math:`M`. This effect occurs even though the tail moment
+threshold is the same at all Dirichlet shapes at least two.
+
+.. prf:corollary:: Existence of a moment-optimal quartic design shape
+   :label: cor-finite-design-optimal-quartic-dirichlet-shape
+
+   For a quartic triangle with :math:`n\ge3` rows and uniform
+   evaluation, fix :math:`0<s<(n-2)/2`. The risk moment
+   :math:`\mathbb E[R_\kappa^s]` has a finite minimum over
+   symmetric Dirichlet shapes :math:`\kappa\ge1` and attains it
+   at a shape with finite risk moment.
+
+.. prf:proof::
+
+   By :prf:ref:`thm-finite-design-quartic-triangle-moments`,
+   the finite-moment shapes form an interval that contains
+   all :math:`\kappa\ge2`. On any compact part of this
+   interval use the smallest shape as a common reference.
+   The ratio of the joint design densities is bounded on
+   the whole product simplex because increasing shape only
+   introduces nonnegative powers of the barycentric products,
+   and the normalization factors are bounded on compact
+   subsets of :math:`[1,\infty)`. Dominated convergence then
+   gives continuity there. At an excluded left endpoint
+   the moment diverges as the shape decreases toward it by
+   Fatou's lemma and pointwise convergence of the densities.
+   At infinity it diverges by moment convergence in
+   :prf:ref:`thm-finite-design-concentrated-dirichlet-risk`,
+   since the limiting :math:`s`-th moment is strictly positive.
+   The minimum is thus attained on a compact subset of the
+   finite-moment shapes.
+
+.. code-block:: console
+
+   python -m tools.risk_research.concentrated_simplex_design_risk_demo
+
+The replay compares several shape parameters against the limiting
+Gaussian experiment at fixed row count and uniform evaluation.
+For the seven-row triangle, shape three had the smallest median
+and 95th percentile on the tested grid. At shape 640, the
+median of the scaled risk was 0.04474, compared with 0.04410
+in the Gaussian replay.
+
+Optimal Dirichlet shape for many rows
+-------------------------------------
+
+For the same degree :math:`K+1` on a simplex with :math:`K`
+barycentric coordinates, fix the Dirichlet shape and let the
+number of independent rows increase. The conditional risk
+times the row count converges almost surely to a coefficient
+that has an explicit unique minimizer over shapes
+:math:`\kappa\ge1`.
+
+.. prf:proposition:: Optimal shape for the large-sample risk coefficient
+   :label: prop-finite-design-dirichlet-shape-large-sample
+
+   Use uniform evaluation and exact boundary controls as above.
+   Put :math:`c_K=2+1/K`, :math:`a_i=i/K` for
+   :math:`1\le i<K`, and use :math:`C_K` from
+   :prf:ref:`thm-finite-design-concentrated-dirichlet-risk`.
+   For each fixed shape the almost sure limit of :math:`nR` is
+
+   .. math::
+
+      L_K(\kappa)=
+      C_K\left[(K-1)(\kappa+c_K)+\frac{3K+1}{K}\right]
+      \prod_{i=1}^{K-1}
+           \left(1+\frac{a_i}{\kappa}\right)
+           \left(1+\frac{a_i}{\kappa+1}\right).
+
+   The unique minimizer is greater than two. It is the solution of
+
+   .. math::
+
+      \sum_{b\in\{0,1\}}\sum_{i=1}^{K-1}
+       \frac{a_i(\kappa+D_K)}{(\kappa+b)(\kappa+b+a_i)}=1,
+       \qquad D_K=c_K+\frac{3K+1}{K(K-1)}.
+
+.. prf:proof::
+
+   The empirical Gram divided by its row count converges almost
+   surely to the design Gram by the strong law. This Gram is
+   positive definite because the design has full support on the
+   interior. Thus the conditional coefficient is the trace of
+   the uniform evaluation Gram times the inverse design Gram.
+
+   Write :math:`(z)_j=z(z+1)\cdots(z+j-1)`. From Dirichlet
+   monomial integrals, the design Gram for the rows
+   :math:`P(x)x` has tangent eigenvalue
+   :math:`g_\kappa=(\kappa+2)(\kappa)_2^K/(K\kappa)_{2K+2}`.
+   Its remaining eigenvalue is
+   :math:`g_\kappa[1+K(\kappa+2)]`. Indeed the common
+   diagonal and off-diagonal contain the factor
+   :math:`(\kappa)_2^K/(K\kappa)_{2K+2}`
+   times :math:`(\kappa+2)(\kappa+3)` and
+   :math:`(\kappa+2)^2`, respectively. The evaluation
+   Gram has the same directions and uses :math:`\kappa=1`.
+   Cancel the factors with offsets 0, 1 and 2 in the reciprocal
+   tangent eigenvalue. Pair the remaining offsets
+   :math:`a_i` and :math:`1+a_i`, leaving the factor
+   :math:`\kappa+c_K`. The trace gives the displayed product.
+
+   The logarithmic derivative of :math:`L_K` is
+   :math:`(1-H(\kappa))/(\kappa+D_K)`, where
+   :math:`H` is the left side of the minimizer equation.
+   Every summand is strictly decreasing because
+   :math:`D_K>b` and the logarithmic derivative of the summand is
+
+   .. math::
+
+      \frac{1}{\kappa+D_K}
+        -\frac{1}{\kappa+b}-\frac{1}{\kappa+b+a_i}<0.
+
+   For :math:`K\ge3` the denominators at :math:`\kappa=2`
+   are bounded by 6 and 12 in the two groups. Since
+   :math:`2+D_K>4` and :math:`\sum_i a_i=(K-1)/2`,
+   this gives :math:`H(2)>(K-1)/2\ge1`.
+   For :math:`K=2` direct substitution gives
+   :math:`H(2)=124/105>1`. Also
+   :math:`H(\kappa)\to0` as :math:`\kappa\to\infty`.
+   This gives exactly one zero of the logarithmic derivative above
+   two, with the derivative negative before it and positive after it.
+
+.. prf:corollary:: Convergence of mean-risk optimal shapes
+   :label: cor-finite-design-dirichlet-mean-optimal-shapes
+
+   For :math:`n\ge d+3`, a shape :math:`\kappa\ge1`
+   minimizing the finite-sample mean risk exists for the simplex
+   fit of degree :math:`d+2` and uniform evaluation.
+   As :math:`n\to\infty`, every sequence of minimizing shapes
+   converges to the unique minimizer of :math:`L_K`.
+
+.. prf:proof::
+
+   For any shape, convexity of the inverse quadratic form gives
+   :math:`n\mathbb E[R]\ge L_K(\kappa)`. One way to see the
+   inequality is to write
+   :math:`v^\top M^{-1}v=\sup_z(2v^\top z-z^\top Mz)`
+   and pass the expectation through as a lower bound on the
+   supremum. Apply this to the empirical Gram divided by
+   its row count and sum with the evaluation Gram.
+   The finite-sample mean is lower semicontinuous as a function
+   of shape by Fatou's lemma applied to the pointwise continuous
+   joint design density. It is finite at the minimizer
+   :math:`\kappa_* > 2` of :math:`L_K` by
+   :prf:ref:`prop-finite-design-quartic-interior-law-moments`.
+   Its sublevel sets are bounded because
+   :math:`L_K(\kappa)\to\infty` as :math:`\kappa\to\infty`.
+   This gives existence of a finite-sample minimizer.
+
+   At the fixed shape :math:`\kappa_*`, divide the observations
+   into complete blocks of size :math:`d+5` and disregard any
+   incomplete block for an upper bound on risk. The smallest
+   eigenvalue of the full design Gram is at least the sum of
+   the block minima. The reciprocal of the average block minimum
+   is at most the average of the reciprocals. Thus :math:`nR`
+   is bounded by a fixed multiple of the average of the block
+   inverse minima. Each block inverse minimum has a finite
+   second moment by the same proposition. Jensen's inequality
+   gives a bound on the second moments of :math:`nR` uniformly
+   in the large sample sizes. Combining uniform integrability
+   with the almost sure limit gives
+   :math:`n\mathbb E[R]\to L_K(\kappa_*)` at that fixed shape.
+
+   For any minimizing sequence :math:`\kappa_n`, the lower
+   bound :math:`L_K(\kappa_n)` on its scaled mean risk is at
+   most the scaled mean at :math:`\kappa_*`. Therefore
+   :math:`L_K(\kappa_n)\to L_K(\kappa_*)`.
+   Continuity, bounded sublevel sets and uniqueness of the
+   minimizer force :math:`\kappa_n\to\kappa_*`.
+
 Inverse moments for uniform interval designs
 --------------------------------------------
 
