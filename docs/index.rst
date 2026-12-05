@@ -50,4 +50,6 @@ evaluation measure is specified separately from the sampling proportions.
    adaptive_omitted_mass_testing
    priced_omitted_mass_testing
    adaptive_repeat_calibration
+   axial_adaptive_validation
+   shared_validation_geometry_budget
    references
