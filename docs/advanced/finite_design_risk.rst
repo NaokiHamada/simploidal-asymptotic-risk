@@ -1455,9 +1455,8 @@ which gives different lower bounds for the risk tail.
    makes the eight-row threshold sharp for the stated
    Dirichlet shapes.
 
-Under uniform sampling, a separate analysis of the anchor conic gives
-finite mean from nine rows in :prf:ref:`thm-fifth-degree-nine-uniform-sites`.
-The eight-row case remains open.
+Under uniform sampling the mean becomes finite at eight rows, by
+:prf:ref:`thm-fifth-degree-eight-uniform-sites`.
 The decisive improvement is controlling proximity to a
 repeated line by the probability that all five anchors
 fit into one thin strip.

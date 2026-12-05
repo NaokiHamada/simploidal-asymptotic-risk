@@ -106,12 +106,14 @@ Use existing finite-sample results
   the uniform quartic boundary transfer. The ten-site design in
   :prf:ref:`thm-finite-design-quartic-transfer-optimal-cubature`
   minimizes interior variance among designs with that transfer.
-  For the fifth-degree triangle with exact boundary controls, the
-  mean-risk threshold is eight random interior readings at symmetric
-  Dirichlet shape above :math:`4/3`. At uniform random sampling,
-  the mean is infinite through seven readings and finite from nine
-  by :prf:ref:`thm-fifth-degree-nine-uniform-sites`. The eight-reading
-  case remains open.
+  For the fifth-degree triangle with exact boundary controls and
+  uniform random sampling, the mean risk is infinite at six or
+  seven readings and finite from eight by
+  :prf:ref:`thm-fifth-degree-eight-uniform-sites`. Its upper
+  moment bound extends to bounded interior sampling densities.
+  When sampling excludes neighborhoods of the triangle vertices,
+  :doc:`fifth_degree_eight_sites_without_corners` proves finite
+  mean from eight uniform readings on the remaining region.
   At a total of eight readings, :doc:`fifth_degree_hybrid_triangle`
   proves finite mean risk from four fixed interior sites and four
   uniform sites on the whole triangle, with sharp moment threshold
@@ -125,9 +127,9 @@ Use existing finite-sample results
   readings, and all positive moments for fourteen or more readings
   are characterized in
   :prf:ref:`cor-fifth-degree-uniform-higher-moments`.
-  Resolve the eight- and nine-reading cases if uniform sampling is
-  required. If sites can be chosen, use the six-, seven-, and
-  twenty-reading benchmarks in
+  The exact positive moment thresholds for eight through twelve
+  uniform readings remain open. For fixed sites, use the six-, seven-,
+  and twenty-reading benchmarks in
   :prf:ref:`prop-finite-design-fifth-degree-certified-sites`.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
