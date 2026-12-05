@@ -75,7 +75,10 @@ def fourth_coefficients() -> Any:
     return transform * monomials * transform.T
 
 
-def upper_bound(matrix: Any, intervals: tuple[tuple[Any, Any], ...]) -> Any:
+Majorant = tuple[Any, list[tuple[tuple[int, int], Any]]]
+
+
+def optimize_majorant(matrix: Any, intervals: tuple[tuple[Any, Any], ...]) -> Majorant:
     """Find a dual polynomial majorant and check its intercept exactly."""
     degree = matrix.rows - 1
     transform = bernstein_map(degree)
@@ -98,7 +101,7 @@ def upper_bound(matrix: Any, intervals: tuple[tuple[Any, Any], ...]) -> Any:
         method="highs",
     )
     if not solution.success:
-        return max(values)
+        return max(values), []
     alpha = sp.Matrix(
         [
             R(str(round(float(a - b), 10)))
@@ -108,7 +111,26 @@ def upper_bound(matrix: Any, intervals: tuple[tuple[Any, Any], ...]) -> Any:
         ]
     )
     intercept = max(values - features * alpha)
-    return intercept + sum(max(a * lo, a * hi) for a, lo, hi in zip(alpha, low, high))
+    return intercept, list(zip(indices, alpha))
+
+
+def evaluate_majorant(
+    majorant: Majorant, intervals: tuple[tuple[Any, Any], ...]
+) -> Any:
+    """Evaluate a checked majorant at new moment intervals."""
+    intercept, terms = majorant
+    return intercept + sum(
+        max(
+            coefficient * intervals[i][0] * intervals[j][0],
+            coefficient * intervals[i][1] * intervals[j][1],
+        )
+        for (i, j), coefficient in terms
+    )
+
+
+def upper_bound(matrix: Any, intervals: tuple[tuple[Any, Any], ...]) -> Any:
+    """Optimize and evaluate the rational scale moment certificate."""
+    return evaluate_majorant(optimize_majorant(matrix, intervals), intervals)
 
 
 def main() -> None:

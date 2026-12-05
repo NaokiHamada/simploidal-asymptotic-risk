@@ -3871,3 +3871,55 @@ low-order radii. At these budgets that effect outweighs
 the high-order constraints. Run
 :code:`python -m tools.risk_research.projected_scale_pilot_budget`
 for the pilot interval propagation and checked envelopes.
+
+
+Learning the clipping envelope on independent observations
+----------------------------------------------------------
+
+The dual majorant can be fixed before collecting the scale
+pilot. It certifies the pointwise Bernstein inequalities.
+The realized pilot intervals only enter its objective
+value. This permits a test with a learned envelope and an
+observed main-sample variance.
+
+In the following experiment, the contrast is fixed in
+advance and the uniform null support is specified. Under
+that null the scalar row is centered for every independent
+symmetric error law, since its two polynomial terms have
+matching convolution expectations. The noise scale count
+is unspecified in constructing the certificate.
+
+Compare a cap-only test using all 524288 pairs and error
+probability 0.05 with a scale-pilot test that spends 32768
+pairs estimating the mean scale. The pilot error probability
+is 0.02 and the main error probability is 0.03. Use the
+same cap and dual majorant in both noise examples. The
+two-scale law is the preceding mixture. The three-scale
+law adds a midpoint between its two variances and gives
+weights 0.75, 0.20 and 0.05, preserving the mean scale.
+The main sample uses the realized pilot envelope and its
+observed clipped variance.
+
+.. list-table:: Rejections at tilt 0.15 with an independent scale pilot
+   :header-rows: 1
+
+   * - Actual scale count
+     - Average learned envelope
+     - Cap-only rejection
+     - Pilot-based rejection
+   * - 2
+     - 0.172825
+     - 0.492
+     - 0.992
+   * - 3
+     - 0.172697
+     - 0.906
+     - 1.000
+
+Each row uses 128 clouds. All pilot intervals covered the
+mean scale in the displayed runs and all uniform-null clouds
+were accepted for both rules. This comparison isolates the
+cost of learning the scale envelope conditional on the
+reference support and the fixed test contrast.
+Run :code:`python -m tools.risk_research.projected_learned_scale_experiment`
+with NumPy 2.1.1 and SciPy 1.14.1 for seed 901903.

@@ -315,10 +315,10 @@ from the harder cost of recovering its mixture weight. A Bernstein
 certificate bounds the test fourth moment from a few calibrated
 scale moment intervals, without fixing the number of scales.
 Charging the calibration sample favors learning just the mean
-scale in the conservative benchmark. The next checkpoint is
-to validate the resulting test using actual pilot intervals
-and observed main-sample variance, with a noise law of
-unknown mixture size.
+scale in the conservative benchmark. The paired simulation validates the learned-envelope test using
+actual pilot intervals and observed main variance for two-scale
+and three-scale noise. The next checkpoint is to characterize
+what can be identified when independent replicate data are unavailable.
 
 Publication
 -----------
