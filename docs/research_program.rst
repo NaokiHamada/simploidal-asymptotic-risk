@@ -275,9 +275,12 @@ restores tilt information in the low-order case. The cost
 calculation compares the number of resets with readings per reset.
 Independent reset contrasts supply variance intervals for
 pilot-based selection. The information guarantee and benchmark
-charge the pilot against the full budget. The next checkpoint
-is to validate the resulting plug-in tests under measured
-deviations from Gaussian repeat errors and uncertain support.
+charge the pilot against the full budget. Unknown symmetric noise
+cumulants can remove the tilt signal of a variance-only contrast.
+Independent repeat pairs identify the error law at the level of
+the needed moments and restore local information. The next
+checkpoint is to fit and test with the joint covariance of the
+pair means and differences under non-Gaussian errors.
 
 Publication
 -----------

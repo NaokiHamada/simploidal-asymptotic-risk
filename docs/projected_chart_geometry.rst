@@ -2040,3 +2040,163 @@ average information of both rules in these cases. Run
 with NumPy 2.1.1 and SciPy 1.14.1 for the default seed 170141.
 The ordering of the comparisons in the table also holds with
 seed 393241.
+
+
+Symmetric non-Gaussian errors and calibration by pairs
+------------------------------------------------------
+
+A test that removes a variance shift can still respond to
+non-Gaussian measurement errors. Let the projected error be
+independent of the latent coordinate and symmetric about zero.
+Work near a Gaussian reference and use moments only through a
+fixed maximum order. The standard Gaussian deconvolution divides
+the formal moment series by its reference Gaussian factor.
+If the true error changes by its :math:`\ell`-th cumulant,
+the derivative of the deconvolved moment of order :math:`k` is
+
+.. math::
+
+   t_{\ell,k}=\binom{k}{\ell}\mathbb E[X^{k-\ell}]
+       \quad(k\geq\ell),
+
+and it vanishes for :math:`k<\ell`. Indeed the log of the
+formal error moment series is its cumulant series. After removing
+the reference series, differentiation in the cumulant multiplies
+the latent series by :math:`t^\ell/\ell!`. Symmetry leaves
+only even noise cumulants. Finite moments through the selected
+order suffice for this formal calculation.
+
+These directions occur in genuine nearby symmetric error laws.
+For finitely many even moments, choose a bounded even score
+supported on a fixed finite interval. A polynomial in the even
+monomials times that interval indicator can realize any prescribed
+derivative of the even moments, including zero derivative of
+total mass. Its coefficient matrix is the Gram of the even
+monomials against the Gaussian density on that interval, and
+is positive definite. Multiplying the Gaussian density by one
+plus a sufficiently small multiple of that bounded score gives a
+nonnegative normalized density. The change from moments to
+cumulants is triangular with ones on its diagonal, so the
+specified cumulant directions can be realized independently.
+
+After removing the support nuisance, collect the additional
+noise directions as columns of a matrix :math:`C`. The
+information for a local tilt among scalar linear contrasts
+insensitive to these cumulants is
+
+.. math::
+
+   \min_b (g-Cb)^\top\Omega^{-1}(g-Cb).
+
+It vanishes when :math:`g` lies in the nuisance span. In
+particular, two independent noise directions spanning two extra
+residuals can remove all tilt information even if a
+variance-only calculation retained positive information.
+
+Population calibration from repeat pairs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+At each independently sampled latent coordinate :math:`X`,
+take two readings :math:`U_1=X+\epsilon_1` and
+:math:`U_2=X+\epsilon_2` with independent, identically
+distributed symmetric errors, both independent of :math:`X`.
+Store the mean :math:`M=(U_1+U_2)/2` and the half
+difference :math:`D=(U_1-U_2)/2`. This design requires
+independent error realizations, for example from independent
+resets at the same coordinate in the preceding model.
+
+The noise in :math:`M` and the variable :math:`D` have
+the same marginal law by symmetry. Consequently, whenever the
+moments exist, the latent cumulants are recovered by
+
+.. math::
+
+   \kappa_\ell(X)=\kappa_\ell(M)-\kappa_\ell(D).
+
+The equality uses the two marginal laws and the independence
+of the noise in :math:`M` from :math:`X`.
+
+Indeed if the raw error variance is :math:`v` and its fourth
+cumulant is :math:`\kappa_4`, then the covariance between
+the squared mean error and :math:`D^2` is
+:math:`\kappa_4/8`. Expanding their product gives
+:math:`(\epsilon_1^2-\epsilon_2^2)^2/16` and
+subtracting the product of the second moments gives the
+covariance. For general symmetric noise, a joint covariance
+calculation is needed when using both parts of a pair.
+
+Local information with pair calibration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+At a Gaussian reference with single-reading variance
+:math:`v_0`, the pair mean and half difference are independent,
+and the effective projected noise variance is :math:`w_0=v_0/2`.
+For unknown even cumulants through the maximum selected order,
+the Hermite statistics of :math:`D` computed at :math:`w_0`
+have mean derivatives forming an identity in those cumulants.
+Under the reference their covariance is diagonal, with entry
+:math:`\ell!\,w_0^\ell` for the statistic of order :math:`\ell`.
+This follows by multiplying the Gaussian Hermite generating
+functions and collecting coefficients. Use these statistics
+to remove the corresponding nuisance shifts from the extra
+moments of the pair means. If :math:`V_D` denotes their
+diagonal covariance, the resulting information per raw row is
+
+.. math::
+
+   \frac12 g^\top\left[\Omega(w_0)+CV_D C^\top\right]^{-1}g.
+
+The factor one half prices two raw readings per pair. The
+coefficient is a local Gaussian-reference calculation, so
+orthogonality of pair parts is needed only at the reference.
+With correlated pair parts at the reference the covariance
+would also have the cross terms from this residual subtraction.
+
+
+For the two-interval example, use reference standard deviation
+0.12 per reading. The first three columns below use singleton
+data, with different unknown cumulants. The last column uses
+calibrated pairs and treats all even cumulants through the
+selected maximum order as unknown in the local model.
+
+.. list-table:: Information per raw row under local symmetric noise uncertainty
+   :header-rows: 1
+
+   * - Maximum order
+     - Unknown variance
+     - Unknown variance and fourth cumulant
+     - All selected even cumulants unknown
+     - Calibrated pairs
+   * - 6
+     - 0
+     - 0
+     - 0
+     - 0.00036992
+   * - 7
+     - 0.01302885
+     - 0
+     - 0
+     - 0.02218877
+   * - 8
+     - 0.01361369
+     - 0.01313708
+     - 0
+     - 0.02246084
+   * - 9
+     - 0.03162108
+     - 0.03050694
+     - 0.01197084
+     - 0.04056815
+   * - 10
+     - 0.03203020
+     - 0.03203019
+     - 0.01197084
+     - 0.04068297
+
+At order seven, allowing a fourth-cumulant shift eliminates
+the variance-robust singleton signal. Pair calibration restores
+information despite allowing additional unknown cumulant
+directions, and its covariance accounts for the cost of two
+readings. Run
+:code:`python -m tools.risk_research.projected_symmetric_noise`
+for the exact reference calculations.
