@@ -627,7 +627,11 @@ channel to vary along a chart and computes the sharp
 validation cost near a coordinate where its accuracy vanishes,
 both for passive sites and for chosen positions.
 :doc:`position_dependent_repeat_labels` gives the joint budget
-with position-dependent accuracy and adaptive repeat labels. Compare
+with position-dependent accuracy and adaptive repeat labels.
+:doc:`calibrating_position_dependent_labels` quantifies the
+reference budget for learning an unknown label accuracy scale,
+and shows how independent label repeats remove the need for
+trusted chart references in this model. Compare
 common-depth validation with sequential validation after fitting an
 occupied arc independently. Vary the omitted mass and its distance
 past the endpoint, and include fitted projections that require
