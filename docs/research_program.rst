@@ -157,6 +157,10 @@ Use existing finite-sample results
   For regular graphs with equal edge weights and degrees,
   :doc:`regular_interval_graph_design` reduces the optimum to one interval
   and quantifies how cubic sites change with vertex valence.
+  For graphs with several degrees or evaluation weights,
+  :doc:`interval_graph_design_types` gives a reduction whenever
+  counts by edge type and endpoint orientation are constant within
+  each vertex class.
 * **Latent coordinates.** Use :prf:ref:`thm-finite-design-point-cloud-risk`
   for conditional local shape uncertainty under a fixed incidence structure.
   Use :prf:ref:`thm-finite-design-point-cloud-shared-noise` when the same
