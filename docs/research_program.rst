@@ -153,9 +153,11 @@ the same observation model, such as the procedure analyzed by
 graph and embedding experiments as baselines after checking their
 source revisions, protocols, and failure cases.
 
-**4. Validate with a black-box optimization problem.** Choose an initial
-multi-objective problem with a known Pareto set or front and at least one
-topological feature the learner could miss. Specify whether an evaluation is
+**4. Validate with a black-box optimization problem.**
+:doc:`zdt3_dominance_certificates` compares equal-cost adaptive
+and uniform queries on the ZDT3 efficient slice. The next benchmark
+can withhold the efficient slice while retaining a known reference
+Pareto set and at least one topological feature the learner could miss. Specify whether an evaluation is
 an objective or constraint call, a scalarized solve, or another operation,
 and charge the corresponding costs to every method. Verify what the chosen
 oracle can expose about the target. Compare against an equal-cost

@@ -20,6 +20,7 @@ evaluation measure is specified separately from the sampling proportions.
    vertex
    comparison
    research_program
+   zdt3_dominance_certificates
    gap_query_design
    seam_design
    pareto_oracles
