@@ -85,6 +85,42 @@ def optimize_reset_schedule(
     return min((cost(resets, readings), resets, readings) for resets, readings in schedules())
 
 
+def cost_tier_probe(
+    *,
+    budget: Fraction,
+    reset_cap: int,
+    reading_cap: int,
+    site_cost: Fraction,
+    reset_cost: Fraction,
+    reading_cost: Fraction,
+) -> tuple[int, int, Fraction]:
+    """Return resets, readings per reset, and cost for a dominating probe."""
+    if reset_cap < 2 or reading_cap < 1:
+        raise ValueError("A schedule needs at least two resets and one reading per reset.")
+    if reading_cost <= 0 or min(site_cost, reset_cost) < 0:
+        raise ValueError("Reading cost must be positive and the other costs nonnegative.")
+    available = budget - site_cost
+    if available < 2 * (reset_cost + reading_cost):
+        raise ValueError("The tier must pay for two resets with one reading each.")
+
+    resets = min(reset_cap, available // (reset_cost + reading_cost))
+    readings_limit = min(reading_cap, (available / 2 - reset_cost) // reading_cost)
+    if readings_limit < resets - 1:
+        maximum_total = max(
+            count * min(reset_cap, available // (reset_cost + reading_cost * count))
+            for count in range(1, readings_limit + 1)
+        )
+    else:
+        maximum_total = max(
+            count * min(reading_cap, (available / count - reset_cost) // reading_cost)
+            for count in range(2, resets + 1)
+        )
+
+    readings = (maximum_total + resets - 1) // resets
+    cost = site_cost + resets * (reset_cost + reading_cost * readings)
+    return resets, readings, cost
+
+
 def main() -> None:
     from argparse import ArgumentParser
 

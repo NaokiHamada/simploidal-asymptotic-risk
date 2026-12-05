@@ -384,8 +384,18 @@ weak calibration yields sharp adaptive costs at shallow and
 deep repeat caps. When the target becomes well observed
 before the calibration does, partial correction attains the
 linear precision budget. The integer design and matched-budget
-simulation are reproducible. The next checkpoint is to check
-these design regimes on a concrete acquisition protocol.
+simulation are reproducible. In :doc:`projected_reset_pilot`, one
+probe per cost tier learns an oracle-competitive reset schedule
+without separate variance-component estimates. The next checkpoint
+is measurement drift across pilot and test sites. A randomized
+two-reset comparison allows predictable variance drift by slot
+and mode under conditional centering. With fourth-moment control
+it retains the fourth-power order. With only conditional second
+moments the sharp order for two or three resets is sixth power,
+whereas four resets suffice for the fourth-power order. The
+intermediate moment bounds give explicit upper and lower exponents.
+The next checkpoint is to close their gap and quantify the costs
+of certifying a conditional moment bound.
 
 Publication
 -----------
