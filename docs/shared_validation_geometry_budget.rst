@@ -254,3 +254,165 @@ The budgets in this replay are available continuous
 site charges after any cost-overrun slack. The script
 reports counts and both design objectives without
 simulating the within-site reads.
+
+A shared budget with pilot fitting and calibration
+--------------------------------------------------
+
+This experiment adds a hard budget, an unknown reading variance and
+an independent pilot for the chart locations. The known-coordinate
+geometry on each chart is a supplied shape with an unknown vertical
+translation. Subtracting the supplied shape leaves a residual with
+constant latent mean on the retained part of each chart. An omitted
+point adds a translation of 1.15. Reading errors are independent
+Gaussian with standard deviation 0.5. The instrument can request a
+named chart, and clean pilot sites are available on each chart.
+
+Of the 8,192 cost units, the methods both charge 640 for independent
+location fitting and 96 for independent paired noise measurement.
+Opening prices on the three charts are 0, 2 and 5. The pilot has 64
+clean sites per chart, and the noise upper bound uses 48 fresh pairs
+on the cheapest chart. Conditional on that bound covering the noise,
+a normal simultaneous interval covers the true three pilot centers
+with probability at least 0.975. The noise upper bound has 0.975
+coverage. The sequential test uses a common family threshold over
+all validation sites. The fixed-depth test uses a Bonferroni normal
+critical value over all of its site means. Both tests use the same
+location padding and noise upper bound. Under joint coverage each
+has conditional false-rejection probability at most 0.05. Budget
+exhaustion is reported as inconclusive.
+
+The adaptive design uses the shared geometry allocation with target
+weighted omission 0.015 and exposure 4.4. The count distribution
+uses a planning charge of 16 reads plus the site price. The fixed
+comparison allocates its counts proportionally to the target chart
+weights and uses all 96 permitted readings at each of its sites.
+The adaptive simulation uses the first reading at each planned site
+for estimating that chart's translation on acceptance, with geometry
+weights :math:`(9,1,4)`.
+
+.. code-block:: console
+
+   python -m tools.risk_research.calibrated_shared_support_demo
+
+.. list-table:: Rejections and charged cost over 384 trials per case
+   :header-rows: 1
+
+   * - Omission placement
+     - Joint pilot coverage
+     - Adaptive rejections
+     - Fixed-depth rejections
+     - Adaptive inconclusive
+     - Adaptive median total charge
+   * - None
+     - 369
+     - 0
+     - 0
+     - 0
+     - 3845.5
+   * - First chart
+     - 365
+     - 383
+     - 279
+     - 0
+     - 911.5
+   * - Second chart
+     - 370
+     - 381
+     - 260
+     - 0
+     - 2016.5
+   * - Third chart
+     - 373
+     - 384
+     - 274
+     - 0
+     - 2817.0
+
+The fixed-depth plan charges 8,055 units, including calibration and
+pilot fitting, and uses :math:`(38,22,15)` validation sites. The
+adaptive plan visits :math:`(159,89,93)` sites when it completes.
+The observed adaptive geometry loss on accepted null trials is
+0.02826, with unconditional risk exactly 0.02771 at this design
+up to the reported rounding. These counts and risks describe the
+specified known-coordinate fixture. Acquisition with only unlabeled
+point-cloud readings also needs a way to find clean pilot sites or
+bound their contamination.
+
+Fitting the pilot without clean point labels
+--------------------------------------------
+
+The location pilot can use ordinary chart sites when a bound on
+their omitted fraction is available. This replaces the clean sample
+mean with a location median and keeps the same independent paired
+noise calibration. A pair difference cancels any latent response
+at its site, whether that response lies on the retained chart or
+outside it. The independent Gaussian reading model still applies.
+The contaminated normal location model is classical. See
+`Huber's original treatment`_.
+
+.. prf:proposition:: Finite-sample padding for a contaminated pilot
+   :label: prop-shared-budget-contaminated-location-pilot
+
+   Independently sample :math:`m` pilot sites on a chart. A
+   retained site's reading is :math:`N(\theta,\sigma^2)`,
+   and the fraction of omitted sites is at most :math:`\eta`.
+   Put :math:`k=\lfloor(m+1)/2\rfloor` and use the
+   :math:`k`-th order statistic as :math:`\widehat\theta`.
+   Let :math:`q` solve
+
+   .. math::
+
+      \Pr\{\mathrm{Bin}(m,q)\ge k\}=a
+
+   for a given one-sided error :math:`0<a<1/2`. If :math:`q>\eta`,
+   an independent upper noise bound :math:`\sigma_U` on its
+   coverage event gives the location radius
+
+   .. math::
+
+      r=\sigma_U\Phi^{-1}\!\left(1-\frac{q-\eta}{1-\eta}\right).
+
+   Conditional on that noise bound, the probability of
+   :math:`|\widehat\theta-\theta|>r` is at most :math:`2a`.
+   The result permits arbitrary omitted-site reading distributions.
+
+.. prf:proof::
+
+   Conditional on the calibrated upper noise bound covering the
+   true scale, the probability a pilot reading lies above
+   :math:`\theta+r` is at most
+   :math:`\eta+(1-\eta)\overline\Phi(r/\sigma_U)=q`.
+   The same bound holds below :math:`\theta-r`. A lower median
+   below the lower endpoint needs at least :math:`k` values there.
+   A lower median above the upper endpoint needs at least
+   :math:`m-k+1\ge k` values above it. Independent pilot sites
+   bound each event by the given binomial tail. The solution
+   :math:`q` is equivalently the :math:`a` quantile of a beta
+   distribution with parameters :math:`k,m-k+1`.
+
+For simultaneous location coverage, use a per-tail error divided
+across the charts and add the separate noise calibration failure
+probability. On coverage each retained location lies in the padded
+interval around its pilot median. An omitted latent location at
+distance at least :math:`2r+\Delta` from the true location lies a
+further :math:`\Delta` beyond that interval. This is the condition
+that allows the same sequential test with gap :math:`\Delta` to
+be used at that site. If the padding is too large, the location
+confidence statement alone cannot guarantee this separation.
+
+.. code-block:: console
+
+   python -m tools.risk_research.calibrated_shared_support_demo --mixed-pilot
+
+This mode draws the pilot sites from the same distribution as the
+validation sites. It assumes no chart has more than 7.5 percent
+omitted mass and uses that upper bound for all three pilots. The
+allocations and the total hard budget agree with the clean-pilot
+experiment. It produced zero null rejections and zero inconclusive
+outcomes in the fixture. Across the three alternatives, the
+adaptive test rejected 381, 380 and 384 of 384 trials. The
+fixed-depth comparison rejected 263, 242 and 276 of 384 trials.
+The adaptive accepted-null geometry loss was 0.02768 with the
+same unconditional baseline of 0.02771.
+
+.. _Huber's original treatment: https://doi.org/10.1214/aoms/1177703732
