@@ -430,6 +430,21 @@ persistent variance can narrow the adaptive advantage. The next
 checkpoint is to compare allocation and fitted-scale error in a
 finite calibrated acquisition experiment.
 
+In :doc:`projected_latent_axis`, adaptive repetitions estimate
+both the width and orientation of a rank-one latent component.
+The minimax root-covariance risk accounts for ambient dimension
+and a repeat cap. Under Gaussian noise a cheaper trace pilot
+retains that rate and a finite-budget benchmark records where
+a common depth is competitive. The next checkpoint is the
+extension to several directions. In the Gaussian axis model the
+predetermined-depth penalty is limited to the scalar scale
+term even though the direction must also be learned.
+Several comparable latent widths extend the adaptive rate by
+a rank factor. For separated eigenvalues a fixed-depth Gaussian
+projection retains latent variance at the minimax order when
+ambient dimension dominates the log confidence term. The next
+checkpoint is root-covariance estimation at separated widths.
+
 Publication
 -----------
 
