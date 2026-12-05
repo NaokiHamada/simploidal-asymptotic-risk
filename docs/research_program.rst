@@ -169,6 +169,9 @@ source revisions, protocols, and failure cases.
 and uniform queries on the ZDT3 efficient slice.
 :doc:`zdt3_joint_structure_fit` charges both structural and
 fitting queries and compares degree and allocated prediction risk.
+:doc:`paired_degree_validation` allocates independent validation
+readings to distinguish the risks of two fitted degrees and gives the exact
+minimax error at a hard validation budget under Gaussian reading noise.
 :doc:`zdt3_hidden_slice` hides the efficient slice in the input box,
 charges balanced contrast probes to estimate it, and propagates slice
 error to the structural certificates. The next benchmark can relax
