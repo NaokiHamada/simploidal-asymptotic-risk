@@ -245,9 +245,11 @@ certifies sheet values where ordinate gaps and densities satisfy
 stated margins. Incidence at a crossing can remain ambiguous.
 A covariance pilot and rotation bounds quantify the extra moment
 error from an estimated projection under a graph and eigengap
-condition. Next, benchmark the resulting certificates under
-approximate density or geometry models and quantify when their
-error tolerances are attainable.
+condition. The covariance-weighted mixed-moment fit gives an exact
+oracle baseline, a finite-risk bound under an independent
+covariance pilot, and an explicit quadratic benchmark. Next, test
+the full projected-fit pipeline under approximate density or
+geometry models and quantify when its error margins are attainable.
 
 Publication
 -----------

@@ -888,6 +888,10 @@ latent density supplies endpoint locations as well as a count.
    Ordered pairs of estimated endpoints define disjoint
    reconstructed support intervals.
 
+   Report unresolved on a zero or odd endpoint count, a singular
+   leading block, or a polynomial without the required ordered
+   real roots. Count this output as a recovery failure.
+
 .. prf:proof::
 
    Write :math:`T` for a latent draw. Define signed
@@ -1034,6 +1038,10 @@ its first nonzero derivative there is used in the algebra.
    :math:`1-\delta` for :math:`0<\delta\leq1/4`.
    Here :math:`V` is a computable variance bound
    depending on :math:`K,d` and the measurement noise.
+
+   Report unresolved on an invalid rank, a singular leading
+   block, or a root clustering that cannot be ordered into
+   interval endpoint pairs. Count deferral as a recovery failure.
 
 .. prf:proof::
 

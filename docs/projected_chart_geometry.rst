@@ -351,3 +351,122 @@ Choose the axes with consistent signs and use this angle in
 :prf:ref:`prop-projected-chart-rotation-stability`.
 The model requires the stated graph and gap conditions in the
 population leading projection.
+
+Using the covariance of projected moment estimates
+---------------------------------------------------
+
+A moment vector computed from the same cloud points has correlated
+entries. Suppose the projection intervals and their sampling
+densities are known, and the graph coefficients of interest are
+stacked in :math:`c`. For transverse degree :math:`D`, the
+mean vector of the deconvolved mixed moment statistics is
+:math:`Tc`, with
+
+.. math::
+
+   T_{k,(i,j)}=\int_{I_i} x^{k+j} f_i(x)\,dx,
+                         \qquad 0\leq j\leq D.
+
+The first :math:`r(D+1)` rows are invertible by the
+sign-change proof of :prf:ref:`thm-projected-chart-moments`,
+since multiplication by the positive density preserves signs.
+Additional moment rows give an overdetermined system. Write
+:math:`\Sigma_m` for the covariance of the complete moment
+vector contributed by one observation, and suppose it is
+positive definite.
+
+.. prf:proposition:: Optimal linear fitting from projected moments
+   :label: prop-projected-moment-gls
+
+   Let :math:`\bar m` average the moment vectors of
+   :math:`n` independent observations. When
+   :math:`\Sigma_m` is known, the linear unbiased
+   estimator of minimum covariance uses
+
+   .. math::
+
+      A_*=(T^\top\Sigma_m^{-1}T)^{-1}T^\top\Sigma_m^{-1},
+      \qquad \hat c=A_*\bar m.
+
+   Its covariance is :math:`(T^\top\Sigma_m^{-1}T)^{-1}/n`.
+   The corresponding integrated geometry risk is the trace of
+   this covariance times the evaluation Gram of the chart basis.
+
+   Suppose an independent pilot supplies a covariance estimate
+   :math:`\widehat\Sigma_m` with
+
+   .. math::
+
+      (1-\eta)\Sigma_m\preceq\widehat\Sigma_m
+         \preceq(1+\eta)\Sigma_m,
+      \qquad 0\leq\eta<1.
+
+   Conditional on that pilot, the estimator obtained by
+   replacing :math:`\Sigma_m` with :math:`\widehat\Sigma_m`
+   in :math:`A_*` has covariance bounded above by
+   :math:`(1+\eta)/(1-\eta)` times the oracle covariance.
+
+.. prf:proof::
+
+   Every linear unbiased estimator has matrix :math:`A`
+   with :math:`AT=I`. The difference in the covariance
+   matrices, multiplied by :math:`n`, is
+   :math:`(A-A_*)\Sigma_m(A-A_*)^\top`, since the cross
+   terms vanish by :math:`(A-A_*)T=0`.
+   This gives the minimum in positive semidefinite order.
+
+   With :math:`W=\widehat\Sigma_m^{-1}` and
+   :math:`H=T^\top W T`, the conditional covariance is
+   :math:`H^{-1}T^\top W\Sigma_m WT H^{-1}/n`.
+   The assumed comparison gives the bounds
+
+   .. math::
+
+      W\Sigma_m W\preceq W/(1-\eta),\qquad
+      H^{-1}\preceq(1+\eta)(T^\top\Sigma_m^{-1}T)^{-1}.
+
+   Applying these inequalities proves the bound.
+
+For example, consider two quadratic charts on
+:math:`[-1,-7/20]` and :math:`[1/5,17/20]`, with uniform
+within-chart sampling masses :math:`11/20,9/20`. Their
+coefficient vectors in monomials are
+:math:`(1/5,3/10,1/5)` and :math:`(-1/10,1/5,-3/20)`.
+Use independent normal noise of standard deviation
+:math:`3/20` in the transverse coordinate. Compute the
+measurement moment vectors in orders zero through seven by
+deconvolution in the projected coordinate. The next table
+uses identical geometry rows and evaluates with the
+sampling measure. Its entries are integrated risks multiplied
+by :math:`n`, rounded from exact rational calculations.
+
+.. list-table:: Risk for projected moment fitting
+   :header-rows: 1
+
+   * - Projected noise standard deviation
+     - Six moments
+     - Eight, equal weights
+     - Eight, covariance weighted
+   * - 0
+     - 0.176860
+     - 0.185190
+     - 0.166574
+   * - 0.05
+     - 0.219688
+     - 0.245727
+     - 0.187415
+   * - 0.12
+     - 0.531740
+     - 0.766021
+     - 0.339884
+
+In this example the equal-weight fit becomes worse when the
+extra moments are included, while weighting by their covariance
+improves the fit. The covariance-weighted column is an oracle
+comparison. The pilot comparison above prices estimation error
+in that covariance. Its practical gain must also cover the
+rows spent on the pilot.
+
+.. code-block:: bash
+
+   python -m tools.risk_research.projected_moment_benchmark
