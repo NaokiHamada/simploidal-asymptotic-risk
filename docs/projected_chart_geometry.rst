@@ -1202,3 +1202,679 @@ with NumPy 2.1.1 and SciPy 1.14.1 for the default seed 161803.
 The simulated power difference is already visible at 8192
 rows. These are model-specific rejection rates with oracle
 contrast weights and a known projected noise variance.
+
+
+Unknown noise variance and the cost of calibration
+--------------------------------------------------
+
+Take the projected Gaussian measurement variance to be
+:math:`v=v_0+\ell/\sqrt B` near a positive reference
+:math:`v_0`, where :math:`B` counts all measurement rows.
+Form the deconvolved moments with the reference variance.
+The derivative of the mean of the deconvolved order-:math:`k`
+moment with respect to the true variance at :math:`v_0` is
+
+.. math::
+
+   \tau_{v,k}=\frac{k(k-1)}{2}\mathbb E[X^{k-2}]
+   \quad (k\geq2),
+
+with zero derivative for orders zero and one. Indeed, the
+conditional Hermite generating function at true variance :math:`v`
+is :math:`\exp(tX+(v-v_0)t^2/2)`. Let :math:`\tau_{v,0}` and
+:math:`\tau_{v,+}` denote the blocks for the fitted and the
+extra marginal orders. The noise nuisance tangent after fitting
+the support is :math:`j=\tau_{v,+}-M\tau_{v,0}`, with
+:math:`M` defined in :prf:ref:`prop-projected-density-diagnostic`.
+For local tilt :math:`h/\sqrt B`, the mean of the extra
+residual is :math:`(hg+\ell j)/\sqrt B` to first order.
+
+.. prf:proposition:: Optimal allocation for local variance calibration
+   :label: prop-projected-noise-calibration-budget
+
+   Suppose the null residual covariance :math:`\Omega` is
+   positive definite and :math:`g\ne0`. If :math:`j=0`, all
+   rows can be used for the cloud while retaining the known-noise
+   information. For :math:`j\ne0`, write
+
+   .. math::
+
+      J=j^\top\Omega^{-1}j,\qquad
+      I_\parallel=\frac{(g^\top\Omega^{-1}j)^2}{J},\qquad
+      I_\perp=g^\top\Omega^{-1}g-I_\parallel.
+
+   A contrast of cloud moments that is insensitive to
+   :math:`\ell` to first order has optimal information
+   :math:`I_\perp` per row. For repeated measurements, use
+   independent calibration groups of size :math:`k\ge2`,
+   with the same latent coordinate within a group and independent
+   Gaussian errors. Dedicate fraction :math:`f` of all raw
+   measurement rows to calibration and use the rest for the
+   cloud. Do not use calibration group means in the cloud fit.
+   Set :math:`\kappa=2v_0^2 kJ/(k-1)`. The optimum
+   information per raw measurement row with fraction
+   :math:`0<f<1` is
+
+   .. math::
+
+      {\cal I}(f)=(1-f)
+      \left[I_\perp+I_\parallel
+                   \frac{f}{f+\kappa(1-f)}\right].
+
+   The optimum over fractions, including no calibration, is zero
+   calibration when :math:`I_\parallel\le\kappa I_\perp`.
+   Otherwise the unique optimum is interior and solves
+   :math:`{\cal I}'(f)=0`. If :math:`I_\perp=0`, the optimal
+   fraction is :math:`\sqrt{\kappa}/(1+\sqrt{\kappa})`.
+
+.. prf:proof::
+
+   For cloud-only inference a weight :math:`w` must satisfy
+   :math:`w^\top j=0`. Whiten the residual covariance and
+   project the whitened :math:`g` away from the whitened
+   :math:`j`. The resulting squared length is
+   :math:`I_\perp`.
+
+   The pooled within-group sample variance estimates :math:`v`
+   using :math:`k-1` Gaussian degrees of freedom per group.
+   With :math:`f B` raw calibration rows, its variance, multiplied
+   by :math:`B`, tends to :math:`c/f` for
+   :math:`c=2v_0^2 k/(k-1)`. In the local limit,
+   the independent variance estimator has mean shift
+   :math:`\ell` in the :math:`\sqrt B` scale.
+   Subtracting :math:`j(\hat v-v_0)` from the residual removes
+   the nuisance shift. Every scalar contrast of the augmented
+   observations that removes this shift has this form with some
+   weight :math:`w` applied to the adjusted residual.
+   Its scaled covariance is
+
+   .. math::
+
+      \frac{\Omega}{1-f}+\frac{c}{f}jj^\top .
+
+   Whiten again and resolve :math:`g` into its components along
+   and orthogonal to the whitened :math:`j`. The squared shift
+   per unit variance gives :math:`{\cal I}(f)`. The endpoints
+   of this function are :math:`I_\perp` at zero and zero at one.
+   When :math:`I_\parallel>0`, the second derivative of the
+   nonlinear term is
+   :math:`-2\kappa I_\parallel/(f+\kappa(1-f))^3`.
+   The derivative at zero is
+   :math:`-I_\perp+I_\parallel/\kappa`. This proves the
+   boundary rule and uniqueness of any interior optimum.
+   For :math:`I_\perp=0`, direct differentiation gives
+   the stated closed form.
+
+For the preceding two-interval example, pairs of measurements
+of a common latent coordinate each cost two raw rows. The table
+reports the local information with known variance, with unknown
+variance and no calibration, and when the pair-calibration
+fraction is optimized. The reference noise standard deviation
+is 0.12.
+
+.. list-table:: Information per raw measurement with variance uncertainty
+   :header-rows: 1
+
+   * - Maximum order
+     - Known variance
+     - Unknown variance
+     - Optimal calibration fraction
+     - Optimally calibrated information
+   * - 6
+     - 0.00029590
+     - 0
+     - 0.195667
+     - 0.00019143
+   * - 7
+     - 0.01340420
+     - 0.01302885
+     - 0
+     - 0.01302885
+   * - 9
+     - 0.03185370
+     - 0.03162108
+     - 0
+     - 0.03162108
+   * - 10
+     - 0.03205462
+     - 0.03203020
+     - 0
+     - 0.03203020
+
+Through order six, there is only one residual and its tilt and
+variance directions are collinear. Including higher orders
+separates the two directions in this model. Through order
+nine the best noise-insensitive contrast retains about
+99.3 percent of the known-variance information. Diverting
+cloud rows to calibration then raises overall detection variance.
+Run :code:`python -m tools.risk_research.projected_noise_calibration`
+for the exact covariance calculation and scalar budget optimization.
+
+
+Using repeat-group means as cloud observations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If each repeat group samples a fresh latent coordinate from
+the target density, the group mean is also a cloud observation
+with a lower noise variance. Allocate all :math:`B` raw rows
+to groups of a common size :math:`k\ge2`. Each group applies
+:math:`k` independent Gaussian errors at one latent coordinate.
+The mean then has projected noise variance :math:`v/k`.
+The pooled within-group variance estimate is independent of
+all the group means, since Gaussian within-group contrasts are
+independent of the corresponding mean and of the latent draw.
+
+Let :math:`\Omega_k` be the covariance of the residual row
+formed with the deconvolution variance :math:`v_0/k`.
+The support and tilt derivatives are unchanged because the
+population deconvolved moments at the null equal the same
+latent moments. The derivative with respect to the raw noise
+variance is :math:`j/k`. Accordingly, using the group means
+for the local support fit and adjusting the residual with
+the pooled variance gives scaled covariance
+
+.. math::
+
+   \Gamma_k=k\Omega_k+\frac{2v_0^2}{k(k-1)}jj^\top,
+
+and information per raw row :math:`g^\top\Gamma_k^{-1}g`.
+The first term uses :math:`B/k` independent means; the
+second is the pooled variance contribution multiplied by
+:math:`1/k^2`. As in the separate calibration experiment,
+subtracting :math:`(j/k)(\hat v-v_0)` is the nuisance-invariant
+linear use of the variance estimate.
+
+Let :math:`\Omega_\infty` be the residual covariance under
+zero projected noise. Deconvolution makes each residual row
+conditionally unbiased for its zero-noise polynomial in the
+latent coordinate. The law of total covariance then gives
+:math:`\Omega_k\succeq\Omega_\infty`. When
+:math:`\Omega_\infty\succ0`,
+
+.. math::
+
+   g^\top\Gamma_k^{-1}g
+      \leq \frac{g^\top\Omega_\infty^{-1}g}{k}.
+
+In the polynomial interval model this positive definiteness
+holds since a nonzero contrast has a nonzero coefficient at
+its highest extra order, so it cannot be a constant on an
+interval of positive density. A positive incumbent information
+and the last bound certify a finite search over all integer
+repeat sizes. Include size one using :math:`I_\perp`.
+
+.. list-table:: Optimal common repeat size using the group means
+   :header-rows: 1
+
+   * - Maximum order
+     - Independent rows, unknown variance
+     - Optimal repeat size
+     - Optimal information per raw row
+   * - 6
+     - 0
+     - 2
+     - 0.00037060
+   * - 7
+     - 0.01302885
+     - 3
+     - 0.02378324
+   * - 9
+     - 0.03162108
+     - 2
+     - 0.04057007
+   * - 10
+     - 0.03203020
+     - 2
+     - 0.04068318
+
+In this example, dedicated calibration would receive zero
+rows with the order-nine diagnostic. Sampling repeat pairs
+and using their means instead increases information by about
+28 percent per raw row. The gain comes from the reduced noise
+of those means as well as the accompanying variance estimate.
+The two designs assume different uses of a repeated observation.
+
+
+Mixing repeat-group sizes
+-------------------------
+
+A common repeat size can be restrictive. A design can keep
+many independent latent draws while allocating repeat groups
+to estimate the noise and supply less noisy observations.
+The nuisance parameters are shared across group sizes, so the
+information should be combined before removing them.
+
+Write :math:`\psi=(\gamma,\theta,v)` for the target tilt,
+support and density nuisance, and raw noise variance.
+Use the full selected vector of marginal moments in each size
+class. Let :math:`\Sigma_k` be the covariance of that vector
+from one group mean, and let :math:`D_k` be the derivative of
+its expectation with respect to :math:`\psi` at the reference
+model. Its columns are the tilt derivative, the support and
+density Jacobian, and the raw variance derivative divided by
+:math:`k`. One raw row of budget assigned to size :math:`k`
+contributes the information matrix
+
+.. math::
+
+   A_k=\frac{1}{k}D_k^\top\Sigma_k^{-1}D_k
+       +\frac{k-1}{2v_0^2 k}e_v e_v^\top ,
+
+where :math:`e_v` is the variance coordinate vector. The
+second term is from the independent within-group variance
+statistic and vanishes at :math:`k=1`. Information here refers
+to local linear contrasts of these moment and variance summaries.
+
+.. prf:proposition:: Information certificate for a repeat-size allocation
+   :label: prop-mixed-repeat-equivalence
+
+   Let :math:`f_k` be the fraction of raw rows assigned to
+   repeat size :math:`k`, with :math:`f_k\ge0` and
+   :math:`\sum_k f_k=1`. In the local Gaussian limit of the
+   selected independent group summaries, the largest squared
+   tilt shift per unit variance of a linear contrast that
+   removes the nuisance shifts is the information
+
+   .. math::
+
+      q(f)=\inf_{a:\,a_\gamma=1}
+             a^\top\left(\sum_k f_k A_k\right)a
+
+   per raw row, for a unit local tilt. This function is concave
+   in :math:`f`. Every fixed vector :math:`a` with
+   :math:`a_\gamma=1` gives an upper bound
+   :math:`\sup_k a^\top A_k a` on the optimal value across
+   all admissible repeat sizes. At a design whose nuisance block
+   is positive definite, take the minimizing vector :math:`a_f`.
+   That design is optimal if and only if
+   :math:`a_f^\top A_k a_f\le q(f)` for every admissible
+   :math:`k`.
+
+.. prf:proof::
+
+   Whiten the independent summaries. Their tilt derivative,
+   after projecting away all whitened nuisance derivatives,
+   has squared length equal to the infimum over their linear
+   combinations in the displayed formula. Each covariance
+   block contributes its size-weighted matrix :math:`A_k`.
+   This gives the local information. An infimum of linear
+   functions of :math:`f` is concave. Substituting a fixed
+   :math:`a` gives the upper bound for any design.
+   If the nuisance block is positive definite, the minimizer
+   is unique and depends smoothly on the information matrix
+   near that design. The directional derivative toward any
+   pure size :math:`k` is :math:`a_f^\top A_k a_f-q(f)`.
+   A positive derivative rules out optimality. If every such
+   derivative is nonpositive, the upper bound from :math:`a_f`
+   equals the current value. This is the local scalar version
+   of an equivalence condition in approximate optimal design.
+   See also `Kiefer's equivalence theory`_.
+
+.. _Kiefer's equivalence theory: https://doi.org/10.1214/aos/1176342810
+
+An upper bound on all large sizes requires only the noiseless
+moment covariance. Let :math:`\Sigma_\infty` be that covariance,
+assumed positive definite. For a fixed
+:math:`a=(1,a_\theta,a_v)`, put
+:math:`x=\tau_\gamma+J_\theta a_\theta` and
+:math:`y=\tau_v a_v`, using marginal derivatives before
+removing the support nuisance. For every :math:`k\ge K`,
+conditional unbiasedness of deconvolution and the inequality
+for a squared sum give
+
+.. math::
+
+   a^\top A_k a
+      \le \frac{a_v^2}{2v_0^2}
+       +\frac{2}{K}x^\top\Sigma_\infty^{-1}x
+       +\frac{2}{K^3}y^\top\Sigma_\infty^{-1}y.
+
+Indeed :math:`\Sigma_k\succeq\Sigma_\infty`, so the
+first contribution is bounded by the noiseless weighted
+norm of :math:`x+y/k` squared, divided by :math:`k`.
+This permits a certificate over arbitrary integer repeat sizes
+using finitely many exact covariance calculations.
+
+For the two-interval example with marginal orders 1 through 6,
+the table gives a rational pair fraction and a certified bracket
+on the best information among all mixtures. The lower endpoint
+comes from using that pair fraction and putting the other rows
+in singletons. The upper endpoint uses its nuisance minimizer,
+evaluating small sizes exactly and bounding the tail from the
+indicated size. The displayed bounds are rounded outward.
+
+.. list-table:: Certified improvement from mixed repeat sizes
+   :header-rows: 1
+
+   * - Projected noise standard deviation
+     - Fraction of rows in pairs
+     - Best common size
+     - Best common-size information
+     - Mixed information lower bound
+     - Mixed information upper bound
+     - First size in tail
+   * - 0.03
+     - 0.05452
+     - 2
+     - 0.00099194302
+     - 0.0017798807
+     - 0.0017798810
+     - 26
+   * - 0.06
+     - 0.20520
+     - 2
+     - 0.00082648481
+     - 0.0011281023
+     - 0.0011281055
+     - 12
+
+In both cases a small or moderate fraction of pairs supports
+many more independent latent draws than using pairs throughout.
+The design certifies the local comparison among these
+moment estimators. Run
+:code:`python -m tools.risk_research.projected_mixed_repeat_design`
+for its exact arithmetic.
+
+
+When repeat errors share a random offset
+----------------------------------------
+
+A Gaussian offset drawn once per repeat group changes the
+value of repeats. Suppose the projected measurements in a
+group are
+
+.. math::
+
+   U_j=X+\eta+\epsilon_j,\qquad
+   \eta\sim{\cal N}(0,v_s),\qquad
+   \epsilon_j\sim{\cal N}(0,v_i),
+
+where the offset, the independent errors and the latent
+coordinate are independent. Groups are independent. Assume
+:math:`v_s,v_i>0` so that each variance has a two-sided local
+perturbation. With a group of size :math:`k` the mean has
+noise variance :math:`v_s+v_i/k`. The within-group variance
+still estimates :math:`v_i` and is independent of the group
+mean. Its expectation has zero derivative with respect to
+:math:`v_s`.
+
+Use the same marginal orders and support parameters across
+group sizes. Deconvolve each group mean at its reference
+noise variance. The tilt derivative :math:`\tau_\gamma`
+and the support Jacobian :math:`J_\theta` are unchanged.
+The derivative in the shared variance is the full moment
+direction :math:`\tau_v`, independent of :math:`k`.
+The derivative in the independent variance is
+:math:`\tau_v/k`.
+
+.. prf:proposition:: A shared-noise obstruction for repeat designs
+   :label: prop-projected-shared-repeat-obstruction
+
+   Remove the marginal support fit from the extra moments
+   as in :prf:ref:`prop-projected-density-diagnostic`. Let
+   :math:`g` and :math:`j` be the tilt and shared variance
+   residual directions. If :math:`j\ne0` and
+   :math:`g=\lambda j` for some scalar :math:`\lambda`,
+   every mixture of repeat sizes has zero local information
+   for the tilt among linear contrasts of the chosen marginal
+   moments and the within-group variances. In particular,
+   this holds for a single extra residual with a nonzero
+   shared variance derivative.
+
+.. prf:proof::
+
+   Let :math:`A=[-J_+J_0^{-1},I]` be the map to the
+   extra residuals. Its kernel is the column space of the
+   full support derivative :math:`J_\theta`, since that
+   matrix has full column rank and is annihilated by
+   :math:`A`. Collinear residuals therefore give
+
+   .. math::
+
+      \tau_\gamma=J_\theta b+\lambda\tau_v
+
+   for some nuisance direction :math:`b`. This equality
+   holds in every group size. A support perturbation
+   :math:`b` and shared variance perturbation
+   :math:`\lambda` reproduce the tilt derivative in all
+   marginal means and leave the within-group variance means
+   unchanged. The tilt derivative lies in the nuisance
+   span of the combined moment experiment. Every
+   nuisance-insensitive contrast therefore has zero tilt shift.
+
+There is an exact moment obstruction when just one extra
+residual is used and its shared variance derivative is nonzero.
+Keep :math:`v_i` fixed at the reference value. Conditional on
+:math:`X`, deconvolution at the group-specific reference
+variance gives the generating function
+:math:`\exp(tX+(v_s-v_{s,0})t^2/2)` in every repeat size.
+Thus the selected mean moment vector is the same function
+of :math:`(\gamma,\theta,v_s)` for every group size.
+Its derivative in :math:`(\theta,v_s)` is square and
+invertible, since the shared derivative is nonzero after
+removing the first support moments. By the implicit function
+theorem, small changes in the tilt can be exactly offset
+by changing the support and shared variance so that all
+selected moment means and all within-group variance means
+stay fixed.
+
+With a fixed group size and more extra moments, requiring
+:math:`w^\top j=0` removes both noise directions, since the
+independent variance direction is :math:`j/k`. The
+within-group statistic has no effect on the optimal invariant
+contrast for that fixed size. For residual covariance
+:math:`\Omega(v_s+v_i/k)`, write
+:math:`P_k=\Omega(v_s+v_i/k)^{-1}`. Its information per raw
+row is
+
+.. math::
+
+   \frac{1}{k}\left[
+      g^\top P_k g-\frac{(g^\top P_k j)^2}{j^\top P_k j}
+   \right].
+
+Here the denominators are positive when the residual covariance
+is positive definite and :math:`j\ne0`. As the Gaussian noise
+variance increases, the covariance of the deconvolved powers
+increases in positive semidefinite order. To see this, add an
+independent Gaussian increment to the observation at the lower
+variance. The conditional mean of each higher-variance
+deconvolved power given the lower-variance observation is its
+lower-variance deconvolved power, by the Gaussian generating
+function. The law of total covariance proves the order.
+The same argument applies after the fixed map to residuals.
+Consequently the invariant information of one group is bounded
+by the invariant information at the shared variance floor.
+Dividing this bound by :math:`k` certifies a finite search for
+the best common size whenever an incumbent has positive
+information.
+
+Use the two-interval example with total marginal variance
+:math:`v_s+v_i=0.12^2`. The best common size and its
+information depend on the proportion shared within each
+repeat group.
+
+.. list-table:: Optimal common size under shared repeat noise
+   :header-rows: 1
+
+   * - Maximum order
+     - Shared proportion
+     - Best common size
+     - Information per raw row
+   * - 7
+     - 0.10
+     - 3
+     - 0.01906864
+   * - 7
+     - 0.25
+     - 2
+     - 0.01549840
+   * - 7
+     - 0.50
+     - 1
+     - 0.01302885
+   * - 9
+     - 0.10
+     - 2
+     - 0.03684634
+   * - 9
+     - 0.25
+     - 2
+     - 0.03193856
+   * - 9
+     - 0.50
+     - 1
+     - 0.03162108
+
+At maximum order six the shared variance derivative is nonzero
+and the local information is zero for every mixture of repeat
+sizes. The higher orders restore information, but a sufficiently
+large shared proportion makes singleton sampling preferable
+to every common repeat size in this example. Run
+:code:`python -m tools.risk_research.projected_shared_repeat_noise`
+for the exact calculations.
+
+
+Resetting the shared offset at the same latent coordinate
+---------------------------------------------------------
+
+A measurement protocol may be able to observe the same latent
+coordinate after independently resetting the shared offset.
+Suppose each independently drawn latent coordinate receives
+:math:`L` independent resets, and each reset contains
+:math:`k` repeated readings. Use the shared and independent
+Gaussian variances :math:`v_s,v_i` from the preceding model.
+The grand mean at one coordinate has noise variance and
+total cost
+
+.. math::
+
+   w_{L,k}=\frac{v_s+v_i/k}{L},\qquad
+   C_{L,k}=L(k+c),
+
+where one reading costs one unit and a reset costs
+:math:`c\geq0` additional units, including the first reset.
+
+.. prf:proposition:: Information when independent resets also calibrate the noise
+   :label: prop-independent-offset-reset-design
+
+   For :math:`L\geq2`, use the grand means as the cloud and
+   the between-reset sample variances to estimate
+   :math:`w_{L,k}`. In the local Gaussian moment experiment,
+   the largest information per cost unit for a tilt contrast
+   insensitive to the unknown noise variances is
+
+   .. math::
+
+      \frac{1}{C_{L,k}}g^\top
+         \left[\Omega(w_{L,k})
+               +\frac{2w_{L,k}^2}{L-1}jj^\top\right]^{-1}g .
+
+   For :math:`L=1`, use instead the noise-insensitive
+   contrast in :prf:ref:`prop-projected-shared-repeat-obstruction`,
+   with its information divided by :math:`k+c`. If resets
+   have zero additional cost, then for any fixed number of
+   readings per coordinate, using an independent reset for every
+   reading is optimal among these common designs.
+
+.. prf:proof::
+
+   The :math:`L` reset means at a coordinate are independent
+   conditional on its latent value, with common variance
+   :math:`Lw_{L,k}`. Their sample variance divided by
+   :math:`L` is unbiased for :math:`w_{L,k}` and has
+   variance :math:`2w_{L,k}^2/(L-1)`. Gaussian mean and
+   residual contrasts are independent. The variance statistic
+   is also independent of the latent value, and therefore
+   independent of the grand mean even without conditioning.
+   The within-reset contrasts are independent of both.
+   They estimate :math:`v_i`; in the local parametrization
+   by :math:`(w_{L,k},v_i)`, their mean has no derivative
+   in :math:`w_{L,k}` or the tilt and their covariance
+   with the other statistics is zero. They supply no further
+   information for the stated local objective.
+
+   Adjust the marginal residuals by :math:`j` times the
+   difference between the pooled effective variance estimate
+   and its reference. This cancels the effective variance
+   nuisance. Its covariance is the sum in the formula
+   before multiplying by the per-coordinate cost. Maximizing
+   a scalar contrast then gives the displayed inverse
+   covariance. At one reset, within-reset contrasts leave
+   the shared variance unknown, so only a contrast
+   orthogonal to :math:`j` removes the nuisance.
+
+   With :math:`c=0` and :math:`Lk` fixed, increasing
+   :math:`L` decreases :math:`w_{L,k}` and the variance
+   of its estimate when :math:`L\geq2`. The marginal
+   covariance also decreases in positive semidefinite order
+   by Gaussian conditioning. Against a one-reset design
+   with more than one reading, one can ignore the variance
+   statistic and use its invariant contrast at the lower
+   noise level. The best information therefore occurs at
+   :math:`L=Lk` and :math:`k=1`.
+
+Even with a positive reset cost, every candidate design has
+information at most
+:math:`g^\top\Omega(0)^{-1}g/C_{L,k}`. An incumbent of
+positive information and this bound reduce the search for
+:math:`(L,k)` to a finite set.
+
+For total single-reading variance :math:`0.12^2`, the
+following exact examples vary the reset cost and the shared
+fraction. The last column is information per cost unit. The
+single independent measurement is an admissible design.
+
+.. list-table:: Best common two-level designs in the two-interval example
+   :header-rows: 1
+
+   * - Maximum order
+     - Shared fraction
+     - Reset cost
+     - Resets per coordinate
+     - Readings per reset
+     - Information
+   * - 6
+     - 0.10
+     - 0
+     - 2
+     - 1
+     - 0.00037060
+   * - 6
+     - 0.10
+     - 1
+     - 2
+     - 2
+     - 0.00020032
+   * - 6
+     - 0.10
+     - 4
+     - 2
+     - 3
+     - 0.00010091
+   * - 6
+     - 0.50
+     - 1
+     - 2
+     - 1
+     - 0.00018530
+   * - 7
+     - 0.10
+     - 0
+     - 3
+     - 1
+     - 0.02378324
+   * - 7
+     - 0.10
+     - 1
+     - 1
+     - 3
+     - 0.01430148
+
+At order six the independent resets at the same latent value
+restore positive local information. At order seven in the last
+row, the extra moment direction already separates the tilt from
+the noise, so a single reset with repeated readings is preferable
+at that cost. Run
+:code:`python -m tools.risk_research.projected_reset_repeat_design`
+for the exact search.

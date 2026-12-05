@@ -260,9 +260,21 @@ moments quantify the local power to diagnose the tilt. A
 first-order correction removes its local geometry bias, with
 different moment weights for detection and geometry. A finite
 comparison with known noise and oracle weights measures the power
-gain. The next checkpoint is to quantify how noise-scale uncertainty
-changes the diagnostic and whether repeated measurements pay for
-their sample cost.
+gain. With a locally unknown noise variance, an additional
+tangent gives the information cost of eliminating the nuisance.
+The allocation theorem accounts for the raw-row cost of repeat
+measurements. Reuse of the group means gives a different
+information comparison and a finite search for the best common
+repeat size. Mixing singleton and paired observations gives
+a certified improvement over every common size in two examples.
+A Gaussian offset shared within each repeat group supplies an
+additional nuisance direction. A single residual can then lose
+all local tilt information regardless of the repeat design.
+Repeating at the same latent coordinate after independent resets
+restores tilt information in the low-order case. The cost
+calculation compares the number of resets with readings per reset.
+The next checkpoint is to assess pilot-based design selection
+when the shared variance and reset costs have to be learned.
 
 Publication
 -----------
