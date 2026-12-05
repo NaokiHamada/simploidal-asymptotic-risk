@@ -535,6 +535,10 @@ resolution to chart subdivision, fit error and reading noise.
 :doc:`noisy_hausdorff_calibration` supplies an independent
 noisy-reference allowance under a lower bound on local
 sampling mass, and balances reference openings with repeats.
+:doc:`reverse_support_validation` checks whether the true
+support reaches all parts of the fitted candidate.
+:doc:`anisotropic_union_validation` uses fresh paired readings
+to calibrate directional noise and gives a facet-specific lower bound.
 :doc:`wishart_repeat_deconvolution` supplies unbiased multivariate
 moments at predetermined repeat sites with unknown anisotropic
 Gaussian noise, using the site means and their independent pooled
