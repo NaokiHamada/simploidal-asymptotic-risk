@@ -104,6 +104,11 @@ Use existing finite-sample results
   When boundary noise dominates, a cubature condition controls
   the necessary support size and a seven-site construction matches
   the uniform quartic boundary transfer.
+  The next degree distinguishes conic and repeated-line degeneracies;
+  eight interior rows are necessary and sufficient under symmetric
+  Dirichlet sampling with shape above four thirds.
+  All moment thresholds are sharp when the density is bounded by
+  the barycentric product.
 * **Allocation under a fixed budget or target risk.** Start with the current
   results for the applicable design family and its constraints. For example,
   :prf:ref:`thm-finite-design-integer-allocation` gives the exact count

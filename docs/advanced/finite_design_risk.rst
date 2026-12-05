@@ -839,6 +839,320 @@ uniform to the Dirichlet law of shape two keeps the mean threshold
 at five rows and lowers the second-moment threshold from nine to
 seven rows. The evaluation distribution stays uniform.
 
+Moment bounds beyond the affine proper block
+--------------------------------------------
+
+At higher degree the proper design row has the form
+:math:`P(x)\phi(x)`, where :math:`P(x)=\prod_i x_i`
+and :math:`\phi` is a fixed basis for polynomials of
+degree at most :math:`m=D-d-1`. A polynomial can then
+have either a regular zero set or a repeated zero set,
+which gives different lower bounds for the risk tail.
+
+.. prf:theorem:: Inverse-moment bounds for higher-degree proper controls
+   :label: thm-finite-design-higher-degree-proper-moment-bounds
+
+   Fix a simplex of dimension :math:`d\ge1` and
+   degree :math:`D=d+1+m` with :math:`m\ge1`.
+   Put :math:`p=\binom{d+m}{d}`, the number of proper
+   controls. Keep the boundary exact, use the same noise
+   assumptions and uniform evaluation as for the quartic
+   fit, and take independent interior design rows from
+   a density bounded above by :math:`C P(x)^\rho`
+   for :math:`\rho\ge0`. Suppose the density is
+   bounded below by a positive constant on some interior ball.
+
+   The design has full rank almost surely exactly when
+   :math:`n\ge p`. In that range its normalized conditional
+   risk has finite :math:`s`-th moment for
+
+   .. math::
+
+      0<s<\frac{n-p+1}{2}
+             \min\left\{\frac1m,
+                         \frac{1+\rho}{m+1}\right\}.
+
+   It has infinite :math:`s`-th moment for
+
+   .. math::
+
+      s\ge \min\left\{\frac{n-p+1}{2},\frac{n-d}{2m}\right\}.
+
+   For a symmetric Dirichlet design of shape
+   :math:`\kappa\ge1`, the sufficient condition applies
+   with :math:`\rho=\kappa-1`, and a further divergence
+   bound is :math:`s\ge n\kappa/[2(m+1)]`.
+
+.. prf:proof::
+
+   The proper basis functions are the product :math:`P`
+   times a basis of degree at most :math:`m`. On a
+   positive-density interior open set, evaluation vectors
+   span the polynomial space, because a polynomial vanishing
+   on an open set is zero. Thus a determinant polynomial
+   of :math:`p` sampled rows is nonzero somewhere,
+   and its zero set has Lebesgue measure zero. Full rank
+   follows from absolute continuity when :math:`n\ge p`.
+   The risk is comparable to the inverse smallest Gram
+   eigenvalue since the uniform evaluation Gram is positive
+   definite.
+
+   A largest-volume subset of :math:`p-1` rows has a
+   unit normal defining a polynomial :math:`h` of degree
+   at most :math:`m`. By Cauchy--Binet, a smallest Gram
+   eigenvalue at most :math:`t^2` implies that every
+   remaining projection :math:`|P(x)h(x)|` is at most
+   a constant times :math:`t`. This is the same
+   maximal-volume anchor argument as in
+   :prf:ref:`prop-finite-design-quartic-interior-law-moments`.
+   Conditional on any fixed anchor subset, the remaining
+   :math:`n-p+1` points are independent.
+
+   The distributional polynomial inequality of
+   `Carbery and Wright`_ bounds the uniform probability
+   of :math:`|h|\le t` by :math:`C t^{1/m}`
+   uniformly over the unit sphere of polynomial
+   coefficients. Here the uniform :math:`L^1` norm of
+   :math:`h` is bounded below on that compact sphere.
+   Consequently :math:`\int |h|^{-a}` under the uniform
+   law is bounded uniformly for :math:`a<1/m`.
+   For exponent :math:`\eta` the corresponding design
+   integral of :math:`|Ph|^{-\eta}` is bounded by
+   a constant times
+
+   .. math::
+
+      \int P^{\rho-\eta}|h|^{-\eta}\,d\mu,
+
+   where :math:`\mu` is uniform. If
+   :math:`\eta\le\rho`, drop the nonnegative power of
+   :math:`P`. Otherwise use H?lder on :math:`P` and
+   :math:`h`. The uniform integral of :math:`P^{-a}`
+   is a Dirichlet integral and is finite for :math:`a<1`.
+   The exponent for :math:`h` must be below :math:`1/m`.
+   Thus the H?lder exponents can be chosen whenever
+   :math:`(\eta-\rho)+m\eta<1`.
+   Markov's inequality conditional on the anchors
+   and a union bound over their choices then give a
+   risk-tail upper bound of power
+   :math:`\eta(n-p+1)/2`. Let :math:`\eta` approach
+   the stated upper limit to prove finiteness.
+
+   For a first lower bound choose a regular polynomial
+   zero set with :math:`p-1` independent anchor
+   evaluations within the ball of positive lower density.
+   In dimension at least two use a small graph
+   :math:`x_d=g(x_1)` of a polynomial of degree :math:`m`
+   in affine coordinates. On an open piece of the graph
+   a polynomial through degree :math:`m` vanishes
+   identically only when it is a multiple of
+   :math:`x_d-g(x_1)`: divide by this monic polynomial
+   in :math:`x_d` and use that the remainder vanishes
+   on an open set. Thus the restricted evaluation
+   vectors span a subspace of dimension :math:`p-1`.
+   In dimension one choose :math:`m=p-1` distinct
+   roots in the ball. In either case, choosing the
+   first :math:`p-1` points near the reference anchors
+   has a fixed positive probability. The polynomial
+   through those perturbed anchors remains close to
+   the reference polynomial after normalization. It
+   has a regular zero patch in the ball by the implicit
+   function theorem, or a simple interior root in
+   dimension one. Placing all remaining points in a
+   thin neighborhood of the patch gives the lower tail
+   power :math:`(n-p+1)/2`.
+
+   A different construction uses only :math:`d` anchors,
+   which determine a hyperplane passing through the ball.
+   The polynomial that is the :math:`m`-th power of
+   its affine equation vanishes to order :math:`m`.
+   Put each remaining point within distance :math:`h`
+   of the hyperplane inside the ball. The event has
+   probability at least :math:`c h^{n-d}` and the
+   smallest Gram eigenvalue is at most :math:`C h^{2m}`,
+   giving the second lower power.
+   Finally, under symmetric Dirichlet sampling, putting
+   every row in :math:`x_1\le h` costs probability of
+   order :math:`h^{\kappa n}`. The projection along
+   :math:`h(x)=x_1^m`, with the common product :math:`P`,
+   is at most :math:`h^{m+1}`. This gives the Dirichlet
+   boundary power. Each lower tail bound gives
+   divergence also at equality.
+
+.. prf:proposition:: Mean-risk threshold for a fifth-degree triangle
+   :label: prop-finite-design-quadratic-proper-anchor-improvement
+
+   Under the same density assumptions for a degree-five
+   triangle, the mean risk is finite if the number of
+   interior rows satisfies
+   :math:`n\ge8` and :math:`n-5>4/(1+\rho)`.
+   Thus it is finite from ten uniform rows, from nine
+   symmetric Dirichlet rows of any shape greater than one,
+   and from eight symmetric Dirichlet rows of shape
+   greater than :math:`4/3`. In the last case eight is
+   the sharp threshold.
+
+.. prf:proof::
+
+   The unweighted normal of any fixed five anchor rows
+   defines the same quadratic :math:`h` as the normal
+   of the proper rows, because the barycentric product
+   rescales each row. Normalize the polynomial coefficients
+   to unit norm. These coefficients remain in a compact
+   set. If the quadratic part has small norm, either
+   the affine gradient stays bounded away from zero or
+   the polynomial stays bounded away from zero on
+   the triangle. In the first case integration along
+   one coordinate gives a uniform sublevel bound of
+   order :math:`t` for :math:`|h|\le t`. Indeed a
+   linear part of sufficiently small norm forces the
+   constant coefficient to be bounded away from zero,
+   and otherwise a sufficiently small quadratic part
+   leaves a coordinate derivative bounded away from
+   zero throughout the triangle.
+
+   Otherwise rotate coordinates to diagonalize the
+   quadratic part, choose its larger eigenvalue in
+   absolute value, and complete the square in that
+   coordinate. The form is
+   :math:`a(s+s_0)^2+g(v)` with :math:`|a|` bounded
+   below and :math:`g` a quadratic in the other
+   coordinate. Let :math:`\delta` be the smaller
+   of one and the norm of the coefficient vector of
+   :math:`g`. If :math:`\delta\le t`, the five anchors
+   at which :math:`h` vanishes are all within distance
+   :math:`C\sqrt t` of the line :math:`s+s_0=0`.
+   To bound the probability of that event, cover line
+   angles and offsets through a fixed bounding box by
+   a mesh of spacing :math:`\sqrt t`. There are
+   :math:`O(t^{-1})` mesh lines. Each strip of width
+   :math:`C'\sqrt t` around them has design probability
+   :math:`O(\sqrt t)` by the bounded density. A union
+   bound over lines and independence of the five
+   anchors give an :math:`O(t^{3/2})` bound. In
+   particular any negative moment of :math:`\delta`
+   of order below :math:`3/2` is finite in this case.
+
+   For a uniform integration exponent :math:`p_1`
+   with :math:`1/2<p_1<1`, integrate first in
+   :math:`s`. At any :math:`v` with :math:`g(v)\ne0`,
+   rescale the shifted coordinate by
+   :math:`\sqrt{|g(v)|/|a|}`. The integral in
+   :math:`s` is bounded by a constant times
+   :math:`|g(v)|^{1/2-p_1}`, since the rescaled
+   integrand is integrable at infinity and at its
+   possible simple zeros. The one-variable
+   distributional polynomial inequality applied to
+   :math:`g` gives a bound of order
+   :math:`\delta^{-(p_1-1/2)}` for the remaining
+   integral. Values where :math:`g=0` have measure
+   zero unless :math:`g` vanishes identically, a
+   zero-probability anchor event by the strip bound.
+
+   Let :math:`q=n-5` and choose
+   :math:`2/q<\eta<\min(1,(1+\rho)/2,3/q)`.
+   Such an exponent exists under the assumptions
+   on :math:`n`. By H?lder use exponent :math:`p_1/\eta`
+   for the quadratic factor, with :math:`p_1<1` as
+   close to one as necessary. The conjugate exponent
+   on :math:`P^{-(\eta-\rho)_+}` is valid because
+   :math:`\eta+(\eta-\rho)_+<1`.
+   The conditional design integral of
+   :math:`|Ph|^{-\eta}` is therefore
+   :math:`O(\delta^{-\eta/2})`:
+   the resulting power is
+   :math:`\eta(p_1-1/2)/p_1<\eta/2`.
+   Its :math:`q`-th power has finite anchor expectation
+   because :math:`q\eta/2<3/2`. The same argument
+   includes the small-quadratic case with its uniform
+   negative moment bound. The maximal-volume anchor
+   reduction then gives a risk-tail power at least
+   :math:`q\eta/2>1` and hence a finite mean.
+
+   The lower conic construction of
+   :prf:ref:`thm-finite-design-higher-degree-proper-moment-bounds`
+   gives an infinite mean at six and seven rows. This
+   makes the eight-row threshold sharp for the stated
+   Dirichlet shapes.
+
+Under uniform sampling, eight and nine rows remain open.
+The decisive improvement is controlling proximity to a
+repeated line by the probability that all five anchors
+fit into one thin strip.
+
+.. prf:theorem:: Sharp moments for a fifth-degree triangle with interior-biased sampling
+   :label: thm-finite-design-quadratic-proper-sharp-moments
+
+   For a degree-five triangle suppose the sampling density is
+   bounded above by :math:`CP(x)` and bounded below by a
+   positive constant on an interior ball. For :math:`n\ge6`
+   and :math:`s>0`,
+
+   .. math::
+
+      \mathbb E[R^s]<\infty
+      \quad\Longleftrightarrow\quad
+      s<\min\left\{\frac{n-5}{2},\frac{n-2}{4}\right\}.
+
+   This includes Dirichlet designs with all three shape
+   parameters at least two. The powers coincide at eight
+   rows and the repeated line gives the smaller power
+   from nine rows onward.
+
+.. prf:proof::
+
+   Use the preceding five-anchor quadratic :math:`h` and
+   :math:`\delta`, with :math:`\delta=1` in the
+   small-quadratic case. The uniform sublevel probability
+   of :math:`h` is at most :math:`Ct^{1/2}`.
+   In the completed-square representation, slice in
+   :math:`s` at fixed :math:`v` and use that the length
+   for which a square lies in an interval of width
+   :math:`2t/|a|` is bounded by a constant times the
+   square root of that width. In the small-quadratic
+   case the preceding linear bound is stronger.
+
+   With density bounded by :math:`CP`, the probability
+   of :math:`|Ph|\le t` is bounded by the uniform
+   integral of :math:`C\min(1,t/|h|)`. Integrating the
+   uniform sublevel bound gives an :math:`O(t^{1/2})`
+   bound. For :math:`1/2<\eta<1` the completed-square
+   integral also bounds the design negative moment of
+   :math:`|Ph|` by :math:`C_\eta\delta^{-(\eta-1/2)}`,
+   because the weight :math:`P^{1-\eta}` is at most
+   one. Markov's inequality then bounds the conditional
+   projection probability by
+
+   .. math::
+
+      C_\eta\min\left(t^{1/2},t^\eta\delta^{-(\eta-1/2)}\right).
+
+   Put :math:`q=n-5`. Raise this bound to the power
+   :math:`q` by conditional independence. The part
+   with :math:`\delta\le t` has expectation
+   :math:`O(t^{q/2+3/2})` by the five-anchor strip
+   bound. For :math:`\delta>t`, the truncated negative
+   moment of order :math:`q(\eta-1/2)` is bounded
+   when this order is less than :math:`3/2` and
+   grows at most as :math:`t^{3/2-q(\eta-1/2)}`
+   when it is larger. Choose :math:`\eta` away from
+   equality. The maximal-volume anchor reduction
+   thus gives a smallest Gram sublevel bound at
+   :math:`t^2` of order
+   :math:`t^{\min(q\eta,q/2+3/2)}`. Letting
+   :math:`\eta` tend to one proves all subcritical
+   moments. The conic and repeated-line lower bounds
+   give divergence at and above the threshold.
+
+.. code-block:: console
+
+   python -m tools.risk_research.higher_degree_simplex_risk_moments_demo
+
+The replay checks the conic anchor rank and projection
+orders for two fifth-degree triangle configurations.
+
+.. _Carbery and Wright: https://doi.org/10.4310/MRL.2001.v8.n3.a1
+
 Concentration and risk for symmetric Dirichlet designs
 ------------------------------------------------------
 
