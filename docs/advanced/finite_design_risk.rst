@@ -2737,6 +2737,114 @@ that mixture.
 At boundary scale 100,000 the scaled improvement is 23.01431,
 compared with the leading coefficient 23.01372.
 
+Boundary covariance supported on a proper subspace
+--------------------------------------------------
+
+.. prf:proposition:: Boundary noise that preserves the exact-boundary optimum
+   :label: prop-finite-design-quartic-boundary-noise-subspace
+
+   Use a quartic triangle with uniform evaluation and common interior
+   reading variance. Let :math:`\xi_*` be the optimal three-site design
+   for exact boundary controls, :math:`F_{\rm exact}` its interior
+   coefficient, :math:`T_*=T(\xi_*)` its boundary transfer, and
+   :math:`T_0` the uniform transfer. For a positive semidefinite
+   covariance factor :math:`\Sigma` and any :math:`\varepsilon>0`,
+   the minimum of :math:`F_\varepsilon` is
+   :math:`F_{\rm exact}+\varepsilon B_{\min}` if and only if
+
+   .. math::
+
+      \operatorname{range}(\Sigma)\subseteq\ker(T_*-T_0).
+
+   In that case :math:`\xi_*` attains the minimum. The kernel has
+   dimension nine in the twelve-dimensional boundary coefficient space.
+   If the condition fails, the three-site design is suboptimal for
+   sufficiently large :math:`\varepsilon`.
+   In particular, the alternating polynomial
+   :math:`(x_1-x_2)(x_2-x_3)(x_3-x_1)`, expressed in the quartic
+   Bernstein basis, gives a nonzero rank-one mode in the kernel.
+
+.. prf:proof::
+
+   For positive semidefinite :math:`\Sigma` the completion of the
+   boundary square gives
+
+   .. math::
+
+      F_\varepsilon(\xi)
+        =F_0(\xi)+\varepsilon B_{\min}
+         +\varepsilon\|G^{1/2}(T(\xi)-T_0)\Sigma^{1/2}\|_F^2 .
+
+   Here :math:`G` is the positive definite proper evaluation Gram.
+   This gives the proposed lower bound for every design. The
+   exact-boundary optimum is unique by
+   :prf:ref:`thm-finite-design-optimal-fixed-simplex-sites`.
+   Attainment of the lower bound therefore requires
+   :math:`\xi=\xi_*` and the displayed range condition. The
+   condition also suffices by substitution. A minimizing sequence
+   with bounded criterion has proper information bounded away
+   from singularity because :math:`G\succ0`. The attainable moment
+   set is compact, so if the condition fails the attained minimum is
+   strictly above the lower bound. At :math:`\xi_*` the transfer
+   penalty then has a strictly positive coefficient of
+   :math:`\varepsilon`. The uniform design has zero transfer penalty
+   and interior coefficient three, so it beats :math:`\xi_*` for
+   all :math:`\varepsilon>(3-F_{\rm exact})/
+   \|G^{1/2}(T_*-T_0)\Sigma^{1/2}\|_F^2`.
+
+   To compute the kernel dimension, use the proper basis
+   :math:`a=P x`, where :math:`P=x_1x_2x_3`. Any polynomial
+   of degree at most four has a unique quartic Bernstein
+   expansion. The difference between the proper least-squares
+   fits under :math:`\xi_*` and the uniform law equals
+   :math:`(T_*-T_0)d` for its boundary coefficient vector
+   :math:`d`, since each design fits the proper part exactly.
+
+   The product :math:`P_*` is constant at the three sites. The
+   proper fit interpolates there because the design is saturated
+   and nonsingular. For the constant polynomial one, the
+   coefficient vector is :math:`\mathbf 1/P_*`. The uniform
+   projection has coefficient vector
+   :math:`(\int P/\int P^2)\mathbf 1=42\mathbf 1` by symmetry
+   and the Dirichlet moments. For the contrast
+   :math:`x_1-x_2`, the interpolating coefficient vector is
+   :math:`(e_1-e_2)/P_*`. Symmetry under exchange of
+   coordinates one and two makes the uniform coefficient vector
+   proportional to :math:`(e_1-e_2)`. Its multiplier is
+
+   .. math::
+
+      \frac{\int P x_1(x_1-x_2)}{\int P^2 x_1(x_1-x_2)}
+      = \frac{1/1260}{1/75600} = 60.
+
+   The radius of the three-site design lies between :math:`0.34`
+   and :math:`0.35` by the sign change of its defining polynomial
+   :math:`30r^4+8r^2-r-1` and uniqueness of its positive root.
+   Thus :math:`P_*=(1+2r)(1-r)^2/27>1/42`. The image of
+   :math:`T_*-T_0` contains the constant direction and the two
+   independent contrast directions obtained by permuting the
+   coordinates. The rank is three, giving the claimed kernel.
+
+   The alternating polynomial changes sign under any
+   transposition. Each proper quartic multi-index has two
+   repeated entries, so its coefficient in the quartic expansion
+   of this polynomial is zero. Its values vanish at all three
+   sites, which each have two equal coordinates. Its uniform
+   inner product with each :math:`P x_i` is zero by swapping the
+   other two coordinates. Its boundary vector therefore lies in
+   the kernel, although its contribution
+   :math:`\int [(x_1-x_2)(x_2-x_3)(x_3-x_1)]^2>0` to
+   :math:`B_{\min}` remains.
+
+.. code-block:: console
+
+   python -m tools.risk_research.quartic_boundary_noise_subspace_demo
+
+The replay checks the quartic coefficients and uniform projections by
+exact integration, then checks the transfer rank and alternating mode
+at the fixed sites numerically. The exact integrated boundary coefficient
+for the alternating mode is :math:`1/840`.
+
 Joint budget for the boundary and the interior
 ----------------------------------------------
 
