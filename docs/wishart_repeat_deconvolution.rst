@@ -248,3 +248,6 @@ Direct substitution in the fourth Hermite polynomial adds
 bias :math:`6\sigma^4/(\nu m_i^2)`. The correction instead
 uses the factor :math:`\nu/(\nu+2)` on the squared variance
 estimate, which removes this bias exactly.
+
+See :doc:`independent_repeat_moments` for a seeded replay of the
+pooled mixed-fourth correction and its finite-degree plug-in bias.

@@ -45,4 +45,5 @@ evaluation measure is specified separately from the sampling proportions.
    implicit_polynomial_graph_support
    parametric_implicit_endpoints
    wishart_repeat_deconvolution
+   independent_repeat_moments
    references
