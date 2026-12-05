@@ -990,5 +990,158 @@ for the deconvolved moments applies before these equations.
    for row in range(4):
        assert sum(c * signed[row + j] for j, c in enumerate(coefficients)) == 0
 
+Piecewise polynomial latent densities
+-------------------------------------
+
+For a latent density that is polynomial on each component, endpoint
+jumps involve derivatives. Let the density be
+:math:`p_i` on each of at most :math:`M` disjoint intervals
+within :math:`[-1,1]` and zero elsewhere, with
+:math:`p_i` a nonzero polynomial of degree at most :math:`d`.
+Assume distinct endpoints have pairwise separation at least
+:math:`\Delta>0`. Here a polynomial can vanish at an endpoint;
+its first nonzero derivative there is used in the algebra.
+
+.. prf:theorem:: An endpoint certificate for piecewise polynomial densities
+   :label: thm-passive-piecewise-polynomial-endpoints
+
+   Let :math:`K=2M(d+1)`. The latent moments through
+   order :math:`2K-d-2` determine all the endpoints.
+   This also identifies the support from the corresponding
+   population moments after independent known Gaussian noise.
+
+   For a finite-sample guarantee, suppose all endpoint
+   derivatives of orders zero through :math:`d` are
+   bounded in magnitude by a given :math:`B`, and the
+   first nonzero derivative at each endpoint has absolute
+   value at least a given :math:`b_0>0`. Put
+
+   .. math::
+
+      S=\frac{\min(1,\Delta)^{K(K-1)/2}}{(K K!)^{K-1}},
+      \quad
+      D_*=\frac{\min(1,b_0)^K}{\max(1,K2^d B)^{K-1}},
+      \quad
+      \gamma=S^2D_*.
+
+   For :math:`0<\epsilon<\min(1,\Delta/4)`, let
+   :math:`\rho=\min(\epsilon,\Delta/2,1)` and
+   :math:`\beta=\min\{\gamma/(4K),\gamma\rho^K/(8K4^K)\}`.
+   For known Gaussian noise, order
+   :math:`(1+V/\beta^2)\log(K/\delta)` samples suffice to
+   recover the number of components and every endpoint to
+   accuracy :math:`\epsilon` with probability at least
+   :math:`1-\delta` for :math:`0<\delta\leq1/4`.
+   Here :math:`V` is a computable variance bound
+   depending on :math:`K,d` and the measurement noise.
+
+.. prf:proof::
+
+   Let :math:`f` be the latent density. Its
+   distributional derivative of order :math:`d+1` is
+   a sum of delta derivatives supported at the interval
+   endpoints. On one interval :math:`[a,b]` its terms
+   are
+
+   .. math::
+
+      \sum_{j=0}^d
+      \bigl[p^{(j)}(a)\delta_a^{(d-j)}
+             -p^{(j)}(b)\delta_b^{(d-j)}\bigr].
+
+   This follows by differentiating the indicator times
+   the polynomial repeatedly. If the first nonzero
+   endpoint derivative is order :math:`v`, the highest
+   delta derivative there is order :math:`h=d-v` and
+   has nonzero coefficient. The derivative distribution's
+   value on :math:`x^k` is zero for :math:`k\leq d`,
+   and for :math:`k\geq d+1` it is the signed falling
+   factorial :math:`(-1)^{d+1} k(k-1)\cdots(k-d)`
+   times :math:`\mathbb E[X^{k-d-1}]` for latent draw
+   :math:`X`. Denote these signed moments by :math:`z_k`.
+
+   Let :math:`r` be the sum of :math:`h+1` over
+   the endpoints. On polynomials of degree less than
+   :math:`r`, the map to all endpoint derivatives
+   through their respective :math:`h` is invertible.
+   A polynomial in its kernel would be divisible by the
+   product of all root factors with those multiplicities,
+   of total degree :math:`r`. The associated evaluation
+   matrix, in the monomial basis, is a confluent
+   Vandermonde. A quantitative determinant bound comes
+   from replacing the monomials by the monic polynomials
+
+   .. math::
+
+      (x-a_i)^j\prod_{\ell<i}(x-a_\ell)^{h_\ell+1},
+                  \qquad 0\leq j\leq h_i.
+
+   In this basis the derivative evaluation is triangular.
+   The matching diagonal entry is
+   :math:`j!\prod_{\ell<i}(a_i-a_\ell)^{h_\ell+1}`.
+   Thus the leading square evaluation matrix has
+   determinant magnitude at least
+   :math:`\min(1,\Delta)^{K(K-1)/2}`. Its Frobenius
+   norm is at most :math:`K K!`, giving smallest
+   singular value at least :math:`S`.
+
+   In the Hankel matrix :math:`(z_{i+j})` the moment
+   functional is applied to products of monomials.
+   The product derivative formula expresses its diagonal
+   coefficient block for each endpoint with
+   :math:`(s,t)` entry equal, up to sign, to the
+   coefficient of the delta derivative of order
+   :math:`s+t` times :math:`\binom{s+t}{s}`.
+   Above order :math:`h` these entries are zero and
+   the anti-diagonal at order :math:`h` is nonzero.
+   Thus every block is invertible. Their block diagonal
+   matrix has determinant magnitude at least
+   :math:`\min(1,b_0)^K` and operator norm at most
+   :math:`\max(1,K2^dB)`, so its smallest singular
+   value is at least :math:`D_*`.
+   As in :prf:ref:`thm-passive-unknown-width-rank`,
+   the signed factorization now gives Hankel rank
+   :math:`r\leq K`, with absolute eigenvalue gap
+   at least :math:`\gamma`, including in the leading
+   :math:`r\times r` block.
+
+   The monic polynomial
+   :math:`\prod_i(x-a_i)^{h_i+1}` annihilates the
+   signed moment functional when multiplied by any
+   polynomial: all derivatives needed at each endpoint
+   are zero. Its coefficients are recovered by the
+   same leading Hankel system using moments through
+   :math:`2r-1`, and its distinct roots give all
+   support endpoints. This proves the population claim.
+
+   For the finite-sample bound use Gaussian deconvolved
+   moments multiplied by the signed falling factorials.
+   The latent coordinate lies in :math:`[-1,1]`,
+   so the relevant polynomial statistics have a
+   computable uniform variance bound. Median-of-means
+   gives simultaneous signed-moment error at most
+   :math:`\beta` at the stated sample order. The
+   Hankel rank threshold and the coefficient perturbation
+   calculation of :prf:ref:`thm-passive-unknown-width-rank`
+   apply unchanged: the leading inverse norm is at most
+   :math:`2/\gamma` and the exact polynomial
+   coefficient norm at most :math:`2^r`. On the complex
+   disk :math:`|z|\leq2`, the monic polynomial
+   perturbation has magnitude at most
+   :math:`4K4^K\beta/\gamma`.
+
+   On the circle of radius :math:`\epsilon` about
+   each true endpoint, the exact polynomial has
+   magnitude at least :math:`\rho^K`, since every
+   factor has magnitude at least :math:`\rho`.
+   Rouché's theorem places in each circle exactly
+   the correct multiplicity of estimated roots.
+   Roots in the same cluster are at distance at most
+   :math:`2\epsilon`; the distance between distinct
+   clusters exceeds :math:`2\epsilon`. Cluster by
+   that distance, take the mean of the real parts in
+   each cluster, and sort. Each estimated endpoint
+   is within :math:`\epsilon` of its true value.
+
 .. _metric graph reconstruction: https://www.jmlr.org/papers/v15/lecci14a.html
 .. _Gaussian mixture detection: https://arxiv.org/abs/1211.2265

@@ -234,9 +234,11 @@ gives a finite-resolution lower bound for detecting extra support
 components under Gaussian measurement noise. Deconvolved Hankel
 matrices give a component-count certificate in the known-width
 family, and signed moments give endpoint guarantees with unknown
-widths for a piecewise uniform density. Next, test how the
-certificate changes when the latent density varies along each
-interval, and broaden the geometric benchmark beyond affine supports.
+widths for a piecewise uniform density. A confluent moment
+certificate extends endpoint recovery to piecewise polynomial
+densities with explicit boundary-derivative margins. Next, compare
+these count and endpoint certificates on noisy fitted geometries
+where chart directions vary and the density model is approximate.
 
 Publication
 -----------
