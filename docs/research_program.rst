@@ -467,7 +467,12 @@ sites by their initial response and targeting fresh repeats yields
 a logarithmic angular gain at fixed known width. Its adaptive lower
 bound uses a cap on the contribution of every latent site. The next
 checkpoint is to quantify how much of the gain survives when the
-latent distribution or the width is unknown.
+latent distribution or the width is unknown. At supplied Gaussian
+variance, :doc:`projected_weak_gaussian_screening` identifies the
+variance-normalized cap that controls this gain, including the
+regime in which predetermined acquisition is order-optimal.
+The next checkpoint is adaptation to unknown variance and the
+dimension needed for the initial line estimate.
 
 Publication
 -----------
