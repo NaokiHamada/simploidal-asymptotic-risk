@@ -339,8 +339,13 @@ first non-Gaussian cumulant. For unknown symmetric shapes
 and single Gaussian noise, the exact worst singleton exponent
 follows from the largest Hermite quadrature node allowed by a
 positive variance floor. Independent pairs retain the fourth-power
-order. The next checkpoint is to find what replaces the Hermite
-boundary when the point-null noise can also mix scales.
+order. Allowing a bounded scale mixture under the point null
+changes the sharp exponent to 16 for variance floors from
+:math:`105^{-1/3}` up to :math:`1/3` with the upper endpoint
+excluded. At the upper endpoint the exponent is 12, and
+above it the exponent is 8. A two-scale null gives the
+lower bound below the endpoint. The next checkpoint is
+to locate the first transition below the proved range.
 
 Publication
 -----------

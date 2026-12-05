@@ -958,3 +958,167 @@ The maximum row sum gives :math:`x_r\le2\sqrt{r-1}`.
 Together with the lower bound on :math:`x_r` this yields
 :math:`r_\eta=\Theta(1/\eta)` as :math:`\eta\downarrow0`.
 The testing constants are for fixed :math:`\eta`.
+
+
+Allowing scale mixtures at the point null
+------------------------------------------
+
+Keep the previous unknown symmetric shape class with variance
+floor :math:`\eta`. Here the alternative still has single Gaussian
+noise of unknown variance, while at the point null the noise
+can have any centered Gaussian scale mixture. The null scales
+and the alternative variance have a common bound. Assume
+a strictly positive variance in the interior of the allowed
+interval for the lower constructions.
+
+.. prf:theorem:: Three sharp width regimes with an arbitrary null scale law
+   :label: thm-unknown-shape-mixture-null
+
+   Set :math:`\gamma=105^{-1/3}`. For sufficiently small
+   :math:`\Delta` and :math:`0<\delta\le1/4`, the minimax
+   singleton count for both errors at most :math:`\delta`
+   is of order :math:`\Delta^{-p}\log(1/\delta)` with
+
+   .. math::
+
+      p=
+      \begin{cases}
+      8 & 1/3<\eta\le1,\\
+      12 & \eta=1/3,\\
+      16 & \gamma\le\eta<1/3.
+      \end{cases}
+
+   Independent repeat pairs retain order
+   :math:`\Delta^{-4}\log(1/\delta)` for every
+   :math:`0<\eta\le1`. More generally, if
+   :math:`\eta^{2k-1}>1/(4k-1)!!` for an integer
+   :math:`k\ge1`, the singleton order is at most
+   :math:`\Delta^{-8k}\log(1/\delta)`.
+
+.. prf:proof::
+
+   Write :math:`s=\mathbb E Z^2`. Since :math:`|Z|\le1`,
+   :math:`\kappa_4(Z)\le s-3s^2`. If :math:`\eta>1/3`,
+   the observed fourth cumulant is uniformly negative on the
+   alternative by order :math:`h^4` and nonnegative on the
+   null. The single Gaussian null and the Rademacher alternative
+   with matched total variance give the lower order by the
+   weighted density argument above.
+
+   At :math:`\eta=1/3`, the only admissible shape with zero
+   fourth cumulant is the symmetric law of total mass one
+   third at :math:`\{-1,1\}`, with remaining mass at zero.
+   Indeed equality requires :math:`s=1/3` and
+   :math:`Z^4=Z^2` almost surely. Its sixth cumulant is
+   :math:`-2/9`. By compactness, for shapes with fourth
+   cumulant sufficiently close to zero, the sixth cumulant
+   is negative and bounded away from zero. If the observed
+   null and alternative fourth cumulants differ by at most
+   :math:`c h^6`, the null variance variable :math:`V`
+   satisfies :math:`3\operatorname{Var}(V)\le c h^6`.
+   Its observed sixth cumulant has magnitude at most a
+   constant times :math:`c h^6` by the bounded-scale
+   cumulant inequality in :prf:ref:`prop-delayed-width-cumulants`.
+   The alternative fourth cumulant of the shape is within
+   :math:`c h^2` of zero. With bounded :math:`h`, choosing
+   :math:`c` sufficiently small forces sixth-cumulant
+   separation at order :math:`h^6`. Take the three-point shape
+   with matched total variance and single Gaussian noise
+   for the lower order.
+
+   For the remaining upper bounds let :math:`v` be the
+   alternative Gaussian variance. Multiply the formal centered
+   transforms of the two observed laws by :math:`e^{-vt^2/2}`.
+   If their moments through degree :math:`2j` differ by at
+   most :math:`e`, coefficient comparison gives
+
+   .. math::
+
+      \mathbb E(V-v)^i
+        = \frac{h^{2i}\mathbb E Z^{2i}}{(2i-1)!!}
+          + O(e),\qquad 1\le i\le j.
+
+   The constants are uniform since :math:`v` is bounded.
+   If :math:`e/h^{4k}\to0` for a sequence with
+   :math:`j=2k`, the first and :math:`2k`-th moments of
+   :math:`Q=(V-v)/h^2` therefore approach
+   :math:`s` and :math:`\mathbb E Z^{4k}/(4k-1)!!`,
+   respectively. Jensen's inequality for the even power
+   requires :math:`s^{2k}\le s/(4k-1)!!` in a subsequential
+   limit. This is impossible under the strict inequality
+   in the theorem, giving uniform moment separation by
+   order :math:`h^{4k}`.
+
+   For :math:`k=2`, the endpoint :math:`\eta=\gamma`
+   also gives separation. Otherwise take a sequence with
+   :math:`e/h^8\to0`. Shape laws admit a weak limit, and
+   :math:`Q` laws are tight by their bounded fourth
+   moments. The moments of :math:`Q` through order three
+   pass to the limit by uniform integrability, and its
+   fourth moment is lower semicontinuous. Jensen and
+   :math:`\mathbb E Z^8\le s` force equalities at
+   :math:`s=\gamma`. Hence the limit of :math:`Q` is
+   constant and the limit shape has :math:`Z^2\in\{0,1\}`
+   almost surely. The second moment of :math:`Q` would then
+   equal both :math:`s^2` and :math:`\mathbb E Z^4/3=s/3`,
+   which is impossible at :math:`s=\gamma`.
+
+   The upper tests estimate the finite moment or cumulant
+   vector using the independent mean pilot and robust moment
+   estimates above. The distance of this estimate from the
+   compact null moment set can be thresholded at the proved
+   separation. For cumulants of orders four and six it
+   suffices to use their null vectors. If a grid implementation
+   is wanted, the scale-moment test above gives a linear
+   feasibility test using raw scale moments.
+
+   To prove the lower order for every fixed :math:`\eta<1/3`,
+   choose :math:`s\in[\eta,1/3)`. Take the symmetric shape
+   with total mass :math:`s` on :math:`\{-1,1\}` and its
+   remaining mass at zero. A real two-point variable
+   :math:`Q` can have first three moments
+   :math:`s,s/3,s/15`. Its required centered variance
+   :math:`a=s/3-s^2` is positive. If the required third
+   centered moment is :math:`b`, take the two opposite-sign
+   roots of :math:`u^2-(b/a)u-a=0` and use their unique
+   zero-mean weights, then translate by :math:`s`.
+   The quadratic identity verifies the variance and third
+   centered moment. Give the alternative noise variance
+   :math:`v_0` and the null noise variance law
+   :math:`v_0+h^2 Q` for an interior :math:`v_0`. The
+   null variances are admissible for small :math:`h`,
+   although :math:`Q` itself can be negative.
+   The transforms agree through order :math:`h^6`.
+   Both densities are smooth in :math:`h` with bounded
+   derivatives through order eight in a common weighted
+   square norm for small :math:`h`. More precisely, use a
+   fixed Gaussian reference density of variance
+   :math:`v_*<v_0` sufficiently close to :math:`v_0`.
+   The null density is bounded below by a fixed multiple
+   of this reference and all shifted Gaussian derivatives
+   in the expansion are uniformly square integrable against
+   its reciprocal. This bounds the alternative-to-null
+   chi-squared divergence by :math:`O(h^{16})`.
+
+   The independent-pair upper bound still uses the latent
+   covariance and uniformly bounded fourth moments. The
+   Gaussian submodel gives the paired lower bound from
+   :prf:ref:`thm-unknown-shape-variance-floor`.
+
+At floor :math:`1/4`, the singleton exponent is 12 with
+single Gaussian noise under both hypotheses and 16 when
+the point-null noise may mix scales. For the three-point
+shape with :math:`s=1/4`, the two-point variance correction
+has node polynomial :math:`x^2+x/5-2/15`. Its first
+unmatched moment is of degree four in the variance
+correction, hence degree eight in the centered observations.
+
+.. testcode::
+
+   from fractions import Fraction as F
+
+   moments = [F(1), F(1, 4)]
+   for degree in range(2, 5):
+       moments.append(-moments[degree - 1] / 5 + 2 * moments[degree - 2] / 15)
+   assert moments[2:4] == [F(1, 12), F(1, 60)]
+   assert moments[4] == F(7, 900) != F(1, 420)
