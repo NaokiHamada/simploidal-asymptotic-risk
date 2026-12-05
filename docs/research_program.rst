@@ -502,7 +502,9 @@ selection lowers validation cost by a logarithmic factor and gives
 an exact conditional null test with unknown noise variance.
 :doc:`axial_adaptive_validation` matches the upper bound at vanishing
 variance when the repeat decisions use only longitudinal measurements.
-The lower bound for policies using transverse responses remains open.
+At bounded transverse dimension the same order holds for unrestricted
+acquisition. The remaining lower-bound question uses growing dimension
+with a small normalized repeat cap.
 For affine charts, :doc:`implicit_affine_support`
 provides a projection-free route from noisy point-cloud moments to
 the occupied intervals, even when supporting lines cross. The same
@@ -554,7 +556,10 @@ unbiased Gaussian deconvolution after response-dependent batch selection,
 and exhibits the bias from reusing a selected screening reading.
 For omitted-mass testing it gives thresholds uniform in both
 the opening price and reading variance, with an adaptive
-test calibrated by fresh repeat pairs.
+test calibrated by fresh repeat pairs. :doc:`shared_validation_geometry_budget`
+then combines support validation with a verified first-reading
+geometry risk bound, giving an explicit allocation when the target
+omission tolerance translates to per-chart count floors.
 
 A seeded single-chart experiment charges projection and interval
 training before comparing adaptive and fixed-depth validation.

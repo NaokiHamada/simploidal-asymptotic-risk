@@ -199,8 +199,8 @@ and an independent seed.
 
 The lower bound applies to response screening along the
 supplied axis, the observation channel used by the matching
-upper bound. The case in which transverse responses guide
-the acquisition is still open at vanishing variance.
+upper bound. The following corollary covers unrestricted
+acquisition at bounded transverse dimension.
 
 
 Finite-budget validation comparison
@@ -254,3 +254,60 @@ all candidate sites, leaving no selection gain in this
 fixture. The larger caps allow selection among many
 sites and increase the observed power of the screened
 contrast.
+
+
+Unrestricted acquisition in bounded transverse dimension
+--------------------------------------------------------
+
+When the transverse dimension is fixed, a two-point argument
+also gives the weak-width lower bound for policies that
+use the transverse readings during acquisition.
+
+.. prf:corollary:: Weak-width validation at fixed dimension
+   :label: cor-fixed-dimensional-adaptive-angular-validation
+
+   In the setting of :prf:ref:`thm-axial-adaptive-validation`,
+   if :math:`p` is bounded by a fixed constant then its
+   lower bound holds for arbitrary adaptive acquisition,
+   with constants allowed to depend on that dimension
+   bound. For growing dimension it also holds whenever
+   the raw and normalized cap logarithms are comparable.
+
+.. prf:proof::
+
+   For :math:`\lambda_0\le1/2`, compare a null
+   latent covariance of total variance
+   :math:`2\lambda_0` along the axis :math:`e`
+   with a rank-one covariance of the same total
+   variance along
+   :math:`(e+\tau v)/\sqrt{1+\tau^2}` for one
+   fixed unit transverse direction. The alternative
+   axial variance is
+   :math:`2\lambda_0/(1+\tau^2)\in[\lambda_0,2\lambda_0]`,
+   so both distributions belong to the validation
+   model. Their squared angular separation is of
+   order :math:`\tau^2`. The arbitrary-policy
+   transcript bound of
+   :prf:ref:`thm-weak-gaussian-response-screening`
+   gives relative entropy at most order
+   :math:`N\lambda_0\tau^2\log(1+H\lambda_0)`.
+   A two-point testing lower bound suffices
+   when :math:`\sqrt p` is a fixed constant
+   up to bounds. If :math:`\lambda_0>1/2`,
+   the fixed-positive-variance result in
+   :prf:ref:`thm-adaptive-angular-validation`
+   applies.
+
+   For arbitrary :math:`p`, the revealed-scalar
+   lower bound of
+   :prf:ref:`thm-adaptive-angular-validation`
+   already requires
+   :math:`N\lambda_0\tau^2\log(1+H) \gtrsim\sqrt p`. Under the assumed
+   logarithm comparison this has the same
+   order as the claimed lower bound.
+
+In particular, the two-dimensional calibration case needs
+no restriction on the acquisition channel. For growing
+dimension and a normalized repeat cap substantially below
+the raw cap on the logarithmic scale, the corresponding
+unrestricted lower bound remains open.
