@@ -491,6 +491,9 @@ bounds, and shows that bounded latent amplitudes give no growing
 gain. The screening procedure does not require the tail exponent.
 The next checkpoint is finite-data validation of the tail condition
 and the choice between fixed and screened designs.
+:doc:`projected_held_out_screening` gives a finite-budget obstruction
+to certifying the global tail and a split-repeat validation test for
+the loss ordering of two fitted directions.
 
 Publication
 -----------
