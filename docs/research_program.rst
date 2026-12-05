@@ -112,6 +112,9 @@ Use existing finite-sample results
   the mean is infinite through seven readings and finite from nine
   by :prf:ref:`thm-fifth-degree-nine-uniform-sites`. The eight-reading
   case remains open.
+  When sampling excludes neighborhoods of the triangle vertices,
+  :doc:`fifth_degree_eight_sites_without_corners` proves finite
+  mean from eight uniform readings on the remaining region.
   At a total of eight readings, :doc:`fifth_degree_hybrid_triangle`
   proves finite mean risk from four fixed interior sites and four
   uniform sites on the whole triangle, with sharp moment threshold
