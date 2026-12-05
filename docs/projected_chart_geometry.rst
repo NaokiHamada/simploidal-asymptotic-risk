@@ -255,3 +255,99 @@ The estimate is local to coordinates where the densities and
 ordinate gaps meet the specified margins. The guarantee therefore
 describes the resolution of the recovered sheets independently
 of the unknown abstract incidence at a crossing.
+
+An estimated projection direction
+---------------------------------
+
+A small rotation can be treated as a controlled model error
+in the deconvolved moment method. Suppose the latent support
+of the separated-interval model lies in the Euclidean ball
+of radius :math:`R` about the chosen origin. Assume each
+polynomial graph has slope bounded in magnitude by
+:math:`L` on its true projected interval. Use independent
+isotropic Gaussian measurement noise with known coordinate
+variance, so that a rotated measurement has the same noise
+law conditional on the rotation. The rotation is supplied
+by an independent pilot.
+
+.. prf:proposition:: Deterministic projection tolerances
+   :label: prop-projected-chart-rotation-stability
+
+   Let :math:`\alpha` be the angular error and put
+   :math:`u=2R|\sin(\alpha/2)|`, the maximum
+   displacement of a latent point under the rotation.
+   If :math:`\cos\alpha-|\sin\alpha|L>0`, every chart
+   remains a graph in the rotated coordinates. If the
+   true projected intervals have gaps larger than
+   :math:`2u`, the rotated projections remain disjoint.
+   For rotated latent coordinates :math:`X',Y'`, the
+   deterministic marginal moment errors for :math:`k\geq1`
+   and mixed moment errors for :math:`k\geq0` satisfy
+
+   .. math::
+
+      |\mathbb E[(X')^k]-\mathbb E[X^k]|
+            \leq kR^{k-1}u,
+      \qquad
+      |\mathbb E[(X')^kY']-\mathbb E[X^k Y]|
+            \leq (k+1)R^k u.
+
+.. prf:proof::
+
+   The rotated projected coordinate along a chart is
+   :math:`\cos\alpha\,x+\sin\alpha\,p_i(x)`. Its
+   derivative is bounded below by the stated positive
+   quantity, so it is strictly increasing and its image
+   endpoints are the rotations of the original endpoints.
+   Each input or output coordinate changes by at most
+   :math:`u`, since the Euclidean norm of a two-dimensional
+   rotation minus the identity is :math:`2|\sin(\alpha/2)|`.
+   This gives the gap claim. Both original and rotated
+   coordinates have magnitude at most :math:`R`, since
+   rotations preserve the Euclidean norm. The identity
+   for the difference of powers gives the marginal bound
+   pointwise. For the product, add and subtract
+   :math:`(X')^kY`; the parts are bounded by
+   :math:`R^k u` and :math:`kR^k u`.
+   Taking expectations proves both inequalities.
+
+These tolerances can be added to the coordinatewise estimation
+errors in the earlier endpoint and chart coefficient certificates.
+For example, when using derivative moments of degree
+:math:`d+1`, multiply the marginal moment tolerance by the
+corresponding falling factorial before comparing with the
+signed-moment error bound. The fitted projection is usable
+for that certificate if its deterministic contribution and
+the fresh sample error fit within the same tolerance.
+
+A projection direction can be estimated independently when it
+is defined as the leading eigenvector of the population covariance.
+Suppose that covariance has eigengap at least :math:`\kappa>0`.
+Use a pilot of independent scaled pair differences and estimate
+each covariance entry by median-of-means. The fourth moments of
+the pair differences are of order :math:`(R+\sigma)^4`.
+By estimating the four entries and using the Frobenius norm, order
+
+.. math::
+
+   \left(1+\frac{(R+\sigma)^4}{\kappa^2 a^2}\right)\log(1/\delta)
+
+pilot rows suffice for covariance operator error at most
+:math:`\kappa a/2` with probability :math:`1-\delta`, for
+:math:`0<a\leq1/2`. If :math:`\hat v` is the estimated
+leading eigenvector and :math:`w` the exact perpendicular
+eigenvector of eigenvalue :math:`\lambda_2`, then
+
+.. math::
+
+   |\langle w,\hat v\rangle|
+     \leq \frac{\|\hat C-C\|}{\hat\lambda_1-\lambda_2}
+     \leq \frac{\|\hat C-C\|}{\kappa-\|\hat C-C\|}
+     \leq a.
+
+The first bound is the estimated eigenvector equation projected
+onto :math:`w`, and the second is eigenvalue perturbation.
+Choose the axes with consistent signs and use this angle in
+:prf:ref:`prop-projected-chart-rotation-stability`.
+The model requires the stated graph and gap conditions in the
+population leading projection.

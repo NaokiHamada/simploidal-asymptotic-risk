@@ -243,8 +243,11 @@ It also identifies polynomial sheets from population mixed moments
 when they share a projected interval. A local Hankel pencil bound
 certifies sheet values where ordinate gaps and densities satisfy
 stated margins. Incidence at a crossing can remain ambiguous.
-Next, test how those guarantees degrade for an estimated projection
-and approximate density or geometry models.
+A covariance pilot and rotation bounds quantify the extra moment
+error from an estimated projection under a graph and eigengap
+condition. Next, benchmark the resulting certificates under
+approximate density or geometry models and quantify when their
+error tolerances are attainable.
 
 Publication
 -----------
