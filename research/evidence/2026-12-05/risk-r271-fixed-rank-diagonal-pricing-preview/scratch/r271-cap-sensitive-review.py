@@ -5,7 +5,8 @@ from runpy import run_path
 import sys
 
 root=Path(__file__).resolve().parents[2]
-lp=root/"risk-fixed-path-block-scratch"
+snapshot = root.parent / "2026-12-06/legacy-graph-replays/snapshot"
+lp = snapshot / "risk-fixed-path-block-scratch"
 res=root/"risk-bounded-rank-arbitrary-diagonal-charges/scratch"
 sys.path[:0]=[str(lp),str(res)]
 kernel=run_path(str(lp/"check_fixed_path_block.py"))
