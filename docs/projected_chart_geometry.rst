@@ -3169,3 +3169,92 @@ variance, so this comparison isolates the fourth-moment envelope
 and, in the last column, the extra support allowance.
 Run :code:`python -m tools.risk_research.projected_clipped_experiment`
 with NumPy 2.1.1 and SciPy 1.14.1 for seed 127087.
+
+
+A fourth-moment envelope for the uniform null family
+-----------------------------------------------------
+
+A size guarantee for a test only needs a fourth-moment
+envelope under the null fitted by that test. With the raw
+noise law specified, retain the conditional fourth-moment
+polynomial :math:`G(x)` of the clipped contrast. Its supremum
+over positions can be much larger than its average over the
+uniform null family.
+
+Let the reference intervals be :math:`I_1^0,I_2^0` with
+first mass :math:`w_0` and let :math:`h_1,h_2` be their
+uniform averages of :math:`G`. Suppose the null intervals
+remain within :math:`[-1,1]`, each endpoint is within
+:math:`r` of the corresponding reference, and
+:math:`|w-w_0|\le r`. A uniform null envelope is
+
+.. math::
+
+   U_{\mathrm{null}}
+     =w_0h_1+(1-w_0)h_2
+       + r\big(\|G'\|_\infty+|h_1-h_2|\big),
+
+where the supremum is over :math:`[-1,1]`. Couple each
+uniform interval to its reference at the same quantile.
+Endpoint perturbations move every such quantile by at most
+:math:`r`, so each average changes by at most
+:math:`r\|G'\|_\infty`. Their two weights sum to one.
+Then changing the mass on the reference averages contributes
+at most :math:`r|h_1-h_2|`. This proves the bound for all
+nulls in the coarse support and mass region. If a pilot defines
+that region, combine its coverage event with the conditional
+main test guarantee.
+
+This envelope can be used together with the quadratic
+support allowance in the latent contrast. The two allowances
+price different changes: the former bounds a fourth moment
+and the latter bounds the null mean contrast. Both use the
+same coarse support radius.
+
+
+
+In the two examples with :math:`r=0.001`, the null-family
+fourth-moment envelopes are 0.001060279 for Gaussian noise
+and 0.073792501 for mixture noise. The corresponding
+position-uniform envelopes are 0.027349941 and 1.695444004.
+As before, fix the contrast using the reference moment
+pilot and keep the noise law unchanged under tilting. The
+last column adds the coarse support allowance to the
+null-family envelope.
+
+.. list-table:: Rejection at tilt 0.15 using a null-family envelope
+   :header-rows: 1
+
+   * - Raw noise
+     - Pairs
+     - Position-uniform envelope
+     - Null-family envelope
+     - Null-family envelope and coarse support
+   * - Gaussian
+     - 131072
+     - 0.008
+     - 0.992
+     - 0.938
+   * - Gaussian
+     - 524288
+     - 1.000
+     - 1.000
+     - 1.000
+   * - Mixture
+     - 131072
+     - 0
+     - 0
+     - 0
+   * - Mixture
+     - 524288
+     - 0.016
+     - 1.000
+     - 1.000
+
+Each cell uses the same 128 clouds per setting as the
+preceding experiment. All uniform-null clouds were accepted.
+The empirical gain comes from averaging the conditional
+fourth moment over the null family, even with the support
+uncertainty allowance. Run
+:code:`python -m tools.risk_research.projected_null_envelope_experiment`
+with NumPy 2.1.1 and SciPy 1.14.1 for the default seed 127087.

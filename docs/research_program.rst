@@ -294,11 +294,11 @@ variance pilots give explicit budget orders and an exact scalar
 allocation search. At the benchmark signal, these conservative
 radii still need far more pairs than the asymptotic test. The
 clipped empirical Bernstein rule uses only the moment pilot
-and prices its fourth-moment envelope explicitly. The next
-checkpoint is to use the null support model itself to
-tighten the fourth-moment envelope. The comparison with
-known noise and scale-only calibration quantifies how much
-power the uniform-over-latent-positions envelope can lose.
+and prices its fourth-moment envelope explicitly. A coarse uniform null family can bound the fourth moment much
+more tightly than a supremum over individual latent positions.
+The simulation shows the resulting gain in finite rejection
+rates. The next checkpoint is to price uncertainty in the
+calibrated noise-law parameters jointly with the coarse support.
 
 Publication
 -----------

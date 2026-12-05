@@ -46,10 +46,10 @@ def bernstein_bound(polynomial: Any, segments: int = 8) -> Any:
     return bound
 
 
-def known_law_envelope(
+def conditional_fourth(
     mean: Any, difference: Any, law: tuple[tuple[Any, Any], ...]
-) -> float:
-    """Bound the conditional fourth moment when the raw noise law is specified."""
+) -> Any:
+    """Return the conditional fourth moment polynomial at the specified noise law."""
     p = sum(coefficient * X**k for k, coefficient in enumerate(mean))
     q = sum(coefficient * X**k for k, coefficient in enumerate(difference))
 
@@ -74,8 +74,7 @@ def known_law_envelope(
                         * comb(a, k)
                         * noise_moment(a - k, b)
                     )
-    conditional = sum(value * X**k for k, value in enumerate(coefficients))
-    return float(bernstein_bound(conditional))
+    return sum(value * X**k for k, value in enumerate(coefficients))
 
 
 def reference(
@@ -124,7 +123,7 @@ def reference(
     variance = main**2 / (4 * MAIN_BLOCKS)
     difference_variance = (uncertainty * variance / 4) ** 2 / (2 * VARIANCE_BLOCKS)
     oracle = 2 * difference_variance - variance**2
-    calibrated = known_law_envelope(mean, difference, law)
+    calibrated = float(bernstein_bound(conditional_fourth(mean, difference, law)))
     return (
         list(mean),
         list(difference),
