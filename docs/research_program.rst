@@ -208,9 +208,12 @@ All phases share one hard budget. Multiple independent candidate
 gaps give a separate benchmark. In the noisy model, even recovering
 the component count requires the same budget order as recovering all
 cuts. A grid under minimum feature lengths gives known-coordinate
-localization for several gaps. Next, use these guarantees to select
-or abstain on local edits in a model where a split or join changes
-the fitted geometry, and compare with the fixed-topology designs.
+localization for several gaps. An explicit split or join that
+changes the geometry is analyzed in :doc:`seam_design`. The seam
+comparison gives a risk threshold for a shared control and bounds
+the cost of deciding which side of it applies. Next, examine a
+sequence of candidate seams or chart refinements under one budget,
+where evidence acquired for one edit can change the value of others.
 
 Publication
 -----------
