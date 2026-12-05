@@ -345,9 +345,11 @@ ten variance-floor thresholds were certified exactly by
 univariate polynomials at odd Hermite quadrature orders.
 Between consecutive thresholds the exponent is constant,
 and at a threshold it exceeds the exponent immediately above
-it by four. The next checkpoint is to prove the polynomial
-certificate for general order or find a counterexample, then
-use the certified orders to price sparse independent repeats.
+it by four. With a per-site repeat cap, a pair of split-batch
+means gives the optimal raw and site budget orders for width
+detection. A posterior-martingale lower bound covers adaptive
+site selection. The next checkpoint is to price resets when
+a site offset persists within each batch.
 
 Publication
 -----------

@@ -1390,3 +1390,157 @@ between :math:`s_3` and :math:`s_2`, and 28 at
 :math:`s_3`. The lowest certified threshold is
 :math:`s_{10}\approx0.01623039`. The positivity
 criterion beyond the verified range remains open.
+
+Width testing with a capped repeat budget
+-----------------------------------------
+
+A sequential sampler can spend each reading on a fresh latent
+draw or repeat a previously drawn site. Its choices may depend
+on earlier readings. A site label identifies which readings
+share the draw. The latent coordinates are hidden.
+Each site can be read at most :math:`M` times with
+:math:`M\ge2`. Measurement errors are independent over
+readings, centered with a known common upper variance bound,
+and independent of the draws. The model contains Gaussian
+errors at some fixed positive variance. The null has a common
+unknown center and zero width. The alternative has latent law
+:math:`\mu+hZ` with bounded :math:`h\ge\Delta` and
+:math:`Z` supported on :math:`[-1,1]` with
+:math:`\operatorname{Var}(Z)\ge\eta`, where :math:`0<\eta\le1`. The upper bound
+also applies to nonsymmetric shapes in this class.
+
+.. prf:theorem:: Adaptive repeat-budget width order
+   :label: thm-adaptive-repeat-budget-width
+
+   For sufficiently small :math:`\Delta` and
+   :math:`0<\delta\le1/4`, the minimax raw reading budget
+   is of order
+
+   .. math::
+
+      \max\left\{\Delta^{-2},\frac{\Delta^{-4}}{M}\right\}
+        \log(1/\delta).
+
+   A fixed group size achieves this order. Even adaptive
+   selection of repeat sites cannot improve the order.
+   If a reading costs :math:`c>0` and opening a fresh
+   site costs :math:`c_0\ge0`, the minimax total cost
+   under a hard budget is of order
+
+   .. math::
+
+      \left[
+      c\max\left\{\Delta^{-2},\frac{\Delta^{-4}}{M}\right\}
+       + c_0\max\left\{1,\frac{\Delta^{-4}}{M^2}\right\}
+      \right]\log(1/\delta).
+
+   Constants depend on the shape variance floor and noise
+   and width bounds, uniformly over repeat caps and costs.
+
+.. prf:proof::
+
+   Take :math:`m=\min\{M,\max(2,\lceil\Delta^{-2}\rceil)\}`.
+   Group the sites in independent blocks of two and read
+   each :math:`m` times. Split the readings at each site
+   into two fixed batches of sizes
+   :math:`\lfloor m/2\rfloor` and :math:`\lceil m/2\rceil`.
+   In each block form the two differences of batch means
+   across its sites and take their product. If the latent
+   difference is :math:`U=h(Z_1-Z_2)`, the differences
+   are :math:`U+E_1,U+E_2`, with conditionally independent
+   centered errors of variances at most :math:`C/m`.
+   Thus the product has mean at least :math:`2\eta h^2`
+   under the alternative, mean zero at the null, and
+   variance at most :math:`C'(h^2+1/m)^2`. The common
+   center cancels. A median-of-means estimate with
+   :math:`O((1+1/(m\Delta^2))^2\log(1/\delta))` blocks
+   has both errors bounded by :math:`\delta` when
+   thresholded at :math:`\eta\Delta^2`. The bound follows
+   from absolute precision :math:`\eta\Delta^2` at the
+   null and relative precision less than half the product
+   mean under the alternative. Multiplying by sites and
+   readings per block gives both upper budgets.
+
+   For the lower bound choose independent Gaussian errors
+   of variance :math:`v>0` and test a null centered at zero
+   against independent symmetric signs at each site
+   with latent values :math:`\pm h`, taking
+   :math:`h=\Delta`. Index sites by the order they are
+   opened and give each possible label an independent
+   initial sign. Conditional on all earlier readings and
+   on the sampler's independent random seed, the posterior
+   factorizes across sites. The selection rule is determined
+   by that history, and each new likelihood factor depends
+   only on the chosen sign.
+
+   Let :math:`A_{i,t}` be the posterior mean of sign
+   :math:`i` after :math:`t` readings under the alternative.
+   Each is a bounded martingale starting from zero. On a
+   reading of site :math:`i`, if the current log odds
+   divided by two is :math:`z` and the value is :math:`Y`,
+   the posterior mean changes from :math:`\tanh z` to
+   :math:`\tanh(z+hY/v)`. Its conditional squared
+   increment is at most :math:`(h^2/v^2)(v+h^2)` by the
+   Lipschitz bound and the predictive second moment.
+   Only the chosen site's posterior changes. Over
+   :math:`N` readings the sum of terminal second moments
+   of all the sign martingales is therefore
+   :math:`O(Nh^2)`, by orthogonality of increments.
+   Padding with no readings allows the same argument
+   for stopping within a hard budget.
+
+   Given history and a chosen site with current posterior
+   mean :math:`A`, the conditional alternative reading is
+   a two-Gaussian mixture with weights :math:`(1\pm A)/2`.
+   Its chi-squared divergence to the null reading is
+
+   .. math::
+
+      \cosh(h^2/v)-1+A^2\sinh(h^2/v).
+
+   This follows by integrating the products of the two
+   shifted Gaussian likelihood ratios. It is bounded
+   by :math:`C(h^4+h^2 A^2)` for small :math:`h`.
+   Convexity also bounds the conditional relative entropy
+   by :math:`h^2/(2v)`. The sum of the expected squared
+   posterior means used on the selected readings is at
+   most :math:`M\sum_i\mathbb E\max_{t\le N}|A_{i,t}|^2`.
+   By `Doob's square maximal inequality`_ this is at
+   most :math:`4M\sum_i\mathbb E A_{i,N}^2=O(MNh^2)`.
+   The chain rule for relative entropy gives transcript
+   divergence at most
+   :math:`C N\min\{h^2,Mh^4\}`, including the
+   selected labels and the seed. The binary decision
+   with both errors at most :math:`\delta` requires
+   divergence of order at least :math:`\log(1/\delta)`.
+   This proves the raw-budget lower bound.
+
+   With opening costs, the raw-budget bound and at most
+   :math:`M` readings per site imply a site-budget lower
+   bound of order :math:`(\Delta^{-4}/M^2)\log(1/\delta)`.
+   A second site-budget bound is of order
+   :math:`\log(1/\delta)` regardless of the number of
+   readings. To see this, use a null centered at :math:`h`
+   and the same sign alternative centered at zero.
+   On the event that the first :math:`S` potential signs
+   are all positive, the alternative transcript has the
+   null law for any procedure opening at most
+   :math:`S` sites. This event has probability
+   :math:`2^{-S}` before any decisions. The alternative
+   acceptance probability is at least
+   :math:`2^{-S}(1-\delta)`, giving the bound.
+   A hard cost budget bounds both the number of readings
+   and the number of opened sites. Combining these
+   two cost lower bounds, using that their maximum is
+   at least half their sum, gives the stated order.
+
+.. _Doob's square maximal inequality: https://ocw.mit.edu/courses/18-175-theory-of-probability-spring-2014/4432037cee29a8d296b09c24b05e6bcf_MIT18_175S14_Lecture28.pdf#page=12
+
+A fixed cap :math:`M=2` recovers the fourth-power raw
+budget. A cap of order :math:`\Delta^{-2}` realizes the
+second-power raw budget using only order
+:math:`\log(1/\delta)` independently opened sites.
+The independent-reading assumption includes independently
+reset errors. With persistent site offsets the latent
+covariance can be confounded with noise, as in the repeat
+calibration comparisons in :doc:`projected_chart_geometry`.
