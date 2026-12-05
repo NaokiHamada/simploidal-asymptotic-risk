@@ -88,6 +88,11 @@ Use existing finite-sample results
   and individual designs. Use the exact finite-design comparisons and inverse
   moment thresholds in :doc:`advanced/finite_design_risk` to choose tests and
   to distinguish identifiability from finite expected risk.
+  The quartic triangle has sharp risk-moment thresholds that distinguish
+  nearly collinear interior rows, lines passing close to a vertex, and
+  concentration at an edge.
+  An interior sampling density bounded by the barycentric product
+  suppresses the boundary contributions while retaining uniform evaluation.
 * **Allocation under a fixed budget or target risk.** Start with the current
   results for the applicable design family and its constraints. For example,
   :prf:ref:`thm-finite-design-integer-allocation` gives the exact count

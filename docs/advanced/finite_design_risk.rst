@@ -491,140 +491,227 @@ proper innovation alone when the boundary controls are estimated.
 Inverse moments for a quartic triangle
 --------------------------------------
 
-.. prf:theorem:: Sharp mean-risk threshold for a quartic triangle
-   :label: thm-finite-design-quartic-triangle-mean
+.. prf:theorem:: Sharp risk-moment thresholds for a quartic triangle
+   :label: thm-finite-design-quartic-triangle-moments
 
    Fit the three proper controls of a correctly specified degree-four
-   Bézier triangle from :math:`n` independent uniform interior rows with
-   known coordinates. Keep the boundary controls at their exact values.
-   Assume independent errors conditional on the design, with mean zero
-   and common positive total variance. Use uniform evaluation and let
-   :math:`R` be the conditional risk divided by that variance. The proper
-   design has full column rank almost surely exactly when :math:`n\geq3`.
-   In that range,
+   Bézier triangle from :math:`n` independent symmetric Dirichlet
+   interior rows with shape :math:`\kappa\ge1` and known coordinates.
+   Keep the boundary controls exact. Assume the
+   errors are independent given the design, with mean zero and common
+   positive total variance. Use uniform evaluation and let :math:`R`
+   be the conditional risk divided by that variance. The proper design
+   has full column rank almost surely exactly when :math:`n\ge3`.
+   In that range, for every :math:`s>0`,
+
+   .. math::
+
+      \mathbb E[R^s]<\infty
+      \quad\Longleftrightarrow\quad
+      s<\beta_n(\kappa),\qquad
+      \beta_n(\kappa)=\min\left\{\frac{n-2}{2},
+                      \frac{2\kappa(n-2)+1}{6},\frac{n\kappa}{4}\right\}.
+
+   The tail satisfies
+   :math:`\lim_{r\to\infty}\log\Pr(R>r)/\log r=-\beta_n(\kappa)`.
+   For the uniform law :math:`\kappa=1`, this gives
+   :math:`\beta_3(1)=1/2`, :math:`\beta_4(1)=5/6`,
+   :math:`\beta_5(1)=7/6`, and :math:`\beta_n(1)=n/4` for
+   :math:`n\ge6`.
+
+.. prf:proof::
+
+   In barycentric coordinates :math:`x+y+z=1`, the proper basis is
+   :math:`12xyz(x,y,z)`. Drop the common factor 12 in both Grams.
+   The design rows are :math:`a_i=x_i y_i z_i(x_i,y_i,z_i)`.
+   Three interior points are almost surely affinely independent,
+   so the rows span :math:`\mathbb R^3` as soon as :math:`n\ge3`.
+   Since the evaluation Gram is fixed positive definite, :math:`R`
+   is comparable to the reciprocal of the smallest design-Gram
+   eigenvalue :math:`\lambda_3`, with constants independent of the
+   sampled rows.
+
+   Put :math:`q=n-2`. Choose a pair :math:`i,j` maximizing
+   :math:`\|a_i\times a_j\|` and let :math:`w` be its unit
+   normal. Write the design-Gram eigenvalues in decreasing order.
+   Cauchy--Binet gives
+
+   .. math::
+
+      \lambda_1\lambda_2\le \binom n2 \|a_i\times a_j\|^2,
+      \qquad
+      \det(A^{\mathsf T}A)\ge
+      \|a_i\times a_j\|^2\sum_{k\notin\{i,j\}}|a_k\cdot w|^2.
+
+   Hence :math:`\lambda_3\le t^2` implies
+   :math:`|a_k\cdot w|\le\sqrt{\binom n2}\,t` for all other rows.
+   For any fixed pair, define the conditional moment
+   :math:`J_p(w)=\mathbb E|XYZ\,w\cdot(X,Y,Z)|^{-p}`
+   of an independent design point. Markov's inequality and
+   independence bound the probability of this event, after summing
+   over all pairs, by a constant times
+   :math:`t^{qp}\,\mathbb E J_p(w)^q`.
+
+   We show the expectation is finite for :math:`p` arbitrarily
+   close to
+
+   .. math::
+
+      p_* = \min\left\{1,\frac{2\kappa+1/q}{3},
+                        \frac{\kappa}{2}+\frac{\kappa}{q}\right\}
+
+   from below. Split the design integration domain according to its
+   largest barycentric coordinate. That coordinate is at least
+   :math:`1/3`, so the product of the design density and the
+   negative barycentric weight is bounded by a constant times
+   :math:`(uv)^{\kappa-1-p}` in the other coordinates
+   :math:`u,v`. The line of the pair can be written as
+   :math:`a+u+bv=0` or with :math:`u,v` exchanged, where
+   :math:`|a|\le2` and :math:`|b|\le1`.
+   The form :math:`w\cdot(X,Y,Z)` is a scalar multiple of
+   this line form with uniformly bounded absolute multiplier
+   and reciprocal. This follows from the invertible map
+   between affine and barycentric coefficients and the unit
+   norm of :math:`w`.
+
+   The coordinate map from :math:`(a,b,v_i,v_j)` to the
+   first line chart's pair has absolute Jacobian
+   :math:`|v_i-v_j|`. Both pair coordinates
+   :math:`u_i,u_j` are at most :math:`|a|+|b|`. Since
+   :math:`\kappa\ge1`, the pair density times the Jacobian
+   is bounded by a constant times
+   :math:`(|a|+|b|)^{2(\kappa-1)}`. Integrating over the
+   pair heights in :math:`[0,1]^2` gives this same bound on
+   the density in :math:`a,b`. The exchanged chart is identical.
+
+   Thus it suffices to bound the weighted :math:`L^q(da\,db)`
+   norm of the integral of
+   :math:`(uv)^{\kappa-1-p}|a+u+bv|^{-p}` on
+   :math:`(0,1]^2`. When :math:`q=1`, the line density is
+   bounded on its domain and Fubini gives finiteness for
+   every :math:`p<1` by first integrating over :math:`a`.
+   For :math:`q\ge2` choose :math:`p<p_*` close enough that
+   :math:`qp>1` and with :math:`qp\notin\{2\kappa-1,2\kappa\}`.
+
+   On a dyadic rectangle :math:`(U/2,U]\times(V/2,V]`
+   put :math:`s_b=|b|` and :math:`H=\max(U,s_bV)`.
+   The unweighted :math:`L^q(da)` norm of the rectangle's
+   contribution is at most
+   :math:`C U^{\kappa-p}V^{\kappa-p}H^{1/q-p}`.
+   Integrate first along the longer of the two intervals
+   in the affine argument. An interval average of
+   :math:`|a|^{-p}` has :math:`L^q` norm proportional to
+   :math:`h^{1/q-p}` for interval length :math:`h`,
+   by scaling and :math:`p<1<qp`. Then use Minkowski for
+   the other variable.
+
+   On :math:`|a|\le4H` the density factor
+   :math:`(|a|+s_b)^{2(\kappa-1)}` is at most
+   :math:`C(U+s_b)^{2(\kappa-1)}`. On :math:`|a|>4H`
+   the affine argument is bounded below in magnitude by
+   :math:`|a|/2`. There, integrate separately for
+   :math:`|a|\le s_b` and :math:`|a|>s_b`. The former
+   integral is bounded by
+   :math:`C s_b^{2(\kappa-1)} H^{1-qp}`. The latter
+   integral is bounded by a constant when
+   :math:`qp<2\kappa-1`, and otherwise by a constant times
+   :math:`\max(4H,s_b)^{2(\kappa-1)+1-qp}`. In the
+   second case, use :math:`H\le\max(4H,s_b)\le C(U+s_b)`.
+   Combining these bounds shows that the weighted norm to
+   the power :math:`q` at fixed :math:`b` is at most
+
+   .. math::
+
+      C (U^{\kappa-p}V^{\kappa-p})^q
+          \left[1+(U+s_b)^{2(\kappa-1)}H^{1-qp}\right].
+
+   The term 1 is summable over the rectangles. For
+   :math:`U\ge V`, integrate the second term in
+   :math:`b` using :math:`H=U`. The resulting norm sums
+   over :math:`V\le U` to at most
+   :math:`CU^{2\kappa+1/q-3p}`.
+
+   For :math:`U\le V` split the :math:`s_b` integral
+   at :math:`U/V`. The lower range has :math:`H=U` and
+   contributes at most :math:`CU^{2\kappa-qp}V^{1-2\kappa}`
+   inside the bracket after integration. In the upper
+   range the integrand is bounded by
+   :math:`CV^{1-qp}s_b^{2\kappa-1-qp}`.
+   If :math:`qp<2\kappa`, both parts are bounded by
+   :math:`CV^{1-qp}`. The norm is then at most
+   :math:`CU^{\kappa-p}V^{\kappa+1/q-2p}`.
+   If :math:`qp>2\kappa`, both parts are bounded by
+   :math:`CU^{2\kappa-qp}V^{1-2\kappa}` and the norm by
+   :math:`CU^{\kappa+2\kappa/q-2p}V^{\kappa-p+(1-2\kappa)/q}`.
+   Both bounds, summed over :math:`U\le V`, give at most
+   :math:`CV^{2\kappa+1/q-3p}` by the choice of :math:`p`.
+   The remaining dyadic sum converges, so Minkowski and
+   monotone convergence give the asserted moment bound.
+   The risk-tail upper bound is :math:`C_p r^{-qp/2}`,
+   proving finiteness whenever :math:`s<qp_*/2=\beta_n(\kappa)`.
+
+   For the lower bound there are three constructions. First,
+   place the first two points in fixed interior neighborhoods
+   such that their line crosses a fixed interior disk. Requiring
+   each remaining point to be in its width-:math:`t` strip
+   has probability at least a constant times :math:`t^q`.
+   Testing the line's unit normal in the Gram gives
+   :math:`\lambda_3\le Ct^2`. This gives the exponent :math:`q/2`.
+
+   Second, at the vertex :math:`u=v=0`, choose the first pair
+   with line intercept :math:`|a|\le h` and negative slope
+   parameter :math:`b` in a fixed small interval about
+   :math:`-1/2` in the form :math:`a+u+bv=0`. The two heights
+   can range independently in disjoint fixed interior intervals
+   about :math:`1/4` and :math:`1/2`. The Jacobian stays bounded
+   below there, so the pair event has probability at least a
+   constant times :math:`h`. Require each remaining point to
+   satisfy :math:`u,v\le h`, at probability of order
+   :math:`h^{2\kappa q}` by the Dirichlet density. Its barycentric product is :math:`O(h^2)`
+   and its line form is :math:`O(h)`. The pair has zero projection
+   on the line normal, so :math:`\lambda_3\le Ch^6`. This
+   gives the exponent :math:`(2\kappa q+1)/6`.
+
+   Third, put all the points in the edge strip :math:`x\le h`.
+   This has probability of order :math:`h^{n\kappa}`. The squared length
+   of the first column of the design is at most :math:`nh^4`,
+   giving the exponent :math:`n\kappa/4`. The three constructions give
+   :math:`\Pr(R>r)\ge c r^{-\beta_n(\kappa)}` for all sufficiently
+   large :math:`r`. Integrating proves divergence at and above
+   the threshold. Together with the upper bounds for
+   :math:`p\uparrow p_*` this also gives the logarithmic tail limit.
+
+.. prf:corollary:: Sharp mean-risk threshold for a quartic triangle
+   :label: thm-finite-design-quartic-triangle-mean
+
+   For uniform design rows and :math:`n\ge3`,
 
    .. math::
       :label: finite-design-quartic-triangle-mean
 
-      \mathbb E[R]<\infty \quad\Longleftrightarrow\quad n\geq5.
+      \mathbb E[R]<\infty \quad\Longleftrightarrow\quad n\ge5.
 
 .. prf:proof::
 
-   In barycentric coordinates :math:`x+y+z=1`, the three proper basis
-   functions are the components of :math:`12xyz(x,y,z)`. Dropping their
-   common factor in both the design and evaluation Gram leaves the
-   normalized risk unchanged. Let :math:`A` have rows
-   :math:`a_i=x_i y_i z_i(x_i,y_i,z_i)` and let :math:`G` be the
-   corresponding uniform evaluation Gram. Three interior points almost
-   surely are not collinear, so their barycentric row vectors, and hence
-   the corresponding design rows, are linearly independent. The rank
-   cannot reach three with fewer rows. Since :math:`G` is fixed positive
-   definite, :math:`R=\operatorname{tr}(G(A^\top A)^{-1})` is bounded above
-   and below by positive constants times
-   :math:`\lambda_{\min}(A^\top A)^{-1}`.
+   Set :math:`\kappa=s=1` in
+   :prf:ref:`thm-finite-design-quartic-triangle-moments`.
 
-   If all the :math:`x_i` are at most :math:`t`, the squared norm of
-   the first column of :math:`A` is at most :math:`nt^4`. This event
-   has probability :math:`(2t-t^2)^n`. Therefore for small positive
-   :math:`t`, the probability of :math:`R` exceeding a constant times
-   :math:`t^{-4}` is bounded below by a positive constant times
-   :math:`t^n`. Integration of this tail gives an infinite mean for
-   :math:`n=3,4`.
+The interior line, the line passing close to a vertex, and the
+edge strip give the respective powers in :math:`\beta_n(\kappa)`.
+For uniform designs, the vertex construction determines the threshold
+at four and five rows. At six rows the edge and vertex powers coincide.
+For seven rows the second moment is finite exactly when the Dirichlet
+shape exceeds :math:`8/7`.
 
-   For finiteness it suffices to treat :math:`n=5`, because more rows
-   increase :math:`A^\top A` in positive semidefinite order. Choose a
-   pair :math:`i,j` maximizing :math:`\lVert a_i\times a_j\rVert` and
-   write :math:`w` for its unit normal. Let
-   :math:`\lambda_1\geq\lambda_2\geq\lambda_3>0` be the eigenvalues of
-   :math:`A^\top A`. Cauchy--Binet gives
+.. code-block:: console
 
-   .. math::
+   python -m tools.risk_research.quartic_triangle_risk_moments_demo
 
-      \lambda_1\lambda_2
-      \leq \sum_{r<s}\lVert a_r\times a_s\rVert^2
-      \leq \binom{5}{2}\lVert a_i\times a_j\rVert^2,\qquad
-      \det(A^\top A)
-      \geq \lVert a_i\times a_j\rVert^2
-          \sum_{k\notin\{i,j\}}|a_k\cdot w|^2.
+The replay uses exact rational arithmetic to check the exponent
+transition at several Dirichlet shapes and the projected Gram energies
+along representative paths of all three lower-bound constructions.
 
-   Thus :math:`\lambda_3\leq t^2` implies
-   :math:`|a_k\cdot w|\leq \sqrt{10}\,t` for the three remaining rows.
-   For any fixed pair, let :math:`w` be its unit normal, let
-   :math:`p=3/4` and put
-   :math:`J(w)=\mathbb E[|XYZ\,w\cdot(X,Y,Z)|^{-p}\mid w]`,
-   where :math:`(X,Y,Z)` is an independent uniform point.
-   Conditional on the pair, Markov's inequality and independence bound
-   the probability of the three inequalities by
-   :math:`(\sqrt{10}\,t)^{3p}J(w)^3`. We can sum this bound over all
-   ten fixed pairs, since the maximizing pair has to be one of them.
-
-   To show :math:`\mathbb E[J(w)^3]<\infty`, split the evaluation
-   domain by its largest barycentric coordinate. In each part the
-   remaining coordinates :math:`u,v` have constant density and the
-   omitted coordinate is at least :math:`1/3`. It suffices to bound
-   the third moment of the contribution of each part. In these
-   coordinates, the line through the two sampled points has one of
-   the forms :math:`u+a+bv=0` or :math:`v+a+bu=0`, with
-   :math:`|b|\leq1` and :math:`|a|\leq2`. The affine form
-   :math:`w\cdot(X,Y,Z)` is a scalar multiple of the displayed form.
-   The absolute value of that scalar is bounded below uniformly.
-   Indeed, the three coefficients of the affine form in the basis
-   :math:`1,u,v` are proportional to :math:`(a,1,b)` or
-   :math:`(a,b,1)`, and the fixed invertible map from these
-   coefficients to :math:`w` gives :math:`\lVert w\rVert=1`.
-   In the first form the map from
-   :math:`(a,b,v_i,v_j)` to the coordinates of the pair has absolute
-   Jacobian :math:`|v_i-v_j|`. The pair has bounded joint density.
-   Integrating over :math:`v_i,v_j\in[0,1]` shows that the line
-   parameters have bounded density with respect to :math:`da\,db`
-   on this chart. The other chart follows by exchanging
-   :math:`u,v`.
-
-   By symmetry it is enough to use :math:`u+a+bv=0`. After dropping
-   the omitted coordinate and enlarging the integration region to
-   :math:`(0,1]^2`, the integral to control in
-   :math:`L^3(da\,db)`, for :math:`|b|\leq1`, is
-
-   .. math::
-
-      \int_0^1\int_0^1 (uv)^{-p}|a+u+bv|^{-p}\,du\,dv.
-
-   For dyadic :math:`U,V` in :math:`\{1,1/2,1/4,\ldots\}`, denote
-   its integral over :math:`(U/2,U]\times(V/2,V]` by
-   :math:`I_{U,V}(a,b)`. The :math:`L^3(da)` norm of the average of
-   :math:`|a+s|^{-p}` over any interval of length :math:`h>0` is
-   a constant times :math:`h^{1/3-p}`. Translation and scaling give
-   the power, while the unit interval average is bounded locally
-   since :math:`p<1` and has integrable cube at infinity since
-   :math:`3p>1`. Bounding the weights by constants times
-   :math:`U^{-p}V^{-p}`, we may integrate first over the variable
-   with the larger interval length in the affine form. Minkowski's
-   inequality in the other variable then gives
-
-   .. math::
-
-      \lVert I_{U,V}(\cdot,b)\rVert_{L^3(da)}
-      \leq C U^{1-p}V^{1-p}\max(U,|b|V)^{1/3-p}.
-
-   For :math:`U\geq V` the maximum is :math:`U`. For
-   :math:`U\leq V`, integrating the cube in :math:`b` and splitting
-   at :math:`|b|=U/V` gives
-   :math:`\int_{-1}^1\max(U,|b|V)^{1-3p}\,db
-   \leq C U^{2-3p}/V`. With :math:`p=3/4`, the
-   :math:`L^3(da\,db)` bounds are therefore
-   :math:`CU^{-1/6}V^{1/4}` for :math:`U\geq V` and
-   :math:`CU^{1/6}V^{-1/12}` for :math:`U\leq V`.
-   The sum over :math:`V\leq U` is bounded by :math:`CU^{1/12}`,
-   and the sum over :math:`U\leq V` is bounded by :math:`CV^{1/12}`.
-   The remaining dyadic sums converge, so Minkowski and monotone
-   convergence give the asserted third moment.
-
-   Combining the bounds yields
-   :math:`\Pr(\lambda_3\leq t^2)\leq C t^{9/4}`. Consequently
-   :math:`\Pr(R>x)\leq C x^{-9/8}` for large :math:`x`, which
-   gives a finite mean.
-
-.. prf:corollary:: Sharp sample counts for the full quartic triangle skeleton
+.. prf:corollary:: Sharp moment thresholds for the full quartic triangle skeleton
    :label: cor-finite-design-quartic-triangle-skeleton-mean
 
    Fit all controls of a correctly specified quartic Bézier triangle
@@ -638,23 +725,119 @@ Inverse moments for a quartic triangle
 
    The proper designs are almost surely full rank when every edge has
    at least three rows and the triangle has at least three interior
-   rows. In that rank range, the mean risk is finite exactly when
-   every edge has at least seven rows and the triangle has at least
-   five interior rows.
+   rows. In that rank range, let :math:`n_T` be the triangle count
+   and :math:`n_e` the count at each edge. For :math:`s>0` the
+   :math:`s`-th risk moment is finite exactly when
+
+   .. math::
+
+      s<\min\left\{\beta_{n_T}(1),\min_e n_e/6\right\}.
+
+   Thus the mean is finite exactly when every edge has at least
+   seven rows and the triangle has at least five interior rows.
+   The second moment is finite exactly when every edge has at least
+   thirteen rows and the triangle has at least nine interior rows.
 
 .. prf:proof::
 
-   The vertex design blocks are deterministic and have finite inverse
+   The vertex designs are deterministic and have finite inverse
    moments. For the edges, :prf:ref:`thm-finite-design-interval-moments`
-   gives the rank and the inverse-mean threshold: its proof bounds
-   the interval risk above by a constant times one plus the inverse
-   norm, and below by a positive multiple of the inverse norm.
-   For the triangle, use the analogous comparison in the proof of
-   :prf:ref:`thm-finite-design-quartic-triangle-mean`. The full
+   gives rank and the moment threshold with :math:`p=3`.
+   Its proof compares interval risk with one plus the inverse Gram
+   norm and bounds the risk below by a multiple of the inverse norm.
+   For the triangle use the direct comparison in
+   :prf:ref:`thm-finite-design-quartic-triangle-moments`. The full
    evaluation Gram is positive definite because the degree-four
    Bernstein basis is linearly independent and the uniform measure
-   has full support. The equivalence now follows from
+   has full support. The equivalence follows from
    :prf:ref:`thm-finite-design-facewise-moments`.
+
+.. prf:proposition:: Suppressing boundary contributions by the sampling law
+   :label: prop-finite-design-quartic-interior-law-moments
+
+   On a simplex of dimension :math:`d\ge1`, fit the proper controls
+   of degree :math:`d+2` with the boundary controls fixed at their
+   exact values and with uniform evaluation. Take :math:`n`
+   independent interior design rows from a common law whose density
+   is bounded above by :math:`C\prod_{j=0}^d x_j` in barycentric
+   coordinates and is bounded below by a positive constant on an
+   open interior ball. Use the same conditional noise assumptions
+   as in the quartic triangle theorem.
+
+   The design has full rank almost surely exactly when
+   :math:`n\ge d+1`. In that range,
+
+   .. math::
+
+      \mathbb E[R^s]<\infty
+      \quad\Longleftrightarrow\quad
+      s<\frac{n-d}{2}.
+
+   This applies to a Dirichlet law with all shape parameters at
+   least two. The mean is finite from :math:`d+3` rows and the
+   second moment from :math:`d+5`.
+
+.. prf:proof::
+
+   Each proper index has all entries positive, summing to
+   :math:`d+2`. Exactly one entry is two and the rest are one.
+   After omitting the common degree coefficient the row is
+   :math:`a(x)=(\prod_{j=0}^d x_j)x`. A collection of
+   :math:`d+1` absolutely continuous points is almost surely
+   affinely independent. The Gram comparison used for the triangle
+   gives :math:`R\asymp\lambda_{d+1}^{-1}`.
+
+   Choose the :math:`d` rows with largest squared volume and let
+   :math:`w` be a unit normal to their span. The product of the
+   largest :math:`d` Gram eigenvalues is bounded by the sum of the
+   squared volumes of all :math:`d`-row subsets. The Gram determinant
+   is at least the sum of the squared volumes of the
+   :math:`d+1`-row subsets that contain the chosen rows. Both facts
+   follow by Cauchy--Binet. Therefore :math:`\lambda_{d+1}\le t^2`
+   implies that each of the other :math:`n-d` projected rows has
+   magnitude at most :math:`\sqrt{\binom nd}\,t`.
+
+   For any fixed choice of the :math:`d` anchor rows, the conditional
+   negative projection moment of an independent row is bounded by
+
+   .. math::
+
+      C\int \left(\prod_j x_j\right)^{1-p}|w\cdot x|^{-p}\,dx.
+
+   For :math:`0<p<1`, drop the product in the numerator. The
+   affine form :math:`w\cdot x` has a zero in the simplex because
+   the anchor rows are interior and orthogonal to :math:`w`.
+   In coordinates :math:`x_1,\ldots,x_d`, its constant is
+   :math:`w_0` and its slopes are :math:`w_j-w_0`. At least one
+   slope is bounded away from zero uniformly. Indeed the zero
+   implies :math:`|w_0|\le\max_j|w_j-w_0|`, so the unit norm
+   bounds the maximum slope below by :math:`1/(2\sqrt{d+1})`.
+   Integrate first over the associated coordinate on the bounded
+   simplex to get a uniform bound on the moment for :math:`p<1`.
+   The remaining coordinates range over a bounded domain.
+   Apply Markov's inequality conditional on the anchors and take
+   a union bound over the anchor choices. The risk-tail upper
+   bound is :math:`C_p r^{-(n-d)p/2}`.
+
+   For a matching lower power, take :math:`d` fixed small anchor
+   neighborhoods in the ball of positive density, centered at
+   affinely independent points in a hyperplane through its center.
+   They can be chosen so the anchor hyperplane intersects a
+   smaller interior ball with a section of uniformly positive
+   :math:`d-1` dimensional volume. In dimension one the plane
+   is the anchor point. Requiring all remaining rows to be within
+   distance :math:`t` of this hyperplane inside the ball has
+   conditional probability at least :math:`c t^{n-d}`.
+   The unit normal in barycentric vector coordinates has
+   projections :math:`O(t)` on this event. The Gram eigenvalue is
+   at most :math:`C t^2` by its Rayleigh quotient. The resulting
+   lower tail :math:`c r^{-(n-d)/2}` gives divergence at the
+   threshold as well as above it.
+
+For a quartic triangle, shifting the interior sampling law from
+uniform to the Dirichlet law of shape two keeps the mean threshold
+at five rows and lowers the second-moment threshold from nine to
+seven rows. The evaluation distribution stays uniform.
 
 Inverse moments for uniform interval designs
 --------------------------------------------
