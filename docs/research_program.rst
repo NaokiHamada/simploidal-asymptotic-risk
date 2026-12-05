@@ -213,10 +213,19 @@ changes the geometry is analyzed in :doc:`seam_design`. The seam
 comparison gives a risk threshold for a shared control and bounds
 the cost of deciding which side of it applies. Ordered candidate
 joins now have an exact finite-risk partition baseline and an
-example where greedy edits fail. Next, allocate pilot observations
-among candidate joins under one budget. Compare fixed pilot counts
-and risk-driven allocation by their rate of certifying a partition
-and the prediction risk achieved by the remaining geometry budget.
+example where greedy edits fail. For independent seams, a pilot
+with adaptive allocation has a simultaneous certification budget
+and a matching per-seam information lower bound up to confidence
+and scheduling factors. Competing partitions now have a confidence
+bound whose second-stage pilot allocation is exactly optimizable.
+A directional Gaussian comparison gives a different exact pilot
+allocation for two fixed competitors and accounts explicitly for
+the quadratic remainder. The reproducible three-chart comparison
+records certification, wrong decisions, and excess risk under a
+declared fallback. The next checkpoints are confidence bounds for
+several competing partitions and examples that separate which
+topological features can be identified under objective-value and
+scalarized-solve oracles.
 
 Publication
 -----------
