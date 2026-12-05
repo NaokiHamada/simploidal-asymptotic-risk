@@ -110,6 +110,12 @@ Use existing finite-sample results
   mean-risk threshold is eight random interior readings at symmetric
   Dirichlet shape above :math:`4/3`. At uniform random sampling,
   the mean is infinite through seven readings and finite from ten.
+  At a total of eight readings, :doc:`fifth_degree_hybrid_triangle`
+  proves finite mean risk from four fixed interior sites and four
+  uniform sites on the whole triangle, with sharp moment threshold
+  :math:`7/6` set by samples near a corner. Using five fixed sites
+  on an interior circle and three uniform sites raises the
+  threshold to :math:`3/2`.
   Resolve the eight- and nine-reading cases if uniform sampling is
   required. If sites can be chosen, use the six-, seven-, and
   twenty-reading benchmarks in
