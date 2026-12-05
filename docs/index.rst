@@ -57,4 +57,5 @@ evaluation measure is specified separately from the sampling proportions.
    noisy_chart_labels
    repeated_chart_labels
    position_dependent_chart_labels
+   position_dependent_repeat_labels
    references

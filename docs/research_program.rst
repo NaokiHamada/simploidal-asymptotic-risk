@@ -585,7 +585,9 @@ and identifies the corresponding fixed-depth penalty.
 :doc:`position_dependent_chart_labels` allows the proxy
 channel to vary along a chart and computes the sharp
 validation cost near a coordinate where its accuracy vanishes,
-both for passive sites and for chosen positions. Compare
+both for passive sites and for chosen positions.
+:doc:`position_dependent_repeat_labels` gives the joint budget
+with position-dependent accuracy and adaptive repeat labels. Compare
 common-depth validation with sequential validation after fitting an
 occupied arc independently. Vary the omitted mass and its distance
 past the endpoint, and include fitted projections that require
