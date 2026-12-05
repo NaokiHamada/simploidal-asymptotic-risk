@@ -461,7 +461,30 @@ rotation planes and supplied eigenvalues, :doc:`projected_spectral_rotation`
 determines the optimal angular risk over predetermined schedules up to
 universal factors. It gives a geometric-mean repeat-depth rule for
 a single pair of nonzero variances. The next checkpoint is to estimate
-the rotation planes as well as their angles.
+the rotation planes as well as their angles. A complementary Gaussian
+model in :doc:`projected_gaussian_screening` shows that screening
+sites by their initial response and targeting fresh repeats yields
+a logarithmic angular gain at fixed known width. Its adaptive lower
+bound uses a cap on the contribution of every latent site. The next
+checkpoint is to quantify how much of the gain survives when the
+latent distribution or the width is unknown. At supplied Gaussian
+variance, :doc:`projected_weak_gaussian_screening` identifies the
+variance-normalized cap that controls this gain, including the
+regime in which predetermined acquisition is order-optimal.
+The next checkpoint is adaptation to unknown variance and the
+dimension needed for the initial line estimate. With unknown Gaussian
+variance, :doc:`projected_unknown_gaussian_screening` gives a trace
+pilot that preserves the angular bounds in the resolved regimes,
+and states the finite-budget limitation on pointwise covariance-root
+risk near the zero-width model. The next checkpoint is to understand
+whether directional screening helps when the initial PCA pilot
+cannot resolve the axis. :doc:`projected_weak_direction_pilot` shows
+that the weaker pilot overlap available in high dimension is enough
+when the screening measurements are averaged at a deeper scale.
+This gives the sharp Gaussian angular rate at every dimension and
+for unknown positive width. The next checkpoint is whether the
+adaptive gain can be certified from the observed latent tails
+without assuming a Gaussian law.
 
 Publication
 -----------
