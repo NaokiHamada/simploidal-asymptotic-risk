@@ -1971,6 +1971,116 @@ transfer of the seven-site design. It also constructs a
 nine-site product Gauss--Jacobi rule as an independent check
 of the cubature transformation.
 
+A certified gap for the limiting quartic cubature
+-------------------------------------------------
+
+The seven-site rule of
+:prf:ref:`cor-finite-design-quartic-boundary-seven-sites`
+has the smallest support among rules reproducing the uniform
+boundary transfer. The limiting objective also depends on
+the average reciprocal barycentric product of that rule.
+
+.. prf:proposition:: Reciprocal-product certificate for quartic transfer
+   :label: prop-finite-design-quartic-transfer-cubature-gap
+
+   The seven-site rule is within one percent of the minimum
+   possible interior coefficient among all designs that match
+   the uniform quartic boundary transfer. Its coefficient is
+   :math:`1341/560`. The minimum is at least
+   :math:`(100/101)(1341/560)`. There exists a thirteen-site
+   design matching the uniform transfer with strictly smaller
+   interior coefficient than the seven-site rule.
+
+.. prf:proof::
+
+   On the barycentric triangle write :math:`u=e_2` and
+   :math:`v=P=e_3`. Consider the symmetric polynomial
+   of degree at most five
+
+   .. math::
+
+      Q(u,v)=144+405u-1890u^2-12609v+34425uv.
+
+   We verify :math:`vQ(u,v)\le101/100` everywhere.
+   On the boundary :math:`v=0`. At points with two equal
+   coordinates, write :math:`x=x(r)` with
+   :math:`-1/2\le r\le1`; then
+
+   .. math::
+
+      1-vQ(u,v)=
+       \frac{r^2(5r^2-r-1)^2(68r^2-160r+95)}{27}\ge0.
+
+   The last quadratic has negative discriminant and positive
+   leading coefficient. At an interior maximum with distinct
+   coordinates the map from two barycentric coordinates to
+   :math:`u,v` has nonzero Jacobian: up to sign its determinant
+   is the product of the three pairwise differences. Therefore
+   both derivatives of :math:`vQ(u,v)` vanish there. They give
+
+   .. math::
+
+      v=\frac{3780u-405}{34425},\qquad
+      53550u^2-29977u+4162=0.
+
+   Modulo the quadratic, the objective value at these critical
+   points is :math:`(29716849-7120129u)/27635625`. The
+   smaller root lies between 0.2549 and 0.2551, since the
+   quadratic is decreasing and changes sign there. Substitution
+   of 0.2549 in the decreasing affine expression gives the
+   rational upper bound :math:`279019281179/276356250000<101/100`.
+   This covers all possibilities for the maximum.
+
+   At all seven sites of the cubature above, :math:`vQ=1`.
+   Thus :math:`\int Q\,d\nu=1341/28` for that cubature
+   and every degree-five exact cubature :math:`\nu`, by
+   exactness of :math:`Q`. The inequality just proved gives
+   :math:`P^{-1}\ge(100/101)Q` in the interior, so it
+   bounds the optimum reciprocal-product integral from below.
+   The preceding transfer formula turns this into the stated
+   bound on the interior coefficient.
+
+   For the improvement, reserve a weighted mass of
+   :math:`\delta=1/20` for the permutation orbit of
+   :math:`(1/10,13/50,16/25)`. Subtract its contribution
+   from the target moments of :math:`1,e_2,e_3,e_2^2,e_2e_3`.
+   The remaining moments again determine four signed-radius
+   moments :math:`m_2,m_3,m_4,m_5`, by the same polynomial
+   substitutions as in the seven-site rule with total mass
+   :math:`1-\delta`. Solve for :math:`S,D` in
+
+   .. math::
+
+      m_4-S m_3+D m_2=0,\qquad
+      m_5-S m_4+D m_3=0.
+
+   Take the roots of :math:`r^2-Sr+D` as the two orbit
+   radii, assign their masses by the second and third
+   moments, and put the remaining mass at the center.
+   The roots lie respectively in :math:`(-0.353,-0.352)`
+   and :math:`(0.565,0.567)` and all masses are positive.
+   Their recurrence gives the fourth and fifth moments.
+   Thus the thirteen sites form an exact cubature after
+   including the reserved orbit.
+
+   The reciprocal-product objective of this construction is
+   rational even though the radii are algebraic. On the
+   radial roots, reduce :math:`27P(x(r))` to a linear
+   expression :math:`A+Br` using the quadratic relation.
+   Its inverse is :math:`(A+B(S-r))/(A^2+ABS+B^2D)`,
+   so the integral uses only the total orbit mass and its
+   first radius moment. The exact arithmetic in the replay
+   gives an interior coefficient between 2.39407 and
+   2.39408, strictly below :math:`1341/560`.
+
+.. code-block:: console
+
+   python -m tools.risk_research.quartic_projection_cubature_gap_demo
+
+The replay checks the polynomial certificate, isolates the
+two added-design radii using rational endpoints, and verifies
+the strict improvement with exact rational arithmetic.
+
 Joint budget for the boundary and the interior
 ----------------------------------------------
 
