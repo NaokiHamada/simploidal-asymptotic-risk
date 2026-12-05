@@ -18,9 +18,14 @@ class SiteDesign:
 
 
 def round_allocation(
-    allocation: Sequence[tuple[SiteDesign, Fraction]], budget: Fraction
+    allocation: Sequence[tuple[SiteDesign, Fraction]],
+    budget: Fraction,
+    *,
+    group_size: int = 8,
 ) -> dict[SiteDesign, int]:
-    """Return counts of eight-site pilot/final groups at an exact hard budget."""
+    """Return counts of fixed-size site groups at an exact hard budget."""
+    if group_size < 1:
+        raise ValueError("The group size must be positive.")
     if budget < 0 or any(weight < 0 for _, weight in allocation):
         raise ValueError("Stay within a nonnegative budget with nonnegative counts.")
     if any(design.cost <= 0 or design.variance <= 0 for design, _ in allocation):
@@ -30,16 +35,16 @@ def round_allocation(
         return {}
     scale = min(Fraction(1), budget / nominal_cost)
     result: Counter[SiteDesign] = Counter()
-    remaining = Fraction(8)
+    remaining = Fraction(group_size)
     cheapest: SiteDesign | None = None
 
     for design, count in sorted(allocation, key=lambda pair: pair[0].variance):
         count *= scale
         while count > 0:
-            if remaining == 8 and count >= 8:
-                whole = count // 8
+            if remaining == group_size and count >= group_size:
+                whole = count // group_size
                 result[design] += whole
-                count -= 8 * whole
+                count -= group_size * whole
                 continue
             used = min(count, remaining)
             if cheapest is None or design.cost < cheapest.cost:
@@ -48,7 +53,7 @@ def round_allocation(
             count -= used
             if remaining == 0:
                 result[cheapest] += 1
-                remaining = Fraction(8)
+                remaining = Fraction(group_size)
                 cheapest = None
 
     return dict(result)

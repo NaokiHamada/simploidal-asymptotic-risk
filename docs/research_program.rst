@@ -444,6 +444,19 @@ a rank factor. For separated eigenvalues a fixed-depth Gaussian
 projection retains latent variance at the minimax order when
 ambient dimension dominates the log confidence term. The next
 checkpoint is root-covariance estimation at separated widths.
+With known axes and scale bands, a convex allocation in
+:doc:`projected_separated_allocation` gives sharp summed scale
+risk and quantifies the repeat-depth penalty for widely
+separated components. A finite-budget simulation compares
+its integer schedule to the best common depth. The next
+checkpoint is the effect of uncertainty in the supplied axes
+and scale bands. A conditional transfer bound separates the
+allocation risk from leakage and rotation errors of an axis
+pilot. A separate bandwise estimator recovers the full root
+covariance at bounded rank. Weighting spectral-band pilot errors
+by their energy removes the confidence logarithm, including at
+low dimension. The next checkpoint is growing rank and the
+depth costs of estimating many unknown spectral bands.
 
 Publication
 -----------
