@@ -24,6 +24,7 @@ evaluation measure is specified separately from the sampling proportions.
    zdt3_joint_structure_fit
    zdt3_hidden_slice
    zdt3_coupled_slice
+   zdt3_polynomial_slice
    paired_degree_validation
    variance_adaptive_degree_validation
    gap_query_design

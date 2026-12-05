@@ -216,6 +216,12 @@ For nonseparable quadratic nuisance coordinates,
 finite-budget slice bound. A comparison that varies the spectral
 condition and the total budget can now test when the cost of extra
 calibration leaves insufficient budget for structural certification.
+For strongly convex polynomial nuisance functions,
+:doc:`zdt3_polynomial_slice` uses feasible paired paths to measure
+the gradient of the nuisance objective, including at the box boundary.
+The next comparison can test the tradeoff between using a higher
+polynomial degree for calibration and reserving evaluations for the
+dominance certificate.
 
 Validation and handoff
 ----------------------
