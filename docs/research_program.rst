@@ -109,13 +109,18 @@ Use existing finite-sample results
   For the fifth-degree triangle with exact boundary controls, the
   mean-risk threshold is eight random interior readings at symmetric
   Dirichlet shape above :math:`4/3`. At uniform random sampling,
-  the mean is infinite through seven readings and finite from ten.
+  the mean is infinite through seven readings and finite from nine
+  by :prf:ref:`thm-fifth-degree-nine-uniform-sites`. The eight-reading
+  case remains open.
   At a total of eight readings, :doc:`fifth_degree_hybrid_triangle`
   proves finite mean risk from four fixed interior sites and four
   uniform sites on the whole triangle, with sharp moment threshold
   :math:`7/6` set by samples near a corner. Using five fixed sites
   on an interior circle and three uniform sites raises the
   threshold to :math:`3/2`.
+  For the all-uniform problem, :doc:`fifth_degree_conic_anchor_density`
+  gives the density of the five-anchor conic in coefficient space
+  and quantifies its singularity near a repeated line.
   Resolve the eight- and nine-reading cases if uniform sampling is
   required. If sites can be chosen, use the six-, seven-, and
   twenty-reading benchmarks in

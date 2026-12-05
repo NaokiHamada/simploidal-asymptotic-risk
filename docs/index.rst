@@ -21,6 +21,7 @@ evaluation measure is specified separately from the sampling proportions.
    comparison
    research_program
    fifth_degree_hybrid_triangle
+   fifth_degree_conic_anchor_density
    single_control_boundary_transfer
    zdt3_dominance_certificates
    zdt3_joint_structure_fit
