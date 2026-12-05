@@ -625,5 +625,232 @@ alternative has one extra connected component.
    The deterministic survivor caps give the claimed
    controlled query count.
 
+Moment matching and latent support components
+---------------------------------------------
+
+The parallel-segment benchmarks have an explicitly specified
+mixture family. With more flexible latent distributions, several
+low-order moments can be identical for different support topologies.
+The next construction uses one known line, passive independent
+samples, and known Gaussian measurement noise.
+
+.. prf:theorem:: Factorial sample cost for moment-matched support
+   :label: thm-passive-moment-matched-components
+
+   Let :math:`m\geq2`, :math:`0<a\leq\sigma/2`, and
+   :math:`\varepsilon=a/(8m^2)`.
+   There exist two probability laws on the same line, supported
+   in :math:`[-a-\varepsilon,a+\varepsilon]`, whose supports
+   are respectively a full interval and a union of disjoint
+   intervals. In the disconnected support, each interval has
+   length :math:`2\varepsilon` and the gaps have length at
+   least :math:`6\varepsilon`. After adding independent
+   Gaussian noise of variance :math:`\sigma^2`, any test
+   between these two laws with worst-case error
+   :math:`0<\delta\leq1/4` requires at least
+
+   .. math::
+
+      \frac{\operatorname{kl}(1-\delta,\delta)}{8e^{3/2}}
+       (2m)!\left(\frac{\sigma}{a+\varepsilon}\right)^{4m}
+
+   observations. For these two specified laws, a test with sample
+   size of order
+   :math:`(2m)!\,64^m(\sigma/a)^{4m}\log(1/\delta)`
+   also exists.
+
+.. prf:proof::
+
+   For the first latent law start with :math:`a\cos T` for
+   uniform :math:`T\in[0,\pi]`. For the second start with
+   equally weighted atoms at
+
+   .. math::
+
+      a\cos((j-\tfrac12)\pi/m),\qquad 1\leq j\leq m.
+
+   These laws match all moments up to order :math:`2m-1`.
+   To see this, expand each power of cosine as a linear
+   combination of cosines of integer frequencies.
+   At each positive frequency below :math:`2m` the
+   continuous cosine average is zero. The discrete average
+   is zero by reflection for odd frequencies and by a
+   finite geometric sum for even frequencies.
+
+   Mix each initial law with an atom at zero of mass one
+   half, then convolve each with the uniform law on
+   :math:`[-\varepsilon,\varepsilon]`. The shared mixture
+   and convolution preserve moment matching. The first
+   support remains one interval, and the second is a union
+   of the :math:`\varepsilon`-neighborhoods of the distinct
+   atom locations, including zero. Consecutive cosine
+   nodes differ by at least :math:`4a/m^2`, by the
+   cosine difference identity and the sine lower bound
+   :math:`\sin t\geq2t/\pi` on :math:`[0,\pi/2]`.
+   When zero is a separate atom its distance to the
+   nearest node is at least :math:`a/m`. Thus the
+   distance between distinct centers is at least
+   :math:`a/m^2=8\varepsilon`. The claimed support gaps
+   and lengths follow.
+
+   Let :math:`p,q` be the two densities after Gaussian
+   smoothing with standard deviation :math:`\sigma`, and
+   let :math:`\phi` denote this centered Gaussian density.
+   The common latent component of weight one half is
+   uniform on :math:`[-\varepsilon,\varepsilon]`.
+   Its convolution density divided by :math:`\phi(y)`
+   is at least :math:`e^{-\varepsilon^2/(2\sigma^2)}`:
+   for its symmetric shift :math:`V`, the likelihood
+   ratio is the expectation of
+   :math:`e^{yV/\sigma^2-V^2/(2\sigma^2)}`, and Jensen's
+   inequality applies to the linear term. Hence
+   :math:`q\geq e^{-1/2}\phi/2`.
+
+   For the difference :math:`\nu` of the two latent
+   laws, the integral identity for two shifted Gaussian
+   densities gives
+
+   .. math::
+
+      \int \frac{(p-q)^2}{\phi}
+        = \iint e^{uv/\sigma^2}\,d\nu(u)d\nu(v)
+        = \sum_{k\geq2m}
+           \frac{(\int u^k\,d\nu(u))^2}{k!\sigma^{2k}}.
+
+   The exponential series converges uniformly on the
+   bounded latent support, permitting integration term by
+   term; moment matching removes the lower terms. With
+   :math:`B=a+\varepsilon\leq\sigma`,
+   :math:`|\int u^k\,d\nu|\leq2B^k`.
+   Using the series tail bound
+   :math:`\sum_{k\geq L} t^k/k!\leq e^t t^L/L!`
+   at :math:`L=2m` and :math:`t=(B/\sigma)^2`, and
+   the lower bound on :math:`q`, yields
+   :math:`\chi^2(p,q)\leq8e^{3/2}(B/\sigma)^{4m}/(2m)!`.
+   The relative entropy test inequality proves the lower
+   bound for a hard sample count.
+
+   To see a sufficient sample count for this pair, put
+   :math:`k=2m`. At frequency :math:`k` the discrete
+   cosine average is minus one, while the continuous
+   average is zero, and its coefficient in
+   :math:`\cos^k(T)` is :math:`2^{1-k}`.
+   After the shared mixture and convolution, the two
+   :math:`k`-th moments therefore differ by
+   :math:`a^k/2^k`. For a measurement :math:`Y` use
+   :math:`\sigma^k\mathrm{He}_k(Y/\sigma)`, with the
+   probabilists' Hermite polynomial. Conditional on the
+   latent value :math:`u` its expectation is :math:`u^k`.
+   Its conditional second moment is bounded by
+   :math:`\sigma^{2k} k!2^k`: the Hermite translation
+   identity and orthogonality give
+
+   .. math::
+
+      k!\sum_{j=0}^k\binom{k}{j}(u/\sigma)^{2j}/j!
+      \leq k!(1+(u/\sigma)^2)^k
+
+   for the unscaled statistic. A block mean and a majority
+   vote as in the Gaussian component test give order
+   :math:`k!8^k(\sigma/a)^{2k}\log(1/\delta)` samples.
+
+`Moment matching in Gaussian deconvolution`_ provides the
+related general statistical technique. The construction here
+keeps both latent supports one-dimensional, with an explicit
+minimum interval and gap length. Their distinct population laws
+remain identifiable under Gaussian convolution, whose
+characteristic function is nonzero.
+
+.. _Moment matching in Gaussian deconvolution: https://arxiv.org/abs/1806.10648
+
+A computable component certificate for equal-width intervals
+------------------------------------------------------------
+
+Consider a separate model with latent coordinate
+:math:`X+U`. Here :math:`X` has :math:`r\leq M` unknown
+distinct atoms in :math:`[-1,1]`, with weights at least
+:math:`w_0>0` and pairwise distances at least
+:math:`0<\Delta\leq2`, and :math:`U` is independent
+uniform noise on :math:`[-b,b]` for known
+:math:`0<b<\Delta/2`. Measurement adds independent
+Gaussian noise of known variance :math:`\sigma^2`.
+The latent support is therefore a disjoint union of
+:math:`r` known-width intervals whose centers are unknown.
+
+.. prf:proposition:: A finite sample bound for the component count
+   :label: prop-passive-deconvolved-moment-rank
+
+   Put :math:`\gamma=(w_0/M)(\Delta/2)^{2(M-1)}`.
+   There is a finite, computable constant :math:`V` depending
+   only on :math:`M,b,\sigma` such that the number of
+   components can be recovered with error at most
+   :math:`0<\delta\leq1/4` from a sample of order
+
+   .. math::
+
+      \left(1+\frac{M^2 V}{\gamma^2}\right)\log(M/\delta).
+
+   The procedure estimates deconvolved moments through order
+   :math:`2M-2` and counts eigenvalues of the resulting
+   Hankel matrix greater than :math:`\gamma/2`.
+
+.. prf:proof::
+
+   Write :math:`Y=X+E`, with :math:`E=U+\sigma Z`
+   and :math:`Z` standard normal. Let :math:`e_j=\mathbb EE^j`
+   be the known noise moments. Define :math:`P_0(y)=1`
+   and recursively
+
+   .. math::
+
+      P_k(y)=y^k-\sum_{j=0}^{k-1}\binom{k}{j}e_{k-j}P_j(y).
+
+   By the binomial expansion,
+   :math:`\mathbb E[P_k(Y)\mid X]=X^k` for every
+   :math:`k`. A computable common upper bound :math:`V`
+   for their variances through order :math:`2M-2`
+   follows by expanding the squared polynomials and using
+   the bounds
+
+   .. math::
+
+      \mathbb E|Y|^j
+      \leq 2^{j-1}[(1+b)^j+\sigma^j\mathbb E|Z|^j]
+      \qquad (j\geq1)
+
+   along with the zeroth moment one.
+
+   The true Hankel matrix
+   :math:`H=(\mathbb EX^{i+j})_{0\leq i,j<M}`
+   has the factorization :math:`H=A\operatorname{diag}(w)A^\top`,
+   where :math:`A_{i,\ell}=x_\ell^i` and
+   :math:`w` lists the atom weights. Its leading
+   :math:`r` rows form a square Vandermonde matrix.
+   The inverse transpose of that square matrix has
+   the Lagrange interpolation coefficient vectors as
+   columns. The coefficient :math:`\ell_1` norm of a
+   column is at most :math:`(2/\Delta)^{r-1}`: each
+   numerator factor has norm at most two, and each
+   denominator factor has magnitude at least :math:`\Delta`.
+   The inverse transpose has operator norm at most
+   :math:`\sqrt r(2/\Delta)^{r-1}` by the Frobenius
+   bound. Adding rows cannot decrease the squared smallest
+   singular value of :math:`A`. Therefore :math:`H`
+   has rank :math:`r` and its smallest nonzero eigenvalue
+   is at least :math:`(w_0/r)(\Delta/2)^{2(r-1)}\geq\gamma`.
+
+   Estimate each moment by a median of block means of
+   the corresponding :math:`P_k(Y)`. Chebyshev's inequality
+   gives error at most :math:`\gamma/(4M)` with probability
+   at least three quarters in each block of order
+   :math:`1+M^2 V/\gamma^2`. Independent blocks and a
+   union bound over at most :math:`2M-1` moments give
+   simultaneous accuracy at the stated total sample order.
+   On this event the estimated matrix differs from
+   :math:`H` in operator norm by at most :math:`\gamma/4`
+   using the Frobenius norm. The eigenvalue perturbation
+   bound then certifies exactly :math:`r` eigenvalues
+   above :math:`\gamma/2`.
+
 .. _metric graph reconstruction: https://www.jmlr.org/papers/v15/lecci14a.html
 .. _Gaussian mixture detection: https://arxiv.org/abs/1211.2265

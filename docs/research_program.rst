@@ -229,9 +229,12 @@ the same front and different decision-space topology.
 benchmarks with latent chart labels, unknown normal translation,
 unknown direction, and unknown measurement covariance. The chapter
 also prices reference observations and compares passive sampling
-with a controlled-window oracle. Next, assess chart identification
-where directions or chart shapes vary locally, using these
-weak-component detection guarantees as baselines.
+with a controlled-window oracle. A moment-matched construction
+gives a finite-resolution lower bound for detecting extra support
+components under Gaussian measurement noise. A deconvolved Hankel
+rank bound supplies a computable certificate in a known-width
+interval family. Next, test stability under uncertain interval
+widths and broaden the geometric benchmark beyond affine supports.
 
 Publication
 -----------
