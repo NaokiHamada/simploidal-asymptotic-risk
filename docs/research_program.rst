@@ -211,6 +211,12 @@ decision-space and objective-space recovery separately when both matter.
 Proceed to an application with unknown ground truth once benchmarks give a
 way to assess the claims and report unresolved regions.
 
+For nonseparable quadratic nuisance coordinates,
+:doc:`zdt3_coupled_slice` supplies shifted-center probes with a
+finite-budget slice bound. A comparison that varies the spectral
+condition and the total budget can now test when the cost of extra
+calibration leaves insufficient budget for structural certification.
+
 Validation and handoff
 ----------------------
 
