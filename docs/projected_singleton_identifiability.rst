@@ -737,3 +737,99 @@ leading determinant before a negative direction needs
 a separate argument. Run
 :code:`python -m tools.risk_research.projected_width_shape_criteria`
 for the exact moment calculations.
+
+
+A singular case with delayed non-Gaussian cumulants
+---------------------------------------------------------
+
+Some shapes first differ from a Gaussian at a higher
+cumulant even though their reciprocal moment matrices
+become singular. This yields another sample exponent.
+
+.. prf:proposition:: Width orders with delayed shape cumulants
+   :label: prop-delayed-width-cumulants
+
+   Let :math:`Z` be bounded and symmetric with positive
+   variance. For some :math:`r\ge3` assume
+   :math:`\kappa_4(Z)=\cdots=\kappa_{2r-2}(Z)=0` and
+   :math:`\kappa_{2r}(Z)\ne0`. Test a Gaussian point
+   null against :math:`\mu+hZ` with :math:`h\ge\Delta`
+   and independent centered Gaussian scale-mixture noise
+   with a common variance cap. The singleton sample order
+   is :math:`\Delta^{-4r}\log(1/\delta)`, even with an
+   arbitrary number of scales under the alternative.
+   Independent repeat pairs retain order
+   :math:`\Delta^{-4}\log(1/\delta)`.
+
+.. prf:proof::
+
+   If :math:`V` is the noise variance variable, then
+   :math:`\kappa_{2r}(\epsilon)=(2r-1)!!\,\kappa_r(V)`,
+   by composing its cumulant series with :math:`t^2/2`.
+   A bounded random variable has
+   :math:`|\kappa_r(V)|\le C_r\operatorname{Var}(V)`
+   for fixed :math:`r\ge2` and a fixed cap. To see this,
+   center it first. The cumulant expansion has products
+   of central moments, all of orders at least two;
+   each such moment is at most a cap-dependent constant
+   times :math:`\operatorname{Var}(V)`.
+
+   The observed fourth cumulant is exactly
+   :math:`3\operatorname{Var}(V)`. The observed
+   :math:`(2r)`-th cumulant is
+
+   .. math::
+
+      h^{2r}\kappa_{2r}(Z)+(2r-1)!!\,\kappa_r(V).
+
+   Thus at least one of their magnitudes is at least
+   a constant times :math:`h^{2r}`. If the fourth
+   cumulant is smaller than a sufficiently small multiple
+   of :math:`h^{2r}`, the noise contribution in the
+   second expression cannot cancel the shape term.
+   Both cumulants vanish under the Gaussian null.
+   Bounded centered moments give simultaneous robust
+   cumulant estimates and the singleton upper order.
+
+   For the lower order use a single Gaussian variance
+   :math:`v_0-h^2\operatorname{Var}(Z)` under the
+   alternative and :math:`v_0` under the null.
+   The transform difference starts at order
+   :math:`h^{2r}` because the variance cancels and the
+   earlier shape cumulants vanish. The weighted density
+   Taylor argument again bounds chi-squared divergence
+   by :math:`O(h^{4r})`. The testing lower bound
+   follows by relative entropy. The independent-pair
+   argument is unchanged.
+
+For example, the symmetric law with total mass one third
+on :math:`\{-1,1\}` and the remaining mass at zero has a
+zero fourth cumulant and sixth cumulant :math:`-2/9`.
+Its singleton width exponent is 12. The moment check is
+exact:
+
+.. testcode::
+
+   from fractions import Fraction as F
+
+   m2 = m4 = m6 = F(1, 3)
+   assert m4 - 3 * m2**2 == 0
+   assert m6 - 15 * m4 * m2 + 30 * m2**3 == -F(2, 9)
+
+Continuous compact examples exist for every fixed :math:`r`.
+Truncate a standard Gaussian on :math:`[-R,R]` and add
+a correction of the form :math:`\phi(x)p_R(x)` on
+:math:`[-1,1]`, where :math:`\phi` is the standard
+Gaussian density and :math:`p_R` is even of degree at
+most :math:`2r`. Solve its Gaussian-weighted monomial
+Gram system to correct the moments through
+:math:`2r-2`, including normalization, while imposing
+zero change in the already truncated moment of order
+:math:`2r`. The Gram matrix is fixed and invertible.
+The missing tails tend to zero as :math:`R` grows, so
+:math:`p_R` tends uniformly to zero on its correction
+interval and the density is positive there for large
+:math:`R`. It has the required lower Gaussian moments
+and a different moment at order :math:`2r`. Rescaling
+to :math:`[-1,1]` preserves the vanishing pattern of
+its cumulants.
