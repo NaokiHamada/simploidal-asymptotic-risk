@@ -17,20 +17,25 @@ from tools.risk_research.projected_paired_variance_envelopes import GAUSSIAN, MI
 SUPPORT_RADIUS = R(1, 1000)
 
 
+def null_fourth(g: Any, radius: Any = SUPPORT_RADIUS) -> Any:
+    """Bound the conditional fourth polynomial over the coarse uniform null family."""
+    interval_means = [integrate(g, lo, hi, R(1)) for lo, hi, _, _ in CHARTS]
+    mean_reference = sum(
+        chart[2] * average for chart, average in zip(CHARTS, interval_means)
+    )
+    change = radius * (
+        bernstein_bound(g.diff(X)) + abs(interval_means[0] - interval_means[1])
+    )
+    return mean_reference + change
+
+
 def null_envelope(
     law: tuple[tuple[Any, Any], ...],
 ) -> tuple[Any, Any, float, tuple[float, ...]]:
     """Bound the null-family fourth moment using the coarse uniform supports."""
     mean, difference, curvature, estimates = reference(law)
     g = conditional_fourth(mean, difference, law)
-    interval_means = [integrate(g, lo, hi, R(1)) for lo, hi, _, _ in CHARTS]
-    mean_reference = sum(
-        chart[2] * average for chart, average in zip(CHARTS, interval_means)
-    )
-    change = SUPPORT_RADIUS * (
-        bernstein_bound(g.diff(X)) + abs(interval_means[0] - interval_means[1])
-    )
-    return mean, difference, curvature, (*estimates[:2], float(mean_reference + change))
+    return mean, difference, curvature, (*estimates[:2], float(null_fourth(g)))
 
 
 def main() -> None:

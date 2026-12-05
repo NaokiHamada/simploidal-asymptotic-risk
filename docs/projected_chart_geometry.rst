@@ -3258,3 +3258,84 @@ fourth moment over the null family, even with the support
 uncertainty allowance. Run
 :code:`python -m tools.risk_research.projected_null_envelope_experiment`
 with NumPy 2.1.1 and SciPy 1.14.1 for the default seed 127087.
+
+
+Allowing uncertainty in a two-scale calibration
+-----------------------------------------------
+
+Suppose the raw Gaussian scale mixture has known component
+variances :math:`a<b` and unknown weight :math:`w` on
+the larger variance. The half-difference variance is
+:math:`\mu=(a+w(b-a))/2`. Thus an independent interval for
+:math:`\mu` from the scale pilot gives an interval
+:math:`W` for :math:`w` by affine inversion and
+intersection with :math:`[0,1]`. Conditional on the first
+pilot, hold the contrast polynomials fixed.
+
+Let :math:`G_{aa},G_{ab},G_{bb}` be the conditional
+fourth-moment polynomials for the three pairs of scale labels,
+with :math:`G_{ab}` averaging the two orders of the
+different labels. Let :math:`U_{aa},U_{ab},U_{bb}` be
+their coarse uniform-null envelopes. The following is a
+fourth-moment envelope over all nulls in the coarse support
+region and all weights in :math:`W`:
+
+.. math::
+
+   \sup_{w\in W}
+       \left[(1-w)^2U_{aa}+2w(1-w)U_{ab}+w^2U_{bb}\right].
+
+The inequality follows by conditioning on the two independent
+scale labels, then applying the earlier null-family bound to
+each label pair. The maximum of this quadratic is obtained
+by checking both endpoints and any interior stationary point.
+
+The same interval prices the unknown error moments in the
+pilot remainder. If :math:`\tilde e=e(w_0)`, set
+:math:`(b_e)_k=\sup_{w\in W}|e_k(w)-e_k(w_0)|`.
+These are maxima of absolute quadratics, with odd and
+order-zero errors equal to zero. If the pilot latent moments
+are those of the reference null support and mass
+:math:`\theta_0`, then on the coarse null family
+
+.. math::
+
+   (b_m)_0=0,\qquad (b_m)_k=r(k+2)\quad(k\ge1)
+
+is a valid componentwise error bound. Coupling interval
+quantiles bounds the change of :math:`x^k` by
+:math:`kr` on :math:`[-1,1]`. The difference in mass
+contributes at most :math:`2r`. Use these vectors in
+:prf:ref:`prop-scalar-paired-orthogonal`.
+
+For the previous mixture, take :math:`w_0=0.15` and
+:math:`r=0.001`. The table uses intervals centered at
+:math:`w_0` and reports the fourth-moment envelope and
+the absolute bound for the product remainder, separately
+from the coarse support term and the main sampling radius.
+
+.. list-table:: Calibration interval and two null allowances
+   :header-rows: 1
+
+   * - Weight interval half-width
+     - Fourth-moment envelope
+     - Pilot product allowance
+   * - 0
+     - 0.073793
+     - 0
+   * - 0.01
+     - 0.082647
+     - 0.000068
+   * - 0.03
+     - 0.101834
+     - 0.000204
+   * - 0.05
+     - 0.122991
+     - 0.000341
+
+The fourth-moment envelope remains much smaller than the
+position-uniform envelope. The direct product allowance
+can take up a larger share of the order-seven tilt signal
+of about 0.000713. Run
+:code:`python -m tools.risk_research.projected_mixture_envelope`
+for the exact extrema.

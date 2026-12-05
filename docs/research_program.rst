@@ -297,8 +297,10 @@ clipped empirical Bernstein rule uses only the moment pilot
 and prices its fourth-moment envelope explicitly. A coarse uniform null family can bound the fourth moment much
 more tightly than a supremum over individual latent positions.
 The simulation shows the resulting gain in finite rejection
-rates. The next checkpoint is to price uncertainty in the
-calibrated noise-law parameters jointly with the coarse support.
+rates. A confidence interval for a two-scale mixture weight
+gives exact fourth-moment and pilot-product envelopes. The next
+checkpoint is to retain covariance and sign cancellations in
+the null mean when both the noise weight and support are uncertain.
 
 Publication
 -----------
