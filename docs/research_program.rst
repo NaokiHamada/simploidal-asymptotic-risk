@@ -532,6 +532,9 @@ geometric union of fitted occupied chart regions and compares
 sequential and fixed-depth readings at crossing quadratic arcs.
 :doc:`refined_chart_validation_envelopes` links support
 resolution to chart subdivision, fit error and reading noise.
+:doc:`noisy_hausdorff_calibration` supplies an independent
+noisy-reference allowance under a lower bound on local
+sampling mass, and balances reference openings with repeats.
 :doc:`wishart_repeat_deconvolution` supplies unbiased multivariate
 moments at predetermined repeat sites with unknown anisotropic
 Gaussian noise, using the site means and their independent pooled

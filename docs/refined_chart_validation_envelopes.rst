@@ -66,10 +66,75 @@ on that event and target mass at the displayed distance from
 :math:`h^2` under subdivision. The fit allowance :math:`\delta`
 and the measurement gap :math:`\Delta` remain. Increasing the
 number of pieces also raises the logarithmic terms for the
-sequential testing thresholds. The experiment below uses
-synthetic truth to check coverage and separation. Its fitted
-Hausdorff allowance is supplied to the procedure and is not
-estimated as a confidence bound.
+sequential testing thresholds. The experiment below supplies the fit allowance as an input and
+uses synthetic truth to check coverage and separation.
+
+Computing chord allowances from B?zier controls
+-----------------------------------------------
+
+For a parameterized B?zier arc of degree :math:`p\ge2`,
+let :math:`b_0,\ldots,b_p` be the control points of one
+subdivided piece. An allowance observable from the fitted
+model is
+
+.. math::
+
+   E_b=\max_{0\le i\le p}
+       \left\|b_i-[(1-i/p)b_0+(i/p)b_p]\right\|.
+
+The endpoint chord has exactly the control sequence in brackets
+in the same degree, because the Bernstein basis reproduces
+affine functions. Convexity and the nonnegative weights give
+distance at most :math:`E_b` between corresponding parameters
+on the arc and its chord. A rectangle padded by this value
+plus the fit allowance therefore has the same coverage and
+separation guarantees as in the proposition, using :math:`E_b`
+in place of the analytic curvature term.
+
+The square decay can also be bounded directly in terms of the
+parent coefficients. Let :math:`M` be the maximum norm of a
+Bernstein control of the parent second derivative, with the
+parent parameter normalized to :math:`[0,1]`. For a piece of
+parameter length :math:`h`,
+
+.. math::
+
+   E_b\le\frac{h^2 M}{2p(p-1)}
+                   \max_{0\le i\le p} i(p-i).
+
+To prove this, differentiate the piece twice in its local
+parameter. Its second-derivative controls are
+:math:`p(p-1)\Delta^2 b_i`, where
+:math:`\Delta^2 b_i=b_{i+2}-2b_{i+1}+b_i`. By the chain
+rule they are :math:`h^2` times the controls of the restricted
+parent second derivative. Exact Bernstein subdivision expresses
+those restricted controls by convex combinations of the parent
+ones, so :math:`\|\Delta^2 b_i\|\le h^2M/[p(p-1)]`.
+For the control deviations from the chord, fix a unit direction
+and project the deviations to a scalar sequence with zero
+endpoints and second differences bounded in magnitude by
+:math:`D=h^2M/[p(p-1)]`. Its values are bounded on both sides
+by :math:`D i(p-i)/2` in magnitude, using the discrete convexity
+of the difference against the quadratic sequence. Taking the
+supremum over unit directions proves the norm bound.
+
+In practice, choose a split while a piece has :math:`E_b`
+above the target geometric allowance and keep pieces whose
+control hulls already meet it. The rule works with arbitrary
+degree and can be evaluated from the fitted B?zier coefficients
+before collecting validation data. For degree one the piece is
+its chord and :math:`E_b=0`.
+
+The coefficient estimate has an independent rational replay.
+
+.. code-block:: console
+
+   python -m tools.risk_research.bernstein_chord_envelopes_demo
+
+The script checks the bound on quadratic, cubic and quintic pieces
+using exact subdivision and squared norms. For the quadratic
+fixture the bound is attained at every depth, with allowance
+falling from 2 to 0.03125 after three bisections.
 
 Replaying the envelope refinement
 ---------------------------------
