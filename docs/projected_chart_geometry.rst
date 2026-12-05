@@ -3339,3 +3339,99 @@ can take up a larger share of the order-seven tilt signal
 of about 0.000713. Run
 :code:`python -m tools.risk_research.projected_mixture_envelope`
 for the exact extrema.
+
+
+A joint null mean allowance for noise and support
+-------------------------------------------------------
+
+The support allowance and the pilot product allowance can
+be combined before taking absolute values. Use the same
+two-scale calibration interval :math:`W`. Let
+:math:`e(w)` be the effective error moments, fix the
+pilot noise moments at :math:`e(w_0)`, and use the
+reference null moments :math:`F(\theta_0)` as the
+pilot latent moments. For a weight :math:`w\in W` define
+the transformed row
+
+.. math::
+
+   v(w)^\top=\omega^\top T(e(w_0))^{-1}T(e(w)).
+
+Then the population null mean of the scalar row, centered
+at the reference, is exactly
+
+.. math::
+
+   v(w)^\top\big(F(\theta)-F(\theta_0)\big).
+
+This follows from convolution symmetry as in
+:prf:ref:`prop-scalar-paired-orthogonal`. Under the coarse
+support and mass condition, an allowance uniform over
+the calibration interval is
+
+.. math::
+
+   r\sum_j \sup_{w\in W}
+      |(v(w)^\top J_\theta(\theta_0))_j|
+      +\frac{r^2}{2}
+         \sum_k [k(k-1)+4k]\sup_{w\in W}|v_k(w)|.
+
+Indeed, Taylor expansion in :math:`\theta` leaves the
+displayed first derivative and a remainder bounded by the
+same polynomial curvature argument as before, applied now
+to the polynomial with coefficients :math:`v(w)`.
+All terms maximized over :math:`w` are absolute quadratics
+for a two-scale mixture. At :math:`w=w_0` the first
+derivative vanishes. For nearby weights, keeping it in
+matrix form retains cancellations lost by bounding each
+moment error before convolution.
+
+For the order-seven contrast, take the calibration interval
+:math:`[0.12,0.18]` and :math:`r=0.001`. The separate
+support and product allowances sum to 0.000278240. The
+joint allowance is 0.000081710. Both use the fourth-moment
+envelope 0.101834499 and the same main confidence rule.
+
+
+
+The following comparison uses fixed pilot weight 0.15 and a
+true weight inside the reported interval. Both rules are
+evaluated on the same 128 clouds at each setting, with
+nominal main error probability 0.02. They use the same
+fourth-moment envelope. The budget counts main pairs after
+the fixed pilot information.
+
+.. list-table:: Rejections at tilt 0.15 with the two null mean allowances
+   :header-rows: 1
+
+   * - Pairs
+     - True mixture weight
+     - Separate allowances
+     - Joint allowance
+   * - 262144
+     - 0.12
+     - 0
+     - 0.117
+   * - 262144
+     - 0.15
+     - 0
+     - 0.016
+   * - 262144
+     - 0.18
+     - 0
+     - 0
+   * - 524288
+     - 0.12
+     - 0.500
+     - 1.000
+   * - 524288
+     - 0.15
+     - 0.055
+     - 0.992
+
+The corresponding uniform-null clouds in these settings were
+all accepted. Using the joint null mean bound substantially
+reduces the effect of calibration uncertainty on detection
+in this example. Run
+:code:`python -m tools.risk_research.projected_joint_null_allowance`
+with NumPy 2.1.1 and SciPy 1.14.1 for seed 187469.

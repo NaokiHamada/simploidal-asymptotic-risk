@@ -298,9 +298,12 @@ and prices its fourth-moment envelope explicitly. A coarse uniform null family c
 more tightly than a supremum over individual latent positions.
 The simulation shows the resulting gain in finite rejection
 rates. A confidence interval for a two-scale mixture weight
-gives exact fourth-moment and pilot-product envelopes. The next
-checkpoint is to retain covariance and sign cancellations in
-the null mean when both the noise weight and support are uncertain.
+gives exact fourth-moment and pilot-product envelopes.
+Expanding the joint null mean retains sign cancellations when
+the noise weight and support are uncertain. The next
+checkpoint is to infer the noise component variances as well
+as the mixture weight, and quantify the cost of nearly
+coincident noise scales.
 
 Publication
 -----------
