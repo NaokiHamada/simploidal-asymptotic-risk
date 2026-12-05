@@ -270,9 +270,11 @@ a certified improvement over every common size in two examples.
 A Gaussian offset shared within each repeat group supplies an
 additional nuisance direction. A single residual can then lose
 all local tilt information regardless of the repeat design.
-The next checkpoint is to compare repeat designs across
-independent offset realizations and test their finite-sample
-behavior with estimated design weights.
+Repeating at the same latent coordinate after independent resets
+restores tilt information in the low-order case. The cost
+calculation compares the number of resets with readings per reset.
+The next checkpoint is to assess pilot-based design selection
+when the shared variance and reset costs have to be learned.
 
 Publication
 -----------

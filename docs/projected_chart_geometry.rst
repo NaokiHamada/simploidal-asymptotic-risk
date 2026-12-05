@@ -1733,3 +1733,148 @@ large shared proportion makes singleton sampling preferable
 to every common repeat size in this example. Run
 :code:`python -m tools.risk_research.projected_shared_repeat_noise`
 for the exact calculations.
+
+
+Resetting the shared offset at the same latent coordinate
+---------------------------------------------------------
+
+A measurement protocol may be able to observe the same latent
+coordinate after independently resetting the shared offset.
+Suppose each independently drawn latent coordinate receives
+:math:`L` independent resets, and each reset contains
+:math:`k` repeated readings. Use the shared and independent
+Gaussian variances :math:`v_s,v_i` from the preceding model.
+The grand mean at one coordinate has noise variance and
+total cost
+
+.. math::
+
+   w_{L,k}=\frac{v_s+v_i/k}{L},\qquad
+   C_{L,k}=L(k+c),
+
+where one reading costs one unit and a reset costs
+:math:`c\geq0` additional units, including the first reset.
+
+.. prf:proposition:: Information when independent resets also calibrate the noise
+   :label: prop-independent-offset-reset-design
+
+   For :math:`L\geq2`, use the grand means as the cloud and
+   the between-reset sample variances to estimate
+   :math:`w_{L,k}`. In the local Gaussian moment experiment,
+   the largest information per cost unit for a tilt contrast
+   insensitive to the unknown noise variances is
+
+   .. math::
+
+      \frac{1}{C_{L,k}}g^\top
+         \left[\Omega(w_{L,k})
+               +\frac{2w_{L,k}^2}{L-1}jj^\top\right]^{-1}g .
+
+   For :math:`L=1`, use instead the noise-insensitive
+   contrast in :prf:ref:`prop-projected-shared-repeat-obstruction`,
+   with its information divided by :math:`k+c`. If resets
+   have zero additional cost, then for any fixed number of
+   readings per coordinate, using an independent reset for every
+   reading is optimal among these common designs.
+
+.. prf:proof::
+
+   The :math:`L` reset means at a coordinate are independent
+   conditional on its latent value, with common variance
+   :math:`Lw_{L,k}`. Their sample variance divided by
+   :math:`L` is unbiased for :math:`w_{L,k}` and has
+   variance :math:`2w_{L,k}^2/(L-1)`. Gaussian mean and
+   residual contrasts are independent. The variance statistic
+   is also independent of the latent value, and therefore
+   independent of the grand mean even without conditioning.
+   The within-reset contrasts are independent of both.
+   They estimate :math:`v_i`; in the local parametrization
+   by :math:`(w_{L,k},v_i)`, their mean has no derivative
+   in :math:`w_{L,k}` or the tilt and their covariance
+   with the other statistics is zero. They supply no further
+   information for the stated local objective.
+
+   Adjust the marginal residuals by :math:`j` times the
+   difference between the pooled effective variance estimate
+   and its reference. This cancels the effective variance
+   nuisance. Its covariance is the sum in the formula
+   before multiplying by the per-coordinate cost. Maximizing
+   a scalar contrast then gives the displayed inverse
+   covariance. At one reset, within-reset contrasts leave
+   the shared variance unknown, so only a contrast
+   orthogonal to :math:`j` removes the nuisance.
+
+   With :math:`c=0` and :math:`Lk` fixed, increasing
+   :math:`L` decreases :math:`w_{L,k}` and the variance
+   of its estimate when :math:`L\geq2`. The marginal
+   covariance also decreases in positive semidefinite order
+   by Gaussian conditioning. Against a one-reset design
+   with more than one reading, one can ignore the variance
+   statistic and use its invariant contrast at the lower
+   noise level. The best information therefore occurs at
+   :math:`L=Lk` and :math:`k=1`.
+
+Even with a positive reset cost, every candidate design has
+information at most
+:math:`g^\top\Omega(0)^{-1}g/C_{L,k}`. An incumbent of
+positive information and this bound reduce the search for
+:math:`(L,k)` to a finite set.
+
+For total single-reading variance :math:`0.12^2`, the
+following exact examples vary the reset cost and the shared
+fraction. The last column is information per cost unit. The
+single independent measurement is an admissible design.
+
+.. list-table:: Best common two-level designs in the two-interval example
+   :header-rows: 1
+
+   * - Maximum order
+     - Shared fraction
+     - Reset cost
+     - Resets per coordinate
+     - Readings per reset
+     - Information
+   * - 6
+     - 0.10
+     - 0
+     - 2
+     - 1
+     - 0.00037060
+   * - 6
+     - 0.10
+     - 1
+     - 2
+     - 2
+     - 0.00020032
+   * - 6
+     - 0.10
+     - 4
+     - 2
+     - 3
+     - 0.00010091
+   * - 6
+     - 0.50
+     - 1
+     - 2
+     - 1
+     - 0.00018530
+   * - 7
+     - 0.10
+     - 0
+     - 3
+     - 1
+     - 0.02378324
+   * - 7
+     - 0.10
+     - 1
+     - 1
+     - 3
+     - 0.01430148
+
+At order six the independent resets at the same latent value
+restore positive local information. At order seven in the last
+row, the extra moment direction already separates the tilt from
+the noise, so a single reset with repeated readings is preferable
+at that cost. Run
+:code:`python -m tools.risk_research.projected_reset_repeat_design`
+for the exact search.
