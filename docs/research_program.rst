@@ -563,6 +563,9 @@ omission tolerance translates to per-chart count floors.
 :doc:`general_omission_budget` gives the exact feasibility budget
 for arbitrary omission tolerances and a linear-size convex
 formulation of the geometry allocation.
+:doc:`exponential_omission_allocation` optimizes the exact
+product bound for high-confidence validation and proves its
+adaptive lower bound when an opened site reports a hit.
 
 A seeded single-chart experiment charges projection and interval
 training before comparing adaptive and fixed-depth validation. A
