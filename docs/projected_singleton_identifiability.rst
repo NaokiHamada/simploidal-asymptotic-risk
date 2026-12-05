@@ -1122,3 +1122,135 @@ correction, hence degree eight in the centered observations.
        moments.append(-moments[degree - 1] / 5 + 2 * moments[degree - 2] / 15)
    assert moments[2:4] == [F(1, 12), F(1, 60)]
    assert moments[4] == F(7, 900) != F(1, 420)
+
+The sharp boundary for matching four scale moments
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The lower end of the exponent-16 range is exactly
+:math:`s_*=(5+\sqrt{10})^{-1}`. The transition itself has a
+different exponent from the interior on either side.
+
+.. prf:theorem:: The first lower variance-floor transition
+   :label: thm-mixture-null-four-moment-boundary
+
+   In :prf:ref:`thm-unknown-shape-mixture-null`, the singleton
+   exponent is 16 for :math:`s_*<\eta<1/3` and 20 at
+   :math:`\eta=s_*`. For every fixed :math:`0<\eta<s_*`,
+   the singleton count is at least of order
+   :math:`\Delta^{-24}\log(1/\delta)`.
+
+.. prf:proof::
+
+   Write :math:`W=Z^2`, :math:`d=\sqrt{10}` and
+   :math:`a=(5-d)/(5+d)`. The polynomial
+   :math:`P(w)=w(1-w)(w-a)^2` is nonnegative on
+   :math:`[0,1]`. Define a polynomial in a real variable
+   :math:`q` by replacing each :math:`w^j` by
+   :math:`(2j-1)!!q^j` in :math:`P`. The resulting
+   polynomial :math:`L` satisfies
+
+   .. math::
+
+      L(q) = \lambda(q-s_*)-(q-s_*)^2 B(q),\qquad
+      \lambda=\frac{-220+68d}{45},\qquad
+      B(q)=105q^2+(6d-15)q+\frac{28-8d}{3}.
+
+   The identity follows by expanding
+   :math:`L(q)=a^2 q-3(2a+a^2)q^2+15(1+2a)q^3-105q^4`.
+   Here :math:`\lambda<0` and the discriminant
+   :math:`-3335+940d` is strictly negative, so
+   :math:`B(q)\ge c(1+q^2)` for some :math:`c>0` on the
+   entire real line.
+
+   As in the previous proof, let :math:`e` be the largest
+   centered observed moment discrepancy up to the degree
+   being tested and put :math:`Q=(V-v)/h^2`. For each
+   :math:`j` up to half the tested degree,
+   :math:`\mathbb E W^j=(2j-1)!!\mathbb E Q^j+O(e/h^{2j})`.
+   In particular :math:`\mathbb E P(W)=\mathbb E L(Q)+O(e/h^8)`
+   since :math:`h` is bounded. If :math:`\eta>s_*`, the
+   tangent term in :math:`\mathbb E L(Q)` is bounded
+   away from zero on the negative side when
+   :math:`e/h^8` is sufficiently small. The nonnegative
+   :math:`P` therefore gives uniform separation in the
+   moments through degree eight. The two-scale lower
+   construction above gives exponent 16 on the stated
+   open interval.
+
+   At :math:`\eta=s_*`, suppose along a sequence the
+   moments through degree ten have :math:`e/h^{10}\to0`.
+   The polynomial identity and :math:`\mathbb E W\ge s_*`
+   imply
+
+   .. math::
+
+      0\le \mathbb E[(Q-s_*)^2 B(Q)] = o(h^2),\qquad
+      \mathbb E W-s_*=o(h^2).
+
+   Bounded null and alternative scales give
+   :math:`|Q|=O(h^{-2})`. For :math:`2\le j\le5`, expand
+   :math:`Q^j` at :math:`s_*` through the linear term.
+   The absolute remainder is bounded by
+   :math:`C h^{-2}(Q-s_*)^2(1+Q^2)` since the remaining
+   polynomial has degree at most three and :math:`h`
+   is bounded. Its expectation tends to zero, and
+   :math:`\mathbb E Q\to s_*`. Thus any limit shape
+   law has its first five :math:`W` moments equal to
+   the corresponding even moments of :math:`N(0,s_*)`.
+   It also has :math:`\mathbb E P(W)=0` and is supported
+   on :math:`\{0,a,1\}` in the :math:`W` coordinate.
+   The polynomial :math:`w(w-a)^2(w-1)^2` of degree five
+   has zero expectation there and positive expectation
+   for the square of the Gaussian. This contradiction
+   proves uniform separation of order :math:`h^{10}`.
+   The five-node Gaussian quadrature shape at variance
+   :math:`s_*` has support :math:`0,\pm\sqrt a,\pm1`.
+   It matches through degree nine. Single Gaussian
+   noise under both hypotheses with variance adjusted
+   as above gives the matching exponent-20 lower bound.
+
+   If :math:`\eta<s_*`, fix :math:`s\in[\eta,s_*)`.
+   The five-node Gaussian quadrature shape at variance
+   :math:`s` gives a :math:`W` law on zero and two
+   distinct interior points with strictly positive weights.
+   Its first four moments lie in the interior of the
+   moment set for :math:`[0,1]`: a supporting hyperplane
+   would provide a nonzero polynomial of degree at most
+   four, nonnegative on :math:`[0,1]`, vanishing at zero
+   and both interior points. Counting multiplicities
+   gives at least five roots. Perturb the target real
+   scale law from the constant :math:`s` to a three-point
+   law with mean :math:`s` on nearby distinct points.
+   Set the four target :math:`W` moments to its first
+   four moments multiplied by :math:`(2j-1)!!`,
+   respectively. They remain in the interior, so a
+   representing :math:`W` law exists. The target
+   scale moment matrix through degree four is positive
+   definite by the three distinct atoms.
+
+   Now prescribe the fifth scale moment by the fifth
+   moment of the representing :math:`W` law divided by
+   :math:`9!!`. A real scale law with all five moments
+   exists. To see this, give polynomials through degree
+   two the inner product of the positive moment matrix
+   and define a symmetric operator :math:`A` by
+   :math:`\langle p,Aq\rangle=\mathcal L(xpq)`, where
+   :math:`\mathcal L` is the five-moment functional.
+   The operator acts as multiplication by :math:`x`
+   on polynomials of degree at most one. Its spectral
+   law at the constant unit polynomial realizes moments
+   through degree four by inner products of
+   :math:`1,A1,A^21`. For degree five use
+   :math:`\langle A^21,A A^21\rangle=\mathcal L(x^5)`.
+   The law is finite. Form the symmetric shape from
+   :math:`Z=\pm\sqrt W` with equal conditional signs, and
+   use the spectrum just constructed for :math:`Q` in
+   the point null. The two observed transforms agree
+   through order :math:`h^{10}`. The same weighted
+   density argument bounds chi-squared divergence by
+   :math:`O(h^{24})`.
+
+For example, the variance floor :math:`1/8` is just above
+:math:`s_*\approx0.122515`. It is in the sharp exponent-16
+range, whereas the variance floor :math:`1/9` already
+requires at least exponent 24 under the larger null.
