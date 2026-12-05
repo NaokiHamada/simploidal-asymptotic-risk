@@ -1,0 +1,2 @@
+binary-long singleton, interior rational singleton, and mixed-orientation controls passed
+rational one-way unicyclic inputs / feasible / zero / positive [518, 201, 74, 127]

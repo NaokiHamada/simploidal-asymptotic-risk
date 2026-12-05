@@ -9,6 +9,9 @@ Run commands from the repository root. Install the Python test requirements
 from the [repository README](../../README.md). Use the separate SageMath
 environment for Ore algebra.
 
+See the [recovered experiment evidence](../../research/evidence/2026-12-05/README.md)
+for saved finite checks, benchmark outputs, and archived replay inputs.
+
 ## Cross-check a proof claim
 
 The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses

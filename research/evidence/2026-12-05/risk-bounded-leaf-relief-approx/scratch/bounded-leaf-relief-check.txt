@@ -1,0 +1,9 @@
+tight scaled harmonic 2 2997/2000
+tight scaled harmonic 3 3663/2000
+tight scaled harmonic 4 333/160
+tight scaled harmonic 5 45621/20000
+tight scaled harmonic 6 48951/20000
+tight scaled harmonic 7 362637/140000
+exhaustive 2�~2 partial [5184, 1207, 5]
+seeded partial with large bounds, rational/free/fixed fees [210, 69, 1]
+3DM-3 exhaustive nonempty subinstances, modes 192 2880

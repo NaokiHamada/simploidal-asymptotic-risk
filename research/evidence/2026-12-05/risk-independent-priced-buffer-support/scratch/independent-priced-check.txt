@@ -1,0 +1,2 @@
+long reciprocal run, rank-two singleton optimum, and missing-buffer-bound obstruction passed
+rational independent-priced cases / feasible / zero / positive [84, 74, 10, 64]

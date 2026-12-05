@@ -1,0 +1,2 @@
+160-bit asymmetric, nonbipartite width-two join, necessary deviation, and negative-load obstruction controls passed
+random cases / feasible / positive radius / feasible modes / maximum radius / beats baseline fee [160, 136, 81, 2503, 4, 0]

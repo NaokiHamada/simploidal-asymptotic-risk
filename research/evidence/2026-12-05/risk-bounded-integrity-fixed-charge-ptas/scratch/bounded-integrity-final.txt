@@ -1,0 +1,14 @@
+parallel band split 4 [(Fraction(3, 1), Fraction(4, 1), 1, 100), (Fraction(3, 1), Fraction(4, 1), 1, 38)] ptas 4
+branched nonpath with shared hubs 3/7 [(Fraction(2, 7), Fraction(3, 7), 1, 30), (Fraction(2, 7), Fraction(3, 7), 1, 19)] ptas None
+near-zero fee and finite plus unlimited caps 1/100003 [(Fraction(1, 200006), Fraction(1, 100003), 1, 14), (Fraction(1, 200006), Fraction(1, 100003), 1, 7)] ptas 1/100003
+exact zero with zero-cost opening 0 [(Fraction(0, 1), Fraction(0, 1), 0, 7), (Fraction(0, 1), Fraction(0, 1), 0, 4)] ptas 0
+finite bottleneck and positive closed singleton None [] ptas None
+zero hubs including isolated site 2/3 [(Fraction(2, 3), Fraction(2, 3), 0, 8), (Fraction(2, 3), Fraction(2, 3), 0, 2)] ptas None
+a returning component and a hub-only edge 0 [(Fraction(0, 1), Fraction(0, 1), 0, 18), (Fraction(0, 1), Fraction(0, 1), 0, 9), (Fraction(1, 2), Fraction(1, 2), 0, 18), (Fraction(1, 2), Fraction(1, 2), 0, 10)] ptas None
+asymmetric directed path groups 0 [(Fraction(0, 1), Fraction(0, 1), 0, 14), (Fraction(0, 1), Fraction(0, 1), 0, 6), (Fraction(1, 1), Fraction(1, 1), 0, 14), (Fraction(1, 1), Fraction(1, 1), 0, 7)] ptas None
+asymmetric unequal clone margins 0 [(Fraction(0, 1), Fraction(0, 1), 0, 12), (Fraction(0, 1), Fraction(0, 1), 0, 8)] ptas None
+directed sharp rank three 0 [(Fraction(0, 1), Fraction(0, 1), 0, 12), (Fraction(0, 1), Fraction(0, 1), 3, 8)] ptas None
+directed sharp rank with three mixed modes 3 [(Fraction(3, 2), Fraction(3, 1), 3, 32), (Fraction(3, 2), Fraction(3, 1), 3, 12)] ptas None
+many free sites in one unbounded component 1/100003 [(Fraction(1, 100003), Fraction(1, 100003), 0, 91)] ptas None
+analytic 120-bit fee certificate 1/2658455991569831745807614120560689152 1/1329227995784915872903807060280344576
+exact LP certificates {'optimal': 428, 'infeasible': 956}

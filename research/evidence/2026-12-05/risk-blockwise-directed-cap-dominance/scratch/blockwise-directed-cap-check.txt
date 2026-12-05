@@ -1,0 +1,1 @@
+Counter({'fixed mode comparisons': 5401, 'feasible original modes': 1453, 'feasible with one-way support': 1215, 'saw chosen orientation reversed': 1115, 'instances': 264})

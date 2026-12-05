@@ -1,0 +1,1 @@
+Counter({'fixed mode comparisons': 7850, 'feasible comparisons': 1660, 'imbalanced asymmetric blocks retained': 956, 'instances': 383, 'balanced asymmetric blocks trimmed': 382, 'SCC crossing arcs pruned': 192})

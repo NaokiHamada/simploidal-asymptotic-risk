@@ -1,0 +1,12 @@
+cross1 None 257 543 1953 _CliqueBoundaryPlan 1481 [(878447, 1995, 10305, 104)] 6f8ff8e954d3d540ee1e9effae6cc96b4103bdb8edf5dafc07627f1613813ebd
+cross1 None 256 543 1953 _CliqueBoundaryPlan No robust design meets its targets within max_additional_rows. [(878447, 1992, 10305, 104)] 1c3332c127759c97ce913f36522164053be1b95be1ed10aa7c4df5e1cb33d9e5
+cross1 3 257 543 1955 _CliqueBoundaryPlan 1481 [(853407, 1995, 10307, 104)] 534190aca0a8c97aef5b10965a4dbb5c8a87a166f443af59cb2db0016ad73351
+cross1 3 256 543 1955 _CliqueBoundaryPlan No robust design meets its targets within max_additional_rows. [(853407, 1992, 10307, 104)] a465f06fb87a4a9b1414d2fe0a03ee06a8e76bf0b545a00d4cac907b89ea3a0b
+cross14 None 257 530 1927 _CliqueBoundaryPlan 1481 [(881326, 1995, 10123, 104)] 1320d56ce83a6214af47076e82c3ecb6515f384cf1b32959c79b0d01ae164768
+cross14 None 256 530 1927 _CliqueBoundaryPlan No robust design meets its targets within max_additional_rows. [(881326, 1992, 10123, 104)] 2fed646e9edc93a5ed9b2661a698257ee601f4bf87081e32b1e5704925e7c315
+cross14 3 257 530 1928 _CliqueBoundaryPlan 1481 [(857330, 1995, 10124, 104)] 9313b27ffa7e1761da9f1f19d7f8aef88fa545fa21f024a5e463d5debb9af167
+cross14 3 256 530 1928 _CliqueBoundaryPlan No robust design meets its targets within max_additional_rows. [(857330, 1992, 10124, 104)] 76a5fc41df7ed278135824af5e3ba080532a24f7915a70a43345d0c342b2981e
+cross15 None 257 529 1922 NoneType The bounded robust target search exceeds its work limit. [(881449, 1995, 0, 0)] 19cf4b80cdeea2e4c6965f60d3279315f3e1d0832db86b799cda7628bfc1617a
+cross15 None 256 529 1922 NoneType The bounded robust target search exceeds its work limit. [(881449, 1992, 0, 0)] 7b1ce7e1dc29ea1ce8ab7c2858d7a4dca6709ff8516c10e5145a8baf81f11eef
+cross15 3 257 529 1924 NoneType The bounded robust target search exceeds its work limit. [(857590, 1995, 0, 0)] 92528db88d8297eb7f69166c06f56a476e2bab5b818846ce0f392f8bda29d39b
+cross15 3 256 529 1924 NoneType The bounded robust target search exceeds its work limit. [(857590, 1992, 0, 0)] 575ff4dd6357bb695dedf4619e0ba9cbe5c5cad142544a7b5094794dba5528be

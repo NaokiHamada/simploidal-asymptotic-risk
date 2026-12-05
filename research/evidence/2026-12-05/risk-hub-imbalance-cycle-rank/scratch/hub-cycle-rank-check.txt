@@ -1,0 +1,3 @@
+odd cycle half-integer repair and 2**90 forest controls passed
+exhaustive small instances / modes / feasible / cycles [256, 1024, 143, 0]
+seeded general instances / modes / feasible / cycles [190, 1452, 108, 0]

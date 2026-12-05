@@ -1,0 +1,2 @@
+strict internal-price optimum and mandatory positive mode; half-integral odd-cycle control passed
+listed mode cases / feasible / positive / strict approximation gaps [128, 73, 68, 0]

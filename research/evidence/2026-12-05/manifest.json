@@ -1,0 +1,1657 @@
+[
+  {
+    "path": "risk-adaptive-seam-pilots/scratch/seam-pilot-benchmark.json",
+    "kind": "record",
+    "original_path": ".research/seam-pilot-benchmark.json",
+    "original_sha256": "9730875774b55c97e2324523b95bc6f730c7b3998d46d540716fb38a8a50d00f",
+    "worktree_head": "991334ca8684a4d4da8003880ed1937588d48f77"
+  },
+  {
+    "path": "risk-adjacent-concentrated-clone-imbalance/scratch/concentrated-clone-check.py",
+    "kind": "script",
+    "original_path": ".research/concentrated-clone-check.py",
+    "original_sha256": "bf8db948ea83cc496e0f5ab939deec9c2a6e2209db3690ea619f3b95132f8170",
+    "worktree_head": "0bbbe3b3c0ab98b8c73e27b02e0dc003027e1d61"
+  },
+  {
+    "path": "risk-adjacent-concentrated-clone-imbalance/scratch/concentrated-clone-check.txt",
+    "kind": "record",
+    "original_path": ".research/concentrated-clone-check.txt",
+    "original_sha256": "b175587c48b5994b6c48d76c0dac173575bd5d28e89e2524f6142054d7b95ba4",
+    "worktree_head": "0bbbe3b3c0ab98b8c73e27b02e0dc003027e1d61"
+  },
+  {
+    "path": "risk-adjacent-concentrated-clone-imbalance/scratch/partial-reserve-check.py",
+    "kind": "script",
+    "original_path": ".research/partial-reserve-check.py",
+    "original_sha256": "39670ec9e7bff7eebbbfb691193ef4b3154e7e90affb3838669958baa96c0ff4",
+    "worktree_head": "0bbbe3b3c0ab98b8c73e27b02e0dc003027e1d61"
+  },
+  {
+    "path": "risk-adjacent-concentrated-clone-imbalance/scratch/partial-reserve-check.txt",
+    "kind": "record",
+    "original_path": ".research/partial-reserve-check.txt",
+    "original_sha256": "ce84d6d8b3825822c1208fdc6d5dd23becafd59895fcbf70a1ad4629876e4438",
+    "worktree_head": "0bbbe3b3c0ab98b8c73e27b02e0dc003027e1d61",
+    "matching_copies": [
+      {
+        "worktree": "risk-partial-adjacent-clone-imbalance",
+        "original_path": ".research/check-d6a2ecc.txt",
+        "worktree_head": "d6a2ecc8dd1aba612ac8e35f10a6cb2a79941823"
+      }
+    ]
+  },
+  {
+    "path": "risk-adjacent-single-clone-imbalance/scratch/adjacent-clone-check.py",
+    "kind": "script",
+    "original_path": ".research/adjacent-clone-check.py",
+    "original_sha256": "2c8e308e99f8a233a56d1ffc9d9ff245187d2f1758e721ed6eaf47210e2c931b",
+    "worktree_head": "bf4c784c8aafddcb0976aa78675a1ef9fa17ee92"
+  },
+  {
+    "path": "risk-adjacent-single-clone-imbalance/scratch/adjacent-clone-check.txt",
+    "kind": "record",
+    "original_path": ".research/adjacent-clone-check.txt",
+    "original_sha256": "ffd8f218fb62b371647b1de265e53704efe64c926cbbdb476526d32e0f029a0d",
+    "worktree_head": "bf4c784c8aafddcb0976aa78675a1ef9fa17ee92"
+  },
+  {
+    "path": "risk-adjacent-single-clone-imbalance/scratch/buffered-adjacent-clone-check.py",
+    "kind": "script",
+    "original_path": ".research/buffered-adjacent-clone-check.py",
+    "original_sha256": "c74a7534fb60bc3170559f3f54bb3e87e108b2e74155814c79652c9c23bc7a30",
+    "worktree_head": "bf4c784c8aafddcb0976aa78675a1ef9fa17ee92"
+  },
+  {
+    "path": "risk-adjacent-single-clone-imbalance/scratch/buffered-adjacent-clone-check.txt",
+    "kind": "record",
+    "original_path": ".research/buffered-adjacent-clone-check.txt",
+    "original_sha256": "829596e76434fd5acc96f1659138585a92bf0894a99fb8c39a898078dd1f4e4d",
+    "worktree_head": "bf4c784c8aafddcb0976aa78675a1ef9fa17ee92",
+    "matching_copies": [
+      {
+        "worktree": "risk-buffered-adjacent-clone-imbalance",
+        "original_path": ".research/check-a58dc59.txt",
+        "worktree_head": "a58dc59e994062a41ea8a37c99853a8ef3e66069"
+      }
+    ]
+  },
+  {
+    "path": "risk-bipartite-backbone-closed-feasible-attachments/scratch/closed-ports-check.log",
+    "kind": "record",
+    "original_path": ".research/closed-ports-check.log",
+    "original_sha256": "f445bab3a623bdd2594a8c8b4bfcd85fa202d604574c2c607172fe84dd75ff4a",
+    "worktree_head": "f4950b821efe6e05c69a8dff67c3b1f5b3c940e4"
+  },
+  {
+    "path": "risk-bipartite-backbone-closed-feasible-attachments/scratch/closed-ports-check.py",
+    "kind": "script",
+    "original_path": ".research/closed-ports-check.py",
+    "original_sha256": "44031e35b044068dd33f41472871bf1ee385f04fda1dfe54c36a3dfaa12df239",
+    "worktree_head": "f4950b821efe6e05c69a8dff67c3b1f5b3c940e4"
+  },
+  {
+    "path": "risk-bipartite-backbone-split-four/scratch/split-four-check.py",
+    "kind": "script",
+    "original_path": ".research/split-four-check.py",
+    "original_sha256": "7389e21682482996d335404325b6591604ff0b30bcb56e39dd9e57f7566d4f5d",
+    "worktree_head": "3bf11b651a13fb98c2b7849da01ac62188a3e19c"
+  },
+  {
+    "path": "risk-bipartite-backbone-split-four/scratch/split-four-check.txt",
+    "kind": "record",
+    "original_path": ".research/split-four-check.txt",
+    "original_sha256": "2451be565dac01b096606330c1e289ea527439263f8671f47d3d79ed5515b042",
+    "worktree_head": "3bf11b651a13fb98c2b7849da01ac62188a3e19c"
+  },
+  {
+    "path": "risk-bipartite-backbone-two-binary-attachments/scratch/two-binary-attachments-check.py",
+    "kind": "script",
+    "original_path": ".research/two-binary-attachments-check.py",
+    "original_sha256": "63c7dc3fbc17438bcd7c0121cae1ad40f4d88df1d6916ae5a5fe2ab04464db7e",
+    "worktree_head": "39be7cc0cef587b8306abbb7b3c010d8c8fcb84d"
+  },
+  {
+    "path": "risk-bipartite-backbone-two-binary-attachments/scratch/two-binary-attachments-check.txt",
+    "kind": "record",
+    "original_path": ".research/two-binary-attachments-check.txt",
+    "original_sha256": "1f914b62a76be749f2b2bffcd2df04b726ddcd3001b02d3d1d4fc81577f61a24",
+    "worktree_head": "39be7cc0cef587b8306abbb7b3c010d8c8fcb84d",
+    "matching_copies": [
+      {
+        "worktree": "risk-r276-private-backbone-attachments-preview",
+        "original_path": ".research/r276-historical-attachments-replay.txt",
+        "worktree_head": "0e7f512419db062fbfc27fd7e77f07a033a5bbc6"
+      }
+    ]
+  },
+  {
+    "path": "risk-blockwise-concentrated-clone-imbalance/scratch/blockwise-clone-check.py",
+    "kind": "script",
+    "original_path": ".research/blockwise-clone-check.py",
+    "original_sha256": "2a575a1e2b44e3242db236cd0aa8d62b0c9d27baac9148e739fb8a24b6b035f1",
+    "worktree_head": "f6c13053b95f90aa220392145f0ac5618b346cbe"
+  },
+  {
+    "path": "risk-blockwise-concentrated-clone-imbalance/scratch/blockwise-clone-check.txt",
+    "kind": "record",
+    "original_path": ".research/blockwise-clone-check.txt",
+    "original_sha256": "e49c49abdbe3cd13cd6da0dc6be07b5f3c687e76845d216eebb2970f486db20c",
+    "worktree_head": "f6c13053b95f90aa220392145f0ac5618b346cbe"
+  },
+  {
+    "path": "risk-blockwise-concentrated-clone-imbalance/scratch/partial-blockwise-clone-check.py",
+    "kind": "script",
+    "original_path": ".research/partial-blockwise-clone-check.py",
+    "original_sha256": "628e39eb9157fe7e6ddfe123d083f62a3a2a91ca6f0770c8e30e0204f5712615",
+    "worktree_head": "f6c13053b95f90aa220392145f0ac5618b346cbe"
+  },
+  {
+    "path": "risk-blockwise-concentrated-clone-imbalance/scratch/partial-blockwise-clone-check.txt",
+    "kind": "record",
+    "original_path": ".research/partial-blockwise-clone-check.txt",
+    "original_sha256": "8a3774a2e6fb1beb52a4871a213a54f6a695c644d15c8f9b4d4964ff0a75c65c",
+    "worktree_head": "f6c13053b95f90aa220392145f0ac5618b346cbe",
+    "matching_copies": [
+      {
+        "worktree": "risk-blockwise-partial-clone-imbalance",
+        "original_path": ".research/check-08a8ffb.txt",
+        "worktree_head": "08a8ffbdc62c13d16845a20f5054c0e0a3d4f75e"
+      }
+    ]
+  },
+  {
+    "path": "risk-blockwise-directed-cap-dominance/scratch/blockwise-directed-cap-check.py",
+    "kind": "script",
+    "original_path": ".research/blockwise-directed-cap-check.py",
+    "original_sha256": "6e6896a7fe04563d2e5d0476815bd41012c3027c2269ecb4f0aca505401ebf95",
+    "worktree_head": "dee7af9d4b69fd1a1fa617500971407c41b46419"
+  },
+  {
+    "path": "risk-blockwise-directed-cap-dominance/scratch/blockwise-directed-cap-check.txt",
+    "kind": "record",
+    "original_path": ".research/blockwise-directed-cap-check.txt",
+    "original_sha256": "acc3c35ee639774bdb7346f5a804be03c1e196c98ae613b397a4b0aef03276f8",
+    "worktree_head": "dee7af9d4b69fd1a1fa617500971407c41b46419",
+    "matching_copies": [
+      {
+        "worktree": "risk-directed-support-next-release-preview",
+        "original_path": ".research/check-3afea4e.txt",
+        "worktree_head": "3afea4e26822618013df6b05999edc066373b70b"
+      },
+      {
+        "worktree": "risk-r257-integral-leaf-caps-preview",
+        "original_path": ".research/orientation-check.log",
+        "worktree_head": "083af68e3291ffa2ed7d99f034437915007cec72"
+      }
+    ]
+  },
+  {
+    "path": "risk-blockwise-partial-clone-imbalance/scratch/general-blockwise-clone-check.py",
+    "kind": "script",
+    "original_path": ".research/general-blockwise-clone-check.py",
+    "original_sha256": "9631cf17eb2034309438a97a016ed96d7ce754f80ed3e12fcba152b83c8e31c3",
+    "worktree_head": "08a8ffbdc62c13d16845a20f5054c0e0a3d4f75e"
+  },
+  {
+    "path": "risk-blockwise-partial-clone-imbalance/scratch/general-blockwise-clone-check.txt",
+    "kind": "record",
+    "original_path": ".research/general-blockwise-clone-check.txt",
+    "original_sha256": "b9bfb636953b6c188e0a2d3bbefcd5bf13563e66a1168e2098bf440dbae487d5",
+    "worktree_head": "08a8ffbdc62c13d16845a20f5054c0e0a3d4f75e",
+    "matching_copies": [
+      {
+        "worktree": "risk-general-blockwise-clone-imbalance",
+        "original_path": ".research/check-c27add1.txt",
+        "worktree_head": "c27add108400ee61dfb6852d205579be8dfc335f"
+      }
+    ]
+  },
+  {
+    "path": "risk-blockwise-partial-clone-imbalance/scratch/partial-blockwise-clone-check.py",
+    "kind": "script",
+    "original_path": ".research/partial-blockwise-clone-check.py",
+    "original_sha256": "628e39eb9157fe7e6ddfe123d083f62a3a2a91ca6f0770c8e30e0204f5712615",
+    "worktree_head": "08a8ffbdc62c13d16845a20f5054c0e0a3d4f75e"
+  },
+  {
+    "path": "risk-bounded-cycle-rank-reciprocal-core/scratch/bounded-rank-core-check.py",
+    "kind": "script",
+    "original_path": ".research/bounded-rank-core-check.py",
+    "original_sha256": "30fbf91a7c41b46275e2051f9eee410f38187fa14441b6b2c50455358848d8d9",
+    "worktree_head": "32cb754b656acf12a79e44d62df560b1058e8ab3"
+  },
+  {
+    "path": "risk-bounded-cycle-rank-reciprocal-core/scratch/bounded-rank-core-check.txt",
+    "kind": "record",
+    "original_path": ".research/bounded-rank-core-check.txt",
+    "original_sha256": "e0b70768b6c17e3c152dbcfbd71cf9a0b734a66f9231ed7d2d8c99934bacf5f7",
+    "worktree_head": "32cb754b656acf12a79e44d62df560b1058e8ab3",
+    "matching_copies": [
+      {
+        "worktree": "risk-r260-reciprocal-core-release-preview",
+        "original_path": ".research/r260-capped-core-replay.txt",
+        "worktree_head": "af37a268d339f61cbd63ad79afb082bd4ad71930"
+      }
+    ]
+  },
+  {
+    "path": "risk-bounded-cycle-rank-reciprocal-core/scratch/directed_oracle.py",
+    "kind": "script",
+    "original_path": ".research/directed_oracle.py",
+    "original_sha256": "2724fa260a1f1c19eb6fa3d630cb398add9b5748950746cc7b45d03ec1b1c320",
+    "worktree_head": "32cb754b656acf12a79e44d62df560b1058e8ab3"
+  },
+  {
+    "path": "risk-bounded-cycle-rank-reciprocal-core/scratch/one-way-cycle-check.py",
+    "kind": "script",
+    "original_path": ".research/one-way-cycle-check.py",
+    "original_sha256": "e3d6e02db6f1078564b7f359b260a1ab4e52654b059ae9cfafcdc503f10787e3",
+    "worktree_head": "32cb754b656acf12a79e44d62df560b1058e8ab3"
+  },
+  {
+    "path": "risk-bounded-cycle-rank-reciprocal-core/scratch/reciprocal-blocks-check.py",
+    "kind": "script",
+    "original_path": ".research/reciprocal-blocks-check.py",
+    "original_sha256": "8a42ca93518c0fdeb6498f5ccb0f660cac0f86a7b559bf1d145adecb25c7a372",
+    "worktree_head": "32cb754b656acf12a79e44d62df560b1058e8ab3"
+  },
+  {
+    "path": "risk-bounded-height-full-opening/scratch/bounded-height-unit-hub-check.py",
+    "kind": "script",
+    "original_path": ".research/bounded-height-unit-hub-check.py",
+    "original_sha256": "4446013da5ac609c4d9920d1598fdb67c9b7f6d98f56cd9a78d7fc1121fd87c0",
+    "worktree_head": "470b72923d67025f4a5c2a7f744c1ccb2a7be000"
+  },
+  {
+    "path": "risk-bounded-height-full-opening/scratch/bounded-height-unit-hub-check.txt",
+    "kind": "record",
+    "original_path": ".research/bounded-height-unit-hub-check.txt",
+    "original_sha256": "37d86cafa59ce37f021b096afa23b82bbd9277da2fe67f11ff559c86e54f9644",
+    "worktree_head": "470b72923d67025f4a5c2a7f744c1ccb2a7be000"
+  },
+  {
+    "path": "risk-bounded-height-full-opening/scratch/full-opening-set-cover-check.py",
+    "kind": "script",
+    "original_path": ".research/full-opening-set-cover-check.py",
+    "original_sha256": "56700cb5ab5ea5b8060e2504f0bd9440a152884814d7c19ed71414a809bd0a95",
+    "worktree_head": "470b72923d67025f4a5c2a7f744c1ccb2a7be000"
+  },
+  {
+    "path": "risk-bounded-height-full-opening/scratch/full-opening-unit-profile-bounded-height-check.py",
+    "kind": "script",
+    "original_path": ".research/full-opening-unit-profile-bounded-height-check.py",
+    "original_sha256": "3e011278f4099baef3392b723a65e35b6a4c22f6f043ee05f8c0f95a0b732672",
+    "worktree_head": "470b72923d67025f4a5c2a7f744c1ccb2a7be000"
+  },
+  {
+    "path": "risk-bounded-height-full-opening/scratch/full-opening-unit-profile-bounded-height-check.txt",
+    "kind": "record",
+    "original_path": ".research/full-opening-unit-profile-bounded-height-check.txt",
+    "original_sha256": "3928f06cc6414a5ccf70b0e6ce73a56efccdd48164a1ecc925871b34b6871e2b",
+    "worktree_head": "470b72923d67025f4a5c2a7f744c1ccb2a7be000",
+    "matching_copies": [
+      {
+        "worktree": "risk-unrestricted-full-open-hardness",
+        "original_path": ".research/full-opening-unit-profile-bounded-height-check.txt",
+        "worktree_head": "f3e4663278b7634b5bb56a61dd7b149918fa5ea1"
+      }
+    ]
+  },
+  {
+    "path": "risk-bounded-integrity-fixed-charge-ptas/scratch/bounded-integrity-check.py",
+    "kind": "script",
+    "original_path": ".research/bounded-integrity-check.py",
+    "original_sha256": "149725376a41aae31e3da1c82a0256691cc18dc653cba418da14ff20d5cd5c0d",
+    "worktree_head": "00d6cfb934b9da5a0fb63ad803d435550bf2f97a"
+  },
+  {
+    "path": "risk-bounded-integrity-fixed-charge-ptas/scratch/bounded-integrity-check.txt",
+    "kind": "record",
+    "original_path": ".research/bounded-integrity-check.txt",
+    "original_sha256": "82b2bcade60fa9c653354a02d8fe764d6dbd0e2b0811ce17e15a20e4fbd294ee",
+    "worktree_head": "00d6cfb934b9da5a0fb63ad803d435550bf2f97a"
+  },
+  {
+    "path": "risk-bounded-integrity-fixed-charge-ptas/scratch/bounded-integrity-final.txt",
+    "kind": "record",
+    "original_path": ".research/bounded-integrity-final.txt",
+    "original_sha256": "5e771d94f3d491eaa459f8f45c22fa37e76d36655838e7e6316b26f9d3f28619",
+    "worktree_head": "00d6cfb934b9da5a0fb63ad803d435550bf2f97a"
+  },
+  {
+    "path": "risk-bounded-leaf-relief-approx/scratch/bounded-leaf-relief-check.py",
+    "kind": "script",
+    "original_path": ".research/bounded-leaf-relief-check.py",
+    "original_sha256": "0f42ee608343a83672bee84e6ec77282795d51f0553b8212e6b09de1fd4491a7",
+    "worktree_head": "2ed5845d883fd52f0bf2b3072ddef3cbf55b63a7"
+  },
+  {
+    "path": "risk-bounded-leaf-relief-approx/scratch/bounded-leaf-relief-check.txt",
+    "kind": "record",
+    "original_path": ".research/bounded-leaf-relief-check.txt",
+    "original_sha256": "76bbed33deb8042580bb2382ca09a87c1255709cd0fdcd330c883a2b0c15f8ca",
+    "worktree_head": "2ed5845d883fd52f0bf2b3072ddef3cbf55b63a7"
+  },
+  {
+    "path": "risk-bounded-leaf-relief-approx/scratch/full-opening-set-cover-check.py",
+    "kind": "script",
+    "original_path": ".research/full-opening-set-cover-check.py",
+    "original_sha256": "56700cb5ab5ea5b8060e2504f0bd9440a152884814d7c19ed71414a809bd0a95",
+    "worktree_head": "2ed5845d883fd52f0bf2b3072ddef3cbf55b63a7"
+  },
+  {
+    "path": "risk-bounded-rank-arbitrary-diagonal-charges/scratch/arbitrary-diagonal-check.py",
+    "kind": "script",
+    "original_path": ".research/arbitrary-diagonal-check.py",
+    "original_sha256": "b1668d4d995b2c65443d1520c9114d2a5e2d5f7dc050d17f5844f5ed36adeb77",
+    "worktree_head": "9253fbef3dd42fd24ae0f0964650e1136466fd72"
+  },
+  {
+    "path": "risk-bounded-rank-arbitrary-diagonal-charges/scratch/arbitrary-diagonal-check.txt",
+    "kind": "record",
+    "original_path": ".research/arbitrary-diagonal-check.txt",
+    "original_sha256": "819799afbbf9e26ccf347562fb5f0bcf62f8af3d8b4d6cc2f212c40dd6fef65f",
+    "worktree_head": "9253fbef3dd42fd24ae0f0964650e1136466fd72",
+    "matching_copies": [
+      {
+        "worktree": "risk-r271-fixed-rank-diagonal-pricing-preview",
+        "original_path": ".research/r271-arbitrary-replay.txt",
+        "worktree_head": "43e5de8297c3a4a4da5ae3a45fd6a85a11374b7e"
+      }
+    ]
+  },
+  {
+    "path": "risk-bounded-rank-arbitrary-diagonal-charges/scratch/directed_oracle.py",
+    "kind": "script",
+    "original_path": ".research/directed_oracle.py",
+    "original_sha256": "2724fa260a1f1c19eb6fa3d630cb398add9b5748950746cc7b45d03ec1b1c320",
+    "worktree_head": "9253fbef3dd42fd24ae0f0964650e1136466fd72"
+  },
+  {
+    "path": "risk-bounded-rank-arbitrary-diagonal-charges/scratch/hub-cycle-rank-check.py",
+    "kind": "script",
+    "original_path": ".research/hub-cycle-rank-check.py",
+    "original_sha256": "f243c19be98b0ee86ffce02b23bad69ffce37d68411181f44b2cd2d755ab7d93",
+    "worktree_head": "9253fbef3dd42fd24ae0f0964650e1136466fd72"
+  },
+  {
+    "path": "risk-bounded-rank-arbitrary-diagonal-charges/scratch/single-imbalance-check.py",
+    "kind": "script",
+    "original_path": ".research/single-imbalance-check.py",
+    "original_sha256": "d3b4292c04af1bd9cfa1341de5c33d53caf6814f98099be83bc7f864fd45eefe",
+    "worktree_head": "9253fbef3dd42fd24ae0f0964650e1136466fd72"
+  },
+  {
+    "path": "risk-bounded-rank-diagonal-mode-lists/scratch/arbitrary-diagonal-check.py",
+    "kind": "script",
+    "original_path": ".research/arbitrary-diagonal-check.py",
+    "original_sha256": "b1668d4d995b2c65443d1520c9114d2a5e2d5f7dc050d17f5844f5ed36adeb77",
+    "worktree_head": "4d518aa70efa069ebedab90e81fc5bc7891e5322"
+  },
+  {
+    "path": "risk-bounded-rank-diagonal-mode-lists/scratch/directed_oracle.py",
+    "kind": "script",
+    "original_path": ".research/directed_oracle.py",
+    "original_sha256": "2724fa260a1f1c19eb6fa3d630cb398add9b5748950746cc7b45d03ec1b1c320",
+    "worktree_head": "4d518aa70efa069ebedab90e81fc5bc7891e5322"
+  },
+  {
+    "path": "risk-bounded-rank-diagonal-mode-lists/scratch/hub-cycle-rank-check.py",
+    "kind": "script",
+    "original_path": ".research/hub-cycle-rank-check.py",
+    "original_sha256": "f243c19be98b0ee86ffce02b23bad69ffce37d68411181f44b2cd2d755ab7d93",
+    "worktree_head": "4d518aa70efa069ebedab90e81fc5bc7891e5322"
+  },
+  {
+    "path": "risk-bounded-rank-diagonal-mode-lists/scratch/rank-tiered-check.py",
+    "kind": "script",
+    "original_path": ".research/rank-tiered-check.py",
+    "original_sha256": "a597ae86a169ae63ac727b4bbe7d496204556bd518218f7aed4e2a3d0d1cd7e5",
+    "worktree_head": "4d518aa70efa069ebedab90e81fc5bc7891e5322"
+  },
+  {
+    "path": "risk-bounded-rank-diagonal-mode-lists/scratch/rank-tiered-check.txt",
+    "kind": "record",
+    "original_path": ".research/rank-tiered-check.txt",
+    "original_sha256": "0745cdfb23fb9a14e8a9b52fd3714498ecabfacb1b1fbd25573c7c7a089a664a",
+    "worktree_head": "4d518aa70efa069ebedab90e81fc5bc7891e5322",
+    "matching_copies": [
+      {
+        "worktree": "risk-r271-fixed-rank-diagonal-pricing-preview",
+        "original_path": ".research/r271-tiered-replay.txt",
+        "worktree_head": "43e5de8297c3a4a4da5ae3a45fd6a85a11374b7e"
+      }
+    ]
+  },
+  {
+    "path": "risk-bounded-rank-diagonal-mode-lists/scratch/single-imbalance-check.py",
+    "kind": "script",
+    "original_path": ".research/single-imbalance-check.py",
+    "original_sha256": "d3b4292c04af1bd9cfa1341de5c33d53caf6814f98099be83bc7f864fd45eefe",
+    "worktree_head": "4d518aa70efa069ebedab90e81fc5bc7891e5322"
+  },
+  {
+    "path": "risk-center-link-half-witness/outputs/verify-bipartite-core-unary.py",
+    "kind": "script",
+    "original_path": "build/verify-bipartite-core-unary.py",
+    "original_sha256": "4455a70295c2a5dc425156d07f46b851b3f17239d15d93137cc9a46410ac7c34",
+    "worktree_head": "5ed55128b4a465e995b37080862583e8ffe4b5bc"
+  },
+  {
+    "path": "risk-center-link-half-witness/outputs/verify-bipartite-core-unary.txt",
+    "kind": "record",
+    "original_path": "build/verify-bipartite-core-unary.txt",
+    "original_sha256": "0a9f7d7fcd9a9bcbbec6089bfa3f193316400059fa49c8b2fe04d3a834ac47f1",
+    "worktree_head": "5ed55128b4a465e995b37080862583e8ffe4b5bc"
+  },
+  {
+    "path": "risk-center-link-half-witness/outputs/verify-center-link-arbitrary-cycles-sample.txt",
+    "kind": "record",
+    "original_path": "build/verify-center-link-arbitrary-cycles-sample.txt",
+    "original_sha256": "ae86796798ad2e81e0fa7a773971693ec270ba3c30deed3bfb7aea5910a0df9e",
+    "worktree_head": "5ed55128b4a465e995b37080862583e8ffe4b5bc"
+  },
+  {
+    "path": "risk-center-link-half-witness/outputs/verify-center-link-common-demand.py",
+    "kind": "script",
+    "original_path": "build/verify-center-link-common-demand.py",
+    "original_sha256": "3e85c520d01c9bde19694be0cfeace278c1f5a827d2f3e0631d7046c2aa5fe68",
+    "worktree_head": "5ed55128b4a465e995b37080862583e8ffe4b5bc"
+  },
+  {
+    "path": "risk-center-link-half-witness/outputs/verify-center-link-common-demand.txt",
+    "kind": "record",
+    "original_path": "build/verify-center-link-common-demand.txt",
+    "original_sha256": "7e51ecd5626f0baaa48b5704829ce1814b9e84aa5a2e6679a479a965cf10c44e",
+    "worktree_head": "5ed55128b4a465e995b37080862583e8ffe4b5bc"
+  },
+  {
+    "path": "risk-center-link-half-witness/scratch/check-center-link-half-witness.py",
+    "kind": "script",
+    "original_path": ".research/check-center-link-half-witness.py",
+    "original_sha256": "ab40bf3cc3a1c108eaf2d7b51b06a1774c41a22e3118850e31c29b7aa20b606b",
+    "worktree_head": "5ed55128b4a465e995b37080862583e8ffe4b5bc"
+  },
+  {
+    "path": "risk-clique-boundary-hitting-cover/scratch/clique-hitting-exact-audit.py",
+    "kind": "script",
+    "original_path": ".research/clique-hitting-exact-audit.py",
+    "original_sha256": "575c595ea1eff61da982c89304782493bd966dc8ba5cae868e63b9a6abe29b5d",
+    "worktree_head": "ea96850d424943f0f10b1a4c42ff9fd9a116ffd9"
+  },
+  {
+    "path": "risk-clique-boundary-hitting-cover/scratch/clique-hitting-exact-audit.txt",
+    "kind": "record",
+    "original_path": ".research/clique-hitting-exact-audit.txt",
+    "original_sha256": "5968609c4a3e37f1429e5a27924910d6108d50eb6dfe37b3018c892d396e43ec",
+    "worktree_head": "ea96850d424943f0f10b1a4c42ff9fd9a116ffd9"
+  },
+  {
+    "path": "risk-clique-boundary-hitting-cover/scratch/clique-hitting-exact-final.txt",
+    "kind": "record",
+    "original_path": ".research/clique-hitting-exact-final.txt",
+    "original_sha256": "c82f2a4eba63f717adb858e38f182a4728e7cb51ab495f285d12bc54075b0786",
+    "worktree_head": "ea96850d424943f0f10b1a4c42ff9fd9a116ffd9"
+  },
+  {
+    "path": "risk-clique-boundary-hitting-cover/scratch/clique-hitting-public-both-3-final.txt",
+    "kind": "record",
+    "original_path": ".research/clique-hitting-public-both-3-final.txt",
+    "original_sha256": "d9602cf20b9a1cceff4b78fb44647f750969a4993eebb197fa63812dc4f9f5b5",
+    "worktree_head": "ea96850d424943f0f10b1a4c42ff9fd9a116ffd9"
+  },
+  {
+    "path": "risk-clique-boundary-hitting-cover/scratch/clique-hitting-public-both-3.txt",
+    "kind": "record",
+    "original_path": ".research/clique-hitting-public-both-3.txt",
+    "original_sha256": "73b13e87c18b2c3b4e2942c0fb030e70cc8b2d4c8ee6e072dee3b6aec94c761e",
+    "worktree_head": "ea96850d424943f0f10b1a4c42ff9fd9a116ffd9"
+  },
+  {
+    "path": "risk-clique-boundary-hitting-cover/scratch/clique-hitting-public-both-final.txt",
+    "kind": "record",
+    "original_path": ".research/clique-hitting-public-both-final.txt",
+    "original_sha256": "36c0403aede1d8fd7630e87ac0416f7a1d811b0f84efd36634877a5456630e6f",
+    "worktree_head": "ea96850d424943f0f10b1a4c42ff9fd9a116ffd9"
+  },
+  {
+    "path": "risk-clique-boundary-hitting-cover/scratch/clique-hitting-public-both.txt",
+    "kind": "record",
+    "original_path": ".research/clique-hitting-public-both.txt",
+    "original_sha256": "fcd908bcdb5d758fd12ac090e4918743ac73a68331e831b1268aabdcd4a002ee",
+    "worktree_head": "ea96850d424943f0f10b1a4c42ff9fd9a116ffd9"
+  },
+  {
+    "path": "risk-clique-boundary-hitting-cover/scratch/clique-hitting-public-cycle-3.txt",
+    "kind": "record",
+    "original_path": ".research/clique-hitting-public-cycle-3.txt",
+    "original_sha256": "447824d994266b0b890c8e9003c20d06d52630168d7c011a68aa678ad2135c8d",
+    "worktree_head": "ea96850d424943f0f10b1a4c42ff9fd9a116ffd9"
+  },
+  {
+    "path": "risk-clique-boundary-hitting-cover/scratch/clique-hitting-public-cycle-final.txt",
+    "kind": "record",
+    "original_path": ".research/clique-hitting-public-cycle-final.txt",
+    "original_sha256": "a74b8425044f89334fb1b73416fae9197389e87152bc6bf8f3df17f84fdb5167",
+    "worktree_head": "ea96850d424943f0f10b1a4c42ff9fd9a116ffd9"
+  },
+  {
+    "path": "risk-clique-boundary-hitting-cover/scratch/clique-hitting-public-cycle.txt",
+    "kind": "record",
+    "original_path": ".research/clique-hitting-public-cycle.txt",
+    "original_sha256": "0eb90460e36ee3e697d4ecc463603a84e5cff68fc79eca4a5302937878626044",
+    "worktree_head": "ea96850d424943f0f10b1a4c42ff9fd9a116ffd9"
+  },
+  {
+    "path": "risk-clone-bounded-scc-repairs/scratch/bounded-scc-repairs-check.py",
+    "kind": "script",
+    "original_path": ".research/bounded-scc-repairs-check.py",
+    "original_sha256": "a48a3da92de6c243ac2d8e97c9815e8d27edcd422e1c053fdb3319e36ff7e53f",
+    "worktree_head": "ccebc7276680dc067f8f3256db2d173f2db9cdd9"
+  },
+  {
+    "path": "risk-clone-bounded-scc-repairs/scratch/bounded-scc-repairs-check.txt",
+    "kind": "record",
+    "original_path": ".research/bounded-scc-repairs-check.txt",
+    "original_sha256": "ded9aa45639d194b1635c84c82b2b9855d1ab9e61250c2c4ba35dbc9293ffb4b",
+    "worktree_head": "ccebc7276680dc067f8f3256db2d173f2db9cdd9",
+    "matching_copies": [
+      {
+        "worktree": "risk-r277-small-scc-clone-repairs-preview",
+        "original_path": ".research/r277-historical-replay.txt",
+        "worktree_head": "8ba002c5e6dccc1789a523de4a4b8c1503f790e5"
+      }
+    ]
+  },
+  {
+    "path": "risk-clone-bounded-scc-repairs/scratch/clone-deviation-check.py",
+    "kind": "script",
+    "original_path": ".research/clone-deviation-check.py",
+    "original_sha256": "e99646840f30a2c5dc8421497750bcdc06ad61b79a305e7bcb1cf7d5fd1be9ee",
+    "worktree_head": "ccebc7276680dc067f8f3256db2d173f2db9cdd9"
+  },
+  {
+    "path": "risk-clone-bounded-scc-repairs/scratch/single-deviation-check.py",
+    "kind": "script",
+    "original_path": ".research/single-deviation-check.py",
+    "original_sha256": "2165a799cd6594553afcff2b9b4f048503bd65d5d5203696292f57d028bfcffd",
+    "worktree_head": "ccebc7276680dc067f8f3256db2d173f2db9cdd9"
+  },
+  {
+    "path": "risk-clone-deviation-treewidth/scratch/clone-deviation-check.py",
+    "kind": "script",
+    "original_path": ".research/clone-deviation-check.py",
+    "original_sha256": "e99646840f30a2c5dc8421497750bcdc06ad61b79a305e7bcb1cf7d5fd1be9ee",
+    "worktree_head": "d5d9fc87660ee2aeab498a3542c2ce52b97bb969"
+  },
+  {
+    "path": "risk-clone-deviation-treewidth/scratch/clone-deviation-check.txt",
+    "kind": "record",
+    "original_path": ".research/clone-deviation-check.txt",
+    "original_sha256": "42252ffe1fbaed5e3240a1a60272c927e840d6ba258b27eb33d57e1a05552a12",
+    "worktree_head": "d5d9fc87660ee2aeab498a3542c2ce52b97bb969",
+    "matching_copies": [
+      {
+        "worktree": "risk-r273-directed-deviation-treewidth-preview",
+        "original_path": ".research/r273-historical-replay.txt",
+        "worktree_head": "7d29509024a0fba47991e09b688857f1838e6027"
+      }
+    ]
+  },
+  {
+    "path": "risk-clone-deviation-treewidth/scratch/two-unit-integral-gadget-check.py",
+    "kind": "script",
+    "original_path": ".research/two-unit-integral-gadget-check.py",
+    "original_sha256": "d85536865d1487d3e47a53a37f92da7bb0d02cd3568bf2a2f5924f8fd48d72ce",
+    "worktree_head": "d5d9fc87660ee2aeab498a3542c2ce52b97bb969"
+  },
+  {
+    "path": "risk-clone-deviation-treewidth/scratch/two-unit-integral-gadget-check.txt",
+    "kind": "record",
+    "original_path": ".research/two-unit-integral-gadget-check.txt",
+    "original_sha256": "04c33e6c6cb8dfb4b5f4c93f9c53b93c5bcd197ea6ea87d96f91b1cfb145ed06",
+    "worktree_head": "d5d9fc87660ee2aeab498a3542c2ce52b97bb969"
+  },
+  {
+    "path": "risk-clone-feedback-repairs/scratch/bounded-scc-repairs-check.py",
+    "kind": "script",
+    "original_path": ".research/bounded-scc-repairs-check.py",
+    "original_sha256": "a48a3da92de6c243ac2d8e97c9815e8d27edcd422e1c053fdb3319e36ff7e53f",
+    "worktree_head": "911116ce18e9e59757ab1b167c75f380ea90db8c"
+  },
+  {
+    "path": "risk-clone-feedback-repairs/scratch/clone-deviation-check.py",
+    "kind": "script",
+    "original_path": ".research/clone-deviation-check.py",
+    "original_sha256": "e99646840f30a2c5dc8421497750bcdc06ad61b79a305e7bcb1cf7d5fd1be9ee",
+    "worktree_head": "911116ce18e9e59757ab1b167c75f380ea90db8c"
+  },
+  {
+    "path": "risk-clone-feedback-repairs/scratch/clone-feedback-check.py",
+    "kind": "script",
+    "original_path": ".research/clone-feedback-check.py",
+    "original_sha256": "049f8cd8472aad6926d620e89600cf3c32cd90ed5f5e9fa85158dec49d069ac2",
+    "worktree_head": "911116ce18e9e59757ab1b167c75f380ea90db8c"
+  },
+  {
+    "path": "risk-clone-feedback-repairs/scratch/clone-feedback-final-check.txt",
+    "kind": "record",
+    "original_path": ".research/clone-feedback-final-check.txt",
+    "original_sha256": "1e77927b9b91c7fa901b42c1a69d7f2912cbf8ae0821570ec7b718b30e824cda",
+    "worktree_head": "911116ce18e9e59757ab1b167c75f380ea90db8c"
+  },
+  {
+    "path": "risk-clone-feedback-repairs/scratch/single-deviation-check.py",
+    "kind": "script",
+    "original_path": ".research/single-deviation-check.py",
+    "original_sha256": "2165a799cd6594553afcff2b9b4f048503bd65d5d5203696292f57d028bfcffd",
+    "worktree_head": "911116ce18e9e59757ab1b167c75f380ea90db8c"
+  },
+  {
+    "path": "risk-clone-single-deviation/scratch/all-cell-deviation-dp-check.py",
+    "kind": "script",
+    "original_path": ".research/all-cell-deviation-dp-check.py",
+    "original_sha256": "2417e4641183736d8aba781ac8e5b30aad2e96696e519bda09f04559d1387d94",
+    "worktree_head": "ed22830f563592934e66b15af1035173bdf4a331"
+  },
+  {
+    "path": "risk-clone-single-deviation/scratch/all-cell-deviation-dp-check.txt",
+    "kind": "record",
+    "original_path": ".research/all-cell-deviation-dp-check.txt",
+    "original_sha256": "bed120a2c193db63e84e54182ef64a874fe1ed2a18949d2fdb6d6b6150a51466",
+    "worktree_head": "ed22830f563592934e66b15af1035173bdf4a331"
+  },
+  {
+    "path": "risk-clone-single-deviation/scratch/clone-deviation-check.py",
+    "kind": "script",
+    "original_path": ".research/clone-deviation-check.py",
+    "original_sha256": "e99646840f30a2c5dc8421497750bcdc06ad61b79a305e7bcb1cf7d5fd1be9ee",
+    "worktree_head": "ed22830f563592934e66b15af1035173bdf4a331"
+  },
+  {
+    "path": "risk-clone-single-deviation/scratch/single-deviation-check.py",
+    "kind": "script",
+    "original_path": ".research/single-deviation-check.py",
+    "original_sha256": "2165a799cd6594553afcff2b9b4f048503bd65d5d5203696292f57d028bfcffd",
+    "worktree_head": "ed22830f563592934e66b15af1035173bdf4a331"
+  },
+  {
+    "path": "risk-clone-single-deviation/scratch/single-deviation-check.txt",
+    "kind": "record",
+    "original_path": ".research/single-deviation-check.txt",
+    "original_sha256": "434616984768fff81eb7b63687fed885b88bee7f291939f8c608c374ceafcaf7",
+    "worktree_head": "ed22830f563592934e66b15af1035173bdf4a331"
+  },
+  {
+    "path": "risk-clone-two-deviations/scratch/clone-deviation-check.py",
+    "kind": "script",
+    "original_path": ".research/clone-deviation-check.py",
+    "original_sha256": "e99646840f30a2c5dc8421497750bcdc06ad61b79a305e7bcb1cf7d5fd1be9ee",
+    "worktree_head": "08ebe0f3d250fd95ad47a4e4c32fb35689e3dfb8"
+  },
+  {
+    "path": "risk-clone-two-deviations/scratch/single-deviation-check.py",
+    "kind": "script",
+    "original_path": ".research/single-deviation-check.py",
+    "original_sha256": "2165a799cd6594553afcff2b9b4f048503bd65d5d5203696292f57d028bfcffd",
+    "worktree_head": "08ebe0f3d250fd95ad47a4e4c32fb35689e3dfb8"
+  },
+  {
+    "path": "risk-clone-two-deviations/scratch/two-deviation-check.py",
+    "kind": "script",
+    "original_path": ".research/two-deviation-check.py",
+    "original_sha256": "e77cdb7636e660be55886367bc875649d2e9f20dd86c222524dee2003faa0e06",
+    "worktree_head": "08ebe0f3d250fd95ad47a4e4c32fb35689e3dfb8"
+  },
+  {
+    "path": "risk-clone-two-deviations/scratch/two-deviation-check.txt",
+    "kind": "record",
+    "original_path": ".research/two-deviation-check.txt",
+    "original_sha256": "cc1f08370e197dcf2f5d5829376d36a28ec8b0f5b3957ff890662371c214fb99",
+    "worktree_head": "08ebe0f3d250fd95ad47a4e4c32fb35689e3dfb8"
+  },
+  {
+    "path": "risk-common-hub-capacity-opening-thresholds/scratch/common-hub-capacity-909d-exact.log",
+    "kind": "record",
+    "original_path": ".research/common-hub-capacity-909d-exact.log",
+    "original_sha256": "8c170655cbe62ac657578f7ff3298771b97144a99fd0480e3a7e212a423f7cc8",
+    "worktree_head": "909d72d395cfb7c15380d9f2e48df8334a037fca"
+  },
+  {
+    "path": "risk-common-hub-capacity-opening-thresholds/scratch/common-hub-capacity-unequal-check.py",
+    "kind": "script",
+    "original_path": ".research/common-hub-capacity-unequal-check.py",
+    "original_sha256": "c7a095c355a38bebf293218cbe395f7c69c163d3668f5189e8977b14c7ff0047",
+    "worktree_head": "909d72d395cfb7c15380d9f2e48df8334a037fca"
+  },
+  {
+    "path": "risk-dec4-blockwise-publication-continuation/scratch/root-consistent-block-orientation-oracle.log",
+    "kind": "record",
+    "original_path": ".research/root-consistent-block-orientation-oracle.log",
+    "original_sha256": "96073805baa26f7386149275a70fcad1bebca2eaa62f21467d7b921c4c549acc",
+    "worktree_head": "76ea897f35fd874f9dfc3219179e04d784fa98bb"
+  },
+  {
+    "path": "risk-dec4-blockwise-publication-continuation/scratch/root-consistent-block-orientation-oracle.py",
+    "kind": "script",
+    "original_path": ".research/root-consistent-block-orientation-oracle.py",
+    "original_sha256": "5d3823a3fe88f489c4b3469f0f60d0e302b92a634c1961f1fb069432571ee181",
+    "worktree_head": "76ea897f35fd874f9dfc3219179e04d784fa98bb"
+  },
+  {
+    "path": "risk-dec4-blockwise-publication-continuation/scratch/root-oriented-transport-preprocessing-oracle.log",
+    "kind": "record",
+    "original_path": ".research/root-oriented-transport-preprocessing-oracle.log",
+    "original_sha256": "9b90f9f81d2e25ed05197beb743089ab161c1842db0daec04be7ed1ba69f0dad",
+    "worktree_head": "76ea897f35fd874f9dfc3219179e04d784fa98bb"
+  },
+  {
+    "path": "risk-dec4-blockwise-publication-continuation/scratch/root-oriented-transport-preprocessing-oracle.py",
+    "kind": "script",
+    "original_path": ".research/root-oriented-transport-preprocessing-oracle.py",
+    "original_sha256": "b4d5ffa78435f2738ddf1de032cd6b64d7ea7a5be500a3479b5df8ba07904c6b",
+    "worktree_head": "76ea897f35fd874f9dfc3219179e04d784fa98bb"
+  },
+  {
+    "path": "risk-dec4-corrected-staged-continuation/scratch/root-two-flow-projection-oracle.log",
+    "kind": "record",
+    "original_path": ".research/root-two-flow-projection-oracle.log",
+    "original_sha256": "cdf1144e7ed1d58e432e10ee2d0d7d995c92da94b248fb6989ccc0401711d25b",
+    "worktree_head": "51738a92af1d50ab418250d30add6ca10c0819c5"
+  },
+  {
+    "path": "risk-dec4-corrected-staged-continuation/scratch/root-two-flow-projection-oracle.py",
+    "kind": "script",
+    "original_path": ".research/root-two-flow-projection-oracle.py",
+    "original_sha256": "d38238c16416ad74e343fe00e5f3ef43ef7585ae0f2351fb7fbe602ccd226717",
+    "worktree_head": "51738a92af1d50ab418250d30add6ca10c0819c5"
+  },
+  {
+    "path": "risk-dec4-directional-priority-continuation/scratch/root-adjacent-imbalance-path-oracle.log",
+    "kind": "record",
+    "original_path": ".research/root-adjacent-imbalance-path-oracle.log",
+    "original_sha256": "593b39c8aaf0bf09941044c55eec5dfa8733d7a08eae069ee9e3fe0fe9d0fc66",
+    "worktree_head": "9731694a2de025b309551467c1cf190143f6fd2c"
+  },
+  {
+    "path": "risk-dec4-directional-priority-continuation/scratch/root-adjacent-imbalance-path-oracle.py",
+    "kind": "script",
+    "original_path": ".research/root-adjacent-imbalance-path-oracle.py",
+    "original_sha256": "5f2f0b262d0baf80b1a275c45b1069f9902e50d66876c50b17e3a0fb6208f280",
+    "worktree_head": "9731694a2de025b309551467c1cf190143f6fd2c"
+  },
+  {
+    "path": "risk-dec4-pricing-guide-continuation/scratch/root-adjacent-multiple-imbalance-oracle.log",
+    "kind": "record",
+    "original_path": ".research/root-adjacent-multiple-imbalance-oracle.log",
+    "original_sha256": "1f610123e418cd773c6e2c4d0510e294e7b0bc42e2ea4e55b4ab5623c0652695",
+    "worktree_head": "ff9ac90058c629a35566bc25c3ea787f07feb6da"
+  },
+  {
+    "path": "risk-dec4-pricing-guide-continuation/scratch/root-adjacent-multiple-imbalance-oracle.py",
+    "kind": "script",
+    "original_path": ".research/root-adjacent-multiple-imbalance-oracle.py",
+    "original_sha256": "fe16e4950c48ac33c0ff839b7da6c68f948a21bb283ec3a454207a16eb4fd7dc",
+    "worktree_head": "ff9ac90058c629a35566bc25c3ea787f07feb6da"
+  },
+  {
+    "path": "risk-dec4-pricing-guide-continuation/scratch/root-adjacent-partial-imbalance-oracle.log",
+    "kind": "record",
+    "original_path": ".research/root-adjacent-partial-imbalance-oracle.log",
+    "original_sha256": "1d27ea7e71e2c1d30b1991ef210655ab51b956981d01a4fb84ffcb444b44e8ce",
+    "worktree_head": "ff9ac90058c629a35566bc25c3ea787f07feb6da"
+  },
+  {
+    "path": "risk-dec4-pricing-guide-continuation/scratch/root-adjacent-partial-imbalance-oracle.py",
+    "kind": "script",
+    "original_path": ".research/root-adjacent-partial-imbalance-oracle.py",
+    "original_sha256": "f1a8d7af3e49effdad2df8bcc69fa8257fb0d6fbafacb80f26e56b5e9faa99f3",
+    "worktree_head": "ff9ac90058c629a35566bc25c3ea787f07feb6da"
+  },
+  {
+    "path": "risk-dec4-pricing-guide-continuation/scratch/root-blockwise-imbalance-oracle.log",
+    "kind": "record",
+    "original_path": ".research/root-blockwise-imbalance-oracle.log",
+    "original_sha256": "a4c9b8841784a5ebf7086630f48e2f0cac980a46e451e08530c233e6276fc9e7",
+    "worktree_head": "ff9ac90058c629a35566bc25c3ea787f07feb6da"
+  },
+  {
+    "path": "risk-dec4-pricing-guide-continuation/scratch/root-blockwise-imbalance-oracle.py",
+    "kind": "script",
+    "original_path": ".research/root-blockwise-imbalance-oracle.py",
+    "original_sha256": "45f9c6aef705985e34928c2ee1e9da304b9971dea2aed2a3c08da77fa30ecf31",
+    "worktree_head": "ff9ac90058c629a35566bc25c3ea787f07feb6da"
+  },
+  {
+    "path": "risk-dec4-pricing-guide-continuation/scratch/root-partial-blockwise-imbalance-oracle.log",
+    "kind": "record",
+    "original_path": ".research/root-partial-blockwise-imbalance-oracle.log",
+    "original_sha256": "6158e4e5d03f3b41f643944e0f5a6dee5cdd00e6464b069e8a6410827d6d6149",
+    "worktree_head": "ff9ac90058c629a35566bc25c3ea787f07feb6da"
+  },
+  {
+    "path": "risk-dec4-pricing-guide-continuation/scratch/root-partial-blockwise-imbalance-oracle.py",
+    "kind": "script",
+    "original_path": ".research/root-partial-blockwise-imbalance-oracle.py",
+    "original_sha256": "39971326e504f9290064ba68a64a08190ddefe3597c4107d3728882c70ae57e3",
+    "worktree_head": "ff9ac90058c629a35566bc25c3ea787f07feb6da"
+  },
+  {
+    "path": "risk-dec4-replay-corrected-continuation/scratch/root-reciprocal-two-unit-oracle.log",
+    "kind": "record",
+    "original_path": ".research/root-reciprocal-two-unit-oracle.log",
+    "original_sha256": "ad969f2086f52796c1c4c5c9a6730b1053fe85f2c0d0e790bac677a8158e9251",
+    "worktree_head": "7ead6e0fdd28d504a5bb66a4aad1bae6739a9f5f"
+  },
+  {
+    "path": "risk-dec4-replay-corrected-continuation/scratch/root-reciprocal-two-unit-oracle.py",
+    "kind": "script",
+    "original_path": ".research/root-reciprocal-two-unit-oracle.py",
+    "original_sha256": "65e3356c930859cbd7278fcb9266871ad3a727a4e8c327918ce70ef5abf0c1bc",
+    "worktree_head": "7ead6e0fdd28d504a5bb66a4aad1bae6739a9f5f"
+  },
+  {
+    "path": "risk-directed-clone-preprocessing/scratch/check-35fec80.txt",
+    "kind": "record",
+    "original_path": ".research/check-35fec80.txt",
+    "original_sha256": "d4d1c411b9d4f8bbf6a744ee2d91d89555d13021ea3a5d9108966c0f8adefbe1",
+    "worktree_head": "35fec80140b79822f606f8747ca9a8c0b82a9fba",
+    "matching_copies": [
+      {
+        "worktree": "risk-directed-clone-preprocessing-r258-preview",
+        "original_path": ".research/check-aff782f.txt",
+        "worktree_head": "c6b64d51a58371c2cad55022e4f4f9e53aa70468"
+      },
+      {
+        "worktree": "risk-directed-support-next-release-preview",
+        "original_path": ".research/directed-preprocessing-check.txt",
+        "worktree_head": "3afea4e26822618013df6b05999edc066373b70b"
+      }
+    ]
+  },
+  {
+    "path": "risk-directed-clone-preprocessing/scratch/directed-preprocessing-check.py",
+    "kind": "script",
+    "original_path": ".research/directed-preprocessing-check.py",
+    "original_sha256": "a91e272248d1fc70f2ad0f40b55cb28e8436e7126ecf18920d91edec4a5c49dd",
+    "worktree_head": "35fec80140b79822f606f8747ca9a8c0b82a9fba"
+  },
+  {
+    "path": "risk-directed-one-hub-fixed-charge-robust/scratch/check_directed_one_hub.py",
+    "kind": "script",
+    "original_path": ".research/check_directed_one_hub.py",
+    "original_sha256": "2724fa260a1f1c19eb6fa3d630cb398add9b5748950746cc7b45d03ec1b1c320",
+    "worktree_head": "65fc9677f20f8d13d3fd0db85f31270caaef2290"
+  },
+  {
+    "path": "risk-directed-one-hub-fixed-charge-robust/scratch/one-hub-finite-mode-check.py",
+    "kind": "script",
+    "original_path": ".research/one-hub-finite-mode-check.py",
+    "original_sha256": "7087e2aab8bec7cf3b44180276fb3d796ef4b9babda12c9b77194ab978c442a9",
+    "worktree_head": "65fc9677f20f8d13d3fd0db85f31270caaef2290"
+  },
+  {
+    "path": "risk-directed-one-hub-fixed-charge-robust/scratch/one-hub-finite-mode-check.txt",
+    "kind": "record",
+    "original_path": ".research/one-hub-finite-mode-check.txt",
+    "original_sha256": "f5a75894534a634f9ce5fbee927f4d6f73eaaddf4a4be57bb407ce0e128d22b7",
+    "worktree_head": "65fc9677f20f8d13d3fd0db85f31270caaef2290"
+  },
+  {
+    "path": "risk-directed-one-hub-fixed-charge-robust/scratch/one-hub-finite-mode-final.txt",
+    "kind": "record",
+    "original_path": ".research/one-hub-finite-mode-final.txt",
+    "original_sha256": "8b3fd77eb96b6cb196e5c135ed8ed1c98ad83f1245ed0eb69fe8a247f95567a3",
+    "worktree_head": "65fc9677f20f8d13d3fd0db85f31270caaef2290",
+    "matching_copies": [
+      {
+        "worktree": "risk-one-hub-connected-fee-prefixes",
+        "original_path": ".research/connected-prefixes-replay-53f9969.log",
+        "worktree_head": "53f99696ba53324d7a816027db6af97de336cc9b"
+      }
+    ]
+  },
+  {
+    "path": "risk-directional-excess-two-unit-matching/scratch/check-8c87e73.txt",
+    "kind": "record",
+    "original_path": ".research/check-8c87e73.txt",
+    "original_sha256": "7685299dc304c5e42751ca72a7d6074b3f4d9431256632caac4217c5bc5ed56d",
+    "worktree_head": "8c87e73791bee2d8a08274ff6cc10e16b8ccc60c",
+    "matching_copies": [
+      {
+        "worktree": "risk-directional-excess-two-unit-priority-preview",
+        "original_path": ".research/check-a5a399f.txt",
+        "worktree_head": "50df175b69b56f0df83f9a2fc430a92b71bf8e4b"
+      }
+    ]
+  },
+  {
+    "path": "risk-directional-excess-two-unit-matching/scratch/directional-excess-two-unit-check.py",
+    "kind": "script",
+    "original_path": ".research/directional-excess-two-unit-check.py",
+    "original_sha256": "3b04f29cd0e39cb2fa23b05a3ab31333d0ff35de58302dcd9ef640f72c59e7cc",
+    "worktree_head": "8c87e73791bee2d8a08274ff6cc10e16b8ccc60c"
+  },
+  {
+    "path": "risk-fixed-path-block-scratch/bridge_oracle.py",
+    "kind": "dependency",
+    "original_path": "bridge_oracle.py",
+    "original_sha256": "a93f60f999745eae893dc79bab5245736fd1fb692a3963d17a0f14e61fccd2c8",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-fixed-path-block-scratch/check_fixed_path_block.py",
+    "kind": "dependency",
+    "original_path": "check_fixed_path_block.py",
+    "original_sha256": "c6f46dc9af0611e1cfe84200fa56bd8462f35d74f7756f2ef298b1ac9a126165",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-fixed-path-block-scratch/check_theta_fixed_charge.py",
+    "kind": "dependency",
+    "original_path": "check_theta_fixed_charge.py",
+    "original_sha256": "8ae0c27678aefb6ed7b9feab58398f1a7e0ec020dc78ae4d2f5e5bf83517c5b0",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-hub-imbalance-cycle-rank/scratch/hub-cycle-rank-check.py",
+    "kind": "script",
+    "original_path": ".research/hub-cycle-rank-check.py",
+    "original_sha256": "f243c19be98b0ee86ffce02b23bad69ffce37d68411181f44b2cd2d755ab7d93",
+    "worktree_head": "f91d85db9fa35cffc357b3b61ef4f503a74fb824"
+  },
+  {
+    "path": "risk-hub-imbalance-cycle-rank/scratch/hub-cycle-rank-check.txt",
+    "kind": "record",
+    "original_path": ".research/hub-cycle-rank-check.txt",
+    "original_sha256": "e99a004230404b6d7f10de1b292c2701607aa4ed155c534616ae34062f7653ba",
+    "worktree_head": "f91d85db9fa35cffc357b3b61ef4f503a74fb824",
+    "matching_copies": [
+      {
+        "worktree": "risk-hub-nets-directed-forest-release-preview",
+        "original_path": ".research/hub-nets-oracle-cycle-rank.log",
+        "worktree_head": "1e5faaa9356708beaffa7ef252d5d2b6ad6eb513"
+      }
+    ]
+  },
+  {
+    "path": "risk-hub-imbalance-cycle-rank/scratch/single-imbalance-check.py",
+    "kind": "script",
+    "original_path": ".research/single-imbalance-check.py",
+    "original_sha256": "d3b4292c04af1bd9cfa1341de5c33d53caf6814f98099be83bc7f864fd45eefe",
+    "worktree_head": "f91d85db9fa35cffc357b3b61ef4f503a74fb824"
+  },
+  {
+    "path": "risk-hub-nets-directed-forest-release-preview/scratch/forest-parent-cap-control.log",
+    "kind": "record",
+    "original_path": ".research/forest-parent-cap-control.log",
+    "original_sha256": "6c2f8b5cdd4978cb984e841caba85e7bd4f5e4ef4455a1f7fc2e4be55276e3b8",
+    "worktree_head": "1e5faaa9356708beaffa7ef252d5d2b6ad6eb513"
+  },
+  {
+    "path": "risk-hub-nets-directed-forest-release-preview/scratch/forest-parent-cap-control.py",
+    "kind": "script",
+    "original_path": ".research/forest-parent-cap-control.py",
+    "original_sha256": "e7422996651038a20498eb039d2be618fafb59d43213470053c4fe72da30a67e",
+    "worktree_head": "1e5faaa9356708beaffa7ef252d5d2b6ad6eb513"
+  },
+  {
+    "path": "risk-hub-nets-directed-forest-release-preview/scratch/hub-nets-oracle-forest.log",
+    "kind": "record",
+    "original_path": ".research/hub-nets-oracle-forest.log",
+    "original_sha256": "0908aa22485756e83a505b9d41033fbdc49d41682f9883c3e28b2dea1068ac75",
+    "worktree_head": "1e5faaa9356708beaffa7ef252d5d2b6ad6eb513"
+  },
+  {
+    "path": "risk-hub-nets-directed-forest-release-preview/scratch/hub-nets-oracle-four-terminal.log",
+    "kind": "record",
+    "original_path": ".research/hub-nets-oracle-four-terminal.log",
+    "original_sha256": "6a581e5c797975015d0d074139d770c8cd77309ecabbcf74e9133e449a85ddae",
+    "worktree_head": "1e5faaa9356708beaffa7ef252d5d2b6ad6eb513"
+  },
+  {
+    "path": "risk-hub-nets-directed-forest-release-preview/scratch/hub-nets-oracle-one-unit.log",
+    "kind": "record",
+    "original_path": ".research/hub-nets-oracle-one-unit.log",
+    "original_sha256": "23637f9cf95298c3bd2f793fdc4c89a7bec78f60e50a7616dd4977acc23cf3d7",
+    "worktree_head": "1e5faaa9356708beaffa7ef252d5d2b6ad6eb513",
+    "matching_copies": [
+      {
+        "worktree": "risk-single-unit-hub-imbalance",
+        "original_path": ".research/single-imbalance-check.txt",
+        "worktree_head": "6f8f60009645e9c45f934b908d0da29b6b14ea55"
+      }
+    ]
+  },
+  {
+    "path": "risk-independent-priced-buffer-support/scratch/bounded-rank-core-check.py",
+    "kind": "script",
+    "original_path": ".research/bounded-rank-core-check.py",
+    "original_sha256": "30fbf91a7c41b46275e2051f9eee410f38187fa14441b6b2c50455358848d8d9",
+    "worktree_head": "f8cdaf8519f1ed4440795b2c7f2aab965056ba82"
+  },
+  {
+    "path": "risk-independent-priced-buffer-support/scratch/directed_oracle.py",
+    "kind": "script",
+    "original_path": ".research/directed_oracle.py",
+    "original_sha256": "2724fa260a1f1c19eb6fa3d630cb398add9b5748950746cc7b45d03ec1b1c320",
+    "worktree_head": "f8cdaf8519f1ed4440795b2c7f2aab965056ba82"
+  },
+  {
+    "path": "risk-independent-priced-buffer-support/scratch/independent-priced-check.py",
+    "kind": "script",
+    "original_path": ".research/independent-priced-check.py",
+    "original_sha256": "c9a57412d64d4cc3183324b7c450c4a43b861f74a4656357a39ae0059cbba51f",
+    "worktree_head": "f8cdaf8519f1ed4440795b2c7f2aab965056ba82"
+  },
+  {
+    "path": "risk-independent-priced-buffer-support/scratch/independent-priced-check.txt",
+    "kind": "record",
+    "original_path": ".research/independent-priced-check.txt",
+    "original_sha256": "979dbc5fc224db156b8b7f031b0ae6a60c14a256ae3fcf58d40a27775b56a9a0",
+    "worktree_head": "f8cdaf8519f1ed4440795b2c7f2aab965056ba82"
+  },
+  {
+    "path": "risk-independent-priced-buffer-support/scratch/independent-priced-many-components.py",
+    "kind": "script",
+    "original_path": ".research/independent-priced-many-components.py",
+    "original_sha256": "92cc2367a8e49eee557442145a04a5317ac05d4e8b04f7b13d13b914c8fdab34",
+    "worktree_head": "f8cdaf8519f1ed4440795b2c7f2aab965056ba82"
+  },
+  {
+    "path": "risk-independent-priced-buffer-support/scratch/independent-priced-many-components.txt",
+    "kind": "record",
+    "original_path": ".research/independent-priced-many-components.txt",
+    "original_sha256": "c6588947eccf3f73e1fd23400974e9d97dcc98e05dcf1ee344acdd82054ea8eb",
+    "worktree_head": "f8cdaf8519f1ed4440795b2c7f2aab965056ba82"
+  },
+  {
+    "path": "risk-independent-priced-buffer-support/scratch/one-way-cycle-check.py",
+    "kind": "script",
+    "original_path": ".research/one-way-cycle-check.py",
+    "original_sha256": "e3d6e02db6f1078564b7f359b260a1ab4e52654b059ae9cfafcdc503f10787e3",
+    "worktree_head": "f8cdaf8519f1ed4440795b2c7f2aab965056ba82"
+  },
+  {
+    "path": "risk-independent-priced-buffer-support/scratch/reciprocal-blocks-check.py",
+    "kind": "script",
+    "original_path": ".research/reciprocal-blocks-check.py",
+    "original_sha256": "8a42ca93518c0fdeb6498f5ccb0f660cac0f86a7b559bf1d145adecb25c7a372",
+    "worktree_head": "f8cdaf8519f1ed4440795b2c7f2aab965056ba82"
+  },
+  {
+    "path": "risk-leaf-relief-pricing-release-preview/scratch/leaf-relief-oracle-complement.log",
+    "kind": "record",
+    "original_path": ".research/leaf-relief-oracle-complement.log",
+    "original_sha256": "37f8636a44f6dcfae89965700d0678d2abaacb44323c57cd52c56e4d6ecddfc6",
+    "worktree_head": "0642ac8c2c571e3bbe324e46049d048b5f439c47"
+  },
+  {
+    "path": "risk-leaf-relief-pricing-release-preview/scratch/leaf-relief-oracle-curves.log",
+    "kind": "record",
+    "original_path": ".research/leaf-relief-oracle-curves.log",
+    "original_sha256": "a0186698e6bcf7254280f6e47f942db2aeb483b24fbc361b54ea0bb93035c16b",
+    "worktree_head": "0642ac8c2c571e3bbe324e46049d048b5f439c47"
+  },
+  {
+    "path": "risk-leaf-relief-pricing-release-preview/scratch/leaf-relief-oracle-discount.log",
+    "kind": "record",
+    "original_path": ".research/leaf-relief-oracle-discount.log",
+    "original_sha256": "d6b4087ffc064a86e890a6f412016be9d8994b4372648e148c305cc83571f9f7",
+    "worktree_head": "0642ac8c2c571e3bbe324e46049d048b5f439c47"
+  },
+  {
+    "path": "risk-leaf-relief-pricing-release-preview/scratch/leaf-relief-oracle-greedy.log",
+    "kind": "record",
+    "original_path": ".research/leaf-relief-oracle-greedy.log",
+    "original_sha256": "7476df873fdd1d3cc929df2e7fbb4a76c748287966e3af73b47d68cad838a599",
+    "worktree_head": "0642ac8c2c571e3bbe324e46049d048b5f439c47"
+  },
+  {
+    "path": "risk-leaf-relief-pricing-release-preview/scratch/leaf-relief-oracle-increment.log",
+    "kind": "record",
+    "original_path": ".research/leaf-relief-oracle-increment.log",
+    "original_sha256": "3afaa13616f0a3f20918dc6d48652fcf9d6860405c6f3ffa007675656fbc00fc",
+    "worktree_head": "0642ac8c2c571e3bbe324e46049d048b5f439c47"
+  },
+  {
+    "path": "risk-leaf-relief-pricing-release-preview/scratch/leaf-relief-oracle-multi.log",
+    "kind": "record",
+    "original_path": ".research/leaf-relief-oracle-multi.log",
+    "original_sha256": "6b5430606c4832b4a67785f593c7c6908baa59eefe250756e019f60a30e6baaf",
+    "worktree_head": "0642ac8c2c571e3bbe324e46049d048b5f439c47"
+  },
+  {
+    "path": "risk-one-hub-fixed-charge-interval/scratch/one-hub-replay-0f93d18.txt",
+    "kind": "record",
+    "original_path": ".research/one-hub-replay-0f93d18.txt",
+    "original_sha256": "8f6a8c377df1c86d9fb0b6fbb23823622e09ce03985aa850ea826ac263f8ae46",
+    "worktree_head": "0f93d18f6b7a6bb1fc7402f190fc6aa0b706fa0a",
+    "matching_copies": [
+      {
+        "worktree": "risk-one-hub-fixed-charge-interval",
+        "original_path": ".research/one-hub-symmetric-final.txt",
+        "worktree_head": "0f93d18f6b7a6bb1fc7402f190fc6aa0b706fa0a"
+      }
+    ]
+  },
+  {
+    "path": "risk-one-hub-fixed-charge-interval/scratch/one-hub-symmetric-check.py",
+    "kind": "script",
+    "original_path": ".research/one-hub-symmetric-check.py",
+    "original_sha256": "ad2f913974a025705424f2fcac0ef1340d522d54cc07be0cb01a6c5c365d138e",
+    "worktree_head": "0f93d18f6b7a6bb1fc7402f190fc6aa0b706fa0a"
+  },
+  {
+    "path": "risk-one-hub-fixed-charge-interval/scratch/one-hub-symmetric-check.txt",
+    "kind": "record",
+    "original_path": ".research/one-hub-symmetric-check.txt",
+    "original_sha256": "1f9ec67a4cf915b305311037c9533617164e7d40739f33b5b4b490e6116b5e90",
+    "worktree_head": "0f93d18f6b7a6bb1fc7402f190fc6aa0b706fa0a"
+  },
+  {
+    "path": "risk-one-way-cycle-fixed-charge/scratch/directed_oracle.py",
+    "kind": "script",
+    "original_path": ".research/directed_oracle.py",
+    "original_sha256": "2724fa260a1f1c19eb6fa3d630cb398add9b5748950746cc7b45d03ec1b1c320",
+    "worktree_head": "c8fd4417b14ca90da7445de3cc488972799fc2d6"
+  },
+  {
+    "path": "risk-one-way-cycle-fixed-charge/scratch/one-way-cycle-check.py",
+    "kind": "script",
+    "original_path": ".research/one-way-cycle-check.py",
+    "original_sha256": "e3d6e02db6f1078564b7f359b260a1ab4e52654b059ae9cfafcdc503f10787e3",
+    "worktree_head": "c8fd4417b14ca90da7445de3cc488972799fc2d6"
+  },
+  {
+    "path": "risk-one-way-cycle-fixed-charge/scratch/one-way-cycle-check.txt",
+    "kind": "record",
+    "original_path": ".research/one-way-cycle-check.txt",
+    "original_sha256": "dffc273f5e443098eea3dddbd39e3c8c6232cdeeedbc3f87e3867f93ea4ffb70",
+    "worktree_head": "c8fd4417b14ca90da7445de3cc488972799fc2d6"
+  },
+  {
+    "path": "risk-positive-clone-margin-scratch/check_asymmetric_unit_increment.py",
+    "kind": "dependency",
+    "original_path": "check_asymmetric_unit_increment.py",
+    "original_sha256": "85ce034e50872e79ce5ca7556858b4a8e47be2de0dbe9d191eeafc3b88311cbe",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-positive-clone-margin-scratch/check_bipartite_backbone_closed_ports.py",
+    "kind": "dependency",
+    "original_path": "check_bipartite_backbone_closed_ports.py",
+    "original_sha256": "44031e35b044068dd33f41472871bf1ee385f04fda1dfe54c36a3dfaa12df239",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-positive-clone-margin-scratch/check_bipartite_backbone_private_openings.py",
+    "kind": "dependency",
+    "original_path": "check_bipartite_backbone_private_openings.py",
+    "original_sha256": "ac3a363dc624e75efd338caef4f9567eb1d62b72ef829d2255be5f15ebc0c25e",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-positive-clone-margin-scratch/check_bipartite_backbone_split_four.py",
+    "kind": "dependency",
+    "original_path": "check_bipartite_backbone_split_four.py",
+    "original_sha256": "7389e21682482996d335404325b6591604ff0b30bcb56e39dd9e57f7566d4f5d",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-positive-clone-margin-scratch/check_bipartite_backbone_two_unit_attachments.py",
+    "kind": "dependency",
+    "original_path": "check_bipartite_backbone_two_unit_attachments.py",
+    "original_sha256": "ecdb280db87abfc60b002213a9393bbb1f4168edde3db1031bcf5b5d8f773187",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-positive-clone-margin-scratch/check_directional_excess_cycle_rank.py",
+    "kind": "dependency",
+    "original_path": "check_directional_excess_cycle_rank.py",
+    "original_sha256": "6dfcfe829a8ff409f011da61841e0922c65dfb0c4b1730fd35fa10c339087ee8",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-positive-clone-margin-scratch/check_nonbipartite_directional_parity.py",
+    "kind": "dependency",
+    "original_path": "check_nonbipartite_directional_parity.py",
+    "original_sha256": "23b077a239c86ebe0ba84fdbdd6de6e67ffd5f6502c7258bd43aeb7cf88765da",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-positive-clone-margin-scratch/check_reciprocal_two_unit_row_matching.py",
+    "kind": "dependency",
+    "original_path": "check_reciprocal_two_unit_row_matching.py",
+    "original_sha256": "aae07b85b21c51b586a671a7ca36bd6efbc5721bcc6ac0fbe192a0ba34aa01cb",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-positive-clone-margin-scratch/directed_oracle.py",
+    "kind": "dependency",
+    "original_path": "directed_oracle.py",
+    "original_sha256": "2724fa260a1f1c19eb6fa3d630cb398add9b5748950746cc7b45d03ec1b1c320",
+    "worktree_head": null
+  },
+  {
+    "path": "risk-private-port-linkability-rank/scratch/private-port-rank-check.py",
+    "kind": "dependency",
+    "original_path": ".research/private-port-rank-check.py",
+    "original_sha256": "7e4d8f4e9ecb0c018e8bb15d7e9f56d9ff6e40ade15163b7a6eb188483028b4f",
+    "worktree_head": "0dce7264351be1a780f3e625c8eb0a1ceea8a40b"
+  },
+  {
+    "path": "risk-private-port-linkability-rank/scratch/two-binary-attachments-check.py",
+    "kind": "dependency",
+    "original_path": ".research/two-binary-attachments-check.py",
+    "original_sha256": "63c7dc3fbc17438bcd7c0121cae1ad40f4d88df1d6916ae5a5fe2ab04464db7e",
+    "worktree_head": "0dce7264351be1a780f3e625c8eb0a1ceea8a40b"
+  },
+  {
+    "path": "risk-r254-crossing-density-replay/scratch/r254-assert-claims.py",
+    "kind": "script",
+    "original_path": ".research/r254-assert-claims.py",
+    "original_sha256": "e1b5bd6342251d38e3eea18b722ec2a0d6f2298697ca2ea9cf5f6eb5c486a31b",
+    "worktree_head": "7f0b6cb71feeb3511615a49ddf7e2fcfe8340df0"
+  },
+  {
+    "path": "risk-r254-crossing-density-replay/scratch/r254-complete.txt",
+    "kind": "record",
+    "original_path": ".research/r254-complete.txt",
+    "original_sha256": "5931125b45eb0a0b1ae59d4acc2b9466eb8f9ada4c51d1afc1207acf5429df77",
+    "worktree_head": "7f0b6cb71feeb3511615a49ddf7e2fcfe8340df0"
+  },
+  {
+    "path": "risk-r254-crossing-density-replay/scratch/r254-deficit.txt",
+    "kind": "record",
+    "original_path": ".research/r254-deficit.txt",
+    "original_sha256": "e7626674ccd3e2c889b07877de158a82e2abeb4647d3c1cafec498c2a1ead66f",
+    "worktree_head": "7f0b6cb71feeb3511615a49ddf7e2fcfe8340df0"
+  },
+  {
+    "path": "risk-r254-crossing-density-replay/scratch/r254-density-exact-oracle.py",
+    "kind": "script",
+    "original_path": ".research/r254-density-exact-oracle.py",
+    "original_sha256": "6afdfd8d396225920c45ea13e03827c90cd77fd1d10c4a3728851068937c54a9",
+    "worktree_head": "7f0b6cb71feeb3511615a49ddf7e2fcfe8340df0"
+  },
+  {
+    "path": "risk-r254-crossing-density-replay/scratch/r254-density-public-check.py",
+    "kind": "script",
+    "original_path": ".research/r254-density-public-check.py",
+    "original_sha256": "cb5fa9766610da0ab213b2953a06f727bfec7cdad4d0524329b3a0339907cd9f",
+    "worktree_head": "7f0b6cb71feeb3511615a49ddf7e2fcfe8340df0"
+  },
+  {
+    "path": "risk-r254-crossing-density-replay/scratch/r254-density.txt",
+    "kind": "record",
+    "original_path": ".research/r254-density.txt",
+    "original_sha256": "430905d1af3bc203a41ff92050ec6f4c348a1067a23d3673343949ab0af540c9",
+    "worktree_head": "7f0b6cb71feeb3511615a49ddf7e2fcfe8340df0"
+  },
+  {
+    "path": "risk-r254-crossing-density-replay/scratch/r254-old-deficit.txt",
+    "kind": "record",
+    "original_path": ".research/r254-old-deficit.txt",
+    "original_sha256": "4fe22e7619647511a6129eba3ea4beb4aa275117994627204becdc7248677c39",
+    "worktree_head": "7f0b6cb71feeb3511615a49ddf7e2fcfe8340df0"
+  },
+  {
+    "path": "risk-r254-crossing-density-replay/scratch/r254-old-density.txt",
+    "kind": "record",
+    "original_path": ".research/r254-old-density.txt",
+    "original_sha256": "8e9a0e97aea26ac00ba7e2ed29c3b154a34f63260017307ce5d76ffe51233808",
+    "worktree_head": "7f0b6cb71feeb3511615a49ddf7e2fcfe8340df0"
+  },
+  {
+    "path": "risk-r257-integral-leaf-caps-preview/scratch/check-fractional-diagonal-net.py",
+    "kind": "script",
+    "original_path": ".research/check-fractional-diagonal-net.py",
+    "original_sha256": "9ca108b3edb203a3f49f1689ce66de712c7fb0c6d4adf6838e2a622c65b9fc9c",
+    "worktree_head": "083af68e3291ffa2ed7d99f034437915007cec72"
+  },
+  {
+    "path": "risk-r257-integral-leaf-caps-preview/scratch/integral-leaf-caps-check.log",
+    "kind": "record",
+    "original_path": ".research/integral-leaf-caps-check.log",
+    "original_sha256": "2ff8c5971cf35896e56e095e8c7ee1eb5df57dddd01fa9dd27517c2f8d4eede4",
+    "worktree_head": "083af68e3291ffa2ed7d99f034437915007cec72"
+  },
+  {
+    "path": "risk-r260-reciprocal-core-release-preview/scratch/r260-independent-projection-check.py",
+    "kind": "script",
+    "original_path": ".research/r260-independent-projection-check.py",
+    "original_sha256": "657dcaf3b1d28298fe1b6e35975e62c88155f8143431055365e1814fade76a40",
+    "worktree_head": "af37a268d339f61cbd63ad79afb082bd4ad71930"
+  },
+  {
+    "path": "risk-r260-reciprocal-core-release-preview/scratch/r260-independent-projection-check.txt",
+    "kind": "record",
+    "original_path": ".research/r260-independent-projection-check.txt",
+    "original_sha256": "c7d8cc567a0987c90a7dd541eac79cf07850f23ec8b8b5d95cd651426743acd3",
+    "worktree_head": "af37a268d339f61cbd63ad79afb082bd4ad71930"
+  },
+  {
+    "path": "risk-r262-priced-directed-forests-preview/scratch/r262-tier-pricing-review.py",
+    "kind": "script",
+    "original_path": ".research/r262-tier-pricing-review.py",
+    "original_sha256": "40de39d05a7baff4381c6c4a63d55e47663f0c976158e0fd929b44b479477da4",
+    "worktree_head": "d674c68b81a6c1a4b730e37cc3ffd5d813864737"
+  },
+  {
+    "path": "risk-r262-priced-directed-forests-preview/scratch/r262-tier-pricing-review.txt",
+    "kind": "record",
+    "original_path": ".research/r262-tier-pricing-review.txt",
+    "original_sha256": "5b2cf17a9a2d0f05f30bac6793f4ee3f46223350dbae77306eae159b941abb5d",
+    "worktree_head": "d674c68b81a6c1a4b730e37cc3ffd5d813864737"
+  },
+  {
+    "path": "risk-r263-signed-net-components-preview/scratch/cactus-chord-components-check.py",
+    "kind": "script",
+    "original_path": ".research/cactus-chord-components-check.py",
+    "original_sha256": "133c668d08f83741db37147ef74ea744a601e73fba3c54b5113501e05c272d0a",
+    "worktree_head": "95e2f7d2a094e7714beece22bca7fce779c3cb44"
+  },
+  {
+    "path": "risk-r263-signed-net-components-preview/scratch/cactus-chord-components-check.txt",
+    "kind": "record",
+    "original_path": ".research/cactus-chord-components-check.txt",
+    "original_sha256": "314f8c952f2ed8ca9febef25882c0a88f323b9ba1ef983bbca0aae52b19cae96",
+    "worktree_head": "95e2f7d2a094e7714beece22bca7fce779c3cb44"
+  },
+  {
+    "path": "risk-r264-cactus-net-components-preview/scratch/arbitrary-block-grid-audit.py",
+    "kind": "script",
+    "original_path": ".research/arbitrary-block-grid-audit.py",
+    "original_sha256": "9757990328a3b577b2b9a055fbcc52f8c272c1ecbfdd1a82772367c802750d51",
+    "worktree_head": "a708dc7c6f64fcd997c330aa268c571a16e740cf"
+  },
+  {
+    "path": "risk-r264-cactus-net-components-preview/scratch/arbitrary-block-grid-audit.txt",
+    "kind": "record",
+    "original_path": ".research/arbitrary-block-grid-audit.txt",
+    "original_sha256": "23cd462f2303f25d3d7fa437cd40f7b3f7e4fecefa20a43cf4ff44f7ef0daa0a",
+    "worktree_head": "a708dc7c6f64fcd997c330aa268c571a16e740cf"
+  },
+  {
+    "path": "risk-r264-cactus-net-components-preview/scratch/cactus-chord-components-check.py",
+    "kind": "script",
+    "original_path": ".research/cactus-chord-components-check.py",
+    "original_sha256": "71e5077fc6ee8ed9639d1c91758fcaad6ac87f702ebf243ee4ebf8a6551529cb",
+    "worktree_head": "a708dc7c6f64fcd997c330aa268c571a16e740cf"
+  },
+  {
+    "path": "risk-r265-block-net-components-preview/scratch/arbitrary-block-grid-audit.py",
+    "kind": "script",
+    "original_path": ".research/arbitrary-block-grid-audit.py",
+    "original_sha256": "9757990328a3b577b2b9a055fbcc52f8c272c1ecbfdd1a82772367c802750d51",
+    "worktree_head": "3482f9c16236d9cf2576a2e48fc2e752755fc5a0"
+  },
+  {
+    "path": "risk-r265-block-net-components-preview/scratch/directed-geometric-grid-audit.py",
+    "kind": "script",
+    "original_path": ".research/directed-geometric-grid-audit.py",
+    "original_sha256": "fda4c31a2c88daf35dd5dd3514c6514c50cb4e7e4708f794c19058af50cc7b18",
+    "worktree_head": "3482f9c16236d9cf2576a2e48fc2e752755fc5a0"
+  },
+  {
+    "path": "risk-r265-block-net-components-preview/scratch/directed-geometric-grid-audit.txt",
+    "kind": "record",
+    "original_path": ".research/directed-geometric-grid-audit.txt",
+    "original_sha256": "45217ebaa08a1823ab34b3c7dba7a4fd179da61b36f75238c6fbd36d6a197be1",
+    "worktree_head": "3482f9c16236d9cf2576a2e48fc2e752755fc5a0"
+  },
+  {
+    "path": "risk-r266-directed-net-components-preview/scratch/dag-arc-capacity-audit.py",
+    "kind": "script",
+    "original_path": ".research/dag-arc-capacity-audit.py",
+    "original_sha256": "3d95205d7bb7220cae8bbd2cc0b4823fa5bff243355b8e1f3fc476c338290ded",
+    "worktree_head": "14c1e50e993c29132ed764be87af236dd9d64229"
+  },
+  {
+    "path": "risk-r266-directed-net-components-preview/scratch/dag-arc-capacity-audit.txt",
+    "kind": "record",
+    "original_path": ".research/dag-arc-capacity-audit.txt",
+    "original_sha256": "276060f896553da3e6900e30cd7cda172285970dc284fdb06d79bb1339a91d62",
+    "worktree_head": "14c1e50e993c29132ed764be87af236dd9d64229"
+  },
+  {
+    "path": "risk-r266-directed-net-components-preview/scratch/directed-geometric-grid-audit.py",
+    "kind": "script",
+    "original_path": ".research/directed-geometric-grid-audit.py",
+    "original_sha256": "fda4c31a2c88daf35dd5dd3514c6514c50cb4e7e4708f794c19058af50cc7b18",
+    "worktree_head": "14c1e50e993c29132ed764be87af236dd9d64229"
+  },
+  {
+    "path": "risk-r267-condensation-capacity-preview/scratch/arc-envelope-capacity-audit.py",
+    "kind": "script",
+    "original_path": ".research/arc-envelope-capacity-audit.py",
+    "original_sha256": "1a9b32c123667abe5b3b28a9e56b934738e7b1fdb021be8952e5f51cae101268",
+    "worktree_head": "b6cd3bc23c88514293f852ebecd066516bd1645e"
+  },
+  {
+    "path": "risk-r267-condensation-capacity-preview/scratch/arc-envelope-capacity-audit.txt",
+    "kind": "record",
+    "original_path": ".research/arc-envelope-capacity-audit.txt",
+    "original_sha256": "586d17644173bde6d1dfcbcf0a72937496fb9a272ed14113c05ac14f65b89f1b",
+    "worktree_head": "b6cd3bc23c88514293f852ebecd066516bd1645e"
+  },
+  {
+    "path": "risk-r267-condensation-capacity-preview/scratch/dag-arc-capacity-audit.py",
+    "kind": "script",
+    "original_path": ".research/dag-arc-capacity-audit.py",
+    "original_sha256": "3d95205d7bb7220cae8bbd2cc0b4823fa5bff243355b8e1f3fc476c338290ded",
+    "worktree_head": "b6cd3bc23c88514293f852ebecd066516bd1645e"
+  },
+  {
+    "path": "risk-r269-pairwise-capacity-trimming-preview/scratch/r269-pairwise-tightening-audit.py",
+    "kind": "script",
+    "original_path": ".research/r269-pairwise-tightening-audit.py",
+    "original_sha256": "0be88b65e49a73610febaf350b3448d59e2d6eeb41d36696f5a62182ab2c460d",
+    "worktree_head": "e1db90096f215e068ee5fcb79b8bf8ce52e74ea6"
+  },
+  {
+    "path": "risk-r269-pairwise-capacity-trimming-preview/scratch/r269-pairwise-tightening-audit.txt",
+    "kind": "record",
+    "original_path": ".research/r269-pairwise-tightening-audit.txt",
+    "original_sha256": "9630b0f6d6dddcd0c985ccd8c4451178399e7d70c31fea916737a697c3106849",
+    "worktree_head": "e1db90096f215e068ee5fcb79b8bf8ce52e74ea6"
+  },
+  {
+    "path": "risk-r271-fixed-rank-diagonal-pricing-preview/scratch/r271-cap-sensitive-review.py",
+    "kind": "script",
+    "original_path": ".research/r271-cap-sensitive-review.py",
+    "original_sha256": "3287ec0a2f9bf2fbdd085e1aa5f7287dfaf8aed7d84d07d7f83ce8d4e9492c00",
+    "worktree_head": "43e5de8297c3a4a4da5ae3a45fd6a85a11374b7e"
+  },
+  {
+    "path": "risk-r271-fixed-rank-diagonal-pricing-preview/scratch/r271-cap-sensitive-review.txt",
+    "kind": "record",
+    "original_path": ".research/r271-cap-sensitive-review.txt",
+    "original_sha256": "cdcdca284fb53758c74f28128843563d104d8e6dd69d0f6372ed13eaec720832",
+    "worktree_head": "43e5de8297c3a4a4da5ae3a45fd6a85a11374b7e"
+  },
+  {
+    "path": "risk-r271-fixed-rank-diagonal-pricing-preview/scratch/r271-path-replay.txt",
+    "kind": "record",
+    "original_path": ".research/r271-path-replay.txt",
+    "original_sha256": "c544e9a7efd2ef8a00867ee9d2f13d5a46a615e0137b66d5c26ce6fa264396ec",
+    "worktree_head": "43e5de8297c3a4a4da5ae3a45fd6a85a11374b7e"
+  },
+  {
+    "path": "risk-r273-directed-deviation-treewidth-preview/scratch/r273-two-clone-join-review.py",
+    "kind": "script",
+    "original_path": ".research/r273-two-clone-join-review.py",
+    "original_sha256": "3ef01d7f48b01febefc591cf3e6dfbb719f6ef6b477683744d0cef128ede99f8",
+    "worktree_head": "7d29509024a0fba47991e09b688857f1838e6027"
+  },
+  {
+    "path": "risk-r273-directed-deviation-treewidth-preview/scratch/r273-two-clone-join-review.txt",
+    "kind": "record",
+    "original_path": ".research/r273-two-clone-join-review.txt",
+    "original_sha256": "8f4b63dabb8c78aa24a1e932e1c4601bde0f08db1a7fca499466f4f43f75bfcc",
+    "worktree_head": "7d29509024a0fba47991e09b688857f1838e6027"
+  },
+  {
+    "path": "risk-r276-private-backbone-attachments-preview/scratch/r276-private-attachments-audit.py",
+    "kind": "script",
+    "original_path": ".research/r276-private-attachments-audit.py",
+    "original_sha256": "39be82fb0928399a7d95e5b62a07e2731b05ff8de1a7f1dcfcdfd631496cf804",
+    "worktree_head": "0e7f512419db062fbfc27fd7e77f07a033a5bbc6"
+  },
+  {
+    "path": "risk-r276-private-backbone-attachments-preview/scratch/r276-private-attachments-audit.txt",
+    "kind": "record",
+    "original_path": ".research/r276-private-attachments-audit.txt",
+    "original_sha256": "c379bf535295eb681eb48f323564414e83bca29c0719e1fcf4632aea80845b81",
+    "worktree_head": "0e7f512419db062fbfc27fd7e77f07a033a5bbc6"
+  },
+  {
+    "path": "risk-reciprocal-cycle-blocks/scratch/directed_oracle.py",
+    "kind": "script",
+    "original_path": ".research/directed_oracle.py",
+    "original_sha256": "2724fa260a1f1c19eb6fa3d630cb398add9b5748950746cc7b45d03ec1b1c320",
+    "worktree_head": "bd3f2a43f9392bbac5efb27224cef59d68d4f0fb"
+  },
+  {
+    "path": "risk-reciprocal-cycle-blocks/scratch/one-way-cycle-check.py",
+    "kind": "script",
+    "original_path": ".research/one-way-cycle-check.py",
+    "original_sha256": "e3d6e02db6f1078564b7f359b260a1ab4e52654b059ae9cfafcdc503f10787e3",
+    "worktree_head": "bd3f2a43f9392bbac5efb27224cef59d68d4f0fb"
+  },
+  {
+    "path": "risk-reciprocal-cycle-blocks/scratch/reciprocal-blocks-check.py",
+    "kind": "script",
+    "original_path": ".research/reciprocal-blocks-check.py",
+    "original_sha256": "8a42ca93518c0fdeb6498f5ccb0f660cac0f86a7b559bf1d145adecb25c7a372",
+    "worktree_head": "bd3f2a43f9392bbac5efb27224cef59d68d4f0fb"
+  },
+  {
+    "path": "risk-reciprocal-cycle-blocks/scratch/reciprocal-blocks-check.txt",
+    "kind": "record",
+    "original_path": ".research/reciprocal-blocks-check.txt",
+    "original_sha256": "c8565464634a6970c13064ff626f1f7130516ad6ae518faf2b0fafcc98655ad5",
+    "worktree_head": "bd3f2a43f9392bbac5efb27224cef59d68d4f0fb"
+  },
+  {
+    "path": "risk-reciprocal-two-unit-diagonal-matching/scratch/reciprocal-two-unit-check.py",
+    "kind": "script",
+    "original_path": ".research/reciprocal-two-unit-check.py",
+    "original_sha256": "aae07b85b21c51b586a671a7ca36bd6efbc5721bcc6ac0fbe192a0ba34aa01cb",
+    "worktree_head": "ba9b3a0c0d9bff63ca04ff431355b8e9814f5f94"
+  },
+  {
+    "path": "risk-reciprocal-two-unit-diagonal-matching/scratch/reciprocal-two-unit-check.txt",
+    "kind": "record",
+    "original_path": ".research/reciprocal-two-unit-check.txt",
+    "original_sha256": "9842ea16c7252e5fb366adc5867fdcb5eb1f70f4803e8f91b6a25f1b05df9d69",
+    "worktree_head": "ba9b3a0c0d9bff63ca04ff431355b8e9814f5f94"
+  },
+  {
+    "path": "risk-reciprocal-two-unit-priority-preview/scratch/reciprocal-two-unit-priority-oracle.log",
+    "kind": "record",
+    "original_path": ".research/reciprocal-two-unit-priority-oracle.log",
+    "original_sha256": "8afebae5652145076367013a8ea0e608753b091f8b0b26afca1cbbf61e9a7bbd",
+    "worktree_head": "a1fabae0228c4383866da5ade9d2dac55376d3f0"
+  },
+  {
+    "path": "risk-single-unit-hub-imbalance/scratch/single-imbalance-check.py",
+    "kind": "dependency",
+    "original_path": ".research/single-imbalance-check.py",
+    "original_sha256": "d3b4292c04af1bd9cfa1341de5c33d53caf6814f98099be83bc7f864fd45eefe",
+    "worktree_head": "6f8f60009645e9c45f934b908d0da29b6b14ea55"
+  },
+  {
+    "path": "risk-unrestricted-full-open-hardness/scratch/full-opening-set-cover-check.py",
+    "kind": "script",
+    "original_path": ".research/full-opening-set-cover-check.py",
+    "original_sha256": "a156ac9542837c24252a399e2161b3414d241a13572e65932e85c604aa07d8af",
+    "worktree_head": "f3e4663278b7634b5bb56a61dd7b149918fa5ea1"
+  },
+  {
+    "path": "risk-unrestricted-full-open-hardness/scratch/full-opening-set-cover-check.txt",
+    "kind": "record",
+    "original_path": ".research/full-opening-set-cover-check.txt",
+    "original_sha256": "d3542fec9b0f0ef7abf4289dc20291e583bf1548545f5ece38efb8cce4160b01",
+    "worktree_head": "f3e4663278b7634b5bb56a61dd7b149918fa5ea1",
+    "matching_copies": [
+      {
+        "worktree": "risk-unrestricted-full-opening",
+        "original_path": ".research/full-opening-set-cover-check.txt",
+        "worktree_head": "0415323c2e3e66c8d12fb276ad68920654e80a4f"
+      }
+    ]
+  },
+  {
+    "path": "risk-unrestricted-full-open-hardness/scratch/full-opening-unit-profile-bounded-height-check.py",
+    "kind": "script",
+    "original_path": ".research/full-opening-unit-profile-bounded-height-check.py",
+    "original_sha256": "3e011278f4099baef3392b723a65e35b6a4c22f6f043ee05f8c0f95a0b732672",
+    "worktree_head": "f3e4663278b7634b5bb56a61dd7b149918fa5ea1"
+  },
+  {
+    "path": "risk-unrestricted-full-opening/scratch/full-opening-set-cover-check.py",
+    "kind": "script",
+    "original_path": ".research/full-opening-set-cover-check.py",
+    "original_sha256": "56700cb5ab5ea5b8060e2504f0bd9440a152884814d7c19ed71414a809bd0a95",
+    "worktree_head": "0415323c2e3e66c8d12fb276ad68920654e80a4f"
+  },
+  {
+    "path": "risk-unrestricted-full-opening/scratch/full-opening-set-cover-exact-replay.txt",
+    "kind": "record",
+    "original_path": ".research/full-opening-set-cover-exact-replay.txt",
+    "original_sha256": "cddb80f711a41e224ba2a91761ff2d6847f42326e7491c0e104a7e88594814cb",
+    "worktree_head": "0415323c2e3e66c8d12fb276ad68920654e80a4f"
+  },
+  {
+    "path": "risk-weighted-block-tight-rounding/scratch/check-weighted-blocks.py",
+    "kind": "script",
+    "original_path": ".research/check-weighted-blocks.py",
+    "original_sha256": "9ce81fce8eeb531d74913f224482b1120305e7ee0a99bf2f47c08359652c01bb",
+    "worktree_head": "09a67e1f15bfb30d35895fa9709003bd4a2da7be"
+  },
+  {
+    "path": "risk-weighted-block-tight-rounding/scratch/weighted-block-assay.txt",
+    "kind": "record",
+    "original_path": ".research/weighted-block-assay.txt",
+    "original_sha256": "6a268079d7012fc2adb83a540682dd8a238e21d9eb8ce7a967928b6d48982001",
+    "worktree_head": "09a67e1f15bfb30d35895fa9709003bd4a2da7be"
+  },
+  {
+    "path": "simploidal-asymptotic-risk/outputs/ci-pr-1-sage/conda-explicit.txt",
+    "kind": "record",
+    "original_path": "build/ci-pr-1-sage/conda-explicit.txt",
+    "original_sha256": "2911bb1412a88ac4eac7e2201d4fc92f219171abd7574c784a2ff349690e07e5",
+    "worktree_head": "218f1ab9f61d262d9e3b527ef3878f9ed52b36cb"
+  },
+  {
+    "path": "simploidal-asymptotic-risk/outputs/ci-pr-1-sage/ore-source.json",
+    "kind": "record",
+    "original_path": "build/ci-pr-1-sage/ore-source.json",
+    "original_sha256": "516f89fb95f330321b083bd35bfb2fc419694f3c479a6098703a1b684c8b3fcb",
+    "worktree_head": "218f1ab9f61d262d9e3b527ef3878f9ed52b36cb"
+  },
+  {
+    "path": "simploidal-asymptotic-risk/outputs/ci-pr-1-sage/sage-smoke.json",
+    "kind": "record",
+    "original_path": "build/ci-pr-1-sage/sage-smoke.json",
+    "original_sha256": "88b0a1da596978f0434e2f5c5d8c998e97c3393f58725fa6b50bb667b025816b",
+    "worktree_head": "218f1ab9f61d262d9e3b527ef3878f9ed52b36cb"
+  },
+  {
+    "path": "simploidal-asymptotic-risk/scratch/harness-validation/graph-replay-input.json",
+    "kind": "record",
+    "original_path": ".research/harness-validation/graph-replay-input.json",
+    "original_sha256": "910cffb3353d1ac54fb09a74e658a2aa094cde9a6ff507525bc851b540cbd13f",
+    "worktree_head": "218f1ab9f61d262d9e3b527ef3878f9ed52b36cb"
+  },
+  {
+    "path": "simploidal-asymptotic-risk/scratch/harness-validation/simplex.json",
+    "kind": "record",
+    "original_path": ".research/harness-validation/simplex.json",
+    "original_sha256": "b16376b496c3d8a5587ba55ead666984686f646ff350474886cd7e7a232ce30b",
+    "worktree_head": "218f1ab9f61d262d9e3b527ef3878f9ed52b36cb"
+  }
+]

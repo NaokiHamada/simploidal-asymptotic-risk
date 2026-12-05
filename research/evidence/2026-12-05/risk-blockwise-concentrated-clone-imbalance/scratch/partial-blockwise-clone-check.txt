@@ -1,0 +1,1 @@
+Counter({'fixed mode comparisons': 1028, 'feasible comparisons': 992, 'instances': 143, 'simultaneous nontrivial block chord choices': 58, 'global imbalance increases': 2, 'empty block net family': 1, 'negative articulation reservation': 1})

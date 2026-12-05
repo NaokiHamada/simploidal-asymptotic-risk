@@ -1,0 +1,3 @@
+5,946 exhaustive reciprocal inputs on up to 3 labels
+375 random inputs including an odd cycle: [82, 231, 62] infeasible / zero / positive optimum
+222+ bit replay and two asymmetric negative controls

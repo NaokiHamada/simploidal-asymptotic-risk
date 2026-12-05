@@ -1,0 +1,2 @@
+strict truncation in both directions, infeasible base, and directed backbone recovery passed
+two-site cases / closed-feasible / open-feasible / strict truncation / general three-site checks [1198, 612, 991, 33, 38]

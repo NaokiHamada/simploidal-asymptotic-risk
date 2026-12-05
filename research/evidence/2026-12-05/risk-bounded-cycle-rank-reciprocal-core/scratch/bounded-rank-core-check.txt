@@ -1,0 +1,2 @@
+ambient-two/three singletons, barbell bridge, and combined one-short budget controls passed
+directed reciprocal core cases / feasible / zero / positive [78, 28, 19, 9]

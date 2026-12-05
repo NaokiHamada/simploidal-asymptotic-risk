@@ -1,0 +1,2 @@
+12 articulation queries and 9 composed witnesses follow uncollapsed exact budgets
+25 K4 subdivision kernel checks, loop and parallel ports, and a positive weighted FPTAS case passed

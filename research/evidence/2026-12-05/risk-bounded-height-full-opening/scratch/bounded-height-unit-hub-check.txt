@@ -1,0 +1,2 @@
+hand normalized exact cases (Fraction(2, 1), 1, 531) (Fraction(112, 55), 0, 531) (Fraction(3, 1), 1, 256)
+seeded normalized cases, modes, yes cases 12 7908 1

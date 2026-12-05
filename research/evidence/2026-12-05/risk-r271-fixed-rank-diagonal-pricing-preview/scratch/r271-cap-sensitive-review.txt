@@ -1,0 +1,2 @@
+Theta exact + one-short under both cap changes: 6, 2, 4, 0; singleton activation verified.
+Net reservation halves usable edge cap 2��1; ignoring it changes optimum 2��0.

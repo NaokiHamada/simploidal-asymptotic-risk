@@ -1,0 +1,2 @@
+single reciprocal, four separated, run of two, wholly reciprocal triangle controls passed
+rational reciprocal block cases / feasible / zero / positive [82, 45, 22, 23]

@@ -1,0 +1,12 @@
+dense15 None 256 529 1905 _CliqueBoundaryPlan 1480 [(882711, 1992, 10089, 103)] 86b13b6de3f6498be296eb0b1a6d87349d63fd88ce5df771446077e4d7eea87c
+dense15 None 255 529 1905 _CliqueBoundaryPlan No robust design meets its targets within max_additional_rows. [(882711, 1989, 10089, 103)] 10e5ce211c4ca2e703e86c9876e4423174dec9a533e25e7dc552a06b3b62550e
+dense15 3 256 529 1907 _CliqueBoundaryPlan 1480 [(855185, 1992, 10091, 103)] 56d6c723a494720806f97a6cea41b9b9263cab6d2a048720885cf19dbf48d594
+dense15 3 255 529 1907 _CliqueBoundaryPlan No robust design meets its targets within max_additional_rows. [(855185, 1989, 10091, 103)] df2fe70e233e2215c8710d81990a028dee3264db5b932e4c4e0b0227d9cf4885
+dense16 None 256 528 1901 NoneType The bounded robust target search exceeds its work limit. [(882848, 1992, 0, 0)] 222dc6b4aaea3f7807beb68c12cc7cf7cd3336c7628bbf4baa8763651b6557f5
+dense16 None 255 528 1901 NoneType The bounded robust target search exceeds its work limit. [(882848, 1989, 0, 0)] d8e5597b01b0c5c372e9199a42315256a9aa13dd5185aada24cff741bda01366
+dense16 3 256 528 1903 NoneType The bounded robust target search exceeds its work limit. [(855458, 1992, 0, 0)] adc62bc57ffeefc45e94cdb8b174835aa0c358cb68305d2e45395d726b246794
+dense16 3 255 528 1903 NoneType The bounded robust target search exceeds its work limit. [(855458, 1989, 0, 0)] 2774d0f03b08f30179454ed3d4a51268c4cc4be3fca01849e990a19c8e35266f
+cross0 None 257 544 1903 NoneType The bounded robust target search exceeds its work limit. [(878222, 1995, 0, 0)] 14730da187dd088fec3e7109375ece1fb289e7e842d192b7596c69d94ba2780c
+cross0 None 256 544 1903 NoneType The bounded robust target search exceeds its work limit. [(878222, 1992, 0, 0)] 5b12cbcfede8d2e3f67d76916682d8db37869b17080a7a649d0704fe91c7cc0c
+cross0 3 257 544 1905 NoneType The bounded robust target search exceeds its work limit. [(853143, 1995, 0, 0)] c521be7cc2420b382e8906dab90e602ba899fa21bce7c091898cabd4ec4a869f
+cross0 3 256 544 1905 NoneType The bounded robust target search exceeds its work limit. [(853143, 1992, 0, 0)] 50107edb76759071c08f3107c8b6dd74fce3cda5bef2681c5e1d69a0b12da80a

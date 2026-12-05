@@ -1,0 +1,2 @@
+half-integral triangle, binary forest, disconnected positive/infeasible, theta and K4 controls passed
+instances / opening modes / feasible modes / half-integral lifts [192, 1820, 485, 0]

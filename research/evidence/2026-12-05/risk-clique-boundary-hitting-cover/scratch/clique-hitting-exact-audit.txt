@@ -1,0 +1,8 @@
+tiny triangle-packing-gap None 2 112
+tiny greedy-order-gap None 2 134
+tiny rank-four-gap None 2 170
+600 exact comparisons, certificate misses 49
+classification 14 none [(True, 200), (True, 200)]
+classification 14 left [(False, 404), (True, 189)]
+classification 14 right [(False, 237), (True, 189)]
+classification 14 both [(False, 404), (True, 178)]

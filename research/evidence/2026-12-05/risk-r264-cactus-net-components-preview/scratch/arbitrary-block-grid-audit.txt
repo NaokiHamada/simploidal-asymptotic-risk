@@ -1,0 +1,3 @@
+diamond + capped cycle: (729, 486, [9, 1])
+random diamond+circular cases / exact mode comparisons / feasible: 48 768 396
+Exact coherent-cancellation witnesses inside optimized box: 60 cycles cancelled: 18

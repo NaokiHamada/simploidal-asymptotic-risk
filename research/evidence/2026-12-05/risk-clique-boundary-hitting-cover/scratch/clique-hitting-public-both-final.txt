@@ -1,0 +1,4 @@
+public 14 both None 126 420 214 False ('_BoundedRobustWorkLimit', 'The bounded robust target search exceeds its work limit.') [(936517, 936517, None)]
+public 14 both None 126 420 214 True 1222 [(936517, 928429, 88)]
+public 14 both None 126 420 213 False ('_BoundedRobustWorkLimit', 'The bounded robust target search exceeds its work limit.') [(936517, 936517, None)]
+public 14 both None 126 420 213 True ('ValueError', 'No robust design meets its targets within max_additional_rows.') [(936517, 928429, 88)]

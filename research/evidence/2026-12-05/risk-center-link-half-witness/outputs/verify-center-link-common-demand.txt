@@ -1,0 +1,1 @@
+Exact graph/demand pairs 3342 {'tree': 700, 'unicyclic': 1048, 'multicyclic': 1594}

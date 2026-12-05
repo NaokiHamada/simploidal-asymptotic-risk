@@ -1,0 +1,13 @@
+hand hub-own-fee-1 1 1 2 4 False
+hand hub-own-fee-3 2 2 2 4 False
+hand hub-own-fee-2 2 2 2 4 False
+hand tiny-true-cost 1/1329227995784915872903807060280344576 1/1329227995784915872903807060280344576 2 4 False
+hand rational-off-hub-paid 39/56 39/56 2 2 True
+hand nonzero-isolated-infeasible None None 2 1 False
+hand all-free-zero 0 0 2 2 False
+hand root-only 2 2 0 0 False
+hand zero-root 0 0 1 1 False
+hand K5-plus-chain-and-free-sites 1/100003 1/100003 2 3 False
+seeded {'intersections': 774, 'cases': 300, 'feasible': 224, 'infeasible': 76, 'non_nested_intersections': 7, 'rounded_zero': 64, 'strict_approx': 0}
+first nonnested (Case(r=(Fraction(4, 3), Fraction(1, 1), Fraction(1, 2), Fraction(0, 1), Fraction(3, 2), Fraction(1, 1), Fraction(4, 1), Fraction(0, 1)), edges=((0, 2, Fraction(4, 1)), (0, 4, None), (0, 5, Fraction(1, 1)), (0, 6, None), (1, 4, None), (3, 5, Fraction(5, 3))), c={0: Fraction(0, 1), 1: Fraction(0, 1), 2: Fraction(1, 4), 3: Fraction(0, 1), 4: Fraction(0, 1), 5: Fraction(1, 1), 6: Fraction(0, 1), 7: Fraction(0, 1)}, b={0: Fraction(4, 3), 1: Fraction(1, 1), 2: Fraction(1, 4), 4: Fraction(3, 2), 6: Fraction(4, 1)}, p={0: Fraction(1, 1), 1: Fraction(1, 1), 2: Fraction(1, 1), 4: Fraction(1, 1), 6: Fraction(1, 1)}), (frozenset({4}), (Fraction(0, 1), Fraction(1, 2)), frozenset({1}), (Fraction(1, 2), Fraction(4, 3)), (Fraction(1, 2), Fraction(1, 2))))
+first strict approximation None

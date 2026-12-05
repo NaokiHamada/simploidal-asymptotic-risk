@@ -1,0 +1,15 @@
+tiny triangle-packing-gap None 2 121
+tiny greedy-order-gap None 2 146
+tiny rank-four-gap None 2 179
+tiny full-rank-four-depth-two None 3 885
+600 exact comparisons, certificate misses 49
+recognition parity 100 labels none
+recognition parity 100 labels both
+recognition parity 100 labels cycle
+budget both recognition paid 1536 recognition capacity threshold 1536 solver with reserve 8141
+budget cycle recognition paid 1448 recognition capacity threshold 1500 solver with reserve 8053
+classification 14 none [(True, 200), (True, 200)]
+classification 14 left [(False, 404), (True, 172)]
+classification 14 right [(False, 237), (True, 172)]
+classification 14 both [(False, 404), (True, 144)]
+classification 14 cycle [(False, 469), (True, 232)]

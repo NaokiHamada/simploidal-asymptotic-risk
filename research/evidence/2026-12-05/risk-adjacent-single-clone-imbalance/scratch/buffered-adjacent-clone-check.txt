@@ -1,0 +1,1 @@
+Counter({'mode comparisons': 20145, 'feasible original modes': 17186, 'attachments': 704})

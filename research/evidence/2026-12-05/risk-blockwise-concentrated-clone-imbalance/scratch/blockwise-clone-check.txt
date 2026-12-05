@@ -1,0 +1,1 @@
+Counter({'fixed mode comparisons': 5777, 'feasible comparisons': 3990, 'feasible zero-transit comparisons': 3684, 'negative residual margin': 446, 'instances': 283})

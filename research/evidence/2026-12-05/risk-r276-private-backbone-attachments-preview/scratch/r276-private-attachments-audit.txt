@@ -1,0 +1,1 @@
+Counter({'global composition instances': 173, 'global composition feasible': 85, 'ineligible attachment': 76, 'positive forced singleton': 22, 'discounted convexity gadget': 2, 'forced paid or ineligible baseline': 1, 'separate edge convexity gadget': 1})
