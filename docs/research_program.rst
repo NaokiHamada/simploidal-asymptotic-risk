@@ -172,6 +172,8 @@ fitting queries and compares degree and allocated prediction risk.
 :doc:`paired_degree_validation` allocates independent validation
 readings to distinguish the risks of two fitted degrees and gives the exact
 minimax error at a hard validation budget under Gaussian reading noise.
+:doc:`variance_adaptive_degree_validation` reuses the variance pilots
+when known-variance allocation is unavailable.
 :doc:`zdt3_hidden_slice` hides the efficient slice in the input box,
 charges balanced contrast probes to estimate it, and propagates slice
 error to the structural certificates. The next benchmark can relax
