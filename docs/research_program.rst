@@ -160,6 +160,9 @@ Use existing finite-sample results
   :doc:`logarithmic_jitter_allocation` determines which sites dominate
   the proposal cost when some acceptance probabilities have logarithmic
   factors.
+  :doc:`covariance_uniform_jitter` gives a sitewise guarantee
+  without calibrating the observation covariance, assuming the
+  same covariance for the reference and displaced designs.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
