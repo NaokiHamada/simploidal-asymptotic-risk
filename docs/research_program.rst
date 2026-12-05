@@ -135,7 +135,12 @@ Use existing finite-sample results
   gives exact cutoffs at every count, governed by the least-penalized
   corner or side. The same result gives sharp side-dominated cutoffs
   for larger counts when the smallest parameter is below
-  :math:`3/2`. For fixed sites, use the six-, seven-,
+  :math:`3/2`.
+  When supplemental coordinates can be chosen,
+  :doc:`certified_random_design_repair` uses a fixed reference design
+  to enforce a conditional-risk ceiling and gives the asymptotic
+  exponent for the expected number of additional readings.
+  For fixed sites, use the six-, seven-,
   and twenty-reading benchmarks in
   :prf:ref:`prop-finite-design-fifth-degree-certified-sites`.
   With one proper control, :doc:`single_control_boundary_transfer`
