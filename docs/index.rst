@@ -38,4 +38,5 @@ evaluation measure is specified separately from the sampling proportions.
    projected_weak_gaussian_screening
    projected_unknown_gaussian_screening
    projected_weak_direction_pilot
+   projected_tail_screening
    references

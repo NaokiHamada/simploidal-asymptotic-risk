@@ -484,7 +484,13 @@ when the screening measurements are averaged at a deeper scale.
 This gives the sharp Gaussian angular rate at every dimension and
 for unknown positive width. The next checkpoint is whether the
 adaptive gain can be certified from the observed latent tails
-without assuming a Gaussian law.
+without assuming a Gaussian law. At unit latent variance,
+:doc:`projected_tail_screening` gives the sharp angular gain as a
+power of the logarithm of the repeat cap for two-sided Weibull tail
+bounds, and shows that bounded latent amplitudes give no growing
+gain. The screening procedure does not require the tail exponent.
+The next checkpoint is finite-data validation of the tail condition
+and the choice between fixed and screened designs.
 
 Publication
 -----------
