@@ -1,0 +1,1420 @@
+2026-12-01T15:02:17.154310Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-identified-cardinal-fibers
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a23220-c0cc-73f3-a84d-376a0a64940d
+--------
+user
+changes against '213b8ba35b4de5327fead64f8186d9a271f7154a'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:/Users/hamak/.codex/memories/MEMORY.md -Pattern 'identified.cardinal|simploidal-risk-identified' 
+Get-Content .agents/skills/review-risk-proof/SKILL.md
+git diff --stat 213b8ba35b4de5327fead64f8186d9a271f7154a
+git diff --name-only 213b8ba35b4de5327fead64f8186d9a271f7154a" in C:\Users\hamak\Documents\git\simploidal-risk-identified-cardinal-fibers
+ succeeded in 480ms:
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/finite_design_risk.rst               | 67 ++++++++++++++++++++++
+ .../risk_research/test_cardinal_cross_moments.py   | 34 +++++++++++
+ tools/risk_research/cardinal_cross_moments.py      | 45 +++++++++++++++
+ 3 files changed, 146 insertions(+)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+docs/advanced/finite_design_risk.rst
+tests/tools/risk_research/test_cardinal_cross_moments.py
+tools/risk_research/cardinal_cross_moments.py
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git diff 213b8ba35b4de5327fead64f8186d9a271f7154a
+$dirs=@('"'.','docs','docs/advanced','tests','tests/tools','tests/tools/risk_research','tools','tools/risk_research'); foreach ("'$d in $dirs) { foreach ($f in @('"'AGENTS.override.md','AGENTS.md')) { "'$p=Join-Path $d $f; if(Test-Path $p){Write-Output $p; $i=0; Get-Content $p | ForEach-Object { '"'{0}: {1}' -f (++"'$i),$_ }; break} } }' in C:\Users\hamak\Documents\git\simploidal-risk-identified-cardinal-fibers
+ succeeded in 123ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/finite_design_risk.rst b/docs/advanced/finite_design_risk.rst
+index df0ae85..31178ac 100644
+--- a/docs/advanced/finite_design_risk.rst
++++ b/docs/advanced/finite_design_risk.rst
+@@ -1964,6 +1964,73 @@ right midpoint are
+ :math:`(1/30,2/15,1/10,2/15,2/5)`. With seven observations the
+ optimal fixed-lattice risk is :math:`8/15`.
+ 
++Cardinal weights when chart nodes coincide
++------------------------------------------
++
++.. prf:theorem:: Cardinal energies from identified chart nodes
++   :label: thm-finite-design-identified-cardinal-weights
++
++   Suppose the charts are glued by ordinary simplex-product face
++   inclusions with compatible degrees, and allow distinct
++   boundary nodes within a chart to represent the same global
++   node. Every point of a chart lattice corresponds to a global
++   lattice node under these inclusions, and the distinct global
++   nodes are sampled on their owning faces as in
++   :prf:ref:`cor-finite-design-lattice-replication`.
++
++   For each chart :math:`s`, let :math:`F_s(j)` be the set of
++   local lattice indices whose global node is :math:`j`, and let
++   :math:`\ell_{s,\alpha}` be the ordinary local cardinal
++   polynomial. With normalized uniform chart measures
++   :math:`\mu_s` and chart masses :math:`w_s`, the energy
++   of node :math:`j` is
++
++   .. math::
++
++      e_j=\sum_s w_s
++         \sum_{\alpha,\beta\in F_s(j)}
++         \int\ell_{s,\alpha}\ell_{s,\beta}\,d\mu_s.
++
++.. prf:proof::
++
++   Assign one value to each global node. On each chart use the
++   local cardinal interpolant with every local node set to the
++   value of its global node. Two restrictions that are glued
++   therefore agree on their shared lattice. Ordinary face maps
++   preserve that lattice, and its unisolvence gives agreement
++   on the whole face. This argument also applies when the two
++   restrictions belong to the same chart. The local interpolants
++   then form the assembled lattice interpolant. Its cardinal
++   function for node :math:`j` on chart :math:`s` is the sum
++   of the local cardinals over :math:`F_s(j)`. Squaring and
++   integrating this sum gives the formula.
++
++Each double-sum term factors over the simplex factors of a
++chart. For a simplex use the product of the falling-factorial
++polynomials in :prf:ref:`prop-finite-design-cardinal-weights`
++and the uniform simplex monomial moments. The same common
++integer scale as for squared cardinals also clears denominators
++for these cross moments.
++
++For the two ends of a degree-:math:`D` interval, the cross
++moment is nonzero with sign :math:`(-1)^{D-1}`. In coordinates
++:math:`t,1-t`, the pointwise product of their cardinal
++polynomials is
++
++.. math::
++
++   \frac{(-1)^{D-1}D^2 t(1-t)}{(D!)^2}
++   \prod_{k=1}^{D-1}(Dt-k)^2.
++
++A loop contributes both separate endpoint energies and twice
++this cross moment to its one vertex weight. At degree two,
++each individual endpoint energy is :math:`2/15` and the
++cross moment is :math:`-1/30`, giving the vertex energy
++:math:`1/5` found by rational assembly. At degree three,
++each individual endpoint energy is :math:`8/105`, and the
++cross moment is :math:`19/1680`, giving a vertex energy
++of :math:`7/40`.
++
+ Lattice risk with identified controls
+ ---------------------------------------------
+ 
+diff --git a/tests/tools/risk_research/test_cardinal_cross_moments.py b/tests/tools/risk_research/test_cardinal_cross_moments.py
+new file mode 100644
+index 0000000..7a50f80
+--- /dev/null
++++ b/tests/tools/risk_research/test_cardinal_cross_moments.py
+@@ -0,0 +1,34 @@
++"""Check cardinal cross moments against integration and rational assembly."""
++
++from fractions import Fraction
++from itertools import product
++
++from tools.risk_research.cardinal_cross_moments import simplex_cardinal_cross_moment
++from tools.risk_research.rational_lattice import squared_cardinal_energies
++
++
++def test_interval_endpoints_cross_sign_and_exact_loop_energies():
++    diagonals = (Fraction(1, 3), Fraction(2, 15), Fraction(8, 105))
++    crosses = (Fraction(1, 6), Fraction(-1, 30), Fraction(19, 1680))
++    for degree in range(1, 12):
++        left, right = (degree, 0), (0, degree)
++        cross = simplex_cardinal_cross_moment(degree, left, right)
++        assert (-1) ** (degree - 1) * cross > 0
++        if degree <= 3:
++            assert cross == crosses[degree - 1]
++            assert simplex_cardinal_cross_moment(degree, left, left) == diagonals[degree - 1]
++
++    evaluation = ((Fraction(1), Fraction(0)), (Fraction(1, 2), Fraction(1, 2)))
++    gram = ((Fraction(7, 15), Fraction(1, 5)), (Fraction(1, 5), Fraction(2, 15)))
++    loop = 2 * (diagonals[1] + crosses[1])
++    midpoint = simplex_cardinal_cross_moment(2, (1, 1), (1, 1))
++    assert (loop, midpoint) == squared_cardinal_energies(evaluation, gram)
++
++
++def test_triangle_cross_moments_sum_to_the_integral_of_the_cardinal():
++    center = (1, 1, 1)
++    indices = [index for index in product(range(4), repeat=3) if sum(index) == 3]
++    diagonal = simplex_cardinal_cross_moment(3, center, center)
++    total = sum(simplex_cardinal_cross_moment(3, center, index) for index in indices)
++    assert diagonal == Fraction(81, 280)
++    assert total == Fraction(9, 20)
+diff --git a/tools/risk_research/cardinal_cross_moments.py b/tools/risk_research/cardinal_cross_moments.py
+new file mode 100644
+index 0000000..09617c2
+--- /dev/null
++++ b/tools/risk_research/cardinal_cross_moments.py
+@@ -0,0 +1,45 @@
++"""Exact cross moments of barycentric lattice cardinal functions."""
++
++from fractions import Fraction
++from functools import cache
++from math import factorial, prod
++
++
++def _polynomial_product(left: tuple[int, ...], right: tuple[int, ...]) -> tuple[int, ...]:
++    coefficients = [0] * (len(left) + len(right) - 1)
++    for i, a in enumerate(left):
++        for j, b in enumerate(right):
++            coefficients[i + j] += a * b
++    return tuple(coefficients)
++
++
++@cache
++def _falling_polynomial(degree: int, order: int) -> tuple[int, ...]:
++    result: tuple[int, ...] = (1,)
++    for k in range(order):
++        result = _polynomial_product(result, (-k, degree))
++    return result
++
++
++def simplex_cardinal_cross_moment(degree: int, left: tuple[int, ...], right: tuple[int, ...]) -> Fraction:
++    """Integrate two lattice cardinals against the uniform simplex measure."""
++    vertices = len(left)
++    if type(degree) is not int or degree < 1 or not vertices or len(right) != vertices:
++        raise ValueError("require a positive degree and nonempty compatible multi-indices")
++    if any(type(order) is not int or order < 0 for order in (*left, *right)) or sum(left) != degree or sum(right) != degree:
++        raise ValueError("each index must sum to the degree and have nonnegative integer entries")
++
++    factorials = [factorial(i) for i in range(vertices + 2 * degree)]
++    polynomial: tuple[int, ...] = (1,)
++    for a, b in zip(left, right, strict=True):
++        pair = _polynomial_product(_falling_polynomial(degree, a), _falling_polynomial(degree, b))
++        moments = tuple(coefficient * factorials[p] for p, coefficient in enumerate(pair))
++        polynomial = _polynomial_product(polynomial, moments)
++    denominator = prod(factorials[order] for order in (*left, *right))
++    return sum(
++        (
++            Fraction(coefficient * factorials[vertices - 1], denominator * factorials[vertices - 1 + p])
++            for p, coefficient in enumerate(polynomial)
++        ),
++        Fraction(0),
++    )
+.\AGENTS.md
+1: # Research workflow
+2: 
+3: - The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+4: - For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theorem by its Sphinx label and record the exact domain of any result or certificate.
+5: - Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revision for evidence used in a claim.
+6: - Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation commands.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'finite-design-(lattice-replication|cardinal-weights)|degree zero|positive degree|identified' docs/advanced/finite_design_risk.rst
+Get-Content CONTRIBUTING.md
+rg -n 'cardinal|lattice' tools/risk_research/README.md
+rg -n 'requires-python|\\[tool\\.(ruff|mypy)|risk_research' pyproject.toml" in C:\Users\hamak\Documents\git\simploidal-risk-identified-cardinal-fibers
+ exited 1 in 431ms:
+1746:   :label: cor-finite-design-lattice-replication
+1791:   :label: prop-finite-design-cardinal-weights
+1795:   :prf:ref:`cor-finite-design-lattice-replication` is
+1821:   :prf:ref:`cor-finite-design-lattice-replication` is its squared
+1887:   In :prf:ref:`prop-finite-design-cardinal-weights`,
+1920:   with compatible degrees, and no identified pair of local control
+1922:   chart, with shared face nodes identified by the inclusions. Sample
+1970:.. prf:theorem:: Cardinal energies from identified chart nodes
+1971:   :label: thm-finite-design-identified-cardinal-weights
+1979:   :prf:ref:`cor-finite-design-lattice-replication`.
+2010:polynomials in :prf:ref:`prop-finite-design-cardinal-weights`
+2034:Lattice risk with identified controls
+2041:   :prf:ref:`cor-finite-design-lattice-replication`, suppose the
+2076:On a quadratic interval with its endpoints identified, let
+2167:displacement is identified by the linearized observations precisely when
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+rg: pyproject.toml: IO error for operation on pyproject.toml: 指定されたファイルが見つかりません。 (os error 2)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=1690; Get-Content -Encoding utf8 docs/advanced/finite_design_risk.rst | Select-Object -Skip $i -First 450 | ForEach-Object {'"'{0}: {1}' -f (++"'$i),$_}
+Get-Content mypy.ini
+git rev-parse HEAD
+Get-Command python -All | Select-Object Source
+Get-ChildItem -Force -Name' in C:\Users\hamak\Documents\git\simploidal-risk-identified-cardinal-fibers
+ succeeded in 174ms:
+1691:    bound.
+1692: 
+1693:    In a common nondecreasing order of coefficients and floors,
+1694:    swap any inverted pair of counts. The smaller count
+1695:    satisfied the larger floor, so both new counts satisfy
+1696:    their floors. The swap changes the risk by
+1697:    :math:`(c_i-c_j)(1/x_j-1/x_i)\le 0` for
+1698:    :math:`i<j` with :math:`x_i>x_j`. Repeating the swaps
+1699:    gives a monotone count profile with the same budget and
+1700:    count limit, whose groups are consecutive.
+1701: 
+1702: The window bounds the number of budget candidates independently
+1703: of the target and floor magnitudes. Computing its lower endpoint
+1704: still requires the grouped relaxation. The reference implementation
+1705: ``tools.risk_research.general_target_budget.capped_target_budget_window``
+1706: enumerates consecutive partitions in a common order and general
+1707: partitions otherwise. Its radical comparisons can exhaust the
+1708: requested precision. An exact fixed-budget allocator can check
+1709: the candidate totals in increasing order once the window is certified.
+1710: 
+1711: 
+1712: 
+1713: The minimum proper-control count is attainable on every active
+1714: simplex or product face with a deterministic interior design.
+1715: 
+1716: .. prf:proposition:: Interior lattice for the proper controls
+1717:    :label: prop-finite-design-interior-lattice
+1718: 
+1719:    Suppose a simplex face has :math:`k` vertices and degree :math:`D\geq k`.
+1720:    Set :math:`r=D-k`. Take the
+1721:    :math:`\binom{D-1}{k-1}` points
+1722:    :math:`t=(\beta+\mathbf 1)/D`, with :math:`\beta` ranging over the
+1723:    nonnegative integer :math:`k`-tuples of sum :math:`r`. The square
+1724:    evaluation matrix of the proper Bernstein basis on these points is
+1725:    nonsingular. On a product face, take all products of these factor
+1726:    points to obtain a nonsingular design of size :math:`p_s`.
+1727: 
+1728: .. prf:proof::
+1729: 
+1730:    Each proper basis element has all exponents at least one. Dividing
+1731:    by :math:`\prod_i t_i`, which is positive at these points, leaves the
+1732:    degree-:math:`r` Bernstein basis up to nonzero column scalars.
+1733:    For :math:`r=0` this is a constant and the design is one point.
+1734:    Otherwise the map :math:`v\mapsto(rv+\mathbf 1)/D` is an invertible
+1735:    affine map on the barycentric hyperplane, preserving the polynomial
+1736:    space of degree at most :math:`r`. On the ordinary lattice
+1737:    :math:`v=\gamma/r`, the polynomials
+1738:    :math:`\prod_i\binom{r v_i}{\beta_i}` are cardinal functions. At
+1739:    :math:`\gamma=\beta` the value is one, and for distinct tuples of the
+1740:    same sum at least one :math:`\gamma_i<\beta_i`, giving zero. The number
+1741:    of functions is the polynomial-space dimension, so interpolation is
+1742:    unique. On product faces the matrix is a Kronecker product of the
+1743:    nonsingular factor matrices.
+1744: 
+1745: .. prf:corollary:: Exact risk for repeated lattice nodes
+1746:    :label: cor-finite-design-lattice-replication
+1747: 
+1748:    Give every node of each active face's interior lattice at least one
+1749:    independent observation under the noise assumptions of
+1750:    :prf:ref:`thm-finite-design-skeleton-risk`. Let :math:`A` be the global
+1751:    evaluation matrix with one row per distinct lattice node, ordered
+1752:    by active face and using the assembled basis. Write :math:`r_j` for
+1753:    the repeat count of node :math:`j`. Then the normalized risk is
+1754: 
+1755:    .. math::
+1756:       R/\operatorname{tr}(\Sigma)
+1757:       =\sum_j \frac{(A^{-\top} G_\mu A^{-1})_{jj}}{r_j},
+1758: 
+1759:    when :math:`\operatorname{tr}(\Sigma)>0`.
+1760: 
+1761: .. prf:proof::
+1762: 
+1763:    The matrix :math:`A` is block lower triangular in fitting order
+1764:    with the nonsingular proper lattices on its diagonal. At each
+1765:    face, the least-squares fit can match the mean response at every
+1766:    distinct node, because the proper block is square and invertible.
+1767:    Repetition changes the variance of these independent means to
+1768:    :math:`\Sigma/r_j`. The final control error is :math:`A^{-1}` applied
+1769:    to their errors. Integrating gives the displayed formula.
+1770: 
+1771: For these fixed node locations, :prf:ref:`thm-finite-design-integer-allocation`
+1772: also minimizes the exact conditional risk, with minimum one per node and
+1773: coefficient :math:`(A^{-\top}G_\mu A^{-1})_{jj}`. This allocates the repeats
+1774: over nodes. To illustrate the formula, take the degree-three simplex on
+1775: five vertices. Use one observation at every vertex and both nodes of
+1776: each edge, and observe nine triangle barycenters four times and the
+1777: remaining one three times. The budget is 64 and the uniform-evaluation
+1778: risk coefficient is :math:`2557/8400`, verified by rational inversion
+1779: of its 35-node evaluation matrix.
+1780: 
+1781: Cardinal weights on a simplex lattice
+1782: -------------------------------------
+1783: 
+1784: For the full degree-:math:`D` barycentric lattice of a simplex, nodes
+1785: are indexed by nonnegative integer tuples :math:`\alpha` of sum
+1786: :math:`D`, and the node is :math:`\alpha/D`. This full lattice is
+1787: the union of the interior lattices of the active faces. Write
+1788: :math:`(M)_j=M(M+1)\cdots(M+j-1)`, with :math:`(M)_0=1`.
+1789: 
+1790: .. prf:proposition:: Lattice replication weights from Dirichlet moments
+1791:    :label: prop-finite-design-cardinal-weights
+1792: 
+1793:    On a simplex with :math:`M` vertices and uniform evaluation, the
+1794:    replication weight of node :math:`\alpha/D` in
+1795:    :prf:ref:`cor-finite-design-lattice-replication` is
+1796:    :math:`\gamma_\alpha=\int L_\alpha(t)^2\,dU(t)`, where
+1797: 
+1798:    .. math::
+1799: 
+1800:       L_\alpha(t)=\prod_i\binom{Dt_i}{\alpha_i}.
+1801: 
+1802:    For :math:`u_{a,j}` the coefficient of :math:`z^j` in the finite
+1803:    polynomial :math:`\binom{Dz}{a}^2`, this gives
+1804: 
+1805:    .. math::
+1806: 
+1807:       \gamma_\alpha
+1808:       =\sum_{0\leq j_i\leq 2\alpha_i}
+1809:           \frac{\prod_i u_{\alpha_i,j_i}\,j_i!}{(M)_{\sum_i j_i}}.
+1810: 
+1811:    On a single product of simplices under product uniform evaluation,
+1812:    each replication weight is the product of the factor weights.
+1813: 
+1814: .. prf:proof::
+1815: 
+1816:    At another node :math:`\beta/D`, the product defining
+1817:    :math:`L_\alpha` vanishes unless :math:`\beta_i\geq\alpha_i` for all
+1818:    :math:`i`. The equal sums force equality, where the value is one.
+1819:    The product has degree at most :math:`D` and hence gives the
+1820:    cardinal interpolation polynomial. The diagonal weight in
+1821:    :prf:ref:`cor-finite-design-lattice-replication` is its squared
+1822:    norm. Expanding the square and using the Dirichlet moments gives
+1823:    the finite sum. Products of the cardinal polynomials are cardinal
+1824:    on the product grid, and integration under the product measure
+1825:    factors their squared norms.
+1826: 
+1827: For degree three there are three possible support patterns. For each
+1828: pattern present, the numerators of :math:`\gamma_\alpha` over the
+1829: common denominator :math:`(M)_6` are
+1830: 
+1831: .. math::
+1832: 
+1833:    \begin{array}{c|l}
+1834:       \text{pattern}&(M)_6\gamma_\alpha\\ \hline
+1835:       (3) & 2M^4-26M^3+196M^2-772M+1320\\
+1836:       (2,1) & 81(M^2-9M+38)\\
+1837:       (1,1,1) & 5832 .
+1838:    \end{array}
+1839: 
+1840: The vertex, edge and triangle polynomials before squaring are
+1841: :math:`t-\tfrac92t^2+\tfrac92t^3`,
+1842: :math:`\tfrac92tu(3t-1)`, and :math:`27tuv`, respectively.
+1843: Applying the moment formula to the squares gives the table.
+1844: 
+1845: For :math:`M=5`, the three weights are :math:`1/420,27/2800,27/700`,
+1846: with multiplicities :math:`5,20,10`. At budget 64, start with one
+1847: observation at each of the 35 nodes. The first and second increases
+1848: at a triangle node both exceed the first increase at an edge node.
+1849: The first increase at an edge node exceeds the third increase at a
+1850: triangle node and the first increase at a vertex. Thus, of the 29
+1851: extra rows, twenty bring each triangle node to three observations,
+1852: and nine give a second observation to nine edge nodes. The exact
+1853: optimal risk coefficient on this fixed lattice is
+1854: :math:`4871/16800`, compared with :math:`2557/8400` for the face-based
+1855: allocation above.
+1856: 
+1857: 
+1858: Integer weights and symmetry
+1859: ----------------------------
+1860: 
+1861: .. prf:corollary:: Common integer scale for lattice replication
+1862:    :label: cor-finite-design-integer-cardinal-weights
+1863: 
+1864:    Fix the vertex count :math:`M` and degree :math:`D` of a simplex under
+1865:    uniform evaluation. Define the integer polynomial
+1866:    :math:`P_a(z)=\prod_{\ell=0}^{a-1}(Dz-\ell)^2`, with :math:`P_0=1`, and
+1867:    write :math:`v_{a,j}=[z^j]P_a(z)`. For each lattice node
+1868:    :math:`\alpha/D`, the weight
+1869:    :math:`W_\alpha=(D!)^2(M)_{2D}\gamma_\alpha` is the positive integer
+1870: 
+1871:    .. math::
+1872: 
+1873:       W_\alpha=\binom{D}{\alpha}^{\!2}
+1874:       \sum_{\boldsymbol j}
+1875:          (M+|\boldsymbol j|)_{2D-|\boldsymbol j|}
+1876:          \prod_i v_{\alpha_i,j_i}\, j_i!.
+1877: 
+1878:    Here each :math:`j_i` ranges from 0 to :math:`2\alpha_i`. The
+1879:    weight depends only on the unordered list of positive entries of
+1880:    :math:`\alpha`. On a product of simplices under product uniform
+1881:    evaluation, multiply the weights and the scales of the factors.
+1882:    These integer weights give the same optimal repeat allocations as
+1883:    the integrated squared cardinal polynomials.
+1884: 
+1885: .. prf:proof::
+1886: 
+1887:    In :prf:ref:`prop-finite-design-cardinal-weights`,
+1888:    :math:`u_{a,j}=v_{a,j}/(a!)^2`. Multiplication by the common scale
+1889:    replaces the factor factorials by the squared multinomial
+1890:    coefficient. It also replaces each Dirichlet denominator by
+1891:    :math:`(M+|\boldsymbol j|)_{2D-|\boldsymbol j|}`, since
+1892:    :math:`|\boldsymbol j|\leq 2D`. Thus the sum is integral.
+1893:    The cardinal polynomial is nonzero and its squared integral
+1894:    under uniform evaluation is positive. Symmetry and the product
+1895:    formula give the dependence on the pattern and the factor scaling.
+1896:    The scale is common to every node and positive, so all comparisons
+1897:    of marginal reductions are preserved.
+1898: 
+1899: To evaluate the sum for a pattern, convolve the polynomials with
+1900: coefficients :math:`v_{a,j}\,j!` for the nonzero parts :math:`a`.
+1901: The coefficient of
+1902: :math:`z^q` collects the summands with total :math:`q`, and the final
+1903: contraction uses :math:`(M+q)_{2D-q}`. Thus one evaluation per
+1904: partition of :math:`D` into at most :math:`M` parts suffices for
+1905: the factor's node weights.
+1906: 
+1907: For instance, the tenfold product of degree-one segments has
+1908: :math:`2^{10}` nodes, each with replication weight :math:`3^{-10}`.
+1909: With 1031 rows the optimal design doubles seven nodes and assigns one
+1910: row to each remaining node. Its normalized conditional risk is
+1911: :math:`2041/118098`.
+1912: 
+1913: Lattice risk on regular glued spaces
+1914: ------------------------------------
+1915: 
+1916: .. prf:theorem:: Cardinal weights by chart incidence
+1917:    :label: thm-finite-design-regular-lattice-risk
+1918: 
+1919:    Let an assembled space have ordinary simplex-product face inclusions
+1920:    with compatible degrees, and no identified pair of local control
+1921:    positions within a chart. Use the full barycentric lattice on each
+1922:    chart, with shared face nodes identified by the inclusions. Sample
+1923:    each global node :math:`j` on the relative interior of its owning
+1924:    face with :math:`r_j\geq1` repeated observations. Assume the
+1925:    reference polynomial belongs to the assembled space. Use independent
+1926:    centered noise with common positive total variance and a mixture
+1927:    of normalized uniform chart measures with masses :math:`w_s`.
+1928:    The normalized conditional risk of the inductive fit is
+1929: 
+1930:    .. math::
+1931:       R=\sum_j \frac{1}{r_j}\left(\sum_{s\ni j}w_s\gamma_{s,j}\right),
+1932: 
+1933:    where :math:`\gamma_{s,j}` is the integrated square of the local
+1934:    lattice cardinal function for node :math:`j` in chart :math:`s`.
+1935: 
+1936: .. prf:proof::
+1937: 
+1938:    The barycentric lattice is preserved by face inclusions, which
+1939:    insert zero coordinates and singleton factors. Compatible
+1940:    degrees give the same restricted nodes on each shared face.
+1941:    In a chart use its cardinal interpolant for the global node
+1942:    values. The two restrictions meeting at a shared face have the
+1943:    same degree and agree at every node of its unisolvent lattice.
+1944:    They therefore agree on the whole face, so the local interpolants
+1945:    define an assembled polynomial. The fixed lattice fit with repeats
+1946:    is this interpolant with the node means, by the same proper-control
+1947:    argument as for a single chart.
+1948: 
+1949:    On chart :math:`s` the global cardinal function for :math:`j`
+1950:    restricts to its local cardinal function if the chart contains
+1951:    the node and to zero otherwise. There is at most one occurrence
+1952:    in each chart by the no-identification hypothesis. The independent
+1953:    node means have variances proportional to :math:`1/r_j`.
+1954:    Integrating their contributions over each chart and summing with
+1955:    masses :math:`w_s` gives the formula.
+1956: 
+1957: The local weights can use the common integer scales from
+1958: :prf:ref:`cor-finite-design-integer-cardinal-weights`. When several
+1959: charts contribute to a node, divide by each chart's scale before
+1960: adding its weighted energy. For two quadratic intervals meeting
+1961: at a vertex with evaluation masses :math:`1/4,3/4`, the weights in
+1962: the order left end, common vertex, right end, left midpoint,
+1963: right midpoint are
+1964: :math:`(1/30,2/15,1/10,2/15,2/5)`. With seven observations the
+1965: optimal fixed-lattice risk is :math:`8/15`.
+1966: 
+1967: Cardinal weights when chart nodes coincide
+1968: ------------------------------------------
+1969: 
+1970: .. prf:theorem:: Cardinal energies from identified chart nodes
+1971:    :label: thm-finite-design-identified-cardinal-weights
+1972: 
+1973:    Suppose the charts are glued by ordinary simplex-product face
+1974:    inclusions with compatible degrees, and allow distinct
+1975:    boundary nodes within a chart to represent the same global
+1976:    node. Every point of a chart lattice corresponds to a global
+1977:    lattice node under these inclusions, and the distinct global
+1978:    nodes are sampled on their owning faces as in
+1979:    :prf:ref:`cor-finite-design-lattice-replication`.
+1980: 
+1981:    For each chart :math:`s`, let :math:`F_s(j)` be the set of
+1982:    local lattice indices whose global node is :math:`j`, and let
+1983:    :math:`\ell_{s,\alpha}` be the ordinary local cardinal
+1984:    polynomial. With normalized uniform chart measures
+1985:    :math:`\mu_s` and chart masses :math:`w_s`, the energy
+1986:    of node :math:`j` is
+1987: 
+1988:    .. math::
+1989: 
+1990:       e_j=\sum_s w_s
+1991:          \sum_{\alpha,\beta\in F_s(j)}
+1992:          \int\ell_{s,\alpha}\ell_{s,\beta}\,d\mu_s.
+1993: 
+1994: .. prf:proof::
+1995: 
+1996:    Assign one value to each global node. On each chart use the
+1997:    local cardinal interpolant with every local node set to the
+1998:    value of its global node. Two restrictions that are glued
+1999:    therefore agree on their shared lattice. Ordinary face maps
+2000:    preserve that lattice, and its unisolvence gives agreement
+2001:    on the whole face. This argument also applies when the two
+2002:    restrictions belong to the same chart. The local interpolants
+2003:    then form the assembled lattice interpolant. Its cardinal
+2004:    function for node :math:`j` on chart :math:`s` is the sum
+2005:    of the local cardinals over :math:`F_s(j)`. Squaring and
+2006:    integrating this sum gives the formula.
+2007: 
+2008: Each double-sum term factors over the simplex factors of a
+2009: chart. For a simplex use the product of the falling-factorial
+2010: polynomials in :prf:ref:`prop-finite-design-cardinal-weights`
+2011: and the uniform simplex monomial moments. The same common
+2012: integer scale as for squared cardinals also clears denominators
+2013: for these cross moments.
+2014: 
+2015: For the two ends of a degree-:math:`D` interval, the cross
+2016: moment is nonzero with sign :math:`(-1)^{D-1}`. In coordinates
+2017: :math:`t,1-t`, the pointwise product of their cardinal
+2018: polynomials is
+2019: 
+2020: .. math::
+2021: 
+2022:    \frac{(-1)^{D-1}D^2 t(1-t)}{(D!)^2}
+2023:    \prod_{k=1}^{D-1}(Dt-k)^2.
+2024: 
+2025: A loop contributes both separate endpoint energies and twice
+2026: this cross moment to its one vertex weight. At degree two,
+2027: each individual endpoint energy is :math:`2/15` and the
+2028: cross moment is :math:`-1/30`, giving the vertex energy
+2029: :math:`1/5` found by rational assembly. At degree three,
+2030: each individual endpoint energy is :math:`8/105`, and the
+2031: cross moment is :math:`19/1680`, giving a vertex energy
+2032: of :math:`7/40`.
+2033: 
+2034: Lattice risk with identified controls
+2035: ---------------------------------------------
+2036: 
+2037: .. prf:corollary:: Rational conditional risk on an assembled lattice
+2038:    :label: cor-finite-design-rational-assembled-lattice
+2039: 
+2040:    Under the hypotheses of
+2041:    :prf:ref:`cor-finite-design-lattice-replication`, suppose the
+2042:    evaluation law is a mixture of normalized uniform chart
+2043:    measures with nonnegative rational masses. The node energies
+2044:    :math:`(A^{-\top}G_\mu A^{-1})_{jj}` are nonnegative rational
+2045:    numbers. The least budget meeting a positive rational target
+2046:    for the conditional risk normalized by :math:`\operatorname{tr}(\Sigma)`
+2047:    can therefore be found using exact rational comparisons.
+2048: 
+2049: .. prf:proof::
+2050: 
+2051:    Each lattice coordinate is an integer divided by its factor
+2052:    degree. Evaluating the local Bernstein basis at such coordinates
+2053:    gives rational entries. Global basis columns add all local
+2054:    Bernstein columns representing the same control, so assembling
+2055:    the node matrix preserves rationality. Its nonsingular proper
+2056:    blocks give a rational inverse.
+2057: 
+2058:    For two degree-:math:`D` Bernstein functions with indices
+2059:    :math:`\alpha,\beta` on a :math:`k`-simplex, the uniform Gram
+2060:    entry is
+2061: 
+2062:    .. math::
+2063: 
+2064:       \frac{\prod_i\binom{\alpha_i+\beta_i}{\alpha_i}}
+2065:            {\binom{2D}{D}\binom{2D+k}{k}}.
+2066: 
+2067:    Multiply these factors for a product chart and sum over all
+2068:    pairs of local positions sharing the given global columns.
+2069:    Then sum over the rational chart masses. This yields the
+2070:    rational matrix :math:`G_\mu`. Thus the displayed energies
+2071:    are rational, and nonnegativity follows from their integral of
+2072:    squared cardinal functions. Apply
+2073:    :prf:ref:`prop-finite-design-target-risk-budget` to the energies
+2074:    with unit floors.
+2075: 
+2076: On a quadratic interval with its endpoints identified, let
+2077: :math:`v,m` denote the vertex and midpoint means. The interpolant
+2078: is :math:`(1-2t)^2v+4t(1-t)m`. Its uniform cardinal energies are
+2079: :math:`1/5,8/15`. The least budget meeting a normalized target
+2080: of :math:`5/18` is five, with two vertex observations and three
+2081: midpoint observations. With four observations the smallest
+2082: normalized risk is :math:`11/30`. At degree one the same
+2083: identification gives a constant curve with normalized risk
+2084: :math:`1/N` exactly.
+2085: 
+2086: The reference routine
+2087: ``tools.risk_research.rational_lattice.squared_cardinal_energies``
+2088: computes the energies from rational assembled evaluation and Gram
+2089: matrices. It combines repeated control positions through the
+2090: assembled matrices, so cross terms between such positions enter
+2091: the risk.
+2092: 
+2093: Local shape risk from point clouds
+2094: ----------------------------------
+2095: 
+2096: Fix the face memberships and strictly interior reference coordinates
+2097: :math:`u_{si}`. The observed vectors are
+2098: :math:`F_s(u_{si})+\tau\varepsilon_{si}`, with bounded, mutually independent
+2099: errors of mean zero and covariance :math:`I_L`. Write
+2100: :math:`J_{si}=D F_s(u_{si})` in local affine coordinates. Let
+2101: :math:`Q_{si}` have orthonormal columns spanning the orthogonal complement
+2102: of the range of :math:`J_{si}`. At a vertex the tangent space is the zero
+2103: space. Vectorize controls with output coordinates adjacent within each
+2104: control. The projected proper and boundary designs
+2105: :math:`\mathcal A_s,\mathcal B_s` have row blocks
+2106: :math:`Q_{si}^{\top}(b_{si,T}^{\top}\otimes I_L)` and
+2107: :math:`Q_{si}^{\top}(b_{si,B}^{\top}\otimes I_L)`, where :math:`b`
+2108: denotes the corresponding basis values.
+2109: 
+2110: .. prf:theorem:: Local small-noise risk of inductive point-cloud fits
+2111:    :label: thm-finite-design-point-cloud-risk
+2112: 
+2113:    Suppose the reference map is immersive at all reference and evaluation
+2114:    points. Assume each :math:`\mathcal A_s` has full column rank. Follow
+2115:    the local least-squares solution branch through the reference fit
+2116:    on each face, holding already estimated boundary controls fixed during
+2117:    that face's optimization. Define :math:`\mathcal P=(I+\mathcal C)^{-1}`,
+2118:    where :math:`\mathcal C[T_s,B_s]=\mathcal A_s^+\mathcal B_s` in control
+2119:    blocks and all other entries are zero. Let :math:`\mathcal E_s` select the
+2120:    proper-control columns of :math:`\mathcal P`. For :math:`m` fixed,
+2121:    strictly interior evaluation points on the full domain, let
+2122:    :math:`V` stack their normal-projected basis blocks. The expected mean
+2123:    squared distance of the reference images to the nearby fitted branches
+2124:    is
+2125: 
+2126:    .. math::
+2127:       :label: finite-design-point-cloud-risk
+2128: 
+2129:       \frac{\tau^2}{m}\sum_s
+2130:          \operatorname{tr}\!\left[
+2131:           (\mathcal A_s^\top\mathcal A_s)^{-1}
+2132:           \mathcal E_s^\top V^\top V\mathcal E_s\right]
+2133:       +o(\tau^2).
+2134: 
+2135: .. prf:proof::
+2136: 
+2137:    The joint residual Jacobian on a face maps a proper-control increment
+2138:    and the coordinate increments to their sum in the observation rows.
+2139:    Projecting row by row into the normal spaces eliminates the coordinate
+2140:    increments and leaves :math:`\mathcal A_s`. Its full column rank, followed
+[mypy]
+python_version = 3.11
+# Match the Linux CI target for Unix-only resource accounting.
+platform = linux
+files = tools/risk_research, tests/sampling.py, tests/tools/risk_research
+explicit_package_bases = True
+warn_return_any = True
+warn_unused_configs = True
+disallow_untyped_defs = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+disallow_any_generics = True
+warn_unused_ignores = True
+warn_redundant_casts = True
+
+[mypy-tests.*]
+disallow_untyped_defs = False
+disallow_incomplete_defs = False
+
+[mypy-sympy.*]
+ignore_missing_imports = True
+
+[mypy-sage.*]
+ignore_missing_imports = True
+bec87e38f0ddcb86801c88b084d4306b948f5577
+
+Source                              
+------                              
+C:\ProgramData\miniconda3\python.exe
+.agents
+.benchmarks
+.github
+.pytest_cache
+.ruff_cache
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'proper control|proper-control|identific|self-glu|face inclusions|compatible degrees' docs -g '*.rst' | Select-Object -First 110
+python -B -m pytest -p no:cacheprovider -q tests/tools/risk_research/test_cardinal_cross_moments.py
+python -B -m mypy --cache-dir nul tools/risk_research/cardinal_cross_moments.py tests/tools/risk_research/test_cardinal_cross_moments.py" in C:\Users\hamak\Documents\git\simploidal-risk-identified-cardinal-fibers
+ exited 1 in 167ms:
+docs\advanced\simploidal_risk.rst:10:answer. The formula below uses the global proper controls of
+docs\advanced\simploidal_risk.rst:12:self-identifications and degenerate boundary faces.
+docs\advanced\simploidal_risk.rst:126:change the observed design when a nearly unit factor is collapsed. Cells without proper controls
+docs\advanced\simploidal_risk.rst:133:their proper controls zero.
+docs\advanced\simploidal_risk.rst:210::math:`D_{s,i}\geq1`, let :math:`T_s` be its proper controls, namely the
+docs\advanced\simploidal_risk.rst:221:partition the :math:`p` global proper controls. Call a cell *active* if
+docs\advanced\simploidal_risk.rst:284::math:`b_{T_s}` by ordinary least squares, holding all proper controls on
+docs\advanced\simploidal_risk.rst:290:Set :math:`H_s=G_s[T_s,T_s]`. This block equals the local proper-control
+docs\advanced\simploidal_risk.rst:318:the identifications and the evaluation measure are part of the answer.
+docs\advanced\simploidal_risk.rst:435:   Fit all :math:`p` proper controls jointly, with deterministic chart counts
+docs\advanced\simploidal_risk.rst:447:   :math:`p`, the number of **global proper controls**, whenever
+docs\advanced\simploidal_risk.rst:514:   Positive definite proper-control blocks give the same unique extension.
+docs\advanced\simploidal_risk.rst:515:   A reordering of source controls induced by a face identification also
+docs\advanced\simploidal_risk.rst:580:When every factor degree is one, all proper controls belong to vertices.
+docs\advanced\simploidal_risk.rst:622:   :math:`\binom{1-1}{d_i}=0`, so it has no proper controls. Thus
+docs\advanced\simploidal_risk.rst:743:identification.
+docs\advanced\finite_design_risk.rst:102:Risk tails with one proper control
+docs\advanced\finite_design_risk.rst:105:.. prf:theorem:: Uniform design tails on a face with one proper control
+docs\advanced\finite_design_risk.rst:106:   :label: thm-finite-design-one-proper-control-tail
+docs\advanced\finite_design_risk.rst:110:   so there is one proper control. Put :math:`r=\sum_j(k_j-1)`.
+docs\advanced\finite_design_risk.rst:126:      :label: finite-design-one-proper-control-tail
+docs\advanced\finite_design_risk.rst:203:   and the :math:`p=D-1` proper controls from :math:`n` independent uniform
+docs\advanced\finite_design_risk.rst:232:   effects on the proper controls are obtained by multiplication
+docs\advanced\finite_design_risk.rst:314:For instance, a cubic interval uses two proper controls. Two interior
+docs\advanced\finite_design_risk.rst:420:   Let :math:`p_s\geq1` be the proper-control counts, :math:`c_s\geq0` the
+docs\advanced\finite_design_risk.rst:753::math:`(2/5,1/10,1/10)` because the edge has four proper controls.
+docs\advanced\finite_design_risk.rst:1713:The minimum proper-control count is attainable on every active
+docs\advanced\finite_design_risk.rst:1716:.. prf:proposition:: Interior lattice for the proper controls
+docs\advanced\finite_design_risk.rst:1919:   Let an assembled space have ordinary simplex-product face inclusions
+docs\advanced\finite_design_risk.rst:1920:   with compatible degrees, and no identified pair of local control
+docs\advanced\finite_design_risk.rst:1938:   The barycentric lattice is preserved by face inclusions, which
+docs\advanced\finite_design_risk.rst:1946:   is this interpolant with the node means, by the same proper-control
+docs\advanced\finite_design_risk.rst:1952:   in each chart by the no-identification hypothesis. The independent
+docs\advanced\finite_design_risk.rst:1974:   inclusions with compatible degrees, and allow distinct
+docs\advanced\finite_design_risk.rst:2083:identification gives a constant curve with normalized risk
+docs\advanced\finite_design_risk.rst:2120:   proper-control columns of :math:`\mathcal P`. For :math:`m` fixed,
+docs\advanced\finite_design_risk.rst:2137:   The joint residual Jacobian on a face maps a proper-control increment
+docs\advanced\finite_design_risk.rst:2183:.. prf:theorem:: Generic proper-control identifiability for a curve
+docs\advanced\finite_design_risk.rst:2190:   For full column rank of the projected proper-control design
+docs\advanced\finite_design_risk.rst:2210:   for :math:`rp` proper-control components. Control displacements
+docs\advanced\finite_design_risk.rst:2214:   Within the plane, divide a proper-control displacement by
+docs\advanced\finite_design_risk.rst:2238:   For general coefficients, the joint Jacobian from proper-control
+docs\advanced\finite_design_risk.rst:2250:rows for generically identifiable proper controls. With affine span
+docs\advanced\skeleton_risk_extensions.rst:828:self-identification questions of :doc:`skeleton_risk_theory` remain.
+docs\advanced\skeleton_risk_theory.rst:1997:- **Higher-degree self-identifications in higher dimensions.**
+docs\advanced\skeleton_risk_theory.rst:2000:  :prf:ref:`thm-skeleton-graph-risk` handle arbitrary identifications at
+docs\advanced\skeleton_risk_verification.rst:70:proper-control coordinates, retaining repeated local IDs. Rational
+docs\advanced\skeleton_risk_verification.rst:100:single assignment through shared and degenerate faces. The all-at-once count uses global proper controls, not a sum of
+docs\advanced\skeleton_risk_vertex.rst:297:comparison at every degree. The nonlinear self-identification question
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+C:\ProgramData\miniconda3\python.exe: No module named mypy
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=140; Get-Content -Encoding utf8 docs/advanced/simploidal_risk.rst | Select-Object -Skip $i -First 145
+Get-Content -Encoding utf8 docs/advanced/finite_design_risk.rst -TotalCount 105
+Get-ChildItem C:/Users/hamak/.conda/envs -Name
+git status --short' in C:\Users\hamak\Documents\git\simploidal-risk-identified-cardinal-fibers
+ succeeded in 134ms:
+feasible when such a cell shares a dimension with a positive coefficient;
+the equal split still samples it. ``allocation="auto"`` selects this rescue
+when every active dimension has a positive coefficient, reporting
+``fallback_reason="zero_cell_coefficients"``. Both automatic and dimension
+allocation raise when an entire active dimension has zero coefficient.
+Supply strictly positive explicit shares to estimate all active
+controls in either case. Explicit zero shares are allowed for sampling but do
+not promise that fitting all controls will succeed.
+
+The remaining nonlinear identified sets use float64 local moment/Cholesky
+solves and a unit triangular propagation solve. This dense path retains
+repeated-control cross terms and checks local Gram and propagation condition
+numbers, rejecting a first-order roundoff budget above ``1e-6``.
+Across all implementation paths, positive subnormal evaluation
+weights or weighted trace contributions are rejected as numerically unreliable;
+they are never reported as structural zeros or as a mathematical infimum.
+For the dense path, the first-order screen budgets moment/reduction errors of order
+:math:`(2w+p+2)u` across :math:`d+1` propagation levels, multiplied by the
+largest local Gram condition and the squared propagation condition, with a
+safety factor of eight for whitening, trace rounding and higher orders. Here
+:math:`w` is the maximum chart width, :math:`p` the global control count and
+:math:`u=2^{-53}`. This conservative screen is not an all-degree certificate.
+The dense path's conservative work limits are 512 global controls and a total
+of 4,000,000 local Gram entries. Its propagation costs quadratic global memory
+and cubic global time, with extra
+local moment and trace contractions. Explicit ``ratio`` or ``cell_weights``
+lets sampling proceed without this risk calculation; fitting uses the usual
+solver and its diagnostics. Positive-dimensional degree-zero factors remain
+unsupported. These risk formulas assume the correctly specified model,
+independent homoscedastic noise, independent product-uniform observations and
+unregularized least squares; Sobol sampling is a design option rather than a
+claim that the independent-design risk theorem applies to its dependence.
+
+
+Closed-form implementation paths
+--------------------------------
+
+The public risk and allocation APIs use the updated theory directly:
+
+- Arbitrary graphs, including loops, parallel edges and isolated vertices,
+  use :prf:ref:`thm-skeleton-graph-risk`. Endpoint/loop norms and interior
+  ranks need only scalar arithmetic and incidence accumulation. Large graphs
+  and high-degree graph edges avoid the global dense limit.
+- At linear factor degrees, :prf:ref:`thm-skeleton-linear-assembled` sums
+  corner collisions, retaining cross terms from identified or collapsed
+  corners. There is no global matrix. Local corner-pair work is limited to
+  4,000,000 pairs per chart; a chart with a single global corner is exactly
+  constant and needs no pair expansion.
+- Regular chart closures use :prf:ref:`thm-skeleton-regular-incidence` and
+  conditioned single-simplex factor traces. Thus large regular meshes avoid
+  global Gram/propagation matrices while retaining the existing factor-level
+  numerical safeguards. Each factor is limited to 512 controls; compounded
+  factor/accumulation error must fit the ``1e-6`` first-order screen.
+- Other nonlinear identified sets retain checked dense propagation and its
+  global work limits above.
+
+Closed formulas can evaluate theoretical coefficients when a numerical fit
+at the same degree is poorly conditioned. They do not certify that a finite
+sample or floating-point regression identifies all controls; inspect the
+ordinary fit rank/condition and solver diagnostics separately.
+
+Global controls and moments
+---------------------------
+
+Let :math:`\mathcal S` be the finite collection of non-degenerate cells,
+with maximal dimension :math:`d`. The set may be disconnected, have cells of
+different dimensions or types, and have identified or degenerate faces.
+Use a compatible degree assignment as in `B?zier simploids <https://opthub-org.github.io/pytorch-bsf/master/advanced/simploidal.html>`_. For a cell
+:math:`s` of type :math:`(d_{s,1},\ldots,d_{s,k_s})` and factor degrees
+:math:`D_{s,i}\geq1`, let :math:`T_s` be its proper controls, namely the
+local Bernstein indices that are strictly positive in every coordinate.
+They are distinct global controls, and
+
+.. math::
+
+   p_s=|T_s|=\prod_i\binom{D_{s,i}-1}{d_{s,i}},\qquad
+   p=\sum_{s\in\mathcal S}p_s.
+
+A binomial coefficient is zero when its lower index exceeds its upper
+index. A vertex has an empty product and one control. The sets :math:`T_s`
+partition the :math:`p` global proper controls. Call a cell *active* if
+:math:`p_s>0`, and write :math:`\mathcal A` for the active cells.
+Degenerate cells add no controls or fitting stages: their coefficients are
+pulled back from their non-degenerate base.
+
+Let :math:`\beta_s(t)` be the column vector of the full local product
+Bernstein basis. Define the local-to-global matrix :math:`A_s` by
+
+.. math::
+
+   (A_s)_{\alpha j}=\begin{cases}1&\text{local control }\alpha
+          \text{ is global control }j,\\0&\text{otherwise},\end{cases}
+   \qquad \phi_s(t)=A_s^\top\beta_s(t).
+
+Each row of :math:`A_s` has one 1, but a column may have several.
+Thus the corresponding entries of :math:`\beta_s` must be **summed**.
+This includes multiplicities from every face map; replacing them by a set
+of distinct control IDs would lose cross terms.
+
+Use the product uniform probability measure :math:`U_s` on each chart.
+The local and assembled Gram matrices are
+
+.. math::
+   :label: assembled-risk-grams
+
+   Q_s=\int\beta_s\beta_s^\top\,dU_s,\qquad
+   G_s=A_s^\top Q_s A_s=\int\phi_s\phi_s^\top\,dU_s.
+
+Every entry follows directly from Dirichlet moments:
+
+.. math::
+
+   (Q_s)_{\alpha\gamma}
+   =\prod_i\frac{(D_{s,i}!)^2d_{s,i}!
+                       \prod_j(\alpha_{ij}+\gamma_{ij})!}
+                      {(2D_{s,i}+d_{s,i})!
+                       \prod_j\alpha_{ij}!\gamma_{ij}!}.
+
+For risk evaluation, choose fixed weights :math:`w_s\geq0` summing to one,
+and put :math:`\mu=\sum_s w_sU_s`, interpreting each chart measure on the
+identified domain. Then
+
+.. math::
+
+   G_\mu=\sum_s w_sG_s,\qquad
+   R_N=E\sum_s w_s\int\|\hat b_s(t)-b_s(t)\|^2\,dU_s(t).
+
+There is no canonical uniform probability measure across cells of different
+dimensions. Equal weights on maximal cells, geometric-volume weights, and
+weights on lower cells describe different risks. The evaluation weights
+are independent of the sampling fractions below.
+
+Estimator and finite propagation formula
+----------------------------------------
+
+Assume the correctly specified model :math:`b_s(t)=\phi_s(t)^\top b` with
+:math:`L` outputs. On each active cell :math:`s`, take a deterministic
+number :math:`n_s` of independent :math:`U_s` samples, with independent
+draws across cells, including cells that share a face. All noise vectors
+are mutually independent and independent of all design rows, with mean
+zero and covariance :math:`\sigma^2I_L`, with :math:`\sigma>0`.
+
+Visit active cells in increasing dimension. On :math:`s`, estimate only
+:math:`b_{T_s}` by ordinary least squares, holding all proper controls on
+its boundary at their earlier estimates. Every nonzero entry of
+Risk at a finite design
+=======================
+
+The population coefficients in :prf:ref:`thm-skeleton-assembled-risk`
+describe the large-budget limit. For a realized design, the conditional
+risk uses its empirical proper blocks and boundary transfers. This
+distinction matters even when every face is fitted with full column rank.
+
+Finite-design prediction risk
+-----------------------------
+
+Use the assembled notation :math:`T_s,B_s,G_\mu` from
+:eq:`assembled-risk-grams`--:eq:`assembled-risk-traces`. Bare simplices
+and simploids fit the same notation by treating each active face as its
+own cell. Fix the parameter rows and write :math:`Z_{s,T}` and
+:math:`Z_{s,B}` for the proper and boundary design blocks. Identified
+occurrences of a boundary control use one global column, with their basis
+values added in that column.
+
+.. prf:theorem:: Conditional skeleton risk
+   :label: thm-finite-design-skeleton-risk
+
+   Assume the model is correctly specified, every :math:`Z_{s,T}` has full
+   column rank, and observation errors conditional on the design are
+   independent with mean zero and common output covariance :math:`\Sigma`.
+   Define :math:`\widehat C[T_s,B_s]=Z_{s,T}^+Z_{s,B}` and let other entries
+   be zero. Put :math:`\widehat P=(I+\widehat C)^{-1}` and write
+   :math:`\widehat E_s=\widehat P[:,T_s]`. Conditional on the design
+   :math:`\mathcal X`, the integrated squared prediction error is
+
+   .. math::
+      :label: finite-design-skeleton-risk
+
+      R(\mathcal X)
+      =\operatorname{tr}(\Sigma)\sum_s
+          \operatorname{tr}\!\left[
+           (Z_{s,T}^{\top}Z_{s,T})^{-1}
+           \widehat E_s^{\top}G_\mu\widehat E_s\right].
+
+.. prf:proof::
+
+   The control error on :math:`T_s` is
+   :math:`Z_{s,T}^+\varepsilon_s-\widehat C[T_s,B_s]e_{B_s}`.
+   The block triangular solve expresses the full error matrix as
+   :math:`e=\sum_s\widehat E_s Z_{s,T}^+\varepsilon_s`. Different terms
+   have zero cross covariance. If :math:`D` is a symmetric matrix on the
+   rows of :math:`\varepsilon_s`, then
+   :math:`E[\operatorname{tr}(\varepsilon_s^\top D\varepsilon_s)\mid
+   \mathcal X]=\operatorname{tr}(\Sigma)\operatorname{tr}(D)`.
+   Apply this identity to each term of
+   :math:`E[\operatorname{tr}(e^\top G_\mu e)\mid\mathcal X]` and use
+   :math:`Z_{s,T}^+(Z_{s,T}^+)^\top=(Z_{s,T}^\top Z_{s,T})^{-1}`.
+
+For independent uniform sampling on each active face with
+:math:`n_s/N\to q_s>0`, the strong law gives
+:math:`N R(\mathcal X)/\operatorname{tr}(\Sigma)\to\sum_s c_s/q_s`
+almost surely when :math:`\operatorname{tr}(\Sigma)>0`. The inverse moments
+in :prf:ref:`lem-skeleton-inverse-moments` also justify the corresponding
+limit of expectations for large budgets. At small budgets, almost-sure
+full rank by itself gives no integrability bound.
+
+.. prf:proposition:: Sharp interior count for a quadratic curve
+   :label: prop-finite-design-quadratic-tail
+
+   Fit the endpoints with fixed positive row counts and the middle
+   control of a quadratic Bezier curve with :math:`k\geq 1` independent
+   uniform interior coordinates on :math:`(0,1)`. Use uniform evaluation
+   and positive total noise variance. The conditional risk is finite
+   almost surely and its design average is finite exactly when
+   :math:`k\geq 3`.
+
+.. prf:proof::
+
+   Let :math:`a_i=2t_i(1-t_i)`, :math:`S=\sum_{i=1}^k a_i^2`, and write
+   :math:`b_0(t)=(1-t)^2`, :math:`b_2(t)=t^2` for the end bases. The
+   middle-control innovation contributes :math:`(2/15)S^{-1}` to the
+   normalized risk, because :math:`\int_0^1[2t(1-t)]^2\,dt=2/15`.
+   Every other innovation contributes a nonnegative term.
+   On a neighborhood of the origin in the positive orthant,
+   :math:`S\leq 4\sum_i t_i^2`. The integral of the reciprocal of this
+   upper bound includes a constant times
+   :math:`\int_0^\delta r^{k-3}\,dr`, which diverges for :math:`k\leq2`.
+
+   For finiteness, :math:`a_i\geq\min(t_i,1-t_i)`. Fold the cube in each
+   coordinate at :math:`1/2` and bound the integral of :math:`S^{-1}` by
+   the integral of :math:`\lVert t\rVert^{-2}` on that smaller cube,
+   multiplied by :math:`2^k`. This is finite for :math:`k\geq3`. By
+   Cauchy--Schwarz each squared endpoint transfer
+   :math:`(\sum_i a_i b_j(t_i)/S)^2` is at most :math:`k/S`.
+   Thus the endpoint terms are bounded by a constant times
+   :math:`1+S^{-1}`.
+
+When all interior rows are fixed at :math:`1/2`, the endpoint error
+shapes are :math:`b_j(t)-t(1-t)`, for :math:`j=0,2`. They each have
+squared integral :math:`2/15`. The normalized risk is
+:math:`(2/15)(1/n_0+4/n_1+1/n_2)` for positive left, middle and right
+counts. At total budget 12, :math:`(3,6,3)` attains the minimum
+:math:`8/45`. The continuous lower bound follows from
+Cauchy--Schwarz and equality requires counts proportional to
+:math:`(1,2,1)`.
+
+Risk tails with one proper control
+----------------------------------
+
+.. prf:theorem:: Uniform design tails on a face with one proper control
+mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455
+mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed
+mlflow-efcea2173544ff9536c36277c828657dabc7becb
+pytorch-bsf
+video-snipper
+.conda_envs_dir_test
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py='"'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe'
+& "'$py -B -m pytest -p no:cacheprovider -q tests/tools/risk_research/test_cardinal_cross_moments.py
+& $py -B -m mypy --cache-dir nul tools/risk_research/cardinal_cross_moments.py tests/tools/risk_research/test_cardinal_cross_moments.py
+Get-Content tools/risk_research/rational_lattice.py
+git diff --check 213b8ba35b4de5327fead64f8186d9a271f7154a' in C:\Users\hamak\Documents\git\simploidal-risk-identified-cardinal-fibers
+ succeeded in 2782ms:
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconfig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_parse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdline_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturing
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-identified-cardinal-fibers']
+mypy.ini: note: unused section(s): [mypy-sympy.*], [mypy-sage.*]
+Success: no issues found in 2 source files
+"""An exact reference for the conditional energies of assembled lattice nodes."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+
+
+def _inverse(matrix: Sequence[Sequence[Fraction]]) -> list[list[Fraction]]:
+    size = len(matrix)
+    augmented = [list(row) + [Fraction(i == j) for j in range(size)] for i, row in enumerate(matrix)]
+    for column in range(size):
+        pivot = next((row for row in range(column, size) if augmented[row][column]), None)
+        if pivot is None:
+            raise ValueError("the lattice evaluation matrix is singular")
+        augmented[column], augmented[pivot] = augmented[pivot], augmented[column]
+        current = augmented[column]
+        scale = current[column]
+        augmented[column] = current = [value / scale for value in current]
+        for row, values in enumerate(augmented):
+            if row != column and values[column]:
+                multiplier = values[column]
+                augmented[row] = [value - multiplier * top for value, top in zip(values, current, strict=True)]
+    return [row[size:] for row in augmented]
+
+
+def squared_cardinal_energies(
+    evaluation: Sequence[Sequence[Fraction]], gram: Sequence[Sequence[Fraction]]
+) -> tuple[Fraction, ...]:
+    """Return the diagonal of A^(-T) G A^(-1) in lattice observation order."""
+    size = len(evaluation)
+    if not size or len(gram) != size or any(len(row) != size for row in (*evaluation, *gram)):
+        raise ValueError("the evaluation and Gram matrices must be square and have matching positive sizes")
+    if any(not isinstance(entry, Fraction) for row in (*evaluation, *gram) for entry in row):
+        raise ValueError("the evaluation and Gram matrix entries must be fractions")
+    inverse = _inverse(evaluation)
+    energies = []
+    for cardinal in zip(*inverse, strict=True):
+        image = (sum((entry * value for entry, value in zip(row, cardinal, strict=True)), Fraction(0)) for row in gram)
+        energies.append(sum((a * b for a, b in zip(cardinal, image, strict=True)), Fraction(0)))
+    return tuple(energies)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py='"'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe'
+& "'$py -B -m pytest -s -p no:cacheprovider -q tests/tools/risk_research/test_cardinal_cross_moments.py
+@'"'
+from itertools import product
+from fractions import Fraction
+from math import factorial, prod
+from tools.risk_research.cardinal_cross_moments import simplex_cardinal_cross_moment as cross
+from tools.risk_research.rational_lattice import _inverse
+n = 0
+for m in range(1, 5):
+    for d in range(1, 5):
+        idx = [a for a in product(range(d+1), repeat=m) if sum(a) == d]
+        c = [factorial(d) // prod(factorial(x) for x in a) for a in idx]
+        A = [[ci * prod(Fraction(x, d)**y for x,y in zip(b,a)) for ci,a in zip(c,idx)] for b in idx]
+        Q = [[Fraction(ci*cj*factorial(m-1)*prod(factorial(x+y) for x,y in zip(a,b)), factorial(2*d+m-1)) for cj,b in zip(c,idx)] for ci,a in zip(c,idx)]
+        cols = tuple(zip(*_inverse(A)))
+        for a,u in zip(idx,cols):
+            g = [sum(x*y for x,y in zip(u,row)) for row in Q]
+            for b,v in zip(idx,cols):
+                assert cross(d,a,b) == sum(x*y for x,y in zip(g,v)), (m,d,a,b)
+                n += 1
+print(n, 'exact Bernstein-Gram comparisons passed')
+'@ | & "'$py -B -
+& $py -B -m mypy --cache-dir nul
+git diff --check 213b8ba35b4de5327fead64f8186d9a271f7154a' in C:\Users\hamak\Documents\git\simploidal-risk-identified-cardinal-fibers
+ succeeded in 5210ms:
+..
+2 passed in 0.24s
+2169 exact Bernstein-Gram comparisons passed
+Success: no issues found in 151 source files
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content pytest.ini
+git status --short
+git log -3 --oneline
+$h=(Get-Content docs/advanced/finite_design_risk.rst)[1966..1967]; $h | ForEach-Object {"$($_.Length) $_"}' in C:\Users\hamak\Documents\git\simploidal-risk-identified-cardinal-fibers
+ succeeded in 108ms:
+[pytest]
+testpaths = tests/tools/risk_research
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+bec87e3 Annotate variable-length cardinal polynomial coefficients
+61519e7 Derive cardinal cross moments for identified lattice nodes
+213b8ba Certify conditional lattice risk with identified controls (#58)
+42 Cardinal weights when chart nodes coincide
+42 ------------------------------------------
+
+codex
+The proof of `thm-finite-design-identified-cardinal-weights` establishes the energy formula for compatible simplex-product face gluings, including when distinct boundary nodes in one chart represent the same global node. Both new tests and the repository-wide mypy check passed. An independent exact Bernstein–Gram calculation matched all 2,169 cardinal cross moments for simplices with one to four vertices and degrees one to four.
+The proof of `thm-finite-design-identified-cardinal-weights` establishes the energy formula for compatible simplex-product face gluings, including when distinct boundary nodes in one chart represent the same global node. Both new tests and the repository-wide mypy check passed. An independent exact Bernstein–Gram calculation matched all 2,169 cardinal cross moments for simplices with one to four vertices and degrees one to four.

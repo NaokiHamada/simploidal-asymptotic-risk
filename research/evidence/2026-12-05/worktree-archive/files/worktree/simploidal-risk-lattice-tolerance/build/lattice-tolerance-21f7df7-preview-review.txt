@@ -1,0 +1,1682 @@
+﻿codex : 2026-12-01T07:26:01.452099Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: S
+hell snapshot not supported yet for PowerShell
+発生場所 行:2 文字:22
++ ... ONUTF8='1'; codex review --base a987399 -c 'model_reasoning_effort="h ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-01T07:2... for PowerShell:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-lattice-tolerance
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2307f-0721-7803-8465-54e8572fab40
+--------
+user
+changes against 'a987399'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "if (Test-Path 'C:/Users/hamak/.codex/memorie
+s/MEMORY.md') { Select-String -Path 'C:/Users/hamak/.codex/memories/MEMORY.md' -Pattern 'lattice.tolerance|simploidal-r
+isk|simploid-risk|simploidal-asymptotic' | Select-Object -First 18 | ForEach-Object { '{0}:{1}' -f "'$_.LineNumber,$_.L
+ine } }; git status --short; git diff --stat a9873991ac27ebbe0cc4bde43da66e52589ff192; Get-ChildItem -Name -Force' in C
+:\Users\hamak\Documents\git\simploidal-risk-lattice-tolerance
+ succeeded in 186ms:
+14:- simploidal-risk, asymptotic-risk, C(q)=sum_s c_s/q_s, weighted-face-incidence, corner-collision, multigraph, loop,
+ ell_D, OEIS-A000384, harmonic-numbers, tetrahedral-facet, Fraction, PR-607
+35:# Task Group: pytorch-bsf simploid-risk proof salvage and cleanup
+37:scope: Comparing stale simploid-risk branches against current PyTorch-BSF theory, retaining only additive proofs/tes
+ts, delivering them through an exact-head PR gate, and conditionally removing obsolete task-owned artifacts.
+40:## Task 1: Compare old dirty simploid-risk branch and retain additive mathematical content
+48:- simploid-risk, docs/simploid-skeleton-risk, skeleton_risk_theory.rst, skeleton_risk_verification.rst, skeleton_sam
+pling.rst, tests/sampling.py, Kronecker, tensor-polynomial-proof, equal-trace, PR-605
+83:## Task 1: Fix NumPy typing and deliver simploidal-risk PR #607
+91:- PR-607, 970c505b957eaacc96bdd5ea74f9b318c6cc0a87, b581ca7016df0309e7a1171e2f6a821cf7e1a9a0, 25 CI checks, Codecov,
+ mypy, combinatorics.py, WinError-1314, --match-head-commit, docs/simploidal-risk-closed-forms
+93:## Task 2: Deliver salvaged simploid-risk proof PR #605 and merge its exact reviewed head
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ .../advanced/skeleton_risk_log_trace_intervals.rst | 114 +++++++++++++++++++++
+ 1 file changed, 114 insertions(+)
+.agents
+.github
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git diff a9873991ac27ebbe0cc4bde43da66e52589
+ff192; foreach ($d in @('"'.','docs','docs/advanced')) { Get-ChildItem -LiteralPath "'$d -File -Force | Where-Object { 
+$_.Name -match '"'"'^AGENTS('"\\.override)?\\.md"'$'"' } | ForEach-Object { "'$_.FullName; Get-Content -Encoding utf8 $
+_.FullName } }; Get-Content -Encoding utf8 .agents/skills/review-risk-proof/SKILL.md; Get-Content -Encoding utf8 CONTRI
+BUTING.md' in C:\Users\hamak\Documents\git\simploidal-risk-lattice-tolerance
+ succeeded in 455ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/skeleton_risk_log_trace_intervals.rst b/docs/advanced/skeleton_risk_log_trace_intervals.rst
+index de2f52b..41e8772 100644
+--- a/docs/advanced/skeleton_risk_log_trace_intervals.rst
++++ b/docs/advanced/skeleton_risk_log_trace_intervals.rst
+@@ -170,6 +170,120 @@ using its variance. The midpoint width bound alone gives
+    many types give a uniform constant. The group-center
+    argument then gives the claimed lower bound.
+ 
++.. prf:theorem:: Group counts at small tolerances for lattice traces
++   :label: thm-risk-pooling-lattice-tolerance
++
++   Consider products from a fixed finite collection as in
++   :prf:ref:`cor-risk-log-trace-mixed-group-count`. Write
++   :math:`m\geq1` for the number of nonconstant factors and
++   :math:`G_{\min}(m,\epsilon)` for the minimum number of
++   groups attaining risk at most :math:`(1+\epsilon)R_{\rm shape}`
++   for the given product. There are constants :math:`c>0`
++   and :math:`0<\epsilon_0<1` depending only on the collection
++   such that for :math:`0<\epsilon\leq\epsilon_0`,
++
++   .. math::
++
++      G_{\min}(m,\epsilon)
++      \ \geq\
++      c\min\{m,\sqrt{m\log(1/\epsilon)}\}.
++
++   Suppose further that for a fixed :math:`h>0`, every type's
++   half-log traces lie in a translate of :math:`h\mathbb Z`.
++   Then an interval grouping attains the reverse inequality
++   up to a constant factor depending on the collection and
++   :math:`h`.
++
++.. prf:proof::
++
++   For the lower bound, take a nonconstant type that occurs
++   :math:`K` times with :math:`K` at least a fixed positive
++   fraction of :math:`m`. Choose two of its half-log traces
++   separated by :math:`\Delta>0`. Condition on which of
++   those factors take the chosen pair of values, and on the
++   values taken by all remaining factors. With probability
++   bounded below uniformly for large :math:`K`, the number
++   :math:`b` of selected factors is at least a fixed positive
++   fraction of :math:`K`. This follows from Chebyshev's
++   inequality since both values have positive probabilities.
++   Conditional on these choices, the total half-log trace
++   has the form :math:`x_0+\Delta J` where :math:`J` is
++   binomial with parameters :math:`b,p` and :math:`0<p<1`
++   depends only on the chosen type and pair.
++
++   Each group has an optimal hyperbolic cosine center
++   :math:`t_g`. At most one conditional lattice atom per
++   center lies at distance strictly less than
++   :math:`\Delta/2` from it. Consequently, for :math:`G`
++   groups at most :math:`G` of the conditional atoms can
++   avoid contributing at least :math:`\cosh(\Delta/2)-1`
++   per unit probability to the root-risk excess. This
++   holds even when different faces with the same trace
++   belong to different groups.
++
++   For a binomial law with :math:`b` trials, if
++   :math:`G\leq c_0 b` with :math:`c_0>0` sufficiently
++   small, choose :math:`G+\lfloor\sqrt b\rfloor`
++   consecutive atoms starting at :math:`\lfloor bp\rfloor`.
++   For large :math:`b` these stay in a fixed closed
++   subinterval of :math:`(0,1)` after dividing their indices
++   by :math:`b`. Stirling's bounds and the quadratic
++   upper bound on the binary relative entropy near
++   :math:`p` give each atom probability at least
++
++   .. math::
++
++      c_1 b^{-1/2}\exp[-C_1(1+G^2/b)].
++
++   At least :math:`\lfloor\sqrt b\rfloor` of these atoms
++   are outside the :math:`G` center neighborhoods.
++   Since the event :math:`b\geq c_2 m` has probability
++   bounded below, the root-risk excess is at least
++   :math:`c_3\exp(-C_3 G^2/m)` whenever
++   :math:`G\leq c_0c_2 m`. Comparing with
++   :math:`\sqrt{1+\epsilon}-1\leq\epsilon/2` gives the
++   lower bound for sufficiently small :math:`\epsilon`.
++   When :math:`G>c_0c_2m` the linear term already gives
++   the bound. The constants can be chosen over the
++   finite collection of types and decreased to include
++   the bounded values of :math:`m`, for which at least
++   one group is needed.
++
++   For the upper bound, the total half-log trace lies on
++   a translate of the common lattice. Form one group for
++   each distinct trace within distance :math:`r` of its
++   mean :math:`\mu`. These groups incur no excess and
++   use at most :math:`1+2r/h` labels. Use the intervals
++   of width :math:`\delta(1+a^2/m)` from the preceding
++   construction on the two tails, starting at distance
++   :math:`r`. Fix a small positive :math:`\delta`
++   independent of :math:`m,\epsilon`. The same integral
++   bound counts at most :math:`O(\sqrt m)` tail intervals.
++   With :math:`Z=(X-\mu)/\sqrt m`, the midpoint
++   bound shows that the root-risk excess is at most
++
++   .. math::
++
++      \mathbb E\!\left[e^{\delta(1+Z^2)/2}
++          {\bf1}_{\{|Z|\geq r/\sqrt m\}}\right]
++      \leq C_4\exp(-c_4r^2/m).
++
++   The last inequality is Cauchy–Schwarz and the uniform
++   subgaussian tail of :math:`Z`, taking :math:`\delta`
++   small enough to bound :math:`\mathbb E e^{\delta(1+Z^2)}`.
++   Choosing :math:`r=A\sqrt{m\log(B/\epsilon)}` for fixed
++   suitable :math:`A,B` makes the last display at most
++   :math:`\epsilon/3`, which gives risk at most
++   :math:`(1+\epsilon)R_{\rm shape}` for
++   :math:`\epsilon\leq1`. The entire lattice support
++   has only :math:`O(m)` trace values, so grouping each
++   trace separately supplies the linear bound.
++
++In particular, repeated quadratic segments have only
++two factor trace values and hence a common lattice.
++For small tolerances, their minimum group count has
++order :math:`\min\{m,\sqrt{m\log(1/\epsilon)}\}`.
++
+ .. prf:proposition:: Optimal finite interval partitions
+    :label: prop-risk-optimal-log-trace-partition
+ 
+C:\Users\hamak\Documents\git\simploidal-risk-lattice-tolerance\AGENTS.md
+# Research workflow
+
+- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theore
+m by its Sphinx label and record the exact domain of any result or certificate.
+- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and cer
+tificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revi
+sion for evidence used in a claim.
+- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation com
+mands.
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bezier skeleton fitting 
+in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bound
+s, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and d
+ependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of th
+e statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimens
+ion. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coeffic
+ients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic 
+equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument fo
+r each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count f
+ace occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-
+risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leadi
+ng-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exerc
+ise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, 
+and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or 
+the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skelet
+ons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_mul
+tigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences
+ belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact r
+ows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, p
+arameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exception
+al indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion 
+requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing
+ justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any t
+ool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof ob
+ligations actually checked. If only a restricted claim is established, state its exact domain.
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.tx
+t
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools
+/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content -Encoding utf8 docs/advanc
+ed/skeleton_risk_log_trace_intervals.rst | ForEach-Object { $i++; '"'{0,4} {1}' -f "'$i,$_ }; rg -n '"'half-log|R_\\{\\
+\\rm shape\\}|quadratic segment|midpoint|subgaussian' docs/advanced; git log -5 --oneline" in C:\Users\hamak\Documents\
+git\simploidal-risk-lattice-tolerance
+ succeeded in 499ms:
+   1 Pooling by intervals of log trace
+   2 =================================
+   3 
+   4 Use the positive face traces :math:`\tau_s` and normalized risk of
+   5 :doc:`skeleton_risk_vector_pooling`. Allow arbitrary groups with equal
+   6 shares within each group. Let :math:`P(s)=\sqrt{\tau_s}/\sum_t\sqrt{\tau_t}`
+   7 be the shape-optimal face distribution, and put :math:`X_s=\tfrac12\log\tau_s`.
+   8 For a group with count :math:`F_g` and trace sum :math:`G_g`,
+   9 
+  10 .. math::
+  11 
+  12    \frac{\sqrt{F_gG_g}}{\sum_{s\in g}\sqrt{\tau_s}}
+  13    =\sqrt{\mathbb E_g e^X\,\mathbb E_g e^{-X}}
+  14    =\min_{t\in\mathbb R}\mathbb E_g\cosh(X-t),
+  15 
+  16 where :math:`\mathbb E_g` conditions on the group under :math:`P`.
+  17 The two expectations in the product have numerators
+  18 :math:`G_g,F_g`, respectively. The minimum follows by writing out
+  19 the two exponentials in the hyperbolic cosine. Its center is half
+  20 the log ratio of the expectations. The square root of the ratio
+  21 to the shape optimum is the sum of the displayed group ratios
+  22 weighted by :math:`P(g)`.
+  23 
+  24 .. prf:proposition:: Conditional variance bounds the pooling excess
+  25    :label: prop-risk-pooling-variance
+  26 
+  27    For each group let :math:`w_g` be its width in half-log trace
+  28    and let :math:`v_g=\operatorname{Var}_g(X)`. Write
+  29    :math:`\rho=R_{\rm groups}/R_{\rm shape}`. Then
+  30 
+  31    .. math::
+  32 
+  33       \frac12\sum_g P(g)v_g
+  34       \ \le\ \sqrt\rho-1\
+  35       \le\ \sum_g P(g)\kappa(w_g)v_g,\qquad
+  36       \kappa(w)=\frac{\cosh(w)-1}{w^2},\quad\kappa(0)=\frac12.
+  37 
+  38 .. prf:proof::
+  39 
+  40    For every center :math:`t`, the group expectation of
+  41    :math:`\cosh(X-t)` is at least
+  42    :math:`1+\frac12\mathbb E_g(X-t)^2\geq1+v_g/2`.
+  43    For the upper bound take independent draws :math:`X,X'`
+  44    in the group. The square of the group root ratio is
+  45    :math:`\mathbb E_g\cosh(X-X')`. The power series gives
+  46    :math:`\cosh(d)-1\leq\kappa(w_g)d^2` for
+  47    :math:`|d|\leq w_g`, and
+  48    :math:`\mathbb E_g(X-X')^2=2v_g`. Using
+  49    :math:`\sqrt{1+u}\leq1+u/2` and averaging the group root
+  50    ratios gives the bound, including zero-width groups.
+  51 
+  52 For groups of width at most :math:`w`, the root-risk excess
+  53 is half the mean within-group variance with relative error at
+  54 most :math:`2\kappa(w)-1=O(w^2)` as :math:`w\downarrow0`.
+  55 For example, a group with 198 faces of trace :math:`1` and
+  56 one of trace :math:`4` gives conditional probabilities
+  57 :math:`99/100,1/100` in half-log trace. Its root-risk excess
+  58 is :math:`\sqrt{1+99/20000}-1`, bounded by :math:`99/40000`
+  59 using its variance. The midpoint width bound alone gives
+  60 :math:`\cosh((\log 2)/2)-1>0.06`.
+  61 
+  62 .. prf:theorem:: Minimum number of groups for a relative excess
+  63    :label: thm-risk-log-trace-group-count
+  64 
+  65    Fix a block with finitely many positive face traces and repeat
+  66    it :math:`k` times. For any fixed :math:`\epsilon>0`, if the
+  67    block traces are nonconstant, the minimum number of groups
+  68    attaining risk at most :math:`(1+\epsilon)R_{\rm shape}`
+  69    is :math:`\Theta(\sqrt k)`. The upper bound is attained by
+  70    intervals of the total half-log trace. For constant block
+  71    traces one group gives the shape optimum.
+  72 
+  73    More precisely, for :math:`0<\epsilon\leq1`, the number of
+  74    groups in the interval construction is at most
+  75    :math:`C\sqrt{k/\epsilon}` with :math:`C` depending only
+  76    on the block. Grouping equal traces also provides the exact
+  77    shape optimum with as many groups as there are distinct traces.
+  78 
+  79 .. prf:proof::
+  80 
+  81    Under :math:`P`, the total half-log trace :math:`X` sums
+  82    :math:`k` independent block values. Let :math:`\mu` be
+  83    its mean and :math:`L>0` the width of the block support.
+  84    On both sides of the mean, use intervals starting at an
+  85    absolute distance :math:`a` from it, with width
+  86    :math:`w(a)=\delta(1+a^2/k)`. Begin with :math:`a=0`
+  87    and take successive outer endpoints up to distance
+  88    :math:`kL`. Assign boundary points consistently to
+  89    one interval.
+  90 
+  91    Evaluating the group expectation of :math:`\cosh` at the
+  92    midpoint bounds its root ratio by :math:`\cosh(w(a)/2)`.
+  93    Every point in the interval has :math:`|X-\mu|\geq a`.
+  94    With :math:`Z=(X-\mu)/\sqrt k` and :math:`Y=1+Z^2`,
+  95    we have :math:`w(a)\leq\delta Y` throughout the interval.
+  96    Using :math:`\cosh(u)-1\leq u^2 e^u/2` for :math:`u\geq0`
+  97    bounds the root-risk excess by
+  98    :math:`\delta^2\mathbb E[Y^2 e^{\delta Y/2}]/8`.
+  99    The variance bound in the quantization proof gives a
+ 100    log moment generating function for a centered block value
+ 101    of at most :math:`t^2L^2/8`. Independence and exponential
+ 102    Markov bounds give :math:`P(Z^2\geq u)\leq2e^{-2u/L^2}`.
+ 103    Integrating this tail shows that the expectation above
+ 104    is uniformly bounded in :math:`k` and in
+ 105    :math:`0<\delta\leq\min(1,2/L^2)`.
+ 106    Taking :math:`\delta=c\sqrt\epsilon` with a sufficiently
+ 107    small block-dependent :math:`c>0` gives risk at most
+ 108    :math:`(1+\epsilon)R_{\rm shape}` for
+ 109    :math:`0<\epsilon\leq1`. The choice for :math:`\epsilon=1`
+ 110    also works for larger tolerances.
+ 111 
+ 112    For :math:`a\leq kL`, the width satisfies
+ 113    :math:`w(a)\leq\delta(1+La)`, so
+ 114    :math:`1+(a+w(a))^2/k\leq C(1+a^2/k)` for a constant
+ 115    :math:`C` depending only on :math:`L` when
+ 116    :math:`\delta\leq1`. Each full
+ 117    interval contributes at least :math:`\delta/C` to the
+ 118    integral of :math:`(1+x^2/k)^{-1}` on that side.
+ 119    The integral over the positive half-line is
+ 120    :math:`\pi\sqrt k/2`. Including the last, possibly
+ 121    truncated interval, gives :math:`O(\sqrt k/\delta)` groups.
+ 122 
+ 123    For the lower bound, let :math:`t_g` be the minimizing
+ 124    center for the group that contains the sampled face.
+ 125    If the risk ratio is at most :math:`1+\epsilon`, the
+ 126    inequality :math:`\cosh(u)\geq1+u^2/2` gives
+ 127    :math:`\mathbb E(X-t_g)^2\leq2(\sqrt{1+\epsilon}-1)`.
+ 128    Hence intervals of a fixed radius around the group
+ 129    centers cover probability at least one half.
+ 130 
+ 131    To bound the mass of any such interval, choose two
+ 132    distinct block values with positive probabilities
+ 133    :math:`p,q`. Condition on which blocks take these two
+ 134    values and on the other block values. The number
+ 135    :math:`m` of selected blocks is binomial with parameters
+ 136    :math:`k,p+q`. It is at least :math:`k(p+q)/2` with
+ 137    probability :math:`1-O(1/k)` by Chebyshev's inequality.
+ 138    Conditional on these choices, the sum is a shifted,
+ 139    scaled binomial with parameters :math:`m,p/(p+q)`.
+ 140    Its largest atom is :math:`O(m^{-1/2})` by Stirling's
+ 141    bounds at its mode. A fixed-length interval meets a
+ 142    bounded number of the equally spaced atoms. Its
+ 143    unconditional probability is :math:`O(k^{-1/2})`,
+ 144    uniformly in its location. Covering probability one
+ 145    half takes :math:`\Omega(\sqrt k)` intervals.
+ 146 
+ 147 .. prf:corollary:: Products from a fixed collection of blocks
+ 148    :label: cor-risk-log-trace-mixed-group-count
+ 149 
+ 150    Choose the factors of a product from a fixed finite collection
+ 151    of positive-trace blocks. Let :math:`m` be the number of
+ 152    factors with nonconstant traces. For each fixed relative
+ 153    tolerance :math:`\epsilon>0`, the minimum count of groups
+ 154    is :math:`\Theta(\sqrt m)` as :math:`m\to\infty`.
+ 155    For :math:`0<\epsilon\leq1` and :math:`m\geq1`, at most
+ 156    :math:`C\sqrt{m/\epsilon}` groups suffice with :math:`C`
+ 157    depending only on the collection.
+ 158 
+ 159 .. prf:proof::
+ 160 
+ 161    Constant-trace factors shift the total log trace by a
+ 162    deterministic amount. The upper bound uses the other
+ 163    :math:`m` independent terms with their support widths
+ 164    bounded by the largest width in the collection. For the
+ 165    lower bound, one nonconstant type occurs a positive fraction
+ 166    of :math:`m` times, with this fraction bounded below by
+ 167    the reciprocal of the number of types. Conditional on the
+ 168    other factors, the sum over that type obeys the same uniform
+ 169    interval bound as in the repeated-block proof. The finitely
+ 170    many types give a uniform constant. The group-center
+ 171    argument then gives the claimed lower bound.
+ 172 
+ 173 .. prf:theorem:: Group counts at small tolerances for lattice traces
+ 174    :label: thm-risk-pooling-lattice-tolerance
+ 175 
+ 176    Consider products from a fixed finite collection as in
+ 177    :prf:ref:`cor-risk-log-trace-mixed-group-count`. Write
+ 178    :math:`m\geq1` for the number of nonconstant factors and
+ 179    :math:`G_{\min}(m,\epsilon)` for the minimum number of
+ 180    groups attaining risk at most :math:`(1+\epsilon)R_{\rm shape}`
+ 181    for the given product. There are constants :math:`c>0`
+ 182    and :math:`0<\epsilon_0<1` depending only on the collection
+ 183    such that for :math:`0<\epsilon\leq\epsilon_0`,
+ 184 
+ 185    .. math::
+ 186 
+ 187       G_{\min}(m,\epsilon)
+ 188       \ \geq\
+ 189       c\min\{m,\sqrt{m\log(1/\epsilon)}\}.
+ 190 
+ 191    Suppose further that for a fixed :math:`h>0`, every type's
+ 192    half-log traces lie in a translate of :math:`h\mathbb Z`.
+ 193    Then an interval grouping attains the reverse inequality
+ 194    up to a constant factor depending on the collection and
+ 195    :math:`h`.
+ 196 
+ 197 .. prf:proof::
+ 198 
+ 199    For the lower bound, take a nonconstant type that occurs
+ 200    :math:`K` times with :math:`K` at least a fixed positive
+ 201    fraction of :math:`m`. Choose two of its half-log traces
+ 202    separated by :math:`\Delta>0`. Condition on which of
+ 203    those factors take the chosen pair of values, and on the
+ 204    values taken by all remaining factors. With probability
+ 205    bounded below uniformly for large :math:`K`, the number
+ 206    :math:`b` of selected factors is at least a fixed positive
+ 207    fraction of :math:`K`. This follows from Chebyshev's
+ 208    inequality since both values have positive probabilities.
+ 209    Conditional on these choices, the total half-log trace
+ 210    has the form :math:`x_0+\Delta J` where :math:`J` is
+ 211    binomial with parameters :math:`b,p` and :math:`0<p<1`
+ 212    depends only on the chosen type and pair.
+ 213 
+ 214    Each group has an optimal hyperbolic cosine center
+ 215    :math:`t_g`. At most one conditional lattice atom per
+ 216    center lies at distance strictly less than
+ 217    :math:`\Delta/2` from it. Consequently, for :math:`G`
+ 218    groups at most :math:`G` of the conditional atoms can
+ 219    avoid contributing at least :math:`\cosh(\Delta/2)-1`
+ 220    per unit probability to the root-risk excess. This
+ 221    holds even when different faces with the same trace
+ 222    belong to different groups.
+ 223 
+ 224    For a binomial law with :math:`b` trials, if
+ 225    :math:`G\leq c_0 b` with :math:`c_0>0` sufficiently
+ 226    small, choose :math:`G+\lfloor\sqrt b\rfloor`
+ 227    consecutive atoms starting at :math:`\lfloor bp\rfloor`.
+ 228    For large :math:`b` these stay in a fixed closed
+ 229    subinterval of :math:`(0,1)` after dividing their indices
+ 230    by :math:`b`. Stirling's bounds and the quadratic
+ 231    upper bound on the binary relative entropy near
+ 232    :math:`p` give each atom probability at least
+ 233 
+ 234    .. math::
+ 235 
+ 236       c_1 b^{-1/2}\exp[-C_1(1+G^2/b)].
+ 237 
+ 238    At least :math:`\lfloor\sqrt b\rfloor` of these atoms
+ 239    are outside the :math:`G` center neighborhoods.
+ 240    Since the event :math:`b\geq c_2 m` has probability
+ 241    bounded below, the root-risk excess is at least
+ 242    :math:`c_3\exp(-C_3 G^2/m)` whenever
+ 243    :math:`G\leq c_0c_2 m`. Comparing with
+ 244    :math:`\sqrt{1+\epsilon}-1\leq\epsilon/2` gives the
+ 245    lower bound for sufficiently small :math:`\epsilon`.
+ 246    When :math:`G>c_0c_2m` the linear term already gives
+ 247    the bound. The constants can be chosen over the
+ 248    finite collection of types and decreased to include
+ 249    the bounded values of :math:`m`, for which at least
+ 250    one group is needed.
+ 251 
+ 252    For the upper bound, the total half-log trace lies on
+ 253    a translate of the common lattice. Form one group for
+ 254    each distinct trace within distance :math:`r` of its
+ 255    mean :math:`\mu`. These groups incur no excess and
+ 256    use at most :math:`1+2r/h` labels. Use the intervals
+ 257    of width :math:`\delta(1+a^2/m)` from the preceding
+ 258    construction on the two tails, starting at distance
+ 259    :math:`r`. Fix a small positive :math:`\delta`
+ 260    independent of :math:`m,\epsilon`. The same integral
+ 261    bound counts at most :math:`O(\sqrt m)` tail intervals.
+ 262    With :math:`Z=(X-\mu)/\sqrt m`, the midpoint
+ 263    bound shows that the root-risk excess is at most
+ 264 
+ 265    .. math::
+ 266 
+ 267       \mathbb E\!\left[e^{\delta(1+Z^2)/2}
+ 268           {\bf1}_{\{|Z|\geq r/\sqrt m\}}\right]
+ 269       \leq C_4\exp(-c_4r^2/m).
+ 270 
+ 271    The last inequality is Cauchy?Schwarz and the uniform
+ 272    subgaussian tail of :math:`Z`, taking :math:`\delta`
+ 273    small enough to bound :math:`\mathbb E e^{\delta(1+Z^2)}`.
+ 274    Choosing :math:`r=A\sqrt{m\log(B/\epsilon)}` for fixed
+ 275    suitable :math:`A,B` makes the last display at most
+ 276    :math:`\epsilon/3`, which gives risk at most
+ 277    :math:`(1+\epsilon)R_{\rm shape}` for
+ 278    :math:`\epsilon\leq1`. The entire lattice support
+ 279    has only :math:`O(m)` trace values, so grouping each
+ 280    trace separately supplies the linear bound.
+ 281 
+ 282 In particular, repeated quadratic segments have only
+ 283 two factor trace values and hence a common lattice.
+ 284 For small tolerances, their minimum group count has
+ 285 order :math:`\min\{m,\sqrt{m\log(1/\epsilon)}\}`.
+ 286 
+ 287 .. prf:proposition:: Optimal finite interval partitions
+ 288    :label: prop-risk-optimal-log-trace-partition
+ 289 
+ 290    For a finite positive-trace face set, an optimum using
+ 291    at most :math:`G\geq1` groups can be chosen as consecutive
+ 292    intervals in sorted half-log trace, with all faces of
+ 293    each equal trace assigned together. For :math:`d`
+ 294    distinct traces, write :math:`g=\min(G,d)` and :math:`e=d-g`.
+ 295    For :math:`1<g<d`, the partition can be found in
+ 296    :math:`O(g(e+1)\log(e+1))` arithmetic operations and
+ 297    linear storage in :math:`d`, given the sorted trace values
+ 298    and their multiplicities. If the input lists :math:`n`
+ 299    individual faces in trace order, a separate linear pass in
+ 300    :math:`n` supplies these multiplicities.
+ 301 
+ 302 .. prf:proof::
+ 303 
+ 304    At fixed centers, assigning each face to the nearest center
+ 305    minimizes its cost pointwise and gives intervals. Ties
+ 306    can be settled consistently for equal traces, so each
+ 307    trace value acts as one point with its multiplicity.
+ 308    Consecutive equal entries in a sorted face list can be
+ 309    counted in one pass.
+ 310    Starting from an optimal partition and then reoptimizing
+ 311    the reassigned centers proves interval optimality.
+ 312    Splitting between distinct traces can only decrease the
+ 313    objective, so exactly :math:`\min(G,d)` intervals
+ 314    suffice. If :math:`d=1`, one group is optimal.
+ 315 
+ 316    Write :math:`w(I)=\sqrt{F_I G_I}` for an interval cost.
+ 317    An optimal center lies between the smallest and largest
+ 318    half-log traces of the interval. For three consecutive
+ 319    nonempty intervals :math:`A,B,C`, compare the centers of
+ 320    :math:`B` and :math:`ABC`. If :math:`t_B\leq t_{ABC}`,
+ 321    evaluate :math:`AB` at the center of :math:`B` and
+ 322    :math:`BC` at the center of :math:`ABC`. All points in
+ 323    :math:`A` are closer to the former center, so
+ 324 
+ 325    .. math::
+ 326 
+ 327       w(AB)+w(BC)\leq w(ABC)+w(B).
+ 328 
+ 329    If the center of :math:`B` is larger, exchange the two
+ 330    assigned centers and use the points in :math:`C`.
+ 331 
+ 332    The dynamic program for :math:`h` intervals and the first
+ 333    :math:`j` distinct traces minimizes the cost for the first
+ 334    :math:`i` distinct traces in :math:`h-1` intervals plus
+ 335    :math:`w([i+1,j])` over :math:`h-1\leq i<j`.
+ 336    Prefix sums give constant-time interval costs. The
+ 337    displayed inequality is the Monge inequality for the
+ 338    split costs. If two columns :math:`j<j'` had smallest
+ 339    minimizing splits :math:`i>i'`, the inequality would
+ 340    bound the sum of costs at the swapped splits by the sum
+ 341    of the two minima. The swapped splits would then also
+ 342    be minimizing, contradicting smallestness at :math:`j`.
+ 343    Thus the smallest minimizing split is nondecreasing.
+ 344    Evaluate the middle column of a range and recurse on
+ 345    each half with split bounds restricted by that column's
+ 346    minimizer. The total number of candidates per recursion
+ 347    depth is linear in the number of feasible columns.
+ 348    A computation with :math:`g` groups may restrict row
+ 349    :math:`h` to prefixes of sizes :math:`h,\ldots,h+e`,
+ 350    leaving at least one trace for every remaining group.
+ 351 
+ 352    To recover the partition with linear storage, compute
+ 353    forward prefix costs for the first half of the groups
+ 354    and reverse suffix costs for the second half. The
+ 355    sum of these two costs gives the best partition for
+ 356    each possible middle boundary. Choose a minimizing
+ 357    boundary, discard the cost arrays, and recurse on
+ 358    the two sides. A side with one group or with as
+ 359    many groups as distinct traces has an immediate
+ 360    partition. Among the remaining subproblems at each
+ 361    recursion depth, the sum of excess trace counts is
+ 362    at most :math:`e`, and each excess is positive. The
+ 363    largest number of groups in a subproblem at depth
+ 364    :math:`j` is at most :math:`\lceil g/2^j\rceil`.
+ 365    Thus the row work summed over all depths is
+ 366    :math:`O(g(e+1)\log(e+1))`. The interval prefix sums
+ 367    and the current pair of cost arrays fit in linear storage.
+ 368 
+ 369 .. prf:corollary:: Error from rounded interval costs
+ 370    :label: cor-risk-log-trace-rounded-dp
+ 371 
+ 372    Suppose every interval cost is rounded downward by at most
+ 373    :math:`\eta`. In the preceding reconstruction algorithm
+ 374    with :math:`1<g<d`, the returned partition's sum of true
+ 375    interval costs exceeds the optimum by at most
+ 376 
+ 377    .. math::
+ 378 
+ 379       2g\eta\bigl(1+2\lceil\log_2(e+1)\rceil\bigr)
+ 380           \lceil\log_2 g\rceil.
+ 381 
+ 382 .. prf:proof::
+ 383 
+ 384    The rounded split costs, including any previous row
+ 385    as additive constants per split, satisfy the Monge
+ 386    inequality with an additive error at most :math:`2\eta`.
+ 387    The two previous-row values cancel, and the two rounded
+ 388    terms on the upper-bound side each differ from their
+ 389    true costs by at most :math:`\eta`.
+ 390 
+ 391    At a middle column let the chosen split be :math:`b`.
+ 392    For a column to its left and an excluded split
+ 393    :math:`i>b`, apply this inequality to splits
+ 394    :math:`b,i` at the left and middle columns. Since
+ 395    :math:`b` minimizes the rounded cost at the middle
+ 396    column over the available range, its cost at the left
+ 397    column is at most the cost of :math:`i` plus
+ 398    :math:`2\eta`. The analogous inequality for
+ 399    :math:`i<b` holds to the right. Thus each depth of
+ 400    split-range restriction increases the best available
+ 401    rounded cost by at most :math:`2\eta`.
+ 402 
+ 403    With :math:`D=\lceil\log_2(e+1)\rceil`, interval
+ 404    rounding and split restriction together give a row
+ 405    error at most :math:`\eta(1+2D)` beyond the errors
+ 406    inherited from the preceding row. In a subproblem
+ 407    with :math:`h` groups this bounds the sum of forward
+ 408    and reverse errors by :math:`h\eta(1+2D)`. Selecting
+ 409    the middle boundary from these approximate costs
+ 410    can therefore raise the exact minimum at that
+ 411    boundary by at most twice this amount. The sums of
+ 412    the group counts at each depth are bounded by
+ 413    :math:`g`, and at most :math:`\lceil\log_2 g\rceil`
+ 414    nontrivial depths are needed. Adding the boundary
+ 415    losses gives the stated bound.
+ 416 
+ 417 For the 32 cubic triangles of :doc:`skeleton_risk_quantized_pooling`,
+ 418 24 intervals suffice to keep the excess below five percent.
+ 419 Sort the 561 histograms by increasing rational per-face trace.
+ 420 Counting from the start of this ordered list, use the following
+ 421 exclusive endpoints.
+ 422 
+ 423 .. math::
+ 424 
+ 425    \begin{gathered}
+ 426    228,261,284,302,318,331,344,354,364,376,385,394,\\
+ 427    403,410,418,427,436,446,457,469,479,494,509,561.
+ 428    \end{gathered}
+ 429 
+ 430 Sum counts and traces in each interval using the histogram
+ 431 formulas in the quantization chapter. Its 32-bit outward
+ 432 rounding gives integer bounds
+ 433 :math:`119950262864786049927412850` and
+ 434 :math:`119950262864786049927412874` for the scaled sum of
+ 435 the 24 square roots. Dividing the square of the upper
+ 436 bound by the square of the lower shape bound
+ 437 :math:`117151041358768864766619254` gives a rational upper
+ 438 bound below :math:`21/20`.
+docs/advanced\finite_design_risk.rst:688:the order left end, common vertex, right end, left midpoint,
+docs/advanced\finite_design_risk.rst:689:right midpoint are
+docs/advanced\finite_design_risk.rst:909:edge observations at :math:`1/4,3/4`. Evaluate at the midpoint. The
+docs/advanced\finite_design_risk.rst:915:midpoint allocation and several shifted lattices.
+docs/advanced\finite_design_risk.rst:918:take :math:`H=(1,2,3)^\top`. At the midpoint the in-plane contribution
+docs/advanced\simploidal_risk.rst:788:For example, two quadratic segments meeting at one endpoint, evaluated
+docs/advanced\simploidal_risk.rst:797::math:`p=5` on this graph, although a single quadratic segment wins.
+docs/advanced\simploidal_risk.rst:843:Take two quadratic segments meeting at one endpoint, and evaluate equally
+docs/advanced\simploidal_risk.rst:844:on the two segments. A single quadratic segment has vertex propagation
+docs/advanced\simploidal_risk.rst:862:For a single quadratic segment with its two endpoints identified, both
+docs/advanced\skeleton_risk_log_trace_intervals.rst:27:   For each group let :math:`w_g` be its width in half-log trace
+docs/advanced\skeleton_risk_log_trace_intervals.rst:29:   :math:`\rho=R_{\rm groups}/R_{\rm shape}`. Then
+docs/advanced\skeleton_risk_log_trace_intervals.rst:57::math:`99/100,1/100` in half-log trace. Its root-risk excess
+docs/advanced\skeleton_risk_log_trace_intervals.rst:59:using its variance. The midpoint width bound alone gives
+docs/advanced\skeleton_risk_log_trace_intervals.rst:68:   attaining risk at most :math:`(1+\epsilon)R_{\rm shape}`
+docs/advanced\skeleton_risk_log_trace_intervals.rst:70:   intervals of the total half-log trace. For constant block
+docs/advanced\skeleton_risk_log_trace_intervals.rst:81:   Under :math:`P`, the total half-log trace :math:`X` sums
+docs/advanced\skeleton_risk_log_trace_intervals.rst:92:   midpoint bounds its root ratio by :math:`\cosh(w(a)/2)`.
+docs/advanced\skeleton_risk_log_trace_intervals.rst:108:   :math:`(1+\epsilon)R_{\rm shape}` for
+docs/advanced\skeleton_risk_log_trace_intervals.rst:180:   groups attaining risk at most :math:`(1+\epsilon)R_{\rm shap
+e}`
+docs/advanced\skeleton_risk_log_trace_intervals.rst:192:   half-log traces lie in a translate of :math:`h\mathbb Z`.
+docs/advanced\skeleton_risk_log_trace_intervals.rst:201:   fraction of :math:`m`. Choose two of its half-log traces
+docs/advanced\skeleton_risk_log_trace_intervals.rst:209:   Conditional on these choices, the total half-log trace
+docs/advanced\skeleton_risk_log_trace_intervals.rst:252:   For the upper bound, the total half-log trace lies on
+docs/advanced\skeleton_risk_log_trace_intervals.rst:262:   With :math:`Z=(X-\mu)/\sqrt m`, the midpoint
+docs/advanced\skeleton_risk_log_trace_intervals.rst:272:   subgaussian tail of :math:`Z`, taking :math:`\delta`
+docs/advanced\skeleton_risk_log_trace_intervals.rst:277:   :math:`(1+\epsilon)R_{\rm shape}` for
+docs/advanced\skeleton_risk_log_trace_intervals.rst:282:In particular, repeated quadratic segments have only
+docs/advanced\skeleton_risk_log_trace_intervals.rst:292:   intervals in sorted half-log trace, with all faces of
+docs/advanced\skeleton_risk_log_trace_intervals.rst:318:   half-log traces of the interval. For three consecutive
+docs/advanced\skeleton_risk_multiscale_pooling.rst:166:For example, take three families of quadratic segments in
+docs/advanced\skeleton_risk_multiscale_pooling.rst:174::math:`(2,0),(1,2)`. One fixed quadratic segment with interior
+docs/advanced\skeleton_risk_nonvertex_relative_certificate.rst:66:   midpoint would not give this bound. Substitution o
+f L and U gives
+docs/advanced\skeleton_risk_quantized_pooling.rst:11::math:`R_{\rm shape}=\prod_i S_i^2`.
+docs/advanced\skeleton_risk_quantized_pooling.rst:14:optimum by quantizing its half-log trace. For an integer scale
+docs/advanced\skeleton_risk_quantized_pooling.rst:32:      1\leq\frac{R_B}{R_{\rm shape}}
+docs/advanced\skeleton_risk_quantized_pooling.rst:62:   from the midpoint of the interval. Taylor's formula at
+docs/advanced\skeleton_risk_quantized_pooling.rst:70:The same proof allows an error in the half-log traces. If their
+docs/advanced\skeleton_risk_quantized_pooling.rst:72:use the computed half-logs when forming the integer labels. Then
+docs/advanced\skeleton_risk_quantized_pooling.rst:82:the exact half-logs. For repeated cubic triangles, the exact
+docs/advanced\skeleton_risk_quantized_pooling.rst:99:     < \frac{R_B}{R_{\rm shape}}-1
+docs/advanced\skeleton_risk_repeated_products.rst:17:Let :math:`R_{\rm dim}(k)` and :math:`R_{\rm shape}(k)` be the
+docs/advanced\skeleton_risk_repeated_products.rst:52:      R_{\rm shape}(k)
+docs/advanced\skeleton_risk_repeated_products.rst:229:   The quadratic segment and the cubic simplex with eleven vertic
+es
+docs/advanced\skeleton_risk_vector_pooling.rst:218:comparison. For four quadratic segments and four eleven-vertex
+docs/advanced\skeleton_risk_varying_product_composition.rst:118:   Use the quadratic segment and the cubic simplex with
+ eleven
+docs/advanced\skeleton_risk_varying_product_composition.rst:120:   Write :math:`p` for the proportion of quadratic segm
+ents.
+docs/advanced\skeleton_risk_verification.rst:79:two joined or disconnected quadratic segments, two cubic triangles with
+ a
+docs/advanced\skeleton_risk_two_scale_pooling.rst:127:As an example, label a quadratic segment's active dimensions by
+21f7df7 Determine small-tolerance group counts for lattice traces
+a987399 Bound pooling excess by conditional log-trace variance
+d1a17a1 Derive exact lattice risk by regular chart incidence (#30)
+39e8b37 Analyze grouped product risk across several composition scales (#31)
+c2c18c8 Find optimal log-trace groups and sharp group-count scaling (#28)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff --check a9873991ac27ebbe0cc4bde43da
+66e52589ff192; Get-Content -Encoding utf8 tools/risk_research/README.md -TotalCount 150; Get-Content -Encoding utf8 doc
+s/advanced/skeleton_risk_vector_pooling.rst -TotalCount 100; rg -n 'quadratic segment|segment trace|pooling|lattice.tol
+erance' tools/risk_research tests docs/advanced/skeleton_risk_quantized_pooling.rst docs/advanced/skeleton_risk_repeate
+d_products.rst; Get-Command python, chktex, tectonic -ErrorAction SilentlyContinue | Select-Object Name,Source; Get-Chi
+ldItem build -Name" in C:\Users\hamak\Documents\git\simploidal-risk-lattice-tolerance
+ succeeded in 344ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+# Skeleton-risk research tools
+
+This checkout contains optional tools for generating exact risk coefficients,
+searching for recurrences, and checking rational telescoping certificates.
+The standalone exact references in `tests/sampling.py` evaluate the
+coefficients with independent scalar-sum and Gram-propagation methods.
+
+Run commands from the repository root. Install the Python test requirements
+from the [repository README](../../README.md). Use the separate SageMath
+environment for Ore algebra.
+
+## Cross-check a proof claim
+
+The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses
+these commands to reproduce finite checks and isolate counterexamples. Run
+them with the test requirements installed.
+
+```sh
+python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2
+python -m tools.risk_research.proof_checks simplex --vertices 2 --degrees 1 --skeletons 0 --expected 4/3
+python -m tools.risk_research.proof_checks --output .research/graph-check.json graph tools/risk_research/examples/mixed
+_multigraph.json
+python -m tools.risk_research.proof_checks replay .research/graph-check.json
+```
+
+For a simplex, the checker compares the scalar sum and the population Gram
+propagation. Indices are `M` vertices, degree `D`, and source skeleton
+dimension `m`. Ranges are inclusive. Inactive `m>=D` coefficients are zero
+by the common admissibility check. `--expected` checks one proposed rational
+value against both references. Each simplex oracle has a per-case `--timeout`
+in seconds and uses the existing exact-result cache.
+
+For a graph, the checker compares `thm-skeleton-graph-risk` in the
+[simploidal chapter](../../docs/advanced/simploidal_risk.rst) against
+Bernstein Gram elimination. To check another graph, supply a JSON file with
+`vertex_weights` and `edges` as in the example. List each nondegenerate edge
+with `endpoints` (two zero-based vertex indices), a positive integer `degree`,
+and its evaluation `weight`. Weights are nonnegative integers or exact strings
+such as `"1/8"` and must sum to one across all cells. Repeated endpoints encode
+a loop. Repeated edges have separate indices. Degree-one edges contribute
+through their endpoints and have no interior output row. Zero-weight vertices
+and degree-two-or-higher edges still have a fitting stage. Use small graph
+degrees for dense rational elimination.
+
+The JSON report includes checked coordinates, exact numerator/denominator
+pairs, and source provenance. For graphs it also includes the input and its
+SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+one exact mismatch, and `2` means invalid input or an unavailable check if no
+mismatch was obtained. Use [symbolic certificates](#check-a-symbolic-certificate)
+for supported all-parameter identities and the associated proof to discharge
+the remaining obligations. A proof assistant is optional and is most useful
+when a recurring proof obligation can be formalized and reused.
+
+Use `replay` before citing a saved finite check or when checking it against a
+new revision. It reruns both simplex oracles with a fresh temporary cache or
+recomputes the graph from its embedded specification. Exit code `0` means the
+recorded exact rows were reproduced, including any recorded counterexample.
+Exit code `1` reports changed, added, or missing rows with their exact values.
+Invalid inputs and unavailable calculations return `2`. Compare the saved and
+current revisions and fingerprints in the replay output when source provenance
+matters. Replay compares the listed mathematical cases and uses the embedded
+graph, so retain the original input file if its raw-byte digest matters.
+
+## Choose a proved quantity and its evaluator
+
+For finite products with additive face grouping, use
+`grouped_product.product_group_coefficients` for the exact rational
+coefficients and benchmark, or `grouped_product.compare_grouped_product`
+for a strict comparison. Read the
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+
+For nonvertex faces, `s` is the number of source-face vertices, `q` is
+outside codimension, and `M=s+q`. The constant index is `j=q+1`.
+These quantities are coefficients of sample-size-asymptotic risk under
+uniform-simplex design/evaluation and the documented noise assumptions.
+
+| Inputs | Quantity | Theorem / evaluator | Guarantee and boundary |
+| --- | --- | --- | --- |
+| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite expression
+s for all active faces |
+| Fixed `j>=3`, absolute bits | Leading constant `c_j` | Finite MZV representation; `mzv_dyadic` | Rational absolute-wi
+dth interval; operational refusals possible |
+| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Vanish
+ing error and sufficient all-tail thresholds at each fixed pair |
+| Fixed `q>=2,D>=16` | Error uniform in `2<=s<=floor(D**(1/4))` | Growing-face corollary; `nonvertex_growing_faces` | E
+xplicit rational tail; does not grow q |
+| `s,q,D,epsilon` | Finite-D interval and relative-accuracy approximation | [Composition theorem](../../docs/advanced/s
+keleton_risk_nonvertex_relative_certificate.rst); `nonvertex_relative_certificate` | One fixed-D success certificate, e
+xact inactive zero, or an explicit refusal |
+
+The complete route is `s,q -> c_(q+1) -> A_(s,q) -> [L,U]`.
+The final approximation is `2*L*U/(L+U)` and its certified error is
+`(U-L)/(U+L)`, with the **true coefficient** as denominator. The constant
+interval is clamped to the proved `c_(q+1)>=q+1` lower bound. Precision
+is chosen before a single dyadic evaluation; construction, cutoff search
+and evaluation share one additive numeric budget. The analytic selected
+input budget is separate. Neither is a CPU, RSS or total bit-complexity cap.
+
+For example, save a nondefault one-percent certificate and replay all its
+recorded options using only the standard library:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --face-size 3 --outside 4 --degree 1208925819614629174706193 \
+  --relative-target 1/100 --analytic-work-limit 190000 \
+  --numeric-work-limit 180000 --output /tmp/nonvertex-relative.json
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --verify /tmp/nonvertex-relative.json
+```
+
+This module has its own strict `--verify` command, rather than extending
+the three historical schemas in `saved_records`. Replay compares the
+complete typed record and source union and checks the input's raw bytes,
+HEAD, tree and complete checkout status through verification. Use the
+clean-checkout harness below for frozen experiments and keep outputs
+outside that checkout. When the conservative analytic bound is at least
+the target, the command exits nonzero and preserves any existing output;
+this does not assert an excessive actual coefficient error. An inactive
+`D<s` face returns exact zero with null relative-error fields, after
+validating all inputs but without evaluating constants. This entry does
+not search all-tail thresholds or automatically select sharper q3/q4
+methods. Finite-sample risk and uniform growth of q remain outside its scope.
+
+## Replay saved enclosures and isolate validation checkouts
+
+The general vertex error, refined vertex error and large-vertex constant
+records can be rechecked without repeating their generation options:
+
+```sh
+.venv/bin/python -m tools.risk_research.vertex_refined_asymptotic \
+  --vertices 6 --degree 257 --constant-terms 17 \
+  --output .research/skeleton-risk/refined.json
+.venv/bin/python -m tools.risk_research.saved_records \
+  --verify .research/skeleton-risk/refined.json
+```
+
+This verifier supports only `skeleton-risk-general-vertex-error-v1`,
+`skeleton-risk-refined-vertex-error-v1` and
+`skeleton-risk-large-vertex-constant-v1`. It recovers the recorded terms,
+degree, precision, relative target and optional Arb calculations, regenerates
+into temporary storage in a captured subprocess from the same source checkout,
+and compares the complete record including source hashes and JSON scalar
+types. Each replay has a 60-second limit and leaves the parent process's
+streams alone. Replay does not require a clean Git checkout; the saved
+fingerprints must match the current sources. It never writes the supplied record. Unknown
+schemas, duplicate keys, extra fields, changed options or sources, and
+nonfinite values fail.
+Arb records require the recorded python-flint version and reproducible ball
+serialization; a different backend version fails the complete comparison.
+Each schema retains its existing source-hash policy: this verifier does not
+make raw-source hashes portable across LF/CRLF conversions. The existing
+comparison, tail and joint-growth certificate CLIs retain their own
+`--verify` or `--check` commands.
+
+`checkout_harness.run_python` is a standard-library helper for checks in a
+separate clean Git checkout. Pass the expected HEAD and tree plus the modules
+whose import locations must belong to that checkout. It sets the relative
+Allocation by several additive face statistics
+==============================================
+
+Use a fixed block of simplex factors and repeat it :math:`k` times
+as in :prf:ref:`thm-risk-repeated-product-dimension`. Choose an
+integer vector :math:`T(\mathbf r)` for each active face shape
+:math:`\mathbf r` of one block. On the full product, group faces
+by the sum of their vectors over all blocks. Share the samples
+equally among faces in each group and optimize the group shares.
+
+For one block write
+
+.. math::
+
+   f_{\mathbf r}=\prod_i f_{i,r_i},\qquad
+   g_{\mathbf r}=\prod_i(a^{(i)}_{r_i}/f_{i,r_i}),\qquad
+   \tau_{\mathbf r}=g_{\mathbf r}/f_{\mathbf r}.
+
+Let :math:`f_s,g_s` be the sums of :math:`f_{\mathbf r},
+g_{\mathbf r}` over shapes with :math:`T(\mathbf r)=s`,
+respectively. Translate the label set by one of its points and
+use coordinates in a basis of the lattice generated by its
+differences. The transformed labels then generate :math:`\mathbb Z^d`
+for some :math:`d\geq0`, and include zero. This change has
+no effect on the groups.
+
+.. prf:theorem:: Risk exponent for vector-valued pooling
+   :label: thm-risk-vector-pooling
+
+   For :math:`d>0`, the function
+
+   .. math::
+
+      H(\theta)=\log\sum_s f_s e^{\theta\cdot s}
+                   +\log\sum_s g_s e^{-\theta\cdot s},
+         \qquad \theta\in\mathbb R^d,
+
+   has a unique minimizer :math:`\theta_*`. Write
+   :math:`L=\exp(H(\theta_*))`. The two block laws proportional
+   to :math:`f_s e^{\theta_*\cdot s}` and
+   :math:`g_s e^{-\theta_*\cdot s}` have the same mean
+   :math:`\mu`. Let :math:`\Sigma_F,\Sigma_G` be their
+   positive definite covariance matrices. Then the optimal
+   normalized risk with this grouping satisfies
+
+   .. math::
+
+      R_T(k)=L^k
+         \frac{2^d\sqrt{\det\Sigma_F\,\det\Sigma_G}}
+                    {\det(\Sigma_F+\Sigma_G)}(1+o(1)).
+
+   The optimal distribution of the group vector, centered by
+   :math:`k\mu` and divided by :math:`\sqrt k`, converges to
+   a centered normal law with covariance
+   :math:`2(\Sigma_F^{-1}+\Sigma_G^{-1})^{-1}`.
+
+   If :math:`S=\sum_{\mathbf r}\sqrt{f_{\mathbf r}g_{\mathbf r}}`,
+   the shape-optimal risk is :math:`S^{2k}` and
+   :math:`L\geq S^2`. Equality holds exactly when one
+   :math:`\theta` and a positive constant :math:`c` satisfy
+
+   .. math::
+
+      \tau_{\mathbf r}=c\,e^{2\theta\cdot T(\mathbf r)}
+
+   on the block's active shapes, in the chosen coordinates.
+   In that case the group optimum equals the shape optimum
+   at every :math:`k`. For :math:`d=0` the risk is
+   :math:`(\sum_s f_s\sum_s g_s)^k` and the same equality
+   condition means constant trace across the block.
+
+.. prf:proof::
+
+   For a group of :math:`F` faces with trace sum
+   :math:`G`, splitting its share :math:`\rho` equally
+   gives a term :math:`FG/\rho` in the risk by
+   :eq:`skeleton-product-face-risk`. The group counts and
+   trace sums for repeated blocks are the :math:`k`-fold
+   convolutions of :math:`(f_s)` and :math:`(g_s)`.
+   Tilting by opposite vectors cancels in the geometric
+   mean of the grouped coefficients. The exact optimal risk
+   is therefore :math:`e^{kH(\theta)}` times the square
+   of the overlap of the two tilted sum laws, as in the
+   dimension-pooling identity. The optimal group shares are
+   proportional to the terms of that overlap.
+
+   The Hessian of :math:`H` is the sum of the two tilted
+   covariance matrices. They are positive definite because
+   the support affinely spans the coordinate space.
+   Furthermore
+
+   .. math::
+
+      H(\theta)\geq \max_{s,t}\theta\cdot(s-t)+O(1).
+
+   The width of the support along every unit vector is
+   strictly positive and has a positive minimum by
+   compactness. Thus :math:`H(\theta)\to\infty` as
+   :math:`\|\theta\|\to\infty`. The unique minimizer
+   exists, and its gradient equation equates the means.
+docs/advanced/skeleton_risk_quantized_pooling.rst:5::doc:`skeleton_risk_vector_pooling`. The factors may have different
+docs/advanced/skeleton_risk_quantized_pooling.rst:83:partition from :doc:`skeleton_risk_minimal_integer_pooling` has
+docs/advanced/skeleton_risk_repeated_products.rst:79:   **Exact pooling identity.** For total dimension :math:`m`,
+docs/advanced/skeleton_risk_repeated_products.rst:177:   exact pooling identity gives the stated powers directly.
+docs/advanced/skeleton_risk_repeated_products.rst:229:   The quadratic segment and the cubic simplex with eleven vertic
+es
+docs/advanced/skeleton_risk_repeated_products.rst:265::doc:`skeleton_risk_vector_pooling` shows how grouping by a
+tools/risk_research\README.md:69:[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_ve
+ctor_pooling.rst).
+
+Name       Source                              
+----       ------                              
+python.exe C:\ProgramData\miniconda3\python.exe
+lattice-tolerance-html
+lattice-tolerance-latex
+lattice-tolerance-21f7df7-preview-review.txt
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 tools/risk_resear
+ch/grouped_product.py -TotalCount 240; Get-Content -Encoding utf8 docs/advanced/skeleton_risk_repeated_products.rst | S
+elect-Object -Skip 195 -First 49; git rev-parse HEAD; python -B -c \"import importlib.util; print(importlib.util.find_s
+pec('sphinx'))\"; rg -n --fixed-strings '\\bf1' docs; Get-Content -Encoding utf8 .chktexrc" in C:\Users\hamak\Documents
+\git\simploidal-risk-lattice-tolerance
+ succeeded in 550ms:
+"""Certify finite product risk comparisons under additive face grouping."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+from math import comb, prod
+
+from .comparison import RadicalComparison, _radical_comparison_bounds
+from .exact import Case, exact_coefficient
+
+Label = tuple[int, ...]
+Labels = Sequence[Sequence[Label]]
+
+
+def product_group_coefficients(
+    factors: Sequence[tuple[int, int]], *, labels: Labels | None = None, oracle: str = "scalar"
+) -> tuple[dict[Label, Fraction], int]:
+    """Return exact coefficients by group label and the all-at-once benchmark.
+
+    Each factor is a pair of vertex count and degree. A label row gives one
+    vector per active face dimension, starting at zero. The default label is
+    face dimension. Use the Gram oracle for independent checks on small factors.
+    """
+    cases = [Case(vertices, degree, 0, oracle) for vertices, degree in factors]
+    active_dimensions = [range(min(case.vertices, case.degree)) for case in cases]
+    if labels is None:
+        labels = [tuple((m,) for m in dimensions) for dimensions in active_dimensions]
+    if len(labels) != len(cases) or any(
+        len(row) != len(dimensions) for row, dimensions in zip(labels, active_dimensions, strict=True)
+    ):
+        raise ValueError("provide one label per active face dimension of each factor")
+    if any(type(value) is not int for row in labels for label in row for value in label):
+        raise ValueError("label coordinates must be integers")
+    widths = {len(label) for row in labels for label in row}
+    if len(widths) > 1:
+        raise ValueError("all labels must have the same length")
+
+    groups: dict[Label, tuple[int, Fraction]] = {(0,) * next(iter(widths), 0): (1, Fraction(1))}
+    oracles: dict[Case, list[tuple[int, Fraction]]] = {}
+    for case, dimensions, row in zip(cases, active_dimensions, labels, strict=True):
+        if case not in oracles:
+            data = []
+            for m in dimensions:
+                count = comb(case.vertices, m + 1)
+                coefficient = exact_coefficient(Case(case.vertices, case.degree, m, case.oracle))
+                data.append((count, coefficient / count))
+            oracles[case] = data
+        updated: dict[Label, tuple[int, Fraction]] = {}
+        for label, (count, trace) in groups.items():
+            for part, (factor_count, factor_trace) in zip(row, oracles[case], strict=True):
+                key = tuple(x + y for x, y in zip(label, part, strict=True))
+                old_count, old_trace = updated.get(key, (0, Fraction(0)))
+                updated[key] = old_count + count * factor_count, old_trace + trace * factor_trace
+        groups = updated
+
+    benchmark = prod(comb(case.vertices + case.degree - 1, case.degree) for case in cases)
+    return {label: count * trace for label, (count, trace) in groups.items()}, benchmark
+
+
+def compare_grouped_product(
+    factors: Sequence[tuple[int, int]], *, labels: Labels | None = None, oracle: str = "scalar", max_bits: int = 4096
+) -> RadicalComparison:
+    """Return integer certificate data, or raise if the enclosure permits a tie."""
+    coefficients, benchmark = product_group_coefficients(factors, labels=labels, oracle=oracle)
+    return _radical_comparison_bounds(tuple(coefficients.values()), benchmark, max_bits=max_bits)
+.. prf:proof::
+
+   A cubic triangle has exact coefficients
+   :math:`(41/280,99/28,1)`, face counts :math:`(3,3,1)`
+   and all-at-once risk ten. Its shape optimum is less than
+   :math:`1089/100`, by bounding the square roots of the
+   first two coefficients by :math:`2/5` and :math:`19/10`.
+   The linear segment has only one active dimension and risk
+   ratio :math:`2/3`. The block shape ratio is consequently
+   less than :math:`(1089/1000)^4(2/3)<1`.
+
+   For the triangle, the Laurent coefficients of
+   :math:`F_i(z)G_i(z^{-1})` in increasing powers from
+   :math:`-2` to :math:`2` are
+
+   .. math::
+
+      3,\quad 183/28,\quad 1311/280,\quad 53/40,\quad 41/840.
+
+   Apply the arithmetic--geometric mean inequality to the
+   two pairs of opposite powers. The square roots of the two
+   coefficient products exceed :math:`29/10` and :math:`3/8`,
+   and the constant coefficient exceeds :math:`14/3`.
+   Thus the Laurent polynomial exceeds :math:`56/5` at
+   every positive argument. The segment contributes its
+   exact constant risk ratio :math:`2/3`. The block's
+   dimension exponent divided by its all-at-once risk is
+   greater than :math:`(28/25)^4(2/3)>1`.
+   The repeated-product theorem gives the claimed limits.
+
+.. prf:example:: A mixture of two winning factor types loses under dimension allocation
+   :label: ex-risk-repeated-product-two-pure-winners
+
+   The quadratic segment and the cubic simplex with eleven vertices
+   each give a winning family when repeated alone with optimal
+   dimension allocation. Repeating a block containing one of each
+   instead gives a losing family under dimension allocation.
+
+.. prf:proof::
+
+   The exact simplex coefficients are :math:`(1/2,1)` for the
+   segment and :math:`(319/546,26125/728,2475/26)` for the
+   cubic simplex. The face counts are :math:`(2,1)` and
+   :math:`(11,55,165)`, respectively. Evaluating
+   :math:`F_i(z)G_i(z^{-1})` at :math:`z=14/5` for the segment
+   gives :math:`102/35<3`. At :math:`z=2/3` for the cubic
+   simplex it gives :math:`1231417/4368<286`. The numbers
+   three and 286 are the respective all-at-once risks, so both
+   pure families have exponential base below one.
+21f7df7df8306cc69bec1aca04809d132b2b3fcc
+None
+docs\advanced\skeleton_risk_log_trace_intervals.rst:268:          {\bf1}_{\{|Z|\geq r/\sqrt m\}}\right]
+# The Sphinx document contains generated commands and intentional interval
+# delimiters. Check stray or unclosed environments, missing command arguments,
+# and math mode left open. PDF compilation checks the wider TeX syntax.
+CmdLine { -nall -e10 -e14 -e15 -e16 }
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding utf8 tools/risk_resear
+ch/exact.py -TotalCount 160; Get-ChildItem -LiteralPath build/lattice-tolerance-latex -Name; Get-ChildItem -LiteralPath
+ build/lattice-tolerance-html -Name' in C:\Users\hamak\Documents\git\simploidal-risk-lattice-tolerance
+ succeeded in 70ms:
+"""Generate exact risk data in bounded, restartable subprocesses."""
+
+import hashlib
+import importlib.metadata
+import json
+import math
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from fractions import Fraction
+from pathlib import Path
+from typing import cast
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA = "skeleton-risk-exact-v1"
+
+
+@dataclass(frozen=True)
+class Case:
+    """Specify one simplex coefficient and its independent reference method."""
+
+    vertices: int
+    degree: int
+    skeleton: int
+    oracle: str = "scalar"
+
+    def __post_init__(self) -> None:
+        """Reject invalid cases before starting a process."""
+        for name in ("vertices", "degree", "skeleton"):
+            if type(getattr(self, name)) is not int:
+                raise ValueError(f"{name} must be an integer")
+        if self.vertices < 2 or self.degree < 1 or not 0 <= self.skeleton < self.vertices:
+            raise ValueError("require vertices >= 2, degree >= 1 and 0 <= skeleton < vertices")
+        if not isinstance(self.oracle, str) or self.oracle not in {"scalar", "gram"}:
+            raise ValueError("oracle must be scalar or gram")
+
+
+def fraction_record(value: Fraction) -> dict[str, str]:
+    """Encode an exact value without JSON integer-precision loss."""
+    return {"numerator": str(value.numerator), "denominator": str(value.denominator)}
+
+
+def record_fraction(value: dict[str, str]) -> Fraction:
+    """Decode a canonical exact value, rejecting invalid denominators."""
+    numerator_text, denominator_text = value["numerator"], value["denominator"]
+    if not isinstance(numerator_text, str) or not isinstance(denominator_text, str):
+        raise ValueError("exact numerators and denominators must be decimal strings")
+    numerator, denominator = int(numerator_text), int(denominator_text)
+    if str(numerator) != numerator_text or str(denominator) != denominator_text:
+        raise ValueError("exact values must use canonical decimal integers")
+    if denominator <= 0:
+        raise ValueError("an exact denominator must be positive")
+    return Fraction(numerator, denominator)
+
+
+def peak_rss_bytes() -> int | None:
+    """Return peak resident bytes, or None when OS resource accounting is unavailable."""
+    try:
+        import resource
+    except ImportError:
+        return None
+    # ru_maxrss is bytes on macOS and KiB on other supported Unix systems.
+    return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) * (1 if sys.platform == "darwin" else 1024)
+
+
+def exact_coefficient(case: Case) -> Fraction:
+    """Evaluate a coefficient with a reference separate from production code."""
+    if case.skeleton >= case.degree:
+        return Fraction(0)
+    # Lazy imports keep the coordinator lightweight and bound oracle imports too.
+    from tests.sampling import _exact_coefficients, _scalar_risk_sum
+
+    if case.oracle == "scalar":
+        return _scalar_risk_sum(case.vertices, case.degree, case.skeleton + 1)
+    return _exact_coefficients(case.vertices, case.degree)[0][case.skeleton]
+
+
+def source_fingerprint(root: Path = ROOT) -> str:
+    """Hash oracle/tool sources and environment versions, including dirty edits."""
+    digest = hashlib.sha256()
+    paths = set(root.glob("torch_bsf/**/*.py"))
+    paths.update(root.glob("tests/*.py"))
+    paths.update(root.glob("tools/risk_research/*.py"))
+    paths.update(root / name for name in ("pyproject.toml", "uv.lock") if (root / name).is_file())
+    for path in sorted(paths):
+        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    versions = {"python": sys.version, "platform": platform.platform()}
+    for name in ("torch", "numpy", "sympy", "pytest", "hypothesis"):
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = "not-installed"
+    digest.update(json.dumps(versions, sort_keys=True).encode())
+    return digest.hexdigest()
+
+
+def provenance(root: Path = ROOT) -> dict[str, object]:
+    """Record the checkout revision alongside a content-based fingerprint."""
+
+    def git(*arguments: str) -> str:
+        result = subprocess.run(["git", *arguments], cwd=root, capture_output=True, text=True, check=False)
+        return result.stdout.strip() if result.returncode == 0 else "unknown"
+
+    dirty = git(
+        "status",
+        "--porcelain",
+        "--untracked-files=all",
+        "--",
+        "tools/risk_research",
+        "tests",
+        "torch_bsf",
+        "pyproject.toml",
+        "uv.lock",
+    )
+    return {
+        "git_sha": git("rev-parse", "HEAD"),
+        "git_dirty": bool(dirty),
+        "source_fingerprint": source_fingerprint(root),
+        "python": sys.version.split()[0],
+    }
+
+
+def atomic_json(path: Path, value: object) -> None:
+    """Replace a JSON artifact only after its complete contents are written."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(value, stream, indent=2, sort_keys=True, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def worker(case: Case, memory_mib: int | None = None, expected_fingerprint: str | None = None) -> None:
+    """Compute one case, optionally enforcing the OS address-space limit."""
+    fingerprint = source_fingerprint()
+    if expected_fingerprint is not None and fingerprint != expected_fingerprint:
+        raise ValueError("source changed before the oracle started; retry the batch")
+    if memory_mib is not None:
+        import resource
+
+        memory_bytes = memory_mib * 1024**2
+        resource.setrlimit(resource.RLIMIT_AS, (memory_bytes, memory_bytes))
+    started = time.monotonic()
+    value = exact_coefficient(case)
+    elapsed = time.monotonic() - started
+.doctrees
+_static
+asymptotic-risk.tex
+latexmkjarc
+latexmkrc
+LatinRules.xdy
+LICRcyr2utf8.xdy
+LICRlatin2utf8.xdy
+make.bat
+Makefile
+python.ist
+sphinx.sty
+sphinx.xdy
+sphinxhighlight.sty
+sphinxhowto.cls
+sphinxlatexadmonitions.sty
+sphinxlatexcontainers.sty
+sphinxlatexgraphics.sty
+sphinxlatexindbibtoc.sty
+sphinxlatexlists.sty
+sphinxlatexliterals.sty
+sphinxlatexnumfig.sty
+sphinxlatexobjects.sty
+sphinxlatexshadowbox.sty
+sphinxlatexstyleheadings.sty
+sphinxlatexstylepage.sty
+sphinxlatexstyletext.sty
+sphinxlatextables.sty
+sphinxmanual.cls
+sphinxmessages.sty
+sphinxoptionsgeometry.sty
+sphinxoptionshyperref.sty
+sphinxpackageboxes.sty
+sphinxpackagecyrillic.sty
+sphinxpackagefootnote.sty
+sphinxpackagesubstitutefont.sty
+.doctrees
+advanced
+_sources
+_static
+.buildinfo
+comparison.html
+foundations.html
+genindex.html
+index.html
+nonvertex.html
+objects.inv
+prf-prf.html
+references.html
+search.html
+searchindex.js
+vertex.html
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction
+from math import comb
+from tools.risk_research.grouped_product import product_group_coefficients
+
+for m in (1, 2, 8):
+    expected = {(j,): Fraction(comb(m, j)**2, 2**(m-j)) for j in range(m+1)}
+    for oracle in ('scalar', 'gram'):
+        isolated, _ = product_group_coefficients([(2, 2)] * m, oracle=oracle)
+        assert isolated == expected, (m, oracle, isolated)
+    print(f'm={m}: {len(expected)} exact equal-trace classes, both oracles agree')
+'@ | python -B -
+git diff --check a9873991ac27ebbe0cc4bde43da66e52589ff192
+rg -n 'Group counts at small tolerances|thm-risk-pooling-lattice-tolerance' build/lattice-tolerance-latex/asymptotic-ri
+sk.tex build/lattice-tolerance-html/advanced/skeleton_risk_log_trace_intervals.html" in C:\Users\hamak\Documents\git\si
+mploidal-risk-lattice-tolerance
+ succeeded in 268ms:
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+  File "C:\Users\hamak\Documents\git\simploidal-risk-lattice-tolerance\tools\risk_research\grouped_product.py", line 44
+, in product_group_coefficients
+    coefficient = exact_coefficient(Case(case.vertices, case.degree, m, case.oracle))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\Documents\git\simploidal-risk-lattice-tolerance\tools\risk_research\exact.py", line 76, in exact
+_coefficient
+    from tests.sampling import _exact_coefficients, _scalar_risk_sum
+  File "C:\Users\hamak\Documents\git\simploidal-risk-lattice-tolerance\tests\__init__.py", line 3, in <module>
+    import pytest
+ModuleNotFoundError: No module named 'pytest'
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+build/lattice-tolerance-html/advanced/skeleton_risk_log_trace_intervals.html:194:<div class="proof theorem admonition" 
+id="thm-risk-pooling-lattice-tolerance">
+build/lattice-tolerance-html/advanced/skeleton_risk_log_trace_intervals.html:195:<p class="admonition-title"><span clas
+s="caption-number">Theorem 88 </span> (Group counts at small tolerances for lattice traces)</p>
+build/lattice-tolerance-latex/asymptotic-risk.tex:17416:\label{advanced/skeleton_risk_log_trace_intervals:thm-risk-pool
+ing-lattice-tolerance}
+build/lattice-tolerance-latex/asymptotic-risk.tex:17417:\begin{sphinxadmonition}{note}{Theorem 88 (Group counts at smal
+l tolerances for lattice traces)}
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@('C:/Users/hamak/.conda/envs/pytorch-bsf/py
+thon.exe','C:/Users/hamak/.venvs','C:/Users/hamak/.conda/envs') | ForEach-Object { if (Test-Path "'$_) { Get-Item $_ | 
+Select-Object FullName; if ((Get-Item $_).PSIsContainer) { Get-ChildItem $_ -Name } } }; Get-Content -Encoding utf8 tes
+ts/sampling.py -TotalCount 38; Get-Content -Encoding utf8 tests/__init__.py -TotalCount 45; git status --short' in C:\U
+sers\hamak\Documents\git\simploidal-risk-lattice-tolerance
+ succeeded in 164ms:
+
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+FullName                                         
+--------                                         
+C:\Users\hamak\.conda\envs\pytorch-bsf\python.exe
+C:\Users\hamak\.conda\envs                       
+mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455
+mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed
+mlflow-efcea2173544ff9536c36277c828657dabc7becb
+pytorch-bsf
+video-snipper
+.conda_envs_dir_test
+"""Independent exact oracles extracted from PyTorch-BSF tests/sampling.py."""
+
+import math
+from fractions import Fraction
+from functools import cache
+from itertools import combinations
+from math import comb
+
+
+def _simplex_indices(n_vertices: int, degree: int) -> list[tuple[int, ...]]:
+    """The multi-indices of length ``n_vertices`` summing to ``degree``, in reverse lexicographic order."""
+    if n_vertices == 1:
+        return [(degree,)]
+    return [(i,) + rest for i in range(degree, -1, -1) for rest in _simplex_indices(n_vertices - 1, degree - i)]
+
+
+def _exact_solve(matrix: list[list[Fraction]], rhs: list[list[Fraction]]) -> list[list[Fraction]]:
+    """Gauss-Jordan elimination over the rationals (the Gram blocks are positive definite)."""
+    n = len(matrix)
+    rows = [matrix[i][:] + rhs[i][:] for i in range(n)]
+    for col in range(n):
+        pivot = next(r for r in range(col, n) if rows[r][col])
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        rows[col] = [x / rows[col][col] for x in rows[col]]
+        for r in range(n):
+            if r != col and rows[r][col]:
+                rows[r] = [x - rows[r][col] * y for x, y in zip(rows[r], rows[col], strict=True)]
+    return [row[n:] for row in rows]
+
+
+def _bernstein_moment(a: tuple[int, ...], b: tuple[int, ...], face: frozenset[int], degree: int) -> Fraction:
+    """The Gram entry of the Bernstein polynomials ``a`` and ``b`` under the uniform distribution on ``face``."""
+    k = len(face) - 1
+    multinomials = Fraction(math.factorial(degree) ** 2, math.prod(math.factorial(x) for x in a + b))
+    moment = Fraction(math.factorial(k) * math.prod(math.factorial(a[i] + b[i]) for i in face))
+    return multinomials * moment / math.factorial(2 * degree + k)
+
+
+import importlib.util
+
+import pytest
+
+#: Runs a test only if Lightning, the optional dependency of ``solver="trainer"``, is installed.
+requires_lightning = pytest.mark.skipif(
+    importlib.util.find_spec("lightning") is None, reason='needs Lightning (pip install "pytorch-bsf[lightning]")'
+)
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction
+from math import comb
+from tools.risk_research.grouped_product import product_group_coefficients
+
+for m in (1, 2, 8):
+    expected = {(j,): Fraction(comb(m, j)**2, 2**(m-j)) for j in range(m+1)}
+    for oracle in ('scalar', 'gram'):
+        isolated, _ = product_group_coefficients([(2, 2)] * m, oracle=oracle)
+        assert isolated == expected, (m, oracle, isolated)
+    print(f'm={m}: {len(expected)} exact equal-trace classes, both oracles agree')
+'@ | & 'C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe' -B -
+git diff --no-index --quiet -- docs/advanced/skeleton_risk_log_trace_intervals.rst build/lattice-tolerance-html/_source
+s/advanced/skeleton_risk_log_trace_intervals.rst.txt
+\"HTML source compare exit: "'$LASTEXITCODE"' in C:\Users\hamak\Documents\git\simploidal-risk-lattice-tolerance
+ succeeded in 374ms:
+m=1: 2 exact equal-trace classes, both oracles agree
+m=2: 3 exact equal-trace classes, both oracles agree
+m=8: 9 exact equal-trace classes, both oracles agree
+HTML source compare exit: 0
+
+codex
+The proof of `thm-risk-pooling-lattice-tolerance` establishes the lower bound uniformly over products from a fixed fini
+te collection of positive-trace blocks with at least one nonconstant factor, for sufficiently small positive tolerances
+; the matching upper bound correctly requires a common lattice spacing. Both exact oracles agreed on the equal-trace cl
+asses for 1, 2, and 8 repeated quadratic segments, and `git diff --check` passed.
+The proof of `thm-risk-pooling-lattice-tolerance` establishes the lower bound uniformly over products from a fixed finite collection of positive-trace blocks with at least one nonconstant factor, for sufficiently small positive tolerances; the matching upper bound correctly requires a common lattice spacing. Both exact oracles agreed on the equal-trace classes for 1, 2, and 8 repeated quadratic segments, and `git diff --check` passed.

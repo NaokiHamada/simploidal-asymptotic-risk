@@ -1,0 +1,1 @@
+Use the multilevel forest interval tables in the bounded reciprocal-core construction. The projections and combined budget check stay exact, and fee scaling gives an FPTAS for explicit rational lists of diagonal capacities and fees.

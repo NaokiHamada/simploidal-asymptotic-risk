@@ -1,0 +1,1 @@
+﻿Connect the directed fixed-charge algorithms by their graph assumptions. The guide links the forest transformation, signed cycle-flow intervals, bounded reciprocal components and core blocks, and independent priced sites with free diagonal neighbors.

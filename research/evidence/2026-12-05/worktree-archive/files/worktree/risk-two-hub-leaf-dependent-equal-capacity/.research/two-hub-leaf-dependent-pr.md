@@ -1,0 +1,3 @@
+﻿Even with a full paid diagonal at every leaf and a single positive edge capacity repeated across its two incident edges, varying that capacity by leaf makes unit-fee saturation decision weakly NP-complete on (K_{2,n}). A subset-sum construction uses no free diagonals and equal positive clone margins. The two remaining lower cuts enforce opposite bounds on the padded weight sum. They also give an exact two-coordinate pseudopolynomial algorithm and rule out an FPTAS unless P = NP.
+
+The independent calculation compares the proposed criterion with max flow on the original directed clone transport.

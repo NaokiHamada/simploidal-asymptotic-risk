@@ -1,0 +1,804 @@
+﻿codex : 2026-12-01T10:17:52.537103Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: S
+hell snapshot not supported yet for PowerShell
+発生場所 行:2 文字:22
++ ... ONUTF8='1'; codex review --base 804cd9db51dd881aed753d80cdd121dd4ce9b ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-01T10:1... for PowerShell:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-pooling-minima
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2311c-5e2b-7af1-a32a-31e18285f72e
+--------
+user
+changes against '804cd9db51dd881aed753d80cdd121dd4ce9bbe1'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:/Users/hamak/.codex/me
+mories/MEMORY.md -Pattern 'simploidal-risk-pooling-minima|804cd9db'; git diff 804cd9db51dd881aed753d80cdd121dd4ce9bbe1 
+--stat; git diff 804cd9db51dd881aed753d80cdd121dd4ce9bbe1 --name-only; Get-ChildItem -Force -Name AGENTS*" in C:\Users\
+hamak\Documents\git\simploidal-risk-pooling-minima
+ succeeded in 152ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/finite_design_risk.rst | 120 ++++++++++++++++++++++++++++++++++-
+ 1 file changed, 119 insertions(+), 1 deletion(-)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+docs/advanced/finite_design_risk.rst
+AGENTS.md
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff 804cd9db51dd881aed753d80cdd121dd4ce
+9bbe1
+Get-Content -Encoding UTF8 .agents/skills/review-risk-proof/SKILL.md
+Get-Content -Encoding UTF8 AGENTS.md
+Get-ChildItem -Force docs,docs/advanced -Filter 'AGENTS*'" in C:\Users\hamak\Documents\git\simploidal-risk-pooling-mini
+ma
+ succeeded in 81ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/finite_design_risk.rst b/docs/advanced/finite_design_risk.rst
+index 093175c..2270078 100644
+--- a/docs/advanced/finite_design_risk.rst
++++ b/docs/advanced/finite_design_risk.rst
+@@ -436,7 +436,125 @@ Integer allocation and interior interpolation
+    proves optimality, including ties and zero coefficients.
+ 
+ The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
+-The next construction shows that it is attainable on every active
++The following continuous comparison describes what happens if a
++bound on the number of distinct sampling shares is imposed as well.
++A sample budget of :math:`N` induces the lower share
++:math:`\ell_s=p_s/N`. The continuous comparison bounds the integer
++population objective, which is :math:`N^{-1}\sum_s c_s/q_s` at
++:math:`q_s=n_s/N`.
++
++.. prf:proposition:: Pooling with minimum per-face shares
++   :label: prop-finite-design-pooling-floor
++
++   Let each face :math:`s` have :math:`c_s>0` and a required
++   sampling share :math:`\ell_s>0`, with :math:`\sum_s\ell_s\leq1`.
++   Minimize :math:`\sum_s c_s/q_s` subject to
++   :math:`\sum_s q_s=1`, :math:`q_s\geq\ell_s` and at most
++   :math:`K` distinct shares. Assume this set is nonempty.
++   If the floors are nondecreasing in an ordering of the faces
++   by nondecreasing :math:`c_s`, there is an optimum whose equal
++   shares form intervals in that ordering.
++
++   For a fixed partition, let :math:`m_G=|G|`,
++   :math:`\overline c_G=m_G^{-1}\sum_{s\in G}c_s` and
++   :math:`\ell_G=\max_{s\in G}\ell_s`. Its optimal per-face shares,
++   whenever :math:`\sum_Gm_G\ell_G\leq1`, are
++
++   .. math::
++
++      q_G=\max\!\left\{\ell_G,\sqrt{\overline c_G/\lambda}\right\},
++      \qquad \sum_Gm_Gq_G=1,
++
++   for some :math:`\lambda>0`.
++
++.. prf:proof::
++
++   The constraint on the number of shares is a finite union of
++   closed conditions from the possible partitions. Positive
++   floors and the total share make the feasible set compact, so
++   an optimum exists. Order the faces as in the statement. If
++   two successive faces :math:`s,t` have :math:`q_s>q_t`, then
++   :math:`q_t\geq\ell_t\geq\ell_s` and the shares can be swapped.
++   The risk before the swap minus the risk after is
++   :math:`(c_t-c_s)(1/q_t-1/q_s)\geq0`. The swap preserves the
++   total and the number of distinct shares. Sorting by successive
++   swaps therefore yields an optimum with ordered shares.
++
++   For the fixed partition, minimize each term
++   :math:`m_G(\overline c_G/q_G+\lambda q_G)` over
++   :math:`q_G\geq\ell_G`. Differentiation gives the stated
++   maximum of the floor and the unconstrained stationary point.
++   The sum of shares, with multiplicities, varies continuously
++   from infinity down to :math:`\sum_G m_G\ell_G` as
++   :math:`\lambda` increases, reaching that value at finite
++   :math:`\lambda` since all floors are positive. At a multiplier
++   with sum one the added linear term is constant across feasible
++   allocations, proving optimality.
++
++.. prf:corollary:: Monge costs with ordered minimum shares
++   :label: cor-finite-design-pooling-floor-monge
++
++   Under the ordering assumption of
++   :prf:ref:`prop-finite-design-pooling-floor`, fix
++   :math:`\lambda>0` and give every interval :math:`I` the cost
++
++   .. math::
++
++      W_\lambda(I)=\min_{q\geq\max_{i\in I}\ell_i}
++                     \sum_{i\in I}(c_i/q+\lambda q).
++
++   For consecutive nonempty intervals :math:`A,B,C`,
++
++   .. math::
++
++      W_\lambda(AB)+W_\lambda(BC)
++      \leq W_\lambda(ABC)+W_\lambda(B).
++
++   The minimum sum of interval costs with at most :math:`K`
++   intervals, minus :math:`\lambda`, is a lower bound on the
++   optimal continuous risk with at most :math:`K` shares and
++   total share one. The bound is attained if a minimizing
++   partition has interval minimizers whose shares sum to one,
++   counting each face.
++
++.. prf:proof::
++
++   Let :math:`u` and :math:`v` minimize the costs of :math:`B`
++   and :math:`ABC`, respectively. Write :math:`f_i(q)=c_i/q+\lambda q`.
++   For :math:`u\leq v`, use :math:`u` on :math:`AB` and
++   :math:`v` on :math:`BC`. Both choices are feasible by the
++   floor ordering. Relative to the costs on the right, the
++   only changes are :math:`f_i(u)-f_i(v)` on :math:`A`, equal
++   to :math:`(1/u-1/v)(c_i-\lambda uv)`. These are nonpositive
++   because :math:`\lambda uv\geq\lambda u^2\geq\overline c_B`.
++
++   For :math:`u>v`, use :math:`v` on :math:`AB` and
++   :math:`u` on :math:`BC`. Since :math:`v` is feasible on
++   :math:`ABC`, the larger :math:`u` is feasible on :math:`BC`.
++   The changes are now on :math:`C`, where :math:`c_i\geq\overline c_B`.
++   The optimizer :math:`u` is above the floor of :math:`B`, since
++   :math:`v` already satisfies that floor. Thus
++   :math:`\lambda uv<\lambda u^2=\overline c_B`, so the changes
++   are again nonpositive.
++
++   A feasible optimum at total share one has an interval
++   representative. Its cost plus :math:`\lambda` is at least
++   the sum of the interval minima of that representative. Taking
++   the minimum of these sums over interval partitions gives
++   the lower bound. An attaining choice at total share one is
++   feasible for the original objective.
++
++Arbitrary floors can force a noninterval optimum. For traces
++:math:`(1,2,100)` and floors :math:`(2/5,1/100,1/100)`, take
++:math:`K=2`. One share for all faces is infeasible. If the
++last two faces share a weight in an interval partition, their
++common share is at most :math:`3/10` and their contribution
++alone is at least :math:`340`. If the first two share a weight,
++the last share is at most :math:`1/5` and contributes at least
++:math:`500`. The noninterval shares :math:`(9/20,1/10,9/20)`
++are feasible with risk :math:`2200/9<340`.
++
++The minimum proper-control count is attainable on every active
+ simplex or product face with a deterministic interior design.
+ 
+ .. prf:proposition:: Interior lattice for the proper controls
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bezier skeleton fitting 
+in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bound
+s, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and d
+ependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of th
+e statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimens
+ion. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coeffic
+ients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic 
+equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument fo
+r each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count f
+ace occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-
+risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leadi
+ng-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exerc
+ise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, 
+and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or 
+the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skelet
+ons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_mul
+tigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences
+ belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact r
+ows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, p
+arameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exception
+al indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion 
+requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing
+ justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any t
+ool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof ob
+ligations actually checked. If only a restricted claim is established, state its exact domain.
+# Research workflow
+
+- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theore
+m by its Sphinx label and record the exact domain of any result or certificate.
+- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and cer
+tificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revi
+sion for evidence used in a claim.
+- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation com
+mands.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content -Encoding UTF8 docs/advanc
+ed/finite_design_risk.rst | ForEach-Object { $i++; if ($i -ge 340 -and $i -le 581) { '"'{0}: {1}' -f "'$i,$_ } }
+Get-Content -Encoding UTF8 CONTRIBUTING.md
+Get-Content -Encoding UTF8 tools/risk_research/README.md -TotalCount 95
+git diff --check 804cd9db51dd881aed753d80cdd121dd4ce9bbe1' in C:\Users\hamak\Documents\git\simploidal-risk-pooling-mini
+ma
+ succeeded in 136ms:
+340: 
+341: .. prf:proof::
+342: 
+343:    The comparisons with the inverse proper Gram from
+344:    :prf:ref:`thm-finite-design-interval-moments` hold for each design.
+345:    When all rows are within distance :math:`r` of the endpoint
+346:    with exponent :math:`a`, the probability is comparable to
+347:    :math:`r^{na}`. A proper polynomial with a zero of order :math:`p`
+348:    there gives risk at least a positive multiple of :math:`r^{-2p}`.
+349:    For :math:`p\geq2`, consider the event that the first row lies in
+350:    :math:`[1/3,2/3]` and all others are within :math:`r` of it, of
+351:    probability at least a positive multiple of :math:`r^{n-1}`.
+352:    The polynomial :math:`t(1-t)(t-t_1)^{p-1}` has squared observation
+353:    norm at most a constant times :math:`r^{2(p-1)}` and evaluation norm
+354:    bounded away from zero uniformly in :math:`t_1\in[1/3,2/3]`.
+355:    Integrating these tail lower bounds gives both strict inequalities.
+356: 
+357:    For :math:`p=1` the proper Gram is proportional to the sum of
+358:    :math:`[t_i(1-t_i)]^2`, comparable to its largest term.
+359:    For one row :math:`\Pr(t_i(1-t_i)\leq r)` is comparable to
+360:    :math:`r^a` as :math:`r\downarrow0`. Independence gives exponent
+361:    :math:`na` for the maximum of the :math:`t_i(1-t_i)`, proving
+362:    sufficiency in this case.
+363: 
+364:    Suppose :math:`p\geq2` and let :math:`\beta=2q`. If :math:`\beta<1`,
+365:    the density is bounded and the uniform result gives sufficiency.
+366:    For :math:`\beta\geq1`, repeat the spacing decomposition of the
+367:    uniform proof. The density is comparable to a monomial in the
+368:    ordered spacings, since every distance to an endpoint is between
+369:    its largest intervening spacing and :math:`n+1` times that spacing.
+370:    Write :math:`m_L(s),m_R(s)` for the observation counts in the two
+371:    endpoint components after joining across the :math:`s` smallest
+372:    spacings. The strict upper bound for the sum of interpolation
+373:    denominator exponents on these spacings becomes
+374: 
+375:    .. math::
+376: 
+377:       h_s=s+(a_L-1)m_L(s)+(a_R-1)m_R(s).
+378: 
+379:    A component with :math:`b` endpoints may be capped at
+380:    :math:`\lceil h_s/\beta\rceil-b` selected observations. Its first
+381:    cap is strongest since :math:`h_s` is nondecreasing. As in the
+382:    uniform proof, the total loss is attained by an antichain of
+383:    disjoint components with positive cap deficits. Order these by
+384:    first appearance. Give a component with :math:`g` spacings weight
+385:    :math:`g` if interior, and :math:`a_Lg` or :math:`a_Rg` if at
+386:    the corresponding endpoint. Let :math:`G_j,W_j` be the cumulative
+387:    spacings and weights. At appearance step :math:`s` for component
+388:    :math:`j`, all :math:`G_j` spacings have joined, and the earlier
+389:    endpoint components' observations count toward the endpoint
+390:    bonuses. Thus :math:`h_s\geq W_j`. The individual deficit is at
+391:    most :math:`g_j+1-\lceil W_j/\beta\rceil`. Adding these bounds
+392:    inductively, using :math:`\lceil W_{j-1}/\beta\rceil\geq1` for
+393:    :math:`j>1`, bounds the total loss by
+394:    :math:`G+1-\lceil W/\beta\rceil` for the final totals :math:`G,W`.
+395: 
+396:    If there is an interior component in the antichain, then
+397:    :math:`G\leq n-1` because this component uses one more observation
+398:    than spacings. Also :math:`W\geq G`. The number selectable is
+399:    at least :math:`n-G-1+\lceil G/\beta\rceil`, smallest at
+400:    :math:`G=n-1`, where it is :math:`\lceil(n-1)/\beta\rceil\geq p`.
+401:    If there are only endpoint components, then :math:`G\leq n`
+402:    and :math:`W\geq aG`. For :math:`a\leq\beta`, the lower bound
+403:    :math:`n-G-1+\lceil aG/\beta\rceil` is smallest at :math:`G=n`,
+404:    where :math:`na>\beta p` ensures at least :math:`p`. For
+405:    :math:`a>\beta`, it is at least :math:`n-1\geq p` by
+406:    the interior-clustering condition. An empty antichain discards
+407:    no observations. Each spacing region therefore admits a
+408:    selection satisfying all the strict integrability inequalities.
+409: 
+410: For example, :math:`\operatorname{Beta}(2,2)` sampling on a cubic interval
+411: needs four interior rows for a finite mean conditional risk and six for
+412: a finite second moment. The uniform counts are five and nine.
+413: 
+414: Integer allocation and interior interpolation
+415: ---------------------------------------------
+416: 
+417: .. prf:theorem:: Minimum-count allocation for the population objective
+418:    :label: thm-finite-design-integer-allocation
+419: 
+420:    Let :math:`p_s\geq1` be the proper-control counts, :math:`c_s\geq0` the
+421:    population coefficients, and :math:`N\geq\sum_s p_s` an integer. Among
+422:    integer allocations with :math:`n_s\geq p_s` and :math:`\sum_s n_s=N`,
+423:    the population objective :math:`\sum_s c_s/n_s` is minimized by starting
+424:    at :math:`n_s=p_s` and repeatedly assigning an extra row to a face with
+425:    largest marginal decrease :math:`c_s/[n_s(n_s+1)]`.
+426: 
+427: .. prf:proof::
+428: 
+429:    For each face, the decrease after successive additions is a
+430:    nonincreasing sequence. A feasible allocation takes a prefix of that
+431:    sequence from each face. Once the first unused term on each face is
+432:    known, every other remaining term on that face is at most its first
+433:    unused term. Selecting the largest such first term at each step
+434:    therefore takes the globally largest remaining decrease while
+435:    respecting the prefix constraint. Summing the chosen decreases
+436:    proves optimality, including ties and zero coefficients.
+437: 
+438: The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
+439: The following continuous comparison describes what happens if a
+440: bound on the number of distinct sampling shares is imposed as well.
+441: A sample budget of :math:`N` induces the lower share
+442: :math:`\ell_s=p_s/N`. The continuous comparison bounds the integer
+443: population objective, which is :math:`N^{-1}\sum_s c_s/q_s` at
+444: :math:`q_s=n_s/N`.
+445: 
+446: .. prf:proposition:: Pooling with minimum per-face shares
+447:    :label: prop-finite-design-pooling-floor
+448: 
+449:    Let each face :math:`s` have :math:`c_s>0` and a required
+450:    sampling share :math:`\ell_s>0`, with :math:`\sum_s\ell_s\leq1`.
+451:    Minimize :math:`\sum_s c_s/q_s` subject to
+452:    :math:`\sum_s q_s=1`, :math:`q_s\geq\ell_s` and at most
+453:    :math:`K` distinct shares. Assume this set is nonempty.
+454:    If the floors are nondecreasing in an ordering of the faces
+455:    by nondecreasing :math:`c_s`, there is an optimum whose equal
+456:    shares form intervals in that ordering.
+457: 
+458:    For a fixed partition, let :math:`m_G=|G|`,
+459:    :math:`\overline c_G=m_G^{-1}\sum_{s\in G}c_s` and
+460:    :math:`\ell_G=\max_{s\in G}\ell_s`. Its optimal per-face shares,
+461:    whenever :math:`\sum_Gm_G\ell_G\leq1`, are
+462: 
+463:    .. math::
+464: 
+465:       q_G=\max\!\left\{\ell_G,\sqrt{\overline c_G/\lambda}\right\},
+466:       \qquad \sum_Gm_Gq_G=1,
+467: 
+468:    for some :math:`\lambda>0`.
+469: 
+470: .. prf:proof::
+471: 
+472:    The constraint on the number of shares is a finite union of
+473:    closed conditions from the possible partitions. Positive
+474:    floors and the total share make the feasible set compact, so
+475:    an optimum exists. Order the faces as in the statement. If
+476:    two successive faces :math:`s,t` have :math:`q_s>q_t`, then
+477:    :math:`q_t\geq\ell_t\geq\ell_s` and the shares can be swapped.
+478:    The risk before the swap minus the risk after is
+479:    :math:`(c_t-c_s)(1/q_t-1/q_s)\geq0`. The swap preserves the
+480:    total and the number of distinct shares. Sorting by successive
+481:    swaps therefore yields an optimum with ordered shares.
+482: 
+483:    For the fixed partition, minimize each term
+484:    :math:`m_G(\overline c_G/q_G+\lambda q_G)` over
+485:    :math:`q_G\geq\ell_G`. Differentiation gives the stated
+486:    maximum of the floor and the unconstrained stationary point.
+487:    The sum of shares, with multiplicities, varies continuously
+488:    from infinity down to :math:`\sum_G m_G\ell_G` as
+489:    :math:`\lambda` increases, reaching that value at finite
+490:    :math:`\lambda` since all floors are positive. At a multiplier
+491:    with sum one the added linear term is constant across feasible
+492:    allocations, proving optimality.
+493: 
+494: .. prf:corollary:: Monge costs with ordered minimum shares
+495:    :label: cor-finite-design-pooling-floor-monge
+496: 
+497:    Under the ordering assumption of
+498:    :prf:ref:`prop-finite-design-pooling-floor`, fix
+499:    :math:`\lambda>0` and give every interval :math:`I` the cost
+500: 
+501:    .. math::
+502: 
+503:       W_\lambda(I)=\min_{q\geq\max_{i\in I}\ell_i}
+504:                      \sum_{i\in I}(c_i/q+\lambda q).
+505: 
+506:    For consecutive nonempty intervals :math:`A,B,C`,
+507: 
+508:    .. math::
+509: 
+510:       W_\lambda(AB)+W_\lambda(BC)
+511:       \leq W_\lambda(ABC)+W_\lambda(B).
+512: 
+513:    The minimum sum of interval costs with at most :math:`K`
+514:    intervals, minus :math:`\lambda`, is a lower bound on the
+515:    optimal continuous risk with at most :math:`K` shares and
+516:    total share one. The bound is attained if a minimizing
+517:    partition has interval minimizers whose shares sum to one,
+518:    counting each face.
+519: 
+520: .. prf:proof::
+521: 
+522:    Let :math:`u` and :math:`v` minimize the costs of :math:`B`
+523:    and :math:`ABC`, respectively. Write :math:`f_i(q)=c_i/q+\lambda q`.
+524:    For :math:`u\leq v`, use :math:`u` on :math:`AB` and
+525:    :math:`v` on :math:`BC`. Both choices are feasible by the
+526:    floor ordering. Relative to the costs on the right, the
+527:    only changes are :math:`f_i(u)-f_i(v)` on :math:`A`, equal
+528:    to :math:`(1/u-1/v)(c_i-\lambda uv)`. These are nonpositive
+529:    because :math:`\lambda uv\geq\lambda u^2\geq\overline c_B`.
+530: 
+531:    For :math:`u>v`, use :math:`v` on :math:`AB` and
+532:    :math:`u` on :math:`BC`. Since :math:`v` is feasible on
+533:    :math:`ABC`, the larger :math:`u` is feasible on :math:`BC`.
+534:    The changes are now on :math:`C`, where :math:`c_i\geq\overline c_B`.
+535:    The optimizer :math:`u` is above the floor of :math:`B`, since
+536:    :math:`v` already satisfies that floor. Thus
+537:    :math:`\lambda uv<\lambda u^2=\overline c_B`, so the changes
+538:    are again nonpositive.
+539: 
+540:    A feasible optimum at total share one has an interval
+541:    representative. Its cost plus :math:`\lambda` is at least
+542:    the sum of the interval minima of that representative. Taking
+543:    the minimum of these sums over interval partitions gives
+544:    the lower bound. An attaining choice at total share one is
+545:    feasible for the original objective.
+546: 
+547: Arbitrary floors can force a noninterval optimum. For traces
+548: :math:`(1,2,100)` and floors :math:`(2/5,1/100,1/100)`, take
+549: :math:`K=2`. One share for all faces is infeasible. If the
+550: last two faces share a weight in an interval partition, their
+551: common share is at most :math:`3/10` and their contribution
+552: alone is at least :math:`340`. If the first two share a weight,
+553: the last share is at most :math:`1/5` and contributes at least
+554: :math:`500`. The noninterval shares :math:`(9/20,1/10,9/20)`
+555: are feasible with risk :math:`2200/9<340`.
+556: 
+557: The minimum proper-control count is attainable on every active
+558: simplex or product face with a deterministic interior design.
+559: 
+560: .. prf:proposition:: Interior lattice for the proper controls
+561:    :label: prop-finite-design-interior-lattice
+562: 
+563:    Suppose a simplex face has :math:`k` vertices and degree :math:`D\geq k`.
+564:    Set :math:`r=D-k`. Take the
+565:    :math:`\binom{D-1}{k-1}` points
+566:    :math:`t=(\beta+\mathbf 1)/D`, with :math:`\beta` ranging over the
+567:    nonnegative integer :math:`k`-tuples of sum :math:`r`. The square
+568:    evaluation matrix of the proper Bernstein basis on these points is
+569:    nonsingular. On a product face, take all products of these factor
+570:    points to obtain a nonsingular design of size :math:`p_s`.
+571: 
+572: .. prf:proof::
+573: 
+574:    Each proper basis element has all exponents at least one. Dividing
+575:    by :math:`\prod_i t_i`, which is positive at these points, leaves the
+576:    degree-:math:`r` Bernstein basis up to nonzero column scalars.
+577:    For :math:`r=0` this is a constant and the design is one point.
+578:    Otherwise the map :math:`v\mapsto(rv+\mathbf 1)/D` is an invertible
+579:    affine map on the barycentric hyperplane, preserving the polynomial
+580:    space of degree at most :math:`r`. On the ordinary lattice
+581:    :math:`v=\gamma/r`, the polynomials
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.tx
+t
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools
+/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+# Skeleton-risk research tools
+
+This checkout contains optional tools for generating exact risk coefficients,
+searching for recurrences, and checking rational telescoping certificates.
+The standalone exact references in `tests/sampling.py` evaluate the
+coefficients with independent scalar-sum and Gram-propagation methods.
+
+Run commands from the repository root. Install the Python test requirements
+from the [repository README](../../README.md). Use the separate SageMath
+environment for Ore algebra.
+
+## Cross-check a proof claim
+
+The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses
+these commands to reproduce finite checks and isolate counterexamples. Run
+them with the test requirements installed.
+
+```sh
+python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2
+python -m tools.risk_research.proof_checks simplex --vertices 2 --degrees 1 --skeletons 0 --expected 4/3
+python -m tools.risk_research.proof_checks --output .research/graph-check.json graph tools/risk_research/examples/mixed
+_multigraph.json
+python -m tools.risk_research.proof_checks replay .research/graph-check.json
+```
+
+For a simplex, the checker compares the scalar sum and the population Gram
+propagation. Indices are `M` vertices, degree `D`, and source skeleton
+dimension `m`. Ranges are inclusive. Inactive `m>=D` coefficients are zero
+by the common admissibility check. `--expected` checks one proposed rational
+value against both references. Each simplex oracle has a per-case `--timeout`
+in seconds and uses the existing exact-result cache.
+
+For a graph, the checker compares `thm-skeleton-graph-risk` in the
+[simploidal chapter](../../docs/advanced/simploidal_risk.rst) against
+Bernstein Gram elimination. To check another graph, supply a JSON file with
+`vertex_weights` and `edges` as in the example. List each nondegenerate edge
+with `endpoints` (two zero-based vertex indices), a positive integer `degree`,
+and its evaluation `weight`. Weights are nonnegative integers or exact strings
+such as `"1/8"` and must sum to one across all cells. Repeated endpoints encode
+a loop. Repeated edges have separate indices. Degree-one edges contribute
+through their endpoints and have no interior output row. Zero-weight vertices
+and degree-two-or-higher edges still have a fitting stage. Use small graph
+degrees for dense rational elimination.
+
+The JSON report includes checked coordinates, exact numerator/denominator
+pairs, and source provenance. For graphs it also includes the input and its
+SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+one exact mismatch, and `2` means invalid input or an unavailable check if no
+mismatch was obtained. Use [symbolic certificates](#check-a-symbolic-certificate)
+for supported all-parameter identities and the associated proof to discharge
+the remaining obligations. A proof assistant is optional and is most useful
+when a recurring proof obligation can be formalized and reused.
+
+Use `replay` before citing a saved finite check or when checking it against a
+new revision. It reruns both simplex oracles with a fresh temporary cache or
+recomputes the graph from its embedded specification. Exit code `0` means the
+recorded exact rows were reproduced, including any recorded counterexample.
+Exit code `1` reports changed, added, or missing rows with their exact values.
+Invalid inputs and unavailable calculations return `2`. Compare the saved and
+current revisions and fingerprints in the replay output when source provenance
+matters. Replay compares the listed mathematical cases and uses the embedded
+graph, so retain the original input file if its raw-byte digest matters.
+
+## Choose a proved quantity and its evaluator
+
+For finite products with additive face grouping, use
+`grouped_product.product_group_coefficients` for the exact rational
+coefficients and benchmark, or `grouped_product.compare_grouped_product`
+for a strict comparison. Read the
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+
+For nonvertex faces, `s` is the number of source-face vertices, `q` is
+outside codimension, and `M=s+q`. The constant index is `j=q+1`.
+These quantities are coefficients of sample-size-asymptotic risk under
+uniform-simplex design/evaluation and the documented noise assumptions.
+
+| Inputs | Quantity | Theorem / evaluator | Guarantee and boundary |
+| --- | --- | --- | --- |
+| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite expression
+s for all active faces |
+| Fixed `j>=3`, absolute bits | Leading constant `c_j` | Finite MZV representation; `mzv_dyadic` | Rational absolute-wi
+dth interval; operational refusals possible |
+| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Vanish
+ing error and sufficient all-tail thresholds at each fixed pair |
+| Fixed `q>=2,D>=16` | Error uniform in `2<=s<=floor(D**(1/4))` | Growing-face corollary; `nonvertex_growing_faces` | E
+xplicit rational tail; does not grow q |
+| `s,q,D,epsilon` | Finite-D interval and relative-accuracy approximation | [Composition theorem](../../docs/advanced/s
+keleton_risk_nonvertex_relative_certificate.rst); `nonvertex_relative_certificate` | One fixed-D success certificate, e
+xact inactive zero, or an explicit refusal |
+
+The complete route is `s,q -> c_(q+1) -> A_(s,q) -> [L,U]`.
+The final approximation is `2*L*U/(L+U)` and its certified error is
+`(U-L)/(U+L)`, with the **true coefficient** as denominator. The constant
+interval is clamped to the proved `c_(q+1)>=q+1` lower bound. Precision
+is chosen before a single dyadic evaluation; construction, cutoff search
+and evaluation share one additive numeric budget. The analytic selected
+input budget is separate. Neither is a CPU, RSS or total bit-complexity cap.
+
+For example, save a nondefault one-percent certificate and replay all its
+recorded options using only the standard library:
+
+```sh
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git grep -n -E \"at most .*distinct|interval
+ costs|Monge\" -- docs | Select-Object -First 45
+git grep -n \"prop-finite-design-pooling-floor\\|cor-finite-design-pooling-floor-monge\" -- docs
+git config --get-all core.attributesfile
+Get-Command python -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+Get-ChildItem -Force -Name '*venv*'" in C:\Users\hamak\Documents\git\simploidal-risk-pooling-minima
+ succeeded in 159ms:
+docs/advanced/finite_design_risk.rst:494:.. prf:corollary:: Monge costs with ordered minimum shares
+docs/advanced/finite_design_risk.rst:513:   The minimum sum of interval costs with at most :math:`K`
+docs/advanced/skeleton_risk_codimension_three_transform.rst:100:At a given recursion level there are at most two distin
+ct list lengths,
+docs/advanced/skeleton_risk_leading_constant_mzv.rst:300::math:`K`, ``_harmonic_values`` collects at most :math:`QF_q` 
+distinct
+docs/advanced/skeleton_risk_log_trace_intervals.rst:429:   Prefix sums give constant-time interval costs. The
+docs/advanced/skeleton_risk_log_trace_intervals.rst:430:   displayed inequality is the Monge inequality for the
+docs/advanced/skeleton_risk_log_trace_intervals.rst:462:.. prf:corollary:: Error from rounded interval costs
+docs/advanced/skeleton_risk_log_trace_intervals.rst:468:   interval costs exceeds the optimum by at most
+docs/advanced/skeleton_risk_log_trace_intervals.rst:478:   as additive constants per split, satisfy the Monge
+docs/advanced/skeleton_risk_log_trace_intervals.rst:554:   :math:`g` groups. The Monge inequality for the two
+docs/advanced/skeleton_risk_log_trace_intervals.rst:585:   :math:`O(d)` storage using prefix sums for interval costs.
+docs/advanced/skeleton_risk_log_trace_intervals.rst:606:   the Monge inequality makes the newer row's value
+docs/advanced/skeleton_risk_log_trace_intervals.rst:645:   arcs. Their total cost cannot increase by Monge,
+docs/advanced/finite_design_risk.rst:447:   :label: prop-finite-design-pooling-floor
+docs/advanced/finite_design_risk.rst:495:   :label: cor-finite-design-pooling-floor-monge
+docs/advanced/finite_design_risk.rst:498:   :prf:ref:`prop-finite-design-pooling-floor`, fix
+C:\ProgramData\miniconda3\python.exe
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction as F
+from itertools import combinations_with_replacement, product
+c = (1,2,100)
+q = (F(9,20), F(1,10), F(9,20))
+assert sum(q) == 1 and sum(ci/qi for ci,qi in zip(c,q)) == F(2200,9)
+def w(c, floors, lam):
+    # At a free optimum, the squared cost is rational. Check the cases
+    # with rational minimizers so both sides can be compared exactly.
+    from math import isqrt
+    v = F(sum(c), len(c))/lam
+    if v <= floors[-1]**2:
+        q = floors[-1]
+    else:
+        a,b = isqrt(v.numerator),isqrt(v.denominator)
+        if a*a "'!= v.numerator or b*b != v.denominator:
+            return None
+        q=F(a,b)
+    return sum(c)/q+len(c)*lam*q
+count=0
+for c,z,lam in product(combinations_with_replacement(range(1,10),3),combinations_with_replacement(range(1,5),3),range(1
+,9)):
+    z=tuple(F(i,12) for i in z)
+    ab,bc,abc,b=(w(c[i:j],z[i:j],lam) for i,j in [(0,2),(1,3),(0,3),(1,2)])
+    if None not in (ab,bc,abc,b):
+        assert ab+bc <= abc+b
+        count+=1
+print('"'Exact three-face counterexample checked; exact ordered-floor Monge cases:', count)
+'@ | python -B -
+git rev-parse HEAD
+git status --short" in C:\Users\hamak\Documents\git\simploidal-risk-pooling-minima
+ succeeded in 607ms:
+Exact three-face counterexample checked; exact ordered-floor Monge cases: 280
+7d53fef0c720358c33872400510157da0b6da79d
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+codex
+The proofs establish interval optimality and the Monge lower bound for positive coefficients and positive floors ordere
+d together, with a nonempty feasible set. Exact arithmetic confirmed the unordered-floor counterexample and 280 three-f
+ace Monge cases; `git diff --check` passed, but the Sphinx build was not run.
+The proofs establish interval optimality and the Monge lower bound for positive coefficients and positive floors ordered together, with a nonempty feasible set. Exact arithmetic confirmed the unordered-floor counterexample and 280 three-face Monge cases; `git diff --check` passed, but the Sphinx build was not run.

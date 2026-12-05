@@ -1,0 +1,1 @@
+Prove an exact polynomial algorithm when each hub has a common incident edge cap and an opening gives a full leaf diagonal. Derive the two threshold minima and the sorted-prefix rule including forced opens, zero capacities and ineligible leaves. Check 4,869 exact fixed modes and independent grid enumeration.

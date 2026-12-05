@@ -1,0 +1,3 @@
+﻿Private clique weights induce nested port sets. The cost of a missed layer is the increment between consecutive private weights. With singleton or crossing-pair port sets, those penalties and the hard boundary edges are exactly represented by a cut. Conditioning on a supplied deletion set extends the same construction to boundaries that become bipartite after deleting a few vertices.
+
+Exact enumeration of 360 original weighted-cover optima agrees with the cut reduction, including conditioning on zero, one, and two boundary vertices. A further 360 instances have three distinct raw ports on a clique and retain only singleton or pair penalties after dropping the layers already hit by a portless vertex.

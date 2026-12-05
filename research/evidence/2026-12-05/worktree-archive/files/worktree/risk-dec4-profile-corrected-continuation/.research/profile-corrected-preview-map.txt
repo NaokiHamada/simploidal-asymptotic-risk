@@ -1,0 +1,48 @@
+011fb8290306fb4b86ea0b760a21e5ca55ab9a2c Find and condition on bounded covers of boundary conflicts
+55894069d3c58085930ab7e485b1c7e04b0cc062 Certify boundary conditioning from disjoint conflict edges
+62f4a1acaca6aa5710cdb49541d29028ecbaa0de Compress proportional capacity profiles to a scalar DP index
+cba5d0ba0cc6415394280dc79228fddddf500754 Recognize capacity-profile orders by threshold families
+f204f3a9c8eee8aabb9ad2814e33b490245f4265 Prove one-hub full-opening hardness with bounded rationals
+79430b22d7c968629eae1f1e677a8c126930306a Find the matching threshold for paid leaf openings
+5916d5bf3cd961f6fc767063e7e2ce7afa2e3673 Bound greedy fees by the harmonic number of leaf relief
+a71f4debce1674fc2935a1bd1f5cb85858f9a531 Prove the paid diagonal threshold for asymmetric transport
+26cc57be30e4ef8c7d3e9d3a24471af2b6ca9c17 Guide readers through hub and leaf opening algorithms
+8ef637da8802efedde11b0da61de5dbcef1909a7 Support several opening levels with two units of leaf relief
+a146d30f87054b3df2e80294ddeaebd7e221675e Exhibit complementary opening gains in asymmetric transports
+29758612c8370a8080370efbd602208713c8b83b Separate convex and discounted two-unit diagonal prices
+b87e417035353f1bf4d2d1f4b70d90e22f4e426e Classify asymmetric transport by marginal diagonal prices
+61c0fc9c3c1d7e2980487ba26a4d7f29928b4b90 Use a density certificate for a conflict boundary shore
+854dd52f5b538e85059c079bdec283d5510996f4 Cover internal conflicts with complete crossing support
+22af0924605581a45ed48818f3e51774c7bf226f Bound mixed covers from absent crossing pairs
+cfc4928acd3d91e35e9dd0eca164502add1c5be5 Reduce one-unit hub imbalance to symmetric path residuals
+fd3ee0999e6c3d9f02047a1c52dd0f346a2fcd4b Parameterize hub imbalance by cycle rank
+3d375c7dc0c3977bbd8dcb70408e0592a372252a Bound charges realizable by a four-terminal matching gadget
+531d7c85cbe1e445714426a57b805845c0e23924 Transfer fixed-charge forest algorithms to asymmetric transports
+97d68557377b03976344d3a8fd1965d039488e0b Reduce weighted rank-two clique port penalties to a cut
+eba15521e52004e41e24084d818553be9e97c058 Parameterize asymmetric transport by reciprocal support and excess
+d8a9df0d813544b5ce198b4951806205cec7eb2a Solve fixed charges on one-way cycles with attached trees
+3b41683308dddd4ee6230f517a2df7159fe60c90 Solve unicyclic fixed charges with bounded reciprocal blocks
+90e94b46fb02d1cfefe190e0456b9aeadbd8c83b Use minimum crossing degrees to certify a conflict shore
+079381ece1f2a7991e5822107e2cb6b55d774485 Solve bounded reciprocal components by chord-net projection
+54b812fc324cdb3ce94aad104b96085d9e438ae7 Compose fixed charges on bounded-rank reciprocal cores
+012f1b72803b1e89201d04d4b93aabae198b7428 Allow several diagonal price levels in directed forest algorithms
+29c9271a66142004eae0618e449b08a4c3d6d630 Bound private spoke multiplicity in the Hall test
+74fd5a5537c618b0e0f4b57b85eed1caab71a7fe Specify spoke assignments in the bounded Hall example
+46beab9ffb2b43fbfd78965a2fd514996575c779 Extend reciprocal-core algorithms to diagonal price lists
+61626c70a673cb84a8bcc9dbb59cedc3fc700148 Construct disconnected signed net regions on one cycle
+fe2ed20eaeea2c063c61d9cd44fa5a43e4af646b Optimize independent priced vertices with free diagonal neighbors
+e97aec9b5c71722d988fa3542931b0392bc6f9d3 Prove hardness with independent paid sites and free buffer vertices
+f0c8514cda0b9ec7f8594ea7e502174eac76e3d9 Construct disconnected signed nets with reciprocal capacities
+4ef9e642fefa62c2f5a716a52a29956d2b7afc3f Bound integral reciprocal cycle components by imbalance
+c428e79d943511dcc7fd8cbd61c31f77a395bf1b Guide readers through the directed fixed-charge proofs
+e7625a8a284ff5d6a7a58b04f872c157f8a00116 Allow arbitrary diagonal increases at bounded cycle rank
+ab62f93329760767f19c2776b72484d575bd9318 Handle listed diagonal prices at bounded cycle rank
+8965413a3afa8b94ebff345b0191fad5e22225be Prove a degree-restricted crossing density certificate
+a2a58746829af8cd920772310cfa6ee6a8e7a40d Combine the bounded spoke and restricted density certificates
+3c1be8cf68046c3e5fb44bfed7df00c14eb16d39 Extend small diagonal opening algorithm to arbitrary support
+455e4b1aacae2e2d7cbd18e0dd00e8d4e9de5bd1 Enumerate disjoint odd cycles for small diagonal openings
+f3bef105bc611807aa7bd18ee2e7f61470b24750 Bound directed fixed-charge deviations on tree decompositions
+0ee3583d528d5be5ae4865eadf298a0842762eb4 Solve one-unit baseline excess with prices at any cell
+ed393343dac3dee7a677556d04a6c26716a7a507 Prove a Hall certificate from crossing degree counts
+1fb55ef4e7e55a95d732f6a02c2fe93727df9544 Clarify the domain of the Hall degree-count test
+9455b8b729f98d782e0e9439be27d4bed566d262 Use the integer endpoints in the Hall threshold shortcut

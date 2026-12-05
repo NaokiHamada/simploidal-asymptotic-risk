@@ -1,0 +1,1 @@
+Give an FPTAS with nonuniform rational fees when each hub has common incident caps and all available openings reach the full diagonal. Group candidates by the two thresholds and combine exact cardinality/budget DP with fee scaling. Check 187 exact cases at three tolerances and 1,397 integer budget decisions.

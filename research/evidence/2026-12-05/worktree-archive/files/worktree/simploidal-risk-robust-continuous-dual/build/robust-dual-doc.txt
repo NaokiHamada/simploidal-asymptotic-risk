@@ -1,0 +1,81 @@
+﻿
+.. prf:proposition:: Continuous dual certificates for simultaneous risk targets
+   :label: prop-finite-design-robust-dual-budget
+
+   Let there be finitely many risk profiles
+   :math:`R_j(x)=\sum_i c_{ji}/x_i` with :math:`c_{ji}\ge0`,
+   positive integer floors :math:`p_i`, and positive targets
+   :math:`\tau_j`. Let :math:`B_*` be the minimum real
+   total satisfying every target and the floors. Then
+
+   .. math::
+
+      B_*=\max_{\lambda\ge0}\left[
+      \sum_i\min_{x\ge p_i}\left(x+
+           \frac{\sum_j\lambda_jc_{ji}}{x}\right)
+      -\sum_j\lambda_j\tau_j\right].
+
+   The one-face minimum for :math:`a_i=\sum_j\lambda_jc_{ji}`
+   occurs at :math:`\max(p_i,\sqrt{a_i})`. Rounding the
+   component counts of a real optimum up gives a feasible
+   integer total at most :math:`\lceil B_*\rceil+d-1` for
+   :math:`d\ge1` faces.
+
+.. prf:proof::
+
+   Consider the set of upper bounds :math:`(B,r_1,\ldots,r_m)`
+   attained by some real count vector above the floors, with
+   total at most :math:`B` and profile risks at most
+   :math:`r_j`. It is convex by convexity of the reciprocal
+   functions. It is closed because a convergent family of upper
+   bounds gives uniformly bounded counts above the floors, and
+   any convergent subsequence of their witnesses preserves the
+   inequalities. The point :math:`(B_*,\tau_1,\ldots,\tau_m)`
+   belongs to its boundary, since reducing the first coordinate
+   while holding the others fixed makes it infeasible.
+
+   Take a nonzero supporting normal pointing into the set.
+   All its coordinates are nonnegative by upward closure.
+   Its first coordinate is positive because choosing sufficiently
+   large counts gives strict slack in every risk target.
+   Divide by the first coordinate and call the remaining
+   coordinates :math:`\lambda_j`. The supporting inequality
+   then says the displayed penalized infimum is at least
+   :math:`B_*`. Every nonnegative multiplier gives the
+   opposite bound by evaluation at a feasible optimum.
+   Minimization separates over faces.
+
+   Rounding each count up preserves every target by
+   monotonicity. The total increases by strictly less than
+   :math:`d`, giving the integer bound. The bound is sharp
+   with one unit-mass profile per face, unit floors, and
+   common target :math:`d/(d+1)` for :math:`d\ge2`.
+   In that case the real total is :math:`d+1` and every
+   integer count must be at least two.
+
+The reference
+``tools.risk_research.robust_dual_budget.robust_budget_dual_lower_bound``
+rounds a dyadic lower enclosure of the radical terms outward.
+Any supplied rational vector of nonnegative multipliers thus
+gives a certified integer lower bound.
+
+.. prf:corollary:: Exact inverse budgets for disjoint binding profiles
+   :label: cor-finite-design-robust-disjoint-profiles
+
+   Omit every profile whose floor risk already meets its
+   target. If the remaining positive supports are disjoint,
+   the robust minimum is the sum of the exact unrestricted
+   target budgets on those supports and the floors outside them.
+
+.. prf:proof::
+
+   Every feasible design solves the individual target problem
+   on each disjoint support, yielding the sum as a lower bound.
+   Concatenate the minimum-budget solutions there and leave all
+   other faces at their floors. Omitted profiles still meet their
+   targets because no count decreases. This attains the sum.
+
+The exact reference
+``tools.risk_research.robust_dual_budget.minimum_disjoint_robust_counts``
+returns this concatenated count vector.
+

@@ -1,0 +1,40 @@
+﻿# Finite extensions and repeated coordinates of separator tables
+
+Scratch follow-up to ternary signed rounding. Work with one graph node per visible Boolean variable, an additive constant, minimization over extra vertices, and hard implication arcs. See [Iwamasa, On a general framework for network representability in discrete optimization, `2.2](https://arxiv.org/abs/1609.03137) for this convention and closure under sum and partial minimization. The known failure of a general finite submodularity criterion at arity four is unaffected.
+
+## Arbitrary arity: reduction to a finite table
+
+Fix the bit polarities. Let f have nonempty finite support D. For any L greater than max_D f−min_D f, put
+
+\[
+F_L(x)=\min_{y\in D}\bigl(f(y)+L\,d_H(x,y)\bigr).
+\]
+
+Then f is cut-representable exactly when D is meet/join closed and F_L is cut-representable. This condition holds for one such L exactly when it holds for all of them. F_L agrees with f on D and commutes with independent coordinate flips in both copies. Explicit formation of the finite table may be exponential.
+
+For the forward direction, the finite support is closed under meet and join: intersection and union of finite realizing source sides preserve all hard arcs and project to the corresponding states. For F_L retain the old graph with its y bits and auxiliaries, add new visible x bits, join each x_i,y_i by two opposite arcs of capacity L, and minimize over all old vertices. The added capacities realize L d_H(x,y). Every fixed x has some finite realizing cut because D is nonempty. Thus the old hard arcs can use a finite capacity greater than the sum of all finite arc capacities in the augmented graph, preserving F_L. The construction uses n extra hidden vertices and 2n extra arcs.
+
+For the reverse direction, add the hard indicator of D to F_L. Regard states as sets of ones. Let B be the intersection of all support states, and pin every fixed coordinate to its value on D. For each free coordinate i let K_i be the intersection of all support states containing i. Impose i→j for all j in K_i distinct from i. They are valid on D. Any state X satisfying the pins and implications is the union of B and the K_i over i in X\B: inclusion into X follows from the pins and arcs, and i belongs to K_i. By finite meet closure B and each K_i are in D, and join closure puts X in D. This realizes the support exactly with at most n(n−1) implication arcs, n pins, and no new auxiliaries.
+
+## Compression by signed equality on the finite support
+
+Reject an empty support. Let b_i denote the original bits, and write polarized bits p_i=b_i⊕e_i. Record the original value k_i of each coordinate fixed on D. On the other coordinates, the relation of having identical or complementary bit columns on D is an equivalence relation. Pick a representative g in every class and record the unique offset d_i with b_i=b_g⊕d_i throughout D, including d_g=0. Let Q be the quotient table on the representatives, using infinity for any representative state whose expansion is outside D.
+
+For prescribed polarities, the original table is cut-representable exactly when e_i⊕e_g=d_i for every member of every free class and Q is cut-representable in the representative polarities. The equations are necessary because the alternative makes the polarized pair complementary throughout D. Since both values occur, two support states project to 01 and 10, and their meet cannot belong to the support. With the equations satisfied, the two polarized bits are equal. Identify them in the original cut and merge fixed vertices with the terminals prescribed by k_i⊕e_i to get a cut for Q. Drop self arcs and retain any terminal-to-terminal capacity as a constant. Conversely add hard equalities tying each original vertex to its representative and hard pins for the fixed vertices. This realizes the original table with exactly the same auxiliary-vertex budget in both directions.
+
+When Q has at most three variables, test its support by pair projections after any pins and test the finite Hamming extension by pair slices, as in the ternary theorem. Add these requirements to the class XOR equations and requirements from other terms in the bag. The forced states k_i specify hard pins in the chosen polarity and impose no polarity restriction by themselves. Either keep duplicate vertices with hard equalities, or contract them after the joint polarities are fixed. To trace back, recover each representative in its original orientation, then restore all original values from the stored k_i,d_i before selecting the child entry. Other children sharing any of these vertices receive the same original bit.
+
+If the child support is the projection of a satisfiable 2-CNF subtree, it is possible to certify the groups before constructing its table. Test each coordinate value for existence by adding a unit clause. For each pair, same/opposite status is determined by two unsatisfiable pair assignments, testable by adding two unit clauses. There are quadratically many such feasibility tests in adhesion length. With a certified grouping, evaluate at most eight prescribed representative states to construct Q. Explicit equality clauses can make the general tests unnecessary. If the full original table is already materialized the result only saves downstream work. Unsuccessful joint polarity retains the existing full-interface fallback. There is no bound here on the work needed for each conditioned child solve.
+
+## Long adhesion example
+
+Take r triples of port classes with h≥2 clones per class. The original bits b_{g,j} have normalized values a_{g,j}=b_{g,j}⊕d_j, with both offsets used in each class. The root has all 3rh ports and 3r right vertices, with a positive clause in normalized coordinates between every port and right vertex. Give each normalized port price 1/h and each right vertex price one. Each child contains its 3h ports and a private positive triangle at unit prices. It enforces within-class equality between each normalized clone and its representative by two signed implications and joins every port positively in normalized coordinates to every private triangle vertex. In the original variables these are signed clauses and the affine port prices retain their constants.
+
+Each child has a 3h-vertex adhesion but exactly three free classes: its projected domain consists of eight expanded states, certified by the equalities and feasibility of selecting the entire triangle. Its quotient cost on representative states (a,b,c) is 3−abc. A zero normalized port forces every private vertex and all ones leave an ordinary triangle. The quotient is genuinely cubic, and includes both equality and complement relations when lifted. Fix its three representatives and delete two internal triangle vertices for at most 32 local cuts per child across all states. At the root choose normalized port polarities and flip the right shore. All hard central clauses become implications, grouped port bits become equal, and every cubic is submodular. This uses one root cut. The compressed tables have eight entries, while the full raw interface has 2^(3h) states per child. All 2^(3r) representative choices can satisfy the center by selecting the right shore.
+
+The integer optimum is 5r. The weighted center costs at least 3r, and each private triangle costs at least two; select all normalized ports and two private vertices per child. For the real unit box use the same affine substitutions of each bit and integer signed equalities of normalized clones. The half-vector costs 9r/2 and is optimal. Match each port class to a distinct right vertex and weight each of that class's clone–right edges by 1/h to certify the central bound. Weight each triangle edge by 1/2 for the private part. All multiplier rows are tight at the half-vector. Thus the example arises from real signed rounding, with the original port objective constants included.
+
+## Verification
+
+Run `python build/signed-adhesion-compression-check.py` in the scratch worktree. The checker tests arbitrary supports and generated networks, and compares the long-adhesion optimum before and after quotient contraction.
+

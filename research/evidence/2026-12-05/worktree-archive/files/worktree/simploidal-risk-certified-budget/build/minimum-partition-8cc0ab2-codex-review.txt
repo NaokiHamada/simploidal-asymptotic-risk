@@ -1,0 +1,2018 @@
+﻿codex : 2026-12-01T10:07:37.356527Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: S
+hell snapshot not supported yet for PowerShell
+発生場所 行:2 文字:22
++ $env:PYTHONUTF8='1'; codex review --base origin/main 2>&1 | Out-File  ...
++                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-01T10:0... for PowerShell:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-certified-budget
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a23112-fb22-76e2-9ecb-98b538df17fb
+--------
+user
+changes against 'origin/main'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:\\Users\\hamak\\.codex
+\\memories\\MEMORY.md -Pattern 'simploidal-risk-certified-budget|certified.budget'; git diff 804cd9db51dd881aed753d80cd
+d121dd4ce9bbe1 --stat; git status --short; Get-ChildItem -Name -Force" in C:\Users\hamak\Documents\git\simploidal-risk-
+certified-budget
+ succeeded in 180ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ .../advanced/skeleton_risk_log_trace_intervals.rst |  36 +++
+ .../tools/risk_research/test_penalized_pooling.py  |  95 +++++++-
+ tools/risk_research/comparison.py                  |  11 +-
+ tools/risk_research/penalized_pooling.py           | 262 ++++++++++++++++++---
+ 4 files changed, 369 insertions(+), 35 deletions(-)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+.agents
+.benchmarks
+.github
+.mypy_cache
+.pytest_cache
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:\\Users\\hamak\\.codex
+\\memories\\MEMORY.md -Pattern 'penalized.pooling|log.trace|simploidal-asymptotic-risk'; git diff 804cd9db51dd881aed753
+d80cdd121dd4ce9bbe1; Get-Content AGENTS.md,.agents/skills/review-risk-proof/SKILL.md,CONTRIBUTING.md; Get-ChildItem doc
+s,tests,tools -Recurse -Force -File -Include AGENTS.md,AGENTS.override.md | Select-Object -ExpandProperty FullName" in 
+C:\Users\hamak\Documents\git\simploidal-risk-certified-budget
+ succeeded in 199ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/skeleton_risk_log_trace_intervals.rst b/docs/advanced/skeleton_risk_log_trace_intervals.rst
+index d266980..2c14938 100644
+--- a/docs/advanced/skeleton_risk_log_trace_intervals.rst
++++ b/docs/advanced/skeleton_risk_log_trace_intervals.rst
+@@ -722,6 +722,14 @@ comparisons can use the square-class criterion of
+ intervals. Rational factors in a radical sum can be absorbed
+ by squaring their magnitudes and multiplying the radicands.
+ 
++The research function
++``tools.risk_research.penalized_pooling.minimum_trace_partition``
++implements this selection for a rational tolerance. It uses
++the exact secant penalties in the interval comparisons and
++returns the partition at the smallest feasible count. When
++a tolerance lies exactly on the risk threshold, that count
++is feasible.
++
+ .. prf:proposition:: Exact risk of the first reduction in group count
+    :label: prop-risk-first-pooling-loss
+ 
+@@ -803,3 +811,31 @@ the 24 square roots. Dividing the square of the upper
+ bound by the square of the lower shape bound
+ :math:`117151041358768864766619254` gives a rational upper
+ bound below :math:`21/20`.
++
++Twenty-four is also the minimum group count at this tolerance.
++The exact secant search returns the displayed endpoints for
++:math:`\epsilon=1/20`. For an independent lower certificate,
++round each interval root cost downward at scale :math:`2^{128}`
++to obtain an integer :math:`w_-(i,j)`. Evaluate
++
++.. math::
++
++   L(1,j)=w_-(0,j),\qquad
++   L(g,j)=\min_{g-1\leq i<j}\{L(g-1,i)+w_-(i,j)\}
++   \quad(2\leq g\leq23,\ g\leq j\leq561).
++
++Because every interval root was rounded down, this recurrence
++keeps a lower bound on the optimal root sum without assuming
++that rounded split indices remain monotone. The resulting
++integer and the unrestricted upper root sum :math:`S_+`
++at the same scale are
++
++.. math::
++
++   \begin{aligned}
++   L(23,561)&=9526327722476143442914021149126786192070307134252365417,\\
++   S_+&=9281661743487842421046965225513144625456329154595217553.
++   \end{aligned}
++
++They satisfy :math:`20L(23,561)^2>21S_+^2`. Thus even the
++best 23-group partition exceeds the five-percent tolerance.
+diff --git a/tests/tools/risk_research/test_penalized_pooling.py b/tests/tools/risk_research/test_penalized_pooling.py
+index 5a7efed..62149a2 100644
+--- a/tests/tools/risk_research/test_penalized_pooling.py
++++ b/tests/tools/risk_research/test_penalized_pooling.py
+@@ -8,7 +8,12 @@ from random import Random
+ import pytest
+ 
+ from tools.risk_research.comparison import radical_sums_equal
+-from tools.risk_research.penalized_pooling import _PenalizedCosts, penalized_trace_partition
++from tools.risk_research.penalized_pooling import (
++    _PenalizedCosts,
++    _SecantPenalty,
++    minimum_trace_partition,
++    penalized_trace_partition,
++)
+ 
+ 
+ def test_exact_penalty_ties_return_both_extreme_counts():
+@@ -181,3 +186,91 @@ def test_penalized_envelope_matches_exhaustive_weighted_rational_partitions():
+             partition = penalized_trace_partition(traces, penalty)
+             actual = sum(interval_costs[part] for part in partition) + len(partition) * penalty_decimal
+             assert actual == expected
++
++
++def test_relative_budget_includes_the_exact_threshold():
++    traces = [(1, Fraction(1)), (1, Fraction(49))]
++    assert minimum_trace_partition(traces, Fraction(9, 16)) == ((0, 2),)
++    assert minimum_trace_partition(traces, Fraction(9, 16) - Fraction(1, 2**100)) == ((0, 1), (1, 2))
++
++
++def test_zero_relative_tolerance_separates_distinct_traces_at_any_precision():
++    traces = [(1, Fraction(1)), (1, Fraction(1) + Fraction(1, 2**300))]
++    assert minimum_trace_partition(traces, Fraction(0), max_bits=1) == ((0, 1), (1, 2))
++    assert penalized_trace_partition(traces, Fraction(0), max_bits=1) == ((0, 1), (1, 2))
++
++
++def test_one_trace_class_is_feasible_without_rounding():
++    assert minimum_trace_partition([(1, Fraction(2))], Fraction(1, 100), max_bits=1) == ((0, 1),)
++
++
++def test_relative_budget_reconstructs_an_intermediate_tied_count():
++    traces = [(100, Fraction(1)), (100, Fraction(49)), (1, Fraction(10_000)), (1, Fraction(490_000))]
++    expected = {((0, 2), (2, 3), (3, 4)), ((0, 1), (1, 2), (2, 4))}
++    assert minimum_trace_partition(traces, Fraction(17, 64)) in expected
++
++
++def test_minimum_budget_reuses_secant_bounds(monkeypatch):
++    traces = [(1, Fraction(i * i)) for i in range(1, 129)]
++    calls = []
++    original = _SecantPenalty.add_difference
++
++    def record(self, left, right, difference):
++        if difference:
++            calls.append(difference)
++        original(self, left, right, difference)
++
++    monkeypatch.setattr(_SecantPenalty, "add_difference", record)
++    partition = minimum_trace_partition(traces, Fraction(1, len(traces) ** 4))
++    assert partition == tuple((i, i + 1) for i in range(len(traces)))
++    assert len(calls) < len(traces)
++
++
++def test_irrational_secant_ties_reuse_square_class_coefficients(monkeypatch):
++    size = 320
++    roots = [Fraction(2 * m * m - 1, 6) for m in range(2, size + 2)]
++    tolerance = (1 + Fraction(size, 12) / sum(roots)) ** 2 - 1
++    expansions = []
++    original = _SecantPenalty.add_difference
++
++    def record(self, left, right, difference):
++        before = len(left) + len(right)
++        original(self, left, right, difference)
++        expansions.append(len(left) + len(right) - before)
++
++    monkeypatch.setattr(_SecantPenalty, "add_difference", record)
++    result = minimum_trace_partition([(1, 2 * root**2) for root in roots], tolerance)
++    # Each pair increases the unscaled root cost by one third.
++    assert len(result) == 3 * size // 4
++    assert all(right - left <= 2 for left, right in result)
++    assert sum(expansions) < 8 * size
++
++
++def test_minimum_group_budget_matches_exhaustive_partitions():
++    generator = Random(781)
++    with localcontext() as context:
++        context.prec = 70
++        for _ in range(50):
++            size = generator.randint(3, 8)
++            values = [Fraction(value, 11) for value in sorted(generator.sample(range(1, 250), size))]
++            traces = [(generator.randint(1, 15), value) for value in values]
++            tolerance = Fraction(generator.randint(1, 30), 1000)
++            costs = {}
++            for start in range(size):
++                for end in range(start + 1, size + 1):
++                    entries = traces[start:end]
++                    radicand = sum(n for n, _ in entries) * sum((n * t for n, t in entries), Fraction(0))
++                    costs[(start, end)] = (Decimal(radicand.numerator) / Decimal(radicand.denominator)).sqrt()
++            threshold = sum(costs[(i, i + 1)] for i in range(size)) * (
++                1 + Decimal(tolerance.numerator) / Decimal(tolerance.denominator)
++            ).sqrt()
++            for groups in range(1, size + 1):
++                optimum = min(
++                    sum(costs[part] for part in pairwise((0, *cuts, size)))
++                    for cuts in combinations(range(1, size), groups - 1)
++                )
++                if optimum <= threshold:
++                    break
++            partition = minimum_trace_partition(traces, tolerance)
++            assert len(partition) == groups
++            assert sum(costs[part] for part in partition) == optimum
+diff --git a/tools/risk_research/comparison.py b/tools/risk_research/comparison.py
+index 0715607..1b65744 100644
+--- a/tools/risk_research/comparison.py
++++ b/tools/risk_research/comparison.py
+@@ -169,8 +169,13 @@ def radical_sums_equal(left: Iterable[Fraction], right: Iterable[Fraction]) -> b
+     right_terms = tuple(right)
+     if any(not isinstance(value, Fraction) or value < 0 for terms in (left_terms, right_terms) for value in terms):
+         raise ValueError("radicands must be nonnegative Fractions")
+-    difference = Counter(left_terms)
+-    difference.subtract(right_terms)
++    return not _radical_difference_classes(left_terms, right_terms)
++
++
++def _radical_difference_classes(left: Iterable[Fraction], right: Iterable[Fraction]) -> dict[Fraction, Fraction]:
++    """Represent a signed radical sum with one coefficient per square class."""
++    difference = Counter(left)
++    difference.subtract(right)
+     totals: dict[Fraction, Fraction] = {}
+     for value, multiplicity in difference.items():
+         if not value or not multiplicity:
+@@ -182,7 +187,7 @@ def radical_sums_equal(left: Iterable[Fraction], right: Iterable[Fraction]) -> b
+                 break
+         else:
+             totals[value] = Fraction(multiplicity)
+-    return not any(totals.values())
++    return {representative: total for representative, total in totals.items() if total}
+ 
+ 
+ class RadicalComparison(TypedDict):
+diff --git a/tools/risk_research/penalized_pooling.py b/tools/risk_research/penalized_pooling.py
+index ad28919..e51184f 100644
+--- a/tools/risk_research/penalized_pooling.py
++++ b/tools/risk_research/penalized_pooling.py
+@@ -1,28 +1,34 @@
+ """Certify the interval partition for a rational per-group penalty."""
+ 
+-from collections import deque
++from collections import Counter, deque
+ from collections.abc import Sequence
++from dataclasses import dataclass, field
+ from fractions import Fraction
++from functools import cached_property
+ 
+-from .comparison import _rational_root, _root_bounds, radical_sums_equal
++from .comparison import _radical_difference_classes, _rational_root, _root_bounds, radical_sums_equal
+ 
+ TraceClass = tuple[int, Fraction]
+ Interval = tuple[int, int]
+ 
+ 
+ def _compare_enclosures(
+-    new: tuple[int, int], old: tuple[int, int], penalty: Fraction, bits: int, tie_wins: bool
+-) -> bool | None:
++    new: tuple[int, int], old: tuple[int, int], penalty: Fraction, bits: int
++) -> int | None:
+     floor, remainder = divmod(penalty.numerator << bits, penalty.denominator)
+     low = new[0] - old[1] + floor
+     high = new[1] - old[0] + floor + bool(remainder)
++    return _enclosure_sign(low, high)
++
++
++def _enclosure_sign(low: int, high: int) -> int | None:
+     if low == high == 0:
+-        return tie_wins
++        return 0
+     # Every nonzero-width ingredient has strict outward endpoints.
+     if high <= 0:
+-        return True
++        return -1
+     if low >= 0:
+-        return False
++        return 1
+     return None
+ 
+ 
+@@ -87,7 +93,9 @@ class _PenalizedCosts:
+             else:
+                 self.tails[column] = (start, rational, reference, coefficient + ratio)
+ 
+-    def exact_suffix_sign(self, new: int, old: int, column: int, penalty: Fraction) -> int | None:
++    def exact_suffix_sign(
++        self, new: int, old: int, column: int, penalty: Fraction, extra: Sequence[tuple[Fraction, Fraction]] = ()
++    ) -> int | None:
+         """Compare cached suffixes sharing a prefix and at most one irrational class."""
+         new_start, new_rational, new_reference, new_coefficient = self.tails[new]
+         old_start, old_rational, old_reference, old_coefficient = self.tails[old]
+@@ -100,6 +108,7 @@ class _PenalizedCosts:
+             (-old_coefficient, old_reference),
+             (Fraction(1), self.radicand(new, column)),
+             (Fraction(-1), self.radicand(old, column)),
++            *extra,
+         )
+         for multiplier, value in terms:
+             if not multiplier:
+@@ -156,19 +165,18 @@ class _PenalizedCosts:
+         exact_difference = group_difference * self.penalty
+         tie_wins = group_difference > 0 if prefer_more else group_difference < 0
+ 
+-        def prefix_decision(bits: int) -> bool | None:
++        def prefix_decision(bits: int) -> int | None:
+             return _compare_enclosures(
+                 self.candidate_bounds(new, column, bits),
+                 self.candidate_bounds(old, column, bits),
+                 exact_difference,
+                 bits,
+-                tie_wins,
+             )
+ 
+         bits = self.initial_bits
+         decision = prefix_decision(bits)
+         if decision is not None:
+-            return decision
++            return decision < 0 or (decision == 0 and tie_wins)
+ 
+         sign = self.exact_suffix_sign(new, old, column, exact_difference)
+         if sign is not None:
+@@ -181,7 +189,7 @@ class _PenalizedCosts:
+                 bits = min(2 * bits, self.max_bits)
+                 decision = prefix_decision(bits)
+                 if decision is not None:
+-                    return decision
++                    return decision < 0 or (decision == 0 and tie_wins)
+             terms = self.difference_terms(new, old, column)
+             assert terms is not None
+ 
+@@ -190,10 +198,10 @@ class _PenalizedCosts:
+         checked_tie = False
+         while True:
+             decision = _compare_enclosures(
+-                _sum_bounds(new_terms, bits), _sum_bounds(old_terms, bits), exact_difference, bits, tie_wins
++                _sum_bounds(new_terms, bits), _sum_bounds(old_terms, bits), exact_difference, bits
+             )
+             if decision is not None:
+-                return decision
++                return decision < 0 or (decision == 0 and tie_wins)
+             if not checked_tie and (len(new_terms) + len(old_terms) <= 16 or bits == self.max_bits):
+                 checked_tie = True
+                 penalty_term = [exact_difference**2]
+@@ -227,39 +235,231 @@ def _insert_row(envelope: deque[tuple[int, int]], row: int, end: int, costs: _Pe
+     envelope.append((row, row + 1))
+ 
+ 
+-def penalized_trace_partition(
+-    traces: Sequence[TraceClass], penalty: Fraction, *, prefer_more: bool = False, max_bits: int = 4096
+-) -> tuple[Interval, ...]:
+-    """Minimize total interval root cost plus a rational penalty per group.
+-
+-    Input classes are pairs of positive counts and strictly increasing positive
+-    rational traces. Return half-open intervals in class index order. Among
+-    equal optima, prefer fewer groups unless ``prefer_more`` is set. If the
+-    precision limit cannot certify a strict comparison, raise ArithmeticError.
+-    """
++def _validate_traces(traces: Sequence[TraceClass], max_bits: int) -> None:
+     if not traces or any(type(n) is not int or n <= 0 or not isinstance(t, Fraction) or t <= 0 for n, t in traces):
+         raise ValueError("trace classes must have positive integer counts and positive Fraction traces")
+     if any(traces[i][1] >= traces[i + 1][1] for i in range(len(traces) - 1)):
+         raise ValueError("trace classes must be strictly increasing")
+-    if not isinstance(penalty, Fraction) or penalty < 0:
+-        raise ValueError("penalty must be a nonnegative Fraction")
+     if type(max_bits) is not int or max_bits < 1:
+         raise ValueError("max_bits must be a positive integer")
+ 
+-    costs = _PenalizedCosts(traces, penalty, max_bits)
++
++def _penalized_partition(costs: _PenalizedCosts, size: int, prefer_more: bool = False) -> tuple[Interval, ...]:
+     envelope = deque([(0, 1)])
+-    for column in range(1, len(traces) + 1):
++    for column in range(1, size + 1):
+         row, _ = envelope[0]
+         costs.finalize(column, row)
+-        if column < len(traces):
++        if column < size:
+             while len(envelope) > 1 and envelope[1][1] <= column + 1:
+                 envelope.popleft()
+-            _insert_row(envelope, column, len(traces), costs, prefer_more)
++            _insert_row(envelope, column, size, costs, prefer_more)
+ 
+     intervals = []
+-    end = len(traces)
++    end = size
+     while end:
+         start = costs.predecessor[end]
+         intervals.append((start, end))
+         end = start
+     return tuple(reversed(intervals))
++
++
++def penalized_trace_partition(
++    traces: Sequence[TraceClass], penalty: Fraction, *, prefer_more: bool = False, max_bits: int = 4096
++) -> tuple[Interval, ...]:
++    """Minimize total interval root cost plus a rational penalty per group.
++
++    Input classes are pairs of positive counts and strictly increasing positive
++    rational traces. Return half-open intervals in class index order. Among
++    equal optima, prefer fewer groups unless ``prefer_more`` is set. If the
++    precision limit cannot certify a strict comparison, raise ArithmeticError.
++    """
++    _validate_traces(traces, max_bits)
++    if not isinstance(penalty, Fraction) or penalty < 0:
++        raise ValueError("penalty must be a nonnegative Fraction")
++    if not penalty:
++        return tuple((i, i + 1) for i in range(len(traces)))
++    return _penalized_partition(_PenalizedCosts(traces, penalty, max_bits), len(traces), prefer_more)
++
++
++def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits: int) -> int:
++    """Compare two sums of nonnegative radicals by cancelling identical terms."""
++    difference = Counter(left)
++    difference.subtract(right)
++    positive = [term * count**2 for term, count in difference.items() if count > 0]
++    negative = [term * count**2 for term, count in difference.items() if count < 0]
++    if not positive or not negative:
++        return int(bool(positive)) - int(bool(negative))
++
++    bits = min(32, max_bits)
++    checked_tie = False
++    while True:
++        decision = _compare_enclosures(_sum_bounds(positive, bits), _sum_bounds(negative, bits), Fraction(0), bits)
++        if decision is not None:
++            return decision
++        if not checked_tie and (len(positive) + len(negative) <= 16 or bits == max_bits):
++            checked_tie = True
++            if radical_sums_equal(positive, negative):
++                return 0
++        if bits == max_bits:
++            raise ArithmeticError(f"interval cost or tolerance bounds overlap at {max_bits} bits")
++        bits = min(2 * bits, max_bits)
++
++
++@dataclass(frozen=True)
++class _SecantPenalty:
++    left_cost: Sequence[Fraction]
++    right_cost: Sequence[Fraction]
++    width: int
++    root_bounds: dict[int, tuple[int, int]] = field(default_factory=dict, init=False, repr=False)
++
++    def rational_value(self) -> Fraction | None:
++        total = Fraction(0)
++        for sign, terms in ((1, self.left_cost), (-1, self.right_cost)):
++            for term in terms:
++                root = _rational_root(term)
++                if root is None:
++                    return None
++                total += sign * root
++        return total / self.width
++
++    def difference_bounds(self, bits: int, count_difference: int) -> tuple[int, int]:
++        """Bound the scaled penalty contribution using cached endpoint costs."""
++        if not count_difference:
++            return 0, 0
++        if bits not in self.root_bounds:
++            left_low, left_high = _sum_bounds(self.left_cost, bits)
++            right_low, right_high = _sum_bounds(self.right_cost, bits)
++            self.root_bounds[bits] = (left_low - right_high, left_high - right_low)
++        low, high = self.root_bounds[bits]
++        if count_difference < 0:
++            low, high = high, low
++        return low * count_difference // self.width, -((-high * count_difference) // self.width)
++
++    @cached_property
++    def exact_terms(self) -> tuple[tuple[Fraction, Fraction], ...]:
++        """Cancel square classes once across repeated ambiguous comparisons."""
++        totals = _radical_difference_classes(self.left_cost, self.right_cost)
++        return tuple((coefficient / self.width, term) for term, coefficient in totals.items())
++
++    def add_difference(self, left: list[Fraction], right: list[Fraction], count_difference: int) -> None:
++        """Add the penalized group-count difference to the comparison."""
++        if not count_difference:
++            return
++        for coefficient, term in self.exact_terms:
++            scaled = coefficient * count_difference
++            (left if scaled > 0 else right).append(term * scaled**2)
++
++
++class _SecantCosts(_PenalizedCosts):
++    def __init__(self, traces: Sequence[TraceClass], penalty: _SecantPenalty, max_bits: int) -> None:
++        super().__init__(traces, Fraction(0), max_bits)
++        self.secant = penalty
++
++    def wins(self, new: int, old: int, column: int, prefer_more: bool) -> bool:
++        count_difference = self.groups[new] - self.groups[old]
++        if not count_difference:
++            return super().wins(new, old, column, prefer_more)
++        preferred = count_difference > 0 if prefer_more else count_difference < 0
++        bits = self.initial_bits
++        tried_exact = False
++        while True:
++            new_low, new_high = self.candidate_bounds(new, column, bits)
++            old_low, old_high = self.candidate_bounds(old, column, bits)
++            low, high = self.secant.difference_bounds(bits, count_difference)
++            decision = _enclosure_sign(new_low - old_high + low, new_high - old_low + high)
++            if decision is not None:
++                return decision < 0 or (decision == 0 and preferred)
++            if not tried_exact and (bits >= 2 * self.initial_bits or bits == self.max_bits):
++                tried_exact = True
++                extra = self.secant.exact_terms
++                if len(extra) == 1:
++                    coefficient, term = extra[0]
++                    decision = self.exact_suffix_sign(new, old, column, Fraction(0), ((coefficient * count_difference,
+ term),))
++                    if decision is not None:
++                        return decision < 0 or (decision == 0 and preferred)
++            if bits == self.max_bits:
++                break
++            bits = min(2 * bits, self.max_bits)
++
++        terms = self.difference_terms(new, old, column)
++        assert terms is not None
++        left, right = terms
++        self.secant.add_difference(left, right, count_difference)
++        decision = _radical_order(left, right, self.max_bits)
++        return decision < 0 or (decision == 0 and preferred)
++
++
++def _interpolate_partition(
++    lower: tuple[Interval, ...], upper: tuple[Interval, ...], groups: int
++) -> tuple[Interval, ...]:
++    """Exchange nested intervals between penalized optima to obtain a tied count."""
++    if groups == len(upper):
++        return upper
++    offset = len(upper) - groups
++    crossing = next(i for i, part in enumerate(lower) if part[1] >= upper[i + offset][1])
++    bridge = (lower[crossing][0], upper[crossing + offset][1])
++    return (*lower[:crossing], bridge, *upper[crossing + offset + 1 :])
++
++
++def _interpolate_budget(
++    penalty: _SecantPenalty, target: Sequence[Fraction], lower_count: int, max_bits: int
++) -> int:
++    """Choose the first feasible count on a linear segment of the root cost."""
++    low, high = 0, penalty.width
++    while high - low > 1:
++        middle = (low + high) // 2
++        right_weight = Fraction(middle, penalty.width)
++        interpolated = [term * (1 - right_weight) ** 2 for term in penalty.left_cost]
++        interpolated.extend(term * right_weight**2 for term in penalty.right_cost)
++        if _radical_order(interpolated, target, max_bits) <= 0:
++            high = middle
++        else:
++            low = middle
++    return lower_count + high
++
++
++def minimum_trace_partition(
++    traces: Sequence[TraceClass], tolerance: Fraction, *, max_bits: int = 4096
++) -> tuple[Interval, ...]:
++    """Return an optimal partition using the fewest groups within a relative risk tolerance.
++
++    Counts and traces have the same format as in ``penalized_trace_partition``.
++    The tolerance is measured above the unrestricted shape optimum. Comparisons
++    use exact radical coefficients and raise ArithmeticError if the requested
++    precision cannot prove a strict order.
++    """
++    _validate_traces(traces, max_bits)
++    if not isinstance(tolerance, Fraction) or tolerance < 0:
++        raise ValueError("tolerance must be a nonnegative Fraction")
++
++    size = len(traces)
++    upper = tuple((i, i + 1) for i in range(size))
++    if size == 1 or not tolerance:
++        return upper
++    costs = _PenalizedCosts(traces, Fraction(0), max_bits)
++    lower: tuple[Interval, ...] = ((0, size),)
++    lower_cost = [costs.radicand(0, size)]
++    upper_cost = [costs.radicand(left, right) for left, right in upper]
++    target = [value * (1 + tolerance) for value in upper_cost]
++    if _radical_order(lower_cost, target, max_bits) <= 0:
++        return lower
++    while len(upper) - len(lower) > 1:
++        penalty = _SecantPenalty(lower_cost, upper_cost, len(upper) - len(lower))
++        rational_penalty = penalty.rational_value()
++        candidate_costs = (
++            _SecantCosts(traces, penalty, max_bits)
++            if rational_penalty is None
++            else _PenalizedCosts(traces, rational_penalty, max_bits)
++        )
++        candidate = _penalized_partition(candidate_costs, size)
++        candidate_cost = [costs.radicand(left, right) for left, right in candidate]
++        penalized, endpoint = list(candidate_cost), list(lower_cost)
++        penalty.add_difference(penalized, endpoint, len(candidate) - len(lower))
++        if _radical_order(penalized, endpoint, max_bits) == 0:
++            group_count = _interpolate_budget(penalty, target, len(lower), max_bits)
++            return _interpolate_partition(lower, upper, group_count)
++        if _radical_order(candidate_cost, target, max_bits) <= 0:
++            upper, upper_cost = candidate, candidate_cost
++        else:
++            lower, lower_cost = candidate, candidate_cost
++    return upper
+# Research workflow
+
+- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theore
+m by its Sphinx label and record the exact domain of any result or certificate.
+- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and cer
+tificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revi
+sion for evidence used in a claim.
+- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation com
+mands.
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting 
+in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bound
+s, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and d
+ependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of th
+e statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimens
+ion. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coeffic
+ients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic 
+equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument fo
+r each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count f
+ace occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-
+risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leadi
+ng-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exerc
+ise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, 
+and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or 
+the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skelet
+ons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_mul
+tigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences
+ belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact r
+ows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, p
+arameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exception
+al indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion 
+requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing
+ justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any t
+ool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof ob
+ligations actually checked. If only a restricted claim is established, state its exact domain.
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.tx
+t
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools
+/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$n=0; Get-Content tools/risk_research/penali
+zed_pooling.py | % { $n++; '"'{0,3}: {1}' -f "'$n,$_ }; $n=0; Get-Content docs/advanced/skeleton_risk_log_trace_interva
+ls.rst | % { $n++; if($n -ge 565){'"'{0,3}: {1}' -f "'$n,$_} }; python -B -m pytest -p no:cacheprovider -q tests/tools/
+risk_research/test_penalized_pooling.py' in C:\Users\hamak\Documents\git\simploidal-risk-certified-budget
+ exited 1 in 221ms:
+  1: """Certify the interval partition for a rational per-group penalty."""
+  2: 
+  3: from collections import Counter, deque
+  4: from collections.abc import Sequence
+  5: from dataclasses import dataclass, field
+  6: from fractions import Fraction
+  7: from functools import cached_property
+  8: 
+  9: from .comparison import _radical_difference_classes, _rational_root, _root_bounds, radical_sums_equal
+ 10: 
+ 11: TraceClass = tuple[int, Fraction]
+ 12: Interval = tuple[int, int]
+ 13: 
+ 14: 
+ 15: def _compare_enclosures(
+ 16:     new: tuple[int, int], old: tuple[int, int], penalty: Fraction, bits: int
+ 17: ) -> int | None:
+ 18:     floor, remainder = divmod(penalty.numerator << bits, penalty.denominator)
+ 19:     low = new[0] - old[1] + floor
+ 20:     high = new[1] - old[0] + floor + bool(remainder)
+ 21:     return _enclosure_sign(low, high)
+ 22: 
+ 23: 
+ 24: def _enclosure_sign(low: int, high: int) -> int | None:
+ 25:     if low == high == 0:
+ 26:         return 0
+ 27:     # Every nonzero-width ingredient has strict outward endpoints.
+ 28:     if high <= 0:
+ 29:         return -1
+ 30:     if low >= 0:
+ 31:         return 1
+ 32:     return None
+ 33: 
+ 34: 
+ 35: def _sum_bounds(terms: Sequence[Fraction], bits: int) -> tuple[int, int]:
+ 36:     low = high = 0
+ 37:     for value in terms:
+ 38:         lower, upper = _root_bounds(value, bits)
+ 39:         low += lower
+ 40:         high += upper
+ 41:     return low, high
+ 42: 
+ 43: 
+ 44: def _two_term_sign(rational: Fraction, coefficient: Fraction, radicand: Fraction) -> int:
+ 45:     """Compare a rational plus one radical to zero exactly."""
+ 46:     a_sign = int(rational > 0) - int(rational < 0)
+ 47:     b_sign = int(coefficient > 0) - int(coefficient < 0)
+ 48:     if not a_sign:
+ 49:         return b_sign
+ 50:     if not b_sign or a_sign == b_sign:
+ 51:         return a_sign
+ 52:     squared_difference = rational**2 - coefficient**2 * radicand
+ 53:     return a_sign * (int(squared_difference > 0) - int(squared_difference < 0))
+ 54: 
+ 55: 
+ 56: class _PenalizedCosts:
+ 57:     """Compare finalized prefix paths with outward integer enclosures."""
+ 58: 
+ 59:     def __init__(self, traces: Sequence[TraceClass], penalty: Fraction, max_bits: int) -> None:
+ 60:         self.counts = [0]
+ 61:         self.traces = [Fraction(0)]
+ 62:         for count, trace in traces:
+ 63:             self.counts.append(self.counts[-1] + count)
+ 64:             self.traces.append(self.traces[-1] + count * trace)
+ 65:         self.penalty = penalty
+ 66:         self.max_bits = max_bits
+ 67:         smallest_trace = traces[0][1]
+ 68:         scale_bits = max(0, (smallest_trace.denominator.bit_length() - smallest_trace.numerator.bit_length() + 1) 
+// 2)
+ 69:         self.initial_bits = min(max_bits, 32 + scale_bits)
+ 70:         self.predecessor = [0] * len(self.counts)
+ 71:         self.groups = [0] * len(self.counts)
+ 72:         self.bounds: dict[int, dict[int, tuple[int, int]]] = {}
+ 73:         # Each suffix stores its start, rational total, radical representative, and coefficient.
+ 74:         self.tails = [(0, Fraction(0), Fraction(1), Fraction(0))] * len(self.counts)
+ 75: 
+ 76:     def radicand(self, left: int, right: int) -> Fraction:
+ 77:         return (self.counts[right] - self.counts[left]) * (self.traces[right] - self.traces[left])
+ 78: 
+ 79:     def finalize(self, column: int, row: int) -> None:
+ 80:         self.predecessor[column] = row
+ 81:         self.groups[column] = self.groups[row] + 1
+ 82:         start, rational, reference, coefficient = self.tails[row]
+ 83:         value = self.radicand(row, column)
+ 84:         root = _rational_root(value)
+ 85:         if root is not None:
+ 86:             self.tails[column] = (start, rational + root, reference, coefficient)
+ 87:         elif not coefficient:
+ 88:             self.tails[column] = (start, rational, value, Fraction(1))
+ 89:         else:
+ 90:             ratio = _rational_root(value / reference)
+ 91:             if ratio is None:
+ 92:                 self.tails[column] = (row, Fraction(0), value, Fraction(1))
+ 93:             else:
+ 94:                 self.tails[column] = (start, rational, reference, coefficient + ratio)
+ 95: 
+ 96:     def exact_suffix_sign(
+ 97:         self, new: int, old: int, column: int, penalty: Fraction, extra: Sequence[tuple[Fraction, Fraction]] = ()
+ 98:     ) -> int | None:
+ 99:         """Compare cached suffixes sharing a prefix and at most one irrational class."""
+100:         new_start, new_rational, new_reference, new_coefficient = self.tails[new]
+101:         old_start, old_rational, old_reference, old_coefficient = self.tails[old]
+102:         if new_start != old_start:
+103:             return None
+104:         rational = new_rational - old_rational + penalty
+105:         reference, coefficient = Fraction(1), Fraction(0)
+106:         terms = (
+107:             (new_coefficient, new_reference),
+108:             (-old_coefficient, old_reference),
+109:             (Fraction(1), self.radicand(new, column)),
+110:             (Fraction(-1), self.radicand(old, column)),
+111:             *extra,
+112:         )
+113:         for multiplier, value in terms:
+114:             if not multiplier:
+115:                 continue
+116:             root = _rational_root(value)
+117:             if root is not None:
+118:                 rational += multiplier * root
+119:             elif not coefficient:
+120:                 reference, coefficient = value, multiplier
+121:             else:
+122:                 ratio = _rational_root(value / reference)
+123:                 if ratio is None:
+124:                     return None
+125:                 coefficient += multiplier * ratio
+126:         return _two_term_sign(rational, coefficient, reference)
+127: 
+128:     def difference_terms(
+129:         self, new: int, old: int, column: int, *, limit: int | None = None
+130:     ) -> tuple[list[Fraction], list[Fraction]] | None:
+131:         """Collect roots until the two finalized predecessor paths meet."""
+132:         new_terms = [self.radicand(new, column)]
+133:         old_terms = [self.radicand(old, column)]
+134:         while new != old:
+135:             if limit is not None and len(new_terms) + len(old_terms) == limit:
+136:                 return None
+137:             if self.groups[new] >= self.groups[old]:
+138:                 start = self.predecessor[new]
+139:                 new_terms.append(self.radicand(start, new))
+140:                 new = start
+141:             else:
+142:                 start = self.predecessor[old]
+143:                 old_terms.append(self.radicand(start, old))
+144:                 old = start
+145:         return new_terms, old_terms
+146: 
+147:     def candidate_bounds(self, row: int, column: int, bits: int) -> tuple[int, int]:
+148:         records = self.bounds.setdefault(bits, {0: (0, 0)})
+149:         missing = []
+150:         end = row
+151:         while end not in records:
+152:             missing.append(end)
+153:             end = self.predecessor[end]
+154:         for end in reversed(missing):
+155:             start = self.predecessor[end]
+156:             low, high = records[start]
+157:             extra_low, extra_high = _root_bounds(self.radicand(start, end), bits)
+158:             records[end] = (low + extra_low, high + extra_high)
+159:         low, high = records[row]
+160:         extra_low, extra_high = _root_bounds(self.radicand(row, column), bits)
+161:         return low + extra_low, high + extra_high
+162: 
+163:     def wins(self, new: int, old: int, column: int, prefer_more: bool) -> bool:
+164:         group_difference = self.groups[new] - self.groups[old]
+165:         exact_difference = group_difference * self.penalty
+166:         tie_wins = group_difference > 0 if prefer_more else group_difference < 0
+167: 
+168:         def prefix_decision(bits: int) -> int | None:
+169:             return _compare_enclosures(
+170:                 self.candidate_bounds(new, column, bits),
+171:                 self.candidate_bounds(old, column, bits),
+172:                 exact_difference,
+173:                 bits,
+174:             )
+175: 
+176:         bits = self.initial_bits
+177:         decision = prefix_decision(bits)
+178:         if decision is not None:
+179:             return decision < 0 or (decision == 0 and tie_wins)
+180: 
+181:         sign = self.exact_suffix_sign(new, old, column, exact_difference)
+182:         if sign is not None:
+183:             return sign < 0 or (sign == 0 and tie_wins)
+184: 
+185:         # Cancel short differences before refining the whole prefix, especially on ties.
+186:         terms = self.difference_terms(new, old, column, limit=16)
+187:         if terms is None:
+188:             while bits < self.max_bits:
+189:                 bits = min(2 * bits, self.max_bits)
+190:                 decision = prefix_decision(bits)
+191:                 if decision is not None:
+192:                     return decision < 0 or (decision == 0 and tie_wins)
+193:             terms = self.difference_terms(new, old, column)
+194:             assert terms is not None
+195: 
+196:         # Refine only the suffixes that survive cancellation of common costs.
+197:         new_terms, old_terms = terms
+198:         checked_tie = False
+199:         while True:
+200:             decision = _compare_enclosures(
+201:                 _sum_bounds(new_terms, bits), _sum_bounds(old_terms, bits), exact_difference, bits
+202:             )
+203:             if decision is not None:
+204:                 return decision < 0 or (decision == 0 and tie_wins)
+205:             if not checked_tie and (len(new_terms) + len(old_terms) <= 16 or bits == self.max_bits):
+206:                 checked_tie = True
+207:                 penalty_term = [exact_difference**2]
+208:                 left = new_terms + penalty_term if exact_difference >= 0 else new_terms
+209:                 right = old_terms + penalty_term if exact_difference < 0 else old_terms
+210:                 if radical_sums_equal(left, right):
+211:                     return tie_wins
+212:             if bits == self.max_bits:
+213:                 raise ArithmeticError(f"penalized interval costs overlap at {self.max_bits} bits")
+214:             bits = min(2 * bits, self.max_bits)
+215: 
+216: 
+217: def _insert_row(envelope: deque[tuple[int, int]], row: int, end: int, costs: _PenalizedCosts, prefer_more: bool) -
+> None:
+218:     """Insert a row into the lower envelope over the remaining columns."""
+219:     while envelope:
+220:         old, start = envelope[-1]
+221:         low = max(row + 1, start)
+222:         if costs.wins(row, old, low, prefer_more):
+223:             envelope.pop()
+224:             continue
+225:         if costs.wins(row, old, end, prefer_more):
+226:             high = end
+227:             while high - low > 1:
+228:                 middle = (low + high) // 2
+229:                 if costs.wins(row, old, middle, prefer_more):
+230:                     high = middle
+231:                 else:
+232:                     low = middle
+233:             envelope.append((row, high))
+234:         return
+235:     envelope.append((row, row + 1))
+236: 
+237: 
+238: def _validate_traces(traces: Sequence[TraceClass], max_bits: int) -> None:
+239:     if not traces or any(type(n) is not int or n <= 0 or not isinstance(t, Fraction) or t <= 0 for n, t in traces)
+:
+240:         raise ValueError("trace classes must have positive integer counts and positive Fraction traces")
+241:     if any(traces[i][1] >= traces[i + 1][1] for i in range(len(traces) - 1)):
+242:         raise ValueError("trace classes must be strictly increasing")
+243:     if type(max_bits) is not int or max_bits < 1:
+244:         raise ValueError("max_bits must be a positive integer")
+245: 
+246: 
+247: def _penalized_partition(costs: _PenalizedCosts, size: int, prefer_more: bool = False) -> tuple[Interval, ...]:
+248:     envelope = deque([(0, 1)])
+249:     for column in range(1, size + 1):
+250:         row, _ = envelope[0]
+251:         costs.finalize(column, row)
+252:         if column < size:
+253:             while len(envelope) > 1 and envelope[1][1] <= column + 1:
+254:                 envelope.popleft()
+255:             _insert_row(envelope, column, size, costs, prefer_more)
+256: 
+257:     intervals = []
+258:     end = size
+259:     while end:
+260:         start = costs.predecessor[end]
+261:         intervals.append((start, end))
+262:         end = start
+263:     return tuple(reversed(intervals))
+264: 
+265: 
+266: def penalized_trace_partition(
+267:     traces: Sequence[TraceClass], penalty: Fraction, *, prefer_more: bool = False, max_bits: int = 4096
+268: ) -> tuple[Interval, ...]:
+269:     """Minimize total interval root cost plus a rational penalty per group.
+270: 
+271:     Input classes are pairs of positive counts and strictly increasing positive
+272:     rational traces. Return half-open intervals in class index order. Among
+273:     equal optima, prefer fewer groups unless ``prefer_more`` is set. If the
+274:     precision limit cannot certify a strict comparison, raise ArithmeticError.
+275:     """
+276:     _validate_traces(traces, max_bits)
+277:     if not isinstance(penalty, Fraction) or penalty < 0:
+278:         raise ValueError("penalty must be a nonnegative Fraction")
+279:     if not penalty:
+280:         return tuple((i, i + 1) for i in range(len(traces)))
+281:     return _penalized_partition(_PenalizedCosts(traces, penalty, max_bits), len(traces), prefer_more)
+282: 
+283: 
+284: def _radical_order(left: Sequence[Fraction], right: Sequence[Fraction], max_bits: int) -> int:
+285:     """Compare two sums of nonnegative radicals by cancelling identical terms."""
+286:     difference = Counter(left)
+287:     difference.subtract(right)
+288:     positive = [term * count**2 for term, count in difference.items() if count > 0]
+289:     negative = [term * count**2 for term, count in difference.items() if count < 0]
+290:     if not positive or not negative:
+291:         return int(bool(positive)) - int(bool(negative))
+292: 
+293:     bits = min(32, max_bits)
+294:     checked_tie = False
+295:     while True:
+296:         decision = _compare_enclosures(_sum_bounds(positive, bits), _sum_bounds(negative, bits), Fraction(0), bits
+)
+297:         if decision is not None:
+298:             return decision
+299:         if not checked_tie and (len(positive) + len(negative) <= 16 or bits == max_bits):
+300:             checked_tie = True
+301:             if radical_sums_equal(positive, negative):
+302:                 return 0
+303:         if bits == max_bits:
+304:             raise ArithmeticError(f"interval cost or tolerance bounds overlap at {max_bits} bits")
+305:         bits = min(2 * bits, max_bits)
+306: 
+307: 
+308: @dataclass(frozen=True)
+309: class _SecantPenalty:
+310:     left_cost: Sequence[Fraction]
+311:     right_cost: Sequence[Fraction]
+312:     width: int
+313:     root_bounds: dict[int, tuple[int, int]] = field(default_factory=dict, init=False, repr=False)
+314: 
+315:     def rational_value(self) -> Fraction | None:
+316:         total = Fraction(0)
+317:         for sign, terms in ((1, self.left_cost), (-1, self.right_cost)):
+318:             for term in terms:
+319:                 root = _rational_root(term)
+320:                 if root is None:
+321:                     return None
+322:                 total += sign * root
+323:         return total / self.width
+324: 
+325:     def difference_bounds(self, bits: int, count_difference: int) -> tuple[int, int]:
+326:         """Bound the scaled penalty contribution using cached endpoint costs."""
+327:         if not count_difference:
+328:             return 0, 0
+329:         if bits not in self.root_bounds:
+330:             left_low, left_high = _sum_bounds(self.left_cost, bits)
+331:             right_low, right_high = _sum_bounds(self.right_cost, bits)
+332:             self.root_bounds[bits] = (left_low - right_high, left_high - right_low)
+333:         low, high = self.root_bounds[bits]
+334:         if count_difference < 0:
+335:             low, high = high, low
+336:         return low * count_difference // self.width, -((-high * count_difference) // self.width)
+337: 
+338:     @cached_property
+339:     def exact_terms(self) -> tuple[tuple[Fraction, Fraction], ...]:
+340:         """Cancel square classes once across repeated ambiguous comparisons."""
+341:         totals = _radical_difference_classes(self.left_cost, self.right_cost)
+342:         return tuple((coefficient / self.width, term) for term, coefficient in totals.items())
+343: 
+344:     def add_difference(self, left: list[Fraction], right: list[Fraction], count_difference: int) -> None:
+345:         """Add the penalized group-count difference to the comparison."""
+346:         if not count_difference:
+347:             return
+348:         for coefficient, term in self.exact_terms:
+349:             scaled = coefficient * count_difference
+350:             (left if scaled > 0 else right).append(term * scaled**2)
+351: 
+352: 
+353: class _SecantCosts(_PenalizedCosts):
+354:     def __init__(self, traces: Sequence[TraceClass], penalty: _SecantPenalty, max_bits: int) -> None:
+355:         super().__init__(traces, Fraction(0), max_bits)
+356:         self.secant = penalty
+357: 
+358:     def wins(self, new: int, old: int, column: int, prefer_more: bool) -> bool:
+359:         count_difference = self.groups[new] - self.groups[old]
+360:         if not count_difference:
+361:             return super().wins(new, old, column, prefer_more)
+362:         preferred = count_difference > 0 if prefer_more else count_difference < 0
+363:         bits = self.initial_bits
+364:         tried_exact = False
+365:         while True:
+366:             new_low, new_high = self.candidate_bounds(new, column, bits)
+367:             old_low, old_high = self.candidate_bounds(old, column, bits)
+368:             low, high = self.secant.difference_bounds(bits, count_difference)
+369:             decision = _enclosure_sign(new_low - old_high + low, new_high - old_low + high)
+370:             if decision is not None:
+371:                 return decision < 0 or (decision == 0 and preferred)
+372:             if not tried_exact and (bits >= 2 * self.initial_bits or bits == self.max_bits):
+373:                 tried_exact = True
+374:                 extra = self.secant.exact_terms
+375:                 if len(extra) == 1:
+376:                     coefficient, term = extra[0]
+377:                     decision = self.exact_suffix_sign(new, old, column, Fraction(0), ((coefficient * count_differe
+nce, term),))
+378:                     if decision is not None:
+379:                         return decision < 0 or (decision == 0 and preferred)
+380:             if bits == self.max_bits:
+381:                 break
+382:             bits = min(2 * bits, self.max_bits)
+383: 
+384:         terms = self.difference_terms(new, old, column)
+385:         assert terms is not None
+386:         left, right = terms
+387:         self.secant.add_difference(left, right, count_difference)
+388:         decision = _radical_order(left, right, self.max_bits)
+389:         return decision < 0 or (decision == 0 and preferred)
+390: 
+391: 
+392: def _interpolate_partition(
+393:     lower: tuple[Interval, ...], upper: tuple[Interval, ...], groups: int
+394: ) -> tuple[Interval, ...]:
+395:     """Exchange nested intervals between penalized optima to obtain a tied count."""
+396:     if groups == len(upper):
+397:         return upper
+398:     offset = len(upper) - groups
+399:     crossing = next(i for i, part in enumerate(lower) if part[1] >= upper[i + offset][1])
+400:     bridge = (lower[crossing][0], upper[crossing + offset][1])
+401:     return (*lower[:crossing], bridge, *upper[crossing + offset + 1 :])
+402: 
+403: 
+404: def _interpolate_budget(
+405:     penalty: _SecantPenalty, target: Sequence[Fraction], lower_count: int, max_bits: int
+406: ) -> int:
+407:     """Choose the first feasible count on a linear segment of the root cost."""
+408:     low, high = 0, penalty.width
+409:     while high - low > 1:
+410:         middle = (low + high) // 2
+411:         right_weight = Fraction(middle, penalty.width)
+412:         interpolated = [term * (1 - right_weight) ** 2 for term in penalty.left_cost]
+413:         interpolated.extend(term * right_weight**2 for term in penalty.right_cost)
+414:         if _radical_order(interpolated, target, max_bits) <= 0:
+415:             high = middle
+416:         else:
+417:             low = middle
+418:     return lower_count + high
+419: 
+420: 
+421: def minimum_trace_partition(
+422:     traces: Sequence[TraceClass], tolerance: Fraction, *, max_bits: int = 4096
+423: ) -> tuple[Interval, ...]:
+424:     """Return an optimal partition using the fewest groups within a relative risk tolerance.
+425: 
+426:     Counts and traces have the same format as in ``penalized_trace_partition``.
+427:     The tolerance is measured above the unrestricted shape optimum. Comparisons
+428:     use exact radical coefficients and raise ArithmeticError if the requested
+429:     precision cannot prove a strict order.
+430:     """
+431:     _validate_traces(traces, max_bits)
+432:     if not isinstance(tolerance, Fraction) or tolerance < 0:
+433:         raise ValueError("tolerance must be a nonnegative Fraction")
+434: 
+435:     size = len(traces)
+436:     upper = tuple((i, i + 1) for i in range(size))
+437:     if size == 1 or not tolerance:
+438:         return upper
+439:     costs = _PenalizedCosts(traces, Fraction(0), max_bits)
+440:     lower: tuple[Interval, ...] = ((0, size),)
+441:     lower_cost = [costs.radicand(0, size)]
+442:     upper_cost = [costs.radicand(left, right) for left, right in upper]
+443:     target = [value * (1 + tolerance) for value in upper_cost]
+444:     if _radical_order(lower_cost, target, max_bits) <= 0:
+445:         return lower
+446:     while len(upper) - len(lower) > 1:
+447:         penalty = _SecantPenalty(lower_cost, upper_cost, len(upper) - len(lower))
+448:         rational_penalty = penalty.rational_value()
+449:         candidate_costs = (
+450:             _SecantCosts(traces, penalty, max_bits)
+451:             if rational_penalty is None
+452:             else _PenalizedCosts(traces, rational_penalty, max_bits)
+453:         )
+454:         candidate = _penalized_partition(candidate_costs, size)
+455:         candidate_cost = [costs.radicand(left, right) for left, right in candidate]
+456:         penalized, endpoint = list(candidate_cost), list(lower_cost)
+457:         penalty.add_difference(penalized, endpoint, len(candidate) - len(lower))
+458:         if _radical_order(penalized, endpoint, max_bits) == 0:
+459:             group_count = _interpolate_budget(penalty, target, len(lower), max_bits)
+460:             return _interpolate_partition(lower, upper, group_count)
+461:         if _radical_order(candidate_cost, target, max_bits) <= 0:
+462:             upper, upper_cost = candidate, candidate_cost
+463:         else:
+464:             lower, lower_cost = candidate, candidate_cost
+465:     return upper
+565:    Squaring the midpoint inequality and using strict
+566:    convexity of the square at the unequal positive values
+567:    :math:`V(g-1),V(g+1)` proves the claim for relative risk.
+568: 
+569: Let :math:`\delta_g=V(g)-V(g+1)` for :math:`g<d`, with
+570: :math:`\delta_0=+\infty` and :math:`\delta_d=0`. If each
+571: group carries the same penalty :math:`\lambda\geq0` in
+572: root-cost units, :math:`g` is optimal for
+573: :math:`V(g)+\lambda g` exactly when
+574: :math:`\delta_g\leq\lambda\leq\delta_{g-1}`.
+575: This follows by looking at the consecutive differences
+576: :math:`\lambda-\delta_g`, which are nondecreasing.
+577: Every group count is supported by some penalty, allowing
+578: ties at the endpoints of these ranges.
+579: 
+580: .. prf:corollary:: Penalized interval search with selectable ties
+581:    :label: cor-risk-penalized-pooling
+582: 
+583:    For any fixed group penalty, an optimal interval partition
+584:    can be found with :math:`O(d\log d)` exact comparisons and
+585:    :math:`O(d)` storage using prefix sums for interval costs.
+586:    The same bounds apply when finding the smallest and
+587:    largest group counts among optimal interval partitions
+588:    whose groups keep equal traces together. Given two such
+589:    optimal partitions at the same penalty, one with any
+590:    intermediate group count can be constructed in
+591:    :math:`O(d)` operations.
+592: 
+593: .. prf:proof::
+594: 
+595:    For a fixed penalty :math:`\lambda`, the optimum for
+596:    the first :math:`j` traces is
+597: 
+598:    .. math::
+599: 
+600:       U(0)=0,\qquad
+601:       U(j)=\min_{0\leq i<j}\{U(i)+w(i,j)+\lambda\}.
+602: 
+603:    Regard each finalized index :math:`i` as a row of
+604:    candidate values on all later columns. For rows
+605:    :math:`i<i'` and columns after :math:`i'`,
+606:    the Monge inequality makes the newer row's value
+607:    minus the older row's value nonincreasing in the
+608:    column. Thus the columns where the newer row wins
+609:    form a suffix. This still holds when equal values
+610:    are compared using the group counts of the two
+611:    prefixes, which are fixed for each row.
+612: 
+613:    Maintain the minimizing rows with their first columns
+614:    of optimality on the unprocessed suffix. The next
+615:    column is evaluated from the first active row.
+616:    To insert a finalized row, compare it with the last
+617:    row from the start of its remaining interval through
+618:    the last column. If the new row
+619:    wins at the start of that interval, discard the last
+620:    row and repeat with its predecessor temporarily
+621:    extended to the last column. If the new row loses at
+622:    the last column, retain the old rows. Otherwise, binary
+623:    search the first column where the new row wins and
+624:    append it there. If all active rows were discarded,
+625:    insert the new row at the first unprocessed column.
+626:    The single-crossing property justifies
+627:    each deletion and preserves the earlier part of the
+628:    lower envelope. Each row is inserted and removed at
+629:    most once, and each insertion performs at most one
+630:    binary search. Storing the chosen predecessor for each
+631:    column recovers the partition. Comparing group counts
+632:    as a secondary key in either order gives the two
+633:    extreme optimal counts.
+634: 
+635:    For the last claim, let the two optimal paths with
+636:    counts :math:`p<q` have endpoints :math:`a_j,b_j`,
+637:    and let :math:`s` be an intermediate count. Put
+638:    :math:`t=q-s` and take the first :math:`j` with
+639:    :math:`a_j\geq b_{j+t}`. Such a crossing exists
+640:    because :math:`a_0<b_t` and :math:`a_p>b_{p+t}`.
+641:    Exchange the nested arcs with endpoints
+642:    :math:`(a_{j-1},a_j)` and :math:`(b_{j+t-1},b_{j+t})`
+643:    and exchange their suffixes, as in the convexity proof.
+644:    The new paths have :math:`s` and :math:`p+q-s`
+645:    arcs. Their total cost cannot increase by Monge,
+646:    and their combined penalty is unchanged. Each new
+647:    path is therefore optimal.
+648: 
+649: For rational traces and a rational penalty,
+650: ``tools.risk_research.penalized_pooling.penalized_trace_partition``
+651: implements the interval search. Integer square roots enclose
+652: each prefix cost and resolve strict comparisons. The starting
+653: precision accounts for the scale of the smallest trace. The search
+654: keeps exact totals for rational roots and roots in one irrational
+655: square class along a common predecessor path.
+656: For long comparisons it refines cached prefix bounds before
+657: expanding the roots. When bounds still overlap, the search
+658: cancels the shared predecessor path and refines the remaining
+659: terms. Square-class totals can certify exact ties. Unequal costs
+660: with overlapping bounds at the precision limit raise a precision
+661: error.
+662: 
+663: .. prf:corollary:: Selecting a budget from a relative tolerance
+664:    :label: cor-risk-pooling-budget-bracket
+665: 
+666:    For a relative tolerance :math:`\epsilon\geq0`, the
+667:    minimum feasible group count and one optimal interval
+668:    partition at that count can be found by a shrinking
+669:    bracket of penalized searches. Each search uses the
+670:    slope determined by two known optimal partitions.
+671: 
+672: .. prf:proof::
+673: 
+674:    Put :math:`T=\sqrt{1+\epsilon}\,V(d)`. The goal is the
+675:    first :math:`g` for which :math:`V(g)\leq T`.
+676:    Both endpoint paths, with one group and with all
+677:    distinct traces separated, are known directly. If
+678:    one group is feasible, return that partition. Otherwise
+679:    start with :math:`p=1,q=d` and maintain
+680:    :math:`V(p)>T\geq V(q)`, along with optimal endpoint
+681:    paths. An adjacent bracket returns the path for :math:`q`.
+682: 
+683:    For a wider bracket, use the penalty
+684: 
+685:    .. math::
+686: 
+687:       \lambda=\frac{V(p)-V(q)}{q-p}.
+688: 
+689:    Then :math:`p,q` have the same penalized value.
+690:    Convexity gives :math:`V(r)-V(p)\geq\lambda(p-r)`
+691:    for :math:`r<p`, and
+692:    :math:`V(q)-V(r)\leq\lambda(r-q)` for :math:`r>q`.
+693:    Thus every group count outside the bracket has at least
+694:    the common penalized value.
+695:    If a penalized search finds a strict improvement, its
+696:    group count :math:`r` satisfies :math:`p<r<q`.
+697:    Its path attains :math:`V(r)`, since penalties are
+698:    constant over paths with :math:`r` groups. Replace
+699:    the infeasible endpoint if :math:`V(r)>T`, and the
+700:    feasible endpoint otherwise.
+701: 
+702:    If the penalized minimum equals the common endpoint
+703:    value, convexity shows all intermediate counts have
+704:    that value. In this case
+705:    :math:`V(g)=V(p)-\lambda(g-p)` on the bracket.
+706:    The first feasible integer is
+707:    :math:`p+\lceil(V(p)-T)/\lambda\rceil`.
+708:    Use the two endpoint paths and the exchange in
+709:    :prf:ref:`cor-risk-penalized-pooling` to obtain the
+710:    corresponding optimal partition, or use the known
+711:    path directly if this integer is :math:`q`.
+712: 
+713:    Each strict improvement reduces the bracket by at
+714:    least one. The procedure terminates in at most
+715:    :math:`d-2` penalized searches when :math:`d\geq2`.
+716: 
+717: For rational traces and rational :math:`\epsilon`, the
+718: threshold and secant penalties are rational linear
+719: combinations of square roots of rational numbers. Exact
+720: comparisons can use the square-class criterion of
+721: :prf:ref:`prop-risk-equality-two-groupings` and outward
+722: intervals. Rational factors in a radical sum can be absorbed
+723: by squaring their magnitudes and multiplying the radicands.
+724: 
+725: The research function
+726: ``tools.risk_research.penalized_pooling.minimum_trace_partition``
+727: implements this selection for a rational tolerance. It uses
+728: the exact secant penalties in the interval comparisons and
+729: returns the partition at the smallest feasible count. When
+730: a tolerance lies exactly on the risk threshold, that count
+731: is feasible.
+732: 
+733: .. prf:proposition:: Exact risk of the first reduction in group count
+734:    :label: prop-risk-first-pooling-loss
+735: 
+736:    For distinct positive traces
+737:    :math:`0<\tau_1<\cdots<\tau_d` with face counts
+738:    :math:`n_i>0` and :math:`d\geq2`, let
+739:    :math:`S=\sum_i n_i\sqrt{\tau_i}`. Define
+740: 
+741:    .. math::
+742: 
+743:       \Delta_i =
+744:       \frac{n_i n_{i+1}(\sqrt{\tau_{i+1}}-\sqrt{\tau_i})^2}
+745:       {\sqrt{(n_i+n_{i+1})(n_i\tau_i+n_{i+1}\tau_{i+1})}
+746:           + n_i\sqrt{\tau_i}+n_{i+1}\sqrt{\tau_{i+1}}},
+747:       \qquad \Delta=\min_{1\leq i<d}\Delta_i.
+748: 
+749:    The minimum relative risk excess with at most :math:`d-1`
+750:    groups is :math:`2\Delta/S+(\Delta/S)^2`. This is also
+751:    the smallest tolerance at which the number of groups can
+752:    be reduced below :math:`d`.
+753: 
+754: .. prf:proof::
+755: 
+756:    By :prf:ref:`prop-risk-optimal-log-trace-partition`, an
+757:    optimum with the given budget can be chosen as
+758:    :math:`d-1` consecutive intervals of distinct traces.
+759:    Such a partition leaves every trace separate except one
+760:    adjacent pair. Its root-risk sum replaces
+761:    :math:`n_i\sqrt{\tau_i}+n_{i+1}\sqrt{\tau_{i+1}}` by
+762:    :math:`\sqrt{(n_i+n_{i+1})(n_i\tau_i+n_{i+1}\tau_{i+1})}`.
+763:    Subtracting the square of the former term from the square
+764:    of the latter yields the numerator in :math:`\Delta_i`.
+765:    Dividing by their sum gives the increase.
+766:    Minimizing this increase and squaring the ratio to
+767:    :math:`S` gives the formula.
+768: 
+769: The upper and lower guarantees for rational traces give the
+770: scale of grouping as the product grows. For a finite product,
+771: this formula gives its exact threshold by a single scan in
+772: trace order. The numerator can also be written using
+773: :math:`(\tau_{i+1}-\tau_i)^2/
+774: (\sqrt{\tau_i}+\sqrt{\tau_{i+1}})^2` in place of the
+775: squared root difference.
+776: 
+777: In the product of 32 cubic triangles, the minimum is attained
+778: by merging the trace classes of histograms :math:`(32,0)`
+779: and :math:`(31,1)`, where the two entries count vertices
+780: and edges among the factors. Use :math:`F_{ij},G_{ij}`
+781: from :doc:`skeleton_risk_quantized_pooling` and sort by
+782: :math:`G_{ij}/F_{ij}`. For each pair, enclose the three
+783: roots in the difference by scaling each by :math:`2^{128}`
+784: and using outward integer square roots. The scaled increase
+785: for the first pair is at most :math:`23428890460537672238509787`.
+786: For all other adjacent pairs it is at least
+787: :math:`91073095585298935711206148`. Using the same precision to
+788: enclose :math:`S` places the relative risk excess of the
+789: 560-group optimum between :math:`5.0484\cdot10^{-30}` and
+790: :math:`5.0485\cdot10^{-30}`.
+791: 
+792: For the 32 cubic triangles of :doc:`skeleton_risk_quantized_pooling`,
+793: 24 intervals suffice to keep the excess below five percent.
+794: Sort the 561 histograms by increasing rational per-face trace.
+795: Counting from the start of this ordered list, use the following
+796: exclusive endpoints.
+797: 
+798: .. math::
+799: 
+800:    \begin{gathered}
+801:    228,261,284,302,318,331,344,354,364,376,385,394,\\
+802:    403,410,418,427,436,446,457,469,479,494,509,561.
+803:    \end{gathered}
+804: 
+805: Sum counts and traces in each interval using the histogram
+806: formulas in the quantization chapter. Its 32-bit outward
+807: rounding gives integer bounds
+808: :math:`119950262864786049927412850` and
+809: :math:`119950262864786049927412874` for the scaled sum of
+810: the 24 square roots. Dividing the square of the upper
+811: bound by the square of the lower shape bound
+812: :math:`117151041358768864766619254` gives a rational upper
+813: bound below :math:`21/20`.
+814: 
+815: Twenty-four is also the minimum group count at this tolerance.
+816: The exact secant search returns the displayed endpoints for
+817: :math:`\epsilon=1/20`. For an independent lower certificate,
+818: round each interval root cost downward at scale :math:`2^{128}`
+819: to obtain an integer :math:`w_-(i,j)`. Evaluate
+820: 
+821: .. math::
+822: 
+823:    L(1,j)=w_-(0,j),\qquad
+824:    L(g,j)=\min_{g-1\leq i<j}\{L(g-1,i)+w_-(i,j)\}
+825:    \quad(2\leq g\leq23,\ g\leq j\leq561).
+826: 
+827: Because every interval root was rounded down, this recurrence
+828: keeps a lower bound on the optimal root sum without assuming
+829: that rounded split indices remain monotone. The resulting
+830: integer and the unrestricted upper root sum :math:`S_+`
+831: at the same scale are
+832: 
+833: .. math::
+834: 
+835:    \begin{aligned}
+836:    L(23,561)&=9526327722476143442914021149126786192070307134252365417,\\
+837:    S_+&=9281661743487842421046965225513144625456329154595217553.
+838:    \end{aligned}
+839: 
+840: They satisfy :math:`20L(23,561)^2>21S_+^2`. Thus even the
+841: best 23-group partition exceeds the five-percent tolerance.
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content mypy.ini; Select-String -Path do
+cs/advanced/skeleton_risk_quantized_pooling.rst -Pattern 'F_\\{|G_\\{|561|histogram' -Context 3,5; rg -n 'minimum_trace
+_partition|cubic triangles|119950262' tests tools; Get-ChildItem ~\\.conda\\envs -Name; Get-Content tools/risk_research
+/README.md | Select-String -Pattern 'penal|pooling|replay'" in C:\Users\hamak\Documents\git\simploidal-risk-certified-b
+udget
+ succeeded in 321ms:
+[mypy]
+python_version = 3.11
+# Match the Linux CI target for Unix-only resource accounting.
+platform = linux
+files = tools/risk_research, tests/sampling.py, tests/tools/risk_research
+explicit_package_bases = True
+warn_return_any = True
+warn_unused_configs = True
+disallow_untyped_defs = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+disallow_any_generics = True
+warn_unused_ignores = True
+warn_redundant_casts = True
+
+[mypy-tests.*]
+disallow_untyped_defs = False
+disallow_incomplete_defs = False
+
+[mypy-sympy.*]
+ignore_missing_imports = True
+
+[mypy-sage.*]
+ignore_missing_imports = True
+
+  docs\advanced\skeleton_risk_quantized_pooling.rst:4:Use the same face counts and trace sums as in
+  docs\advanced\skeleton_risk_quantized_pooling.rst:5::doc:`skeleton_risk_vector_pooling`. The factors may have differe
+nt
+  docs\advanced\skeleton_risk_quantized_pooling.rst:6:types. Factor :math:`i` has active face shapes :math:`r` with
+> docs\advanced\skeleton_risk_quantized_pooling.rst:7:counts :math:`f_{i,r}>0` and trace sums :math:`g_{i,r}>0`.
+> docs\advanced\skeleton_risk_quantized_pooling.rst:8:Write :math:`\tau_{i,r}=g_{i,r}/f_{i,r}` and
+> docs\advanced\skeleton_risk_quantized_pooling.rst:9::math:`S_i=\sum_r\sqrt{f_{i,r}g_{i,r}}`.
+  docs\advanced\skeleton_risk_quantized_pooling.rst:10:The shape-optimal risk on the product of :math:`k` factors is
+  docs\advanced\skeleton_risk_quantized_pooling.rst:11::math:`R_{\rm shape}=\prod_i S_i^2`.
+  docs\advanced\skeleton_risk_quantized_pooling.rst:12:
+  docs\advanced\skeleton_risk_quantized_pooling.rst:13:A single integer label per factor can approximate the shape
+  docs\advanced\skeleton_risk_quantized_pooling.rst:14:optimum by quantizing its half-log trace. For an integer scale
+  docs\advanced\skeleton_risk_quantized_pooling.rst:51:   product by :math:`S_i^2` gives
+  docs\advanced\skeleton_risk_quantized_pooling.rst:52:   :math:`\mathbb E_i e^{\delta_i}\,\mathbb E_i e^{-\delta_i}`.
+  docs\advanced\skeleton_risk_quantized_pooling.rst:53:   Here the expectation is under probabilities
+> docs\advanced\skeleton_risk_quantized_pooling.rst:54:   :math:`\sqrt{f_{i,r}g_{i,r}}/S_i`, and
+  docs\advanced\skeleton_risk_quantized_pooling.rst:55:   :math:`\delta_i=L_i(r)/B-\tfrac12\log\tau_{i,r}`.
+  docs\advanced\skeleton_risk_quantized_pooling.rst:56:
+  docs\advanced\skeleton_risk_quantized_pooling.rst:57:   For a bounded real variable :math:`X` in an interval of
+  docs\advanced\skeleton_risk_quantized_pooling.rst:58:   width :math:`w`, the log moment generating function
+  docs\advanced\skeleton_risk_quantized_pooling.rst:59:   :math:`K(t)=\log\mathbb E e^{tX}` has second derivative
+  docs\advanced\skeleton_risk_quantized_pooling.rst:89:per-face traces are :math:`41/2520,11/28,1` and the rounded
+  docs\advanced\skeleton_risk_quantized_pooling.rst:90:labels are :math:`-27,-6,0`. There are 261 distinct label
+  docs\advanced\skeleton_risk_quantized_pooling.rst:91:sums :math:`-27i-6j` with :math:`i,j\geq0` and
+> docs\advanced\skeleton_risk_quantized_pooling.rst:92::math:`i+j\leq32`. The exact shape partition has 561 groups.
+  docs\advanced\skeleton_risk_quantized_pooling.rst:93:Using the rational grouped coefficients and outward square root
+  docs\advanced\skeleton_risk_quantized_pooling.rst:94:bounds gives
+  docs\advanced\skeleton_risk_quantized_pooling.rst:95:
+  docs\advanced\skeleton_risk_quantized_pooling.rst:96:.. math::
+  docs\advanced\skeleton_risk_quantized_pooling.rst:97:
+  docs\advanced\skeleton_risk_quantized_pooling.rst:103:
+  docs\advanced\skeleton_risk_quantized_pooling.rst:104:.. math::
+  docs\advanced\skeleton_risk_quantized_pooling.rst:105:
+> docs\advanced\skeleton_risk_quantized_pooling.rst:106:   F_{ij}=\binom{32}{i}\binom{32-i}{j}3^{i+j},\qquad
+> docs\advanced\skeleton_risk_quantized_pooling.rst:107:   G_{ij}=F_{ij}(41/2520)^i(11/28)^j.
+  docs\advanced\skeleton_risk_quantized_pooling.rst:108:
+> docs\advanced\skeleton_risk_quantized_pooling.rst:109:For the quantized partition, sum :math:`F_{ij}` and
+> docs\advanced\skeleton_risk_quantized_pooling.rst:110::math:`G_{ij}` separately for each value of :math:`-27i-6j`.
+> docs\advanced\skeleton_risk_quantized_pooling.rst:111:For the shape partition, keep one pair per histogram.
+  docs\advanced\skeleton_risk_quantized_pooling.rst:112:For each resulting count and trace sum :math:`F,G`, use
+  docs\advanced\skeleton_risk_quantized_pooling.rst:113:the integer square root of :math:`\lfloor 2^{64}FG\rfloor`
+  docs\advanced\skeleton_risk_quantized_pooling.rst:114:as an integer lower bound for :math:`2^{32}\sqrt{FG}`.
+  docs\advanced\skeleton_risk_quantized_pooling.rst:115:The upper numerator is the same if the squared lower
+  docs\advanced\skeleton_risk_quantized_pooling.rst:116:numerator equals :math:`2^{64}FG`, and one larger otherwise.
+tools\risk_research\penalized_pooling.py:421:def minimum_trace_partition(
+tests\tools\risk_research\test_penalized_pooling.py:14:    minimum_trace_partition,
+tests\tools\risk_research\test_penalized_pooling.py:193:    assert minimum_trace_partition(traces, Fraction(9, 16)) == 
+((0, 2),)
+tests\tools\risk_research\test_penalized_pooling.py:194:    assert minimum_trace_partition(traces, Fraction(9, 16) - Fr
+action(1, 2**100)) == ((0, 1), (1, 2))
+tests\tools\risk_research\test_penalized_pooling.py:199:    assert minimum_trace_partition(traces, Fraction(0), max_bit
+s=1) == ((0, 1), (1, 2))
+tests\tools\risk_research\test_penalized_pooling.py:204:    assert minimum_trace_partition([(1, Fraction(2))], Fraction
+(1, 100), max_bits=1) == ((0, 1),)
+tests\tools\risk_research\test_penalized_pooling.py:210:    assert minimum_trace_partition(traces, Fraction(17, 64)) in
+ expected
+tests\tools\risk_research\test_penalized_pooling.py:224:    partition = minimum_trace_partition(traces, Fraction(1, len
+(traces) ** 4))
+tests\tools\risk_research\test_penalized_pooling.py:242:    result = minimum_trace_partition([(1, 2 * root**2) for root
+ in roots], tolerance)
+tests\tools\risk_research\test_penalized_pooling.py:274:            partition = minimum_trace_partition(traces, toleran
+ce)
+mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455
+mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed
+mlflow-efcea2173544ff9536c36277c828657dabc7becb
+pytorch-bsf
+video-snipper
+.conda_envs_dir_test
+python -m tools.risk_research.proof_checks replay .research/graph-check.json
+Use `replay` before citing a saved finite check or when checking it against a
+current revisions and fingerprints in the replay output when source provenance
+matters. Replay compares the listed mathematical cases and uses the embedded
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+For example, save a nondefault one-percent certificate and replay all its
+the three historical schemas in `saved_records`. Replay compares the
+## Replay saved enclosures and isolate validation checkouts
+types. Each replay has a 60-second limit and leaves the parent process's
+streams alone. Replay does not require a clean Git checkout; the saved
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& ~\\.conda\\envs\\pytorch-bsf\\python.exe -
+B -m pytest -p no:cacheprovider -q tests/tools/risk_research/test_penalized_pooling.py; & ~\\.conda\\envs\\pytorch-bsf\
+\python.exe -B -m mypy --no-incremental" in C:\Users\hamak\Documents\git\simploidal-risk-certified-budget
+ exited 1 in 4221ms:
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconf
+ig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_pa
+rse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdl
+ine_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial
+_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_
+conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturi
+ng
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Use
+rs\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', '
+C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-certif
+ied-budget']
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& ~\\.conda\\envs\\pytorch-bsf\\python.exe -
+B -m pytest -s -p no:cacheprovider -q tests/tools/risk_research/test_penalized_pooling.py; & ~\\.conda\\envs\\pytorch-b
+sf\\python.exe -B -m mypy --cache-dir NUL --no-incremental --show-traceback" in C:\Users\hamak\Documents\git\simploidal
+-risk-certified-budget
+ exited 1 in 2660ms:
+......................
+22 passed in 1.14s
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+Please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: use --pdb to drop into pdb
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 225, in makedirs
+FileNotFoundError: [WinError 3] 指定されたパスが見つかりません。: 'NUL\\3.11'
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction as F
+from math import comb,isqrt
+from time import perf_counter
+from tools.risk_research.penalized_pooling import minimum_trace_partition
+traces=sorted(((comb(32,i)*comb(32-i,j)*3**(i+j), F(41,2520)**i * F(11,28)**j) for i in range(33) for j in range(33-i))
+,key=lambda a:a[1])
+s=perf_counter()
+p=minimum_trace_partition(traces,F(1,20))
+print(perf_counter()-s, tuple(j for i,j in p),flush=True)
+N=len(traces)
+C,G=[0],[F(0)]
+for n,t in traces:
+ C.append(C[-1]+n); G.append(G[-1]+n*t)
+w=[[0]*(N+1) for _ in range(N)]
+S=0
+for i in range(N):
+ for j in range(i+1,N+1):
+  a=(C[j]-C[i])*(G[j]-G[i])*2**256
+  lo=isqrt(a.numerator//a.denominator)
+  w[i][j]=lo
+  if j==i+1: S+=lo+(lo*lo"'!=a)
+L=w[0].copy()
+for g in range(2,24):
+ L=[0]*g+[min(L[i]+w[i][j] for i in range(g-1,j)) for j in range(g,N+1)]
+print(N,L[N],S,20*L[N]**2>21*S*S)
+'"'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-certified-budget
+ succeeded in 2836ms:
+0.7995954999933019 (228, 261, 284, 302, 318, 331, 344, 354, 364, 376, 385, 394, 403, 410, 418, 427, 436, 446, 457, 469,
+ 479, 494, 509, 561)
+561 9526327722476143442914021149126786192070307134252365417 9281661743487842421046965225513144625456329154595217553 Tru
+e
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction as F
+from math import isqrt
+from time import perf_counter
+import tools.risk_research.comparison as c
+import tools.risk_research.penalized_pooling as p
+ps=[]
+i=2
+while len(ps)<1024:
+ if all(i%j for j in ps if j<=isqrt(i)): ps.append(i)
+ i+=1
+orig=c._rational_root
+for n in [128,256,512,1024]:
+ counts=[0,0]
+ def root(v):
+  counts[0]+=1
+  return orig(v)
+ c._rational_root=root
+ s=perf_counter()
+ out=p.minimum_trace_partition([(1,F(i)) for i in ps[:n]],F(1,n**6))
+ print(n,len(out),perf_counter()-s,counts[0],flush=True)
+'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-certified-budget
+ succeeded in 11928ms:
+128 128 0.20212280005216599 53516
+256 256 0.5083376000402495 229260
+512 512 1.9732287999941036 955332
+1024 1024 8.322176199988462 3903927
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& ~\\.conda\\envs\\pytorch-bsf\\python.exe -
+B -m mypy --cache-dir nul --no-incremental; git diff --check 804cd9db51dd881aed753d80cdd121dd4ce9bbe1; "'$n=0; Get-Cont
+ent .agents/skills/review-risk-proof/SKILL.md | % { $n++; '"'{0}: {1}' -f "'$n,$_ }; git rev-parse HEAD' in C:\Users\ha
+mak\Documents\git\simploidal-risk-certified-budget
+ succeeded in 6220ms:
+Success: no issues found in 129 source files
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+1: ---
+2: name: review-risk-proof
+3: description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitti
+ng in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bo
+unds, and comparisons with joint fitting.
+4: ---
+5: 
+6: # Review a risk proof
+7: 
+8: Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, an
+d dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of
+ the statement you checked.
+9: 
+10: ## Check the proof obligations
+11: 
+12: - Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face di
+mension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coe
+fficients, multiplicities, and the inactive range `D<s`.
+13: - Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asympto
+tic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argumen
+t for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrabili
+ty.
+14: - In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Cou
+nt face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active z
+ero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+15: - For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and l
+eading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides fir
+st.
+16: 
+17: ## Test the weakest step
+18: 
+19: Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that e
+xercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indic
+es, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments
+ or the defining sum before relying on a closed-form evaluator.
+20: 
+21: - For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --sk
+eletons 0:2`. Use `--expected` for a single proposed rational value.
+22: - For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed
+_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurre
+nces belonging to the same global vertex.
+23: - For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exa
+ct rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+24: - For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identit
+y, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check excep
+tional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclus
+ion requires an argument covering the stated domain.
+25: 
+26: ## Report the review
+27: 
+28: Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, mis
+sing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and a
+ny tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proo
+f obligations actually checked. If only a restricted claim is established, state its exact domain.
+8cc0ab2aca73481a5dafec3acebd35cef6b65787
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction as F
+from math import isqrt
+from collections import Counter
+import sys
+import tools.risk_research.comparison as c
+import tools.risk_research.penalized_pooling as p
+ps=[]
+i=2
+while len(ps)<512:
+ if all(i%j for j in ps if j<=isqrt(i)): ps.append(i)
+ i+=1
+orig=c._rational_root
+counts=Counter()
+def root(v):
+ f=sys._getframe(3)
+ counts[f.f_code.co_name]+=1
+ return orig(v)
+c._rational_root=root
+out=p.minimum_trace_partition([(1,F(i)) for i in ps],F(1,512**6))
+print(len(out),counts)
+'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-certified-budget
+ succeeded in 2364ms:
+512 Counter({'__get__': 955332})
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from fractions import Fraction as F
+from math import isqrt
+from collections import Counter
+import sys
+import tools.risk_research.comparison as c
+import tools.risk_research.penalized_pooling as p
+ps=[]
+i=2
+while len(ps)<512:
+ if all(i%j for j in ps if j<=isqrt(i)): ps.append(i)
+ i+=1
+orig=c._rational_root
+counts=Counter()
+def root(v):
+ f=sys._getframe(4)
+ counts[f.f_code.co_name]+=1
+ return orig(v)
+c._rational_root=root
+out=p.minimum_trace_partition([(1,F(i)) for i in ps],F(1,512**6))
+print(len(out),counts)
+'@ | python -B -; Get-ChildItem -Name AGENTS*; rg -n 'skeleton_risk_log_trace|cubic.*32' tests/tools/risk_research tool
+s/risk_research/README.md" in C:\Users\hamak\Documents\git\simploidal-risk-certified-budget
+ exited 1 in 2931ms:
+512 Counter({'add_difference': 955332})
+AGENTS.md
+
+codex
+The new search incurs avoidable quadratic work on valid inputs with many distinct square classes. All 22 targeted tests
+ and type checking passed, and an independent integer DP reproduced the documented 24-group minimum for the product of 
+32 cubic triangles at 5% tolerance.
+
+Review comment:
+
+- [P2] Defer square-class normalization until bounds overlap — C:/Users/hamak/Documents/git/simploidal-risk-certified-b
+udget/tools/risk_research/penalized_pooling.py:456-458
+  When many endpoint roots belong to distinct square classes, `penalty.add_difference()` eagerly performs a quadratic s
+quare-class scan on every new secant, even when outward bounds can establish that the candidate strictly improves on th
+e endpoint. With 512 unit-count classes whose traces are the first 512 primes and tolerance `Fraction(1, 512**6)`, this
+ line triggered 955,332 rational-square checks. Compare the candidate and endpoint using the cached secant bounds first
+, and expand the exact terms only if the bounds overlap.
+The new search incurs avoidable quadratic work on valid inputs with many distinct square classes. All 22 targeted tests and type checking passed, and an independent integer DP reproduced the documented 24-group minimum for the product of 32 cubic triangles at 5% tolerance.
+
+Review comment:
+
+- [P2] Defer square-class normalization until bounds overlap — C:/Users/hamak/Documents/git/simploidal-risk-certified-budget/tools/risk_research/penalized_pooling.py:456-458
+  When many endpoint roots belong to distinct square classes, `penalty.add_difference()` eagerly performs a quadratic square-class scan on every new secant, even when outward bounds can establish that the candidate strictly improves on the endpoint. With 512 unit-count classes whose traces are the first 512 primes and tolerance `Fraction(1, 512**6)`, this line triggered 955,332 rational-square checks. Compare the candidate and endpoint using the cached secant bounds first, and expand the exact terms only if the bounds overlap.

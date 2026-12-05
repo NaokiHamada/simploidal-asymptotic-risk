@@ -1,0 +1,29 @@
+[
+  {
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-pareto-oracle-identifiability",
+    "branch": "research/pareto-oracle-identifiability",
+    "revision": "569f21ac503a71e7c6c7885778423f67dff9ed9c",
+    "path": ".research\\pareto-passive-review.log",
+    "zip_member": "files/dd0f746325757f5c02c820c5da7d1ed30a8fb4802c1aecedfe5f30fac022d4ef",
+    "sha256": "dd0f746325757f5c02c820c5da7d1ed30a8fb4802c1aecedfe5f30fac022d4ef",
+    "bytes": 311266
+  },
+  {
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-pareto-oracle-identifiability",
+    "branch": "research/pareto-oracle-identifiability",
+    "revision": "569f21ac503a71e7c6c7885778423f67dff9ed9c",
+    "path": ".research\\passive-final-review.log",
+    "zip_member": "files/30cb944e4b366d82b9d4e4d6cf778b11611d8aaa3fea018b8bb00d5d79159322",
+    "sha256": "30cb944e4b366d82b9d4e4d6cf778b11611d8aaa3fea018b8bb00d5d79159322",
+    "bytes": 276804
+  },
+  {
+    "worktree": "C:\\Users\\hamak\\Documents\\git\\risk-pareto-oracle-identifiability",
+    "branch": "research/pareto-oracle-identifiability",
+    "revision": "569f21ac503a71e7c6c7885778423f67dff9ed9c",
+    "path": ".research\\pilots-oracles-pr.md",
+    "zip_member": "files/357110595517de13f111e48085169219b611e27f135c730d74a11ac49679cd62",
+    "sha256": "357110595517de13f111e48085169219b611e27f135c730d74a11ac49679cd62",
+    "bytes": 809
+  }
+]

@@ -1,0 +1,3 @@
+﻿Use the sum of minimum crossing degrees as a Hall certificate after the existing one-shore density test declines. Count the original private spokes from the already recorded clique ports. Subtract those spokes and a conservative allowance for forced hubs from each original row length. The certificate requires no original adjacency rescan and no matching solve.
+
+The diffuse and asymmetric sixteen-missing-edge fixtures return 1,480 rows at additional allowance 256 and certify infeasibility at 255 under both original and relabeled vertices. The narrower scan retains the existing local discovery cap and reserves recording the forced ports before it starts.

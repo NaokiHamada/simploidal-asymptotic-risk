@@ -1,0 +1,2006 @@
+2026-12-01T15:46:22.043932Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a23249-1c6e-7012-9010-5634ca61eb0e
+--------
+user
+changes against 'f1e07ceba60d78454829e6f142d04882b5058663'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:/Users/hamak/.codex/memories/MEMORY.md -Pattern 'marginal.ties|simploidal-risk|risk-proof' | Select-Object -First 12; git diff --stat f1e07ceba60d78454829e6f142d04882b5058663; git status --short" in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+ succeeded in 540ms:
+
+C:\Users\hamak\.codex\memories\MEMORY.md:14:- simploidal-risk, asymptotic-risk, C(q)=sum_s c_s/q_s, weighted-face-incid
+ence, corner-collision, multigraph, loop, ell_D, OEIS-A000384, harmonic-numbers, tetrahedral-facet, Fraction, PR-607
+C:\Users\hamak\.codex\memories\MEMORY.md:83:## Task 1: Fix NumPy typing and deliver simploidal-risk PR #607
+C:\Users\hamak\.codex\memories\MEMORY.md:91:- PR-607, 970c505b957eaacc96bdd5ea74f9b318c6cc0a87, b581ca7016df0309e7a1171
+e2f6a821cf7e1a9a0, 25 CI checks, Codecov, mypy, combinatorics.py, WinError-1314, --match-head-commit, docs/simploidal-r
+isk-closed-forms
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/finite_design_risk.rst            | 111 ++++++++++++++++++++++++
+ tests/tools/risk_research/test_marginal_ties.py |  68 +++++++++++++++
+ tools/risk_research/marginal_ties.py            | 109 +++++++++++++++++++++++
+ 3 files changed, 288 insertions(+)
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git diff f1e07ceba60d78454829e6f142d04882b5058663; Get-Content .agents/skills/review-risk-proof/SKILL.md; Get-ChildItem -Force -Name; foreach($d in '"'.', 'docs','docs/advanced','tools','tools/risk_research','tests','tests/tools','tests/tools/risk_research'){ foreach("'$f in '"'AGENTS.override.md','AGENTS.md'){ "'$p=Join-Path $d $f; if(Test-Path $p){"--- $p"; Get-Content $p}}}' in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+ succeeded in 99ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/finite_design_risk.rst b/docs/advanced/finite_design_risk.rst
+index e462a38..d7898c5 100644
+--- a/docs/advanced/finite_design_risk.rst
++++ b/docs/advanced/finite_design_risk.rst
+@@ -435,6 +435,117 @@ Integer allocation and interior interpolation
+    respecting the prefix constraint. Summing the chosen decreases
+    proves optimality, including ties and zero coefficients.
+ 
++.. prf:proposition:: The fewest counts at the unrestricted optimum
++   :label: prop-finite-design-marginal-tie-counts
++
++   Suppose at least one coefficient is positive and the feasible
++   budget exceeds the sum of the floors. Let :math:`\eta>0` be
++   the smallest selected gain in an unrestricted optimal allocation.
++   Let :math:`L` be the number of gains equal to :math:`\eta`
++   that must be selected. Among all optimal allocations, one using
++   the fewest distinct counts can be found in
++   :math:`O(d\log(d+1)+U(L+1))` arithmetic operations and
++   :math:`O(d+U(L+1))` storage once the unrestricted optimum is
++   given. Here :math:`U` is the number of distinct counts after
++   selecting the gains strictly above :math:`\eta`.
++
++.. prf:proof::
++
++   Every optimum selects all gains strictly above :math:`\eta`,
++   exactly :math:`L` gains equal to it, and none below it.
++   The positive marginal sequences strictly decrease, so each
++   face contributes at most one gain equal to :math:`\eta`;
++   the zero-coefficient faces contribute none. Remove every tied
++   gain from the supplied optimum. This gives the counts after
++   the strict gains on each face and identifies ties by the next
++   marginal gain.
++
++   Group these counts by value. At value :math:`v`, write
++   :math:`a_v` for the number of faces and :math:`t_v` for
++   the number eligible for a tied gain. Raising :math:`x_v`
++   faces, where :math:`0\leq x_v\leq t_v`, places them at
++   count :math:`v+1`. It leaves count :math:`v` occupied
++   whenever :math:`x_v<a_v` or a preceding class at
++   :math:`v-1` supplied raised faces. These are all possible
++   ways to occupy :math:`v`.
++
++   Process the classes in increasing order. Keep the total ties
++   selected so far and a flag indicating whether faces in the
++   preceding class were raised. If the next class is more than
++   one away, a set flag contributes one distinct count in the gap;
++   otherwise it contributes to occupancy at the new class. The
++   choice :math:`x_v=0` clears the outgoing flag and occupies
++   :math:`v`. Choices
++   :math:`1\leq x_v\leq\min(t_v,a_v-1)` set the flag and
++   also occupy :math:`v`. If :math:`t_v=a_v`, the last
++   choice :math:`x_v=a_v` sets the flag and occupies
++   :math:`v` only if raised faces from the preceding class
++   reached it. After the last class, add one if the final flag
++   is set. The minimum with a total of :math:`L` selected
++   ties therefore gives the required number of counts.
++
++   In each of the three choice ranges, the added cost and outgoing
++   flag are constant. For a fixed outgoing total, the allowed
++   preceding totals form a sliding interval. A deque maintains its
++   minimum in linear work across all totals. There are two incoming
++   flags and at most three ranges, so each class takes
++   :math:`O(L+1)` work. Storing the minimizing transitions
++   recovers the tie counts and hence the chosen faces.
++
++For floors :math:`(4,1,2)`, coefficients :math:`(20,2,6)`
++and budget 8, all three first gains are one. Raising the first
++face gives :math:`(5,1,2)`, with three distinct counts. Raising
++the second gives :math:`(4,2,2)`, achieving the same risk with
++two counts. The research function
++``tools.risk_research.marginal_ties.minimum_distinct_marginal_optimum``
++implements the dynamic program.
++
++.. prf:corollary:: A positive risk gap when the count limit excludes every optimum
++   :label: cor-finite-design-marginal-tie-gap
++
++   Under :prf:ref:`prop-finite-design-marginal-tie-counts`,
++   write :math:`K_0` for the fewest counts at the unrestricted
++   optimum. Let :math:`\delta` be the smaller distance from the
++   cutoff :math:`\eta` to the nearest different gain on either
++   side, omitting the upper side when no gain lies above the
++   cutoff. For a limit :math:`K<K_0`, every feasible allocation
++   has excess risk at least
++
++   .. math::
++
++      \delta\left\lceil\frac{K_0-K}{2}\right\rceil.
++
++.. prf:proof::
++
++   Fix an allocation satisfying the limit and let :math:`T`
++   be its selected gains. Choose an unrestricted optimum
++   :math:`S` that selects as many of the cutoff ties in
++   :math:`T` as possible. If :math:`T` selects at most
++   :math:`L` ties, select all of them in :math:`S`; otherwise
++   select any :math:`L` from :math:`T`. This is feasible
++   since the strict prefixes in :math:`S` precede every tie.
++
++   The two gain sets have equal size. Pair each gain in
++   :math:`S\setminus T` with a gain in
++   :math:`T\setminus S`. The former is at or above the cutoff
++   and the latter at or below it. The construction prevents
++   both sets from containing cutoff ties, so each pair differs
++   by at least :math:`\delta`. On each face the two selections
++   are prefixes, making the number of pairs half the sum of
++   absolute count differences. This is also the number of
++   individual row transfers needed to convert the allocation
++   to :math:`S`. Each transfer changes two face counts and
++   can increase the number of distinct counts by at most two.
++   At least :math:`\lceil(K_0-K)/2\rceil` pairs are therefore
++   needed.
++
++For coefficients :math:`(1,3,6)`, unit floors and budget 6,
++the unrestricted optimum is :math:`(1,2,3)`. The cutoff is
++one, with the closest different gains :math:`1/2` and
++:math:`3/2`. A two-count allocation must therefore cost at
++least :math:`1/2` more. Counts :math:`(2,2,2)` attain this
++bound.
++
+ .. prf:proposition:: Batched exact marginal allocation without a count limit
+    :label: prop-finite-design-batched-marginals
+ 
+diff --git a/tests/tools/risk_research/test_marginal_ties.py b/tests/tools/risk_research/test_marginal_ties.py
+new file mode 100644
+index 0000000..c1b86e8
+--- /dev/null
++++ b/tests/tools/risk_research/test_marginal_ties.py
+@@ -0,0 +1,68 @@
++"""Compare the tie-count dynamic program with all finite allocations."""
++
++from collections import Counter
++from fractions import Fraction
++from itertools import combinations_with_replacement
++from random import Random
++
++from tools.risk_research.finite_two_counts import minimum_two_count_allocation
++from tools.risk_research.marginal_ties import minimum_distinct_marginal_optimum
++
++
++def _objective(costs, counts):
++    return sum(cost / count for cost, count in zip(costs, counts, strict=True)), len(set(counts))
++
++
++def test_minimum_distinct_at_marginal_cutoff_matches_exhaustive_search():
++    generator = Random(1339)
++    for case in range(280):
++        size = generator.randrange(1, 7)
++        floors = tuple(generator.randrange(1, 9) for _ in range(size))
++        if case % 2:
++            costs = tuple(Fraction(floor * (floor + 1)) for floor in floors)
++        else:
++            costs = (Fraction(1), *(Fraction(generator.randrange(10)) for _ in range(size - 1)))
++        slack = generator.randrange(8)
++        best = None
++        for selected in combinations_with_replacement(range(size), slack):
++            additions = Counter(selected)
++            counts = tuple(floor + additions[i] for i, floor in enumerate(floors))
++            result = _objective(costs, counts)
++            if best is None or result < best:
++                best = result
++        budget = sum(floors) + slack
++        actual = minimum_distinct_marginal_optimum(costs, floors, budget)
++        assert sum(actual) == budget
++        assert all(count >= floor for count, floor in zip(actual, floors, strict=True))
++        assert _objective(costs, actual) == best
++
++
++def test_selecting_other_tied_faces_can_reduce_distinct_counts():
++    floors = (4, 1, 2)
++    costs = tuple(map(Fraction, (20, 2, 6)))
++    assert minimum_distinct_marginal_optimum(costs, floors, 8) == (4, 2, 2)
++    scale = 10**60
++    floors = (scale + 4, scale + 1, scale + 2)
++    costs = tuple(Fraction(floor * (floor + 1)) for floor in floors)
++    assert minimum_distinct_marginal_optimum(costs, floors, sum(floors) + 1) == (scale + 4, scale + 2, scale + 2)
++
++
++def test_marginal_gap_bound_can_be_attained():
++    costs = tuple(map(Fraction, (1, 3, 6)))
++    assert minimum_distinct_marginal_optimum(costs, (1, 1, 1), 6) == (1, 2, 3)
++    constrained = minimum_two_count_allocation(costs, (1, 1, 1), 6)
++    assert constrained == (2, 2, 2)
++    assert _objective(costs, constrained)[0] - _objective(costs, (1, 2, 3))[0] == Fraction(1, 2)
++
++
++def test_no_tie_table_is_needed_when_all_cutoff_gains_are_forced(monkeypatch):
++    floors = tuple(range(1, 257))
++    costs = tuple(Fraction(floor * (floor + 1)) for floor in floors)
++
++    def unused(*_):
++        raise AssertionError("all tied gains are forced")
++
++    monkeypatch.setattr("tools.risk_research.marginal_ties._tie_class_choices", unused)
++    assert minimum_distinct_marginal_optimum(costs, floors, sum(floors) + len(floors)) == tuple(
++        floor + 1 for floor in floors
++    )
+diff --git a/tools/risk_research/marginal_ties.py b/tools/risk_research/marginal_ties.py
+new file mode 100644
+index 0000000..dbc8dbb
+--- /dev/null
++++ b/tools/risk_research/marginal_ties.py
+@@ -0,0 +1,109 @@
++"""Minimize distinct row counts among unrestricted marginal optima."""
++
++from collections import Counter, deque
++from collections.abc import Sequence
++from fractions import Fraction
++
++from tools.risk_research.finite_marginals import minimum_marginal_allocation
++
++_CostRow = list[int | None]
++_ParentRow = list[tuple[int, int] | None]
++
++
++def _add_range(
++    previous: _CostRow,
++    row: _CostRow,
++    parents: _ParentRow,
++    incoming: int,
++    low: int,
++    high: int,
++    penalty: int,
++) -> None:
++    """Take a constant-cost transition over a range of numbers of raised faces."""
++    window: deque[tuple[int, int]] = deque()
++    for total in range(low, len(row)):
++        newest = total - low
++        cost = previous[newest]
++        if cost is not None:
++            while window and window[-1][1] >= cost:
++                window.pop()
++            window.append((newest, cost))
++        while window and window[0][0] < total - high:
++            window.popleft()
++        if window:
++            start, cost = window[0]
++            candidate = cost + penalty
++            incumbent = row[total]
++            if incumbent is None or candidate < incumbent:
++                row[total] = candidate
++                parents[total] = start, incoming
++
++
++def _tie_class_choices(counts: list[int], eligible: list[bool], to_raise: int) -> dict[int, int]:
++    sizes = sorted(Counter(counts).items())
++    caps = Counter(count for count, allowed in zip(counts, eligible, strict=True) if allowed)
++    previous: list[_CostRow] = [[0] + [None] * to_raise, [None] * (to_raise + 1)]
++    history: list[list[_ParentRow]] = []
++    previous_count = -1
++    for count, faces in sizes:
++        adjacent = count == previous_count + 1
++        row: list[_CostRow] = [[None] * (to_raise + 1) for _ in range(2)]
++        parents: list[_ParentRow] = [[None] * (to_raise + 1) for _ in range(2)]
++        cap = caps[count]
++        for incoming in range(2):
++            skipped_count = int(incoming and not adjacent)
++            _add_range(previous[incoming], row[0], parents[0], incoming, 0, 0, skipped_count + 1)
++            partial = min(cap, faces - 1)
++            if partial:
++                _add_range(previous[incoming], row[1], parents[1], incoming, 1, partial, skipped_count + 1)
++            if cap == faces:
++                penalty = skipped_count + int(incoming and adjacent)
++                _add_range(previous[incoming], row[1], parents[1], incoming, faces, faces, penalty)
++        previous = row
++        history.append(parents)
++        previous_count = count
++
++    _, outgoing = min((cost + flag, flag) for flag, row in enumerate(previous) if (cost := row[to_raise]) is not None)
++    choices = {}
++    remaining = to_raise
++    for (count, _), parents in zip(reversed(sizes), reversed(history), strict=True):
++        parent = parents[outgoing][remaining]
++        assert parent is not None
++        start, outgoing = parent
++        choices[count] = remaining - start
++        remaining = start
++    return choices
++
++
++def minimum_distinct_marginal_optimum(
++    coefficients: Sequence[Fraction], floors: Sequence[int], budget: int
++) -> tuple[int, ...]:
++    """Use the fewest distinct per-face counts among minimum-risk allocations.
++
++    At least one coefficient must be positive. All coefficients and floors
++    otherwise have the same contract as minimum_marginal_allocation.
++    """
++    if not any(coefficients):
++        raise ValueError("at least one coefficient must be positive")
++    optimum = minimum_marginal_allocation(coefficients, floors, budget)
++    if budget == sum(floors):
++        return optimum
++    cutoff = min(
++        cost / ((count - 1) * count)
++        for cost, count, floor in zip(coefficients, optimum, floors, strict=True)
++        if count > floor
++    )
++    base = [
++        count - int(count > floor and cost / ((count - 1) * count) == cutoff)
++        for cost, count, floor in zip(coefficients, optimum, floors, strict=True)
++    ]
++    eligible = [cost / (count * (count + 1)) == cutoff for cost, count in zip(coefficients, base, strict=True)]
++    to_raise = budget - sum(base)
++    if sum(eligible) == to_raise:
++        return optimum
++    choices = _tie_class_choices(base, eligible, to_raise)
++    for i, (count, allowed) in enumerate(zip(base, eligible, strict=True)):
++        if allowed and choices[count]:
++            choices[count] -= 1
++            base[i] += 1
++    return tuple(base)
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+.agents
+.benchmarks
+.github
+.mypy_cache
+.pytest_cache
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+--- .\AGENTS.md
+# Research workflow
+
+- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theorem by its Sphinx label and record the exact domain of any result or certificate.
+- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revision for evidence used in a claim.
+- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation commands.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content tools/risk_research/finite_marginals.py; Get-Content CONTRIBUTING.md; Get-Content tools/risk_research/README.md -TotalCount 140; $i=0; Get-Content docs/advanced/finite_design_risk.rst | % { $i++; if (($i -ge 230 -and $i -le 557)) { "${i}: $_" } }; Get-Command python,pytest -ErrorAction SilentlyContinue' in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+ exited 1 in 201ms:
+"""Select the largest finite-allocation marginal gains without listing them."""
+
+from collections.abc import Sequence
+from fractions import Fraction
+from heapq import heapify, heapreplace
+from math import isqrt
+
+from tools.risk_research.minimum_count_budget import _validate_budget_floors
+
+
+def _counts_above(scaled: Sequence[Fraction], floors: Sequence[int], budget: int, cutoff: int) -> list[int]:
+    """Count all strict marginal gains above a positive integer cutoff."""
+    counts = []
+    for coefficient, floor in zip(scaled, floors, strict=True):
+        if not coefficient:
+            counts.append(floor)
+            continue
+        bound = (coefficient.numerator - 1) // (coefficient.denominator * cutoff)
+        last = (isqrt(1 + 4 * bound) - 1) // 2
+        counts.append(max(floor, min(budget, last + 1)))
+    return counts
+
+
+def minimum_marginal_allocation(
+    coefficients: Sequence[Fraction], floors: Sequence[int], budget: int
+) -> tuple[int, ...]:
+    """Return the unrestricted integer optimum, preferring earlier faces at ties."""
+    _validate_budget_floors(floors, 1)
+    if len(coefficients) != len(floors) or any(not isinstance(cost, Fraction) or cost < 0 for cost in coefficients):
+        raise ValueError("coefficients must supply one nonnegative fraction per floor")
+    reserved = sum(floors)
+    if type(budget) is not int or budget < reserved:
+        raise ValueError("budget must be an integer at least as large as the sum of floors")
+    counts = list(floors)
+    maximum = max(coefficients)
+    if not maximum:
+        counts[0] += budget - reserved
+        return tuple(counts)
+    if budget - reserved > len(floors):
+        scale = budget * (budget + 1) ** 2
+        scaled = [coefficient * scale / maximum for coefficient in coefficients]
+        low, high = budget + 1, scale // 2
+        while high - low > 1 and budget - reserved > len(floors):
+            middle = (low + high) // 2
+            proposed = _counts_above(scaled, floors, budget, middle)
+            used = sum(proposed)
+            if used <= budget:
+                high = middle
+                counts, reserved = proposed, used
+            else:
+                low = middle
+
+    gains = [(-coefficient / (count * (count + 1)), i) for i, (coefficient, count) in enumerate(zip(coefficients, counts, strict=True))]
+    heapify(gains)
+    for _ in range(budget - reserved):
+        _, i = gains[0]
+        counts[i] += 1
+        count = counts[i]
+        heapreplace(gains, (-coefficients[i] / (count * (count + 1)), i))
+    return tuple(counts)
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+# Skeleton-risk research tools
+
+This checkout contains optional tools for generating exact risk coefficients,
+searching for recurrences, and checking rational telescoping certificates.
+The standalone exact references in `tests/sampling.py` evaluate the
+coefficients with independent scalar-sum and Gram-propagation methods.
+
+Run commands from the repository root. Install the Python test requirements
+from the [repository README](../../README.md). Use the separate SageMath
+environment for Ore algebra.
+
+## Cross-check a proof claim
+
+The [proof-review skill](../../.agents/skills/review-risk-proof/SKILL.md) uses
+these commands to reproduce finite checks and isolate counterexamples. Run
+them with the test requirements installed.
+
+```sh
+python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2
+python -m tools.risk_research.proof_checks simplex --vertices 2 --degrees 1 --skeletons 0 --expected 4/3
+python -m tools.risk_research.proof_checks --output .research/graph-check.json graph tools/risk_research/examples/mixed_multigraph.json
+python -m tools.risk_research.proof_checks replay .research/graph-check.json
+```
+
+For a simplex, the checker compares the scalar sum and the population Gram
+propagation. Indices are `M` vertices, degree `D`, and source skeleton
+dimension `m`. Ranges are inclusive. Inactive `m>=D` coefficients are zero
+by the common admissibility check. `--expected` checks one proposed rational
+value against both references. Each simplex oracle has a per-case `--timeout`
+in seconds and uses the existing exact-result cache.
+
+For a graph, the checker compares `thm-skeleton-graph-risk` in the
+[simploidal chapter](../../docs/advanced/simploidal_risk.rst) against
+Bernstein Gram elimination. To check another graph, supply a JSON file with
+`vertex_weights` and `edges` as in the example. List each nondegenerate edge
+with `endpoints` (two zero-based vertex indices), a positive integer `degree`,
+and its evaluation `weight`. Weights are nonnegative integers or exact strings
+such as `"1/8"` and must sum to one across all cells. Repeated endpoints encode
+a loop. Repeated edges have separate indices. Degree-one edges contribute
+through their endpoints and have no interior output row. Zero-weight vertices
+and degree-two-or-higher edges still have a fitting stage. Use small graph
+degrees for dense rational elimination.
+
+The JSON report includes checked coordinates, exact numerator/denominator
+pairs, and source provenance. For graphs it also includes the input and its
+SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+one exact mismatch, and `2` means invalid input or an unavailable check if no
+mismatch was obtained. Use [symbolic certificates](#check-a-symbolic-certificate)
+for supported all-parameter identities and the associated proof to discharge
+the remaining obligations. A proof assistant is optional and is most useful
+when a recurring proof obligation can be formalized and reused.
+
+Use `replay` before citing a saved finite check or when checking it against a
+new revision. It reruns both simplex oracles with a fresh temporary cache or
+recomputes the graph from its embedded specification. Exit code `0` means the
+recorded exact rows were reproduced, including any recorded counterexample.
+Exit code `1` reports changed, added, or missing rows with their exact values.
+Invalid inputs and unavailable calculations return `2`. Compare the saved and
+current revisions and fingerprints in the replay output when source provenance
+matters. Replay compares the listed mathematical cases and uses the embedded
+graph, so retain the original input file if its raw-byte digest matters.
+
+## Choose a proved quantity and its evaluator
+
+For finite products with additive face grouping, use
+`grouped_product.product_group_coefficients` for the exact rational
+coefficients and benchmark, or `grouped_product.compare_grouped_product`
+for a strict comparison. Read the
+[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+
+For nonvertex faces, `s` is the number of source-face vertices, `q` is
+outside codimension, and `M=s+q`. The constant index is `j=q+1`.
+These quantities are coefficients of sample-size-asymptotic risk under
+uniform-simplex design/evaluation and the documented noise assumptions.
+
+| Inputs | Quantity | Theorem / evaluator | Guarantee and boundary |
+| --- | --- | --- | --- |
+| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite expressions for all active faces |
+| Fixed `j>=3`, absolute bits | Leading constant `c_j` | Finite MZV representation; `mzv_dyadic` | Rational absolute-width interval; operational refusals possible |
+| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Vanishing error and sufficient all-tail thresholds at each fixed pair |
+| Fixed `q>=2,D>=16` | Error uniform in `2<=s<=floor(D**(1/4))` | Growing-face corollary; `nonvertex_growing_faces` | Explicit rational tail; does not grow q |
+| `s,q,D,epsilon` | Finite-D interval and relative-accuracy approximation | [Composition theorem](../../docs/advanced/skeleton_risk_nonvertex_relative_certificate.rst); `nonvertex_relative_certificate` | One fixed-D success certificate, exact inactive zero, or an explicit refusal |
+
+The complete route is `s,q -> c_(q+1) -> A_(s,q) -> [L,U]`.
+The final approximation is `2*L*U/(L+U)` and its certified error is
+`(U-L)/(U+L)`, with the **true coefficient** as denominator. The constant
+interval is clamped to the proved `c_(q+1)>=q+1` lower bound. Precision
+is chosen before a single dyadic evaluation; construction, cutoff search
+and evaluation share one additive numeric budget. The analytic selected
+input budget is separate. Neither is a CPU, RSS or total bit-complexity cap.
+
+For example, save a nondefault one-percent certificate and replay all its
+recorded options using only the standard library:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --face-size 3 --outside 4 --degree 1208925819614629174706193 \
+  --relative-target 1/100 --analytic-work-limit 190000 \
+  --numeric-work-limit 180000 --output /tmp/nonvertex-relative.json
+PYTHONDONTWRITEBYTECODE=1 python -S -m tools.risk_research.nonvertex_relative_certificate \
+  --verify /tmp/nonvertex-relative.json
+```
+
+This module has its own strict `--verify` command, rather than extending
+the three historical schemas in `saved_records`. Replay compares the
+complete typed record and source union and checks the input's raw bytes,
+HEAD, tree and complete checkout status through verification. Use the
+clean-checkout harness below for frozen experiments and keep outputs
+outside that checkout. When the conservative analytic bound is at least
+the target, the command exits nonzero and preserves any existing output;
+this does not assert an excessive actual coefficient error. An inactive
+`D<s` face returns exact zero with null relative-error fields, after
+validating all inputs but without evaluating constants. This entry does
+not search all-tail thresholds or automatically select sharper q3/q4
+methods. Finite-sample risk and uniform growth of q remain outside its scope.
+
+## Replay saved enclosures and isolate validation checkouts
+
+The general vertex error, refined vertex error and large-vertex constant
+records can be rechecked without repeating their generation options:
+
+```sh
+.venv/bin/python -m tools.risk_research.vertex_refined_asymptotic \
+  --vertices 6 --degree 257 --constant-terms 17 \
+  --output .research/skeleton-risk/refined.json
+.venv/bin/python -m tools.risk_research.saved_records \
+  --verify .research/skeleton-risk/refined.json
+```
+
+This verifier supports only `skeleton-risk-general-vertex-error-v1`,
+`skeleton-risk-refined-vertex-error-v1` and
+`skeleton-risk-large-vertex-constant-v1`. It recovers the recorded terms,
+degree, precision, relative target and optional Arb calculations, regenerates
+into temporary storage in a captured subprocess from the same source checkout,
+and compares the complete record including source hashes and JSON scalar
+types. Each replay has a 60-second limit and leaves the parent process's
+streams alone. Replay does not require a clean Git checkout; the saved
+fingerprints must match the current sources. It never writes the supplied record. Unknown
+schemas, duplicate keys, extra fields, changed options or sources, and
+nonfinite values fail.
+230:    constant times :math:`1+\|A^+\|^2`. Indeed, the two endpoint
+231:    innovations have bounded observation design columns and their
+232:    effects on the proper controls are obtained by multiplication
+233:    by :math:`A^+`. The constants may depend on the fixed degree,
+234:    row counts, and noise variance.
+235: 
+236:    For necessity, use the proper polynomial :math:`t^p(1-t)` as
+237:    a test coefficient direction in the Rayleigh quotient for
+238:    :math:`A^\top A`. Its observed squared norm is at most
+239:    :math:`n\,t_{(n)}^{2p}`, where :math:`t_{(n)}` is the largest
+240:    observation. Therefore the risk is at least a positive constant
+241:    times :math:`t_{(n)}^{-2p}`. The largest observation has density
+242:    :math:`n t^{n-1}`, giving divergence at and below :math:`n=2qp`.
+243: 
+244:    For sufficiency let :math:`\beta=2q` and sort the observations between
+245:    the fixed endpoints 0 and 1. Consider each possible strict order
+246:    of the :math:`n+1` spacings between consecutive positions. In one
+247:    such region let :math:`x_1<\cdots<x_{n+1}` be the spacings in
+248:    increasing size. The largest is at least :math:`1/(n+1)`.
+249:    Select :math:`p` observations, to be specified below. The inverse of
+250:    their square proper design maps each observation impulse at
+251:    :math:`t_i` to the polynomial
+252: 
+253:    .. math::
+254: 
+255:       \ell_i(t)=\frac{t(1-t)}{t_i(1-t_i)}
+256:         \prod_{\substack{j\ne i\\ j\ \mathrm{selected}}}
+257:         \frac{t-t_j}{t_i-t_j}.
+258: 
+259:    Its numerator has bounded coefficients on the unit interval. Thus
+260:    :math:`\|A^+\|^{2q}` is bounded above by a constant times the sum of the
+261:    absolute denominators to the power :math:`-\beta`. Here we used that
+262:    adding rows to the square design can only increase its Gram matrix.
+263:    Bound each distance in the denominator below by the largest spacing
+264:    on the path between its endpoints. This bounds each term by a
+265:    monomial in :math:`x_1,\ldots,x_n` with nonpositive powers. The
+266:    density of the sorted sample in spacing coordinates is constant.
+267:    Such a monomial is integrable on :math:`0<x_1<\cdots<x_n<1` if the
+268:    sum of the absolute exponents of its first :math:`s` variables is
+269:    strictly below :math:`s` for every :math:`1\leq s\leq n`. This follows
+270:    by nested integration. Eliminating the largest spacing restricts the
+271:    domain to a subset of that ordered region.
+272: 
+273:    To count those exponents, join neighboring positions across the
+274:    :math:`s` smallest spacings. In the connected component of
+275:    :math:`t_i`, let :math:`k` be its selected count and :math:`b` its
+276:    number of fixed endpoints. Since the largest spacing is omitted,
+277:    :math:`b\leq1`. The exponent sum is
+278:    :math:`\beta(k-1+b)`. If :math:`\beta<1`, any selection works, as
+279:    :math:`k-1+b` is at most the number of joined spacings. Otherwise,
+280:    impose the component cap
+281:    :math:`k\leq\lceil s/\beta\rceil-b`.
+282:    For a component with a selected observation, the cap gives the
+283:    required strict inequality.
+284: 
+285:    It remains to show that this cap permits :math:`p` observations
+286:    when :math:`\beta\geq1` and :math:`n>\beta p`. The components form a
+287:    nested or disjoint family as joins are added. Keep each component's
+288:    cap at its first appearance, which is its most restrictive cap.
+289:    A singleton never restricts selection. For a nonsingleton component
+290:    with :math:`g` joined spacings first appearing at step :math:`s`,
+291:    its observation count is :math:`g+1-b` and its cap alone discards
+292:    at most :math:`\max(0,g+1-\lceil s/\beta\rceil)` observations.
+293:    In a component tree, the number discarded is the larger of the
+294:    loss imposed by its own cap and the sum of the losses in its
+295:    immediate subcomponents. This follows by first choosing as many as
+296:    possible in the disjoint subcomponents and then trimming to the
+297:    parent cap. Hence the total loss is the sum of cap deficits over
+298:    some pairwise disjoint components with positive deficits.
+299: 
+300:    Order those components by appearance. Let :math:`G_j` be the
+301:    cumulative number of their spacings through component :math:`j`.
+302:    Its appearance time is at least :math:`G_j` because all of those
+303:    spacings have joined by then. The cumulative deficit is at most
+304:    :math:`G_j+1-\lceil G_j/\beta\rceil` by induction. For the first
+305:    component this is its individual bound. At the next step add at
+306:    most :math:`g_j+1-\lceil G_j/\beta\rceil` to the preceding bound
+307:    and use :math:`\lceil G_{j-1}/\beta\rceil\geq1`.
+308:    Since :math:`G_j\leq n` and :math:`\beta\geq1`,
+309:    :math:`G_j+1-\lceil G_j/\beta\rceil\leq n+1-\lceil n/\beta\rceil`.
+310:    Thus at least :math:`\lceil n/\beta\rceil-1\geq p` observations
+311:    can be selected. Integrating over the finitely many spacing
+312:    orders proves the upper moment bound.
+313: 
+314: For instance, a cubic interval uses two proper controls. Two interior
+315: rows yield a nonsingular fit almost surely, but five are needed for a
+316: finite mean conditional risk and nine for a finite second moment.
+317: 
+318: 
+319: Beta sampling on an interval
+320: ----------------------------
+321: 
+322: .. prf:theorem:: Risk moments under Beta interval sampling
+323:    :label: thm-finite-design-beta-interval-moments
+324: 
+325:    In :prf:ref:`thm-finite-design-interval-moments`, replace the uniform
+326:    interior sampling distribution by one with density comparable to
+327:    :math:`t^{a_L-1}(1-t)^{a_R-1}` on :math:`(0,1)`, with
+328:    :math:`a_L,a_R\geq1`. Here comparability means that the density
+329:    lies between two positive constant multiples of this function.
+330:    Write :math:`a=\min(a_L,a_R)` and let :math:`q>0`. For
+331:    :math:`n\geq p`, the conditional risk moment
+332:    :math:`\mathbb E[R^q]` is finite exactly when
+333: 
+334:    .. math::
+335: 
+336:       na>2qp,\qquad n-1>2q(p-1)\quad\text{if }p\geq2.
+337: 
+338:    This includes :math:`\operatorname{Beta}(a_L,a_R)` sampling.
+339:    The evaluation measure remains uniform.
+340: 
+341: .. prf:proof::
+342: 
+343:    The comparisons with the inverse proper Gram from
+344:    :prf:ref:`thm-finite-design-interval-moments` hold for each design.
+345:    When all rows are within distance :math:`r` of the endpoint
+346:    with exponent :math:`a`, the probability is comparable to
+347:    :math:`r^{na}`. A proper polynomial with a zero of order :math:`p`
+348:    there gives risk at least a positive multiple of :math:`r^{-2p}`.
+349:    For :math:`p\geq2`, consider the event that the first row lies in
+350:    :math:`[1/3,2/3]` and all others are within :math:`r` of it, of
+351:    probability at least a positive multiple of :math:`r^{n-1}`.
+352:    The polynomial :math:`t(1-t)(t-t_1)^{p-1}` has squared observation
+353:    norm at most a constant times :math:`r^{2(p-1)}` and evaluation norm
+354:    bounded away from zero uniformly in :math:`t_1\in[1/3,2/3]`.
+355:    Integrating these tail lower bounds gives both strict inequalities.
+356: 
+357:    For :math:`p=1` the proper Gram is proportional to the sum of
+358:    :math:`[t_i(1-t_i)]^2`, comparable to its largest term.
+359:    For one row :math:`\Pr(t_i(1-t_i)\leq r)` is comparable to
+360:    :math:`r^a` as :math:`r\downarrow0`. Independence gives exponent
+361:    :math:`na` for the maximum of the :math:`t_i(1-t_i)`, proving
+362:    sufficiency in this case.
+363: 
+364:    Suppose :math:`p\geq2` and let :math:`\beta=2q`. If :math:`\beta<1`,
+365:    the density is bounded and the uniform result gives sufficiency.
+366:    For :math:`\beta\geq1`, repeat the spacing decomposition of the
+367:    uniform proof. The density is comparable to a monomial in the
+368:    ordered spacings, since every distance to an endpoint is between
+369:    its largest intervening spacing and :math:`n+1` times that spacing.
+370:    Write :math:`m_L(s),m_R(s)` for the observation counts in the two
+371:    endpoint components after joining across the :math:`s` smallest
+372:    spacings. The strict upper bound for the sum of interpolation
+373:    denominator exponents on these spacings becomes
+374: 
+375:    .. math::
+376: 
+377:       h_s=s+(a_L-1)m_L(s)+(a_R-1)m_R(s).
+378: 
+379:    A component with :math:`b` endpoints may be capped at
+380:    :math:`\lceil h_s/\beta\rceil-b` selected observations. Its first
+381:    cap is strongest since :math:`h_s` is nondecreasing. As in the
+382:    uniform proof, the total loss is attained by an antichain of
+383:    disjoint components with positive cap deficits. Order these by
+384:    first appearance. Give a component with :math:`g` spacings weight
+385:    :math:`g` if interior, and :math:`a_Lg` or :math:`a_Rg` if at
+386:    the corresponding endpoint. Let :math:`G_j,W_j` be the cumulative
+387:    spacings and weights. At appearance step :math:`s` for component
+388:    :math:`j`, all :math:`G_j` spacings have joined, and the earlier
+389:    endpoint components' observations count toward the endpoint
+390:    bonuses. Thus :math:`h_s\geq W_j`. The individual deficit is at
+391:    most :math:`g_j+1-\lceil W_j/\beta\rceil`. Adding these bounds
+392:    inductively, using :math:`\lceil W_{j-1}/\beta\rceil\geq1` for
+393:    :math:`j>1`, bounds the total loss by
+394:    :math:`G+1-\lceil W/\beta\rceil` for the final totals :math:`G,W`.
+395: 
+396:    If there is an interior component in the antichain, then
+397:    :math:`G\leq n-1` because this component uses one more observation
+398:    than spacings. Also :math:`W\geq G`. The number selectable is
+399:    at least :math:`n-G-1+\lceil G/\beta\rceil`, smallest at
+400:    :math:`G=n-1`, where it is :math:`\lceil(n-1)/\beta\rceil\geq p`.
+401:    If there are only endpoint components, then :math:`G\leq n`
+402:    and :math:`W\geq aG`. For :math:`a\leq\beta`, the lower bound
+403:    :math:`n-G-1+\lceil aG/\beta\rceil` is smallest at :math:`G=n`,
+404:    where :math:`na>\beta p` ensures at least :math:`p`. For
+405:    :math:`a>\beta`, it is at least :math:`n-1\geq p` by
+406:    the interior-clustering condition. An empty antichain discards
+407:    no observations. Each spacing region therefore admits a
+408:    selection satisfying all the strict integrability inequalities.
+409: 
+410: For example, :math:`\operatorname{Beta}(2,2)` sampling on a cubic interval
+411: needs four interior rows for a finite mean conditional risk and six for
+412: a finite second moment. The uniform counts are five and nine.
+413: 
+414: Integer allocation and interior interpolation
+415: ---------------------------------------------
+416: 
+417: .. prf:theorem:: Minimum-count allocation for the population objective
+418:    :label: thm-finite-design-integer-allocation
+419: 
+420:    Let :math:`p_s\geq1` be the proper-control counts, :math:`c_s\geq0` the
+421:    population coefficients, and :math:`N\geq\sum_s p_s` an integer. Among
+422:    integer allocations with :math:`n_s\geq p_s` and :math:`\sum_s n_s=N`,
+423:    the population objective :math:`\sum_s c_s/n_s` is minimized by starting
+424:    at :math:`n_s=p_s` and repeatedly assigning an extra row to a face with
+425:    largest marginal decrease :math:`c_s/[n_s(n_s+1)]`.
+426: 
+427: .. prf:proof::
+428: 
+429:    For each face, the decrease after successive additions is a
+430:    nonincreasing sequence. A feasible allocation takes a prefix of that
+431:    sequence from each face. Once the first unused term on each face is
+432:    known, every other remaining term on that face is at most its first
+433:    unused term. Selecting the largest such first term at each step
+434:    therefore takes the globally largest remaining decrease while
+435:    respecting the prefix constraint. Summing the chosen decreases
+436:    proves optimality, including ties and zero coefficients.
+437: 
+438: .. prf:proposition:: The fewest counts at the unrestricted optimum
+439:    :label: prop-finite-design-marginal-tie-counts
+440: 
+441:    Suppose at least one coefficient is positive and the feasible
+442:    budget exceeds the sum of the floors. Let :math:`\eta>0` be
+443:    the smallest selected gain in an unrestricted optimal allocation.
+444:    Let :math:`L` be the number of gains equal to :math:`\eta`
+445:    that must be selected. Among all optimal allocations, one using
+446:    the fewest distinct counts can be found in
+447:    :math:`O(d\log(d+1)+U(L+1))` arithmetic operations and
+448:    :math:`O(d+U(L+1))` storage once the unrestricted optimum is
+449:    given. Here :math:`U` is the number of distinct counts after
+450:    selecting the gains strictly above :math:`\eta`.
+451: 
+452: .. prf:proof::
+453: 
+454:    Every optimum selects all gains strictly above :math:`\eta`,
+455:    exactly :math:`L` gains equal to it, and none below it.
+456:    The positive marginal sequences strictly decrease, so each
+457:    face contributes at most one gain equal to :math:`\eta`;
+458:    the zero-coefficient faces contribute none. Remove every tied
+459:    gain from the supplied optimum. This gives the counts after
+460:    the strict gains on each face and identifies ties by the next
+461:    marginal gain.
+462: 
+463:    Group these counts by value. At value :math:`v`, write
+464:    :math:`a_v` for the number of faces and :math:`t_v` for
+465:    the number eligible for a tied gain. Raising :math:`x_v`
+466:    faces, where :math:`0\leq x_v\leq t_v`, places them at
+467:    count :math:`v+1`. It leaves count :math:`v` occupied
+468:    whenever :math:`x_v<a_v` or a preceding class at
+469:    :math:`v-1` supplied raised faces. These are all possible
+470:    ways to occupy :math:`v`.
+471: 
+472:    Process the classes in increasing order. Keep the total ties
+473:    selected so far and a flag indicating whether faces in the
+474:    preceding class were raised. If the next class is more than
+475:    one away, a set flag contributes one distinct count in the gap;
+476:    otherwise it contributes to occupancy at the new class. The
+477:    choice :math:`x_v=0` clears the outgoing flag and occupies
+478:    :math:`v`. Choices
+479:    :math:`1\leq x_v\leq\min(t_v,a_v-1)` set the flag and
+480:    also occupy :math:`v`. If :math:`t_v=a_v`, the last
+481:    choice :math:`x_v=a_v` sets the flag and occupies
+482:    :math:`v` only if raised faces from the preceding class
+483:    reached it. After the last class, add one if the final flag
+484:    is set. The minimum with a total of :math:`L` selected
+485:    ties therefore gives the required number of counts.
+486: 
+487:    In each of the three choice ranges, the added cost and outgoing
+488:    flag are constant. For a fixed outgoing total, the allowed
+489:    preceding totals form a sliding interval. A deque maintains its
+490:    minimum in linear work across all totals. There are two incoming
+491:    flags and at most three ranges, so each class takes
+492:    :math:`O(L+1)` work. Storing the minimizing transitions
+493:    recovers the tie counts and hence the chosen faces.
+494: 
+495: For floors :math:`(4,1,2)`, coefficients :math:`(20,2,6)`
+496: and budget 8, all three first gains are one. Raising the first
+497: face gives :math:`(5,1,2)`, with three distinct counts. Raising
+498: the second gives :math:`(4,2,2)`, achieving the same risk with
+499: two counts. The research function
+500: ``tools.risk_research.marginal_ties.minimum_distinct_marginal_optimum``
+501: implements the dynamic program.
+502: 
+503: .. prf:corollary:: A positive risk gap when the count limit excludes every optimum
+504:    :label: cor-finite-design-marginal-tie-gap
+505: 
+506:    Under :prf:ref:`prop-finite-design-marginal-tie-counts`,
+507:    write :math:`K_0` for the fewest counts at the unrestricted
+508:    optimum. Let :math:`\delta` be the smaller distance from the
+509:    cutoff :math:`\eta` to the nearest different gain on either
+510:    side, omitting the upper side when no gain lies above the
+511:    cutoff. For a limit :math:`K<K_0`, every feasible allocation
+512:    has excess risk at least
+513: 
+514:    .. math::
+515: 
+516:       \delta\left\lceil\frac{K_0-K}{2}\right\rceil.
+517: 
+518: .. prf:proof::
+519: 
+520:    Fix an allocation satisfying the limit and let :math:`T`
+521:    be its selected gains. Choose an unrestricted optimum
+522:    :math:`S` that selects as many of the cutoff ties in
+523:    :math:`T` as possible. If :math:`T` selects at most
+524:    :math:`L` ties, select all of them in :math:`S`; otherwise
+525:    select any :math:`L` from :math:`T`. This is feasible
+526:    since the strict prefixes in :math:`S` precede every tie.
+527: 
+528:    The two gain sets have equal size. Pair each gain in
+529:    :math:`S\setminus T` with a gain in
+530:    :math:`T\setminus S`. The former is at or above the cutoff
+531:    and the latter at or below it. The construction prevents
+532:    both sets from containing cutoff ties, so each pair differs
+533:    by at least :math:`\delta`. On each face the two selections
+534:    are prefixes, making the number of pairs half the sum of
+535:    absolute count differences. This is also the number of
+536:    individual row transfers needed to convert the allocation
+537:    to :math:`S`. Each transfer changes two face counts and
+538:    can increase the number of distinct counts by at most two.
+539:    At least :math:`\lceil(K_0-K)/2\rceil` pairs are therefore
+540:    needed.
+541: 
+542: For coefficients :math:`(1,3,6)`, unit floors and budget 6,
+543: the unrestricted optimum is :math:`(1,2,3)`. The cutoff is
+544: one, with the closest different gains :math:`1/2` and
+545: :math:`3/2`. A two-count allocation must therefore cost at
+546: least :math:`1/2` more. Counts :math:`(2,2,2)` attain this
+547: bound.
+548: 
+549: .. prf:proposition:: Batched exact marginal allocation without a count limit
+550:    :label: prop-finite-design-batched-marginals
+551: 
+552:    With positive integer floors, nonnegative rational coefficients
+553:    and a feasible integer total :math:`N`, the unrestricted
+554:    allocation can select the optimal marginal gains in
+555:    :math:`O(d\log(N+1)+d\log(d+1))` arithmetic operations
+556:    and :math:`O(d)` integer words of storage, counting integer
+557:    square roots, exact integer division and comparisons as
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     python.exe                                         3.12.41... C:\ProgramData\miniconda3\python.exe     
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git rev-parse HEAD; git diff --check f1e07ceba60d78454829e6f142d04882b5058663; Get-Content mypy.ini; python -B -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_marginal_ties.py tests/tools/risk_research/test_finite_marginals.py; python -B -m mypy --cache-dir NUL' in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+2026-12-01T15:46:44.729938Z  WARN codex_sandboxing::violation: recorded sandbox violation: resource=filesystem backend=windows_sandbox reason=permission_denied path=unknown
+ exited 1 in 187ms:
+17dc37067786d3322ad6376ab31861829e45ee6d
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+[mypy]
+python_version = 3.11
+# Match the Linux CI target for Unix-only resource accounting.
+platform = linux
+files = tools/risk_research, tests/sampling.py, tests/tools/risk_research
+explicit_package_bases = True
+warn_return_any = True
+warn_unused_configs = True
+disallow_untyped_defs = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+disallow_any_generics = True
+warn_unused_ignores = True
+warn_redundant_casts = True
+
+[mypy-tests.*]
+disallow_untyped_defs = False
+disallow_incomplete_defs = False
+
+[mypy-sympy.*]
+ignore_missing_imports = True
+
+[mypy-sage.*]
+ignore_missing_imports = True
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+C:\ProgramData\miniconda3\python.exe: No module named mypy
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git grep -n -E 'd. (faces|is |denotes)|cor-finite-design-marginal' -- docs/advanced/finite_design_risk.rst; Get-ChildItem -Directory C:/Users/hamak/.conda/envs; Get-ChildItem -Directory -Name .. | Select-String risk; "'$i=0; Get-Content .agents/skills/review-risk-proof/SKILL.md | % {$i++; "${i}: $_"}' in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+ succeeded in 535ms:
+docs/advanced/finite_design_risk.rst:504:   :label: cor-finite-design-marginal-tie-gap
+docs/advanced/finite_design_risk.rst:877:   Let :math:`d` faces have nonnegative coefficients :math:`c_s`
+docs/advanced/finite_design_risk.rst:982::math:`O(d\log d)` operations for :math:`d` faces. The prescribed
+docs/advanced/finite_design_risk.rst:1064:   and dictionary operations after sorting :math:`d` faces
+docs/advanced/finite_design_risk.rst:2072::math:`D`, and the node is :math:`\alpha/D`. This full lattice is
+docs/advanced/finite_design_risk.rst:2268:   local lattice indices whose global node is :math:`j`, and let
+
+
+    �f�B���N�g��: C:\Users\hamak\.conda\envs
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2024/10/13      4:00                mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455                      
+d-----        2025/02/11     14:25                mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed                      
+d-----        2024/09/26     13:01                mlflow-efcea2173544ff9536c36277c828657dabc7becb                      
+d-----        2024/09/22     22:00                pytorch-bsf                                                          
+d-----        2025/04/15     23:13                video-snipper                                                        
+
+IgnoreCase : True
+LineNumber : 24
+Line       : pytorch-bsf-finite-risk-corrections
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 36
+Line       : pytorch-bsf-pooled-risk-excess
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 37
+Line       : pytorch-bsf-product-risk-ratio
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 39
+Line       : pytorch-bsf-repeated-scalar-risk
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 40
+Line       : pytorch-bsf-residue-risk-docs
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 49
+Line       : pytorch-bsf-target-risk-budget
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 55
+Line       : simploidal-asymptotic-risk
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 57
+Line       : simploidal-risk-arbitrary-finite-pooling
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 58
+Line       : simploidal-risk-assembled-rational-lattice-risk
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 59
+Line       : simploidal-risk-budget-brackets
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 60
+Line       : simploidal-risk-capped-target-budget
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 61
+Line       : simploidal-risk-certified-budget
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 62
+Line       : simploidal-risk-certified-penalty
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 63
+Line       : simploidal-risk-convex-budget
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 64
+Line       : simploidal-risk-exact-pooling-comparison
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 65
+Line       : simploidal-risk-exact-product-checks
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 66
+Line       : simploidal-risk-few-reductions
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 67
+Line       : simploidal-risk-first-pooling-loss
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 68
+Line       : simploidal-risk-general-capped-target-budget
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 69
+Line       : simploidal-risk-general-count-conductor
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 70
+Line       : simploidal-risk-guaranteed-count-budget
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 71
+Line       : simploidal-risk-identified-cardinal-fibers
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 72
+Line       : simploidal-risk-joint-growth
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 73
+Line       : simploidal-risk-label-recurrence
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 74
+Line       : simploidal-risk-large-budget-search
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 75
+Line       : simploidal-risk-lattice-risk
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 76
+Line       : simploidal-risk-lattice-tolerance
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 77
+Line       : simploidal-risk-marginal-selection
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 78
+Line       : simploidal-risk-marginal-ties
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 79
+Line       : simploidal-risk-minimal-pooling
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 80
+Line       : simploidal-risk-minimum-count-budget
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 81
+Line       : simploidal-risk-monge-floor-penalty
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 82
+Line       : simploidal-risk-mypy
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 83
+Line       : simploidal-risk-ordered-finite-pooling
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 84
+Line       : simploidal-risk-pooling-duality
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 85
+Line       : simploidal-risk-pooling-minima
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 86
+Line       : simploidal-risk-pooling-variance
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 87
+Line       : simploidal-risk-prime-exponent-tolerance
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 88
+Line       : simploidal-risk-rare-type-pooling
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 89
+Line       : simploidal-risk-residue-risk
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 90
+Line       : simploidal-risk-robust-bipartite-cut
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 91
+Line       : simploidal-risk-robust-bipartite-evaluation
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 92
+Line       : simploidal-risk-robust-bounded-cover
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 93
+Line       : simploidal-risk-robust-continuous-dual
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 94
+Line       : simploidal-risk-robust-cut-breakpoints
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 95
+Line       : simploidal-risk-robust-interval-cover
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 96
+Line       : simploidal-risk-robust-perfect-matching
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 97
+Line       : simploidal-risk-robust-two-face-target
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 98
+Line       : simploidal-risk-stable-excess
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 99
+Line       : simploidal-risk-target-risk-budget
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 100
+Line       : simploidal-risk-two-count-conductor
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 101
+Line       : simploidal-risk-two-finite-counts
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 102
+Line       : simploidal-risk-two-scale-pooling
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 103
+Line       : simploidal-risk-weighted-robust-cut
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 104
+Line       : simploidal-risk-zero-large-budget
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 105
+Line       : simploidal-risk-zero-residue-risk
+Filename   : InputStream
+Path       : InputStream
+Pattern    : risk
+Context    : 
+Matches    : {0}
+
+1: ---
+2: name: review-risk-proof
+3: description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+4: ---
+5: 
+6: # Review a risk proof
+7: 
+8: Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+9: 
+10: ## Check the proof obligations
+11: 
+12: - Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+13: - Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+14: - In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+15: - For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+16: 
+17: ## Test the weakest step
+18: 
+19: Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+20: 
+21: - For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+22: - For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+23: - For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+24: - For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+25: 
+26: ## Report the review
+27: 
+28: Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$py="$env:USERPROFILE/.conda/envs/pytorch-bsf/python.exe"; & $py -B -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_marginal_ties.py tests/tools/risk_research/test_finite_marginals.py; & $py -B -m mypy --cache-dir NUL' in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+ exited 1 in 1399ms:
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconfig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_parse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdline_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturing
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-marginal-ties']
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; $env:PYTHONUTF8=1; $py="$env:USERPROFILE/.conda/envs/pytorch-bsf/python.exe"; & $py -B -m pytest -q -s -p no:cacheprovider tests/tools/risk_research/test_marginal_ties.py tests/tools/risk_research/test_finite_marginals.py; & $py -B -m mypy --no-incremental --cache-dir NUL tools/risk_research/marginal_ties.py tests/tools/risk_research/test_marginal_ties.py' in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+ exited 1 in 1154ms:
+......
+6 passed in 0.58s
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content docs/advanced/finite_design_risk.rst | Select-Object -Skip 548 -First 18; Get-Content tools/risk_research/minimum_count_budget.py -TotalCount 35; $i=0; Get-Content tools/risk_research/marginal_ties.py | % {$i++; if($i -ge 39 -and $i -le 55){"${i}: $_"}}; $env:PYTHONUTF8=1; & "$env:USERPROFILE/.conda/envs/pytorch-bsf/python.exe" -B -m mypy --no-incremental --cache-dir NUL --show-traceback tools/risk_research/marginal_ties.py tests/tools/risk_research/test_marginal_ties.py' in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+ exited 1 in 376ms:
+.. prf:proposition:: Batched exact marginal allocation without a count limit
+   :label: prop-finite-design-batched-marginals
+
+   With positive integer floors, nonnegative rational coefficients
+   and a feasible integer total :math:`N`, the unrestricted
+   allocation can select the optimal marginal gains in
+   :math:`O(d\log(N+1)+d\log(d+1))` arithmetic operations
+   and :math:`O(d)` integer words of storage, counting integer
+   square roots, exact integer division and comparisons as
+   unit operations. There are :math:`O(d\log(N+1))` integer
+   square-root calls. The number of comparisons is
+   independent of the ratio of nonzero coefficients. An order
+   for breaking ties among faces can be preserved.
+
+.. prf:proof::
+
+   Write :math:`B=N-\sum_i p_i` and
+   :math:`\Delta_i(n)=c_i/[n(n+1)]` for the gain from adding
+"""Compute the least finite budget compatible with a row-count limit."""
+
+from bisect import bisect_right
+from collections import Counter, deque
+from collections.abc import Iterator, Sequence
+from itertools import accumulate
+from math import gcd
+
+
+_Line = tuple[int, int]
+
+
+def _redundant(first: _Line, middle: _Line, last: _Line) -> bool:
+    """Check whether adjacent intersections are in decreasing order."""
+    first_slope, first_cost = first
+    middle_slope, middle_cost = middle
+    last_slope, last_cost = last
+    return (middle_cost - first_cost) * (middle_slope - last_slope) >= (last_cost - middle_cost) * (first_slope - middle_slope)
+
+
+def _value(line: _Line, count: int) -> int:
+    slope, cost = line
+    return slope * count + cost
+
+
+class _LowerEnvelope:
+    """Minimum of lines with decreasing slopes at nondecreasing queries."""
+
+    def __init__(self) -> None:
+        self.lines: deque[_Line] = deque()
+
+    def add(self, slope: int, cost: int) -> None:
+        line = (slope, cost)
+        while len(self.lines) > 1 and _redundant(self.lines[-2], self.lines[-1], line):
+            self.lines.pop()
+39:                 parents[total] = start, incoming
+40: 
+41: 
+42: def _tie_class_choices(counts: list[int], eligible: list[bool], to_raise: int) -> dict[int, int]:
+43:     sizes = sorted(Counter(counts).items())
+44:     caps = Counter(count for count, allowed in zip(counts, eligible, strict=True) if allowed)
+45:     previous: list[_CostRow] = [[0] + [None] * to_raise, [None] * (to_raise + 1)]
+46:     history: list[list[_ParentRow]] = []
+47:     previous_count = -1
+48:     for count, faces in sizes:
+49:         adjacent = count == previous_count + 1
+50:         row: list[_CostRow] = [[None] * (to_raise + 1) for _ in range(2)]
+51:         parents: list[_ParentRow] = [[None] * (to_raise + 1) for _ in range(2)]
+52:         cap = caps[count]
+53:         for incoming in range(2):
+54:             skipped_count = int(incoming and not adjacent)
+55:             _add_range(previous[incoming], row[0], parents[0], incoming, 0, 0, skipped_count + 1)
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+Please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: use --pdb to drop into pdb
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 225, in makedirs
+FileNotFoundError: [WinError 3] 指定されたパスが見つかりません。: 'NUL\\3.11'
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONUTF8=1; $py="$env:USERPROFILE/.conda/envs/pytorch-bsf/python.exe"; & $py -B -m mypy --no-incremental --cache-dir= tools/risk_research/marginal_ties.py tests/tools/risk_research/test_marginal_ties.py; @'"'
+from fractions import Fraction
+from sys import hash_info
+from time import perf_counter
+from tools.risk_research.marginal_ties import minimum_distinct_marginal_optimum
+for d in (500, 1000, 2000):
+    for step in (2, hash_info.modulus):
+        floors = tuple(step*k for k in range(1,d+1))
+        c = tuple(Fraction(f*(f+1)) for f in floors)
+        t=perf_counter()
+        n = minimum_distinct_marginal_optimum(c, floors, sum(floors)+1)
+        print(d, step, len(set(map(hash,floors))), round(perf_counter()-t, 4))
+'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+ succeeded in 588ms:
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+500 2 500 0.005
+500 2305843009213693951 1 0.013
+1000 2 1000 0.0093
+1000 2305843009213693951 1 0.0414
+2000 2 2000 0.0185
+2000 2305843009213693951 1 0.1377
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONUTF8=1; $py="$env:USERPROFILE/.conda/envs/pytorch-bsf/python.exe"; & $py -B -m mypy --no-incremental --cache-dir=nul --show-traceback tools/risk_research/marginal_ties.py tests/tools/risk_research/test_marginal_ties.py; @'"'
+from fractions import Fraction as F
+from tools.risk_research.marginal_ties import minimum_distinct_marginal_optimum
+c=(F(1), F(3), F(6))
+a=minimum_distinct_marginal_optimum(c,(1,1,1),6)
+print(a, sum(x/n for x,n in zip(c,a)), sum(x/2 for x in c))
+'@ | python -B -" in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+ succeeded in 2039ms:
+mypy.ini: note: unused section(s): [mypy-sympy.*], [mypy-sage.*]
+Success: no issues found in 2 source files
+(1, 2, 3) 9/2 5
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content CONTRIBUTING.md | % {$i++; if($i -le 13){"${i}: $_"}}; $i=0; Get-Content AGENTS.md | % {$i++; "${i}: $_"}' in C:\Users\hamak\Documents\git\simploidal-risk-marginal-ties
+ succeeded in 400ms:
+1: # Contributing to the risk research
+2: 
+3: ## Record a research question
+4: 
+5: Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+6: conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+7: Give the theorem label or draft location, the precise domain and quantity,
+8: and the observation that motivates the work. For a failed check, include the
+9: smallest known input, exact expected and observed values, command, and revision.
+10: Define a result that would resolve the issue, such as a proof within a stated
+11: range or a reproducible counterexample. Keep exploratory and holdout degrees
+12: explicit for a recurrence search.
+13: 
+1: # Research workflow
+2: 
+3: - The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+4: - For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theorem by its Sphinx label and record the exact domain of any result or certificate.
+5: - Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revision for evidence used in a claim.
+6: - Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation commands.
+
+codex
+The six targeted tests passed and mypy found no issues in the two changed Python files. The risk-gap corollary is false as stated without the count restriction, and the implementation can exceed the stated complexity bound on valid exact-integer inputs.
+
+Full review comments:
+
+- [P2] Restrict the risk-gap bound to allocations that satisfy the count limit — C:/Users/hamak/Documents/git/simploidal-risk-marginal-ties/docs/advanced/finite_design_risk.rst:511-512
+  `cor-finite-design-marginal-tie-gap` says the positive bound applies to every feasible allocation, but the proof only covers allocations using at most `K` distinct counts. In the corollary’s own example with `K=2`, `(1,2,3)` meets the floors and budget and has zero excess risk, below the stated bound of `1/2`. Make the count restriction explicit in the statement, as required by the exact-domain guidance in [AGENTS.md:4](AGENTS.md#L4).
+
+- [P3] Avoid quadratic hash collisions when grouping exact counts — C:/Users/hamak/Documents/git/simploidal-risk-marginal-ties/tools/risk_research/marginal_ties.py:43-44
+  With floors that are distinct multiples of `sys.hash_info.modulus`, coefficients `f*(f+1)` for each floor `f`, and a budget one above the floor sum, every face ties and `L=1`. On CPython all those count keys have the same hash, so the `Counter` construction and subsequent count-keyed lookups take quadratic comparisons rather than the documented `O(d log d)` work for this case. Sort indexed counts and use positional groups through reconstruction, or distinguish the implementation’s hash-table assumptions from the proposition’s worst-case bound.
+The six targeted tests passed and mypy found no issues in the two changed Python files. The risk-gap corollary is false as stated without the count restriction, and the implementation can exceed the stated complexity bound on valid exact-integer inputs.
+
+Full review comments:
+
+- [P2] Restrict the risk-gap bound to allocations that satisfy the count limit — C:/Users/hamak/Documents/git/simploidal-risk-marginal-ties/docs/advanced/finite_design_risk.rst:511-512
+  `cor-finite-design-marginal-tie-gap` says the positive bound applies to every feasible allocation, but the proof only covers allocations using at most `K` distinct counts. In the corollary’s own example with `K=2`, `(1,2,3)` meets the floors and budget and has zero excess risk, below the stated bound of `1/2`. Make the count restriction explicit in the statement, as required by the exact-domain guidance in [AGENTS.md:4](AGENTS.md#L4).
+
+- [P3] Avoid quadratic hash collisions when grouping exact counts — C:/Users/hamak/Documents/git/simploidal-risk-marginal-ties/tools/risk_research/marginal_ties.py:43-44
+  With floors that are distinct multiples of `sys.hash_info.modulus`, coefficients `f*(f+1)` for each floor `f`, and a budget one above the floor sum, every face ties and `L=1`. On CPython all those count keys have the same hash, so the `Counter` construction and subsequent count-keyed lookups take quadratic comparisons rather than the documented `O(d log d)` work for this case. Sort indexed counts and use positional groups through reconstruction, or distinguish the implementation’s hash-table assumptions from the proposition’s worst-case bound.

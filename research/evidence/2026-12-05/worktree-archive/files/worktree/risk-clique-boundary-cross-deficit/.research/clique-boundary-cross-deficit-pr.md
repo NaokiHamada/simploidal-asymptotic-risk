@@ -1,0 +1,3 @@
+﻿Bound the cost of any cover omitting vertices from both shores by the number of missing crossing pairs. If it omits nonempty sets of sizes p and q, those sets account for p·q missing pairs and have total size at most p·q+1. The existing three-plus-one full-shore route is therefore exact when its cost attains or beats that lower bound. No extra graph scan or matching call is needed.
+
+The public 34-hub fixture admits one and fourteen missing crossing pairs at additional allowance 257 for total 1,481, and certifies infeasibility at 256 under both labelings. At fifteen missing pairs the route declines with no solver debit. A concentrated fifteen-pair fixture supplies a smaller mixed cover, and its regression fails if the comparison is removed.

@@ -1,0 +1,1344 @@
+2026-12-01T15:09:34.625617Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+OpenAI Codex v0.171.0-alpha.13.2
+--------
+workdir: C:\Users\hamak\Documents\git\simploidal-risk-robust-two-face-target
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a23227-6a7a-7ef1-9e88-d21f4fde3945
+--------
+user
+changes against '88808de2a87b807c64d8823c03deac94b619a7f0'
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path C:/Users/hamak/.codex/memories/MEMORY.md -Pattern 'robust.two.face|simploidal-risk-robust|two.face.target'; git diff 88808de2a87b807c64d8823c03deac94b619a7f0 --stat; Get-ChildItem -Force -Name; git config --get-all core.attributesFile" in C:\Users\hamak\Documents\git\simploidal-risk-robust-two-face-target
+2026-12-01T15:09:41.428612Z  WARN codex_sandboxing::violation: recorded sandbox violation: resource=filesystem backend=windows_sandbox reason=permission_denied path=unknown
+ exited 1 in 151ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+ docs/advanced/finite_design_risk.rst               | 99 ++++++++++++++++++++++
+ docs/refs.bib                                      | 12 +++
+ .../risk_research/test_robust_two_face_target.py   | 34 ++++++++
+ tools/risk_research/robust_two_face_target.py      | 64 ++++++++++++++
+ 4 files changed, 209 insertions(+)
+.agents
+.benchmarks
+.github
+.pytest_cache
+.ruff_cache
+build
+docs
+tests
+tools
+.chktexrc
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+mypy.ini
+pytest.ini
+README.md
+requirements-arb.in
+requirements-arb.txt
+requirements-docs.in
+requirements-docs.txt
+requirements-test.in
+requirements-test.txt
+requirements-typecheck.in
+requirements-typecheck.txt
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git diff 88808de2a87b807c64d8823c03deac94b619a7f0; Get-Content .agents/skills/review-risk-proof/SKILL.md; Get-ChildItem docs,tools,tests -Recurse -File -Include AGENTS.md,AGENTS.override.md | Select-Object -ExpandProperty FullName; Get-Content AGENTS.md; Get-Content CONTRIBUTING.md' in C:\Users\hamak\Documents\git\simploidal-risk-robust-two-face-target
+ succeeded in 513ms:
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+diff --git a/docs/advanced/finite_design_risk.rst b/docs/advanced/finite_design_risk.rst
+index 31178ac..b26a1d2 100644
+--- a/docs/advanced/finite_design_risk.rst
++++ b/docs/advanced/finite_design_risk.rst
+@@ -1710,6 +1710,105 @@ the candidate totals in increasing order once the window is certified.
+ 
+ 
+ 
++.. prf:proposition:: A robust target budget for two faces
++   :label: prop-finite-design-robust-two-face-target
++
++   Let each of finitely many evaluation profiles specify
++   nonnegative rational coefficients :math:`(a_j,b_j)` for
++   the same two faces. Fix positive integer floors
++   :math:`p_1,p_2` and a positive rational target :math:`\tau`.
++   For total :math:`N\ge p_1+p_2`, the first count
++   :math:`x` is admissible precisely when it belongs to the
++   intersection of :math:`[p_1,N-p_2]` and one integer interval
++   for each profile. The least admissible total can be found by
++   binary search. Each step takes one integer square root per
++   profile.
++
++.. prf:proof::
++
++   For :math:`0<x<N`, multiply the constraint
++   :math:`a_j/x+b_j/(N-x)\le\tau` by :math:`x(N-x)`.
++   After clearing denominators the result is
++
++   .. math::
++
++      A_jx^2+B_jx+C_j\le0,
++
++   with positive integer :math:`A_j` and integer
++   :math:`B_j,C_j`. If the discriminant
++   :math:`\Delta_j=B_j^2-4A_jC_j` is negative, the interval
++   is empty. Otherwise for integral :math:`x` the inequality
++   is equivalent to
++
++   .. math::
++
++      -\lfloor\sqrt{\Delta_j}\rfloor
++      \le 2A_jx+B_j
++      \le \lfloor\sqrt{\Delta_j}\rfloor.
++
++   Division and integer rounding give the endpoints, including
++   equality at the target. The floors keep both denominators
++   positive. Increasing either count decreases the risk of
++   every profile, so an admissible total makes every larger
++   total admissible. A finite upper bound is obtained by giving
++   each face at least
++   :math:`\max_j\lceil(a_j+b_j)/\tau\rceil`
++   rows in addition to meeting its floor.
++
++It is possible for every mixture of evaluation profiles to meet
++the target at a budget that fails the robust constraint. Take
++unit floors and profiles :math:`(1,0),(0,1)` at total three.
++Every allocation has worst-profile risk one. For a mixture with
++first-profile mass :math:`w`, the best risk is
++:math:`\min((1+w)/2,1-w/2)\le3/4`. Thus a target of
++:math:`3/4` meets every mixed-profile optimum at total three,
++while a common allocation meeting both targets requires four
++rows.
++
++The reference
++``tools.risk_research.robust_two_face_target.minimum_two_face_robust_counts``
++returns an exact minimum-budget witness.
++
++.. prf:proposition:: Robust budgets encode minimum vertex cover
++   :label: prop-finite-design-robust-budget-vertex-cover
++
++   Let :math:`G=(V,E)` be a finite simple graph with at least one
++   edge. Use one isolated vertex chart for each :math:`v\in V`.
++   For each edge :math:`\{u,v\}\in E`, prescribe an evaluation
++   profile with mass :math:`1/2` on each endpoint and zero
++   elsewhere. For any common target :math:`\tau\in[3/4,1)`, the
++   least robust budget is
++
++   .. math::
++
++      |V|+\operatorname{vc}(G),
++
++   where :math:`\operatorname{vc}(G)` is the minimum size of a
++   vertex cover. This remains true when counts are limited to
++   :math:`\{1,2\}`.
++
++.. prf:proof::
++
++   At an isolated vertex chart the risk is its evaluation mass
++   divided by its repeat count, and every vertex needs one
++   observation. For an edge profile the risk is
++   :math:`1/(2n_u)+1/(2n_v)`. If both counts are one, its value
++   is one and the constraint fails. If at least one count is
++   two or more, its value is at most :math:`3/4`.
++   Thus the set of vertices with counts exceeding one must be
++   a vertex cover. Every such vertex costs at least one extra
++   observation. Conversely, give two observations to each member
++   of a minimum cover and one to every other vertex. This meets
++   every profile at the claimed budget.
++
++The construction uses normalized chart measures and unit floors.
++The exact robust inverse for unrestricted numbers of faces and
++profiles is NP-hard by the vertex-cover reduction
++:cite:p:`karp1972reducibility`. For example, on five isolated
++vertices with profiles indexed by a five-cycle, the robust minimum
++budget is eight at target :math:`3/4`.
++
++
+ The minimum proper-control count is attainable on every active
+ simplex or product face with a deterministic interior design.
+ 
+diff --git a/docs/refs.bib b/docs/refs.bib
+index edb4d8e..5735193 100644
+--- a/docs/refs.bib
++++ b/docs/refs.bib
+@@ -38,3 +38,15 @@
+   year={2017},
+   doi={10.1007/s00211-016-0795-0}
+ }
++
++
++@incollection{karp1972reducibility,
++  author    = {Karp, Richard M.},
++  title     = {Reducibility Among Combinatorial Problems},
++  booktitle = {Complexity of Computer Computations},
++  editor    = {Miller, Raymond E. and Thatcher, James W. and Bohlinger, Jean D.},
++  publisher = {Plenum Press},
++  year      = {1972},
++  pages     = {85--103},
++  doi       = {10.1007/978-1-4684-2001-2_9}
++}
+diff --git a/tests/tools/risk_research/test_robust_two_face_target.py b/tests/tools/risk_research/test_robust_two_face_target.py
+new file mode 100644
+index 0000000..47b2c8f
+--- /dev/null
++++ b/tests/tools/risk_research/test_robust_two_face_target.py
+@@ -0,0 +1,34 @@
++"""Exercise exact robust-budget intervals against full allocation enumeration."""
++
++from fractions import Fraction
++from random import Random
++
++from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
++
++
++def test_robust_two_face_budget_matches_exhaustive_search():
++    rng = Random(21472)
++    for _ in range(420):
++        coefficients = tuple(
++            (Fraction(rng.randrange(10), rng.randrange(1, 7)), Fraction(rng.randrange(10), rng.randrange(1, 7)))
++            for _ in range(rng.randrange(1, 6))
++        )
++        floors = rng.randrange(1, 7), rng.randrange(1, 7)
++        target = Fraction(rng.randrange(1, 7), rng.randrange(1, 6))
++
++        def feasible(x, y, coefficients=coefficients, target=target):
++            return all(a / x + b / y <= target for a, b in coefficients)
++
++        x, y = minimum_two_face_robust_counts(coefficients, floors, target)
++        assert x >= floors[0] and y >= floors[1] and feasible(x, y)
++        assert not any(feasible(i, n - i) for n in range(sum(floors), x + y) for i in range(floors[0], n - floors[1] + 1))
++
++
++def test_mixture_gap_and_very_large_targets_with_zero_coefficients():
++    one, zero = Fraction(1), Fraction(0)
++    profiles = ((one, zero), (zero, one))
++    assert minimum_two_face_robust_counts(profiles, (1, 1), Fraction(3, 4)) == (2, 2)
++    budget = 10**80 + 7
++    assert minimum_two_face_robust_counts(profiles, (1, 1), Fraction(1, budget)) == (budget, budget)
++    assert minimum_two_face_robust_counts(((zero, zero),), (2, 5), Fraction(1, budget)) == (2, 5)
++    assert minimum_two_face_robust_counts(((one, one),), (1, 1), Fraction(1)) == (2, 2)
+diff --git a/tools/risk_research/robust_two_face_target.py b/tools/risk_research/robust_two_face_target.py
+new file mode 100644
+index 0000000..20a212d
+--- /dev/null
++++ b/tools/risk_research/robust_two_face_target.py
+@@ -0,0 +1,64 @@
++"""Exact risk-target counts for two faces under several evaluation profiles."""
++
++from collections.abc import Sequence
++from fractions import Fraction
++from math import isqrt, lcm
++
++
++def _feasible_first_counts(
++    budget: int,
++    floors: tuple[int, int],
++    profiles: Sequence[tuple[int, int, int]],
++) -> tuple[int, int] | None:
++    lower, upper = floors[0], budget - floors[1]
++    for target, first, second in profiles:
++        linear = second - first - target * budget
++        discriminant = linear**2 - 4 * target * first * budget
++        if discriminant < 0:
++            return None
++        radius = isqrt(discriminant)
++        width = 2 * target
++        lower = max(lower, -((linear + radius) // width))
++        upper = min(upper, (radius - linear) // width)
++        if lower > upper:
++            return None
++    return lower, upper
++
++
++def minimum_two_face_robust_counts(
++    coefficients: Sequence[tuple[Fraction, Fraction]],
++    floors: tuple[int, int],
++    target: Fraction,
++) -> tuple[int, int]:
++    """Return counts of smallest total meeting every rational risk constraint."""
++    if len(floors) != 2 or any(type(p) is not int or p < 1 for p in floors):
++        raise ValueError("provide two positive integer floors")
++    if not isinstance(target, Fraction) or target <= 0:
++        raise ValueError("target must be a positive fraction")
++    if not coefficients or any(
++        len(profile) != 2 or any(not isinstance(c, Fraction) or c < 0 for c in profile) for profile in coefficients
++    ):
++        raise ValueError("each evaluation profile must supply two nonnegative fractions")
++
++    scaled = []
++    for first, second in coefficients:
++        values = (target, first, second)
++        scale = lcm(*(int(value.denominator) for value in values))
++        a, b, c = (int(value.numerator) * (scale // int(value.denominator)) for value in values)
++        scaled.append((a, b, c))
++    # Each risk contribution individually must meet the target.
++    floors = (
++        max(floors[0], max(-(-first // target) for target, first, _ in scaled)),
++        max(floors[1], max(-(-second // target) for target, _, second in scaled)),
++    )
++    equal = max(-(-(first + second) // target) for target, first, second in scaled)
++    lower, upper = sum(floors), sum(max(floor, equal) for floor in floors)
++    while lower < upper:
++        middle = (lower + upper) // 2
++        if _feasible_first_counts(middle, floors, scaled) is None:
++            lower = middle + 1
++        else:
++            upper = middle
++    counts = _feasible_first_counts(lower, floors, scaled)
++    assert counts is not None
++    return counts[0], lower - counts[0]
+---
+name: review-risk-proof
+description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+---
+
+# Review a risk proof
+
+Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+
+## Check the proof obligations
+
+- Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+- Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+- In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+- For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+
+## Test the weakest step
+
+Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+
+- For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+- For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+- For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+- For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+
+## Report the review
+
+Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+# Research workflow
+
+- The editable monograph is under `docs/`. The generated TeX and PDF belong under `build/`.
+- For a proof review, use the [review-risk-proof skill](.agents/skills/review-risk-proof/SKILL.md). Identify the theorem by its Sphinx label and record the exact domain of any result or certificate.
+- Use the [research tools](tools/risk_research/README.md) for independent rational checks, holdout experiments, and certificate replay. Keep transient outputs under `.research/` or outside the worktree. Preserve the inputs and source revision for evidence used in a claim.
+- Follow the [contribution guide](CONTRIBUTING.md) for issues, PRs, worktree isolation, and the relevant validation commands.
+# Contributing to the risk research
+
+## Record a research question
+
+Use the [research issue template](.github/ISSUE_TEMPLATE/research.md) for a
+conjecture, a gap in a proof, a counterexample, or a reproducibility problem.
+Give the theorem label or draft location, the precise domain and quantity,
+and the observation that motivates the work. For a failed check, include the
+smallest known input, exact expected and observed values, command, and revision.
+Define a result that would resolve the issue, such as a proof within a stated
+range or a reproducible counterexample. Keep exploratory and holdout degrees
+explicit for a recurrence search.
+
+Search for an existing issue before opening one. The GitHub issue chooser
+offers the template. With GitHub CLI, use `gh issue create --web` or supply a
+prepared title and body with `--title` and `--body-file`.
+
+## Isolate the work with Git worktree
+
+For example, start work for issue 42 from the repository root.
+
+```sh
+git fetch origin main
+git worktree add -b research/42-risk-bound ../risk-42 origin/main
+cd ../risk-42
+git status --short --branch
+```
+
+Git shares repository history and refs with the main checkout. Each worktree
+has its own working files and index. Install dependencies in a venv inside the
+worktree or use an existing interpreter by its absolute path. Run repository
+commands from the intended worktree so imports use its sources. This also keeps
+`build/` and the default `.research/` cache local to the worktree.
+
+For a clean certificate replay on a particular commit, add a detached worktree
+with `git worktree add --detach ../risk-replay <commit-sha>`. Follow the
+[clean-checkout instructions](tools/risk_research/README.md#replay-saved-enclosures-and-isolate-validation-checkouts)
+for outputs, bytecode, and caches. Before removing a finished worktree,
+preserve any evidence you still need and check `git status --short --ignored`
+inside it. From the original checkout, run `git worktree list` and
+`git worktree remove ../risk-42` once the work is saved. If removal refuses,
+inspect the reported files before retrying. See the [Git worktree manual](https://git-scm.com/docs/git-worktree).
+
+## Set up a development environment
+
+Use Python 3.11 or later. From the worktree root on Linux or macOS, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+python -m pip check
+```
+
+On Windows PowerShell, use the interpreter in the environment directly.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-docs.txt -r requirements-arb.txt -r requirements-typecheck.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The combined install supplies pytest, mypy, Sphinx and python-flint.
+The Windows CI job exercises this setup on Python 3.11. For a smaller
+environment, install only the lock file for the task at hand.
+[Set up Sage and Ore algebra separately](tools/risk_research/README.md#install-the-symbolic-environment)
+when verifying symbolic recurrences. Use a fresh environment when changing
+between incompatible sets of pinned dependencies.
+
+## Validate the change
+
+Use the [proof-review skill](.agents/skills/review-risk-proof/SKILL.md) for
+changes to mathematical claims. Run the exact checks and certificate verifiers
+that cover the changed statement. The [research-tool guide](tools/risk_research/README.md)
+describes the supported verifiers and optional Sage and Arb environments.
+
+Install `requirements-test.txt`, `requirements-docs.txt`, or
+`requirements-arb.txt` to use the same pinned Python packages as CI. When
+changing dependencies, edit the corresponding `.in` file and rerun the
+`uv pip compile` command recorded in the generated file. Regenerate the
+Arb and type-check files after updating the test requirements they share.
+
+For a quick local check of the simplex and graph oracles, recurrence discovery,
+and symbolic certificate verification, run the same subset as Windows CI
+after installing the test requirements.
+
+```sh
+python -m pytest -q tests/tools/risk_research/test_proof_checks.py tests/tools/risk_research/test_runner.py tests/tools/risk_research/test_certificates.py
+```
+
+Check the research tools and their tests with the same mypy settings as CI.
+The configuration targets Linux and Python 3.11, the minimum supported
+version. It also works from a Windows development checkout.
+
+```sh
+python -m pip install -r requirements-typecheck.txt
+python -m mypy
+```
+
+For Python and documentation changes, use the same entry points as CI.
+From the repository root, pytest discovers the research suite by default.
+
+```sh
+python -m pip install -r requirements-test.txt -r requirements-docs.txt
+python -m pytest -q
+python -m sphinx -E -W --keep-going -b latex docs build/latex
+chktex -q -I0 -l .chktexrc build/latex/asymptotic-risk.tex
+```
+
+Install [ChkTeX](https://ctan.org/pkg/chktex) through your TeX distribution,
+or install the `chktex` package on Ubuntu. The repository configuration
+checks stray or unclosed environments, missing command arguments, and
+unclosed math mode in the generated LaTeX. Fix a reported
+problem in the corresponding source in `docs/`. For changes that affect
+typesetting, also [compile and inspect the PDF](README.md#build-the-monograph).
+
+The CI monograph job builds a downloadable PDF and log with Tectonic
+0.17.0 and the `tlextras-2022.0r0` bundle, which also supplies the monograph
+fonts. The Arb job uses `requirements-arb.txt` to replay saved enclosures
+and compare them with exact coefficients. The Sage job uses the existing
+Sage/Ore installer, verifies the triangular-face recurrence, and uploads the
+resolved Conda packages, Ore revision, and smoke-test result.
+
+## Open a pull request
+
+Review `git diff origin/main...HEAD` and push the research branch when it is
+ready to share. Use the [pull request template](.github/pull_request_template.md)
+in the GitHub form or prepare the same sections in a file for GitHub CLI.
+
+```sh
+git push -u origin research/42-risk-bound
+gh pr create --base main --draft --title "Bound the risk in the stated regime" --body-file path/to/pr-body.md
+```
+
+Use `Fixes #42` when the PR resolves the issue, or `Refs #42` for partial
+progress. Include the theorem labels, the exact scope of the result, the
+commands and outcomes, and the remaining gaps. Link saved inputs or records
+needed for reproduction. For a review finding, reply with the correction and
+its evidence. Before merging, check CI and proof review for the current head
+commit and resolve open review threads. Revalidate after a push or rebase.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content mypy.ini; git status --short; git rev-parse HEAD; Get-Command python -All; rg -n 'robust|isolated vertex|evaluation profile|uniform.*mass|chart measure' docs/advanced/finite_design_risk.rst; Get-ChildItem -Force -Name AGENTS*; git config --list | Select-String 'fallback'" in C:\Users\hamak\Documents\git\simploidal-risk-robust-two-face-target
+ succeeded in 198ms:
+[mypy]
+python_version = 3.11
+# Match the Linux CI target for Unix-only resource accounting.
+platform = linux
+files = tools/risk_research, tests/sampling.py, tests/tools/risk_research
+explicit_package_bases = True
+warn_return_any = True
+warn_unused_configs = True
+disallow_untyped_defs = True
+disallow_incomplete_defs = True
+check_untyped_defs = True
+disallow_any_generics = True
+warn_unused_ignores = True
+warn_redundant_casts = True
+
+[mypy-tests.*]
+disallow_untyped_defs = False
+disallow_incomplete_defs = False
+
+[mypy-sympy.*]
+ignore_missing_imports = True
+
+[mypy-sage.*]
+ignore_missing_imports = True
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\hamak/.config/git/ignore': Permission denied
+a7bbcfe44669343a3b01b6ffa3110f9e5180544e
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     python.exe                                         3.12.41... C:\ProgramData\miniconda3\python.exe     
+1713:.. prf:proposition:: A robust target budget for two faces
+1714:   :label: prop-finite-design-robust-two-face-target
+1716:   Let each of finitely many evaluation profiles specify
+1758:It is possible for every mixture of evaluation profiles to meet
+1759:the target at a budget that fails the robust constraint. Take
+1769:``tools.risk_research.robust_two_face_target.minimum_two_face_robust_counts``
+1773:   :label: prop-finite-design-robust-budget-vertex-cover
+1776:   edge. Use one isolated vertex chart for each :math:`v\in V`.
+1780:   least robust budget is
+1792:   At an isolated vertex chart the risk is its evaluation mass
+1804:The construction uses normalized chart measures and unit floors.
+1805:The exact robust inverse for unrestricted numbers of faces and
+1808:vertices with profiles indexed by a five-cycle, the robust minimum
+2026:   of normalized uniform chart measures with masses :math:`w_s`.
+2083:   polynomial. With normalized uniform chart measures
+AGENTS.md
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'; python -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_robust_two_face_target.py; python -m mypy --cache-dir NUL; rg -n 'isolat|noise|variance|profile|target budget' docs/advanced/finite_design_risk.rst; rg -n 'finite|robust' tools/risk_research/README.md; Get-ChildItem C:/Users/hamak/.conda/envs -Name" in C:\Users\hamak\Documents\git\simploidal-risk-robust-two-face-target
+ succeeded in 179ms:
+C:\ProgramData\miniconda3\python.exe: No module named pytest
+C:\ProgramData\miniconda3\python.exe: No module named mypy
+25:   independent with mean zero and common output covariance :math:`\Sigma`.
+46:   have zero cross covariance. If :math:`D` is a symmetric matrix on the
+68:   and positive total noise variance. The conditional risk is finite
+114:   of common positive total variance conditional on the design.
+115:   Let :math:`R` be the conditional risk divided by that variance,
+141:   The proper least-squares variance gives :math:`R=\gamma/\sum_i b(t_i)^2`.
+206:   zero and common positive total variance. Evaluate uniformly. The
+225:   After dividing by the common total noise variance, the proper
+234:   row counts, and noise variance.
+1377:three. The minimum is attained by isolating a coefficient of one,
+1659:   floor. If the floor profile already meets the target, it is
+1699:   gives a monotone count profile with the same budget and
+1713:.. prf:proposition:: A robust target budget for two faces
+1716:   Let each of finitely many evaluation profiles specify
+1723:   for each profile. The least admissible total can be found by
+1725:   profile.
+1752:   every profile, so an admissible total makes every larger
+1758:It is possible for every mixture of evaluation profiles to meet
+1760:unit floors and profiles :math:`(1,0),(0,1)` at total three.
+1761:Every allocation has worst-profile risk one. For a mixture with
+1762:first-profile mass :math:`w`, the best risk is
+1764::math:`3/4` meets every mixed-profile optimum at total three,
+1776:   edge. Use one isolated vertex chart for each :math:`v\in V`.
+1778:   profile with mass :math:`1/2` on each endpoint and zero
+1792:   At an isolated vertex chart the risk is its evaluation mass
+1794:   observation. For an edge profile the risk is
+1802:   every profile at the claimed budget.
+1806:profiles is NP-hard by the vertex-cover reduction
+1807::cite:p:`karp1972reducibility`. For example, on five isolated
+1808:vertices with profiles indexed by a five-cycle, the robust minimum
+1848:   independent observation under the noise assumptions of
+1866:   Repetition changes the variance of these independent means to
+2025:   centered noise with common positive total variance and a mixture
+2052:   node means have variances proportional to :math:`1/r_j`.
+2198:errors of mean zero and covariance :math:`I_L`. Write
+2209:.. prf:theorem:: Local small-noise risk of inductive point-cloud fits
+2254:   The :math:`z_s` have identity covariance and are independent across
+2267::math:`\ker\mathcal A\subseteq\ker V`. Its variance coefficient is then
+2276:same scalar variance calculation in its orthogonal complement. Those
+2280:additional covariance and selection terms.
+2360:.. prf:theorem:: Anisotropic small-noise risk of inductive point-cloud fits
+2365:   are independent with mean zero and observation-specific covariance
+2388:   In the derivative of the control estimates, the covariance of
+2391:   evaluation covariance is therefore the sum of the displayed squared
+2401:   components have nonzero cross covariance. The scalar response applied
+2402:   to independent observation errors with a common complement covariance
+2404:   trace of the complement covariance, divided by :math:`m`.
+2423:.. prf:theorem:: Shared observation noise in a fixed point-cloud skeleton
+2424:   :label: thm-finite-design-point-cloud-shared-noise
+2431:   independent, bounded, mean zero, and have identity covariance.
+2453:   its contribution by identity covariance. Independence eliminates
+2457:model for its occurrences applies when their noiseless reference
+2462:average squared norm of the covariance factor projected into the
+15:these commands to reproduce finite checks and isolate counterexamples. Run
+46:SHA-256 digest. Exit code `0` means all finite checks agree, `1` means at least
+53:Use `replay` before citing a saved finite check or when checking it against a
+65:For finite products with additive face grouping, use
+69:[finite comparison in the vector-pooling chapter](../../docs/advanced/skeleton_risk_vector_pooling.rst).
+78:| `M,D,m` | Exact finite coefficient | Scalar-sum theorem; `exact` and original scalar/Gram oracles | Finite expressions for all active faces |
+80:| `s,q>=2,D` | Leading-term analytic error | General nonvertex finite-error theorem; `nonvertex_general_error` | Vanishing error and sufficient all-tail thresholds at each fixed pair |
+140:nonfinite values fail.
+273:- `.research/skeleton-risk/resources/user-supplied/kauers-d-finite-functions.pdf`
+327:are explicit. A candidate with successful finite checks is still labeled
+374:ordinary exact, parser and finite-residual tests still run without Sage.
+384:the finite rational and harmonic identities used in the proof.
+431:field, rather than testing finitely many sequence values:
+464:dimension polynomials, finite radical enclosures and an infinite-tail bound:
+475:finite radical certificates and infinite tails. Separate Newton interpolation
+486:The finite part checks degrees 1 through 624; an analytic inequality proves
+492:all-at-once wins exactly at degrees3..11, with no ties. All63 finite
+494:a separate analytic inequality proves the entire infinite tail.
+509:recorded order/degree space; a successful finite fit remains a conjecture
+520:MZV and every finite signed combination. Target-width selection terminates
+529:`leading_constant_mzv` constructs `c_q`, for every fixed `q>=3`, as a finite
+537:## Coefficient heights in the general finite construction
+558:Arb integral. This concerns the leading constant, not a finite-degree
+590:finite harmonic telescope and low-weight zeta identities. Thus `C6=540*c5`
+602:These are leading constants; no finite-degree remainder or joint limit is
+609:from an exact finite harmonic telescope and convergent low-weight identities.
+618:`c7_closed_form` reduces the general finite-MZV expression for `c7` to
+620:finite coefficient algebra, convergent products and duality. The
+628:finite-degree-error or automatic next-index claim.
+641:For every `M>=4,D>=256`, the finite-degree error is additionally bounded
+731:Its proof reduces to four rational telescoping identities with finite
+790:## Certified finite-degree errors in codimension four
+792:`nonvertex_q4_error` specializes a proved finite-degree relative-error
+794:finite-degree error from uncertainty in the positive leading constant.
+799:## Sharper finite-degree errors in codimension four
+803:the finite-degree relative error to `O(log(D)/D)`, with explicit constants;
+805:The leading-constant interval and finite-degree error remain separate.
+808:## Explicit finite-degree errors at every fixed nonvertex codimension
+839:certification, including a line-ending change. A finite set of its
+860:This does not classify the finite prefix below `H(M)`.
+875:its analytic error and finite-degree error, including their cross terms.
+902:finite numerical checks are implementation validation, not its proof.
+mlflow-04d1de047432c0c26e2b1f7e02d43fddf909b455
+mlflow-9ff0ea2bd8f39a7d6fcf3d2b45baf7b618e4a5ed
+mlflow-efcea2173544ff9536c36277c828657dabc7becb
+pytorch-bsf
+video-snipper
+.conda_envs_dir_test
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'; & C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe -m pytest -q -p no:cacheprovider tests/tools/risk_research/test_robust_two_face_target.py; & C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe -m mypy --cache-dir NUL; "'$ls=Get-Content docs/advanced/finite_design_risk.rst; for($i=1610;$i -le 1809;$i++) { '"'{0}: {1}' -f "'$i,$ls[$i-1] }' in C:\Users\hamak\Documents\git\simploidal-risk-robust-two-face-target
+ succeeded in 1141ms:
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pytest\__main__.py", line 9, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 223, in console_main
+    code = main()
+           ^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 361, in _prepareconfig
+    config: Config = pluginmanager.hook.pytest_cmdline_parse(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\helpconfig.py", line 124, in pytest_cmdline_parse
+    config = yield
+             ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1186, in pytest_cmdline_parse
+    self.parse(args)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\config\__init__.py", line 1556, in parse
+    self.hook.pytest_load_initial_conftests(
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\warnings.py", line 128, in pytest_load_initial_conftests
+    return (yield)
+            ^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\pluggy\_callers.py", line 116, in _multicall
+    next(function_gen)  # first yield
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 170, in pytest_load_initial_conftests
+    capman.start_global_capturing()
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 773, in start_global_capturing
+    self._global_capturing = _get_multicapture(self._method)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 714, in _get_multicapture
+    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))
+                                              ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\_pytest\capture.py", line 493, in __init__
+    TemporaryFile(buffering=0),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 564, in NamedTemporaryFile
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 126, in _sanitize_params
+    dir = gettempdir()
+          ^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 315, in gettempdir
+    return _os.fsdecode(_gettempdir())
+                        ^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 308, in _gettempdir
+    tempdir = _get_default_tempdir()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\tempfile.py", line 223, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\Users\\hamak\\AppData\\Local\\Temp', 'C:\\WINDOWS\\Temp', 'c:\\temp', 'c:\\tmp', '\\temp', '\\tmp', 'C:\\Users\\hamak\\Documents\\git\\simploidal-risk-robust-two-face-target']
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+If this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: please use --show-traceback to print a traceback when reporting a bug
+1610:    For each residue, align the least compatible lower bound
+1611:    to the budget progression and use the exact two-count
+1612:    allocator to invert the actual risk on the remaining
+1613:    interval. Checking the first two candidates directly
+1614:    can avoid a longer integer search. Visiting the residues
+1615:    in order of their first candidate lets any successful
+1616:    allocation discard all later candidates whose lower
+1617:    bound is already as large. The least answer over the
+1618:    residues is the exact global minimum.
+1619: 
+1620: The research function
+1621: ``tools.risk_research.capped_target_budget.minimum_two_count_risk_budget``
+1622: implements this search using the exact two-count allocator.
+1623: 
+1624: .. prf:proposition:: A finite search window for every target and count limit
+1625:    :label: prop-finite-design-general-capped-target-window
+1626: 
+1627:    Let :math:`d` be the number of faces. With positive integer
+1628:    floors, nonnegative coefficients and a positive target risk,
+1629:    minimize the budget subject to the same risk and count limit
+1630:    over positive real counts. Write :math:`B_*` for this
+1631:    minimum. The least integer budget belongs to
+1632: 
+1633:    .. math::
+1634: 
+1635:       [\lceil B_*\rceil,\ \lceil B_*\rceil+d-1].
+1636: 
+1637:    If a relaxed minimizer leaves some groups at their floors,
+1638:    replace :math:`d` in the upper bound by the number of faces in
+1639:    its remaining groups. When that number is zero, the relaxed
+1640:    budget is already the least integer budget. If floors and
+1641:    coefficients share a nondecreasing order, it suffices to
+1642:    minimize over consecutive groups in this order.
+1643: 
+1644: .. prf:proof::
+1645: 
+1646:    Fix a partition into at most the number of permitted counts.
+1647:    For group :math:`j`, write :math:`m_j` for its size,
+1648:    :math:`C_j` for its coefficient sum and :math:`p_j`
+1649:    for its maximum floor. The relaxed objective is to minimize
+1650:    :math:`\sum_j m_j x_j` subject to :math:`x_j\ge p_j`
+1651:    and :math:`\sum_j C_j/x_j\le\tau`.
+1652:    A finite feasible point is obtained by increasing every
+1653:    count. Restricted to budgets no larger than the budget of
+1654:    this point, the feasible set is compact. The overall
+1655:    minimum exists because there are finitely many partitions.
+1656:    Group counts are allowed to coincide.
+1657: 
+1658:    The optimal count in a group with zero coefficient is its
+1659:    floor. If the floor profile already meets the target, it is
+1660:    optimal. Otherwise the risk constraint is tight, and the
+1661:    multiplier equations give
+1662: 
+1663:    .. math::
+1664: 
+1665:       x_j=\max\{p_j,\,t\sqrt{C_j/m_j}\},
+1666: 
+1667:    with :math:`t>0` chosen to reach the target. This follows
+1668:    from minimizing :math:`m_jx+\lambda C_j/x` above each
+1669:    floor, with :math:`t=\sqrt\lambda`. By continuity, the
+1670:    risk of these counts reaches every positive target below
+1671:    the floor risk as :math:`t` increases. For the set
+1672:    :math:`A` of groups above their floors, the relaxed budget is
+1673: 
+1674:    .. math::
+1675: 
+1676:       \sum_{j\notin A}m_jp_j +
+1677:       \frac{(\sum_{j\in A}\sqrt{m_jC_j})^2}
+1678:            {\tau-\sum_{j\notin A} C_j/p_j}.
+1679: 
+1680:    Evaluate the activation thresholds in order to identify
+1681:    :math:`A`. A group exactly at its threshold can remain at
+1682:    its floor in this formula.
+1683: 
+1684:    Every integer feasible budget is at least
+1685:    :math:`\lceil B_*\rceil`. Round each relaxed count up.
+1686:    The risk can only decrease, the floors remain satisfied,
+1687:    and rounding can only merge groups. Each group outside
+1688:    :math:`A` is already integral. If :math:`A` is nonempty,
+1689:    rounding adds strictly fewer than :math:`\sum_{j\in A}m_j`
+1690:    rows. The rounded total is an integer, yielding the upper
+1691:    bound.
+1692: 
+1693:    In a common nondecreasing order of coefficients and floors,
+1694:    swap any inverted pair of counts. The smaller count
+1695:    satisfied the larger floor, so both new counts satisfy
+1696:    their floors. The swap changes the risk by
+1697:    :math:`(c_i-c_j)(1/x_j-1/x_i)\le 0` for
+1698:    :math:`i<j` with :math:`x_i>x_j`. Repeating the swaps
+1699:    gives a monotone count profile with the same budget and
+1700:    count limit, whose groups are consecutive.
+1701: 
+1702: The window bounds the number of budget candidates independently
+1703: of the target and floor magnitudes. Computing its lower endpoint
+1704: still requires the grouped relaxation. The reference implementation
+1705: ``tools.risk_research.general_target_budget.capped_target_budget_window``
+1706: enumerates consecutive partitions in a common order and general
+1707: partitions otherwise. Its radical comparisons can exhaust the
+1708: requested precision. An exact fixed-budget allocator can check
+1709: the candidate totals in increasing order once the window is certified.
+1710: 
+1711: 
+1712: 
+1713: .. prf:proposition:: A robust target budget for two faces
+1714:    :label: prop-finite-design-robust-two-face-target
+1715: 
+1716:    Let each of finitely many evaluation profiles specify
+1717:    nonnegative rational coefficients :math:`(a_j,b_j)` for
+1718:    the same two faces. Fix positive integer floors
+1719:    :math:`p_1,p_2` and a positive rational target :math:`\tau`.
+1720:    For total :math:`N\ge p_1+p_2`, the first count
+1721:    :math:`x` is admissible precisely when it belongs to the
+1722:    intersection of :math:`[p_1,N-p_2]` and one integer interval
+1723:    for each profile. The least admissible total can be found by
+1724:    binary search. Each step takes one integer square root per
+1725:    profile.
+1726: 
+1727: .. prf:proof::
+1728: 
+1729:    For :math:`0<x<N`, multiply the constraint
+1730:    :math:`a_j/x+b_j/(N-x)\le\tau` by :math:`x(N-x)`.
+1731:    After clearing denominators the result is
+1732: 
+1733:    .. math::
+1734: 
+1735:       A_jx^2+B_jx+C_j\le0,
+1736: 
+1737:    with positive integer :math:`A_j` and integer
+1738:    :math:`B_j,C_j`. If the discriminant
+1739:    :math:`\Delta_j=B_j^2-4A_jC_j` is negative, the interval
+1740:    is empty. Otherwise for integral :math:`x` the inequality
+1741:    is equivalent to
+1742: 
+1743:    .. math::
+1744: 
+1745:       -\lfloor\sqrt{\Delta_j}\rfloor
+1746:       \le 2A_jx+B_j
+1747:       \le \lfloor\sqrt{\Delta_j}\rfloor.
+1748: 
+1749:    Division and integer rounding give the endpoints, including
+1750:    equality at the target. The floors keep both denominators
+1751:    positive. Increasing either count decreases the risk of
+1752:    every profile, so an admissible total makes every larger
+1753:    total admissible. A finite upper bound is obtained by giving
+1754:    each face at least
+1755:    :math:`\max_j\lceil(a_j+b_j)/\tau\rceil`
+1756:    rows in addition to meeting its floor.
+1757: 
+1758: It is possible for every mixture of evaluation profiles to meet
+1759: the target at a budget that fails the robust constraint. Take
+1760: unit floors and profiles :math:`(1,0),(0,1)` at total three.
+1761: Every allocation has worst-profile risk one. For a mixture with
+1762: first-profile mass :math:`w`, the best risk is
+1763: :math:`\min((1+w)/2,1-w/2)\le3/4`. Thus a target of
+1764: :math:`3/4` meets every mixed-profile optimum at total three,
+1765: while a common allocation meeting both targets requires four
+1766: rows.
+1767: 
+1768: The reference
+1769: ``tools.risk_research.robust_two_face_target.minimum_two_face_robust_counts``
+1770: returns an exact minimum-budget witness.
+1771: 
+1772: .. prf:proposition:: Robust budgets encode minimum vertex cover
+1773:    :label: prop-finite-design-robust-budget-vertex-cover
+1774: 
+1775:    Let :math:`G=(V,E)` be a finite simple graph with at least one
+1776:    edge. Use one isolated vertex chart for each :math:`v\in V`.
+1777:    For each edge :math:`\{u,v\}\in E`, prescribe an evaluation
+1778:    profile with mass :math:`1/2` on each endpoint and zero
+1779:    elsewhere. For any common target :math:`\tau\in[3/4,1)`, the
+1780:    least robust budget is
+1781: 
+1782:    .. math::
+1783: 
+1784:       |V|+\operatorname{vc}(G),
+1785: 
+1786:    where :math:`\operatorname{vc}(G)` is the minimum size of a
+1787:    vertex cover. This remains true when counts are limited to
+1788:    :math:`\{1,2\}`.
+1789: 
+1790: .. prf:proof::
+1791: 
+1792:    At an isolated vertex chart the risk is its evaluation mass
+1793:    divided by its repeat count, and every vertex needs one
+1794:    observation. For an edge profile the risk is
+1795:    :math:`1/(2n_u)+1/(2n_v)`. If both counts are one, its value
+1796:    is one and the constraint fails. If at least one count is
+1797:    two or more, its value is at most :math:`3/4`.
+1798:    Thus the set of vertices with counts exceeding one must be
+1799:    a vertex cover. Every such vertex costs at least one extra
+1800:    observation. Conversely, give two observations to each member
+1801:    of a minimum cover and one to every other vertex. This meets
+1802:    every profile at the claimed budget.
+1803: 
+1804: The construction uses normalized chart measures and unit floors.
+1805: The exact robust inverse for unrestricted numbers of faces and
+1806: profiles is NP-hard by the vertex-cover reduction
+1807: :cite:p:`karp1972reducibility`. For example, on five isolated
+1808: vertices with profiles indexed by a five-cycle, the robust minimum
+1809: budget is eight at target :math:`3/4`.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'; "'$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='"'1'; & C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe -m pytest -q -s -p no:cacheprovider tests/tools/risk_research/test_robust_two_face_target.py; & C:/Users/hamak/.conda/envs/pytorch-bsf/python.exe -m mypy --no-incremental --cache-dir= --show-traceback tools/risk_research/robust_two_face_target.py tests/tools/risk_research/test_robust_two_face_target.py; rg -n 'noisy|vertex chart|rank|zero mass' docs/advanced/finite_design_risk.rst | Select-Object -First 20; Select-String -Path C:/Users/hamak/.codex/memories/MEMORY.md -Pattern 'simploidal.asymptotic.risk|finite.design.risk|vertex.cover|robust.target'" in C:\Users\hamak\Documents\git\simploidal-risk-robust-two-face-target
+ succeeded in 1010ms:
+..
+2 passed in 0.28s
+error: INTERNAL ERROR -- Please try using mypy master on GitHub:
+https://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build
+Please report a bug at https://github.com/python/mypy/issues
+version: 2.4.0
+note: use --pdb to drop into pdb
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\hamak\.conda\envs\pytorch-bsf\Lib\site-packages\mypy\__main__.py", line 16, in console_entry
+    main()
+  File "mypy\main.py", line 167, in main
+  File "mypy\main.py", line 257, in run_build
+  File "mypy\build.py", line 388, in build
+  File "mypy\build.py", line 1902, in create_metastore
+  File "mypy\metastore.py", line 192, in __init__
+  File "<frozen os>", line 225, in makedirs
+PermissionError: [WinError 5] アクセスが拒否されました。: '3.11'
+
+7:distinction matters even when every face is fitted with full column rank.
+24:   column rank, and observation errors conditional on the design are
+60:full rank by itself gives no integrability bound.
+207:   proper design has full column rank almost surely exactly when
+488:   :math:`2D/(n+2)`. Thus the ranks of adjacent cutoffs
+498:   rank calculation per face per round. The heap finishes in
+588:The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
+1776:   edge. Use one isolated vertex chart for each :math:`v\in V`.
+1792:   At an isolated vertex chart the risk is its evaluation mass
+2213:   points. Assume each :math:`\mathcal A_s` has full column rank. Follow
+2239:   increments and leaves :math:`\mathcal A_s`. Its full column rank, followed
+2240:   by the full column rank of each :math:`J_{si}`, shows that the joint
+2283:   :label: thm-finite-design-curve-point-cloud-rank
+2289:   For full column rank of the projected proper-control design
+2293:      :label: finite-design-curve-point-cloud-rank
+2302:   column rank. These conclusions apply in any ambient dimension
+2341:   :prf:ref:`thm-finite-design-point-cloud-risk`, full column rank
+2343:   rank. Conversely, these two properties imply full joint rank.
+2344:   The constructed curve has full joint rank, so at least one
+2350:dimension three, they need three. In the planar case, the exact rank
+
+C:\Users\hamak\.codex\memories\MEMORY.md:1:# Task Group: pytorch-bsf simploidal asymptotic-risk closed forms
+C:\Users\hamak\.codex\memories\MEMORY.md:6:## Task 1: Derive and verify additional simploidal asymptotic-risk formulas,
+ merged as PR #607
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content docs/advanced/finite_design_risk.rst -TotalCount 65; $i=0; Get-Content .agents/skills/review-risk-proof/SKILL.md | ForEach-Object { $i++; '"'{0}: {1}' -f "'$i,$_ }; Get-Content pytest.ini; rg -n '"'cache_dir ==|devnull|create_metastore' C:/Users/hamak/.conda/envs/pytorch-bsf/Lib/site-packages/mypy/build.py; git log -4 --oneline" in C:\Users\hamak\Documents\git\simploidal-risk-robust-two-face-target
+ succeeded in 102ms:
+Risk at a finite design
+=======================
+
+The population coefficients in :prf:ref:`thm-skeleton-assembled-risk`
+describe the large-budget limit. For a realized design, the conditional
+risk uses its empirical proper blocks and boundary transfers. This
+distinction matters even when every face is fitted with full column rank.
+
+Finite-design prediction risk
+-----------------------------
+
+Use the assembled notation :math:`T_s,B_s,G_\mu` from
+:eq:`assembled-risk-grams`--:eq:`assembled-risk-traces`. Bare simplices
+and simploids fit the same notation by treating each active face as its
+own cell. Fix the parameter rows and write :math:`Z_{s,T}` and
+:math:`Z_{s,B}` for the proper and boundary design blocks. Identified
+occurrences of a boundary control use one global column, with their basis
+values added in that column.
+
+.. prf:theorem:: Conditional skeleton risk
+   :label: thm-finite-design-skeleton-risk
+
+   Assume the model is correctly specified, every :math:`Z_{s,T}` has full
+   column rank, and observation errors conditional on the design are
+   independent with mean zero and common output covariance :math:`\Sigma`.
+   Define :math:`\widehat C[T_s,B_s]=Z_{s,T}^+Z_{s,B}` and let other entries
+   be zero. Put :math:`\widehat P=(I+\widehat C)^{-1}` and write
+   :math:`\widehat E_s=\widehat P[:,T_s]`. Conditional on the design
+   :math:`\mathcal X`, the integrated squared prediction error is
+
+   .. math::
+      :label: finite-design-skeleton-risk
+
+      R(\mathcal X)
+      =\operatorname{tr}(\Sigma)\sum_s
+          \operatorname{tr}\!\left[
+           (Z_{s,T}^{\top}Z_{s,T})^{-1}
+           \widehat E_s^{\top}G_\mu\widehat E_s\right].
+
+.. prf:proof::
+
+   The control error on :math:`T_s` is
+   :math:`Z_{s,T}^+\varepsilon_s-\widehat C[T_s,B_s]e_{B_s}`.
+   The block triangular solve expresses the full error matrix as
+   :math:`e=\sum_s\widehat E_s Z_{s,T}^+\varepsilon_s`. Different terms
+   have zero cross covariance. If :math:`D` is a symmetric matrix on the
+   rows of :math:`\varepsilon_s`, then
+   :math:`E[\operatorname{tr}(\varepsilon_s^\top D\varepsilon_s)\mid
+   \mathcal X]=\operatorname{tr}(\Sigma)\operatorname{tr}(D)`.
+   Apply this identity to each term of
+   :math:`E[\operatorname{tr}(e^\top G_\mu e)\mid\mathcal X]` and use
+   :math:`Z_{s,T}^+(Z_{s,T}^+)^\top=(Z_{s,T}^\top Z_{s,T})^{-1}`.
+
+For independent uniform sampling on each active face with
+:math:`n_s/N\to q_s>0`, the strong law gives
+:math:`N R(\mathcal X)/\operatorname{tr}(\Sigma)\to\sum_s c_s/q_s`
+almost surely when :math:`\operatorname{tr}(\Sigma)>0`. The inverse moments
+in :prf:ref:`lem-skeleton-inverse-moments` also justify the corresponding
+limit of expectations for large budgets. At small budgets, almost-sure
+full rank by itself gives no integrability bound.
+
+.. prf:proposition:: Sharp interior count for a quadratic curve
+   :label: prop-finite-design-quadratic-tail
+
+   Fit the endpoints with fixed positive row counts and the middle
+1: ---
+2: name: review-risk-proof
+3: description: Review proofs, conjectures, and computational certificates for asymptotic risk of Bézier skeleton fitting in simploidal-asymptotic-risk. Use for coefficient identities, optimal allocations, recurrence proofs, asymptotic bounds, and comparisons with joint fitting.
+4: ---
+5: 
+6: # Review a risk proof
+7: 
+8: Locate the theorem, `:label:`, and proof in `docs/`. Restate the precise claim with its quantifiers, assumptions, and dependencies. Keep the review scoped to the requested claims. For a proposed theorem, record exactly which version of the statement you checked.
+9: 
+10: ## Check the proof obligations
+11: 
+12: - Fix the notation before evaluating an equation. In the simplex CLI, `M` counts vertices and `m` is source-face dimension. Where the nonvertex chapters use `s,q`, translate with `s=m+1` and `M=s+q`. Check per-face versus skeleton coefficients, multiplicities, and the inactive range `D<s`.
+13: - Separate the sample-size limit at fixed model from subsequent large-degree or large-dimension limits. For asymptotic equivalences, identify which variables are fixed, the uniformity range, and an explicit bound or domination argument for each interchange. For risk limits in expectation, look for the needed inverse-Gram moments or uniform integrability.
+14: - In assembled spaces, distinguish sampling fractions from evaluation weights and cell from dimension grouping. Count face occurrences before combining shared global controls. Check cross terms for repeated corners and loops, active zero-risk cells in the allocation problem, and the evaluation measure used in the joint-fit comparison.
+15: - For recurrences and telescoping, verify the operator identity, summand domain, endpoint terms, base values, and leading-coefficient zeros with restart data. If squaring radicals to compare risks, establish the sign of both sides first.
+16: 
+17: ## Test the weakest step
+18: 
+19: Use [the research-tool guide](../../../tools/risk_research/README.md) from the repository root. Choose cases that exercise a suspected failure. Prefer the first active and last inactive degree, both parities, singular recurrence indices, and nonuniform or zero evaluation weights when they matter. Reconstruct an independent expression from Gram moments or the defining sum before relying on a closed-form evaluator.
+20: 
+21: - For a simplex coefficient use `python -m tools.risk_research.proof_checks simplex --vertices 3 --degrees 1:4 --skeletons 0:2`. Use `--expected` for a single proposed rational value.
+22: - For a graph claim start with `python -m tools.risk_research.proof_checks graph tools/risk_research/examples/mixed_multigraph.json` and supply a smaller input to isolate any discrepancy. The Gram calculation combines endpoint occurrences belonging to the same global vertex.
+23: - For a saved finite check use `python -m tools.risk_research.proof_checks replay REPORT.json` to recompute its exact rows. Read the recorded mathematical status even when replay succeeds, since it can reproduce a counterexample.
+24: - For an identity or a bound with a saved certificate, use its documented verifier and record exactly which identity, parameter domain, or enclosure was certified. For a guessed recurrence, use disjoint holdout degrees and check exceptional indices separately. Finite agreement supports a conjecture or catches a counterexample. An all-parameter conclusion requires an argument covering the stated domain.
+25: 
+26: ## Report the review
+27: 
+28: Lead with findings ordered by effect on the theorem. For each finding give the source location, affected claim, missing justification or exact counterexample, and a concrete repair when available. Record commands, checked cases, and any tool failures. Mark the conclusion as established, conditionally established, refuted, or open according to the proof obligations actually checked. If only a restricted claim is established, state its exact domain.
+[pytest]
+testpaths = tests/tools/risk_research
+388:    metastore = create_metastore(options, parallel_worker=False)
+940:            metastore = create_metastore(options, parallel_worker=parallel_worker)
+1717:        and manager.options.cache_dir != os.devnull
+1899:def create_metastore(options: Options, parallel_worker: bool) -> MetadataStore:
+3635:            or self.options.cache_dir == os.devnull
+a7bbcfe Invert two-face robust risk and identify the vertex-cover obstruction
+88808de Derive cardinal cross moments for identified lattice nodes (#59)
+213b8ba Certify conditional lattice risk with identified controls (#58)
+1622fcc Bound the candidate budgets for every finite count limit (#57)
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ls=Get-Content docs/advanced/finite_design_risk.rst; $ls[400..445]; $ls[550..600]; $ls[1430..1463]; $ls[1808..1829]; Get-Content C:/Users/hamak/.conda/envs/pytorch-bsf/Lib/site-packages/mypy/build.py | Select-Object -Skip 1898 -First 22; Get-ChildItem C:/Users/hamak/Documents/git -Directory -Name | Select-String '"'simploidal'" in C:\Users\hamak\Documents\git\simploidal-risk-robust-two-face-target
+ succeeded in 159ms:
+   If there are only endpoint components, then :math:`G\leq n`
+   and :math:`W\geq aG`. For :math:`a\leq\beta`, the lower bound
+   :math:`n-G-1+\lceil aG/\beta\rceil` is smallest at :math:`G=n`,
+   where :math:`na>\beta p` ensures at least :math:`p`. For
+   :math:`a>\beta`, it is at least :math:`n-1\geq p` by
+   the interior-clustering condition. An empty antichain discards
+   no observations. Each spacing region therefore admits a
+   selection satisfying all the strict integrability inequalities.
+
+For example, :math:`\operatorname{Beta}(2,2)` sampling on a cubic interval
+needs four interior rows for a finite mean conditional risk and six for
+a finite second moment. The uniform counts are five and nine.
+
+Integer allocation and interior interpolation
+---------------------------------------------
+
+.. prf:theorem:: Minimum-count allocation for the population objective
+   :label: thm-finite-design-integer-allocation
+
+   Let :math:`p_s\geq1` be the proper-control counts, :math:`c_s\geq0` the
+   population coefficients, and :math:`N\geq\sum_s p_s` an integer. Among
+   integer allocations with :math:`n_s\geq p_s` and :math:`\sum_s n_s=N`,
+   the population objective :math:`\sum_s c_s/n_s` is minimized by starting
+   at :math:`n_s=p_s` and repeatedly assigning an extra row to a face with
+   largest marginal decrease :math:`c_s/[n_s(n_s+1)]`.
+
+.. prf:proof::
+
+   For each face, the decrease after successive additions is a
+   nonincreasing sequence. A feasible allocation takes a prefix of that
+   sequence from each face. Once the first unused term on each face is
+   known, every other remaining term on that face is at most its first
+   unused term. Selecting the largest such first term at each step
+   therefore takes the globally largest remaining decrease while
+   respecting the prefix constraint. Summing the chosen decreases
+   proves optimality, including ties and zero coefficients.
+
+.. prf:proposition:: Batched exact marginal allocation without a count limit
+   :label: prop-finite-design-batched-marginals
+
+   With positive integer floors, nonnegative rational coefficients
+   and a feasible integer total :math:`N`, the unrestricted
+   allocation can select the optimal marginal gains in
+   :math:`O(d\log(N+1)+d\log(d+1))` arithmetic operations
+   and :math:`O(d)` integer words of storage, counting integer
+   square roots, exact integer division and comparisons as
+   positive coefficients by :math:`p_i/\sqrt{c_i}`.
+   These are the breakpoints at which a face can leave its floor.
+   With active set :math:`A`, put :math:`Z_A=\sum_{i\in A}\sqrt{c_i}`
+   and :math:`D=\tau-\sum_{i\notin A}c_i/p_i`.
+   If :math:`D>0`, the candidate scale is :math:`t=Z_A/D`.
+   At a breakpoint :math:`b`, the risk at scale :math:`b`
+   is the inactive baseline plus :math:`Z_{<b}/b`, where the
+   preceding breakpoints supply the root sum. Ties at the
+   breakpoint can be included in the preceding sum because
+   their count is exactly the floor. The risk is nonincreasing
+   at successive breakpoints. A face is active exactly when
+   the risk at its breakpoint exceeds the target. The first
+   inactive face can therefore be found with a binary search
+   on the sorted breakpoints. Each comparison uses a prefix
+   rational sum and one radical comparison. Equal radicands
+   in the root sum can be collected by multiplicity.
+
+   The exact real total is
+   :math:`\sum_{i\notin A}p_i+Z_A^2/D`. Its integer
+   ceiling can be computed by comparing :math:`Z_A`
+   with :math:`\sqrt{mD}` at integer candidates
+   :math:`m`. The research function
+   ``tools.risk_research.target_risk_budget.minimum_target_risk_budget``
+   does these comparisons with rational enclosures, then
+   evaluates the integer objective by batched marginal allocation.
+   If a comparison exhausts its precision, assigning every face
+   at least :math:`\lceil\sum_i c_i/\tau\rceil` rows gives
+   a certified upper budget for a longer integer search.
+
+The same inverse calculation applies to the exact repeat risk
+on the fixed interpolation lattice, using unit floors on its nodes.
+For a quadratic segment the integrated cardinal squares at
+:math:`0,1/2,1` are :math:`(2,8,2)/15`. At budget four the
+least risk is :math:`8/15`; at five it is :math:`4/9`.
+Thus five rows are necessary and sufficient for a conditional
+normalized risk target of :math:`1/2` on that lattice.
+
+The lower bound :math:`n_s\geq p_s` is necessary for proper-block rank.
+The following continuous comparison describes what happens if a
+bound on the number of distinct sampling shares is imposed as well.
+A sample budget of :math:`N` induces the lower share
+:math:`\ell_s=p_s/N`. The continuous comparison bounds the integer
+population objective, which is :math:`N^{-1}\sum_s c_s/q_s` at
+:math:`q_s=n_s/N`.
+
+.. prf:proposition:: Pooling with minimum per-face shares
+   :label: prop-finite-design-pooling-floor
+
+   Let each face :math:`s` have :math:`c_s>0` and a required
+   sampling share :math:`\ell_s>0`, with :math:`\sum_s\ell_s\leq1`.
+   Minimize :math:`\sum_s c_s/q_s` subject to
+   attains this lower bound to order :math:`O(N^{-3})`.
+   Here :math:`B_P(N)` is constant within each residue modulo
+   :math:`h_P`. Expanding the lower bound proves the formula
+   for a fixed partition. There are finitely many partitions,
+   and :math:`Z_P^2>0`, so the first two coefficients can
+   be minimized lexicographically.
+
+   For the interval assertion, start with a lexicographic
+   minimizer and put the zero groups first,
+   in increasing order of their chosen finite counts, and
+   the positive groups next, in increasing order of their
+   relaxed counts. Reassign the zero faces that have the
+   smallest floors to the zero groups. When these selected
+   faces are sorted by floor, each floor is no larger than
+   the corresponding ordered floor of the original zero
+   faces. They can therefore meet the same counts at the
+   same total. The remaining coefficients can then be sorted
+   among the positive groups at their old relaxed counts by
+   the exchange from
+   :prf:ref:`prop-finite-design-residue-leading-risk`.
+   This preserves block sizes and cannot raise the relaxed
+   risk. If a previously positive group became all zero,
+   its strictly positive relaxed share could be transferred
+   to the remaining positive groups, strictly reducing the
+   leading cost. The size gcd over all groups would still
+   divide the budget, so this contradicts leading optimality.
+   The set of positive groups therefore keeps its size gcd,
+   and the original zero total remains feasible. Hence the
+   smallest zero total cannot increase. Floors in the positive
+   groups are met eventually because their counts grow linearly.
+
+The reference search uses two interval recurrences. Positive
+groups are appended from the right, keeping the number of
+groups and the gcd of their sizes. Residue feasibility can
+budget is eight at target :math:`3/4`.
+
+
+The minimum proper-control count is attainable on every active
+simplex or product face with a deterministic interior design.
+
+.. prf:proposition:: Interior lattice for the proper controls
+   :label: prop-finite-design-interior-lattice
+
+   Suppose a simplex face has :math:`k` vertices and degree :math:`D\geq k`.
+   Set :math:`r=D-k`. Take the
+   :math:`\binom{D-1}{k-1}` points
+   :math:`t=(\beta+\mathbf 1)/D`, with :math:`\beta` ranging over the
+   nonnegative integer :math:`k`-tuples of sum :math:`r`. The square
+   evaluation matrix of the proper Bernstein basis on these points is
+   nonsingular. On a product face, take all products of these factor
+   points to obtain a nonsingular design of size :math:`p_s`.
+
+.. prf:proof::
+
+   Each proper basis element has all exponents at least one. Dividing
+   by :math:`\prod_i t_i`, which is positive at these points, leaves the
+def create_metastore(options: Options, parallel_worker: bool) -> MetadataStore:
+    """Create the appropriate metadata store."""
+    if options.sqlite_cache:
+        mds: MetadataStore = SqliteMetadataStore(
+            _cache_dir_prefix(options),
+            set_journal_mode=not parallel_worker,
+            num_shards=options.sqlite_num_shards,
+        )
+    else:
+        mds = FilesystemMetadataStore(_cache_dir_prefix(options))
+    return mds
+
+
+def get_meta_ex_name(meta_name: str) -> str:
+    # Convert e.g. foo.bar.meta.ff to foo.bar.meta_ex.ff
+    parts = meta_name.rsplit(".", maxsplit=2)
+    parts[1] = "meta_ex"
+    return ".".join(parts)
+
+
+def get_cache_names(id: str, path: str, options: Options) -> tuple[str, str, str | None]:
+    """Return the file names for the cache files.
+
+simploidal-asymptotic-risk
+simploidal-pareto-research
+simploidal-risk-arbitrary-finite-pooling
+simploidal-risk-assembled-rational-lattice-risk
+simploidal-risk-budget-brackets
+simploidal-risk-capped-target-budget
+simploidal-risk-certified-budget
+simploidal-risk-certified-penalty
+simploidal-risk-convex-budget
+simploidal-risk-exact-pooling-comparison
+simploidal-risk-exact-product-checks
+simploidal-risk-few-reductions
+simploidal-risk-first-pooling-loss
+simploidal-risk-general-capped-target-budget
+simploidal-risk-general-count-conductor
+simploidal-risk-guaranteed-count-budget
+simploidal-risk-identified-cardinal-fibers
+simploidal-risk-joint-growth
+simploidal-risk-label-recurrence
+simploidal-risk-large-budget-search
+simploidal-risk-lattice-risk
+simploidal-risk-lattice-tolerance
+simploidal-risk-marginal-selection
+simploidal-risk-marginal-ties
+simploidal-risk-minimal-pooling
+simploidal-risk-minimum-count-budget
+simploidal-risk-monge-floor-penalty
+simploidal-risk-mypy
+simploidal-risk-ordered-finite-pooling
+simploidal-risk-pooling-duality
+simploidal-risk-pooling-minima
+simploidal-risk-pooling-variance
+simploidal-risk-prime-exponent-tolerance
+simploidal-risk-rare-type-pooling
+simploidal-risk-residue-risk
+simploidal-risk-robust-bipartite-evaluation
+simploidal-risk-robust-bounded-cover
+simploidal-risk-robust-perfect-matching
+simploidal-risk-robust-two-face-target
+simploidal-risk-stable-excess
+simploidal-risk-target-risk-budget
+simploidal-risk-two-count-conductor
+simploidal-risk-two-finite-counts
+simploidal-risk-two-scale-pooling
+simploidal-risk-zero-large-budget
+simploidal-risk-zero-residue-risk
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:PYTHONDONTWRITEBYTECODE='"'1'; @'
+from fractions import Fraction as F
+from itertools import combinations, product
+from tools.risk_research.robust_two_face_target import minimum_two_face_robust_counts
+try:
+    minimum_two_face_robust_counts((), (2, 5), F(1))
+except ValueError as exc:
+    print(type(exc).__name__ + \": \" + str(exc))
+checked = 0
+for n in range(2, 6):
+    edges = list(combinations(range(n), 2))
+    for flags in product((0, 1), repeat=len(edges)):
+        if not any(flags):
+            continue
+        graph = [e for e, active in zip(edges, flags) if active]
+        cover = min(sum(cover) for cover in product((0, 1), repeat=n) if all(cover[u] or cover[v] for u, v in graph))
+        for target in (F(3,4), F(99,100)):
+            budget = min(sum(counts) for counts in product((1, 2), repeat=n) if all(F(1, 2*counts[u]) + F(1, 2*counts[v]) <= target for u, v in graph))
+            assert budget == n + cover
+        checked += 1
+print(checked, 'graphs matched')
+'@ | python -B -
+Get-Item AGENTS.override.md,docs/AGENTS.override.md,docs/AGENTS.md,docs/advanced/AGENTS.override.md,docs/advanced/AGENTS.md -ErrorAction SilentlyContinue | Select-Object FullName" in C:\Users\hamak\Documents\git\simploidal-risk-robust-two-face-target
+ exited 1 in 617ms:
+ValueError: each evaluation profile must supply two nonnegative fractions
+1094 graphs matched
+
+codex
+The solver rejects the empty collection admitted by the proposition. For nonempty finite rational profiles with positive integer floors and a positive rational target, the interval and search arguments hold and both added tests passed. The vertex-cover proof holds for finite simple graphs with at least one edge and targets in [3/4, 1); exact enumeration also matched on 1,094 labeled graphs with two to five vertices at targets 3/4 and 99/100.
+
+Review comment:
+
+- [P3] Align the theorem and solver on empty profile lists — C:/Users/hamak/Documents/git/simploidal-risk-robust-two-face-target/docs/advanced/finite_design_risk.rst:1716-1719
+  `prop-finite-design-robust-two-face-target` admits any finite collection, including an empty one. With floors `(2, 5)` and no profiles, the constraints are vacuously satisfied and the minimum witness is `(2, 5)`, but the proof takes a maximum over the empty set and the reference solver raises `ValueError`. State the nonempty requirement in both the proposition and the solver docstring, or handle the empty case in both. See the proof review's [domain guidance](.agents/skills/review-risk-proof/SKILL.md#L8).
+The solver rejects the empty collection admitted by the proposition. For nonempty finite rational profiles with positive integer floors and a positive rational target, the interval and search arguments hold and both added tests passed. The vertex-cover proof holds for finite simple graphs with at least one edge and targets in [3/4, 1); exact enumeration also matched on 1,094 labeled graphs with two to five vertices at targets 3/4 and 99/100.
+
+Review comment:
+
+- [P3] Align the theorem and solver on empty profile lists — C:/Users/hamak/Documents/git/simploidal-risk-robust-two-face-target/docs/advanced/finite_design_risk.rst:1716-1719
+  `prop-finite-design-robust-two-face-target` admits any finite collection, including an empty one. With floors `(2, 5)` and no profiles, the constraints are vacuously satisfied and the minimum witness is `(2, 5)`, but the proof takes a maximum over the empty set and the reference solver raises `ValueError`. State the nonempty requirement in both the proposition and the solver docstring, or handle the empty case in both. See the proof review's [domain guidance](.agents/skills/review-risk-proof/SKILL.md#L8).
