@@ -207,6 +207,11 @@ Both counts are minimum for these sampling laws.
 The replay checks symmetric and asymmetric cutoff examples with
 rational arithmetic and numerically verifies the probability scaling
 of a side strip and corner square under a Dirichlet density.
+For shapes :math:`(5/4,3/2,3/2)` it also computes exact side
+strip probabilities at dyadic widths, using the
+:math:`\operatorname{Beta}(5/4,3)` side-coordinate marginal.
+The seeded conditional-risk comparisons use 27 sites under those
+asymmetric shapes and eight under symmetric shape :math:`13/10`.
 
 .. code-block:: console
 

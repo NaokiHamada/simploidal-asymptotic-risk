@@ -6,6 +6,8 @@ from itertools import combinations
 from math import log
 from typing import Any
 
+from .fifth_degree_hybrid_triangle_demo import _risk, _symbolic_geometry
+
 
 def _cutoffs(parameters: tuple[Fraction, Fraction, Fraction], rows: int) -> tuple[Fraction, ...]:
     residual = rows - 5
@@ -41,6 +43,36 @@ def _replay_probability_powers(np: Any) -> None:
             previous[name] = mass
 
 
+def _replay_exact_side_mass() -> None:
+    shape = Fraction(5, 4)
+    normalizer = 1 / shape - 2 / (shape + 1) + 1 / (shape + 2)
+    limit = 1 / (shape * normalizer)
+    previous = Fraction(0)
+    print("dirichlet_strip_width exact_mass scaled_mass")
+    for power in (2, 3, 4):
+        root = Fraction(1, 2**power)
+        radius = root**4
+        scaled = (1 / shape - 2 * radius / (shape + 1) + radius**2 / (shape + 2)) / normalizer
+        probability = root**5 * scaled
+        assert previous < scaled < limit
+        previous = scaled
+        print(radius, probability, f"{float(scaled):.6f}")
+    assert abs(float(previous / limit) - 1) < 1e-4
+
+
+def _replay_interior_quantiles(np: Any) -> None:
+    _, _, gram = _symbolic_geometry(np, import_module("sympy"))
+    rng = np.random.default_rng(20261206)
+    print("dirichlet_rows shapes moment_guarantee median_risk 90th_percentile 99th_percentile")
+    for rows, shapes, endpoint in (
+        (27, (1.25, 1.5, 1.5), Fraction(45, 8)),
+        (8, (1.3, 1.3, 1.3), Fraction(7, 6)),
+    ):
+        sites = rng.dirichlet(shapes, size=(4096, rows))[..., :2]
+        quantiles = np.quantile(_risk(np, sites, gram), [0.5, 0.9, 0.99])
+        print(rows, shapes, endpoint, *(f"{value:.6g}" for value in quantiles))
+
+
 def main() -> None:
     maximum = Fraction(21, 20)
     asymmetric = (Fraction(1), Fraction(41, 40), maximum)
@@ -69,7 +101,10 @@ def main() -> None:
         total = 3 + 3 * edge + triangle
         assert total == expected
         print("skeleton", order, edge, triangle, total)
-    _replay_probability_powers(import_module("numpy"))
+    np = import_module("numpy")
+    _replay_probability_powers(np)
+    _replay_exact_side_mass()
+    _replay_interior_quantiles(np)
 
 
 if __name__ == "__main__":
