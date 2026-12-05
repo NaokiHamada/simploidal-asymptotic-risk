@@ -342,6 +342,68 @@ Mean risk from nine uniform readings
 Together with the divergence result for six and seven uniform
 rows, this leaves the mean-risk threshold at eight or nine.
 
+The second moment and large row counts
+---------------------------------------
+
+.. prf:corollary:: Sharp higher moments for uniform quintic triangle designs
+   :label: cor-fifth-degree-uniform-higher-moments
+
+   In the model of :prf:ref:`thm-fifth-degree-nine-uniform-sites`,
+   with :math:`n\ge6` uniform interior readings,
+   :math:`\mathbb E[R^s]<\infty` for
+
+   .. math::
+      0<s<\min\left\{\frac{n-5}{4}+\frac18,\frac n6\right\}.
+
+   The second moment is finite exactly when :math:`n\ge13`.
+   For each :math:`n\ge14`, the full range of finite positive
+   moments is exactly :math:`0<s<n/6`.
+
+.. prf:proof::
+
+   Set :math:`m=n-5`. In the anchor argument, the number
+   of remaining projections is :math:`m`. We thus need the
+   anchor expectation of :math:`I_\eta^m`. In the coefficient
+   averaging step use a density power :math:`p<2`
+   and an integral power :math:`q=mp/(p-1)>2m`.
+   The same interpolation between the uniform subcritical
+   bound and the finite Lebesgue coefficient average allows
+   :math:`\eta` up to :math:`1/2+1/(4m)`, as a strict
+   bound. For :math:`\eta<1/2`, the uniform subcritical
+   bound suffices directly outside the side-square neighborhoods.
+
+   In a side-square neighborhood the radial factor
+   is now :math:`r^{4+m(1-3\eta)}\,dr`. For any
+   :math:`1/3<\eta<(m+5)/(3m)`, this radial integral
+   converges. The uniform angular estimate uses the same
+   interpolation and density powers as above. Combining
+   both regions gives a smallest-Gram sublevel bound
+   of order :math:`t^{m\eta}` at :math:`t^2` for
+   all :math:`\eta` strictly below both limits and
+   sufficiently close to their minimum. Integrating that
+   tail gives the displayed range for :math:`s`.
+
+   For divergence use the direction :math:`h=x^2`.
+   With probability of order :math:`r^n`, all
+   :math:`n` sites lie in :math:`0\le x\le r`. In
+   that event each :math:`|Ph|` is at most a constant
+   times :math:`r^3`, so the risk is bounded below by
+   :math:`c r^{-6}`. Integration of this lower tail
+   shows divergence for :math:`s\ge n/6`, including
+   equality. This excludes the second moment at
+   :math:`n\le12`, while the upper bound includes it
+   at :math:`n=13`. For :math:`n\ge14`, the minimum
+   in the upper bound equals :math:`n/6`.
+
+For a full fifth-degree triangular skeleton with independent
+uniform face designs, combine the corollary with
+:prf:ref:`thm-finite-design-facewise-moments` and
+:prf:ref:`thm-finite-design-interval-moments`. The second
+moment is finite exactly when the triangle receives at least
+thirteen rows and each edge receives at least seventeen rows,
+with at least one reading at each vertex. The minimum total
+is therefore 67 readings.
+
 .. code-block:: console
 
    python -m tools.risk_research.fifth_degree_conic_anchor_density_demo
