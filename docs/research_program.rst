@@ -222,10 +222,12 @@ A directional Gaussian comparison gives a different exact pilot
 allocation for two fixed competitors and accounts explicitly for
 the quadratic remainder. The reproducible three-chart comparison
 records certification, wrong decisions, and excess risk under a
-declared fallback. The next checkpoints are confidence bounds for
-several competing partitions and examples that separate which
-topological features can be identified under objective-value and
-scalarized-solve oracles.
+declared fallback. :doc:`pareto_oracles` gives an explicit
+oracle separation for Pareto component recovery and a case with
+the same front and different decision-space topology. Next,
+test a recovery policy on this oracle benchmark and add a model
+with unknown chart coordinates before interpreting the result
+as recovery for general optimization problems.
 
 Publication
 -----------

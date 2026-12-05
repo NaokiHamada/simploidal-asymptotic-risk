@@ -22,4 +22,5 @@ evaluation measure is specified separately from the sampling proportions.
    research_program
    gap_query_design
    seam_design
+   pareto_oracles
    references
