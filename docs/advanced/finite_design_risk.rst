@@ -1153,6 +1153,105 @@ orders for two fifth-degree triangle configurations.
 
 .. _Carbery and Wright: https://doi.org/10.4310/MRL.2001.v8.n3.a1
 
+Certified fixed sites for a fifth-degree triangle
+-------------------------------------------------
+
+The random-design threshold still permits deterministic full-rank fits with
+six observations. The following designs bound the cost of using explicit
+sites when the boundary controls are exact.
+
+.. prf:proposition:: Near-optimal integer designs for a fifth-degree triangle
+   :label: prop-finite-design-fifth-degree-certified-sites
+
+   Fit the six proper controls of a fifth-degree triangle with known
+   boundary controls and independent reading errors of common variance
+   :math:`\sigma^2`. Evaluate under the uniform probability law.
+   For each row of the table, use the three permutations of
+   :math:`(a,a,1-2a)` and of :math:`(b,b,1-2b)`. Use three readings per
+   orbit at budgets six and seven and nine readings per orbit at budget
+   twenty, distributed equally across the three sites in that orbit.
+   Take the remaining readings at the barycenter.
+
+   .. list-table::
+      :header-rows: 1
+
+      * - Readings
+        - :math:`a`
+        - :math:`b`
+        - Risk coefficient :math:`nR/\sigma^2`
+        - Upper bound on the relative excess over the optimum
+      * - 6
+        - 0.14907
+        - 0.41697
+        - 3.79725823
+        - 1.1%
+      * - 7
+        - 0.15563
+        - 0.43377
+        - 3.78985198
+        - 0.9%
+      * - 20
+        - 0.15363
+        - 0.42921
+        - 3.75975673
+        - 0.1%
+
+   The same relative bounds hold against the optimum over all probability
+   designs, which allow arbitrary real weights.
+
+.. prf:proof::
+
+   Use the six monomials :math:`f=(P x_i^2, P x_i x_j)`,
+   with :math:`P=x_1 x_2 x_3`, as a basis for the proper block. Let
+   :math:`G=\int f f^\top\,d\mu` under uniform evaluation. For a
+   full-rank probability design with information matrix :math:`N`,
+   the coefficient is :math:`F(N)=\operatorname{tr}(G N^{-1})`.
+   A singular design cannot estimate the full proper block.
+
+   Fix a full-rank reference information matrix :math:`M` and let
+   :math:`U` bound :math:`f^\top M^{-1}G M^{-1} f` on the
+   triangle. The Frobenius inner product of
+   :math:`N^{1/2}M^{-1}G^{1/2}` and :math:`N^{-1/2}G^{1/2}` is
+   :math:`F(M)`. The squared Frobenius norms of these matrices are
+   at most :math:`U` and equal to :math:`F(N)`, respectively.
+   Cauchy–Schwarz gives :math:`F(N)\ge F(M)^2/U` for every
+   full-rank probability design.
+
+   Take the reference at :math:`a=0.15253`, :math:`b=0.42655`,
+   with respective orbit masses :math:`0.45781` and :math:`0.46370`
+   divided equally within each orbit. Put the remaining mass at the
+   barycenter. The uniform monomial moments are
+   :math:`2i!j!k!/(i+j+k+2)!` for :math:`x_1^i x_2^j x_3^k`.
+   They give the exact rational :math:`G`, and the rational site
+   coordinates and masses give an invertible rational :math:`M`.
+
+   The certificate below verifies :math:`U=3.757` using only rational
+   and integer arithmetic. Set
+   :math:`(x_1,x_2,x_3)=(s,(1-s)u,(1-s)(1-u))` on the unit square.
+   For each degree-ten monomial :math:`x_1^i x_2^j x_3^k`, its tensor
+   Bernstein coefficient at index :math:`(i,j+r)` is
+   :math:`\binom{i}{r}/[\binom{10}{i}\binom{10}{j+r}]`
+   for :math:`0\le r\le i`, with all other coefficients zero. This
+   follows by degree-elevating the :math:`u^j(1-u)^k` factor to
+   degree ten. After bisection by midpoint de Casteljau subdivision
+   along alternating axes, 140 boxes cover the square and all
+   their coefficients are at most :math:`U`. The Bernstein basis
+   is nonnegative and sums to one on each box. The exact lower
+   bound :math:`F(M)^2/U` is approximately :math:`3.756430715`.
+   Rational evaluation of the three integer designs and comparison
+   with this bound verify the table.
+
+.. code-block:: console
+
+   python -m tools.risk_research.fifth_degree_fixed_sites_demo
+
+For six and seven uniform random sites,
+:prf:ref:`thm-finite-design-higher-degree-proper-moment-bounds`
+gives infinite expected risk. Conditional risk for the fixed sites in the
+table is finite. For twenty independent uniform random sites, Jensen's
+inequality for the inverse quadratic form gives an expected coefficient
+of at least six, since the mean information matrix is :math:`G`.
+
 Concentration and risk for symmetric Dirichlet designs
 ------------------------------------------------------
 
