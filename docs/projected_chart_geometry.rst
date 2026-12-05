@@ -3618,3 +3618,138 @@ variances.
      - 765.42
      - 4155.67
      - 11405.72
+
+
+A moment-envelope certificate for an arbitrary scale law
+---------------------------------------------------------
+
+A fixed number of noise scales is unnecessary for bounding
+the fourth moment of the scalar contrast. Let the independent
+normalized raw variances be :math:`S_1,S_2\in[0,1]`, and
+fix the contrast using the pilot. Conditional on these two
+variances and the latent coordinate, the fourth moment of the
+scalar paired row is a polynomial. Each monomial contribution
+is a mixed Gaussian moment of the pair mean error and half
+difference. If the contrast uses powers through order :math:`K`,
+the degree in either scale is at most :math:`2K`.
+
+Take a common Bernstein degree :math:`d` at least that
+large and expand the conditional polynomial in the two
+scale variables. Let :math:`B_{ij}` be an upper bound
+on the null expected coefficient in positions :math:`i,j`.
+For a specified uniform null these entries are integrals
+over its two intervals. For a coarse null family, the
+quantile-coupling envelope can be applied to each coefficient
+as a function of the latent coordinate. The Bernstein weights
+are nonnegative, so coefficientwise upper bounds also bound
+their mixture.
+
+.. prf:proposition:: A finite dual certificate from scale moment intervals
+   :label: prop-unknown-scale-law-envelope
+
+   Write :math:`p_i=\mathbb E[b_{i,d}(S)]` for the common
+   scale law, where :math:`b_{i,d}` is the degree-:math:`d`
+   Bernstein basis. The vector :math:`p` is a probability
+   vector and the fourth moment is at most
+   :math:`\sum_{ij}p_i p_j B_{ij}`. For
+   :math:`0\le k\le d`, put
+   :math:`\phi_{ik}=\binom{i}{k}/\binom{d}{k}`,
+   with numerator zero if :math:`i<k`. Then
+
+   .. math::
+
+      \sum_i p_i\phi_{ik}=\mathbb E S^k .
+
+   Suppose a noise pilot gives intervals
+   :math:`[\ell_k,u_k]\subset[0,1]` for a selection of
+   scale moments, including the exact order-zero moment.
+   Any constants :math:`t,c_{kl}` with
+
+   .. math::
+
+      B_{ij}\le t+\sum_{k,l}c_{kl}\phi_{ik}\phi_{jl}
+                    \quad\text{for every }i,j
+
+   give the fourth-moment envelope
+
+   .. math::
+
+      t+\sum_{k,l}
+         \max\{c_{kl}\ell_k\ell_l,\ c_{kl}u_ku_l\}.
+
+.. prf:proof::
+
+   Bernstein weights sum to one and the binomial factorial
+   moment identity gives
+   :math:`\sum_i b_{i,d}(s)\phi_{ik}=s^k`.
+   Independence of the raw scales gives the two weight
+   factors :math:`p_i p_j`. Multiplying the certificate
+   inequality by those weights and summing gives products
+   of the two scale moments on the right. Nonnegativity
+   bounds each product by the interval endpoints in the
+   stated sign-dependent expression.
+
+A linear program can search for coefficients of this
+certificate. Given any rational candidate coefficients,
+set :math:`t` to the exact largest residual over
+:math:`i,j`. The resulting upper bound is then certified
+by finitely many rational inequalities. This also allows
+numerical optimization followed by an exact check.
+
+The raw scale moments for the pilot can be recovered to
+any fixed order from normalized pair differences by the
+same cumulant identity as in the two-atom example.
+For :math:`T=(S_1+S_2)/2`,
+:math:`\kappa_k(S)=2^{k-1}\kappa_k(T)`.
+Gaussian divided even moments recover the moments of
+:math:`T`. Interval propagation through the two
+finite moment--cumulant transformations extends the
+pilot to arbitrary bounded scale laws.
+
+
+
+Reference envelope from a few calibrated moments
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For the earlier two-interval null, now fix the reference
+latent distribution and allow any raw Gaussian scale law
+on the given bounded range. Use degree 14 for the
+order-seven scalar contrast. The benchmark draws the
+moment interval centers from the reference mixture. A
+zero interval radius gives the result when those moments
+are supplied exactly. The true fourth moment under the
+reference law is about 0.035606.
+
+.. list-table:: Certified clipping envelopes with incomplete scale information
+   :header-rows: 1
+
+   * - Highest supplied scale moment
+     - Radius of each moment interval
+     - Fourth-moment envelope
+   * - 0
+     - 0
+     - 1.370348
+   * - 1
+     - 0
+     - 0.082873
+   * - 2
+     - 0
+     - 0.037653
+   * - 3
+     - 0
+     - 0.035774
+   * - 5
+     - 0
+     - 0.035607
+   * - 3
+     - 0.001
+     - 0.036227
+
+Here three calibrated moments nearly give the reference-law
+fourth moment without specifying the number of scales.
+The numerical search supplies a candidate dual polynomial.
+The reported bounds use an exact recalculation of its
+intercept and objective after rationalizing its coefficients. The
+displayed envelopes are rounded upward.
+Run :code:`python -m tools.risk_research.projected_scale_moment_envelope`
+with NumPy 2.1.1 and SciPy 1.14.1.

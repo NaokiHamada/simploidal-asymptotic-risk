@@ -275,14 +275,18 @@ restores tilt information in the low-order case. The cost
 calculation compares the number of resets with readings per reset.
 Independent reset contrasts supply variance intervals for
 pilot-based selection. The information guarantee and benchmark
-charge the pilot against the full budget. Unknown symmetric noise
+charge the pilot against the full budget.
+
+Unknown symmetric noise
 cumulants can remove the tilt signal of a variance-only contrast.
 Independent repeat pairs identify the error law at the level of
 the needed moments and restore local information. A joint paired
 covariance gives a plug-in test and a separate finite moment
 radius. The simulation shows the false-rejection cost of a
-variance-only correction. A kurtosis condition permits learned variance envelopes, with
-a matching generic sample order for one feature. Propagating
+variance-only correction.
+
+A kurtosis condition permits learned variance envelopes, with a
+matching generic sample order for one feature. Propagating
 featurewise radii instead of a common bound reduces the
 two-interval radius by more than a factor of three. A bounded
 Gaussian scale mixture admits a pilot for one variance that
@@ -294,19 +298,24 @@ variance pilots give explicit budget orders and an exact scalar
 allocation search. At the benchmark signal, these conservative
 radii still need far more pairs than the asymptotic test. The
 clipped empirical Bernstein rule uses only the moment pilot
-and prices its fourth-moment envelope explicitly. A coarse uniform null family can bound the fourth moment much
+and prices its fourth-moment envelope explicitly.
+
+A coarse uniform null family can bound the fourth moment much
 more tightly than a supremum over individual latent positions.
 The simulation shows the resulting gain in finite rejection
 rates. A confidence interval for a two-scale mixture weight
 gives exact fourth-moment and pilot-product envelopes.
 Expanding the joint null mean retains sign cancellations when
-the noise weight and support are uncertain. The next
-first three moments of the normalized pair scale recover both
+the noise weight and support are uncertain.
+
+The first three moments of the normalized pair scale recover both
 raw component variances and their mixture weight. Upper and
 lower bounds separate the cost of detecting scale variation
-from the harder cost of recovering its mixture weight. The next
-checkpoint is to propagate calibrated scale intervals through
-the finite test without assuming a fixed number of noise scales.
+from the harder cost of recovering its mixture weight. A Bernstein
+certificate bounds the test fourth moment from a few calibrated
+scale moment intervals, without fixing the number of scales.
+The next checkpoint is to charge the calibration sample and
+choose how many scale moments are worth measuring.
 
 Publication
 -----------
