@@ -129,6 +129,9 @@ Use existing finite-sample results
   allocation is optimal for that objective, for the realized finite design,
   or for an approximation. Record how shared controls transfer errors across
   incident charts and how observation costs enter the budget.
+  With independent noisy endpoint estimates, the interval designs in
+  :doc:`interval_noisy_boundary_design` characterize how the optimal
+  number of interior sites changes with the noise, at every degree.
 * **Approximate charts.** Combine the fixed-design bias result
   :prf:ref:`thm-finite-design-skeleton-bias` with the variance calculation
   when their assumptions apply. This gives a common comparison for low

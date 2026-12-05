@@ -32,6 +32,7 @@ evaluation measure is specified separately from the sampling proportions.
    tree_mixed_degree_budget
    gap_query_design
    seam_design
+   interval_noisy_boundary_design
    pareto_oracles
    passive_topology
    projected_chart_geometry
