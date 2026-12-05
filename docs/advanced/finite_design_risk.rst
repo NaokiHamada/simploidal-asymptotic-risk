@@ -2081,6 +2081,135 @@ The replay checks the polynomial certificate, isolates the
 two added-design radii using rational endpoints, and verifies
 the strict improvement with exact rational arithmetic.
 
+The exact limiting quartic design
+---------------------------------
+
+The limiting boundary-transfer optimization is a reciprocal-product
+cubature problem. A finite grid suggests a support pattern.
+The proof below gives an algebraic design and a global certificate
+on the whole triangle.
+
+.. prf:theorem:: Optimal quartic design for the uniform boundary transfer
+   :label: thm-finite-design-quartic-transfer-optimal-cubature
+
+   The probability design matching the uniform quartic boundary
+   transfer that minimizes the interior prediction risk is unique
+   and has ten sites. Its interior risk coefficient is
+   approximately 2.393789492657.
+
+.. prf:proof::
+
+   Write :math:`u=e_2` and :math:`v=P=e_3`. For the
+   probability measure reweighted by :math:`P` take three
+   permutation orbits. The first is the barycenter with
+   invariants :math:`(u_0,v_0)=(1/3,1/27)`. The second
+   has the form :math:`x(t)` of the fixed-site theorem,
+   with :math:`t` near -0.35224. Let :math:`(u_1,v_1)`
+   be its invariants and let :math:`\ell(u)` be the affine
+   function interpolating :math:`v_0,v_1` at :math:`u_0,u_1`.
+
+   Use :math:`\mathbb E` for the target shape-two Dirichlet
+   moments, and set :math:`b_1=\mathbb E[v-\ell(u)]`,
+   :math:`b_2=\mathbb E[u(v-\ell(u))]` and
+   :math:`u_2=b_2/b_1`. Choose the three orbit masses
+   :math:`w_0,w_1,w_2` by matching the moments of
+   :math:`1,u,u^2` at the three :math:`u_i`. Set
+   :math:`v_2=\ell(u_2)+b_1/w_2` so that the
+   :math:`v,uv` moments also match. The third orbit uses
+   the roots of :math:`z^3-z^2+u_2 z-v_2` as barycentric
+   coordinates. The resulting coefficient is
+   :math:`U(t)=\sum_i w_i/(20v_i)`, by the
+   boundary-transfer proposition.
+
+   Choose :math:`t_*` as the unique zero of
+   :math:`U'(t)` in :math:`(-0.353,-0.352)`. The
+   replay isolates this zero and gives
+   :math:`t_*\approx -0.352238965048342`. The
+   masses are positive and the cubic has three distinct
+   positive roots, verified by exact sign changes in
+   disjoint rational intervals. The orbits therefore
+   have one, three, and six sites. Symmetry and the five
+   moment equalities give a degree-five cubature.
+
+   Let :math:`Q` be the polynomial in the span of
+   :math:`1,u,v,u^2,uv` agreeing with :math:`1/v`
+   at the three orbit invariants and satisfying
+   :math:`\partial_u Q(u_2,v_2)=0` and
+   :math:`\partial_v Q(u_2,v_2)=-v_2^{-2}`.
+   Equivalently, with :math:`h=u-u_2`, write
+   :math:`Q=a(u)-c(u)v` with
+
+   .. math::
+
+      a(u)=2/v_2+B v_2 h+A h^2,qquad
+      c(u)=1/v_2^2+B h.
+
+   Here :math:`A,B` solve the two value equations at
+   the first two orbits. Exactness of :math:`Q` gives
+   :math:`\int Q\,d\nu=20U(t_*)` for every admissible
+   cubature :math:`\nu`.
+
+   We verify :math:`vQ\le1` on the simplex, with
+   equality only at the designated sites. On the
+   boundary :math:`vQ=0`. At two equal coordinates
+   use the path :math:`x(r)`, with
+   :math:`u=(1-r^2)/3` and
+   :math:`v=(1-3r^2+2r^3)/27`. Its sensitivity
+   derivative has factors :math:`r(r-1)`. After
+   removing them the degree-five quotient has one
+   root in each of five disjoint rational intervals.
+   One lies outside :math:`[-1/2,1]`. The first
+   equals :math:`t_*`: substituting :math:`r=t`
+   makes its numerator divisible by the numerator of
+   :math:`U'(t)`. The replay checks these polynomial
+   identities and sign changes with rational arithmetic
+   on an isolating interval for :math:`t_*`.
+   At :math:`r=0,t_*` the value is one. At the other
+   radial critical points and at the boundary endpoints
+   the value is strictly below one.
+
+   At an interior extremum with distinct coordinates,
+   the Jacobian to :math:`(u,v)` is invertible. The
+   two stationary equations reduce to
+   :math:`v=a'(u)/c'(u)` and
+   :math:`a(u)-2c(u)a'(u)/c'(u)=0`.
+   The latter is quadratic and has the root :math:`u_2`,
+   at which the value is one. The replay uses the sum
+   of its roots and interval arithmetic to bound the
+   value at the other stationary point strictly below
+   one. Thus :math:`P^{-1}\ge Q` throughout the
+   interior, proving optimality.
+
+   Every optimal cubature is supported on the equality
+   sites. Its masses are unique because evaluations of
+   polynomials through degree five span all values on
+   these ten sites. To see this on the six distinct-coordinate
+   sites, multiply any quadratic by the alternating product
+   :math:`\prod_{i<j}(x_i-x_j)`. This vanishes on the
+   other orbits. Restrictions of quadratics on the
+   six sites, which lie on a circle, span five dimensions:
+   they are trigonometric polynomials of degree at most two,
+   which cannot have six distinct zeros unless identically
+   zero. The alternating product gives a rank-five
+   subspace whose values sum to zero on that orbit,
+   because antisymmetrizing a polynomial of degree at
+   most two gives zero. Add the symmetric polynomial
+   :math:`(u-u_0)(u-u_1)` to span the sixth dimension.
+   For the three repeated-coordinate sites use affine
+   polynomials times :math:`(u-u_0)(u-u_2)`, and for
+   the barycenter use :math:`(u-u_1)(u-u_2)`.
+   These also vanish on the other orbits. Hence the
+   moments uniquely determine all weights. Dividing
+   them by :math:`P` and renormalizing gives the unique
+   optimal interior design.
+
+.. code-block:: console
+
+   python -m tools.risk_research.certified_quartic_cubature_demo
+
+The certificate uses exact polynomial and interval arithmetic for
+the defining root, feasibility, and all critical-point checks.
+
 Joint budget for the boundary and the interior
 ----------------------------------------------
 
