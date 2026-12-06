@@ -40,6 +40,7 @@ evaluation measure is specified separately from the sampling proportions.
    covariance_calibration_break_even
    reuse_gaussian_covariance_pilots
    calibrate_batch_correlation
+   joint_pilot_fitting_budget
    correlated_gaussian_replicates
    replicate_batch_budget
    matrix_replicate_batches

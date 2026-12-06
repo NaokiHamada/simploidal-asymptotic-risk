@@ -160,6 +160,17 @@ Use existing finite-sample results
   :doc:`logarithmic_jitter_allocation` determines which sites dominate
   the proposal cost when some acceptance probabilities have logarithmic
   factors.
+  With one proper control, :doc:`single_control_boundary_transfer`
+  gives exact transfer-matching designs on an interval and a triangle
+  and certified bounds in a tetrahedron.
+  For the quintic triangle, eight rows also suffice for finite mean
+  risk under Dirichlet sampling with all shape parameters at least one.
+  The exact moment thresholds for densities bounded by the barycentric
+  product are given in
+  :prf:ref:`thm-finite-design-quadratic-proper-sharp-moments`.
+* **Covariance calibration and repeated readings.** State which noise
+  components are shared across readings, which observations calibrate
+  them, and whether those observations also contribute to the fit.
   :doc:`covariance_uniform_jitter` gives a sitewise guarantee
   without calibrating the observation covariance, assuming the
   same covariance for the reference and displaced designs.
@@ -169,6 +180,9 @@ Use existing finite-sample results
   paired pilot vectors and charges those readings to the design.
   :doc:`calibrate_batch_correlation` uses Gaussian contrasts to
   calibrate shared replicate noise and reuse the pilot mean.
+  :doc:`joint_pilot_fitting_budget` charges calibration and fitting
+  to one budget and gives a uniform expected risk guarantee relative
+  to the oracle with known covariance.
   :doc:`covariance_calibration_break_even` compares the pilot
   expense with proposal savings across repeated fits.
   :doc:`reuse_gaussian_covariance_pilots` gives the conditional
@@ -194,14 +208,6 @@ Use existing finite-sample results
   :doc:`fractional_batch_certificates` bounds the optimality
   gap of a proposed budget allocation without an exact solve
   of the fractional relaxation.
-  With one proper control, :doc:`single_control_boundary_transfer`
-  gives exact transfer-matching designs on an interval and a triangle
-  and certified bounds in a tetrahedron.
-  For the quintic triangle, eight rows also suffice for finite mean
-  risk under Dirichlet sampling with all shape parameters at least one.
-  The exact moment thresholds for densities bounded by the barycentric
-  product are given in
-  :prf:ref:`thm-finite-design-quadratic-proper-sharp-moments`.
 * **Allocation under a fixed budget or target risk.** Start with the current
   results for the applicable design family and its constraints. For example,
   :prf:ref:`thm-finite-design-integer-allocation` gives the exact count
