@@ -44,8 +44,8 @@ quantiles of that distribution with total tail probability
 
     \left[\max(0,T/f_u-1/m),\ \max(0,T/f_l-1/m)\right]
 
-has coverage :math:` 1-\delta` for :math:`t>0` and
-:math:` 1-\delta/2` at :math:`t=0`. For positive
+has coverage :math:`1-\delta` for :math:`t>0` and
+:math:`1-\delta/2` at :math:`t=0`. For positive
 :math:`t`, projecting the endpoints onto the nonnegative
 axis preserves the coverage event. At zero, the event
 requires only that the projected lower endpoint be zero.
@@ -136,7 +136,7 @@ weights guarantee worst ratio :math:`\widehat r` on
 the reported interval, the comparison of conditional
 prediction risk to that oracle is at most
 :math:`\widehat r` with pilot probability at least
-:math:` 1-\delta`. The probability is over the pilot
+:math:`1-\delta`. The probability is over the pilot
 contrasts used to choose the design.
 
 The replay compares feasible pilot depths, checks interval

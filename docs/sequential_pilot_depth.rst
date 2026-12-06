@@ -3,10 +3,10 @@ Sequential pilot batches near a depth transition
 
 The fixed pilot count in :doc:`joint_pilot_fitting_budget`
 gives a uniform relative risk bound of
-:math:` 1+O(B^{-1/3})`. If the uncertainty interval meets
+:math:`1+O(B^{-1/3})`. If the uncertainty interval meets
 only one depth transition, stopping calibration using its
 contrasts improves the bound to
-:math:` 1+O(\sqrt{\log B/B})`.
+:math:`1+O(\sqrt{\log B/B})`.
 
 Use the same fixed-design Gaussian model and common
 budget :math:`B`. Let the interval :math:`[a,b]` with
@@ -47,14 +47,14 @@ For a normalized chi-squared variate :math:`Z` with
 :math:`\nu` degrees of freedom, the exponential moment
 formula gives
 :math:`\Pr(|Z-1|>x)\le2\exp(-\nu x^2/8)` for
-:math:` 0<x\le1/2`. The two Chernoff exponents are
+:math:`0<x\le1/2`. The two Chernoff exponents are
 :math:`\nu(x-\log(1+x))/2` and
 :math:`\nu(-x-\log(1-x))/2`. The corresponding
 expressions in parentheses are at least :math:`x^2/3`
 and :math:`x^2/2` by integrating their derivatives.
 When both normalized chi-squared factors of the F statistic
 lie within :math:`x_j` of one, their ratio lies within
-:math:` 4x_j` of one. Both degrees of freedom are at
+:math:`4x_j` of one. Both degrees of freedom are at
 least :math:`g_j/2`. Hence
 :math:`|\widehat t_j-t|\le r_j` for all possible
 blocks outside an event of probability :math:`O(B^{-3})`,

@@ -10,8 +10,8 @@ variance multiplier and can spend the full budget on fitting.
 Keep a fixed invertible interpolation design and the Gaussian
 model of :doc:`replicate_batch_budget`. Assume the shared
 multiplier :math:`t` lies in a specified interval
-:math:`[a,b]` with :math:` 0<a\le b`. Let
-:math:` d_m=h+cm` be the cost of a batch and
+:math:`[a,b]` with :math:`0<a\le b`. Let
+:math:`d_m=h+cm` be the cost of a batch and
 :math:`w_m(t)=d_m(t+1/m)` the risk per unit of inverse
 budget for a design at depth :math:`m`. Let
 :math:`m_*(s)` be the smallest minimizer of :math:`w_m(s)`
@@ -44,7 +44,7 @@ is at most :math:`\tau_g^2`, where
 
 Indeed :math:`(\nu_w-2)F_{\nu_b,\nu_w}/\nu_w` has
 mean one. Its second moment is the product of
-:math:` 1+2/\nu_b` and
+:math:`1+2/\nu_b` and
 :math:`(\nu_w-2)/(\nu_w-4)`, from the independent
 chi-squared factors and the inverse first and second moments
 of the denominator. Projection onto :math:`[a,b]` also
@@ -136,7 +136,7 @@ at every :math:`t`. Indeed the ratio is the maximum over
 :math:`m\in\mathcal M` of the fractional linear functions
 :math:`w_{m_0}(t)/w_m(t)`, each of which is monotone or
 constant. Thus the arithmetic mean is at most
-:math:` 1+\rho\Delta_0+D|\widehat t-t|`. Combining it
+:math:`1+\rho\Delta_0+D|\widehat t-t|`. Combining it
 with the quadratic weight penalty and
 :math:`|\widehat t-t|\le b-a` gives
 
@@ -150,7 +150,7 @@ with the quadratic weight penalty and
 
 For fixed pilot depth and costs, taking the pilot count
 of order :math:`B^{2/3}` makes both guarantees
-:math:` 1+O(B^{-1/3})` uniformly over :math:`[a,b]`.
+:math:`1+O(B^{-1/3})` uniformly over :math:`[a,b]`.
 The pilot cost contributes :math:`O(g/B)` and choosing
 the fitting depth contributes :math:`O(g^{-1/2})`.
 The error from the estimated pooling weight is quadratic

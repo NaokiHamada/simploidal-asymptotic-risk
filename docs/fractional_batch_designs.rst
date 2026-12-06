@@ -166,7 +166,7 @@ Thus for :math:`\eta R<g_0` the grid information satisfies
        \succeq (1-\eta R/g_0)P_\lambda.
 
 Reoptimizing the fixed weights for the grid design yields
-worst ratio at most :math:` R/(1-\eta R/g_0)` relative to
+worst ratio at most :math:`R/(1-\eta R/g_0)` relative to
 the original oracle. The guarantee uses the full covariance
 uncertainty set, because the information comparison holds
 for each mixture of its vertices.
