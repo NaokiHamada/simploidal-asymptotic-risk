@@ -1,5 +1,5 @@
 Optimality bounds for fractional batch designs
-=============================================
+==============================================
 
 The fractional relaxation in :doc:`fractional_batch_designs`
 gives an integer lower bound if it can be solved. The
