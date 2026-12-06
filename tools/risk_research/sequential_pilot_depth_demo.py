@@ -4,6 +4,15 @@ from math import log, sqrt
 from random import Random
 
 
+def _projected_pilot_estimate(
+    rng: Random, block: int, shared: float, lower: float, upper: float
+) -> float:
+    numerator = rng.gammavariate((block - 1) / 2, 2 / (block - 1))
+    denominator = rng.gammavariate(block / 2, 2 / block)
+    statistic = (shared + 0.5) * numerator / denominator
+    return min(upper, max(lower, statistic - 0.5))
+
+
 def _stopping_pilot(
     rng: Random, budget: int, shared: float, lower: float, upper: float
 ) -> tuple[int, int, float, bool]:
@@ -14,10 +23,7 @@ def _stopping_pilot(
     total, block = 0, 2
     covers = True
     while True:
-        numerator = rng.gammavariate((block - 1) / 2, 2 / (block - 1))
-        denominator = rng.gammavariate(block / 2, 2 / block)
-        statistic = (shared + 1 / pilot_depth) * numerator / denominator
-        estimate = min(upper, max(lower, statistic - 1 / pilot_depth))
+        estimate = _projected_pilot_estimate(rng, block, shared, lower, upper)
         radius = min(
             upper - lower, 32 * (upper + 1 / pilot_depth) * sqrt(log(budget) / block)
         )
