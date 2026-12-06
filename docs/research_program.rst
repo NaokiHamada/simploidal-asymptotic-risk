@@ -185,6 +185,8 @@ Use existing finite-sample results
   to the oracle with known covariance.
   :doc:`sequential_pilot_depth` improves that bound when calibration
   can stop in stages near a single change in the optimal batch depth.
+  :doc:`pilot_depth_lower_bound` gives an information lower bound
+  for adaptive depth selection at that change.
   :doc:`covariance_calibration_break_even` compares the pilot
   expense with proposal savings across repeated fits.
   :doc:`reuse_gaussian_covariance_pilots` gives the conditional
