@@ -3,9 +3,9 @@ A risk lower bound near a batch-depth transition
 
 The sequential allocation in :doc:`sequential_pilot_depth`
 achieves an expected relative risk of
-:math:` 1+O(\sqrt{\log B/B})` near one depth transition.
+:math:`1+O(\sqrt{\log B/B})` near one depth transition.
 An information lower bound shows that a uniform guarantee
-cannot improve on :math:` 1+\Omega(B^{-1/2})` for the
+cannot improve on :math:`1+\Omega(B^{-1/2})` for the
 allocation problem, even with adaptive batch depths.
 
 Keep the fixed-design Gaussian model, with independent
@@ -66,7 +66,7 @@ observations, padding the transcript with a fixed null
 symbol after stopping. The transcript relative entropy
 is at most :math:`C\kappa^2/(h+c)`. For sufficiently
 small :math:`\kappa`, Pinsker's inequality gives total
-variation at most :math:` 1/2`.
+variation at most :math:`1/2`.
 
 The cost of choosing the wrong depth
 ------------------------------------
@@ -74,7 +74,7 @@ The cost of choosing the wrong depth
 The best depth is :math:`m+1` at :math:`t_{-}` and
 :math:`m` at :math:`t_{+}`. In either case the relative
 loss of precision per unit cost from using the other
-depth is :math:` 1-W(t_\pm)/w_j(t_\pm)`, which is at
+depth is :math:`1-W(t_\pm)/w_j(t_\pm)`, which is at
 least a fixed positive constant times :math:`B^{-1/2}`
 because their risk coefficients differ by
 :math:`c\kappa/\sqrt B`. All other depths have a gap
@@ -118,7 +118,7 @@ best depth. For a realized full-rank allocation,
 A design without readings has infinite risk and satisfies
 the same lower bound. Thus for some :math:`t\in\{t_-,t_+\}`,
 the expected ratio is at least
-:math:` 1+\Omega(B^{-1/2})` for sufficiently large
+:math:`1+\Omega(B^{-1/2})` for sufficiently large
 :math:`B`. The sequential upper bound differs in order by
 at most a factor of :math:`\sqrt{\log B}`.
 
