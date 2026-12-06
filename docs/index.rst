@@ -43,6 +43,7 @@ evaluation measure is specified separately from the sampling proportions.
    joint_pilot_fitting_budget
    sequential_pilot_depth
    pilot_depth_lower_bound
+   optimal_pilot_transition_rate
    correlated_gaussian_replicates
    replicate_batch_budget
    matrix_replicate_batches
