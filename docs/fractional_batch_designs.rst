@@ -124,7 +124,7 @@ D_{(j,m)}(\lambda)` for :math:`m>m_0` and all
 :math:`m_0` can only improve the fractional objective.
 
 Approximating continuous site choices by a grid
-----------------------------------------------
+-----------------------------------------------
 
 Suppose each type allows sites to vary in a compact metric
 space and only its design matrix :math:`F_j(z)` depends on the
