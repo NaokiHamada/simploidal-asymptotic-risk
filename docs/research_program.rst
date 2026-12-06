@@ -187,6 +187,10 @@ Use existing finite-sample results
   :doc:`candidate_batch_designs` also allocates readings across
   different candidate geometries, including complementary
   rank-deficient designs.
+  :doc:`fractional_batch_designs` bounds the resulting integer
+  optimum using sparse fractional allocations and budget-feasible
+  rounding and controls the effect of replacing continuous site
+  choices by a grid.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.

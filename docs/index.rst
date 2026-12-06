@@ -44,6 +44,7 @@ evaluation measure is specified separately from the sampling proportions.
    replicate_batch_budget
    matrix_replicate_batches
    candidate_batch_designs
+   fractional_batch_designs
    single_control_boundary_transfer
    zdt3_dominance_certificates
    zdt3_joint_structure_fit
