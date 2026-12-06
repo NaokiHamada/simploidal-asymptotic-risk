@@ -191,6 +191,9 @@ Use existing finite-sample results
   optimum using sparse fractional allocations and budget-feasible
   rounding and controls the effect of replacing continuous site
   choices by a grid.
+  :doc:`fractional_batch_certificates` bounds the optimality
+  gap of a proposed budget allocation without an exact solve
+  of the fractional relaxation.
   With one proper control, :doc:`single_control_boundary_transfer`
   gives exact transfer-matching designs on an interval and a triangle
   and certified bounds in a tetrahedron.
