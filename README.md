@@ -9,6 +9,7 @@ or dimension grows, and comparisons with joint least squares.
 [Read the PDF](https://github.com/NaokiHamada/simploidal-asymptotic-risk/releases/latest/download/asymptotic-risk.pdf)
 · [Download the TeX source and style files](https://github.com/NaokiHamada/simploidal-asymptotic-risk/releases/latest/download/asymptotic-risk-tex.zip)
 · [Research tools and certificates](tools/risk_research/README.md)
+· [Japanese slides](slides/README.md)
 
 ## Build the monograph
 
