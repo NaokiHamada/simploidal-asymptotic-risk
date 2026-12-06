@@ -71,8 +71,8 @@ variation at most :math:` 1/2`.
 The cost of choosing the wrong depth
 ------------------------------------
 
-The best depth is :math:`m+1` at :math:`t_-` and
-:math:`m` at :math:`t_+`. In either case the relative
+The best depth is :math:`m+1` at :math:`t_{-}` and
+:math:`m` at :math:`t_{+}`. In either case the relative
 loss of precision per unit cost from using the other
 depth is :math:` 1-W(t_\pm)/w_j(t_\pm)`, which is at
 least a fixed positive constant times :math:`B^{-1/2}`
@@ -89,9 +89,9 @@ on all nonoptimal precision losses.
 Let :math:`S` be the fraction of the budget spent on depth
 :math:`m+1`. The relative loss of precision compared with
 :math:`B/W(t)` is :math:`L(t)=1-W(t)P(t)/B`.
-At :math:`t_-` we have :math:`L(t_-)\ge
+At :math:`t_{-}` we have :math:`L(t_{-})\ge
 \gamma_B(1-S)`, including the unspent budget.
-At :math:`t_+` we have :math:`L(t_+)\ge\gamma_B S`.
+At :math:`t_{+}` we have :math:`L(t_{+})\ge\gamma_B S`.
 Because :math:`S\in[0,1]`, the difference between its
 two expectations is bounded by the transcript total
 variation. Therefore
