@@ -96,7 +96,7 @@ One depth when the shared covariance is uncertain
 -------------------------------------------------
 
 Suppose the shared variance multiplier is only known to lie in an
-interval :math:`[a,b]` with :math:` 0\le a\le b`. Choose a depth
+interval :math:`[a,b]` with :math:`0\le a\le b`. Choose a depth
 :math:`m` before sampling and open
 :math:`g_m=\lfloor B/(h+cm)\rfloor` batches at that depth. Equal
 weights on the batch means are optimal for every :math:`t` in
@@ -117,7 +117,7 @@ chosen uniform depth is exactly
 
 Evaluate the finite-budget oracle at the two endpoints and
 minimize this expression over the feasible depths
-:math:` 1\le m\le\lfloor(B-h)/c\rfloor`. This gives the
+:math:`1\le m\le\lfloor(B-h)/c\rfloor`. This gives the
 minimax relative-risk design among uniform depths, including
 budget rounding and the possibility that the oracle uses
 unequal depths.
@@ -137,7 +137,7 @@ endpoint ratios.
 
 For example, with :math:`(B,h,c)=(37,7,2)` and
 :math:`t\in[0,1]`, one minimizer opens two batches of five
-readings and has worst risk ratio :math:` 3/2`. The endpoint
+readings and has worst risk ratio :math:`3/2`. The endpoint
 oracles use one batch of fifteen at zero and three batches of
 sizes two, three and three at one.
 
@@ -164,7 +164,7 @@ the endpoint ratios :math:`L_a(w)` and
 
    L_s(w)=P_B(s)\sum_i(s+1/m_i)w_i^2 .
 
-For :math:` 0\le\lambda\le1` define
+For :math:`0\le\lambda\le1` define
 
 .. math::
 
@@ -206,7 +206,7 @@ and weights for each :math:`t`.
 In the same :math:`(B,h,c)=(37,7,2)` example, the minimax
 allocation opens batches of sizes five and six and uses
 weights :math:`(5/11,6/11)`. The worst relative risk is
-:math:` 15/11`, compared with :math:` 3/2` for a single
+:math:`15/11`, compared with :math:`3/2` for a single
 common depth.
 
 The replay checks the fixed-weight construction by enumerating

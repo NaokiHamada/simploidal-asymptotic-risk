@@ -183,6 +183,8 @@ Use existing finite-sample results
   :doc:`joint_pilot_fitting_budget` charges calibration and fitting
   to one budget and gives a uniform expected risk guarantee relative
   to the oracle with known covariance.
+  :doc:`sequential_pilot_depth` improves that bound when calibration
+  can stop in stages near a single change in the optimal batch depth.
   :doc:`covariance_calibration_break_even` compares the pilot
   expense with proposal savings across repeated fits.
   :doc:`reuse_gaussian_covariance_pilots` gives the conditional

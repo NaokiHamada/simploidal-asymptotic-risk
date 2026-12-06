@@ -60,7 +60,7 @@ If the support of :math:`x` has total batch cost
 :math:`\widehat n_a\ge\alpha n_a` with
 :math:`\alpha=1-D/B`. Using the same weights on the
 action means is still unbiased. Their covariance at each
-vertex is at most :math:` 1/\alpha` times its fractional value
+vertex is at most :math:`1/\alpha` times its fractional value
 in positive semidefinite order. Thus the integer optimum lies
 between :math:`j^2/s` and :math:`U/\alpha` without a second
 optimization over weights. Evaluating those weights at the
