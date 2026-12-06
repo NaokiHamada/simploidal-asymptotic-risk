@@ -5,6 +5,8 @@ from typing import Any
 
 import sympy as sp
 
+from tools.risk_research.matrix_replicate_batches_demo import _minimax_bounds
+
 
 def _compress(columns: Any, original: tuple[Any, ...]) -> tuple[Any, ...]:
     weights = list(original)
@@ -21,6 +23,49 @@ def _compress(columns: Any, original: tuple[Any, ...]) -> tuple[Any, ...]:
         active = [index for index in active if weights[index] > 0]
     assert columns * sp.Matrix(weights) == columns * sp.Matrix(original)
     return tuple(weights)
+
+
+def _check_spatial_grid() -> None:
+    sites = (sp.Rational(1, 9), sp.Rational(4, 9), sp.Rational(8, 9))
+    left = tuple(sp.diag(value) for value in (1, 2, 3))
+    right = tuple(sp.diag(value) for value in (3, 2, 1))
+    gram = sp.eye(2)
+    designs = tuple(sp.Matrix([[1 - site, site]]) for site in sites)
+    _, original, _ = _minimax_bounds(left, right, designs, gram)
+
+    for resolution in (256, 1024):
+        grid = tuple(
+            sp.Rational(sp.floor(resolution * site + sp.S.Half), resolution)
+            for site in sites
+        )
+        grid_designs = tuple(sp.Matrix([[1 - site, site]]) for site in grid)
+        _, rounded, _ = _minimax_bounds(left, right, grid_designs, gram)
+        # Costs 2, 3 and 4 give B=9 and d_min=2. Use M_F=1 and L_F<=2.
+        delta = sp.Rational(1, 2 * resolution)
+        eta = 18 * delta
+        bound = original / (1 - eta * original)
+        assert rounded <= bound
+
+        for step in range(9):
+            mixing = sp.Rational(step, 8)
+            variances = tuple(
+                mixing * a + (1 - mixing) * b for a, b in zip(left, right, strict=True)
+            )
+            change = sum(
+                (
+                    new.T * cov.inv() * new - old.T * cov.inv() * old
+                    for cov, old, new in zip(
+                        variances, designs, grid_designs, strict=True
+                    )
+                ),
+                sp.zeros(2),
+            )
+            assert (eta * sp.eye(2) + change).is_positive_semidefinite
+            assert (eta * sp.eye(2) - change).is_positive_semidefinite
+        print(
+            f"grid_resolution={resolution} ratio={float(rounded):.9g} "
+            f"grid_bound={float(bound):.9g}"
+        )
 
 
 def main() -> None:
@@ -116,6 +161,7 @@ def main() -> None:
             for depth in range(2, 13)
         ]
         assert all(a >= b for a, b in pairwise(densities))
+    _check_spatial_grid()
 
 
 if __name__ == "__main__":

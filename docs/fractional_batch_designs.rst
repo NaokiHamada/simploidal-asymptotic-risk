@@ -123,10 +123,76 @@ D_{(j,m)}(\lambda)` for :math:`m>m_0` and all
 :math:`\lambda`. Moving the spending share to depth
 :math:`m_0` can only improve the fractional objective.
 
+Approximating continuous site choices by a grid
+----------------------------------------------
+
+Suppose each type allows sites to vary in a compact metric
+space and only its design matrix :math:`F_j(z)` depends on the
+site choice :math:`z`. Keep the batch costs and covariance
+pairs fixed for that type and depth. Replace every site
+choice by a point of the same type within distance :math:`\delta`
+in a finite grid. The budget is unchanged. The following
+bound covers integer allocations and fractional spending
+shares.
+
+Assume uniformly that :math:`\|F_j(z)\|\le M_F` and
+:math:`\|F_j(z)-F_j(z')\|\le L_F\,\mathrm{dist}(z,z')`
+in operator norm. Let :math:`d_{\min}>0` be a lower bound on
+the action costs and :math:`\mu>0` a lower eigenvalue bound
+for the mixed, normalized covariances
+:math:`C_a(\lambda)`. Such a bound exists for finitely many
+types, allowable depths and covariance vertices. Expanding
+the difference of the two quadratic products in each
+:math:`D_a(\lambda)` gives
+
+.. math::
+
+   \|D_a(\lambda;z)-D_a(\lambda;z')\|
+       \le \frac{2M_F L_F\delta}{d_{\min}\mu}.
+
+For the accumulated information the error is at most
+:math:`\eta=2BM_F L_F\delta/(d_{\min}\mu)`, uniformly in
+:math:`\lambda`. Write :math:`g_0=\lambda_{\min}(G)>0`.
+If the original design has worst ratio :math:`R<\infty`,
+then :math:`\operatorname{tr}(GP_\lambda^{-1})\ge
+g_0/\lambda_{\min}(P_\lambda)` implies
+:math:`P_\lambda\succeq(g_0/R)I` for every mixture.
+Thus for :math:`\eta R<g_0` the grid information satisfies
+
+.. math::
+
+   P_{\lambda,\mathrm{grid}}
+       \succeq P_\lambda-\eta I
+       \succeq (1-\eta R/g_0)P_\lambda.
+
+Reoptimizing the fixed weights for the grid design yields
+worst ratio at most :math:` R/(1-\eta R/g_0)` relative to
+the original oracle. The guarantee uses the full covariance
+uncertainty set, because the information comparison holds
+for each mixture of its vertices.
+
+If the oracle is also replaced by its grid optimum, let
+:math:`Q_k^\mathrm{grid}` denote that optimum at vertex
+:math:`k` and retain :math:`Q_k` for the original
+continuous-site oracle. Apply the same information bound
+to the original oracle design at that vertex, where the
+normalized risk is one. Then
+
+.. math::
+
+   Q_k \le Q_k^\mathrm{grid} \le \frac{Q_k}{1-\eta/g_0}
+   \qquad (\eta<g_0).
+
+Hence a guarantee expressed relative to the grid oracle can
+be converted to one against the original oracle by multiplying
+the reported ratio by at most :math:`(1-\eta/g_0)^{-1}`.
+
 In the replay, the worst mixture is the midpoint by symmetry.
 Exact support reduction preserves its objective and derivative
 while reducing eight actions to five. The rounded design then
-costs 109 under a budget of 120.
+costs 109 under a budget of 120. A separate example compares
+the risks for two site grids against the information perturbation
+bound.
 
 .. code-block:: console
 
