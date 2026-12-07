@@ -6,6 +6,14 @@ assembled simploidal sets. The monograph covers optimal sample allocation,
 closed forms and recurrences for individual coefficients, bounds as degree
 or dimension grows, and comparisons with joint least squares.
 
+## 研究目的と引き継ぎ
+
+- **研究質問**　測定回数を増やすと、貼り合わせた形状の予測はどれだけ改善するか。
+- **検証方法**　境界の推定誤差が隣のセルに伝わる量から、固定したセル構造での観測配分を考える。
+- **応用と研究構想での役割**　数値観測から概念の形を作る際の、形状が既知の場合の比較基準。少ない測定で形状を再建する設計に使える。
+- **解釈の範囲**　漸近リスクの評価にはモデルと設計の仮定がある。未知の接続構造の復元や有限標本での保証を読み替えない。本文と再現方法は docs/research_program.rst を起点にたどる。
+- **確認先**　[原稿・研究計画](docs/research_program.rst)と[日本語スライド](slides/ja.typ)。再現手順や評価条件は下記と原稿を参照する。
+
 [Read the PDF](https://github.com/NaokiHamada/simploidal-asymptotic-risk/releases/latest/download/asymptotic-risk.pdf)
 · [Download the TeX source and style files](https://github.com/NaokiHamada/simploidal-asymptotic-risk/releases/latest/download/asymptotic-risk-tex.zip)
 · [Research tools and certificates](tools/risk_research/README.md)
